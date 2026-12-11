@@ -4,6 +4,12 @@ Part of [PLAN-science-atlas-repo.md](../PLAN-science-atlas-repo.md), step M2, sp
 
 Repo: `/Users/davidcurie/Projects/science-atlas` (public, `main`, MIT). It holds only the explorer's files, extracted with history from daves-world, same layout (`frontend/src/lib/explorer/...`). There is no `package.json`, config, `index.html`, `main.jsx` or `.gitignore` yet. The daves-world copy to read from (read only, never edit): `/Users/davidcurie/Projects/daves-world/.claude/worktrees/integ/frontend`.
 
+## State (10 December 2026, evening)
+
+The first agent was stopped part way, so the work could move to a session started in this repo instead of daves-world. Done, on branch `m2a-shell`, commit `89b6275`, reviewed and fine: `.gitignore`, `README.md`, `package.json` (exact versions, matching integ), `package-lock.json` (the one install is done; do not install again), `index.html`, `main.jsx`, `App.jsx` (a 48 px header), `index.css`, `vite.config.js`, `vitest.config.js`, `eslint.config.js`, and the `.bx-root` height in `BodyExplorer.jsx`. `node_modules` is installed, and the bake has run (`public/explorer/levels/`). Still to do: acceptance checks 2 (the full vitest run; the first one was stopped before it finished, so start from it), 3, 4, 5 and 6, then the report.
+
+The checks folder for this repo is `/Users/davidcurie/Projects/science-atlas/.claude/worktrees/checks` (git-ignored; holds `heavy.lock`, `chrome-tmp/` and `shots/`). From the repo root, `heavy.mjs` does not find it by itself (it looks three levels above `frontend/scripts`, which only works inside a `.claude/worktrees/<name>` folder), so always set `HEAVY_CHECKS_DIR`, as in the rules below. M2b fixes this.
+
 ## Goal
 
 `cd frontend && npm run dev` shows the Body Explorer under a small "Science Atlas" header, at every path (`/`, `/explore`, and `/science/explore`, so old links and the existing scripts work unchanged), with deep links `#<place>`. Build, tests and lint pass.
@@ -48,15 +54,15 @@ The owner approved exactly one install in this repo, on 10 December 2026, to cre
 5. Dev server on **port 5231**, started with `npx vite --port 5231 --strictPort --host 127.0.0.1` in the background (check it is free first with `lsof -i :5231`):
    - `curl` gets 200 for `/`, `/explore` and `/science/explore`;
    - the bounds checker passes on `brain` and `synapse` against `http://127.0.0.1:5231` (read the header of `scripts/check-explorer-bounds.mjs` for its arguments; run it with `npx -y node@22`).
-6. One screenshot of `http://127.0.0.1:5231/#brain` at 1440x900, with the header visible and the explorer filling the rest, plus one of `/#synapse`. Save them in `/Users/davidcurie/Projects/daves-world/.claude/worktrees/checks/shots/m2a/` and give the paths. A small headless-Chrome script is fine; reuse how `scripts/shoot-steps.mjs` launches Chrome, with software rendering.
+6. One screenshot of `http://127.0.0.1:5231/#brain` at 1440x900, with the header visible and the explorer filling the rest, plus one of `/#synapse`. Save them in `/Users/davidcurie/Projects/science-atlas/.claude/worktrees/checks/shots/m2a/` and give the paths. A small headless-Chrome script is fine; reuse how `scripts/shoot-steps.mjs` launches Chrome, with software rendering.
 
 ## Rules
 
-- Work only in `/Users/davidcurie/Projects/science-atlas`, on a new branch `m2a-shell` made from `main`. Read daves-world, never write to it, except the shots folder named above. Do not push, merge, deploy or create any Firebase project.
+- Work only in `/Users/davidcurie/Projects/science-atlas`, on a new branch `m2a-shell` made from `main`. Read daves-world, never write to it. Do not push, merge, deploy or create any Firebase project.
 - **Heavy jobs go through the lock**, one at a time across the machine. That means bake, build, the full vitest run and every headless Chrome run.
-  - Run them with `HEAVY_CHECKS_DIR=/Users/davidcurie/Projects/daves-world/.claude/worktrees/checks npm run heavy -- <command>`.
+  - Run them with `HEAVY_CHECKS_DIR=/Users/davidcurie/Projects/science-atlas/.claude/worktrees/checks npm run heavy -- <command>`.
   - The Chrome scripts take the lock themselves; set `HEAVY_CHECKS_DIR` for them too.
-  - Chrome's temp folder: `TMPDIR=/Users/davidcurie/Projects/daves-world/.claude/worktrees/checks/chrome-tmp`.
+  - Chrome's temp folder: `TMPDIR=/Users/davidcurie/Projects/science-atlas/.claude/worktrees/checks/chrome-tmp`.
   - Software rendering only, never the real GPU. Wrap Chrome runs in `gtimeout 1500`.
   - To wait for a job, start ONE background command that exits when it ends, and wait for the notice. Never pile up `sleep` loops.
 - Never use ports 5173, 5198 or 5203, and never stop a server you did not start. Stop your 5231 server when you are done.
