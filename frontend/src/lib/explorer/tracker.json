@@ -60,17 +60,7 @@
       "explain": "Deployed to the site and verified there."
     }
   ],
-  "now": [
-    {
-      "id": "m2b",
-      "title": "M2b: scripts, hooks and docs point at the Science Atlas repo",
-      "plan": "plans/science-atlas/m2b-docs.md",
-      "summary": "The scripts, hooks and docs stop assuming daves-world: the main checkout is the integration checkout, the explorer is at the site root, and ports and paths are this repo's.",
-      "step": "building",
-      "activity": "Two agents are building it in parallel: the scripts and hooks, and the docs.",
-      "updated": "2026-12-10"
-    }
-  ],
+  "now": [],
   "queue": [
     {
       "id": "v1",
@@ -382,6 +372,11 @@
     }
   ],
   "done": [
+    {
+      "when": "10 Dec",
+      "title": "M2b: scripts, hooks and docs point at the Science Atlas repo",
+      "d": "M2b: scripts, hooks and docs point at the Science Atlas repo (main is the integration checkout; explorer at /; ports 5231, 5233-5249)."
+    },
     {
       "when": "10 Dec",
       "title": "M2a: standalone app shell",

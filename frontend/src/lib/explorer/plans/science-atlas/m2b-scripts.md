@@ -50,3 +50,7 @@ Do not touch explorer engine, kit, levels, places or knowledge source code. Neve
 ## Report
 
 Commits (hash, subject); each file changed with one line why; each acceptance check with the command and key output; anything left over (scripts you found that still assume daves-world and did not fix, with why).
+
+## State (10 December 2026)
+
+Done and merged into `main` (M2b-1 `16d98bd`, `5e7b4b3`; M2b-2 `934076d`). Owner's decision: a leaner acceptance instead of checks 3 and 4 and the repo plan's "check:explorer in full, label checker on two places". M2b changed only scripts, hooks and docs, and M2a had just run the full vitest and build on the same app code. So after the merge: `check:explorer --skip=vitest,build` from the main checkout with no `HEAVY_CHECKS_DIR`, plus one bounds run on `brain` against 5231 (the new `/` URL). The label checker waits for the first real step (M5).
