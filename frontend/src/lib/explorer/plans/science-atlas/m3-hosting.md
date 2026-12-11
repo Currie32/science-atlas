@@ -47,3 +47,7 @@ No full vitest, no build, no label checker (the orchestrator builds once, from t
 ## Report
 
 Commits; each file with one line why; the headers and rewrite you chose (and the 404 behaviour for a missing package); the acceptance outputs; anything left over.
+
+## State (10 December 2026)
+
+Done. Merged into `main` (`36b69c3`, fast-forward) and deployed from the main checkout to https://science-atlas-32.web.app. Live checks: `/`, `/explore`, `/science/explore` and the main JS asset 200; every package's `manifest.json` and `data.bin` 200 with `public, max-age=31536000, immutable`; a missing package 404; `check-places-load.mjs` against the live site: all 16 places loaded (5 to 10 s each); a forced failure (`PL_TIMEOUT_MS=500`) exits 1.

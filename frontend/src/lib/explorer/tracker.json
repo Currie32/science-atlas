@@ -374,6 +374,11 @@
   "done": [
     {
       "when": "10 Dec",
+      "title": "M3: the Science Atlas website is live",
+      "d": "science-atlas-32.web.app: Firebase hosting with an SPA rewrite and immutable caching for level packages; all 16 places load on the live site (check-places-load.mjs)."
+    },
+    {
+      "when": "10 Dec",
       "title": "M2b: scripts, hooks and docs point at the Science Atlas repo",
       "d": "M2b: scripts, hooks and docs point at the Science Atlas repo (main is the integration checkout; explorer at /; ports 5231, 5233-5249)."
     },
