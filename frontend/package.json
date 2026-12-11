@@ -1,0 +1,47 @@
+{
+  "name": "science-atlas",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "bake:levels": "vite-node scripts/bake-levels.mjs",
+    "predev": "npm run bake:levels",
+    "dev": "vite",
+    "prebuild": "node scripts/export-graph.mjs && npm run bake:levels",
+    "build": "vite build",
+    "lint": "eslint .",
+    "preview": "vite preview",
+    "pretest": "npm run bake:levels",
+    "test": "vitest run",
+    "labels:pins": "vite-node scripts/label-pins.mjs",
+    "check:explorer": "node scripts/check-explorer.mjs",
+    "heavy": "node scripts/heavy.mjs",
+    "docs:places": "vite-node scripts/explorer-index.mjs",
+    "tracker:sync": "vite-node scripts/tracker-sync.mjs",
+    "tracker:step": "node scripts/tracker-step.mjs",
+    "knowledge:results": "node scripts/knowledge-results.mjs",
+    "knowledge:parts": "vite-node scripts/build-parts-index.mjs",
+    "knowledge:graph": "node scripts/export-graph.mjs",
+    "knowledge": "npm run knowledge:parts && npm run knowledge:results && npm run knowledge:graph"
+  },
+  "dependencies": {
+    "@jsquash/webp": "1.5.0",
+    "katex": "0.19.1",
+    "node": "25.8.0",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "three": "0.186.1",
+    "three-mesh-bvh": "0.9.18"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.3",
+    "@vitejs/plugin-react": "5.1.4",
+    "eslint": "9.39.3",
+    "eslint-plugin-react-hooks": "7.0.1",
+    "eslint-plugin-react-refresh": "0.4.26",
+    "globals": "16.5.0",
+    "meshoptimizer": "1.1.1",
+    "vite": "7.3.1",
+    "vitest": "3.2.7"
+  }
+}

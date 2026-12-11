@@ -1,0 +1,34 @@
+import { lazy, Suspense } from 'react';
+
+const BodyExplorer = lazy(() => import('./pages/BodyExplorer'));
+
+const HEADER_STYLE = {
+  height: 48,
+  display: 'flex',
+  alignItems: 'center',
+  gap: 16,
+  padding: '0 16px',
+  background: 'var(--color-surface)',
+  borderBottom: '1px solid var(--color-border)',
+};
+
+// No router: every path (/, /explore, /science/explore, ...) shows the same page, so old links keep working.
+export default function App() {
+  return (
+    <>
+      <header style={HEADER_STYLE}>
+        <span style={{ fontFamily: 'var(--font-display)', fontSize: 20, fontWeight: 700, whiteSpace: 'nowrap' }}>Science Atlas</span>
+        <span style={{ flex: 1, minWidth: 0, color: 'var(--color-text-muted)', fontSize: 14, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+          Explore the human body, from organs to molecules
+        </span>
+        <a href="https://github.com/Currie32/science-atlas" target="_blank" rel="noreferrer"
+          style={{ color: 'var(--color-accent)', fontSize: 14, fontWeight: 500 }}>GitHub</a>
+      </header>
+      <main>
+        <Suspense fallback={<div style={{ padding: '2rem' }}>Loading the explorer…</div>}>
+          <BodyExplorer />
+        </Suspense>
+      </main>
+    </>
+  );
+}

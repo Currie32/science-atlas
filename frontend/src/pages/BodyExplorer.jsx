@@ -20,7 +20,7 @@ import { modelsForStep } from '../knowledge';
 import { splitStepId } from '../knowledge/steps.js';
 
 const CSS = `
-.bx-root{position:relative;width:100%;height:calc(100dvh - 116px);min-height:460px;overflow:hidden;background:linear-gradient(#f4f1ec,#d8d2c8);font-family:var(--font-body);color:var(--color-text);}
+.bx-root{position:relative;width:100%;height:calc(100dvh - 48px);min-height:460px;overflow:hidden;background:linear-gradient(#f4f1ec,#d8d2c8);font-family:var(--font-body);color:var(--color-text);}
 .bx-stage{position:absolute;top:0;bottom:var(--dock,0px);left:0;right:min(364px,calc(38vw + 24px));}
 .bx-dock{position:absolute;left:12px;bottom:12px;right:min(364px,calc(38vw + 24px));z-index:3;display:flex;flex-direction:column;gap:8px;pointer-events:none;}
 .bx-dock > *{pointer-events:auto;}
@@ -70,7 +70,7 @@ const CSS = `
   .bx-layers{left:12px;transform:none;top:52px;}
 }
 @media (max-width:700px){
-  .bx-root{height:calc(100dvh - 104px);}
+  .bx-root{height:calc(100dvh - 48px);}
   .bx-stage{right:0;bottom:0;}
   .bx-dock{left:8px;right:8px;bottom:calc(46px + 8px);}
   .bx-dock.sheetopen{bottom:calc(44% + 8px);}

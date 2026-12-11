@@ -1,0 +1,10 @@
+node_modules/
+dist/
+frontend/public/explorer/levels/
+frontend/label-check/
+.firebase/
+*.log
+.DS_Store
+.env*
+.claude/worktrees/
+.claude/settings.local.json
