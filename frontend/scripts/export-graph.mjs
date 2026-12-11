@@ -74,7 +74,7 @@ if (bad.length) { console.error(`export-graph: ${bad.length} edge(s) point at a 
 const list = [...nodes.values()];
 mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, 'graph.json'), JSON.stringify({
-  format: 'daves-world-knowledge-graph', version: 1,
+  format: 'science-atlas-knowledge-graph', version: 1,
   note: 'Nodes and directed edges. A step\'s prev is the inverse of next and is not repeated. See src/knowledge/KNOWLEDGE.md.',
   nodes: list, edges,
 }, null, 1) + '\n');

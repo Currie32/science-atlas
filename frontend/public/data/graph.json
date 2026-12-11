@@ -1,5 +1,5 @@
 {
- "format": "daves-world-knowledge-graph",
+ "format": "science-atlas-knowledge-graph",
  "version": 1,
  "note": "Nodes and directed edges. A step's prev is the inverse of next and is not repeated. See src/knowledge/KNOWLEDGE.md.",
  "nodes": [

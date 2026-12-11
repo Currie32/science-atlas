@@ -1,21 +1,21 @@
 // One heavy job at a time. See src/lib/explorer/docs/WORKFLOW.md ("Headless runs, in one place").
 //   node scripts/heavy.mjs <command> [args...]    run the command under the lock (npm run heavy -- <command> ...)
 //   import { holdHeavyLock } from './heavy.mjs'; await holdHeavyLock();   at the top of a script: re-runs the script under the lock
-// The lock file is `heavy.lock` in the `checks` worktree folder (sibling of the worktree folders; override with HEAVY_CHECKS_DIR).
+// The lock file is `heavy.lock` in the checks folder, <main checkout>/.claude/worktrees/checks (scripts/checks-dir.mjs; override with HEAVY_CHECKS_DIR).
 // It uses macOS /usr/bin/lockf, which waits for the lock by default. The wrapped command gets HEAVY_LOCK_HELD=1, so a job started by a
 // job that holds the lock (build -> prebuild -> bake) runs at once instead of waiting for itself. With no checks folder
 // (another machine, CI) the command just runs, with no lock.
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { checksDir } from './checks-dir.mjs';
 
-const HERE = dirname(fileURLToPath(import.meta.url));
 const LOCKF = '/usr/bin/lockf';
 
 // absolute path of the lock file, or '' when there is no checks folder
 export function heavyLockPath(env = process.env) {
-  const dir = env.HEAVY_CHECKS_DIR || resolve(HERE, '..', '..', '..', 'checks');
+  const dir = checksDir(env);
   return existsSync(dir) ? join(dir, 'heavy.lock') : '';
 }
 

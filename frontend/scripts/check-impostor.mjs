@@ -1,6 +1,6 @@
 // Browser check for kit/impostor.js: 1,000 impostor spheres against 1,000 real SphereGeometry spheres at the same positions, at three
 // distances (and once with fog). Saves screenshots (impostors | real, side by side; each alone) and prints how different they are.
-//   node scripts/check-impostor.mjs http://127.0.0.1:5213 [--out=DIR]      (Node 22; needs Google Chrome; software rendering)
+//   node scripts/check-impostor.mjs http://127.0.0.1:5231 [--out=DIR]      (Node 22; needs Google Chrome; software rendering)
 // The dev server must be running; the page is scripts/impostor-compare.html (not part of the app).
 import { spawn } from 'node:child_process';
 import { holdHeavyLock } from './heavy.mjs';
@@ -10,7 +10,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const args = process.argv.slice(2);
-const base = args.find(a => a.startsWith('http')) || 'http://127.0.0.1:5213';
+const base = args.find(a => a.startsWith('http')) || 'http://127.0.0.1:5231';
 const OUT = args.find(a => a.startsWith('--out='))?.slice(6) || join(process.cwd(), 'impostor-shots');
 mkdirSync(OUT, { recursive: true });
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';

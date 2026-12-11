@@ -25,6 +25,7 @@ import { existsSync, mkdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { holdHeavyLock } from './heavy.mjs';
+import { checksDir } from './checks-dir.mjs';
 
 // the whole check run is one heavy job: wait for the lock, then re-run this script under it (scripts/heavy.mjs)
 await holdHeavyLock();
@@ -45,8 +46,8 @@ const TOP = git('rev-parse', '--show-toplevel');
 const HH = 'src/knowledge/models/hodgkin-huxley.results.json';
 const GENERATED = ['src/knowledge/parts-index.json', 'src/knowledge/atlas-index.json', 'src/lib/explorer/levels/levels.json', 'public/data'];
 
-// a Chrome temp folder inside the repo's worktrees, so nothing lands in the system temp folder
-const checksTmp = join(dirname(TOP), 'checks', 'chrome-tmp');
+// a Chrome temp folder in the checks folder, so nothing lands in the system temp folder
+const checksTmp = join(checksDir(), 'chrome-tmp');
 const chromeTmp = process.env.TMPDIR || (existsSync(dirname(checksTmp)) ? checksTmp : '');
 if (chromeTmp) mkdirSync(chromeTmp, { recursive: true });
 
