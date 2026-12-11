@@ -104,7 +104,7 @@ After the merge, in the main checkout:
 
 ## Deploying
 
-The site is https://science-atlas-32.web.app (hosting only; `firebase.json` in the repository root). A deploy needs the owner's go-ahead.
+The site is https://science-atlas-32.web.app (hosting only; `firebase.json` in the repository root). The owner's standing rule (10 December 2026) applies here too: deploy explorer work once it is complete and its checks pass; only changes that touch the site need a deploy.
 
 The standing rule from the owner (29 November 2026): **deploy explorer work once it is complete and every check passes** ([DECISIONS.md](DECISIONS.md)). Never deploy half-done work, and never deploy anything but the explorer without asking.
 

@@ -159,6 +159,6 @@ the organ toolbox is extracted once the first few exist.
 - Plan first (in `plans/`); Sonnet subagents build each piece in their own git worktree and branch, in parallel when the pieces don't
   touch the same files.
 - Every piece is reviewed by looking at its screenshots, then merged into `main`.
-- Each finished, checked piece is deployed once M3 gives the repo a deploy target (until then, nothing is deployed). The checks are tests, lint, build, label pins
+- Each finished, checked piece is deployed to https://science-atlas-32.web.app (`firebase deploy --only hosting`, standing OK from the owner). The checks are tests, lint, build, label pins
   and the browser label checker at 1440x900 and 1100x820.
 - The roadmap tracker page reads `tracker.json`: update it in the same commit as the work (`docs/WORKFLOW.md`, Tracker); `npm run tracker:sync` before each deploy.

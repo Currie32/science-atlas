@@ -22,8 +22,9 @@ A place with no parent that is not the root is `detached` (a temporary state, se
 | 10 | 4 | `neuronCell` | Inside a neuron | `neuron` | 1 µm | no | looks: realistic, stained | 5 |
 | 11 | 5 | `mitochondrion` | Inside a mitochondrion | `neuronCell` | 10 nm | yes | Healthy / Alzheimer's / side by side | 4 |
 | 12 | 5 | `nucleus` | Inside the nucleus | `neuronCell` | 10 nm | yes | Healthy / Alzheimer's / side by side | 5 |
-| 13 | 5 | `transport` | Transport on a microtubule | `neuronCell` | 10 nm | yes | Healthy / Alzheimer's / side by side | 4 |
-| 14 | 0 | `nucleosome` | The nucleosome | (detached) | 1 Å (0.1 nm) | yes | none | 4 |
-| 15 | 1 | `dna` | DNA | `nucleosome` | 1 Å (0.1 nm) | yes | none | 4 |
+| 13 | 6 | `chromatin` | Chromatin | `nucleus` | 1 nm | yes | none | 4 |
+| 14 | 7 | `nucleosome` | The nucleosome | `chromatin` | 1 Å (0.1 nm) | yes | none | 4 |
+| 15 | 8 | `dna` | DNA | `nucleosome` | 1 Å (0.1 nm) | yes | none | 4 |
+| 16 | 5 | `transport` | Transport on a microtubule | `neuronCell` | 10 nm | yes | Healthy / Alzheimer's / side by side | 4 |
 
-15 places.
+16 places.
