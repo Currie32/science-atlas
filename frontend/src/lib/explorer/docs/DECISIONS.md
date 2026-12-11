@@ -5,7 +5,7 @@ Short dated entries, newest first within each group. Each has the decision, why,
 ## How we build
 
 ### 2026-12-10: the explorer has its own public repo (Science Atlas)
-- **Decision.** The Body Explorer moved, with its history, to its own public repo, Science Atlas (github.com/Currie32/science-atlas, MIT). The main checkout on `main` is the integration checkout: steps merge there, it holds `node_modules`, and its baked packages are the ones step worktrees link. Step worktrees are `.claude/worktrees/cd-<step>`, made from `main`. The explorer is at `/` (deep links `/#<place>`). There is no deploy target until M3, and nothing is deployed without the owner's go-ahead.
+- **Decision.** The Body Explorer moved, with its history, to its own public repo, Science Atlas (github.com/Currie32/science-atlas, MIT). The main checkout on `main` is the integration checkout: steps merge there, it holds `node_modules`, and its baked packages are the ones step worktrees link. Step worktrees are `.claude/worktrees/cd-<step>`, made from `main`. The explorer is at `/` (deep links `/#<place>`). The site is https://science-atlas-32.web.app (M3, 10 December 2026), and the owner's standing deploy rule applies to it (confirmed 10 December 2026).
 - **Why.** The explorer is the start of a bigger project and no longer belongs inside daves-world. The Living Body Atlas (`/science`), the old body model and the Rust engine stay in daves-world.
 - **Where.** `plans/PLAN-science-atlas-repo.md`, [WORKFLOW.md](WORKFLOW.md).
 
