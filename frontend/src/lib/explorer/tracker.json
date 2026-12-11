@@ -60,7 +60,17 @@
       "explain": "Deployed to the site and verified there."
     }
   ],
-  "now": [],
+  "now": [
+    {
+      "id": "m2b",
+      "title": "M2b: scripts, hooks and docs point at the Science Atlas repo",
+      "plan": "plans/science-atlas/m2b-docs.md",
+      "summary": "The scripts, hooks and docs stop assuming daves-world: the main checkout is the integration checkout, the explorer is at the site root, and ports and paths are this repo's.",
+      "step": "building",
+      "activity": "Two agents are building it in parallel: the scripts and hooks, and the docs.",
+      "updated": "2026-12-10"
+    }
+  ],
   "queue": [
     {
       "id": "v1",
@@ -372,6 +382,16 @@
     }
   ],
   "done": [
+    {
+      "when": "10 Dec",
+      "title": "M2a: standalone app shell",
+      "d": "M2a: standalone app shell (header, build, tests, lint)."
+    },
+    {
+      "when": "10 Dec",
+      "title": "M1: own public repo",
+      "d": "M1: extracted to its own public repo with history."
+    },
     {
       "when": "10 Dec",
       "title": "Nucleosome: the chain continues as you fly (2c2)",

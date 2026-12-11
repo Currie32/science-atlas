@@ -1,6 +1,6 @@
 # Body Explorer docs: index
 
-The Body Explorer is the zoomable 3D "Google Maps for the body" at `/science/explore`. Start here to find the right file. All paths are under `frontend/src/lib/explorer/` unless noted.
+The Body Explorer is the zoomable 3D "Google Maps for the body" at `/` of the Science Atlas site (this repo). Start here to find the right file. All paths are under `frontend/src/lib/explorer/` unless noted.
 
 ## The big picture
 
@@ -16,7 +16,7 @@ The Body Explorer is the zoomable 3D "Google Maps for the body" at `/science/exp
 |---|---|
 | `docs/ADDING-A-LEVEL.md` | You are adding a level, from plan to merged: package layout, anchoring to the parent with a shared generator, tests, labels and pins, layers, sources, ontology ids, definition of done, report format. |
 | `docs/CHECKS.md` | You need the exact command for a check (tests, lint, bake, knowledge, build, pins, browser label checker, screenshots, zoom frames) and the gotchas. |
-| `docs/WORKFLOW.md` | You are creating a worktree, picking a port, committing, merging into `science-integration` or deploying. |
+| `docs/WORKFLOW.md` | You are creating a worktree, picking a port, committing, merging into `main` or deploying. |
 | `scripts/check-explorer.mjs` (`npm run check:explorer`, in `frontend/`) | You want every automatic check in one command with a summary table. |
 
 ## Looking things up

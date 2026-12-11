@@ -23,7 +23,7 @@ Report with the level: run the audit (`scripts/explorer-detail-audit.mjs`, [CHEC
 File: `plans/PLAN-<name>.md`. Commit it before the code starts. The existing plans (`PLAN-mitochondrion-level.md`, `PLAN-nucleus-to-dna.md`) use these sections; copy their shape:
 
 1. **Title and date**, and the owner's request in a short quote.
-2. **Worktree**: path `.claude/worktrees/<name>`, branch, the branch it starts from, `node_modules` and `.env.local` as symlinks (never `npm install`), the dev-server port, and that paths below are relative to `src/lib/explorer/`.
+2. **Worktree**: path `.claude/worktrees/<name>`, branch, the branch it starts from, `node_modules` as a symlink (never `npm install`), the dev-server port, and that paths below are relative to `src/lib/explorer/`.
 3. **Read first**: SPEC.md (Principles, "Consistent across levels", "Level packages" with "How to migrate a level", Labels, the parent's and the model level's paragraphs), the parent's place file and layout, the model level's package and tests, `registry.js`, `labels.js`, `pins.js`, `levels/{format,bake,loader,index}.js`, `levels/levels.json`, `knowledge/KNOWLEDGE.md`, `knowledge/sources.json`, and the scripts.
 4. **Hard rules**: consistency, own geometry only, true size, picture first, plain words, never invent sources, do not change the parent's random streams or indexes, **instance ids in links are append-only and never renumbered** (an id is never reused for another object; new instances get new ids), commit rules, headless-script rules.
 5. **Candidate sources**: each with journal, volume, pages, and what it is used for. Every one is verified or dropped (step 9).
@@ -197,7 +197,7 @@ A level is done when all of this is true:
 - [ ] You looked at every step screenshot in every layer and look, and at the zoom frames, against [REALISM.md](REALISM.md); what still looks unrealistic is written down honestly.
 - [ ] SPEC.md has the paragraph, ROADMAP.md is current, `docs/PLACES.md` and `docs/SCALES.md` are updated.
 - [ ] Everything is committed (specific paths, `git -c core.hooksPath=/dev/null commit`), the timestamp diff reverted, the dev server stopped, no headless Chrome left running.
-- [ ] After review and merge into `science-integration`, the merged result passes the checks again, then deploys under the standing rule ([WORKFLOW.md](WORKFLOW.md)).
+- [ ] After review and merge into `main`, the merged result passes the checks again, then deploys under the standing rule ([WORKFLOW.md](WORKFLOW.md)).
 
 ## Report format (for subagents)
 

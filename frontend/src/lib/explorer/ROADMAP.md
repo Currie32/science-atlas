@@ -1,6 +1,6 @@
 # Body Explorer roadmap
 
-The big picture for `/science/explore`: what is live, what is being built, what comes next and what is still undecided. How things are
+The big picture for the explorer at `/` of the Science Atlas site: what is live, what is being built, what comes next and what is still undecided. How things are
 built lives in `SPEC.md`; detailed plans for each piece of work live in `plans/`. Keep this file short and current: update it when a piece
 ships, starts or changes priority.
 
@@ -158,7 +158,7 @@ the organ toolbox is extracted once the first few exist.
 
 - Plan first (in `plans/`); Sonnet subagents build each piece in their own git worktree and branch, in parallel when the pieces don't
   touch the same files.
-- Every piece is reviewed by looking at its screenshots, then merged into `science-integration`.
-- Each finished, checked piece is deployed (`firebase deploy --only hosting:daves-world-32`). The checks are tests, lint, build, label pins
+- Every piece is reviewed by looking at its screenshots, then merged into `main`.
+- Each finished, checked piece is deployed once M3 gives the repo a deploy target (until then, nothing is deployed). The checks are tests, lint, build, label pins
   and the browser label checker at 1440x900 and 1100x820.
 - The roadmap tracker page reads `tracker.json`: update it in the same commit as the work (`docs/WORKFLOW.md`, Tracker); `npm run tracker:sync` before each deploy.
