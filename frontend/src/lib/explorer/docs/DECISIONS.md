@@ -4,6 +4,11 @@ Short dated entries, newest first within each group. Each has the decision, why,
 
 ## How we build
 
+### 2026-12-10: the explorer has its own public repo (Science Atlas)
+- **Decision.** The Body Explorer moved, with its history, to its own public repo, Science Atlas (github.com/Currie32/science-atlas, MIT). The main checkout on `main` is the integration checkout: steps merge there, it holds `node_modules`, and its baked packages are the ones step worktrees link. Step worktrees are `.claude/worktrees/cd-<step>`, made from `main`. The explorer is at `/` (deep links `/#<place>`). There is no deploy target until M3, and nothing is deployed without the owner's go-ahead.
+- **Why.** The explorer is the start of a bigger project and no longer belongs inside daves-world. The Living Body Atlas (`/science`), the old body model and the Rust engine stay in daves-world.
+- **Where.** `plans/PLAN-science-atlas-repo.md`, [WORKFLOW.md](WORKFLOW.md).
+
 ### 2026-12-07: complete detail at every level (owner's rule, with four decisions)
 - **Decision.** "All levels should have complete detail." Every part of a level is fully detailed when the camera is near it; a simplified form is allowed only where it is too far to tell (less than 1 pixel of difference, measured on screen, not in distance); the camera may never reach space that has not been built. The seven testable rules are in [ADDING-A-LEVEL.md](ADDING-A-LEVEL.md) ("Complete-detail rules") and `plans/PLAN-complete-detail.md` section 1. Owner's four decisions: (1) atoms switch to a smooth surface baked from the same atoms at **4 px**, not 1 px; (2) bulk water is a **medium** (a tint, never cut off), single water molecules only next to the molecules; (3) over budget, **build around the camera** in tiles generated in the background, and the flight limits grow as tiles finish (shrinking the limits is a last resort); (4) in the nucleus, **real nucleosomes within about 3 µm** of the camera and a matched grain beyond that, turning into real ones on approach.
 - **Budgets** (proposed in the plan, measured by `scripts/explorer-detail-audit.mjs`): at most 3 M triangles and 300 draw calls on a laptop GPU (400 k and 100 in the software check), 150 MB of textures and attributes per level, tiles built in 30 ms or less each, first detail within 0.3 s of arrival. Over budget the engine sets `overBudget` (and the quality tuner lowers the pixel ratio, which moves every pixel threshold nearer); it never drops or simplifies full detail near the camera.
@@ -118,6 +123,6 @@ Short dated entries, newest first within each group. Each has the decision, why,
 ## How we work
 
 ### 2026-11-29: the main session plans and reviews; Sonnet subagents build, one per worktree
-- **Decision.** Plans go in `plans/`; Sonnet subagents write the code in their own git worktree and branch (in parallel when pieces do not touch the same files); the main session looks at the screenshots itself, merges into `science-integration` and runs the checks.
+- **Decision.** Plans go in `plans/`; Sonnet subagents write the code in their own git worktree and branch (in parallel when pieces do not touch the same files); the main session looks at the screenshots itself, merges into `main` and runs the checks.
 - **Why.** The owner's standing instruction: use subagents whenever useful, parallelise with worktrees when possible.
 - **Where.** ROADMAP.md ("Way of working"), [WORKFLOW.md](WORKFLOW.md).

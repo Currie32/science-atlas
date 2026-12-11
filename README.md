@@ -25,6 +25,10 @@ npm run build
 
 Everything is under `frontend/src/lib/explorer/`: the how-to and working rules in `docs/`, the engine spec in `SPEC.md`, the roadmap in `ROADMAP.md`, and step plans in `plans/`.
 
+## Working on it
+
+Steps are built in their own worktrees made from `main` (`scripts/new-step.sh <step> <port>`); the main checkout's dev server uses port 5231. See `frontend/src/lib/explorer/docs/WORKFLOW.md`.
+
 ## Licence
 
 MIT, see `LICENSE`.

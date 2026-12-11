@@ -2,7 +2,7 @@
 
 A zoomable 3D body, "Google Maps for the body". You fly from the whole organ down to molecules. At every level you can rotate, zoom, click a part to find out what it is, and watch the mechanisms move, with pause and step controls.
 
-The Living Body Atlas (`/science`, `public/body-atlas/index.html`) stays as the index: disease maps and body pages. The explorer is where things are seen. It lives at `/science/explore`.
+The explorer is the main page (`/`) of the Science Atlas site. The Living Body Atlas (`/science`, `public/body-atlas/index.html`) stays in daves-world as the index of disease maps and body pages. The explorer is where things are seen.
 
 ## Principles
 
@@ -199,7 +199,7 @@ Interaction:
 - **Hover** a part: it highlights (emissive tint) and its name appears in a tooltip.
 - **Click** a part: it is selected and the part card on the right opens. The card shows the name, 1–3 plain sentences (correct terms, under 30 seconds to read), and "Open body page →" when the part has a `body` id, linking to `/science#/part/<id>`.
 - **Clicking empty space** clears the selection.
-- **Deep links** use the hash: `/science/explore#synapse`.
+- **Deep links** use the hash: `/#synapse`.
 - **Keyboard:** Space plays or pauses; ← and → step through the timeline; Esc clears the selection or goes up a level.
 - **Touch:** one finger rotates, pinch zooms, tap selects.
 
