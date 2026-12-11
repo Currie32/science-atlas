@@ -2,6 +2,8 @@
 
 The Science Atlas explores how the human body works, from whole organs down to molecules. Its first part is the **Body Explorer**: a zoomable 3D body, like a map you can fly into. All geometry is made by the project's own code, and every part is cited to its sources.
 
+The Body Explorer is live at https://science-atlas-32.web.app.
+
 ## Run it
 
 ```bash

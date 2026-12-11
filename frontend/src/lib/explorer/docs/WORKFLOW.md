@@ -13,7 +13,8 @@ How work on the Body Explorer is organised. Rules marked "owner" are standing in
 
 All paths are relative to the repository root (the main checkout).
 
-- **Main checkout** (the repository root, branch `main`). It is the integration checkout: steps merge here, and the deploy is built from here (once M3 gives the repo a deploy target). `node_modules` lives here (`frontend/node_modules`): it is the only place `npm install` runs, and only with the owner's OK. The baked level packages here (`frontend/public/explorer/levels/`) are the ones step worktrees link. Its dev server runs on port 5231.
+- **Main checkout** (the repository root, branch `main`). It is the integration checkout: steps merge here, and the deploy is built from here. `node_modules` lives here (`frontend/node_modules`): it is the only place `npm install` runs, and only with the owner's OK. The baked level packages here (`frontend/public/explorer/levels/`) are the ones step worktrees link. Its dev server runs on port 5231.
+- **The website** is https://science-atlas-32.web.app (Firebase project and hosting site `science-atlas-32`; `firebase.json` and `.firebaserc` are in the repository root).
 - **Step worktrees** `.claude/worktrees/cd-<step>`, one branch (`cd-<step>`) each, made from `main`.
 - **`.claude/worktrees/checks`** (in the main checkout, git-ignored) holds screenshots (`checks/shots/<level>/`), research records (`checks/research/`), Chrome's temp folder (`checks/chrome-tmp`), the heavy-job lock, the tracker publish folder and handoffs. It is a scratch area for the explorer work, not a place for code.
 
@@ -103,16 +104,17 @@ After the merge, in the main checkout:
 
 ## Deploying
 
-There is no deploy target until M3 (a new Firebase project, see [PLAN-science-atlas-repo.md](../plans/PLAN-science-atlas-repo.md)), so nothing is deployed yet, and until then a deploy needs the owner's go-ahead. The steps below are what M3 will use; M3 fills in the deploy command.
+The site is https://science-atlas-32.web.app (hosting only; `firebase.json` in the repository root). A deploy needs the owner's go-ahead.
 
 The standing rule from the owner (29 November 2026): **deploy explorer work once it is complete and every check passes** ([DECISIONS.md](DECISIONS.md)). Never deploy half-done work, and never deploy anything but the explorer without asking.
 
 1. Everything is merged in the main checkout and `npm run check:explorer` passes, including the browser label checker at 1440x900 and 1100x820 for every place touched, with the zoom frames looked at.
-2. From the main checkout, build (`cd frontend && npm run build`) and deploy (the command comes with M3).
+2. From the main checkout, build and deploy: `cd frontend && npm run heavy -- npm run build && cd .. && firebase deploy --only hosting`.
 3. Verify it live:
    - the live `index.html` references the new `index-<hash>.js` asset, and that file returns 200;
    - each new package's `manifest.json` returns 200 (`/explorer/levels/<dir>/manifest.json`, `<dir>` from `levels/levels.json`), and its `data.bin` too.
-   A stale cache or the host's `/index.html` fallback shows up here: the loader refuses a package whose `hash` does not match, with a clear error.
+   - every place loads on the live site: `cd frontend && npx -y node@22 scripts/check-places-load.mjs https://science-atlas-32.web.app` ([CHECKS.md](CHECKS.md), section 10).
+   A stale cache or the host's `/index.html` fallback shows up here: the loader refuses a package whose `hash` does not match, with a clear error. `firebase.json` keeps the fallback away from `/explorer/`, `/assets/` and `/data/`, so a missing file there is a 404.
 4. Update ROADMAP.md (what is live) and, if needed, `docs/PLACES.md` (`npm run docs:places`).
 5. Refresh the baseline shots from the main checkout, with its server on 5231 running: `cd frontend && npx -y node@22 scripts/baseline.mjs update http://127.0.0.1:5231`. It prints which places are stale and why (package hash changed, a level or place file changed, or `kit/`, `engine/` or the page changed, which stales every place), then shoots only those into `.claude/worktrees/checks/shots/baseline/` (PNGs only). Steps compare against these shots instead of shooting a "before" set ([CHECKS.md](CHECKS.md), section 8).
 

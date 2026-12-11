@@ -147,6 +147,14 @@ STEP=3 TO=mitochondrion ANCHOR=mitochondrion/anchor.js:MITO_ANCHOR DIR=24.3,10.2
 - `STEP` is the zero-based step of the parent that holds the link, `TO` the child, `ANCHOR` is `<module under levels/>:<export>`, `DIR` the child's default camera position, `WIDE` the factor for the last picture. The defaults are the transport level's.
 - Look at the frames: same size, place, shape and colours before and after the switch? Is the cut shown happening, not appearing?
 
+## 10. Live load check
+
+Opens every place of the registry (ids read from the code by `scripts/places-ids.mjs`) on a fresh page in headless Chrome and waits up to 60 s for `window.__explorer` to report that place and stop transitioning. It records page errors, console errors and requests that fail or answer 400 or more, prints one line per place (`PASS brain 7.3 s`) and exits 1 if any place fails. Run it against a dev server (the 16 places took about 2.5 minutes on 10 December 2026) and, after a deploy, against the live site. It takes the heavy-job lock itself.
+
+```bash
+gtimeout 1500 npx -y node@22 scripts/check-places-load.mjs <baseUrl> [--only=a,b]
+```
+
 ## Gotchas
 
 - **Node 22.** The headless scripts need Node 22 (global `WebSocket`). The shell's Node may be older (20 here). Run them as `npx -y node@22 scripts/<name>.mjs`. `vite-node`, vitest, eslint, bake and build run on the default Node.
