@@ -4,7 +4,7 @@
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 
-const PROTECTED_PORTS = '5173|5198';
+const PROTECTED_PORTS = '5173|5198|5203';
 const HARNESS_TMP = /^(\/private)?\/tmp\/claude-/;
 
 // drops heredoc bodies and the text inside quotes, so a commit message that mentions a command is not mistaken for it
@@ -42,7 +42,7 @@ export function check(command, { background = false } = {}) {
         return 'Blocked: a bare `git stash` / `git stash pop` touches the stash shared by every worktree. Make a temporary WIP commit instead, or use `git stash push -u -m <tag>` then `git stash apply <sha>`.';
     }
     if (w[0] === 'npm' && ['install', 'i', 'add', 'ci'].includes(w[1]))
-      return 'Blocked: never `npm install` (or i/add/ci) outside the integ worktree; node_modules is a shared symlink. Ask the main session if a dependency is missing.';
+      return 'Blocked: never `npm install` (or i/add/ci) without the owner\'s OK. Installs run only in the main checkout\'s frontend/ (`npm --prefix <main checkout>/frontend install`); node_modules in a step worktree is a shared symlink. Ask the main session if a dependency is missing.';
   }
 
   // writes to /tmp (the harness's own scratch under /tmp/claude-* is fine)
@@ -61,13 +61,13 @@ export function check(command, { background = false } = {}) {
     if (w.some(a => /^(--out|--output|--outdir|--out-dir|of|TMPDIR)=/.test(a) && isTmp(a.split('=')[1] || ''))) return tmpMsg();
   }
 
-  // killing the owner's dev server (5173) or the places-map server (5198)
+  // killing daves-world's servers (5173, 5198, 5203)
   const killish = /\b(kill|killall|pkill)\b|\bfuser\b[^|;&\n]*-k/;
   const portRef = new RegExp(`(lsof[^|;&\\n]*:\\s*(${PROTECTED_PORTS})\\b)|(\\bfuser\\b[^|;&\\n]*\\b(${PROTECTED_PORTS})/tcp)`);
   const killPort = new RegExp(`\\b(kill|killall)\\b[^|;&\\n]*\\b(${PROTECTED_PORTS})\\b`);
   const pkillPort = new RegExp(`\\b(pkill|killall)\\b[^|;&\\n]*\\b(${PROTECTED_PORTS})\\b`);
   if (killish.test(noHeredoc) && (portRef.test(noHeredoc) || killPort.test(plain) || pkillPort.test(noHeredoc)))
-    return 'Blocked: port 5173 (the owner\'s dev server) and 5198 (places-map) must never be stopped. Stop only servers you started, by their own PID.';
+    return 'Blocked: ports 5173, 5198 and 5203 (daves-world\'s servers) must never be stopped. Stop only servers you started, by their own PID.';
 
   // a background command that is only a sleep (repeated sleeps piled up before; use one `until <done>; do sleep 5; done`)
   if (background && /^\s*sleep\s+[\d.]+[smhd]?\s*($|[;&|])/.test(plain) && !/\b(until|while|for)\b/.test(plain))

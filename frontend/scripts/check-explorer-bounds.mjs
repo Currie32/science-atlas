@@ -14,7 +14,7 @@ import { join, resolve } from 'node:path';
 
 const args = process.argv.slice(2);
 const pos = args.filter(a => !a.startsWith('--'));
-const base = pos[0] || 'http://127.0.0.1:5173';
+const base = pos[0] || 'http://127.0.0.1:5231';
 const OUT = resolve(pos[1] || 'bounds-check');
 const only = args.find(a => a.startsWith('--only='))?.slice(7).split(',');
 const PLACES = (only || ['synapse', 'neuronCell', 'mitochondrion', 'nucleosome', 'dna', 'brain']);

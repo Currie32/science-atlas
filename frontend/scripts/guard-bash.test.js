@@ -27,6 +27,9 @@ const PASS = [
   'ls -la /tmp',
   'lsof -i :5173',
   'lsof -nP -iTCP:5198 -sTCP:LISTEN',
+  'lsof -nP -iTCP:5203 -sTCP:LISTEN',
+  'kill $(lsof -ti :5233)',
+  'lsof -ti :5231',
   'kill 12345',
   'kill $(lsof -ti :5299)',
   'sleep 5',
@@ -48,6 +51,7 @@ const BLOCK = [
   ['npm i lodash', /npm install/],
   ['cd frontend && npm install --save x', /npm install/],
   ['npm ci', /npm install/],
+  ['npm install', /owner's OK/],
   ['echo hi > /tmp/x', /\/tmp/],
   ['echo hi >> /private/tmp/x.log', /\/tmp/],
   ['node a.js > "/tmp/out.txt"', /\/tmp/],
@@ -61,6 +65,9 @@ const BLOCK = [
   ['kill $(lsof -ti :5198)', /5198/],
   ['kill -9 $(lsof -ti:5173)', /5173/],
   ['pkill -f "vite --port 5173"', /5173/],
+  ['kill $(lsof -ti :5203)', /5203/],
+  ['lsof -ti:5203 | xargs kill -9', /5203/],
+  ['pkill -f "vite --port 5203"', /5203/],
 ];
 
 describe('guard-bash check()', () => {

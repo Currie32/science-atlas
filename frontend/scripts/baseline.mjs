@@ -3,14 +3,14 @@
 //       prints which places are stale and why
 //   node scripts/baseline.mjs update  <baseUrl> [--only=a,b] [--size=1100x820]
 //       shoots the stale places (or the named ones, stale or not) into the store and writes baseline.json beside them.
-//       Run it from the worktree that serves <baseUrl> (the integration worktree), after each deploy:
-//       `npx -y node@22 scripts/baseline.mjs update http://127.0.0.1:5203`
+//       Run it from the worktree that serves <baseUrl> (the main checkout), after each deploy:
+//       `npx -y node@22 scripts/baseline.mjs update http://127.0.0.1:5231`
 //   node scripts/baseline.mjs control <baseUrl> <place> [--size=...]
 //       shoots the place's first step on <baseUrl> and compares it with the baseline's first step (drift of the renderer):
 //       more than 0.3 points means the baseline is stale; refresh it with `update --only=<place>`
 //   node scripts/baseline.mjs compare <dir> <place> [--size=...] [--limit=1.5] [--ref=<commit>]
 //       diffs a step's "after" set (shoot-steps.mjs shoot output) against the baseline: step, percent of pixels that differ, pass or fail.
-//       It refuses a baseline that is stale for <place> as of --ref (default: where this branch left science-integration).
+//       It refuses a baseline that is stale for <place> as of --ref (default: where this branch left main).
 // The store is outside the repo: <checks>/shots/baseline/<place>/<size>/ (PNGs only) and baseline.json there (override: BASELINE_DIR).
 // Shots are taken with ?still (the ambient clock stands still), at 1100x820 unless a step plan asks for another size. Needs Node 22.
 // `update` and `control` take the heavy-job lock ONCE and shoot every place in ONE headless Chrome and tab (shoot-steps.mjs `shootPlace`).
@@ -23,12 +23,13 @@ import { fileURLToPath } from 'node:url';
 import { ALL_PLACES, PACKAGED, SHOOT_VERSION, stalePlaces, depsOf } from './baseline-lib.mjs';
 import { scanTree } from './import-graph.mjs';
 import { holdHeavyLock } from './heavy.mjs';
+import { checksDir } from './checks-dir.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SHOOT = join(HERE, 'shoot-steps.mjs');
 const SRC = join(HERE, '..', 'src');
 const LEVELS = join(HERE, '..', 'src', 'lib', 'explorer', 'levels', 'levels.json');
-const STORE = process.env.BASELINE_DIR || resolve(HERE, '..', '..', '..', 'checks', 'shots', 'baseline');
+const STORE = process.env.BASELINE_DIR || join(checksDir(), 'shots', 'baseline');
 const CONTROL_LIMIT = 0.3;   // percentage points
 
 const argv = process.argv.slice(2);
@@ -154,8 +155,8 @@ if (mode === 'compare') {
   const limit = Number(opt('limit', 1.5));
   const b = readStored(id);
   if (!b) { console.error(`${id}: no baseline at ${size}; run update --only=${id}`); process.exit(1); }
-  // stale as of the point where this branch left science-integration (the branch's own changes are what the step is about)
-  const mb = git('merge-base', 'HEAD', 'science-integration').stdout.trim();
+  // stale as of the point where this branch left main (the branch's own changes are what the step is about)
+  const mb = git('merge-base', 'HEAD', 'main').stdout.trim();
   const ref = opt('ref', mb || 'HEAD');
   const why = stale([id], ref)[id];
   if (why) { console.error(`${id}: the baseline is stale (${why}); refusing to compare. Refresh it: node scripts/baseline.mjs update <baseUrl> --only=${id}`); process.exit(1); }

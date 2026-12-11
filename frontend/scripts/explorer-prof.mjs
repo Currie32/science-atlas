@@ -7,7 +7,7 @@ await holdHeavyLock(); // one heavy job at a time (scripts/heavy.mjs)
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-const base = process.argv[2] || 'http://127.0.0.1:5173';
+const base = process.argv[2] || 'http://127.0.0.1:5231';
 const route = (process.argv[3] || 'brain,hippocampus,neurons,neuron,neuronCell,neuron,dendrite,synapse,actionPotential,synapse,membrane,ampa,membrane,synapse,dendrite,neuron,neurons,hippocampus,brain').split(',');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 // every browser this script starts is killed when the script ends, however it ends (a crash used to leave software-rendering

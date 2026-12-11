@@ -23,7 +23,7 @@ async function main() {
   const rel = p => p.startsWith(root + '/') ? p.slice(root.length + 1) : p;
   const out = ['[explorer session start]'];
 
-  // worktrees: removable = clean and HEAD already in science-integration, master or running
+  // worktrees: removable = clean and HEAD already in main (the main checkout itself is never removable)
   out.push(...await (async () => { try {
     const trees = [];
     let cur = null;
@@ -33,21 +33,20 @@ async function main() {
       else if (cur && line === 'detached') cur.branch = '(detached)';
       else if (cur && line === 'prunable' || (cur && line.startsWith('prunable'))) cur.prunable = true;
     }
-    const targets = (await Promise.all(['science-integration', 'master', 'running'].map(async b => (await okA('git', ['-C', root, 'rev-parse', '--verify', '-q', b])) ? b : null))).filter(Boolean);
+    const targets = (await okA('git', ['-C', root, 'rev-parse', '--verify', '-q', 'main'])) ? ['main'] : [];
     const info = await Promise.all(trees.filter(t => t.path !== root).map(async t => {
       if (!existsSync(t.path)) return { ...t, dirty: false, merged: false };
       const [st, ...m] = await Promise.all([runA('git', ['-C', t.path, 'status', '--porcelain']), ...targets.map(b => okA('git', ['-C', t.path, 'merge-base', '--is-ancestor', 'HEAD', b]))]);
       return { ...t, dirty: st.trim() !== '', merged: m.some(Boolean) };
     }));
-    const keep = t => t.branch === 'science-integration'; // the integration worktree is never removable
-    const removable = info.filter(t => !t.dirty && t.merged && !keep(t)), busy = info.filter(t => !removable.includes(t));
+    const removable = info.filter(t => !t.dirty && t.merged), busy = info.filter(t => !removable.includes(t));
     const l = [`worktrees: ${trees.length} (main checkout${trees.find(t => t.path === root) ? ' on ' + trees.find(t => t.path === root).branch : ''})`];
-    for (const t of busy) l.push(`  ${basename(t.path)} [${t.branch}]${t.dirty ? ' uncommitted' : keep(t) ? ' clean' : ' unmerged'}`);
+    for (const t of busy) l.push(`  ${basename(t.path)} [${t.branch}]${t.dirty ? ' uncommitted' : ' unmerged'}`);
     if (removable.length) l.push(`  removable (clean, merged): ${removable.map(t => basename(t.path)).join(', ')}`);
     return l;
   } catch { return []; } })());
 
-  // listening dev ports: owner's 5173, places-map 5198, explorer step ports 5199-5299
+  // listening dev ports: ours are 5231 (main checkout) and 5233-5249 (step worktrees); 5173 and 5203 are daves-world's, not ours
   const procs = {};
   const ports = section(() => {
     const found = [];
@@ -58,7 +57,7 @@ async function main() {
         if (m) (found[found.length - 1].ports ||= new Set()).add(+m[1]);
       }
     }
-    return found.filter(p => p.ports).map(p => ({ pid: p.pid, ports: [...p.ports].filter(n => n === 5173 || (n >= 5198 && n <= 5299)) })).filter(p => p.ports.length);
+    return found.filter(p => p.ports).map(p => ({ pid: p.pid, ports: [...p.ports].filter(n => n === 5173 || n === 5203 || (n >= 5231 && n <= 5249)) })).filter(p => p.ports.length);
   });
   if (ports.length) {
     const cwds = {};
@@ -66,9 +65,12 @@ async function main() {
     for (const line of run('lsof', ['-a', '-d', 'cwd', '-p', ports.map(p => p.pid).join(','), '-Fn']).split('\n')) {
       if (line[0] === 'p') pid = line.slice(1); else if (line[0] === 'n' && pid) cwds[pid] = line.slice(1);
     }
-    const items = ports.flatMap(p => p.ports.map(n => `${n}${cwds[p.pid] ? ' (' + basename(cwds[p.pid].replace(/\/frontend$/, '')) + ')' : ''}`));
-    out.push(`dev ports listening: ${items.sort().join(', ')}`);
-  } else out.push('dev ports listening: none of 5173, 5198-5299');
+    const label = (n, q) => `${n}${cwds[q.pid] ? ' (' + basename(cwds[q.pid].replace(/\/frontend$/, '')) + ')' : ''}`;
+    const theirs = n => n === 5173 || n === 5203;
+    const items = ports.flatMap(q => q.ports.map(n => ({ n, text: label(n, q) })));
+    const ours = items.filter(i => !theirs(i.n)).map(i => i.text), notOurs = items.filter(i => theirs(i.n)).map(i => i.n);
+    out.push(`dev ports listening: ${ours.length ? ours.sort().join(', ') : 'none of ours (5231, 5233-5249)'}${notOurs.length ? `; not ours (daves-world): ${notOurs.join(', ')}` : ''}`);
+  } else out.push('dev ports listening: none of ours (5231, 5233-5249)');
 
   // load, headless Chrome, heavy lock
   out.push(`load average: ${loadavg().map(n => n.toFixed(1)).join(' ')}`);
@@ -82,17 +84,12 @@ async function main() {
     out.push(hs ? `newest handoff: ${rel(join(checks, hs.f))} (${Math.round((Date.now() - hs.t) / 3600000)} h old)` : 'newest handoff: none');
   }
 
-  // another Claude session in integ?
-  const integ = join(root, '.claude', 'worktrees', 'integ');
-  let other = null;
-  const ln = run('lsof', ['-a', '-d', 'cwd', '-c', 'claude', '-Fn']).split('\n').filter(l => l[0] === 'n').map(l => l.slice(1));
-  if (ln.length || process.platform === 'darwin') {
-    const inInteg = ln.filter(p => p === integ || p.startsWith(integ + '/')).length;
-    const meInInteg = cwd === integ || cwd.startsWith(integ + '/');
-    other = inInteg - (meInInteg ? 1 : 0);
-  }
-  out.push(other > 0 ? `WARNING: another Claude session appears to be working in .claude/worktrees/integ (${other}). Only one coordinating session should work in integ at a time.`
-    : 'Reminder: only one coordinating session should work in .claude/worktrees/integ at a time.');
+  // another Claude session working in the main checkout (cwd there, but not inside .claude/worktrees/)?
+  const wts = join(root, '.claude', 'worktrees');
+  const inMain = p => (p === root || p.startsWith(root + '/')) && p !== wts && !p.startsWith(wts + '/');
+  const others = run('lsof', ['-a', '-d', 'cwd', '-c', 'claude', '-Fn']).split('\n').filter(l => l[0] === 'n').map(l => l.slice(1)).filter(inMain).length - (inMain(cwd) ? 1 : 0);
+  out.push(others > 0 ? `WARNING: another Claude session appears to be working in the main checkout (${others}). Only one coordinating session should work there at a time.`
+    : 'Reminder: only one coordinating session should work in the main checkout at a time; step work goes in .claude/worktrees/cd-<step>.');
   return out.slice(0, 25);
 }
 

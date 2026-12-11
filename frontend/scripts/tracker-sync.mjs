@@ -1,5 +1,5 @@
 // Keeps the Body Explorer roadmap tracker page in step with the repo.
-//   npm run tracker:sync            checks, then assembles the publish folder (<repo>/.claude/worktrees/checks/tracker)
+//   npm run tracker:sync            checks, then assembles the publish folder (<main checkout>/.claude/worktrees/checks/tracker)
 //   node scripts/tracker-sync.mjs --check    only the checks (used by check:explorer; plain node is enough)
 // The content lives in src/lib/explorer/tracker.json (now, queue, done, docs, areas); the page is src/lib/explorer/tracker/index.html.
 // "Live" is derived from the place registry (same source as docs/PLACES.md). The docs list is built from the files present.
@@ -15,6 +15,7 @@ import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { checksDir } from './checks-dir.mjs';
 import { badParents, badQuestions, badSteps, buildDocs, missingPlans, parseGitLog, staleMerges, unitText } from './tracker-lib.mjs';
 
 const FRONTEND = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -76,9 +77,8 @@ const live = [];
 const walk = n => { const p = byId.get(n.id); live.push({ id: p.id, name: p.name || p.id, scale: VIEWS[p.id] ? unitText(VIEWS[p.id].unit) : '' }); n.children.forEach(walk); };
 buildPlacesTree(places).forEach(walk);
 
-// <main checkout>/.claude/worktrees/checks/tracker, found from the git common dir so it is the same from every worktree
-const common = git('rev-parse', '--path-format=absolute', '--git-common-dir').stdout.trim();
-const OUT = join(dirname(common), '.claude', 'worktrees', 'checks', 'tracker');
+// <main checkout>/.claude/worktrees/checks/tracker (scripts/checks-dir.mjs: the same folder from every worktree)
+const OUT = join(checksDir(), 'tracker');
 for (const d of ['docs', 'plans']) rmSync(join(OUT, d), { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });
 cpSync(join(EXPLORER, 'tracker/index.html'), join(OUT, 'index.html'));

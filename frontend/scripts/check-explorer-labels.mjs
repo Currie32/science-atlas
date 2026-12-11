@@ -21,7 +21,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const args = process.argv.slice(2);
-const base = args.find(a => a.startsWith('http')) || 'http://127.0.0.1:5173';
+const base = args.find(a => a.startsWith('http')) || 'http://127.0.0.1:5231';
 const sizes = (args.find(a => a.startsWith('--sizes='))?.slice(8) || '1440x900,1100x820').split(',').map(s => s.split('x').map(Number));
 const measure = args.includes('--measure-sizes');
 const measured = [];
