@@ -8,6 +8,7 @@ How work on the Body Explorer is organised. Rules marked "owner" are standing in
 - **Sonnet subagents build.** One subagent per git worktree and branch. Run them in parallel only when their pieces do not touch the same files.
 - Every piece is reviewed by looking at its screenshots, then merged into `main`. Subagents report; they do not merge or deploy.
 - The main session never trusts a report alone: it runs the checks and opens the PNGs.
+- A step can also run in a hosted session (claude.ai/code) that pushes `cd-<step>` with `reports/<step>.md`: see [CLOUD.md](CLOUD.md).
 
 ## Where things live
 

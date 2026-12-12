@@ -23,13 +23,25 @@ function words(seg) {
 const isTmp = p => /^['"]?(\/private)?\/tmp(\/|['"]?$)/.test(p) && !HARNESS_TMP.test(p.replace(/^['"]/, ''));
 const WRITERS = new Set(['cp', 'mv', 'touch', 'mkdir', 'tee', 'curl', 'wget', 'dd', 'ln', 'install', 'rsync', 'tar', 'unzip', 'sed', 'git', 'cat']);
 
-export function check(command, { background = false } = {}) {
+// A hosted session (CLAUDE_CODE_REMOTE=true) is a fresh clone with no shared node_modules, so `npm ci` is fine there, but only
+// in this repo's own frontend/: `dir` is where the command runs (the hook's cwd, moved by `cd X` in an earlier segment or by --prefix).
+const sameDir = (a, b) => resolve(a) === resolve(b);
+function hostedCiOk(w, dir, { remote, projectDir }) {
+  if (!remote || !projectDir || w[1] !== 'ci') return false;
+  const pi = w.findIndex(a => a === '--prefix');
+  if (pi > 0 && w[pi + 1]) dir = resolve(dir || projectDir, w[pi + 1].replace(/^['"]|['"]$/g, ''));
+  return !!dir && sameDir(dir, resolve(projectDir, 'frontend'));
+}
+
+export function check(command, { background = false, remote = false, cwd = '', projectDir = '' } = {}) {
   if (typeof command !== 'string' || !command.trim()) return '';
   const plain = stripText(command);
   const noHeredoc = command.replace(/<<-?\s*(['"]?)(\w+)\1[^\n]*\n[\s\S]*?\n\s*\2\b/g, ' ');
 
+  let dir = cwd || projectDir;
   for (const seg of segments(plain)) {
     const w = words(seg);
+    if (w[0] === 'cd' && w[1]) dir = resolve(dir || '.', w[1].replace(/^['"]|['"]$/g, ''));
     // git [-c k=v | -C dir]... add / stash
     if (w[0] === 'git') {
       let i = 1;
@@ -41,7 +53,7 @@ export function check(command, { background = false } = {}) {
       if (sub === 'stash' && (rest.length === 0 || rest[0] === 'pop' || rest[0].startsWith('-') || rest[0] === 'save'))
         return 'Blocked: a bare `git stash` / `git stash pop` touches the stash shared by every worktree. Make a temporary WIP commit instead, or use `git stash push -u -m <tag>` then `git stash apply <sha>`.';
     }
-    if (w[0] === 'npm' && ['install', 'i', 'add', 'ci'].includes(w[1]))
+    if (w[0] === 'npm' && ['install', 'i', 'add', 'ci'].includes(w[1]) && !hostedCiOk(w, dir, { remote, projectDir }))
       return 'Blocked: never `npm install` (or i/add/ci) without the owner\'s OK. Installs run only in the main checkout\'s frontend/ (`npm --prefix <main checkout>/frontend install`); node_modules in a step worktree is a shared symlink. Ask the main session if a dependency is missing.';
   }
 
@@ -87,7 +99,12 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     let msg = '';
     try {
       const input = JSON.parse(raw);
-      if (input.tool_name === 'Bash') msg = check(input.tool_input?.command, { background: !!input.tool_input?.run_in_background });
+      if (input.tool_name === 'Bash') msg = check(input.tool_input?.command, {
+        background: !!input.tool_input?.run_in_background,
+        remote: process.env.CLAUDE_CODE_REMOTE === 'true',
+        cwd: input.cwd || process.cwd(),
+        projectDir: process.env.CLAUDE_PROJECT_DIR || '',
+      });
     } catch { /* unreadable input: never block */ }
     if (msg) { console.error(msg); process.exit(2); }
     process.exit(0);

@@ -10,6 +10,7 @@ In `frontend/src/lib/explorer/`:
 - `docs/WORKFLOW.md` (worktrees, ports, commits, merges, deploys, headless runs)
 - `docs/CHECKS.md` (every check and its command)
 - `docs/ADDING-A-LEVEL.md` (how a step is built and the report format)
+- `docs/CLOUD.md` (running a step in a hosted session, and taking it back)
 - `SPEC.md`: Principles, "Consistent across levels", "Level packages", "How to migrate a level", Labels
 - `docs/DECISIONS.md` (what the owner has decided)
 - the newest `HANDOFF-*.md` in `.claude/worktrees/checks/`, if there is one (git-ignored scratch folder in the main checkout)

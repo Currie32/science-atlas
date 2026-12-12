@@ -1,0 +1,31 @@
+# Running a step hosted (claude.ai/code, `claude --cloud`)
+
+A hosted session works on a fresh clone of the public repo and can build one explorer step end to end: install, bake, run the checks (headless Chrome included), commit, push a `cd-<step>` branch with a report. The main session (local) reviews, merges and deploys. Not yet proven by a trial step (needs the environment below).
+
+## Environment settings (the owner sets these once on claude.ai/code; they are not in the repo)
+- Network: "Limited", with package managers plus `api.crossref.org` and `www.ebi.ac.uk`.
+- Env vars: `CHROME=/usr/bin/google-chrome`, `BASH_MAX_TIMEOUT_MS=1800000`.
+- No secrets needed. Node 22 and Chrome are preinstalled in the image.
+
+## What happens at session start
+`scripts/cloud-session-start.sh` (a second `SessionStart` hook in `.claude/settings.json`) does nothing unless `CLAUDE_CODE_REMOTE=true`. Hosted, it prints one line per stage and fails loudly:
+1. `npm ci --no-audit --no-fund` in `frontend/` if `node_modules` is missing (the guard hook allows `npm ci` only when `CLAUDE_CODE_REMOTE=true` and only in this clone's `frontend/`; `npm install` stays blocked).
+2. `npm run bake:levels` (the level packages in `frontend/public/explorer/levels/` are git-ignored).
+3. `mkdir -p .claude/worktrees/checks/chrome-tmp` at the repo root (Chrome's TMPDIR).
+
+Timing: not measured in this step. A cold bake of all packages takes minutes on a laptop (a repeat run, with nothing changed, takes seconds); expect the whole start to take several minutes on the VM.
+
+## The hosted agent's job
+- Read `CLAUDE.md` and the step plan. Work on branch `cd-<step>` from `main`.
+- Build the step; run the checks the plan lists (CHECKS.md). Shots are shot with `CHROME` set; there is no baseline from the main checkout, so say so in the report.
+- Write `reports/<step>.md` in the report format of [ADDING-A-LEVEL.md](ADDING-A-LEVEL.md) ("Report format"), plus the shot paths. Commit shots under `reports/<step>/` only if they are small PNGs, at most 10 and 3 MB in all.
+- Push the branch `cd-<step>`. Never merge, never deploy, never push `main`.
+
+## How the main session takes it back
+`git fetch origin cd-<step>`, read `reports/<step>.md`, look at the shots, then `scripts/new-step.sh` a local worktree from that branch for its own checks (bake, related tests, shots against the baseline), and merge as usual. Remove `reports/<step>*` when merging, or keep the report in `reports/` if the owner wants a record.
+
+## Rules that differ from local
+- No lock contention: one session per VM, so `npm run heavy` never waits. `frontend/scripts/checks-dir.mjs` resolves to `<clone>/.claude/worktrees/checks` (the clone's own `.git` is the common dir).
+- Ports are free (use 5231 for the dev server). Background dev servers die when the VM idles: restart them before each shot run.
+- Software rendering only. No `/Users/...` paths in anything committed.
+- Never deploy from a hosted session.
