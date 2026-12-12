@@ -78,15 +78,6 @@
       "step": "building",
       "activity": "A Sonnet agent is building it in its own worktree.",
       "updated": "11 Dec 2026"
-    },
-    {
-      "id": "p6a",
-      "title": "Body proportions and outline (6a)",
-      "plan": "plans/whole-body/6a-body-proportions.md",
-      "summary": "Sourced adult proportions and the body’s outline as pure code, with where the brain sits in the head.",
-      "step": "building",
-      "activity": "A Sonnet agent is building it in its own worktree.",
-      "updated": "11 Dec 2026"
     }
   ],
   "queue": [
@@ -382,6 +373,11 @@
     }
   ],
   "done": [
+    {
+      "when": "11 Dec",
+      "title": "Body proportions and outline (6a)",
+      "d": "Sourced adult proportions (ANSUR II men, 175.6 cm) and the body's outline as pure code (kit/body.js), with where the brain sits in the head. The brain box is a placeholder until 6-0's sourced width."
+    },
     {
       "when": "11 Dec",
       "title": "M5: hosted sessions can build a step",
