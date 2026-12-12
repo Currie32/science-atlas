@@ -62,15 +62,6 @@
   ],
   "now": [
     {
-      "id": "k5",
-      "title": "Kit: a general packer for new cells (k5)",
-      "plan": "plans/v1/kit-k5.md",
-      "summary": "Places organelles in any cell shape from sourced counts, ready for glia and the heart's cells.",
-      "step": "building",
-      "activity": "A Sonnet agent is building it in its own worktree.",
-      "updated": "11 Dec 2026"
-    },
-    {
       "id": "tour-target",
       "title": "Tour steps keep their framed point",
       "plan": "plans/complete-detail/tour-target.md",
@@ -373,6 +364,11 @@
     }
   ],
   "done": [
+    {
+      "when": "11 Dec",
+      "title": "Kit: a general packer for new cells (k5)",
+      "d": "The general cell packer: places mitochondria, lysosomes, peroxisomes and vesicles in any cell shape from counts or volume fractions, no overlaps, seeded; proved on a test cell (1,472 pieces in 0.25 s). Ready for glia."
+    },
     {
       "when": "11 Dec",
       "title": "M5: this repo’s CLAUDE.md",
