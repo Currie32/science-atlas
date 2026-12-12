@@ -93,7 +93,7 @@ for (const place of PLACES) {
     await shot(`${place}-2-after-WS`);
     // (3) wheel out, one notch a frame, for up to WHEELF frames
     // aim the wheel at a point where the canvas itself is the top element (labels can cover the centre): search outward from the centre, within the middle 60 %, in steps of about 4 % of the canvas
-    const rect = JSON.parse(await ev(`(() => {
+    const pickJs = `(() => {
       const cv = document.querySelector("canvas"), r = cv.getBoundingClientRect();
       const cx = r.x + r.width / 2, cy = r.y + r.height / 2, step = 0.04, maxK = Math.round(0.3 / step);
       const hit = (x, y) => document.elementFromPoint(x, y) === cv;
@@ -106,17 +106,22 @@ for (const place of PLACES) {
         }
       }
       return JSON.stringify(pick ? { x: pick.x, y: pick.y, centre: pick.k === 0, found: true } : { x: cx, y: cy, centre: true, found: false });
-    })()`));
+    })()`;
+    let rect = JSON.parse(await ev(pickJs));
     notes.push(rect.found ? `wheel at (${rect.x.toFixed(0)}, ${rect.y.toFixed(0)})${rect.centre ? ' centre' : ' off-centre'}` : `wheel at centre (${rect.x.toFixed(0)}, ${rect.y.toFixed(0)}): no free canvas point found`);
     await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: rect.x, y: rect.y });
     let left = null, last = null, still = 0;
+    let moved = 0;
     for (let k = 0; k < WHEELF; k++) {
+      // labels move as the camera does: re-pick the point before each notch
+      const r2 = JSON.parse(await ev(pickJs)); if (Math.hypot(r2.x - rect.x, r2.y - rect.y) > 1) moved++; rect = r2;
       await send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: rect.x, y: rect.y, deltaX: 0, deltaY: 300 });
       await frames(1); s = await state();
       if (s.p !== place) { left = s.p; break; }
       if (last && Math.hypot(...s.cam.map((v, i) => v - last[i])) < 1e-9 * o.size) still++; else still = 0;
       last = s.cam;
     }
+    if (moved) notes.push(`wheel point re-picked ${moved} times, last (${rect.x.toFixed(0)}, ${rect.y.toFixed(0)})`);
     if (left) {
       ok = false; notes.push(`wheel out CHANGED THE LEVEL -> ${left} (levels change only by a button)`);
     } else {
