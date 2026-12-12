@@ -89,7 +89,7 @@ function build() {
   const baseRadius = baseRadiusOf;
 
   // ---- cortex ----
-  let g = new THREE.IcosahedronGeometry(1, 52);
+  let g = new THREE.IcosahedronGeometry(1, 68);   // finer than before: the wider hemisphere stretches the triangles and the lobe borders would show teeth
   g.deleteAttribute('uv'); g.deleteAttribute('normal');
   g = mergeVertices(g, 1e-4);
   const P = g.attributes.position, n = P.count;
