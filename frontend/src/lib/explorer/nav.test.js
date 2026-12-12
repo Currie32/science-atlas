@@ -269,3 +269,24 @@ describe('chip names', () => {
     expect(NAV.shortName({ id: 'y', name: 'Other' })).toBe('Other');
   });
 });
+
+describe('keepTarget (tour steps keep their framed point)', () => {
+  it('a hit near the target retargets', () => {
+    expect(NAV.keepTarget(10, 10)).toBe(false);
+    expect(NAV.keepTarget(14, 10)).toBe(false);
+    expect(NAV.keepTarget(7, 10)).toBe(false);
+  });
+  it('a far or much nearer hit keeps the target', () => {
+    expect(NAV.keepTarget(16, 10)).toBe(true);
+    expect(NAV.keepTarget(1000, 10)).toBe(true);
+    expect(NAV.keepTarget(6, 10)).toBe(true);
+  });
+  it('no hit (or a bad distance) keeps the target', () => {
+    expect(NAV.keepTarget(null, 10)).toBe(true);
+    expect(NAV.keepTarget(undefined, 10)).toBe(true);
+    expect(NAV.keepTarget(10, 0)).toBe(true);
+  });
+  it('does not depend on the unit', () => {
+    for (const s of SCALES) { expect(NAV.keepTarget(1.2 * s, s)).toBe(false); expect(NAV.keepTarget(3 * s, s)).toBe(true); }
+  });
+});

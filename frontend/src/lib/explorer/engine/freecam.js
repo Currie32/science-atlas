@@ -131,8 +131,8 @@ export function createFreeCam(c, camera) {
       if (best < Infinity) info.dNear = best;
       else { const b = bounds(); info.dNear = Math.max(0.5 * camera.position.distanceTo(b.center), stopDistance()); }
     }
-    // the target sits on the surface at the centre of the view (so the scale bar and the labels measure what you look at)
-    if (centre !== null && !c.fly && !pointerActive()) retarget(centre);
+    // the target sits on the surface at the centre of the view (so the scale bar and the labels measure what you look at); in a guided step a hit far from the step's own target is ignored (NAV.keepTarget)
+    if (centre !== null && !c.fly && !pointerActive() && !(guided() && NAV.keepTarget(centre, focus()))) retarget(centre);
   }
   function retarget(dist) {
     if (Math.abs(dist - focus()) < 1e-4 * dist) return;   // no churn from rounding or from tiny wobbles of the surface

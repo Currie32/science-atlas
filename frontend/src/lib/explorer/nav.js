@@ -15,6 +15,16 @@ const UP = new THREE.Vector3(0, 1, 0);
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3();
 const _q = new THREE.Quaternion();
 
+// ---------- the tour target ----------
+// In a guided step the target is the step's own framed point. The surface at the centre of the view (hitDist, null when nothing is hit)
+// moves it only when it lies about as far as the target already is (within TOUR_KEEP_RATIO either way); a hit much farther away is another
+// object behind the subject (a far copy of it, the wall of the scene) and a much nearer one is something in front of it.
+export const TOUR_KEEP_RATIO = 1.5;
+export function keepTarget(hitDist, focusDist, ratio = TOUR_KEEP_RATIO) {
+  if (hitDist === null || hitDist === undefined || !(hitDist > 0) || !(focusDist > 0)) return true;
+  return hitDist > focusDist * ratio || hitDist < focusDist / ratio;
+}
+
 // ---------- the camera frame ----------
 export function forwardOf(pos, target, out = new THREE.Vector3()) { return out.subVectors(target, pos).normalize(); }
 // right and up of a camera that looks from pos to target with world up (0,1,0)
