@@ -2948,5 +2948,28 @@
     "url": "https://doi.org/10.1126/science.1059493",
     "verified": "2026-11-29",
     "note": "Cited for the structure of the 10-subunit yeast RNA polymerase II and for RNA leaving near its carboxyl-terminal repeat domain. Abstract read. The size drawn (about 15 nm) is a low-detail stand-in, not taken from the abstract."
+  },
+  "lancaster-2007": {
+    "id": "lancaster-2007",
+    "type": "article",
+    "authors": [
+      "Lancaster JL",
+      "Tordesillas-Gutierrez D",
+      "Martinez M",
+      "Salinas F",
+      "Evans A",
+      "Zilles K",
+      "Mazziotta JC",
+      "Fox PT"
+    ],
+    "title": "Bias between MNI and Talairach coordinates analyzed using the ICBM-152 brain template",
+    "container": "Human Brain Mapping",
+    "year": 2007,
+    "volume": "28",
+    "pages": "1194-1205",
+    "doi": "10.1002/hbm.20345",
+    "url": "https://doi.org/10.1002/hbm.20345",
+    "verified": "2026-12-11",
+    "note": "Table I (Cerebral dimensions of brain templates): left-right 136 mm, front-back 172 mm, top-bottom 118 mm for the Talairach 1988 atlas brain; 144, 180 and 132 mm for the ICBM-152 average. Read in the open-access full text. Used for the brain level's hemisphere width (68 to 72 mm from the midline)."
   }
 }

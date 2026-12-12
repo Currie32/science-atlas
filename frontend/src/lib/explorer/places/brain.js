@@ -10,7 +10,14 @@ import { makeNoise3 } from '../kit/noise.js';
 import { tubeGeometry, smoothPoints } from '../kit/tube.js';
 import { VIEWS } from './layout.js';
 
-const C0 = [0, 0.1, 0], A = 6.0, B = 3.45, Cz = 3.0;
+// Width: an adult brain is 136 to 144 mm wide (Lancaster et al. 2007, Table I: Talairach 1988 atlas 136, ICBM-152 average 144 mm),
+// 172 to 180 mm long and 118 to 132 mm high, so a hemisphere reaches 68 to 72 mm from the midline. Cz is set so the built cortex
+// reaches about 7.0 cm (5.6 units; the folds take about 0.1 off the smooth Cz). Length (A, 12 units + cerebellum = 15.6 cm built) and height (B, 11.3 cm built) are 9 to 13 %
+// and 4 to 15 % short of those figures; they are left as they are in this step.
+const CZ_OLD = 3.0;
+const C0 = [0, 0.1, 0], A = 6.0, B = 3.45, Cz = 5.7;
+const K = Cz / CZ_OLD;   // every z inside the hemisphere (hippocampus, entorhinal, cerebellum) and the fold noise's z scale with this
+export const HEMI_CM_PER_UNIT = 1.25;
 const U_T = new THREE.Vector3(-0.3, -0.85, 0.45).normalize();
 
 // polylines in the lateral (x, y) plane
@@ -52,23 +59,34 @@ export function lobeAt(x, y) {
   return 'parietal';
 }
 
+// radius of the smooth hemisphere in direction d (no folds)
+function baseRadiusOf(dx, dy, dz) {
+  const az = Math.abs(dz);
+  let R = 1 / Math.sqrt((dx / A) ** 2 + (dy / B) ** 2 + (az / Cz) ** 2);
+  const ang = Math.acos(Math.max(-1, Math.min(1, dx * U_T.x + dy * U_T.y + dz * U_T.z)));
+  R *= 1 + 0.34 * Math.exp(-((ang / 0.58) ** 2));
+  // the frontal pole is blunt, the occipital pole tapers a little
+  R *= 1 - 0.05 * Math.max(0, dx) ** 2 / 4;
+  return R;
+}
+
 const LOBE_COLOR = { frontal: 0xeab3a0, parietal: 0xe6cb96, temporal: 0x6fa9d0, occipital: 0xb9cfa2 };
+
+// the hippocampus tube's control points (x, y as before; z scaled with the hemisphere)
+export const HIP_CTRL = [[-1.7, -1.55, 1.15], [-0.5, -2.0, 1.2], [0.9, -1.95, 1.15], [2.2, -1.45, 1.05], [3.1, -0.55, 0.9], [3.35, 0.7, 0.75], [3.0, 1.75, 0.6]]
+  .map(([x, y, z]) => [x, y, z * K]);
+// is a point inside the smooth (unfolded) hemisphere?
+export function insideSmooth(x, y, z) {
+  const dx = x - C0[0], dy = y - C0[1], dz = z - C0[2], l = Math.hypot(dx, dy, dz);
+  return l < baseRadiusOf(dx / l, dy / l, dz / l);
+}
 
 function build() {
   const noise = makeNoise3(11);
   const root = new THREE.Group();
   const parts = [];
 
-  // radius of the smooth hemisphere in direction d (no folds)
-  const baseRadius = (dx, dy, dz) => {
-    const az = Math.abs(dz);
-    let R = 1 / Math.sqrt((dx / A) ** 2 + (dy / B) ** 2 + (az / Cz) ** 2);
-    const ang = Math.acos(Math.max(-1, Math.min(1, dx * U_T.x + dy * U_T.y + dz * U_T.z)));
-    R *= 1 + 0.34 * Math.exp(-((ang / 0.58) ** 2));
-    // the frontal pole is blunt, the occipital pole tapers a little
-    R *= 1 - 0.05 * Math.max(0, dx) ** 2 / 4;
-    return R;
-  };
+  const baseRadius = baseRadiusOf;
 
   // ---- cortex ----
   let g = new THREE.IcosahedronGeometry(1, 52);
@@ -80,11 +98,12 @@ function build() {
     let dx = P.getX(i), dy = P.getY(i), dz = P.getZ(i);
     const R = baseRadius(dx, dy, dz);
     let x = C0[0] + dx * R, y = C0[1] + dy * R, z = C0[2] + dz * R;
+    const zn = z / K;   // the folds are sampled at the old z scale, so gyri and sulci keep their proportions on the wider hemisphere
     // folds: narrow valleys (sulci) between broad ridges (gyri)
-    const r1 = noise.ridged(x * 0.62 + 3, y * 0.62, z * 0.62, 2), r2 = noise.ridged(x * 1.5, y * 1.5 + 5, z * 1.5, 2);
+    const r1 = noise.ridged(x * 0.62 + 3, y * 0.62, zn * 0.62, 2), r2 = noise.ridged(x * 1.5, y * 1.5 + 5, zn * 1.5, 2);
     let depth = 0.34 * Math.pow(r1, 2.4) + 0.09 * Math.pow(r2, 2);
     // the explicit grooves
-    const lat = Math.max(0, Math.min(1, (z + 1) / 2));
+    const lat = Math.max(0, Math.min(1, (zn + 1) / 2));
     depth += 0.7 * Math.exp(-((distToPoly(x, y, LATERAL) / 0.2) ** 2)) * lat;
     depth += 0.42 * Math.exp(-((distToPoly(x, y, CENTRAL) / 0.14) ** 2)) * lat;
     const k = (R - depth) / R;
@@ -133,7 +152,7 @@ function build() {
 
   // ---- the explicit sulci as thin dark lines lying in the grooves ----
   const surfaceZ = (x, y) => {
-    let lo = 0, hi = 6;
+    let lo = 0, hi = 10;
     for (let i = 0; i < 28; i++) {
       const z = (lo + hi) / 2, dx = x - C0[0], dy = y - C0[1], dz = z - C0[2], l = Math.hypot(dx, dy, dz);
       if (l < baseRadius(dx / l, dy / l, dz / l)) lo = z; else hi = z;
@@ -155,7 +174,7 @@ function build() {
       const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
       const ridge = 0.045 * Math.sin(y * 17 + noise(x * 2, 0, z * 2) * 2.2) + 0.02 * Math.sin(y * 41 + x * 3);
       const r = 1 + ridge;
-      p.setXYZ(i, x * r * 2.15, y * r * 1.1, Math.max(z * r * 1.7, 0) + 0);
+      p.setXYZ(i, x * r * 2.15, y * r * 1.1, Math.max(z * r * 1.7 * K, 0) + 0);
     }
     cg.computeVertexNormals();
   }
@@ -171,7 +190,7 @@ function build() {
   root.add(stem);
 
   // ---- hippocampus: a curved structure in the medial temporal lobe ----
-  const hipPts = smoothPoints([[-1.7, -1.55, 1.15], [-0.5, -2.0, 1.2], [0.9, -1.95, 1.15], [2.2, -1.45, 1.05], [3.1, -0.55, 0.9], [3.35, 0.7, 0.75], [3.0, 1.75, 0.6]], 60);
+  const hipPts = smoothPoints(HIP_CTRL, 60);
   const hipo = new THREE.Mesh(
     tubeGeometry(hipPts, u => 0.36 - 0.14 * u + 0.05 * Math.sin(u * 20), 22, true),
     phys(0xd9482a, { r: 0.45, cc: 0.3, sh: 0, em: 0x7a2208, ei: 0.5 }));
@@ -179,8 +198,8 @@ function build() {
 
   // ---- entorhinal cortex: a patch on the medial surface of the anterior temporal lobe ----
   const ento = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 20), phys(0x2f9c8c, { r: 0.45, cc: 0.4, sh: 0, em: 0x0a3b34, ei: 0.25 }));
-  ento.scale.set(0.55, 0.3, 0.4);
-  ento.position.set(-1.9, -2.55, 1.0);
+  ento.scale.set(0.55, 0.3, 0.4 * K);
+  ento.position.set(-1.9, -2.55, 1.0 * K);
   root.add(ento);
 
   const T = {
@@ -214,7 +233,7 @@ register({
   span: VIEWS.brain.span,
   camera: { ...VIEWS.brain.camera, minDist: 3, maxDist: 34 },
   nav: {
-    // built extent from C0, A, B, Cz, cerebellum and brainstem (~12.5 x 9.0 x 3.1 units = 15.6 x 11.3 x 3.9 cm); z >= 0 keeps camera in front of medial cut face, +z reaches 1.7x zoom-out
+    // built extent from C0, A, B, Cz, cerebellum and brainstem (~12.5 x 9.0 x 5.6 units = 15.6 x 11.3 x 7.0 cm); z >= 0 keeps camera in front of medial cut face, +z reaches 1.7x zoom-out
     bounds: { min: [-7.0, -6.5, 0], max: [8.0, 4.5, 31] },
   },
   fitWidth: 15,

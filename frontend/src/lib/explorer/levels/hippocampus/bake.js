@@ -189,7 +189,7 @@ function placeDescriptor() {
       // built extent from LENGTH (35.5 units = 42.6 mm), CRUS (14) and OUTLINE in kit/hippoOrgan.js, sphere covering step-1 rotation and 1.7x zoom-out
       bounds: { radius: 30 },
     },
-    anchor: anchorFor('brain', 'hippocampus', [1.3, -1.9, 1.15]),
+    anchor: anchorFor('brain', 'hippocampus', [1.3, -1.9, 2.13]),   // z: the brain's hippocampus tube at x 1.3 (places/brain.js HIP_CTRL, z scaled 1.9 for the real hemisphere width)
     fitWidth: 12.5,
     timeline,
     points: { ca1Anchor: CA1_ANCHOR },   // named points other levels hang things on (places/neurons.js)
