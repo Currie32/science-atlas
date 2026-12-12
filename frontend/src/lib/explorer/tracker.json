@@ -71,15 +71,6 @@
       "updated": "11 Dec 2026"
     },
     {
-      "id": "m5-claude",
-      "title": "M5: this repo’s CLAUDE.md",
-      "plan": "plans/science-atlas/m5-claude-md.md",
-      "summary": "A short CLAUDE.md at the repository root with the owner’s rules and pointers to the docs, so any session (local now, hosted later) starts right.",
-      "step": "building",
-      "activity": "A Sonnet agent is building it in its own worktree.",
-      "updated": "11 Dec 2026"
-    },
-    {
       "id": "tour-target",
       "title": "Tour steps keep their framed point",
       "plan": "plans/complete-detail/tour-target.md",
@@ -382,6 +373,11 @@
     }
   ],
   "done": [
+    {
+      "when": "11 Dec",
+      "title": "M5: this repo’s CLAUDE.md",
+      "d": "CLAUDE.md at the repository root: the owner's rules in short, with links to the docs; hosted agents are the next M5 step."
+    },
     {
       "when": "10 Dec",
       "title": "M3: the Science Atlas website is live",
