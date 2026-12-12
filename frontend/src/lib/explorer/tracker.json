@@ -62,24 +62,6 @@
   ],
   "now": [
     {
-      "id": "tour-target",
-      "title": "Tour steps keep their framed point",
-      "plan": "plans/complete-detail/tour-target.md",
-      "summary": "Found in 2c2: when something visible sits far behind a tour step's subject, the view centre jumps onto it, so the scale bar and the turning point refer to the far object. Keep the step's own target unless the hit is near it.",
-      "step": "merged",
-      "activity": "Merged: in a tour step the view centre now ignores a hit far behind or in front of the step's subject. The 10 nm reading from 2c2 did not reproduce, so it waits for the next full check and deploy.",
-      "updated": "11 Dec 2026"
-    },
-    {
-      "id": "p6-0",
-      "title": "The brain at its real width (6-0)",
-      "plan": "plans/whole-body/6-0-brain-width.md",
-      "summary": "The brain level’s hemisphere widened to real proportions, with the hippocampus moved to its true depth.",
-      "step": "merged",
-      "activity": "Merged: the brain is 7.0 cm wide per hemisphere (Lancaster 2007), the hippocampus 2.7 cm from the midline; the full check is running before the deploy.",
-      "updated": "11 Dec 2026"
-    },
-    {
       "id": "p6b",
       "title": "The brain generator moves into the kit (6b)",
       "plan": "plans/whole-body/6b-brain-kit.md",
@@ -390,6 +372,16 @@
     }
   ],
   "done": [
+    {
+      "when": "11 Dec",
+      "title": "Tour steps keep their framed point",
+      "d": "Live: in a tour step the view centre ignores a hit far behind or in front of the subject (the 10 nm reading did not reproduce)."
+    },
+    {
+      "when": "11 Dec",
+      "title": "The brain at its real width (6-0)",
+      "d": "Live: the brain is 7.0 cm wide per hemisphere (Lancaster 2007), the hippocampus 2.7 cm from the midline."
+    },
     {
       "when": "11 Dec",
       "title": "Body proportions and outline (6a)",
