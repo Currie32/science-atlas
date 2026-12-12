@@ -1760,6 +1760,30 @@
    "verified": "2026-11-29"
   },
   {
+   "id": "source:lancaster-2007",
+   "kind": "source",
+   "label": "Lancaster JL et al. (2007) Bias between MNI and Talairach coordinates analyzed using the ICBM-152 brain template",
+   "type": "article",
+   "authors": [
+    "Lancaster JL",
+    "Tordesillas-Gutierrez D",
+    "Martinez M",
+    "Salinas F",
+    "Evans A",
+    "Zilles K",
+    "Mazziotta JC",
+    "Fox PT"
+   ],
+   "title": "Bias between MNI and Talairach coordinates analyzed using the ICBM-152 brain template",
+   "container": "Human Brain Mapping",
+   "year": 2007,
+   "volume": "28",
+   "pages": "1194-1205",
+   "doi": "10.1002/hbm.20345",
+   "url": "https://doi.org/10.1002/hbm.20345",
+   "verified": "2026-12-11"
+  },
+  {
    "id": "source:li-2005",
    "kind": "source",
    "label": "Li G et al. (2005) Rapid spontaneous accessibility of nucleosomal DNA",

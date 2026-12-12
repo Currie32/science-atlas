@@ -2987,5 +2987,28 @@
     "url": null,
     "verified": "2026-12-11",
     "note": "A textbook, so no DOI here (the publisher's chapter DOIs, 10.1002/9780470549148, were found in Crossref on 2026-12-11). Chapter 4, Anthropometry, reports the segment fractions of body height of Drillis, Contini and Bluestein (1964, Artificial Limbs 8:44-66, as cited in the open-access papers named below). The book itself was not read: two of its figures (thigh 0.245 H, forearm 0.146 H) were checked as quoted in open-access papers (PMC9602786, PMC4014438) and are used only as cross-checks."
+  },
+  "lancaster-2007": {
+    "id": "lancaster-2007",
+    "type": "article",
+    "authors": [
+      "Lancaster JL",
+      "Tordesillas-Gutierrez D",
+      "Martinez M",
+      "Salinas F",
+      "Evans A",
+      "Zilles K",
+      "Mazziotta JC",
+      "Fox PT"
+    ],
+    "title": "Bias between MNI and Talairach coordinates analyzed using the ICBM-152 brain template",
+    "container": "Human Brain Mapping",
+    "year": 2007,
+    "volume": "28",
+    "pages": "1194-1205",
+    "doi": "10.1002/hbm.20345",
+    "url": "https://doi.org/10.1002/hbm.20345",
+    "verified": "2026-12-11",
+    "note": "Table I (Cerebral dimensions of brain templates): left-right 136 mm, front-back 172 mm, top-bottom 118 mm for the Talairach 1988 atlas brain; 144, 180 and 132 mm for the ICBM-152 average. Read in the open-access full text. Used for the brain level's hemisphere width (68 to 72 mm from the midline)."
   }
 }
