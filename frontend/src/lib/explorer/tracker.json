@@ -100,7 +100,7 @@
       "area": "explore",
       "title": "Whole-body top level (phase 6)",
       "summary": "The body's outline with the brain hung inside the head at true size, and a simple outer shape for every organ where it belongs, replaced as each slice is built (v1 phase 1).",
-      "plan": "plans/PLAN-free-exploration.md"
+      "plan": "plans/PLAN-whole-body.md"
     },
     {
       "id": "p1",
@@ -699,7 +699,49 @@
       "title": "Science Atlas: own repo and website",
       "blurb": "How the Body Explorer moves to its own public repo and Firebase site, as the start of the Science Atlas project.",
       "path": "plans/PLAN-science-atlas-repo.md"
+    },
+    {
+      "path": "plans/PLAN-whole-body.md",
+      "title": "The whole body as the top level",
+      "blurb": "Phase 6: a true-size body with the brain in the head and every major organ, in seven small steps (draft for the owner)."
     }
   ],
-  "questions": []
+  "questions": [
+    {
+      "id": "p6-brain-width",
+      "asked": "2026-12-11",
+      "question": "Today’s brain is about half as wide as a real one. Should it be widened to real proportions before it goes inside a true-size head?",
+      "context": "At true size the mirrored brain would leave a gap of about 3 cm each side of the skull. Widening changes the brain level’s picture, so the hippocampus anchor and labels get rechecked. Recommendation: widen it first.",
+      "plan": "plans/PLAN-whole-body.md",
+      "item": "p6",
+      "options": [
+        "Widen it first",
+        "Keep it for now",
+        "Widen only the body’s copy"
+      ]
+    },
+    {
+      "id": "p6-default-start",
+      "asked": "2026-12-11",
+      "question": "Once the body has its organs (step 6g), should the page open on the whole body instead of the brain?",
+      "plan": "plans/PLAN-whole-body.md",
+      "item": "p6",
+      "options": [
+        "Yes, switch then",
+        "Stay on the brain"
+      ]
+    },
+    {
+      "id": "p6-organs-now",
+      "asked": "2026-12-11",
+      "question": "Should the whole body get a real-looking outer shape for every major organ now (steps 6e and 6f), or only organs as each slice is built?",
+      "context": "The v1 plan says every organ now; the older free-exploration plan said organs only with their slices. The draft follows v1.",
+      "plan": "plans/PLAN-whole-body.md",
+      "item": "p6",
+      "options": [
+        "Every organ now",
+        "Only with their slices"
+      ]
+    }
+  ]
 }
