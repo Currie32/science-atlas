@@ -69,6 +69,24 @@
       "step": "merged",
       "activity": "Merged: in a tour step the view centre now ignores a hit far behind or in front of the step's subject. The 10 nm reading from 2c2 did not reproduce, so it waits for the next full check and deploy.",
       "updated": "11 Dec 2026"
+    },
+    {
+      "id": "p6-0",
+      "title": "The brain at its real width (6-0)",
+      "plan": "plans/whole-body/6-0-brain-width.md",
+      "summary": "The brain level’s hemisphere widened to real proportions, with the hippocampus moved to its true depth.",
+      "step": "building",
+      "activity": "A Sonnet agent is building it in its own worktree.",
+      "updated": "11 Dec 2026"
+    },
+    {
+      "id": "p6a",
+      "title": "Body proportions and outline (6a)",
+      "plan": "plans/whole-body/6a-body-proportions.md",
+      "summary": "Sourced adult proportions and the body’s outline as pure code, with where the brain sits in the head.",
+      "step": "building",
+      "activity": "A Sonnet agent is building it in its own worktree.",
+      "updated": "11 Dec 2026"
     }
   ],
   "queue": [
@@ -699,45 +717,8 @@
     {
       "path": "plans/PLAN-whole-body.md",
       "title": "The whole body as the top level",
-      "blurb": "Phase 6: a true-size body with the brain in the head and every major organ, in seven small steps (draft for the owner)."
+      "blurb": "Phase 6: a true-size body with the brain in the head and every major organ, in eight small steps; agreed 11 December."
     }
   ],
-  "questions": [
-    {
-      "id": "p6-brain-width",
-      "asked": "2026-12-11",
-      "question": "Today’s brain is about half as wide as a real one. Should it be widened to real proportions before it goes inside a true-size head?",
-      "context": "At true size the mirrored brain would leave a gap of about 3 cm each side of the skull. Widening changes the brain level’s picture, so the hippocampus anchor and labels get rechecked. Recommendation: widen it first.",
-      "plan": "plans/PLAN-whole-body.md",
-      "item": "p6",
-      "options": [
-        "Widen it first",
-        "Keep it for now",
-        "Widen only the body’s copy"
-      ]
-    },
-    {
-      "id": "p6-default-start",
-      "asked": "2026-12-11",
-      "question": "Once the body has its organs (step 6g), should the page open on the whole body instead of the brain?",
-      "plan": "plans/PLAN-whole-body.md",
-      "item": "p6",
-      "options": [
-        "Yes, switch then",
-        "Stay on the brain"
-      ]
-    },
-    {
-      "id": "p6-organs-now",
-      "asked": "2026-12-11",
-      "question": "Should the whole body get a real-looking outer shape for every major organ now (steps 6e and 6f), or only organs as each slice is built?",
-      "context": "The v1 plan says every organ now; the older free-exploration plan said organs only with their slices. The draft follows v1.",
-      "plan": "plans/PLAN-whole-body.md",
-      "item": "p6",
-      "options": [
-        "Every organ now",
-        "Only with their slices"
-      ]
-    }
-  ]
+  "questions": []
 }

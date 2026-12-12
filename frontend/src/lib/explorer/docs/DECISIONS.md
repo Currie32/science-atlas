@@ -4,6 +4,11 @@ Short dated entries, newest first within each group. Each has the decision, why,
 
 ## How we build
 
+### 2026-12-11: the whole body as the top level: real brain width, every organ now, then open on the body
+- **Decision.** The owner's answers to the p6 plan: (1) widen the brain level's hemisphere to real proportions before it goes inside a true-size head (it was about half as wide as a real one); (2) every major organ gets a real-looking outer shape in the body level now, replaced as each organ's slice is built (as `PLAN-v1.md` says; supersedes the free-exploration plan's "organs only with their slices"); (3) once the body has its organs (step 6g), the page opens on the whole body instead of the brain.
+- **Why.** True size and consistency: the brain must fit its own head, and the body level should show the whole body, not only the nervous system.
+- **Where.** `plans/PLAN-whole-body.md`, `plans/whole-body/`.
+
 ### 2026-12-10: the explorer has its own public repo (Science Atlas)
 - **Decision.** The Body Explorer moved, with its history, to its own public repo, Science Atlas (github.com/Currie32/science-atlas, MIT). The main checkout on `main` is the integration checkout: steps merge there, it holds `node_modules`, and its baked packages are the ones step worktrees link. Step worktrees are `.claude/worktrees/cd-<step>`, made from `main`. The explorer is at `/` (deep links `/#<place>`). The site is https://science-atlas-32.web.app (M3, 10 December 2026), and the owner's standing deploy rule applies to it (confirmed 10 December 2026).
 - **Why.** The explorer is the start of a bigger project and no longer belongs inside daves-world. The Living Body Atlas (`/science`), the old body model and the Rust engine stay in daves-world.
