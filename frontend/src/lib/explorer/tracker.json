@@ -69,6 +69,15 @@
       "step": "merged",
       "activity": "Merged: in a tour step the view centre now ignores a hit far behind or in front of the step's subject. The 10 nm reading from 2c2 did not reproduce, so it waits for the next full check and deploy.",
       "updated": "11 Dec 2026"
+    },
+    {
+      "id": "m5-hosted",
+      "title": "M5: hosted sessions can build a step",
+      "plan": "plans/science-atlas/m5-hosted.md",
+      "summary": "A cloud session can install, bake, run a step’s checks with headless Chrome and push a cd-<step> branch with a report; the local session still reviews, merges and deploys.",
+      "step": "building",
+      "activity": "A Sonnet agent is building it in its own worktree.",
+      "updated": "11 Dec 2026"
     }
   ],
   "queue": [
