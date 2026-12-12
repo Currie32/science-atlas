@@ -60,15 +60,42 @@
       "explain": "Deployed to the site and verified there."
     }
   ],
-  "now": [],
+  "now": [
+    {
+      "id": "k5",
+      "title": "Kit: a general packer for new cells (k5)",
+      "plan": "plans/v1/kit-k5.md",
+      "summary": "Places organelles in any cell shape from sourced counts, ready for glia and the heart's cells.",
+      "step": "building",
+      "activity": "A Sonnet agent is building it in its own worktree.",
+      "updated": "11 Dec 2026"
+    },
+    {
+      "id": "m5-claude",
+      "title": "M5: this repo’s CLAUDE.md",
+      "plan": "plans/science-atlas/m5-claude-md.md",
+      "summary": "A short CLAUDE.md at the repository root with the owner’s rules and pointers to the docs, so any session (local now, hosted later) starts right.",
+      "step": "building",
+      "activity": "A Sonnet agent is building it in its own worktree.",
+      "updated": "11 Dec 2026"
+    },
+    {
+      "id": "tour-target",
+      "title": "Tour steps keep their framed point",
+      "plan": "plans/complete-detail/tour-target.md",
+      "summary": "Found in 2c2: when something visible sits far behind a tour step's subject, the view centre jumps onto it, so the scale bar and the turning point refer to the far object. Keep the step's own target unless the hit is near it.",
+      "step": "building",
+      "activity": "A Sonnet agent is building it in its own worktree.",
+      "updated": "11 Dec 2026"
+    }
+  ],
   "queue": [
     {
       "id": "v1",
       "area": "body",
       "title": "Body Explorer v1",
       "summary": "A whole body you can fly round, every major organ system zoomable from organ to tissue, cell, organelles and molecules, everything clickable. Phase 0 process fixes first, then foundations (levels by button, cell kit, whole-body root), then organ slices.",
-      "plan": "plans/PLAN-v1.md",
-      "children": []
+      "plan": "plans/PLAN-v1.md"
     },
     {
       "id": "kit",
@@ -103,23 +130,7 @@
       "area": "detail",
       "title": "Complete detail: finish 2c2 and 2d",
       "summary": "Narrowed by the v1 plan: the steps already running or planned finish (2c1, 2e1 and 2e2 are in progress; 2c2 and 2d next). After that, a complete-detail step is done only when it fixes something you would notice; the rest wait for v2 or join the slice that touches that level.",
-      "plan": "plans/PLAN-complete-detail.md",
-      "children": [
-        {
-          "id": "mito-close-route",
-          "area": "detail",
-          "title": "Mitochondrion: close views and route-dependent shots",
-          "summary": "Two loose ends from 2e2/2e3: the close crista pose still draws 3.28 M triangles (one form only up close), and the step-3 picture depends on how the camera got there (the see-through membrane shells fade differently), so pixel checks there need the frozen-clock baseline from w3.",
-          "parent": "detail-fix"
-        },
-        {
-          "id": "tour-target",
-          "area": "explore",
-          "title": "Tour steps keep their framed point",
-          "summary": "Found in 2c2: when something visible sits far behind a tour step's subject, the view centre jumps onto it, so the scale bar and the turning point refer to the far object. Keep the step's own target unless the hit is near it.",
-          "parent": "detail-fix"
-        }
-      ]
+      "plan": "plans/PLAN-complete-detail.md"
     },
     {
       "id": "glia",
@@ -363,12 +374,11 @@
       "parent": "detail-v2"
     },
     {
-      "id": "k5",
-      "area": "platform",
-      "parent": "kit",
-      "title": "Kit: a general packer for new cells (k5)",
-      "summary": "Places organelles in any cell shape from sourced counts, ready for glia and the heart's cells.",
-      "plan": "plans/v1/kit.md"
+      "id": "mito-close-route",
+      "area": "detail",
+      "title": "Mitochondrion: close views and route-dependent shots",
+      "summary": "Two loose ends from 2e2/2e3: the close crista pose still draws 3.28 M triangles (one form only up close), and the step-3 picture depends on how the camera got there (the see-through membrane shells fade differently), so pixel checks there need the frozen-clock baseline from w3.",
+      "parent": "detail-fix"
     }
   ],
   "done": [
@@ -690,19 +700,5 @@
       "path": "plans/PLAN-science-atlas-repo.md"
     }
   ],
-  "questions": [
-    {
-      "id": "bounds-rule-wording",
-      "asked": "2026-12-08",
-      "question": "Should the rule for how far you can fly be reworded to \"nothing unbuilt is visible from inside the limits\"?",
-      "context": "Today the rule says the flight limits must lie inside what is built, plus a margin. 14 of the 16 places break it, and they are listed as known exceptions. In most of them the camera side reaches beyond the cut-open place, where nothing is built yet. The new wording would test what you can actually see from inside the limits, instead of the size of the box. The alternative is to keep the rule and build out each of the 14 places.",
-      "plan": "plans/PLAN-complete-detail.md",
-      "item": "detail-fix",
-      "options": [
-        "Reword it",
-        "Keep it and fix the places",
-        "Talk it over"
-      ]
-    }
-  ]
+  "questions": []
 }
