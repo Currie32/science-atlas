@@ -92,7 +92,22 @@ for (const place of PLACES) {
     notes.push(`W end ${fmt(afterW)} out=${oW.out.toPrecision(3)}; S end ${fmt(s.cam)} out=${o.out.toPrecision(3)} tol=${tol.toPrecision(3)} ${c2 ? 'ok' : (s.p !== place ? 'LEFT PLACE ' + s.p : 'OUTSIDE')}`);
     await shot(`${place}-2-after-WS`);
     // (3) wheel out, one notch a frame, for up to WHEELF frames
-    const rect = JSON.parse(await ev('(() => { const r = document.querySelector("canvas").getBoundingClientRect(); return JSON.stringify({ x: r.x + r.width / 2, y: r.y + r.height / 2 }); })()'));
+    // aim the wheel at a point where the canvas itself is the top element (labels can cover the centre): search outward from the centre, within the middle 60 %, in steps of about 4 % of the canvas
+    const rect = JSON.parse(await ev(`(() => {
+      const cv = document.querySelector("canvas"), r = cv.getBoundingClientRect();
+      const cx = r.x + r.width / 2, cy = r.y + r.height / 2, step = 0.04, maxK = Math.round(0.3 / step);
+      const hit = (x, y) => document.elementFromPoint(x, y) === cv;
+      let pick = null, k = 0;
+      for (k = 0; k <= maxK && !pick; k++) {
+        for (let i = -k; i <= k && !pick; i++) for (let j = -k; j <= k && !pick; j++) {
+          if (Math.max(Math.abs(i), Math.abs(j)) !== k) continue;
+          const x = cx + i * step * r.width, y = cy + j * step * r.height;
+          if (hit(x, y)) pick = { x, y, k };
+        }
+      }
+      return JSON.stringify(pick ? { x: pick.x, y: pick.y, centre: pick.k === 0, found: true } : { x: cx, y: cy, centre: true, found: false });
+    })()`));
+    notes.push(rect.found ? `wheel at (${rect.x.toFixed(0)}, ${rect.y.toFixed(0)})${rect.centre ? ' centre' : ' off-centre'}` : `wheel at centre (${rect.x.toFixed(0)}, ${rect.y.toFixed(0)}): no free canvas point found`);
     await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: rect.x, y: rect.y });
     let left = null, last = null, still = 0;
     for (let k = 0; k < WHEELF; k++) {
