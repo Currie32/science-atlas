@@ -66,8 +66,8 @@
       "title": "Tour steps keep their framed point",
       "plan": "plans/complete-detail/tour-target.md",
       "summary": "Found in 2c2: when something visible sits far behind a tour step's subject, the view centre jumps onto it, so the scale bar and the turning point refer to the far object. Keep the step's own target unless the hit is near it.",
-      "step": "building",
-      "activity": "A Sonnet agent is building it in its own worktree.",
+      "step": "merged",
+      "activity": "Merged: in a tour step the view centre now ignores a hit far behind or in front of the step's subject. The 10 nm reading from 2c2 did not reproduce, so it waits for the next full check and deploy.",
       "updated": "11 Dec 2026"
     }
   ],
