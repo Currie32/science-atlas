@@ -142,7 +142,7 @@ const BASE = {
 // parts' names and texts; they are merged in here so every caller sees one table
 export const XREFS = { ...BASE };
 const partFiles = import.meta.glob('../../knowledge/parts/*.json', { eager: true, import: 'default' });
-for (const f of Object.values(partFiles)) for (const p of f.parts) if (p.xrefs && p.xrefs.length) XREFS[`${f.place}/${p.id}`] = p.xrefs;
+for (const f of Object.values(partFiles)) for (const p of f.parts || []) if (p.xrefs && p.xrefs.length) XREFS[`${f.place}/${p.id}`] = p.xrefs;
 
 export const PREFIX_URL = {
   UBERON: id => `http://purl.obolibrary.org/obo/${id.replace(':', '_')}`,

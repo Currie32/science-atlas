@@ -1,0 +1,401 @@
+{
+ "kind": "figures",
+ "id": "body",
+ "subject": "One adult man of average size: the means of the 4082 men of the ANSUR II survey (US Army, 2010 to 2012). A woman (the survey also has the means of 1986 women) is a later option.",
+ "unit": "cm",
+ "note": "The measurements of the body outline (kit/body.js), used by the whole-body level. Every figure is the survey mean of the men, computed from the survey's public data file, with the column name given. Figures with no source say so (noSource). This file has no place and no parts, so the parts index and the level checks skip it. Heights are from the floor; breadths and depths are standing; circumferences are over skin or light clothing. The soldiers are younger, fitter and heavier than the general public, so the trunk and limbs are a little more muscular than the average adult.",
+ "figures": [
+  {
+   "id": "stature",
+   "name": "Stature",
+   "value": 175.62,
+   "unit": "cm",
+   "source": "gordon-2014",
+   "where": "mean of the men, column stature"
+  },
+  {
+   "id": "cervicaleHeight",
+   "name": "Height of the 7th neck vertebra (cervicale)",
+   "value": 151.73,
+   "unit": "cm",
+   "source": "gordon-2014",
+   "where": "mean of the men, column cervicaleheight"
+  },
+  {
+   "id": "acromialHeight",
+   "name": "Height of the shoulder point (acromion)",
+   "value": 144.07,
+   "unit": "cm",
+   "source": "gordon-2014",
+   "where": "mean of the men, column acromialheight"
+  },
+  {
+   "id": "suprasternaleHeight",
+   "name": "Height of the top of the breastbone",
+   "value": 143.86,
+   "unit": "cm",
+   "source": "gordon-2014",
+   "where": "mean of the men, column suprasternaleheight"
+  },
+  {
+   "id": "chestHeight",
+   "name": "Height of the nipples (chest height)",
+   "value": 129.11,
+   "unit": "cm",
+   "source": "gordon-2014",
+   "where": "mean of the men, column chestheight"
+  },
+  {
+   "id": "waistHeight",
+   "name": "Height of the navel (omphalion)",
+   "value": 105.65,
+   "unit": "cm",
+   "source": "gordon-2014",
+   "where": "mean of the men, column waistheightomphalion"
+  },
+  {
+   "id": "iliocristaleHeight",
+   "name": "Height of the top of the hip bone",
+   "value": 106.16,
+   "unit": "cm",
+   "source": "gordon-2014",
+   "where": "mean of the men, column iliocristaleheight"
+  },
+  {
+   "id": "trochanterionHeight",
+   "name": "Height of the top of the greater trochanter",
+   "value": 90.09,
+   "unit": "cm",
+   "source": "gordon-2014",
+   "where": "mean of the men, column trochanterionheight"
+  },
+  {
+   "id": "crotchHeight",
+   "name": "Height of the crotch",
+   "value": 84.59,
+   "unit": "cm",
+   "source": "gordon-2014",
+   "where": "mean of the men, column crotchheight"
+  },
+  {
+   "id": "kneeHeight",
+   "name": "Height of the outer knee bone (lateral femoral epicondyle)",
+   "value": 49.17,
+   "unit": "cm",
+   "source": "gordon-2014",
+   "where": "mean of the men, column lateralfemoralepicondyleheight"
+  },
+  {
+   "id": "ankleHeight",
+   "name": "Height of the outer ankle bone (lateral malleolus)",
+   "value": 7.29,
+   "unit": "cm",
+   "source": "gordon-2014",
+   "where": "mean of the men, column lateralmalleolusheight"
+  },
+  {
+   "id": "biacromialBreadth",
+   "name": "Shoulder breadth between the shoulder points",
+   "value": 41.57,
+   "unit": "cm",
+   "source": "gordon-2014",
+   "where": "mean of the men, column biacromialbreadth"
+  },
+  {
+   "id": "bideltoidBreadth",
+   "name": "Breadth across the deltoids",
+   "value": 51.04,
+   "unit": "cm",
+   "source": "gordon-2014",
+   "where": "mean of the men, column bideltoidbreadth"
+  },
+  {
+   "id": "chestBreadth",
+   "name": "Chest breadth",
+   "value": 28.94,
+   "unit": "cm",
+   "source": "gordon-2014",
+   "where": "mean of the men, column chestbreadth"
+  },
+  {
+   "id": "chestDepth",
+   "name": "Chest depth",
+   "value": 25.38,
+   "unit": "cm",
+   "source": "gordon-2014",
+   "where": "mean of the men, column chestdepth"
+  },
+  {
+   "id": "waistBreadth",
+   "name": "Waist breadth",
+   "value": 32.64,
+   "unit": "cm",
+   "source": "gordon-2014",
+   "where": "mean of the men, column waistbreadth"
+  },
+  {
+   "id": "waistDepth",
+   "name": "Waist depth",
+   "value": 23.78,
+   "unit": "cm",
+   "source": "gordon-2014",
+   "where": "mean of the men, column waistdepth"
+  },
+  {
+   "id": "hipBreadth",
+   "name": "Hip breadth (standing)",
+   "value": 34.57,
+   "unit": "cm",
+   "source": "gordon-2014",
+   "where": "mean of the men, column hipbreadth"
+  },
+  {
+   "id": "buttockDepth",
+   "name": "Buttock depth",
+   "value": 24.58,
+   "unit": "cm",
+   "source": "gordon-2014",
+   "where": "mean of the men, column buttockdepth"
+  },
+  {
+   "id": "headLength",
+   "name": "Head length (brow to back of the head)",
+   "value": 19.95,
+   "unit": "cm",
+   "source": "gordon-2014",
+   "where": "mean of the men, column headlength"
+  },
+  {
+   "id": "headBreadth",
+   "name": "Head breadth",
+   "value": 15.43,
+   "unit": "cm",
+   "source": "gordon-2014",
+   "where": "mean of the men, column headbreadth"
+  },
+  {
+   "id": "bizygomaticBreadth",
+   "name": "Face breadth across the cheekbones",
+   "value": 14.26,
+   "unit": "cm",
+   "source": "gordon-2014",
+   "where": "mean of the men, column bizygomaticbreadth"
+  },
+  {
+   "id": "tragionTopOfHead",
+   "name": "Ear (tragion) to top of the head",
+   "value": 13.11,
+   "unit": "cm",
+   "source": "gordon-2014",
+   "where": "mean of the men, column tragiontopofhead"
+  },
+  {
+   "id": "neckCircumference",
+   "name": "Neck circumference",
+   "value": 39.76,
+   "unit": "cm",
+   "source": "gordon-2014",
+   "where": "mean of the men, column neckcircumference"
+  },
+  {
+   "id": "upperThighCircumference",
+   "name": "Thigh circumference at the buttock fold",
+   "value": 62.51,
+   "unit": "cm",
+   "source": "gordon-2014",
+   "where": "mean of the men, column thighcircumference"
+  },
+  {
+   "id": "lowerThighCircumference",
+   "name": "Lower thigh circumference (above the knee)",
+   "value": 40.93,
+   "unit": "cm",
+   "source": "gordon-2014",
+   "where": "mean of the men, column lowerthighcircumference"
+  },
+  {
+   "id": "calfCircumference",
+   "name": "Calf circumference",
+   "value": 39.23,
+   "unit": "cm",
+   "source": "gordon-2014",
+   "where": "mean of the men, column calfcircumference"
+  },
+  {
+   "id": "ankleCircumference",
+   "name": "Ankle circumference",
+   "value": 22.93,
+   "unit": "cm",
+   "source": "gordon-2014",
+   "where": "mean of the men, column anklecircumference"
+  },
+  {
+   "id": "bicepsCircumference",
+   "name": "Biceps circumference, flexed",
+   "value": 35.81,
+   "unit": "cm",
+   "source": "gordon-2014",
+   "where": "mean of the men, column bicepscircumferenceflexed"
+  },
+  {
+   "id": "forearmCircumference",
+   "name": "Forearm circumference, flexed",
+   "value": 31.01,
+   "unit": "cm",
+   "source": "gordon-2014",
+   "where": "mean of the men, column forearmcircumferenceflexed"
+  },
+  {
+   "id": "wristCircumference",
+   "name": "Wrist circumference",
+   "value": 17.59,
+   "unit": "cm",
+   "source": "gordon-2014",
+   "where": "mean of the men, column wristcircumference"
+  },
+  {
+   "id": "upperArmLength",
+   "name": "Upper arm length (shoulder point to elbow, radiale)",
+   "value": 33.52,
+   "unit": "cm",
+   "source": "gordon-2014",
+   "where": "mean of the men, column acromionradialelength"
+  },
+  {
+   "id": "forearmLength",
+   "name": "Forearm length (elbow, radiale, to wrist, stylion)",
+   "value": 26.79,
+   "unit": "cm",
+   "source": "gordon-2014",
+   "where": "mean of the men, column radialestylionlength"
+  },
+  {
+   "id": "handLength",
+   "name": "Hand length",
+   "value": 19.33,
+   "unit": "cm",
+   "source": "gordon-2014",
+   "where": "mean of the men, column handlength"
+  },
+  {
+   "id": "handBreadth",
+   "name": "Hand breadth",
+   "value": 8.83,
+   "unit": "cm",
+   "source": "gordon-2014",
+   "where": "mean of the men, column handbreadth"
+  },
+  {
+   "id": "footLength",
+   "name": "Foot length",
+   "value": 27.12,
+   "unit": "cm",
+   "source": "gordon-2014",
+   "where": "mean of the men, column footlength"
+  },
+  {
+   "id": "footBreadth",
+   "name": "Foot breadth",
+   "value": 10.19,
+   "unit": "cm",
+   "source": "gordon-2014",
+   "where": "mean of the men, column footbreadthhorizontal"
+  },
+  {
+   "id": "bimalleolarBreadth",
+   "name": "Breadth across the ankle bones",
+   "value": 7.48,
+   "unit": "cm",
+   "source": "gordon-2014",
+   "where": "mean of the men, column bimalleolarbreadth"
+  },
+  {
+   "id": "mentonSellionLength",
+   "name": "Face length (chin to the bridge of the nose, sellion)",
+   "value": 12.26,
+   "unit": "cm",
+   "source": "gordon-2014",
+   "where": "mean of the men, column mentonsellionlength"
+  },
+  {
+   "id": "vertexToEye",
+   "name": "Top of the head to the outer corner of the eye",
+   "value": 11.38,
+   "unit": "cm",
+   "source": "gordon-2014",
+   "where": "mean of the men, column sittingheight minus column eyeheightsitting",
+   "derived": true
+  },
+  {
+   "id": "headHeight",
+   "name": "Head height (top of the head to the chin)",
+   "value": 23.64,
+   "unit": "cm",
+   "source": "gordon-2014",
+   "where": "derived: vertexToEye plus mentonSellionLength (the sellion is taken to be at eye level; about 0.5 cm uncertain)",
+   "derived": true
+  }
+ ],
+ "noSource": [
+  {
+   "id": "brainLength",
+   "value": 16.5,
+   "unit": "cm",
+   "noSource": true,
+   "note": "Taken from the whole-body plan (about 16 to 17 cm). Step 6-0 (brain width) is finding the published figure; step 6c must use that one."
+  },
+  {
+   "id": "brainWidth",
+   "value": 13.5,
+   "unit": "cm",
+   "noSource": true,
+   "note": "Plan figure, about 13 to 14 cm for both hemispheres together. As above."
+  },
+  {
+   "id": "brainHeight",
+   "value": 12.1,
+   "unit": "cm",
+   "noSource": true,
+   "note": "Chosen so that the bottom of the brain box is at the height of the ear (tragion) and the top 1 cm under the top of the head. Not a published figure."
+  },
+  {
+   "id": "scalpSkullGap",
+   "value": 1.0,
+   "unit": "cm",
+   "noSource": true,
+   "note": "The gap from the top of the brain to the top of the head (scalp, skull, meninges); the plan says about 0.5 to 1 cm. No source was found (the CT papers found give thicknesses only in their full text, which was not available)."
+  },
+  {
+   "id": "minGap",
+   "value": 0.5,
+   "unit": "cm",
+   "noSource": true,
+   "note": "The smallest gap the test accepts between the brain and the outline anywhere; the plan figure."
+  },
+  {
+   "id": "armAbduction",
+   "value": 15,
+   "unit": "degrees",
+   "noSource": true,
+   "note": "Arms held a little away from the sides so the outline shows them apart from the trunk; a choice of the plan."
+  }
+ ],
+ "crossChecks": [
+  {
+   "id": "thighFraction",
+   "value": 0.245,
+   "unit": "fraction of stature",
+   "source": "winter-2009",
+   "where": "ch. 4, segment lengths as fractions of height (Drillis and Contini), as quoted in PMC9602786; the book was not read",
+   "note": "Hip joint to knee joint. The survey figure used here is the height of the top of the greater trochanter minus the height of the outer knee bone, 0.233 of stature."
+  },
+  {
+   "id": "forearmFraction",
+   "value": 0.146,
+   "unit": "fraction of stature",
+   "source": "winter-2009",
+   "where": "as quoted in PMC4014438; the book was not read",
+   "note": "Elbow to wrist. The survey figure used here (radiale to stylion) is 0.153 of stature."
+  }
+ ]
+}

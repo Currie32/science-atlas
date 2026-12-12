@@ -125,6 +125,11 @@ export function check(data) {
   // part files (parts/<place>.json) and the level packages they belong to
   const fileOf = new Map();
   for (const f of partFiles) {
+    if (f.kind === 'figures') {   // a table of measurements (parts/body.json), not the parts of a place: each figure cites a source or says noSource
+      for (const g of [...(f.figures || []), ...(f.crossChecks || [])]) if (!hasSource(g.source)) bad(`figures ${f.id}/${g.id}: source ${g.source} is not in the registry`);
+      for (const g of f.noSource || []) if (!g.noSource) bad(`figures ${f.id}/${g.id}: listed without a source but not marked noSource`);
+      continue;
+    }
     fileOf.set(f.place, f);
     if (!placeIds.has(f.place)) bad(`part file ${f.place}.json: there is no place ${f.place}`);
     else if (!packages[f.place]) bad(`part file ${f.place}.json: place ${f.place} has no level package`);

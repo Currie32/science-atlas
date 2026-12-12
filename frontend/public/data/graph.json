@@ -1180,6 +1180,32 @@
    "verified": "2026-11-10"
   },
   {
+   "id": "source:gordon-2014",
+   "kind": "source",
+   "label": "Gordon CC et al. (2014) 2012 Anthropometric Survey of U.S. Army Personnel: Methods and Summary Statistics (ANSUR II)",
+   "type": "book",
+   "authors": [
+    "Gordon CC",
+    "Blackwell CL",
+    "Bradtmiller B",
+    "Parham JL",
+    "Barrientos P",
+    "Paquette SP",
+    "Corner BD",
+    "Carson JM",
+    "Venezia JC",
+    "Rockwell BM",
+    "Mucher M",
+    "Kristensen S"
+   ],
+   "title": "2012 Anthropometric Survey of U.S. Army Personnel: Methods and Summary Statistics (ANSUR II)",
+   "container": "U.S. Army Natick Soldier Research, Development and Engineering Center, Technical Report NATICK/TR-15/007",
+   "year": 2014,
+   "doi": null,
+   "url": "https://tools.openlab.psu.edu/publicData/ANSURII-TR15-007.pdf",
+   "verified": "2026-12-11"
+  },
+  {
    "id": "source:gorter-grendel-1925",
    "kind": "source",
    "label": "Gorter E et al. (1925) On bimolecular layers of lipoids on the chromocytes of the blood",
@@ -3078,6 +3104,21 @@
    "doi": "10.1016/s0140-6736(94)92338-8",
    "url": "https://doi.org/10.1016/s0140-6736(94)92338-8",
    "verified": "2026-11-13"
+  },
+  {
+   "id": "source:winter-2009",
+   "kind": "source",
+   "label": "Winter DA (2009) Biomechanics and Motor Control of Human Movement, 4th edition",
+   "type": "book",
+   "authors": [
+    "Winter DA"
+   ],
+   "title": "Biomechanics and Motor Control of Human Movement, 4th edition",
+   "container": "Wiley",
+   "year": 2009,
+   "doi": null,
+   "url": null,
+   "verified": "2026-12-11"
   },
   {
    "id": "source:witter-2007",

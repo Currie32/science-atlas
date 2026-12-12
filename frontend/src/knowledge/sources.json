@@ -2948,5 +2948,44 @@
     "url": "https://doi.org/10.1126/science.1059493",
     "verified": "2026-11-29",
     "note": "Cited for the structure of the 10-subunit yeast RNA polymerase II and for RNA leaving near its carboxyl-terminal repeat domain. Abstract read. The size drawn (about 15 nm) is a low-detail stand-in, not taken from the abstract."
+  },
+  "gordon-2014": {
+    "id": "gordon-2014",
+    "type": "book",
+    "authors": [
+      "Gordon CC",
+      "Blackwell CL",
+      "Bradtmiller B",
+      "Parham JL",
+      "Barrientos P",
+      "Paquette SP",
+      "Corner BD",
+      "Carson JM",
+      "Venezia JC",
+      "Rockwell BM",
+      "Mucher M",
+      "Kristensen S"
+    ],
+    "title": "2012 Anthropometric Survey of U.S. Army Personnel: Methods and Summary Statistics (ANSUR II)",
+    "container": "U.S. Army Natick Soldier Research, Development and Engineering Center, Technical Report NATICK/TR-15/007",
+    "year": 2014,
+    "doi": null,
+    "url": "https://tools.openlab.psu.edu/publicData/ANSURII-TR15-007.pdf",
+    "verified": "2026-12-11",
+    "note": "A technical report, so no DOI (Crossref has no record of it). Verified on 2026-12-11 by reading the title page of the report's PDF (authors, title, number, date 5 December 2014). The survey measured 4082 men and 1986 women; the figures in parts/body.json are the means of the 4082 men, computed from the survey's public data file ANSUR_II_MALE_Public.csv (https://tools.openlab.psu.edu/publicData/ANSUR_II_MALE_Public.csv), not read from the report's tables."
+  },
+  "winter-2009": {
+    "id": "winter-2009",
+    "type": "book",
+    "authors": [
+      "Winter DA"
+    ],
+    "title": "Biomechanics and Motor Control of Human Movement, 4th edition",
+    "container": "Wiley",
+    "year": 2009,
+    "doi": null,
+    "url": null,
+    "verified": "2026-12-11",
+    "note": "A textbook, so no DOI here (the publisher's chapter DOIs, 10.1002/9780470549148, were found in Crossref on 2026-12-11). Chapter 4, Anthropometry, reports the segment fractions of body height of Drillis, Contini and Bluestein (1964, Artificial Limbs 8:44-66, as cited in the open-access papers named below). The book itself was not read: two of its figures (thigh 0.245 H, forearm 0.146 H) were checked as quoted in open-access papers (PMC9602786, PMC4014438) and are used only as cross-checks."
   }
 }
