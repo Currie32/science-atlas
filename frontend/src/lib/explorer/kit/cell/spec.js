@@ -15,13 +15,18 @@
 // @property {Object} [nucleus]                 {centre:[x,y,z], radii:[a,b,c], gap, nucleolus:{c,r}, sources}
 // @property {Object<string,Object>} [organelles]   one entry per kind (ORGANELLE_KINDS), each with its counts, sizes, ranges and `sources`
 //                                              (keys of knowledge/sources.json; an empty list needs `noSource`, the reason)
+// @property {Object<string,Object>} [pack]    what the general packer (kit/cell/pack.js) places, per kind (PACK_KINDS: mitochondria, lysosomes,
+//                                              peroxisomes, vesicles): exactly one of `count` or `volumeFraction` (0 to 0.6, of the cytoplasm),
+//                                              the size range (`length` and `width`, or `radius`), and `sources` or `noSource`
 // @property {Object} [clearances]              exclusion distances (um), named by what they keep clear of
 // @property {{key:string,name:string}[]} [streams]  the named random streams, in draw order (names unique)
 // @property {Object} [look]                    colours
 
 import SOURCES from '../../../../knowledge/sources.json';
 
-export const ORGANELLE_KINDS = ['roughER', 'mitochondria', 'lysosomes', 'vesicles', 'smoothER', 'filaments', 'cargo', 'crowd', 'golgi'];
+export const ORGANELLE_KINDS = ['roughER', 'mitochondria', 'lysosomes', 'vesicles', 'smoothER', 'filaments', 'cargo', 'crowd', 'golgi', 'peroxisomes'];
+// the kinds spec.pack may hold, and the size ranges each needs
+export const PACK_SIZES = { mitochondria: ['length', 'width'], lysosomes: ['radius'], peroxisomes: ['radius'], vesicles: ['radius'] };
 // keys whose lists are coordinates, directions, box edges or a pair that is not a range (may be negative, no min/max reading)
 const COORD_KEYS = new Set(['c', 'centre', 'axis', 'at', 'x', 'y', 'z', 'mt']);
 // keys whose numbers are sizes: must be above zero
@@ -81,6 +86,23 @@ export function validateCellSpec(spec) {
       checkNumbers(e, path, out);
       checkSources(e.sources, path, out);
       if (Array.isArray(e.sources) && e.sources.length === 0 && !(typeof e.noSource === 'string' && e.noSource)) out.push(`${path}: no sources, so it needs a noSource note`);
+    }
+  }
+  if (spec.pack !== undefined) {
+    for (const [kind, e] of Object.entries(spec.pack)) {
+      const path = `pack.${kind}`;
+      if (!Object.prototype.hasOwnProperty.call(PACK_SIZES, kind)) { out.push(`${path}: unknown pack kind`); continue; }
+      checkNumbers(e, path, out);
+      const hasCount = e.count !== undefined, hasFrac = e.volumeFraction !== undefined;
+      if (hasCount === hasFrac) out.push(`${path}: needs exactly one of count or volumeFraction`);
+      else if (hasCount && !(Number.isInteger(e.count) && e.count > 0)) out.push(`${path}.count: must be a whole number above zero`);
+      else if (hasFrac && !(isNum(e.volumeFraction) && e.volumeFraction > 0 && e.volumeFraction <= 0.6)) out.push(`${path}.volumeFraction: must be above 0 and at most 0.6`);
+      for (const k of PACK_SIZES[kind]) if (!(Array.isArray(e[k]) && e[k].length === 2 && e[k].every(x => isNum(x) && x > 0))) out.push(`${path}.${k}: required, [min, max] above zero`);
+      if (e.sources === undefined) { if (!(typeof e.noSource === 'string' && e.noSource)) out.push(`${path}: needs sources or a noSource note`); }
+      else {
+        checkSources(e.sources, path, out);
+        if (Array.isArray(e.sources) && e.sources.length === 0 && !(typeof e.noSource === 'string' && e.noSource)) out.push(`${path}: no sources, so it needs a noSource note`);
+      }
     }
   }
   if (spec.clearances !== undefined) checkNumbers(spec.clearances, 'clearances', out);

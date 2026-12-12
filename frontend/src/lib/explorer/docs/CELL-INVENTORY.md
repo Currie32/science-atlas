@@ -81,6 +81,7 @@ The parameters that would let the same code place these parts in another cell. T
   - cargo: 56, how many on the apical branch (30), amplitude, radius;
   - crowd: `CROWD_N`, chain lengths, start weights per branch, grain count `GRAIN_N`.
 - **Golgi.** Centre, axis, plate radii, step, bend, hole count, rim tubule count (`GOLGI`, `GOLGI_BEND`).
+- **Pack (new cells, k5).** The optional `pack` section of a spec, read by the general packer `kit/cell/pack.js`: per kind (mitochondria, lysosomes, peroxisomes, vesicles) exactly one of `count` or `volumeFraction` (0 to 0.6 of the cytoplasm), the size range (`length` and `width`, or `radius`) and `sources` or `noSource`; wall clearances come from `clearances` (`mitoWall`, `lysoWall`, `peroxWall`, `vesicleWall`, `packApart`), the stream is `pack`. The neuron does not use it.
 - **Exclusion zones.** Clearances between everything: from the wall (`cellSd` margins 0.1 to 0.55), from the nucleus (0.04 to 0.55), the Golgi volume (`nearGolgiVol`), stacks, mitochondrion capsules, the filament grids (0.05 to 0.17 µm, more near cargo microtubules), balls for lysosomes and vesicles, the Nissl bridges, the transport keep-out (0.45 µm round the anchor piece), label pins (0.15 µm).
 - **Anchors and links.** Which places hang off this cell (nucleus, transport, mitochondrion, membrane patch), the marked spine rule, `MITO_HOT`, `REF`, the transport anchor rule, step focus points.
 - **Look.** Colours (`COL`), stained and realistic looks.
