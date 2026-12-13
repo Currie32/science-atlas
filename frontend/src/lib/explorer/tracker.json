@@ -60,17 +60,7 @@
       "explain": "Deployed to the site and verified there."
     }
   ],
-  "now": [
-    {
-      "id": "p6b",
-      "title": "The brain generator moves into the kit (6b)",
-      "plan": "plans/whole-body/6b-brain-kit.md",
-      "summary": "kit/brain.js gives the brain’s geometry at high and low detail, so the body can draw the same brain; no visible change.",
-      "step": "building",
-      "activity": "A Sonnet agent is building it in its own worktree.",
-      "updated": "11 Dec 2026"
-    }
-  ],
+  "now": [],
   "queue": [
     {
       "id": "v1",
@@ -372,6 +362,11 @@
     }
   ],
   "done": [
+    {
+      "when": "13 Dec",
+      "title": "The brain generator moves into the kit (6b)",
+      "d": "6b: the brain generator moved into kit/brain.js (brainGeometry, detail high or low = subdivision 24, 0.06 mm sag); snapshot byte-equal, no visible change"
+    },
     {
       "when": "11 Dec",
       "title": "Tour steps keep their framed point",
