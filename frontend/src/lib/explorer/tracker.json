@@ -60,16 +60,7 @@
       "explain": "Deployed to the site and verified there."
     }
   ],
-  "now": [
-    {
-      "id": "h2",
-      "title": "Deploy by GitHub Action on push to main",
-      "plan": "plans/hosted/h2-deploy-action.md",
-      "step": "building",
-      "activity": "Sonnet worker building it locally (sets up the hosted pattern)",
-      "updated": "13 Dec 2026"
-    }
-  ],
+  "now": [],
   "queue": [
     {
       "id": "hosted",
@@ -385,6 +376,11 @@
     }
   ],
   "done": [
+    {
+      "when": "13 Dec",
+      "title": "Deploy by GitHub Action on push to main",
+      "d": "h2: GitHub Action deploys to science-atlas-32 on push to main and runs the live check (secret set 13 Dec)"
+    },
     {
       "when": "13 Dec",
       "title": "The tracker as a page on the site",
