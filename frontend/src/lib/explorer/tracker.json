@@ -60,17 +60,7 @@
       "explain": "Deployed to the site and verified there."
     }
   ],
-  "now": [
-    {
-      "id": "touch-orbit",
-      "title": "One-finger rotate on a phone keeps the object in view",
-      "plan": "plans/free-exploration/touch-orbit-wall.md",
-      "summary": "Owner, 13 Dec: one-finger rotate on a phone does not work well. Cause: the phone's default view sits at the edge of the camera box, so a drag turns the camera away from the object. An orbit now slides toward the pivot to stay inside the box.",
-      "step": "building",
-      "activity": "An explorer-step agent is building it in its own worktree.",
-      "updated": "13 Dec 2026"
-    }
-  ],
+  "now": [],
   "queue": [
     {
       "id": "hosted",
@@ -394,6 +384,11 @@
     }
   ],
   "done": [
+    {
+      "when": "13 Dec",
+      "title": "One-finger rotate on a phone keeps the object in view",
+      "d": "Live: one-finger rotate on a phone turns the object instead of losing it (an orbit slides toward the touched point at the camera box's walls, reversibly; the brain's box is wider)."
+    },
     {
       "when": "13 Dec",
       "title": "Brain at real proportions (length and height)",
