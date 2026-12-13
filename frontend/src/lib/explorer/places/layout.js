@@ -9,7 +9,7 @@ function view(pos, target, unit) {
 }
 
 export const VIEWS = {
-  brain: view([0.3, 0.6, 17], [0.3, -0.5, 0], 0.0125),
+  brain: view([0.0, -0.1, 21], [0.0, -1.3, 0], 0.0125),
   hippocampus: view([0.9, 0.15, 14], [-0.31, -0.55, 0], 1.2e-3),   // face-on to the cut across the body (see levels/hippocampus/bake.js)
   neurons: view([0, -0.5, 25], [0, -0.5, 0], 30e-6),
   neuron: view([40, 200, 1310], [10, 185, 0], 1e-6),

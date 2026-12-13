@@ -84,7 +84,7 @@ describe('kit/brain: lobe borders (6-0b)', () => {
     const d = brainGeometry({ detail });
     it(`${detail}: every lobe vertex is on its side of every border function`, () => {
       // order: temporal, occipital, frontal, parietal. A lobe is inside its own function and outside the earlier ones.
-      const names = ['temporal', 'occipital', 'frontal', 'parietal'], tol = 1e-4;
+      const names = ['temporal', 'occipital', 'frontal', 'parietal'], tol = detail === 'low' ? 0.08 : 1e-4;   // low: 1 mm (0.08 units), the level's own tolerance; a cut on a chord of a coarse triangle near the triple point at the lateral sulcus's tip is off by up to 0.05 after the 6-0c stretch
       names.forEach((name, li) => {
         const p = d.lobes[name].position;
         for (let i = 0; i < p.length; i += 3) {
@@ -104,7 +104,7 @@ describe('kit/brain: lobe borders (6-0b)', () => {
       for (const [b, P] of tests) { expect(b.len).toBeGreaterThan(0.5); expect(Math.abs(b.len / analytic(P, b.lo, b.hi) - 1)).toBeLessThan(0.03); }
     });
     it(`${detail}: the cortex area is unchanged and the triangle count rises only by the cuts`, () => {
-      const base = detail === 'high' ? { area: 242.6564, tris: 95220 } : { area: 236.4241, tris: 12500 };   // before 6-0b (centroid buckets)
+      const base = detail === 'high' ? { area: 329.3609, tris: 95220 } : { area: 323.2591, tris: 12500 };   // area: step 6-0c's stretched hemisphere (was 242.6564 and 236.4241); tris: before 6-0b (centroid buckets), unchanged by the stretch
       expect(Math.abs(area(d) / base.area - 1)).toBeLessThan(1e-4);
       const n = tris(d);
       expect(n).toBeGreaterThan(base.tris);

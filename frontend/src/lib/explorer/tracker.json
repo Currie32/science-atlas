@@ -66,8 +66,8 @@
       "title": "Brain at real proportions (length and height)",
       "plan": "plans/whole-body/6-0c-brain-proportions.md",
       "summary": "Owner, 13 Dec: fix the brain's proportions before the body level. The built hemisphere is 9-13 % short front-to-back (15.6 cm vs 17.2-18.0) and 4-15 % low (11.3 cm vs 11.8-13.2) against Lancaster 2007 Table I (source lancaster-2007). Scale A and B in kit/brain.js (and what hangs on them: HIP_CTRL, cerebellum and brainstem positions, the hippocampus anchor in levels/hippocampus/bake.js, nav bounds, VIEWS.brain if the framing needs it), keep the folds' proportions as 6-0 did for width; regenerate the brain snapshot once and pins/brain.json; label checker on brain and hippocampus; zoom into the hippocampus still lands. Needs a step plan (the coordinator writes it). Before 6c1, whose brain box is measured from this generator.",
-      "step": "building",
-      "activity": "An explorer-step agent is building it in its own worktree.",
+      "step": "review",
+      "activity": "Brain at 17.7 x 12.3 cm; cerebellum under the occipital lobe; anchor, bounds, snapshot, pins updated",
       "updated": "13 Dec 2026"
     },
     {
