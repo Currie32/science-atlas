@@ -10,33 +10,36 @@ In `frontend/src/lib/explorer/`:
 - `docs/WORKFLOW.md` (worktrees, ports, commits, merges, deploys, headless runs)
 - `docs/CHECKS.md` (every check and its command)
 - `docs/ADDING-A-LEVEL.md` (how a step is built and the report format)
-- `docs/CLOUD.md` (running a step in a hosted session, and taking it back)
+- `docs/CLOUD.md` (the hosted coordinator: start, self-check, scheduled runs, what a reclaimed machine loses)
 - `SPEC.md`: Principles, "Consistent across levels", "Level packages", "How to migrate a level", Labels
 - `docs/DECISIONS.md` (what the owner has decided)
-- the newest `HANDOFF-*.md` in `.claude/worktrees/checks/`, if there is one (git-ignored scratch folder in the main checkout)
+- the newest `handoffs/HANDOFF-*.md` (committed; the newest file wins)
 
 ## Who does what
-- The main session plans, briefs, reviews (it looks at the screenshots itself), merges and deploys. Opus orchestrates; it does not write most code.
-- Sonnet subagents (`.claude/agents/explorer-step.md`, `subagent_type: explorer-step`) write the code, one per worktree. Small, easy jobs can go to Haiku.
+- All work is hosted. The coordinator is an Opus session on claude.ai/code (environment `science-atlas`, branch `main`; a scheduled run is the same role). It plans, briefs, reviews (it looks at the screenshots itself), merges and pushes `main`. It does not write most code. The owner talks to it in the session chat.
+- Sonnet subagents (`.claude/agents/explorer-step.md`, `subagent_type: explorer-step`) write the code, one per worktree, inside the coordinator's own machine. Small, easy jobs can go to Haiku.
+- Hand slow or parallel jobs (check runs, shot runs, side reviews) to subagents; keep the coordinator for planning, reviewing and merging.
 - Run independent steps in parallel (2 to 3 agents); the heavy-job lock queues the heavy jobs.
 - Small steps: one step plan per agent, `plans/<topic>/<step>.md` with goal, files it may touch, acceptance, "Numbers checked" and rules (about an hour, a few hundred lines). The brief is just the plan path, worktree and port. See WORKFLOW.md "Small steps".
 - Steps the owner must do themselves (web settings, accounts, consoles): one numbered checklist with the exact URL, the exact button and field labels (checked against official docs first, never guessed; say if a step is unchecked), copy-paste blocks for anything typed, and how to tell it worked. Check first what is already set up. No status news mixed in.
+- Owner decisions are never guessed: ask in the chat (or, in a scheduled run, add a question to `tracker.json` `questions`) and work on something else.
 
 ## Layout and ports
-- The main checkout, on `main`, is the integration checkout; its dev server is port 5231. Merges and deploys happen here.
+- The coordinator's clone, on `main`, is the integration checkout; its dev server is port 5231. Merges and pushes happen here. A cloud clone starts on a `claude/...` branch: `git checkout main && git pull` first.
 - Step worktrees: `scripts/new-step.sh <step> <port>` makes `.claude/worktrees/cd-<step>` (branch `cd-<step>`) with odd ports 5233 to 5249.
 - Never use or stop ports 5173, 5198 or 5203 (another project's). Stop only servers and Chrome processes you started.
 - Never touch the daves-world checkout (the owner's other project, a sibling folder of this repo).
 
 ## Hard rules
-- No `npm install` without the owner's OK, and only in the main checkout's `frontend/` (worktrees symlink its `node_modules`).
+- No `npm install` without the owner's OK (the start hook's `npm ci` is the only install), and only in the integration checkout's `frontend/` (worktrees symlink its `node_modules`).
 - Stage named paths only: never `git add -A` or `git add .`; never a bare `git stash` (shared by all worktrees; use a WIP commit).
 - Commit with `git -c core.hooksPath=/dev/null commit`; end the message with your `Co-Authored-By` line (and the `Claude-Session:` line if given). No personal names, emails or home paths in commits, docs or code: the repo is public.
 - Revert the timestamp-only diff in `frontend/src/knowledge/models/hodgkin-huxley.results.json`.
+- Commit before a long check, and after every working part.
 - Heavy jobs (bake, build, full vitest, headless Chrome) run one at a time: `npm run heavy -- <command>`. `check:explorer` and the `shoot-*`/checker scripts take the lock themselves.
 - To wait for a job, start ONE background command that exits when the job ends; never repeated `sleep`s or wait loops.
 - Nothing in `/tmp` (use the harness scratchpad or `.claude/worktrees/checks/`).
-- Headless scripts need Node 22 (`npx -y node@22 scripts/...`) wrapped in `gtimeout`.
+- Headless scripts need Node 22 (`npx -y node@22 scripts/...`) wrapped in `gtimeout` (the start hook links it to `timeout`; set `CHROME=/usr/bin/google-chrome` if the environment did not).
 - After merging, remove the worktree; keep the branch (save uncommitted bits first). Commit after every working part.
 - `.claude/settings.json` hooks (`scripts/hooks/`) back several of these up.
 
@@ -54,10 +57,14 @@ Test only what a change can break, with the cheapest check for each risk (`npx v
 - Disease layers and medicines are paused until the owner asks again.
 
 ## Deploys
-Standing OK from the owner to deploy finished, checked explorer work to `science-atlas-32` (hosting only). The command and the live check are in `docs/WORKFLOW.md` "Deploying". Checker-only or doc-only changes need no deploy. Tell the owner in one line what went live. Never deploy anything but the explorer without asking. M4 (daves-world redirect) is skipped until the owner asks.
+Deploying is pushing checked work to `main`. The GitHub Action (`.github/workflows/deploy.yml`) builds, deploys to `science-atlas-32` (hosting only) and runs the live check of every place. Never push unchecked work to `main`. Check the run with the REST API (`gh api repos/Currie32/science-atlas/actions/runs?per_page=3`; GraphQL `gh` commands are refused by the cloud proxy) and tell the owner in one line what went live. Markdown-only, `reports/`, `handoffs/` and `.claude/` changes do not deploy. Never deploy anything but the explorer without asking. M4 (daves-world redirect) is skipped until the owner asks. Details: `docs/WORKFLOW.md` "Deploying".
 
 ## Tracker
-`frontend/src/lib/explorer/tracker.json`, moved with `npm run tracker:step -- <id> <status> ["line"]` (from `frontend/`). The owner's order, notes and answers live in the published tracker's store: read them before choosing work. See WORKFLOW.md "Tracker".
+The page is https://science-atlas-32.web.app/tracker/, built from `frontend/src/lib/explorer/tracker.json` with every deploy. Move items with `npm run tracker:step -- <id> <status> ["line"]` (from `frontend/`). The owner's order, notes and answers come in the chat: write the order into `tracker.json` (queue order) and the answers into the plan or `docs/DECISIONS.md`, in the same commit. See WORKFLOW.md "Tracker".
 
 ## Handoffs
-Write a handoff (the owner's `handoff` skill, if you have it) at a break point or late in a long session, and only when nothing is running in the background (closing a session kills it). Don't start long agents late in a session.
+The `handoff` skill (`.claude/skills/handoff/`) writes `handoffs/HANDOFF-<topic>-<date>.md`; commit and push it. Read the newest at start. Write one at a break point or late in a long session, only when nothing is running (a closed or reclaimed session loses background jobs and subagents). Don't start long agents late in a session.
+
+## Cloud facts
+- The machine pauses when idle and a reclaimed one loses background jobs and subagents: commit every working part and push `main` after each merge.
+- The start hook (`scripts/cloud-session-start.sh`) installs, bakes and links `gtimeout`; its `[cloud-start]` lines show what it did. Scheduled runs and the first-minute self-check: `docs/CLOUD.md`.
