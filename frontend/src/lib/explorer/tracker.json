@@ -68,17 +68,16 @@
       "step": "building",
       "activity": "Sonnet worker building it locally (sets up the hosted pattern)",
       "updated": "13 Dec 2026"
-    },
-    {
-      "id": "h3",
-      "title": "The tracker as a page on the site",
-      "plan": "plans/hosted/h3-tracker-on-site.md",
-      "step": "building",
-      "activity": "Sonnet worker building it locally (sets up the hosted pattern)",
-      "updated": "13 Dec 2026"
     }
   ],
   "queue": [
+    {
+      "id": "hosted",
+      "area": "platform",
+      "title": "All development in hosted sessions",
+      "summary": "The Opus coordinator and its Sonnet workers run on claude.ai/code; deploys by GitHub Action on push to main; the tracker becomes a page on the site; handoffs committed.",
+      "plan": "plans/PLAN-hosted.md"
+    },
     {
       "id": "v1",
       "area": "body",
@@ -291,13 +290,6 @@
       "paused": true
     },
     {
-      "id": "hosted",
-      "area": "platform",
-      "title": "All development in hosted sessions",
-      "summary": "The Opus coordinator and its Sonnet workers run on claude.ai/code; deploys by GitHub Action on push to main; the tracker becomes a page on the site; handoffs committed.",
-      "plan": "plans/PLAN-hosted.md"
-    },
-    {
       "id": "h4",
       "area": "platform",
       "title": "The docs say how we work now (hosted coordinator)",
@@ -393,6 +385,11 @@
     }
   ],
   "done": [
+    {
+      "when": "13 Dec",
+      "title": "The tracker as a page on the site",
+      "d": "h3: the tracker is a page on the site (/tracker/), written by the build; no claude.ai store; queue in the owner's order"
+    },
     {
       "when": "13 Dec",
       "title": "The rules travel with the repo (handoff skill and reminder, handoffs folder, gtimeout shim)",
