@@ -62,10 +62,10 @@
   ],
   "now": [
     {
-      "id": "p6-0b",
-      "title": "Smooth lobe borders on the brain (6-0b)",
-      "plan": "plans/whole-body/6-0b-lobe-borders.md",
-      "summary": "The borders between the coloured lobes are saw-toothed (triangles are sorted into lobes whole); cut the triangles along the border instead.",
+      "id": "h5",
+      "title": "The heavy-job lock works on Linux (h5)",
+      "plan": "plans/hosted/h5-heavy-lock-linux.md",
+      "summary": "In cloud machines the lock did nothing (it called the macOS lockf), so parallel workers' heavy jobs ran at once; use flock there.",
       "step": "building",
       "activity": "An explorer-step agent is building it in its own worktree.",
       "updated": "13 Dec 2026"
@@ -387,6 +387,11 @@
     }
   ],
   "done": [
+    {
+      "when": "13 Dec",
+      "title": "Smooth lobe borders on the brain (6-0b)",
+      "d": "Lobe borders cut along the border curves: no saw teeth at any detail (live 13 Dec)"
+    },
     {
       "when": "13 Dec",
       "title": "The docs say how we work now (hosted coordinator)",
