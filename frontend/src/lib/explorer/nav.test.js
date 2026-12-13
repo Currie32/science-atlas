@@ -290,3 +290,40 @@ describe('keepTarget (tour steps keep their framed point)', () => {
     for (const s of SCALES) { expect(NAV.keepTarget(1.2 * s, s)).toBe(false); expect(NAV.keepTarget(3 * s, s)).toBe(true); }
   });
 });
+
+describe('fitOrbit', () => {
+  const box = { min: V(-7, -6.5, 0), max: V(8, 4.5, 31) };
+  const inside = b => p => NAV.overshoot(p, b).lengthSq() === 0;
+  const pivot = V(0.3, 0.27, 5.46), pos = V(0.3, 1.92, 31), target = V(0.3, 0.27, 5.46);
+  it('an orbit inside the box is unchanged', () => {
+    const o = { pos: V(1, 1, 20), target: V(0, 0, 5) };
+    expect(NAV.fitOrbit(o, pivot, inside(box))).toBe(o);
+  });
+  it('an orbit that leaves the box comes back inside, same view direction, pivot on the same ray', () => {
+    const o = NAV.orbit(pos, target, pivot, -0.5, 0);
+    expect(inside(box)(o.pos)).toBe(false);
+    const f = NAV.fitOrbit(o, pivot, inside(box), 0.35);
+    expect(f).not.toBeNull();
+    expect(inside(box)(f.pos)).toBe(true);
+    expect(NAV.forwardOf(f.pos, f.target).distanceTo(NAV.forwardOf(o.pos, o.target))).toBeLessThan(1e-9);
+    const a = pivot.clone().sub(f.pos).normalize(), b = pivot.clone().sub(o.pos).normalize();
+    expect(a.distanceTo(b)).toBeLessThan(1e-9);
+    expect(f.pos.distanceTo(pivot)).toBeLessThan(o.pos.distanceTo(pivot));
+  });
+  it('an impossible one returns null', () => {
+    const o = { pos: V(100, 1, 5), target: V(0, 0, 5) };
+    expect(NAV.fitOrbit(o, pivot, inside(box), 0.35)).toBeNull();
+    expect(NAV.fitOrbit(o, V(50, 0, 5), inside(box))).toBeNull();
+    const near = { pos: V(0.3, 1.92, 31), target };
+    expect(NAV.fitOrbit({ pos: V(20, 0, 5.46), target }, pivot, inside(box), 0.35, 100)).toBeNull();
+    expect(near).toBeTruthy();
+  });
+  it('works for a sphere', () => {
+    const sph = { center: V(0, 0, 0), radius: 10 };
+    const pv = V(2, 0, 0), o = { pos: V(12, 0, 0), target: V(2, 0, 0) };
+    const f = NAV.fitOrbit(o, pv, inside(sph), 0.35);
+    expect(f.pos.length()).toBeLessThanOrEqual(10 + 1e-9);
+    expect(f.pos.length()).toBeGreaterThan(9.99);
+    expect(f.target.clone().sub(f.pos).distanceTo(o.target.clone().sub(o.pos))).toBeLessThan(1e-9);
+  });
+});

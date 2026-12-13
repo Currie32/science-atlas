@@ -72,6 +72,25 @@ export function orbit(pos, target, pivot, dYaw, dElev, maxElev = ELEV_MAX) {
   }
   return { pos: p.add(pivot), target: t.add(pivot) };
 }
+// Keep an orbit inside the bounds without turning the view away: `o` is { pos, target } from `orbit` and `inside(p)` tests a point.
+// Inside: returned unchanged. Outside: camera and target slide together along the line to the pivot (pos -> pivot + (pos - pivot) * s,
+// the largest s in [minScale, 1] that is inside), so the view direction and the pivot's place on screen are kept and the object only
+// comes a little nearer. Never nearer than `minDist` to the pivot. Null when no such slide exists (or the pivot is outside): the
+// caller keeps the old pose.
+export function fitOrbit(o, pivot, inside, minScale = 0.35, minDist = 0) {
+  if (inside(o.pos)) return o;
+  if (!inside(pivot)) return null;
+  const off = o.pos.clone().sub(pivot), len = off.length();
+  if (len <= 0) return null;
+  const lo0 = Math.max(minScale, minDist / len);
+  if (lo0 > 1) return null;
+  const at = s => pivot.clone().addScaledVector(off, s);
+  if (!inside(at(lo0))) return null;
+  let lo = lo0, hi = 1;
+  for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (inside(at(m))) lo = m; else hi = m; }
+  const pos = at(lo);
+  return { pos, target: o.target.clone().add(pos).sub(o.pos) };
+}
 // Slide the camera in its screen plane so that the point at `depth` in front of it follows the pointer by (dx, dy) pixels.
 export function pan(pos, target, dx, dy, depth, viewHeightPx, fovDeg = FOV) {
   const k = 2 * depth * Math.tan(THREE.MathUtils.degToRad(fovDeg) / 2) / viewHeightPx;

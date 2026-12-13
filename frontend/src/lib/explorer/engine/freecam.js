@@ -197,7 +197,9 @@ export function createFreeCam(c, camera) {
     if (gesture.kind === 'orbit') {
       const k = 2 * Math.PI / H();
       const o = NAV.orbit(camera.position, target, gesture.pivot, -dx * k, dy * k);
-      moveTo(o.pos, o.target);
+      const b = bounds();
+      const fit = NAV.fitOrbit(o, gesture.pivot, p => NAV.overshoot(p, b).lengthSq() === 0, 0.35, stopDistance());
+      if (fit) moveTo(fit.pos, fit.target);   // else the orbit stops at the wall
     } else {
       const r = NAV.pan(camera.position, target, dx, dy, gesture.depth, H());
       moveTo(r.pos, r.target);
