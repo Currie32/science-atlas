@@ -4,6 +4,11 @@ Short dated entries, newest first within each group. Each has the decision, why,
 
 ## How we build
 
+### 2026-12-13: brain realism before the body level; the scheduled coordinator starts
+- **Decision.** The owner's answers (13 December 2026): (1) fix the brain level's proportions (it was 9-13 % short front-to-back and 4-15 % low against Lancaster 2007) before the body level; (2) add a shallow parieto-occipital groove so that border no longer reads as a painted line; (3) the scheduled coordinator's prompt in [CLOUD.md](CLOUD.md) is approved: a cloud scheduled task starts it every 5 hours.
+- **Why.** Realism and true size: the body level draws the brain from the same generator, so its shape should be right first.
+- **Where.** `tracker.json` queue items `p6-0c` and `p6-0d` (before `p6-c1`); [CLOUD.md](CLOUD.md), "The scheduled coordinator".
+
 ### 2026-12-13: all development is hosted; deploys by GitHub Action; the tracker is a page on the site
 - **Decision.** Option B: all development runs in hosted sessions on claude.ai/code. An Opus coordinator plans, runs Sonnet workers as subagents in its own machine, reviews, merges and pushes `main`; a GitHub Action (`.github/workflows/deploy.yml`) builds, deploys to `science-atlas-32` and runs the live check on every push to `main`, so "deploy" means "push checked work to `main`". The tracker is https://science-atlas-32.web.app/tracker/, built from `tracker.json` with every deploy (the old claude.ai tracker artifact is stale and unused; its store held only the order, now the queue order in `tracker.json`). Handoffs are committed in `handoffs/`. A scheduled coordinator starts every 5 hours, one at a time, at most three small steps per run, never guessing an owner decision ([CLOUD.md](CLOUD.md)). The owner's order, notes and answers come in the session chat.
 - **Why.** The owner wants nothing to depend on their own computer.
