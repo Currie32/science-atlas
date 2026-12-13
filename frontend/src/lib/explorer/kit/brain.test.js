@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
-import { brainGeometry, cortexSag, baseRadiusOf, C0 } from './brain.js';
+import { brainGeometry, cortexSag, baseRadiusOf, C0, LATERAL, CENTRAL, OCCIP, polyX, polyY, fT, fO, fF } from './brain.js';
 
 const tris = d => Object.values(d.lobes).reduce((s, l) => s + l.position.length / 9, 0);
 const flat = d => [...Object.values(d.lobes), d.lateral, d.central, d.cerebellum, d.brainstem, d.hippocampus, d.entorhinal];
@@ -54,4 +54,61 @@ describe('kit/brain: brainGeometry', () => {
     expect(src.match(/^(let|var) /gm)).toBeNull();
     expect(src).not.toMatch(/new THREE\.Mesh/);
   });
+});
+
+// ---- step 6-0b: lobe borders are clipped, not staircased ----
+const SIDE = { temporal: fT, occipital: fO, frontal: fF };   // inside = negative
+const area = d => { let a = 0; for (const l of Object.values(d.lobes)) { const p = l.position; for (let i = 0; i < p.length; i += 9) {
+  const u = [p[i + 3] - p[i], p[i + 4] - p[i + 1], p[i + 5] - p[i + 2]], v = [p[i + 6] - p[i], p[i + 7] - p[i + 1], p[i + 8] - p[i + 2]];
+  a += 0.5 * Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]); } } return a; };
+// xy length of the mesh edges shared by the lobe `name` and `other` that lie on the border `f`, inside the window [w0, w1] of coordinate c
+function borderLength(d, name, other, f, c, w0, w1) {
+  const seen = new Map(), q = v => v.map(x => Math.round(x * 1e4)).join(',');
+  for (const [lobe, l] of Object.entries(d.lobes)) { if (lobe !== name && lobe !== other) continue; const p = l.position;
+    for (let i = 0; i < p.length; i += 9) for (let k = 0; k < 3; k++) {
+      const a = [p[i + k * 3], p[i + k * 3 + 1], p[i + k * 3 + 2]], j = i + ((k + 1) % 3) * 3, b = [p[j], p[j + 1], p[j + 2]];
+      const ka = q(a), kb = q(b), key = ka < kb ? ka + '|' + kb : kb + '|' + ka, e = seen.get(key) || { s: new Set(), a, b };
+      e.s.add(lobe); seen.set(key, e); } }
+  let len = 0, lo = 1e9, hi = -1e9;
+  for (const e of seen.values()) {
+    if (e.s.size < 2 || e.a[2] < 0.05 || e.b[2] < 0.05 || Math.abs(f(e.a[0], e.a[1])) > 1e-3 || Math.abs(f(e.b[0], e.b[1])) > 1e-3) continue;
+    if (e.a[c] < w0 || e.a[c] > w1 || e.b[c] < w0 || e.b[c] > w1) continue;
+    len += Math.hypot(e.a[0] - e.b[0], e.a[1] - e.b[1]); lo = Math.min(lo, e.a[c], e.b[c]); hi = Math.max(hi, e.a[c], e.b[c]);
+  }
+  return { len, lo, hi };
+}
+const analytic = (P, lo, hi) => { let s = 0; for (let i = 0; i < 4000; i++) { const a = P(lo + (hi - lo) * i / 4000), b = P(lo + (hi - lo) * (i + 1) / 4000); s += Math.hypot(a[0] - b[0], a[1] - b[1]); } return s; };
+
+describe('kit/brain: lobe borders (6-0b)', () => {
+  for (const detail of ['high', 'low']) {
+    const d = brainGeometry({ detail });
+    it(`${detail}: every lobe vertex is on its side of every border function`, () => {
+      // order: temporal, occipital, frontal, parietal. A lobe is inside its own function and outside the earlier ones.
+      const names = ['temporal', 'occipital', 'frontal', 'parietal'], tol = 1e-4;
+      names.forEach((name, li) => {
+        const p = d.lobes[name].position;
+        for (let i = 0; i < p.length; i += 3) {
+          const x = p[i], y = p[i + 1];
+          names.slice(0, 3).forEach((other, oi) => {
+            const v = SIDE[other](x, y);
+            if (oi < li) expect(v).toBeGreaterThanOrEqual(-tol);
+            else if (oi === li) expect(v).toBeLessThanOrEqual(tol);
+            else if (name === 'parietal' || oi === li) expect(v).toBeGreaterThanOrEqual(-tol);
+          });
+        }
+      });
+    });
+    it(`${detail}: the borders are smooth (mesh border length within 3 % of the analytic one)`, () => {
+      const T = borderLength(d, 'temporal', 'parietal', fT, 0, -3.5, 3.5), O = borderLength(d, 'occipital', 'parietal', fO, 1, 1.9, 3.0), F = borderLength(d, 'frontal', 'parietal', fF, 1, 0.7, 3.0);
+      const tests = [[T, t => [t, polyY(LATERAL, t)]], [O, t => [polyX(OCCIP, t), t]], [F, t => [polyX(CENTRAL, t), t]]];
+      for (const [b, P] of tests) { expect(b.len).toBeGreaterThan(0.5); expect(Math.abs(b.len / analytic(P, b.lo, b.hi) - 1)).toBeLessThan(0.03); }
+    });
+    it(`${detail}: the cortex area is unchanged and the triangle count rises only by the cuts`, () => {
+      const base = detail === 'high' ? { area: 242.6564, tris: 95220 } : { area: 236.4241, tris: 12500 };   // before 6-0b (centroid buckets)
+      expect(Math.abs(area(d) / base.area - 1)).toBeLessThan(1e-4);
+      const n = tris(d);
+      expect(n).toBeGreaterThan(base.tris);
+      expect(n / base.tris - 1).toBeLessThan(detail === 'high' ? 0.04 : 0.11);
+    });
+  }
 });

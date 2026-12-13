@@ -126,6 +126,69 @@ export function cortexSag(subdivision, n = 200) {
   return worst;
 }
 
+// Signed border functions of (x, y), negative inside the lobe; lobeAt tries the lobes in this order (temporal, occipital, frontal, rest).
+export const fT = (x, y) => Math.max(y - polyY(LATERAL, x), x - 4.1, -3.9 - x);
+export const fO = (x, y) => polyX(OCCIP, y) - x;
+export const fF = (x, y) => x - polyX(CENTRAL, y);
+const CLIPS = [['temporal', fT], ['occipital', fO], ['frontal', fF]];
+
+// Sort the cortex triangles into the four lobes by clipping along the borders. A triangle that crosses a border is cut where the border
+// function is zero (bisection along the straight edge), so the cut lies on the flat triangle and neighbours share cut points (no cracks).
+function clipLobes(P, N, shade, index) {
+  const px = Array.from(P.array), nx = Array.from(N.array), sh = Array.from(shade);
+  const cache = new Map();
+  const cut = (a, b, fi, f) => {
+    const key = (a < b ? a + '_' + b : b + '_' + a) + '_' + fi;
+    let id = cache.get(key);
+    if (id !== undefined) return id;
+    const lo = a < b ? a : b, hi = a < b ? b : a;   // fixed direction so both neighbours get the same point
+    const at = t => [px[lo * 3] + t * (px[hi * 3] - px[lo * 3]), px[lo * 3 + 1] + t * (px[hi * 3 + 1] - px[lo * 3 + 1])];
+    const neg = f(...at(0)) < 0;
+    let t0 = 0, t1 = 1;
+    for (let i = 0; i < 24; i++) { const m = (t0 + t1) / 2; if ((f(...at(m)) < 0) === neg) t0 = m; else t1 = m; }
+    const t = (t0 + t1) / 2;
+    id = sh.length;
+    for (let k = 0; k < 3; k++) px.push(px[lo * 3 + k] + t * (px[hi * 3 + k] - px[lo * 3 + k]));
+    const v = [0, 1, 2].map(k => nx[lo * 3 + k] + t * (nx[hi * 3 + k] - nx[lo * 3 + k])), l = Math.hypot(...v) || 1;
+    nx.push(v[0] / l, v[1] / l, v[2] / l);
+    sh.push(sh[lo] + t * (sh[hi] - sh[lo]));
+    cache.set(key, id);
+    return id;
+  };
+  const buckets = { frontal: [], parietal: [], temporal: [], occipital: [] };
+  let rest = Array.from(index);
+  CLIPS.forEach(([name, f], fi) => {
+    const next = [], inside = buckets[name], isIn = v => f(px[v * 3], px[v * 3 + 1]) < 0;
+    for (let i = 0; i < rest.length; i += 3) {
+      const c = [rest[i], rest[i + 1], rest[i + 2]], s = c.map(isIn), n = s[0] + s[1] + s[2];
+      if (n === 3) { inside.push(...c); continue; }
+      if (n === 0) { next.push(...c); continue; }
+      const pin = [], pout = [];
+      for (let k = 0; k < 3; k++) {
+        const a = c[k], b = c[(k + 1) % 3];
+        (s[k] ? pin : pout).push(a);
+        if (s[k] !== s[(k + 1) % 3]) { const m = cut(a, b, fi, f); pin.push(m); pout.push(m); }
+      }
+      for (let k = 1; k < pin.length - 1; k++) inside.push(pin[0], pin[k], pin[k + 1]);
+      for (let k = 1; k < pout.length - 1; k++) next.push(pout[0], pout[k], pout[k + 1]);
+    }
+    rest = next;
+  });
+  buckets.parietal = rest;
+  const lobes = {};
+  for (const [name, tri] of Object.entries(buckets)) {
+    const pos = new Float32Array(tri.length * 3), nor = new Float32Array(tri.length * 3), col = new Float32Array(tri.length * 3);
+    const base = new THREE.Color(LOBE_COLOR[name]);
+    tri.forEach((vi, k) => {
+      for (let j = 0; j < 3; j++) { pos[k * 3 + j] = px[vi * 3 + j]; nor[k * 3 + j] = nx[vi * 3 + j]; }
+      const s = sh[vi];
+      col[k * 3] = base.r * s; col[k * 3 + 1] = base.g * s; col[k * 3 + 2] = base.b * s;
+    });
+    lobes[name] = { position: pos, normal: nor, color: col };
+  }
+  return lobes;
+}
+
 // All parts as plain data. Nothing is kept between calls.
 export function brainGeometry({ detail = 'high' } = {}) {
   const D = DETAIL[detail];
@@ -161,26 +224,8 @@ export function brainGeometry({ detail = 'high' } = {}) {
   const N = g.attributes.normal;
   for (let i = 0; i < n; i++) if (P.getZ(i) === 0) N.setXYZ(i, 0, 0, -1);
 
-  // split the triangles into the four lobes
-  const idx = g.index.array;
-  const buckets = { frontal: [], parietal: [], temporal: [], occipital: [] };
-  for (let f = 0; f < idx.length; f += 3) {
-    const a = idx[f], b = idx[f + 1], c = idx[f + 2];
-    const cx = (P.getX(a) + P.getX(b) + P.getX(c)) / 3, cy = (P.getY(a) + P.getY(b) + P.getY(c)) / 3;
-    buckets[lobeAt(cx, cy)].push(a, b, c);
-  }
-  const lobes = {};
-  for (const [name, tri] of Object.entries(buckets)) {
-    const pos = new Float32Array(tri.length * 3), nor = new Float32Array(tri.length * 3), col = new Float32Array(tri.length * 3);
-    const base = new THREE.Color(LOBE_COLOR[name]);
-    tri.forEach((vi, k) => {
-      pos[k * 3] = P.getX(vi); pos[k * 3 + 1] = P.getY(vi); pos[k * 3 + 2] = P.getZ(vi);
-      nor[k * 3] = N.getX(vi); nor[k * 3 + 1] = N.getY(vi); nor[k * 3 + 2] = N.getZ(vi);
-      const s = colorShade[vi];
-      col[k * 3] = base.r * s; col[k * 3 + 1] = base.g * s; col[k * 3 + 2] = base.b * s;
-    });
-    lobes[name] = { position: pos, normal: nor, color: col };
-  }
+  // split the triangles into the four lobes, cutting the triangles that cross a border (step 6-0b)
+  const lobes = clipLobes(P, N, colorShade, g.index.array);
   g.dispose();
 
   // ---- the explicit sulci as thin dark lines lying in the grooves ----
