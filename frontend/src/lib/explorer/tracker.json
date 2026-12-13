@@ -69,6 +69,15 @@
       "step": "building",
       "activity": "An explorer-step agent is building it in its own worktree.",
       "updated": "13 Dec 2026"
+    },
+    {
+      "id": "touch-orbit",
+      "title": "One-finger rotate on a phone keeps the object in view",
+      "plan": "plans/free-exploration/touch-orbit-wall.md",
+      "summary": "Owner, 13 Dec: one-finger rotate on a phone does not work well. Cause: the phone's default view sits at the edge of the camera box, so a drag turns the camera away from the object. An orbit now slides toward the pivot to stay inside the box.",
+      "step": "building",
+      "activity": "An explorer-step agent is building it in its own worktree.",
+      "updated": "13 Dec 2026"
     }
   ],
   "queue": [
