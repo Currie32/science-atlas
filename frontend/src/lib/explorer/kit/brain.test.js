@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
-import { brainGeometry, cortexSag, baseRadiusOf, C0, LATERAL, CENTRAL, OCCIP, polyX, polyY, fT, fO, fF } from './brain.js';
+import { brainGeometry, cortexSag, baseRadiusOf, distToPoly, K, C0, LATERAL, CENTRAL, OCCIP, polyX, polyY, fT, fO, fF } from './brain.js';
 
 const tris = d => Object.values(d.lobes).reduce((s, l) => s + l.position.length / 9, 0);
 const flat = d => [...Object.values(d.lobes), d.lateral, d.central, d.cerebellum, d.brainstem, d.hippocampus, d.entorhinal];
@@ -104,11 +104,36 @@ describe('kit/brain: lobe borders (6-0b)', () => {
       for (const [b, P] of tests) { expect(b.len).toBeGreaterThan(0.5); expect(Math.abs(b.len / analytic(P, b.lo, b.hi) - 1)).toBeLessThan(0.03); }
     });
     it(`${detail}: the cortex area is unchanged and the triangle count rises only by the cuts`, () => {
-      const base = detail === 'high' ? { area: 329.3609, tris: 95220 } : { area: 323.2591, tris: 12500 };   // area: step 6-0c's stretched hemisphere (was 242.6564 and 236.4241); tris: before 6-0b (centroid buckets), unchanged by the stretch
+      const base = detail === 'high' ? { area: 329.4510, tris: 95220 } : { area: 323.2591, tris: 12500 };   // area: step 6-0c's stretched hemisphere (was 242.6564 and 236.4241); high 329.3609 before the 6-0d notch; tris: before 6-0b (centroid buckets), unchanged by the stretch
       expect(Math.abs(area(d) / base.area - 1)).toBeLessThan(1e-4);
       const n = tris(d);
       expect(n).toBeGreaterThan(base.tris);
       expect(n / base.tris - 1).toBeLessThan(detail === 'high' ? 0.04 : 0.11);
     });
   }
+});
+
+// ---- step 6-0d: a shallow parieto-occipital notch over the top margin ----
+describe('kit/brain: parieto-occipital notch (6-0d)', () => {
+  const d = brainGeometry({ detail: 'high' });
+  // every cortex vertex: [dip below the smooth surface, distance to a polyline, zn]
+  const dips = poly => {
+    const out = [];
+    for (const l of Object.values(d.lobes)) for (let i = 0; i < l.position.length; i += 3) {
+      const x = l.position[i], y = l.position[i + 1], z = l.position[i + 2];
+      const dx = x - C0[0], dy = y - C0[1], dz = z - C0[2], r = Math.hypot(dx, dy, dz);
+      out.push([baseRadiusOf(dx / r, dy / r, dz / r) - r, distToPoly(x, y, poly), z / K]);
+    }
+    return out;
+  };
+  const forward = OCCIP.map(([x, y]) => [x + 0.6, y]);
+  it('dips along OCCIP near the top margin', () => {
+    const near = dips(OCCIP).filter(([, dist, zn]) => dist < 0.15 && zn < 0.3);
+    expect(near.length).toBeGreaterThan(5);
+    expect(Math.max(...near.map(v => v[0]))).toBeGreaterThanOrEqual(0.2);
+  });
+  it('has no extra dip on the lower lateral surface (compared with a line 0.6 units forward)', () => {
+    const mean = poly => { const v = dips(poly).filter(([, dist, zn]) => dist < 0.15 && zn > 1.5).map(a => a[0]); expect(v.length).toBeGreaterThan(50); return v.reduce((s, a) => s + a, 0) / v.length; };
+    expect(mean(OCCIP)).toBeLessThan(mean(forward) + 0.05);
+  });
 });
