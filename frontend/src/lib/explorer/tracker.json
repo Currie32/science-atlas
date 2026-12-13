@@ -60,8 +60,47 @@
       "explain": "Deployed to the site and verified there."
     }
   ],
-  "now": [],
+  "now": [
+    {
+      "id": "h1",
+      "title": "The rules travel with the repo (handoff skill and reminder, handoffs folder, gtimeout shim)",
+      "plan": "plans/hosted/h1-rules-in-repo.md",
+      "step": "building",
+      "activity": "Sonnet worker building it locally (sets up the hosted pattern)",
+      "updated": "13 Dec 2026"
+    },
+    {
+      "id": "h2",
+      "title": "Deploy by GitHub Action on push to main",
+      "plan": "plans/hosted/h2-deploy-action.md",
+      "step": "building",
+      "activity": "Sonnet worker building it locally (sets up the hosted pattern)",
+      "updated": "13 Dec 2026"
+    },
+    {
+      "id": "h3",
+      "title": "The tracker as a page on the site",
+      "plan": "plans/hosted/h3-tracker-on-site.md",
+      "step": "building",
+      "activity": "Sonnet worker building it locally (sets up the hosted pattern)",
+      "updated": "13 Dec 2026"
+    }
+  ],
   "queue": [
+    {
+      "id": "hosted",
+      "area": "platform",
+      "title": "All development in hosted sessions",
+      "summary": "The Opus coordinator and its Sonnet workers run on claude.ai/code; deploys by GitHub Action on push to main; the tracker becomes a page on the site; handoffs committed.",
+      "plan": "plans/PLAN-hosted.md"
+    },
+    {
+      "id": "h4",
+      "area": "platform",
+      "title": "The docs say how we work now (hosted coordinator)",
+      "plan": "plans/hosted/h4-hosted-docs.md",
+      "parent": "hosted"
+    },
     {
       "id": "v1",
       "area": "body",
@@ -358,7 +397,7 @@
       "area": "realism",
       "title": "Smooth lobe borders on the brain (6-0b)",
       "summary": "The borders between the coloured lobes are saw-toothed (triangles are sorted into lobes whole); cut the triangles along the border instead.",
-      "plan": null
+      "plan": "plans/whole-body/6-0b-lobe-borders.md"
     }
   ],
   "done": [
@@ -718,6 +757,11 @@
       "path": "plans/PLAN-whole-body.md",
       "title": "The whole body as the top level",
       "blurb": "Phase 6: a true-size body with the brain in the head and every major organ, in eight small steps; agreed 11 December."
+    },
+    {
+      "path": "plans/PLAN-hosted.md",
+      "title": "All development hosted",
+      "blurb": "Moving the whole working pattern (Opus coordinator, Sonnet workers, deploys, tracker, handoffs) to claude.ai/code sessions."
     }
   ],
   "questions": []
