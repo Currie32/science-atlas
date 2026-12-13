@@ -10,8 +10,8 @@ All development runs in hosted sessions on claude.ai/code, on a fresh clone of t
 
 ### Owner checklist: the environment (labels from the code.claude.com docs "Configure cloud environments" and the owner's screen, 13 December 2026; the Default environment was already set this way that day, so check it first and skip what is done)
 1. Open https://claude.ai/code. GitHub must already be connected (it is for this account).
-2. In the row under the message box, click **Cloud** (the environment selector, next to the repository name `science-atlas`). If a row already shows the settings below, nothing more is needed. Otherwise click **New environment** at the bottom of the menu, or hover the existing row and click its settings icon.
-3. Name it `science-atlas`. **Network access**: **Limited**, keep **Allow package managers** ticked, and in **Allowed domains** put, one per line:
+2. Open any session. In its right-hand panel under **Environment**, click the **gear** next to **Default** (the new-session **Cloud** menu has no environment settings).
+3. **Network access**: **Limited**, keep **Allow package managers** ticked, and in **Allowed domains** put, one per line:
    ```
    api.crossref.org
    www.ebi.ac.uk
@@ -22,8 +22,8 @@ All development runs in hosted sessions on claude.ai/code, on a fresh clone of t
    CHROME=/usr/bin/google-chrome
    BASH_MAX_TIMEOUT_MS=1800000
    ```
-5. Leave **Setup script** empty (the repo's own start hook installs and bakes). Click **Add environment** (or **Save changes**).
-6. Worked if: the selector shows the environment, and a new session's first lines show `[cloud-start]` stages finishing.
+5. Leave **Setup script** empty (the repo's own start hook installs and bakes). Click **Save changes**.
+6. Worked if: reopening the gear shows those settings, and a new session's first lines show `[cloud-start]` stages finishing.
 
 ## Starting a coordinator by hand
 - In the browser: at https://claude.ai/code pick the environment, the repository `Currie32/science-atlas` and branch `main`, choose **Opus**, paste the prompt below, press Enter. The environment selector disappears after the first message, so set it first.
@@ -76,16 +76,12 @@ You are the scheduled Science Atlas coordinator. Check out main (git checkout ma
 ```
 
 ### Run rules
-1. **One coordinator at a time.** The marker is the branch `coordinator-lock` on origin, whose tip commit message is `coordinator run started <UTC time>`. Start of a run:
-   ```bash
-   git fetch origin
-   git ls-remote --heads origin coordinator-lock          # empty: no run active
-   git log -1 --format=%cI origin/coordinator-lock         # when one exists: its start time
-   ```
-   If the branch exists and its commit is **under 5 hours old**, exit at once with one line. If it is older (a dead run), delete it (`git push origin --delete coordinator-lock`) and carry on. To take the lock: `git commit --allow-empty -m "coordinator run started $(date -u +%FT%TZ)"` on a local branch from `main`, then `git push origin HEAD:refs/heads/coordinator-lock` (a push to an existing branch is refused: then exit). The lock branch never triggers a deploy. The last act of a run is `git push origin --delete coordinator-lock`, also when the run ends early.
+1. **One coordinator at a time.** The marker is the file `handoffs/coordinator-lock` on `main` (the cloud git proxy refuses branch deletions, so a lock branch cannot be released; `handoffs/**` never triggers a deploy). It holds one line: `running since <UTC time> <session link>` or `free since <UTC time>`.
+   - Start of a run: `git checkout main && git pull`. If the file says `running` and that time is **under 5 hours old**, exit at once with one line. Otherwise write `running since $(date -u +%FT%TZ) <this session's link>`, commit it alone ("coordinator lock: taken") and `git push origin main`; if the push is refused because `main` moved, pull, read the file again and decide again.
+   - Last act of a run, also when it ends early: write `free since <UTC time>`, commit ("coordinator lock: released") and push.
 2. **Owner decisions are never guessed.** Add the question to `tracker.json` `questions` (id, asked, question, context, options; see [WORKFLOW.md](WORKFLOW.md), Tracker), commit and push it, and work on something else or stop. Settled answers arrive in a session's chat or in `questions` answers that a coordinator writes in (then record them in the plan or [DECISIONS.md](DECISIONS.md) and remove the question).
 3. **At most three small steps per run** (one plan each, [WORKFLOW.md](WORKFLOW.md), "Small steps"), taken from the top of the queue in `tracker.json` that needs no owner decision. No long agents started late: a run has about five hours and must end clean.
-4. **Each run ends clean:** every finished step reviewed and merged, `main` pushed (so deployed) and the Action's run checked and green, `tracker.json` updated, a handoff committed and pushed (`handoffs/HANDOFF-<topic>-<date>.md`), no subagent, dev server or Chrome still running, the lock branch deleted. An unfinished step is committed on its `cd-<step>` branch (pushed) and named in the handoff.
+4. **Each run ends clean:** every finished step reviewed and merged, `main` pushed (so deployed) and the Action's run checked and green, `tracker.json` updated, a handoff committed and pushed (`handoffs/HANDOFF-<topic>-<date>.md`), no subagent, dev server or Chrome still running, the lock file set to `free`. An unfinished step is committed on its `cd-<step>` branch (pushed) and named in the handoff.
 5. The normal rules of [CLAUDE.md](../../../../../CLAUDE.md) apply: test only what a change can break, the full `check:explorer` once after a merge, the realism pass, never push unchecked work to `main`.
 
 ## A single hosted step (still works)
