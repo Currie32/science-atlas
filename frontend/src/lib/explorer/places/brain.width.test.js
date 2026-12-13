@@ -3,7 +3,8 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import * as registry from '../registry.js';
-import { HEMI_CM_PER_UNIT, HIP_CTRL, insideSmooth } from './brain.js';
+import { HEMI_CM_PER_UNIT, HIP_CTRL, insideSmooth } from '../kit/brain.js';
+import './brain.js';   // registers the place
 
 // Lancaster et al. 2007 (lancaster-2007), Table I: left-right brain width 136 mm (Talairach 1988 atlas) to 144 mm (ICBM-152 average),
 // so a hemisphere reaches 68 to 72 mm from the midline.

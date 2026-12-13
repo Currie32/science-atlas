@@ -1,0 +1,326 @@
+{
+ "meshes": [
+  {
+   "name": null,
+   "vertices": 98538,
+   "triangles": 32846,
+   "positionHash": "cfaa58b065f08bcf",
+   "normalHash": "f50585110f4eb9ed",
+   "vertexColorHash": "debd516fb56d35cb",
+   "material": {
+    "color": "#ffffff",
+    "opacity": 1,
+    "transparent": false,
+    "vertexColors": true,
+    "side": 0
+   },
+   "renderOrder": 0,
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "name": null,
+   "vertices": 48423,
+   "triangles": 16141,
+   "positionHash": "e1199b598b4b5639",
+   "normalHash": "8e9fd28a2a6b17c1",
+   "vertexColorHash": "af31f105e055e0ff",
+   "material": {
+    "color": "#ffffff",
+    "opacity": 1,
+    "transparent": false,
+    "vertexColors": true,
+    "side": 0
+   },
+   "renderOrder": 0,
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "name": null,
+   "vertices": 108276,
+   "triangles": 36092,
+   "positionHash": "1dd6e3fb13859724",
+   "normalHash": "dad79809e385d6ea",
+   "vertexColorHash": "41f65ae4e1245547",
+   "material": {
+    "color": "#ffffff",
+    "opacity": 0.36,
+    "transparent": true,
+    "vertexColors": true,
+    "side": 0
+   },
+   "renderOrder": 2,
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "name": null,
+   "vertices": 30423,
+   "triangles": 10141,
+   "positionHash": "2d0ea120650f12fe",
+   "normalHash": "bc47ae1c0ec7d13a",
+   "vertexColorHash": "0f1acb5681dc6a96",
+   "material": {
+    "color": "#ffffff",
+    "opacity": 1,
+    "transparent": false,
+    "vertexColors": true,
+    "side": 0
+   },
+   "renderOrder": 0,
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "name": null,
+   "vertices": 289,
+   "triangles": 492,
+   "positionHash": "da6054d1683007f1",
+   "indexHash": "fce061f94a301df9",
+   "normalHash": "1f30a95645b2e569",
+   "material": {
+    "color": "#6a4a44",
+    "opacity": 1,
+    "transparent": false,
+    "vertexColors": false,
+    "side": 0
+   },
+   "renderOrder": 0,
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "name": null,
+   "vertices": 289,
+   "triangles": 492,
+   "positionHash": "cae6f217bd69b822",
+   "indexHash": "fce061f94a301df9",
+   "normalHash": "c7a47ee5cd174ad9",
+   "material": {
+    "color": "#6a4a44",
+    "opacity": 1,
+    "transparent": false,
+    "vertexColors": false,
+    "side": 0
+   },
+   "renderOrder": 0,
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "name": null,
+   "vertices": 6305,
+   "triangles": 12096,
+   "positionHash": "0fe81c914213edf1",
+   "indexHash": "6674333a051354dc",
+   "normalHash": "8954e60cc1b8617a",
+   "material": {
+    "color": "#cfa9c0",
+    "opacity": 1,
+    "transparent": false,
+    "vertexColors": false,
+    "side": 2
+   },
+   "renderOrder": 0,
+   "position": [
+    4.35,
+    -2.75,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "name": null,
+   "vertices": 863,
+   "triangles": 1640,
+   "positionHash": "eef8ad957ee3cac2",
+   "indexHash": "eb9f56d02d8e9ee1",
+   "normalHash": "1c9f7b00b2bc2f1e",
+   "material": {
+    "color": "#d9c3a6",
+    "opacity": 1,
+    "transparent": false,
+    "vertexColors": false,
+    "side": 0
+   },
+   "renderOrder": 0,
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "name": null,
+   "vertices": 1405,
+   "triangles": 2684,
+   "positionHash": "b2da4d588a05223c",
+   "indexHash": "a1d4a94e028fd772",
+   "normalHash": "158566ea60c340f7",
+   "material": {
+    "color": "#d9482a",
+    "opacity": 1,
+    "transparent": false,
+    "vertexColors": false,
+    "side": 0
+   },
+   "renderOrder": 0,
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "name": null,
+   "vertices": 609,
+   "triangles": 1064,
+   "positionHash": "3ae05993668b23ab",
+   "indexHash": "bf137d80707b4103",
+   "normalHash": "3ae05993668b23ab",
+   "material": {
+    "color": "#2f9c8c",
+    "opacity": 1,
+    "transparent": false,
+    "vertexColors": false,
+    "side": 0
+   },
+   "renderOrder": 0,
+   "position": [
+    -1.9,
+    -2.55,
+    1.9
+   ],
+   "scale": [
+    0.55,
+    0.3,
+    0.76
+   ]
+  }
+ ],
+ "parts": [
+  {
+   "id": "frontal",
+   "meshes": [
+    0
+   ]
+  },
+  {
+   "id": "parietal",
+   "meshes": [
+    1
+   ]
+  },
+  {
+   "id": "temporal",
+   "meshes": [
+    2
+   ]
+  },
+  {
+   "id": "occipital",
+   "meshes": [
+    3
+   ]
+  },
+  {
+   "id": "cerebellum",
+   "meshes": [
+    6
+   ]
+  },
+  {
+   "id": "brainstem",
+   "meshes": [
+    7
+   ]
+  },
+  {
+   "id": "hippocampus",
+   "meshes": [
+    8
+   ]
+  },
+  {
+   "id": "entorhinal",
+   "meshes": [
+    9
+   ]
+  },
+  {
+   "id": "lateral-sulcus",
+   "meshes": [
+    4
+   ]
+  },
+  {
+   "id": "central-sulcus",
+   "meshes": [
+    5
+   ]
+  }
+ ]
+}
