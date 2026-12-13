@@ -39,7 +39,7 @@ Dropped: vitest, build, shots, the full `check:explorer` (the plan drops them; t
 None taken (dropped by the plan). `frontend/label-check/` stayed empty (no failures).
 
 ## 11. Verdict
-The fix works as the plan asks: a list checks exactly those places in order, a single id is unchanged, an unknown id fails loudly. The unknown-id check needs the registry import to work; if that import ever failed (the dev server not serving `/src/lib/explorer/registry.js`), a real detached place would be reported as unknown, where before it was checked. That is the safer failure. The hosted set-up worked for install, bake, dev server, headless Chrome and commit. The push did not: GitHub refused it (see below).
+The fix works as the plan asks: a list checks exactly those places in order, a single id is unchanged, an unknown id fails loudly. The unknown-id check needs the registry import to work; if that import ever failed (the dev server not serving `/src/lib/explorer/registry.js`), a real detached place would be reported as unknown, where before it was checked. That is the safer failure. The hosted set-up worked for install, bake, dev server, headless Chrome and commit. The first push was refused (GitHub App access, see below); after the owner fixed access, the push worked.
 
 ## Hosted environment
 - **Start hook**: ran. The output showed both `SessionStart` hooks: `[explorer session start]` and `[cloud-start]` with the stages `npm ci` (`added 198 packages in 9s`), `bake:levels` (`levels: 7 baked, 0 up to date (55.2 s)`: chromatin 29.8 s, dna 1.7 s, hippocampus 4.2 s, mitochondrion 1.6 s, nucleosome 8.5 s, nucleus 9.1 s, transport 0.2 s), `checks folder`, `done`. The hook's total wall time was not printed; the stages add up to about 65 s plus npm start-up.
@@ -50,12 +50,12 @@ The fix works as the plan asks: a list checks exactly those places in order, a s
   - `gtimeout` is not installed (it is the macOS coreutils name); used `timeout` (GNU coreutils, `/usr/bin/timeout`).
   - `CHROME` was not set in the environment, and `BASH_MAX_TIMEOUT_MS` was not set either: the environment variables from `docs/CLOUD.md` were not applied to this session (most likely the session was not started on the `science-atlas` environment). `CHROME=/usr/bin/google-chrome` was set per command. Long runs went in the background, so the Bash timeout did not matter.
   - The session started on a harness branch (`claude/...`), not `main`, at the same commit as `main`; the step branch was made from `main` as asked.
-- **Push**: refused. `git push -u origin cd-m5-trial` returned HTTP 403: the Claude GitHub App has no access to the repository for this account (`Claude doesn't have GitHub access to Currie32/science-atlas`). The fix is on the owner's side: reconnect GitHub at claude.ai and install the Claude GitHub App on the repository, then push the branch again. The commits exist only in the hosted session until then.
+- **Push**: the first `git push -u origin cd-m5-trial` was refused with HTTP 403 (`Claude doesn't have GitHub access to Currie32/science-atlas`): the Claude GitHub App had no access to the repository for this account. The owner reconnected GitHub and gave the app access, the session was resumed, and the push then worked. On resume the start hook ran again: `node_modules present, skipping npm ci`, bake `0 baked, 7 up to date (0.1 s)`.
 - **Network**: enough for this step (npm registry for `npm ci` and `npx -y node@22`). `api.crossref.org` and `www.ebi.ac.uk` were both refused by the proxy (HTTP 403, host not allowed), which fits the session not being on the `science-atlas` environment. A step that verifies sources would be blocked.
 - **What `docs/CLOUD.md` should say differently**:
   - Use `timeout` hosted, not `gtimeout` (or add a `command -v gtimeout || alias` note); CLAUDE.md's "wrapped in `gtimeout`" is macOS-only.
   - "Worked if": the stage lines are prefixed `[cloud-start]`, not `cloud-session-start`.
   - Add a check at the start of a hosted step: `echo $CHROME` and one fetch of `api.crossref.org`, to tell at once whether the session is on the `science-atlas` environment; if not, set `CHROME` per command.
   - Note that the clone starts on a `claude/...` branch and the step branch is made from `main`.
-  - Before the first hosted step, check that a push works (GitHub connected and the Claude GitHub App installed on the repository); this trial's push was refused.
+  - Before the first hosted step, check that a push works (GitHub connected and the Claude GitHub App installed on the repository); this trial's first push was refused until the owner gave the app access.
   - Timings: npm ci about 10 s, cold bake about 55 s, dev server under 2 s, label checker about 1.5 to 3 min per place at one size.
