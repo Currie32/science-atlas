@@ -37,6 +37,7 @@ A hosted session works on a fresh clone of the public repo and can build one exp
 Timing: not measured in this step. A cold bake of all packages takes minutes on a laptop (a repeat run, with nothing changed, takes seconds); expect the whole start to take several minutes on the VM.
 
 ## The hosted agent's job
+The hosted session is the step's worker (the local `explorer-step` subagent's role): start it on **Sonnet** in the model picker, not Opus. Opus stays in the local main session, which writes the plan and the prompt, then reviews, merges and deploys. The hosted session builds the step itself and does not spawn further agents.
 - Read `CLAUDE.md` and the step plan. Work on branch `cd-<step>` from `main`.
 - Build the step; run the checks the plan lists (CHECKS.md). Shots are shot with `CHROME` set; there is no baseline from the main checkout, so say so in the report.
 - Write `reports/<step>.md` in the report format of [ADDING-A-LEVEL.md](ADDING-A-LEVEL.md) ("Report format"), plus the shot paths. Commit shots under `reports/<step>/` only if they are small PNGs, at most 10 and 3 MB in all.
