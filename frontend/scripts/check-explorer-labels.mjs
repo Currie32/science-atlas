@@ -3,7 +3,9 @@
 //   - a label, note or live mark that could not be placed (hidden)
 //   - any two text boxes that overlap, or a box over the page's bars, or outside the 3D view
 //   - a label marked `above` that is not above its line (e.g. a lab-probe label inside the cell)
-// Usage: (dev server running) node scripts/check-explorer-labels.mjs [baseUrl] [--sizes=1440x900,1100x820] [--only=place]
+// Usage: (dev server running) node scripts/check-explorer-labels.mjs [baseUrl] [--sizes=1440x900,1100x820] [--only=place[,place...]]
+// --only checks exactly the places listed (comma-separated ids), in the order given, each in its own fresh browser; an id that is not a
+// registered place is an error (exit 1, naming it).
 // With --measure-sizes it checks nothing: it reads the engine's own view size (api.info().view) at each --sizes window, for a place with a
 // timeline and one without, and writes src/lib/explorer/labelSizes.json (the sizes the pin tool and the fast label check use).
 // Known problems: scripts/label-known.json lists problems that are understood and not fixed yet (place, size, layer, step, kind, label
@@ -25,7 +27,7 @@ const base = args.find(a => a.startsWith('http')) || 'http://127.0.0.1:5231';
 const sizes = (args.find(a => a.startsWith('--sizes='))?.slice(8) || '1440x900,1100x820').split(',').map(s => s.split('x').map(Number));
 const measure = args.includes('--measure-sizes');
 const measured = [];
-const only = args.find(a => a.startsWith('--only='))?.slice(7);
+const only = args.find(a => a.startsWith('--only='))?.slice(7).split(',').map(s => s.trim()).filter(Boolean);   // place ids, in the order given
 const OUT = join(process.cwd(), 'label-check'); mkdirSync(OUT, { recursive: true });
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -149,7 +151,12 @@ for (const [W, H] of sizes) {
   const ids = await ev(`(async () => { const seen = []; const q = ['brain']; while (q.length) { const p = q.shift(); if (seen.includes(p)) continue; seen.push(p); window.__explorer.goTo(p, { instant: true }); for (let k = 0; k < 300 && window.__explorer.getState().placeId !== p; k++) await new Promise(r => setTimeout(r, 50));   /* a packaged level loads first */ await new Promise(r => setTimeout(r, 50)); for (const c of window.__explorer.getState().children) q.push(c.id); } return seen; })()`);
   // places with no parent yet (detached, e.g. the DNA level) are not reached by walking down from brain: add every registered place (the dev server serves the page's own registry module)
   for (const id of (await ev("import('/src/lib/explorer/registry.js').then(m => m.all().map(p => p.id))")) || []) if (!ids.includes(id)) ids.push(id);
-  if (only && !ids.includes(only)) ids.push(only);   // a place named with --only is checked even if the walk from brain did not reach it (detached places)
+  // --only: exactly the places named, in the order given (registered places the walk from brain did not reach are included above)
+  if (only) {
+    const unknown = only.filter(id => !ids.includes(id));
+    if (unknown.length) { console.error(`--only: unknown place id${unknown.length > 1 ? 's' : ''}: ${unknown.join(', ')}`); b.close(); process.exit(1); }
+    ids.splice(0, ids.length, ...only);
+  }
   if (process.env.SHOW_IDS) console.log('places:', ids.join(','));
   if (measure) {
     // the engine's view is smaller than the window: the page's header, and a caption / timeline dock when the place has a timeline
@@ -170,7 +177,6 @@ for (const [W, H] of sizes) {
   b.close();
   // each place in a fresh browser (bounded memory; a crash costs one place, which is retried once)
   for (const pid of ids) {
-    if (only && pid !== only) continue;
     for (let attempt = 1; attempt <= 2; attempt++) {
       const pb = await openBrowser(W, H);
       try {
