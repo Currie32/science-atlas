@@ -109,6 +109,22 @@
       "plan": "plans/PLAN-whole-body.md"
     },
     {
+      "id": "p6-c1",
+      "parent": "p6",
+      "area": "explore",
+      "title": "The body level package, detached (6c1)",
+      "summary": "A new #body link: translucent skin, both brain hemispheres at their true place, the spinal cord to L1/L2. Not yet in the tree.",
+      "plan": "plans/whole-body/6c1-body-package.md"
+    },
+    {
+      "id": "p6-c2",
+      "parent": "p6",
+      "area": "explore",
+      "title": "The body becomes the top level (6c2)",
+      "summary": "The brain hangs under the body: Up from the brain goes to the body. The page still opens on the brain.",
+      "plan": "plans/whole-body/6c2-body-root.md"
+    },
+    {
       "id": "p1",
       "area": "explore",
       "title": "Instance plumbing (phase 1)",
