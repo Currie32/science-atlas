@@ -89,8 +89,8 @@ register({
   span: VIEWS.brain.span,
   camera: { ...VIEWS.brain.camera, minDist: 3, maxDist: 34 },
   nav: {
-    // built extent from C0, A, B, Cz, SX, SY, cerebellum and brainstem (~14.1 x 11.5 x 5.6 units = 17.7 x 14.4 x 7.0 cm); z >= 0 keeps camera in front of medial cut face, +z reaches 1.7x zoom-out
-    bounds: { min: [-8.5, -8.0, 0], max: [9.0, 5.5, 38] },
+    // x and y are wide enough that a default-distance desktop orbit (80 deg yaw, 60 deg pitch) stays inside; built extent from C0, A, B, Cz, SX, SY, cerebellum and brainstem (~14.1 x 11.5 x 5.6 units = 17.7 x 14.4 x 7.0 cm); z >= 0 keeps camera in front of medial cut face, +z reaches 1.7x zoom-out
+    bounds: { min: [-16.5, -15.0, 0], max: [17.0, 15.0, 38] },
   },
   fitWidth: 17,
   build,

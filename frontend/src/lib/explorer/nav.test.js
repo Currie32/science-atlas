@@ -327,3 +327,16 @@ describe('fitOrbit', () => {
     expect(f.target.clone().sub(f.pos).distanceTo(o.target.clone().sub(o.pos))).toBeLessThan(1e-9);
   });
 });
+
+describe('fitOrbit is reversible when fed the ideal pose', () => {
+  it('turning out and back returns the start pose', () => {
+    const box = { min: V(-8.5, -8, 0), max: V(9, 5.5, 38) };
+    const ins = p => NAV.overshoot(p, box).lengthSq() === 0;
+    const pivot = V(0.3, 0.27, 5.46);
+    let ideal = { pos: V(0.3, 1.92, 38), target: V(0.3, 0.27, 5.46) };
+    const step = d => { const o = NAV.orbit(ideal.pos, ideal.target, pivot, d, 0); const f = NAV.fitOrbit(o, pivot, ins, 0.35); if (f) { ideal = o; return f; } return null; };
+    let shown; for (let i = 0; i < 10; i++) shown = step(-0.08);
+    for (let i = 0; i < 10; i++) shown = step(0.08);
+    expect(shown.pos.distanceTo(V(0.3, 1.92, 38))).toBeLessThan(1e-9);
+  });
+});
