@@ -60,7 +60,25 @@
       "explain": "Deployed to the site and verified there."
     }
   ],
-  "now": [],
+  "now": [
+    {
+      "id": "h4",
+      "title": "The docs say how we work now (hosted coordinator)",
+      "plan": "plans/hosted/h4-hosted-docs.md",
+      "step": "building",
+      "activity": "An explorer-step agent is building it in its own worktree.",
+      "updated": "13 Dec 2026"
+    },
+    {
+      "id": "p6-0b",
+      "title": "Smooth lobe borders on the brain (6-0b)",
+      "plan": "plans/whole-body/6-0b-lobe-borders.md",
+      "summary": "The borders between the coloured lobes are saw-toothed (triangles are sorted into lobes whole); cut the triangles along the border instead.",
+      "step": "building",
+      "activity": "An explorer-step agent is building it in its own worktree.",
+      "updated": "13 Dec 2026"
+    }
+  ],
   "queue": [
     {
       "id": "hosted",
@@ -281,13 +299,6 @@
       "paused": true
     },
     {
-      "id": "h4",
-      "area": "platform",
-      "title": "The docs say how we work now (hosted coordinator)",
-      "plan": "plans/hosted/h4-hosted-docs.md",
-      "parent": "hosted"
-    },
-    {
       "id": "cd-2d",
       "area": "detail",
       "title": "DNA: the strand continues past its ends (2d)",
@@ -365,14 +376,6 @@
       "title": "Mitochondrion: close views and route-dependent shots",
       "summary": "Two loose ends from 2e2/2e3: the close crista pose still draws 3.28 M triangles (one form only up close), and the step-3 picture depends on how the camera got there (the see-through membrane shells fade differently), so pixel checks there need the frozen-clock baseline from w3.",
       "parent": "detail-fix"
-    },
-    {
-      "id": "p6-0b",
-      "parent": "p6",
-      "area": "realism",
-      "title": "Smooth lobe borders on the brain (6-0b)",
-      "summary": "The borders between the coloured lobes are saw-toothed (triangles are sorted into lobes whole); cut the triangles along the border instead.",
-      "plan": "plans/whole-body/6-0b-lobe-borders.md"
     }
   ],
   "done": [
