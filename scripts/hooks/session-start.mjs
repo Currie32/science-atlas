@@ -80,9 +80,14 @@ async function main() {
   if (existsSync(checks)) {
     const free = !existsSync('/usr/bin/lockf') ? null : ok('/usr/bin/lockf', ['-k', '-t', '0', lock, 'true']);
     out.push(`heavy-job lock: ${free === null ? 'unknown' : free ? 'free' : 'HELD (jobs queue; use `npm run heavy -- <cmd>`)'}`);
-    const hs = readdirSync(checks).filter(f => /^HANDOFF-.*\.md$/.test(f)).map(f => ({ f, t: statSync(join(checks, f)).mtimeMs })).sort((a, b) => b.t - a.t)[0];
-    out.push(hs ? `newest handoff: ${rel(join(checks, hs.f))} (${Math.round((Date.now() - hs.t) / 3600000)} h old)` : 'newest handoff: none');
   }
+  // newest handoff: handoffs/ (tracked, used by hosted sessions) first, then the old git-ignored checks folder
+  for (const dir of [join(root, 'handoffs'), join(cwd, 'handoffs'), checks]) {
+    if (!existsSync(dir)) continue;
+    const hs = readdirSync(dir).filter(f => /^HANDOFF-.*\.md$/.test(f)).map(f => ({ f, t: statSync(join(dir, f)).mtimeMs })).sort((a, b) => b.t - a.t)[0];
+    if (hs) { out.push(`newest handoff: ${rel(join(dir, hs.f))} (${Math.round((Date.now() - hs.t) / 3600000)} h old)`); break; }
+  }
+  if (!out.some(l => l.startsWith('newest handoff'))) out.push('newest handoff: none');
 
   // another Claude session working in the main checkout (cwd there, but not inside .claude/worktrees/)?
   const wts = join(root, '.claude', 'worktrees');
