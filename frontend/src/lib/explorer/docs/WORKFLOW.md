@@ -4,24 +4,24 @@ How work on the Body Explorer is organised. Rules marked "owner" are standing in
 
 ## Roles
 
-- **The main session plans and reviews.** It writes the plan (in `plans/`, see [ADDING-A-LEVEL.md](ADDING-A-LEVEL.md)), launches subagents, looks at the screenshots itself, merges and runs the checks.
+- **The coordinator plans and reviews.** It is an Opus session on claude.ai/code (see [CLOUD.md](CLOUD.md)); everything below runs inside its cloud machine. It writes the plan (in `plans/`, see [ADDING-A-LEVEL.md](ADDING-A-LEVEL.md)), launches subagents, looks at the screenshots itself, merges, pushes `main` and runs the checks.
 - **Sonnet subagents build.** One subagent per git worktree and branch. Run them in parallel only when their pieces do not touch the same files.
 - Every piece is reviewed by looking at its screenshots, then merged into `main`. Subagents report; they do not merge or deploy.
-- The main session never trusts a report alone: it runs the checks and opens the PNGs.
-- A step can also run in a hosted session (claude.ai/code) that pushes `cd-<step>` with `reports/<step>.md`: see [CLOUD.md](CLOUD.md).
+- The coordinator never trusts a report alone: it runs the checks and opens the PNGs.
+- A single step can also run as its own hosted session that pushes `cd-<step>` with `reports/<step>.md`: see [CLOUD.md](CLOUD.md).
 
 ## Where things live
 
-All paths are relative to the repository root (the main checkout).
+All paths are relative to the repository root (the integration checkout: the coordinator's clone).
 
-- **Main checkout** (the repository root, branch `main`). It is the integration checkout: steps merge here, and the deploy is built from here. `node_modules` lives here (`frontend/node_modules`): it is the only place `npm install` runs, and only with the owner's OK. The baked level packages here (`frontend/public/explorer/levels/`) are the ones step worktrees link. Its dev server runs on port 5231.
+- **Main checkout** (the repository root, branch `main`; in a cloud session check out `main` first, the clone starts on a `claude/...` branch). It is the integration checkout: steps merge here and `main` is pushed from here (the GitHub Action deploys it). `node_modules` lives here (`frontend/node_modules`): it is the only place dependencies are installed (the start hook's `npm ci`; `npm install` only with the owner's OK). The baked level packages here (`frontend/public/explorer/levels/`) are the ones step worktrees link. Its dev server runs on port 5231.
 - **The website** is https://science-atlas-32.web.app (Firebase project and hosting site `science-atlas-32`; `firebase.json` and `.firebaserc` are in the repository root).
 - **Step worktrees** `.claude/worktrees/cd-<step>`, one branch (`cd-<step>`) each, made from `main`.
-- **`.claude/worktrees/checks`** (in the main checkout, git-ignored) holds screenshots (`checks/shots/<level>/`), research records (`checks/research/`), Chrome's temp folder (`checks/chrome-tmp`), the heavy-job lock, the tracker publish folder and handoffs. It is a scratch area for the explorer work, not a place for code.
+- **`.claude/worktrees/checks`** (in the main checkout, git-ignored) holds screenshots (`checks/shots/<level>/`), research records (`checks/research/`), Chrome's temp folder (`checks/chrome-tmp`), the heavy-job lock and the tracker preview folder. Handoffs are not here: they are committed in `handoffs/`. It is a scratch area for the explorer work, not a place for code.
 
 ## Creating a worktree
 
-Use the script, from anywhere in the repo (it checks the port, makes the worktree and branch `cd-<step>` from `main`, links the main checkout's `node_modules`, and links its baked level packages; it does not bake):
+Use the script (`scripts/new-step.sh`, repo root), from anywhere in the repo (it checks the port, makes the worktree and branch `cd-<step>` from `main`, links the main checkout's `node_modules`, and links its baked level packages; it does not bake):
 
 ```bash
 scripts/new-step.sh <step> <port>
@@ -42,7 +42,7 @@ npm run heavy -- npm run bake:levels                      # level packages are n
 The explorer reads no environment file, so there is no `.env.local` to link.
 
 - **Never run `npm install` outside the main checkout's `frontend/`, and only with the owner's OK.** The symlink is the only dependency folder.
-- The baked packages (`public/explorer/levels/`) are generated and git-ignored. `new-step.sh` links the main checkout's; a worktree made by hand must bake (or link them the same way). The input hashes are in `public/explorer/levels/.input-hashes.json` (git-ignored), not in `levels.json`, so a changed input that gives the same package leaves the committed `levels.json` untouched.
+- The baked packages (`frontend/public/explorer/levels/`) are generated and git-ignored. `new-step.sh` links the main checkout's; a worktree made by hand must bake (or link them the same way). The input hashes are in `frontend/public/explorer/levels/.input-hashes.json` (git-ignored), not in `levels.json`, so a changed input that gives the same package leaves the committed `levels.json` untouched.
 - Name the branch and the folder after the piece of work (`nucleus-level` in `nucleus`, `dna-kit` in `dna`).
 - Tell the subagent its worktree path, its branch, its port and what it may not touch.
 
@@ -51,8 +51,8 @@ The explorer reads no environment file, so there is no `.env.local` to link.
 | Port | Use |
 |---|---|
 | 5231 | the main checkout's dev server (integration, and for the owner to look at) |
-| 5233 to 5249 (odd) | step worktrees (`scripts/new-step.sh <step> <port>`), one per running step |
-| 5173, 5198, 5203 | daves-world's; never use or stop them |
+| 5233 to 5249 (odd only) | step worktrees (`scripts/new-step.sh <step> <port>`), one per running step |
+| 5173, 5198, 5203 | another project's (local machine only); never use or stop them |
 
 **Rule: pick a free port and add it to this table.** Check first (`lsof -i :<port>`). Give each worktree its own port, start it with:
 
@@ -60,14 +60,14 @@ The explorer reads no environment file, so there is no `.env.local` to link.
 cd frontend && npx vite --port <port> --strictPort --host 127.0.0.1
 ```
 
-Run it as a background process and stop it when you are done. Stop only servers you started. Headless Chrome runs are separate: `check-explorer-labels.mjs` and the shoot scripts pick their own debugging ports (9900 to 9989) and kill the browsers they start.
+Run it as a background process and stop it when you are done (a hosted machine that idles kills it: restart it before each shot run). Stop only servers you started. Headless Chrome runs are separate: `check-explorer-labels.mjs` and the shoot scripts pick their own debugging ports (9900 to 9989) and kill the browsers they start.
 
 ## Committing
 
-- Use `git -c core.hooksPath=/dev/null commit`. The owner's work hooks block non-interactive commits and pushes.
+- Use `git -c core.hooksPath=/dev/null commit` (some machines have hooks that block non-interactive commits).
 - **Stage specific paths only.** Never `git add -A` or `git add .`. Never a bare `git stash`: the stash is shared by every worktree. To set work aside, make a temporary WIP commit.
 - Commit after every part that passes its checks, so no work is lost.
-- Do not commit generated noise: revert the timestamp-only diff in `src/knowledge/models/hodgkin-huxley.results.json`. Do commit generated files that really changed (`levels/levels.json`, `parts-index.json`, `public/data/*`).
+- Do not commit generated noise: revert the timestamp-only diff in `frontend/src/knowledge/models/hodgkin-huxley.results.json`. Do commit generated files that really changed (`frontend/src/lib/explorer/levels/levels.json`, `parts-index.json`, `frontend/public/data/*`).
 - End the message with the attribution line for the model that wrote it, and with any session line your harness gives you, in this shape (the values are examples):
 
   ```
@@ -79,7 +79,7 @@ Run it as a background process and stop it when you are done. Stop only servers 
 
 ## Merging into main
 
-From the main checkout. Merge when the branch is committed and its checks have passed.
+From the integration checkout (repo root, on `main`; `npm run` commands from `frontend/`). Merge when the branch is committed and its checks have passed.
 
 ```bash
 git merge <branch>
@@ -89,12 +89,12 @@ Expect conflicts in generated and shared files. Resolve them like this:
 
 | File | How |
 |---|---|
-| `src/lib/explorer/levels/levels.json` | Do not hand-merge. Take either side, then run `npm run bake:levels`. (It holds only dir, hash, bytes and place; no input hashes, so it changes only when a package changes.) |
-| `public/data/*` and `src/knowledge/parts-index.json` | Do not hand-merge. Run `npm run knowledge` (after `bake:levels`). |
-| `src/knowledge/sources.json` | Merge as the **union of keys**. A small script that loads both versions and keeps every key worked last time. If the same key differs, keep the one with the later `verified` date and look at it. |
-| `src/lib/explorer/places/layout.js` (`VIEWS`) | Keep both sides' entries. |
-| `src/lib/explorer/SPEC.md` | Keep both sides' paragraphs. |
-| `src/lib/explorer/places.test.js` and other tests | Hand-merge: keep both sides' places and expectations (the list of ids and the child lists change when a level is added). |
+| `frontend/src/lib/explorer/levels/levels.json` | Do not hand-merge. Take either side, then run `npm run bake:levels`. (It holds only dir, hash, bytes and place; no input hashes, so it changes only when a package changes.) |
+| `frontend/public/data/*` and `frontend/src/knowledge/parts-index.json` | Do not hand-merge. Run `npm run knowledge` (after `bake:levels`). |
+| `frontend/src/knowledge/sources.json` | Merge as the **union of keys**. A small script that loads both versions and keeps every key worked last time. If the same key differs, keep the one with the later `verified` date and look at it. |
+| `frontend/src/lib/explorer/places/layout.js` (`VIEWS`) | Keep both sides' entries. |
+| `frontend/src/lib/explorer/SPEC.md` | Keep both sides' paragraphs. |
+| `frontend/src/lib/explorer/places.test.js` and other tests | Hand-merge: keep both sides' places and expectations (the list of ids and the child lists change when a level is added). |
 
 After the merge, in the main checkout:
 
@@ -105,34 +105,29 @@ After the merge, in the main checkout:
 
 ## Deploying
 
-The site is https://science-atlas-32.web.app (hosting only; `firebase.json` in the repository root). The owner's standing rule (10 December 2026) applies here too: deploy explorer work once it is complete and its checks pass; only changes that touch the site need a deploy.
+Deploying is **pushing checked work to `main`**. The site is https://science-atlas-32.web.app (hosting only; `firebase.json` in the repository root). The owner's standing rule (29 November 2026, confirmed 10 December 2026, [DECISIONS.md](DECISIONS.md)): deploy explorer work once it is complete and every check passes; never push half-done work to `main`, and never deploy anything but the explorer without asking.
 
-The standing rule from the owner (29 November 2026): **deploy explorer work once it is complete and every check passes** ([DECISIONS.md](DECISIONS.md)). Never deploy half-done work, and never deploy anything but the explorer without asking.
-
-1. Everything is merged in the main checkout and `npm run check:explorer` passes, including the browser label checker at 1440x900 and 1100x820 for every place touched, with the zoom frames looked at.
-2. From the main checkout, build and deploy: `cd frontend && npm run heavy -- npm run build && cd .. && firebase deploy --only hosting`.
-3. Verify it live:
-   - the live `index.html` references the new `index-<hash>.js` asset, and that file returns 200;
-   - each new package's `manifest.json` returns 200 (`/explorer/levels/<dir>/manifest.json`, `<dir>` from `levels/levels.json`), and its `data.bin` too.
-   - every place loads on the live site: `cd frontend && npx -y node@22 scripts/check-places-load.mjs https://science-atlas-32.web.app` ([CHECKS.md](CHECKS.md), section 10).
-   A stale cache or the host's `/index.html` fallback shows up here: the loader refuses a package whose `hash` does not match, with a clear error. `firebase.json` keeps the fallback away from `/explorer/`, `/assets/` and `/data/`, so a missing file there is a 404.
-4. Update ROADMAP.md (what is live) and, if needed, `docs/PLACES.md` (`npm run docs:places`).
-5. Refresh the baseline shots from the main checkout, with its server on 5231 running: `cd frontend && npx -y node@22 scripts/baseline.mjs update http://127.0.0.1:5231`. It prints which places are stale and why (package hash changed, a level or place file changed, or `kit/`, `engine/` or the page changed, which stales every place), then shoots only those into `.claude/worktrees/checks/shots/baseline/` (PNGs only). Steps compare against these shots instead of shooting a "before" set ([CHECKS.md](CHECKS.md), section 8).
+1. Everything is merged in the integration checkout and `npm run check:explorer` passes (under `gtimeout`), including the browser label checker for every place touched, with the zoom frames looked at. Commit the work and the tracker (`npm run tracker:sync` from `frontend/`).
+2. `git push origin main`. The GitHub Action `.github/workflows/deploy.yml` runs: `npm ci`, `npm run build` (bakes the packages, writes the tracker page into `dist/tracker/`), Firebase Hosting live deploy, then `scripts/check-places-load.mjs` on the live site (every place loads; a package whose `hash` does not match is refused with a clear error). A failing live check turns the run red: the site is already deployed, so the red run is the alarm. It takes about 3.5 minutes. Pushes that change only `**/*.md`, `reports/**`, `handoffs/**` or `.claude/**` do not deploy.
+3. Check the run with the REST API (GraphQL `gh` commands are refused by the cloud proxy): `gh api "repos/Currie32/science-atlas/actions/runs?per_page=3"` (look at `status`, `conclusion`, `head_sha`); the jobs of a run are at `.../actions/runs/<id>/jobs`. By hand, a run can be started with `workflow_dispatch` (`gh workflow run deploy.yml --ref main`).
+4. Update ROADMAP.md (what is live) and, if needed, `docs/PLACES.md` (`npm run docs:places`); these are Markdown, so they do not trigger a deploy.
+5. Tell the owner in one line what went live.
+6. The baseline shots ([CHECKS.md](CHECKS.md), section 8) do not exist on a fresh machine: see there for when to refresh them.
 
 ## Tracker
 
-The published roadmap page reads `src/lib/explorer/tracker.json` (the page is `tracker/index.html`). Update `tracker.json` **in the same commit as the work**: starting a piece puts it in `now` (the page's "In progress"), with `step` (an id from `pipeline`), optional `substeps`, `activity` (one plain sentence), `updated`, and `blocked` when stuck; move `step` along as it passes each stage; merging it moves it to `done` (and out of `queue`); a new top-level plan file gets an entry in `docs` (title and one-line blurb); a queue item may have `parent` (the id of another queue item, one level only) to show as a step under it. Live places are derived from the place registry, so they need no edit.
+The roadmap page is https://science-atlas-32.web.app/tracker/. Every build writes it into `dist/tracker/` from `src/lib/explorer/tracker.json` (page source `src/lib/explorer/tracker/index.html`), so every push to `main` updates it. Nothing is published by hand. Update `tracker.json` **in the same commit as the work**: starting a piece puts it in `now` (the page's "In progress"), with `step` (an id from `pipeline`), optional `substeps`, `activity` (one plain sentence), `updated`, and `blocked` when stuck; move `step` along as it passes each stage; merging it moves it to `done` (and out of `queue`); a new top-level plan file gets an entry in `docs` (title and one-line blurb); a queue item may have `parent` (the id of another queue item, one level only) to show as a step under it. Live places are derived from the place registry, so they need no edit.
 
-Open decisions for the owner go in `questions` (the page's "Questions for you", above "In progress"; hidden when the list is empty): `id`, `asked` (a date), `question` (one or two plain sentences), and optionally `context`, `plan` (a plan path), `item` (a queue id) and `options` (short choices). The owner answers on the page; answers are saved in the shared store as `answers/<question id>` = `{ choice, text, updatedAt }`. The main session reads `answers` together with the order and notes before choosing work. A question that has an answer is settled: record the decision in the right plan or `docs/DECISIONS.md` and remove the question from `tracker.json` in the next tracker commit.
+Open decisions for the owner go in `questions` (the page's "Questions for you", above "In progress"; hidden when the list is empty): `id`, `asked` (a date), `question` (one or two plain sentences), and optionally `context`, `plan` (a plan path), `item` (a queue id) and `options` (short choices). The page shows them as text with their options; the owner answers in the session chat (a scheduled run has no chat: the answer is written in by the next coordinator that is told it). The queue order in `tracker.json` is the owner's order; their notes and answers come in the chat and the coordinator writes them into `tracker.json`, the plans or `docs/DECISIONS.md` in the same commit. A question that has an answer is settled: record the decision in the right plan or `docs/DECISIONS.md` and remove the question from `tracker.json` in the next tracker commit.
 
-Before each deploy, from `frontend/`: `npm run tracker:sync` (it fails when the tracker is behind a merge, a plan link is broken, a `parent` is missing or has a parent itself, a question has a repeated id, a missing plan or an `item` that is not a queue id, or a top-level plan has no `docs` entry), then publish the folder it prints (`<main checkout>/.claude/worktrees/checks/tracker`) with the Artifact tool. `npm run check:explorer` runs the same checks (step `tracker`).
+Before each push to `main`, from `frontend/`: `npm run tracker:sync` (it writes a local preview into the checks folder, `tracker/`, and fails when the tracker is behind a merge, a plan link is broken, a `parent` is missing or has a parent itself, a question has a repeated id, a missing plan or an `item` that is not a queue id, or a top-level plan has no `docs` entry). The build only writes the page and never fails on a tracker that is behind. `npm run check:explorer` runs the same checks (step `tracker`).
 
-To move an item, use the command instead of hand-editing: `npm run tracker:step -- <id> <status> ["line"]`. A pipeline id (`building`, `own-checks`, `screenshots`, `labels`, `review`, `merged`, `full`, `live`, `planned`, `brief`) puts a queue item into `now` (title, plan and summary come from its queue entry, which is removed) or moves the step of an item already there; the optional line replaces its activity sentence. `done` moves it from `now` to the top of `done` with the line (required) and today's date. It writes `tracker.json` with 2-space indent, runs the checks above, and prints the explorer files (docs, plans, tracker) changed since the last commit that touched `tracker.json`: those are what to publish. `--file=<copy>` does a dry run on a copy (no checks).
+To move an item, use the command instead of hand-editing: `npm run tracker:step -- <id> <status> ["line"]`. A pipeline id (`building`, `own-checks`, `screenshots`, `labels`, `review`, `merged`, `full`, `live`, `planned`, `brief`) puts a queue item into `now` (title, plan and summary come from its queue entry, which is removed) or moves the step of an item already there; the optional line replaces its activity sentence. `done` moves it from `now` to the top of `done` with the line (required) and today's date. It writes `tracker.json` with 2-space indent, runs the checks above, and prints the explorer files (docs, plans, tracker) changed since the last commit that touched `tracker.json`. `--file=<copy>` does a dry run on a copy (no checks).
 
 ## Headless runs, in one place
 
 - The shoot and label scripts need Node 22: run them as `npx -y node@22 scripts/...`.
-- Wrap them in `gtimeout` (`gtimeout 1500 ...`, label checker `gtimeout 2400 ...`): runs have hung for hours.
+- Wrap them in `gtimeout` (`gtimeout 1500 ...`, label checker `gtimeout 2400 ...`): runs have hung for hours. Hosted, `gtimeout` is a link to Linux `timeout` made by the start hook (`[cloud-start] gtimeout -> timeout`); set `CHROME=/usr/bin/google-chrome` if the environment did not.
 - Software rendering only. Kill stale headless Chrome by its profile path, and only runs you started.
 - Set `TMPDIR` to `.claude/worktrees/checks/chrome-tmp` for Chrome. Nothing goes in `/tmp`.
 - **Heavy jobs run one at a time.** Run them through the lock: `npm run heavy -- <command>` (for example `npm run heavy -- npm run bake:levels`, `npm run heavy -- npx vitest run`). The lock is `.claude/worktrees/checks/heavy.lock`; a job that finds it taken prints one waiting line and waits. The heavy jobs are `bake:levels`, `build`, a full vitest run and every headless Chrome run. `check:explorer` and the Chrome scripts (`shoot-*`, `check-explorer-labels`, `check-explorer-bounds`, `check-impostor`, `explorer-mem`, `explorer-prof`) take the lock themselves, so do not wrap those. `npm run dev` never waits on a lock.
@@ -143,7 +138,7 @@ Details and the other gotchas are in [CHECKS.md](CHECKS.md).
 
 ## Rules for subagent briefs
 
-Launch steps with `subagent_type: explorer-step` (`.claude/agents/explorer-step.md`, model Sonnet). Its prompt already holds every rule below, so the brief only needs the step plan path, the worktree and the port. The hooks in `.claude/settings.json` back the rules up: `scripts/hooks/guard-bash.mjs` refuses `git add -A` / `git add .`, a bare `git stash`, `npm install`, writes to `/tmp` (the harness scratchpad under `/tmp/claude-*` is allowed), killing ports 5173, 5198 and 5203, and a background command that is only `sleep`; `scripts/hooks/session-start.mjs` prints worktrees, ports, load, Chrome, the heavy lock and the newest handoff at session start. For another agent type, copy these rules into the brief:
+Launch steps with `subagent_type: explorer-step` (`.claude/agents/explorer-step.md`, model Sonnet). Its prompt already holds every rule below, so the brief only needs the step plan path, the worktree and the port. The hooks in `.claude/settings.json` back the rules up: `scripts/hooks/guard-bash.mjs` refuses `git add -A` / `git add .`, a bare `git stash`, `npm install`, writes to `/tmp` (the harness scratchpad under `/tmp/claude-*` is allowed), killing ports 5173, 5198 and 5203, and a background command that is only `sleep`; `scripts/hooks/session-start.mjs` prints worktrees, ports, load, Chrome, the heavy lock and the newest handoff at session start; `scripts/hooks/handoff-reminder.py` (hosted only) says when the context passes 250 k tokens. For another agent type, copy these rules into the brief:
 
 - Read first: `SPEC.md` (Principles, "Consistent across levels", "Level packages", "How to migrate a level", Labels), the most recent plan, the model level's package, `KNOWLEDGE.md`, `sources.json`, and the docs in this folder.
 - Work only in your worktree; use only your port; do not touch the main checkout, other worktrees or other ports; do not deploy; do not merge.

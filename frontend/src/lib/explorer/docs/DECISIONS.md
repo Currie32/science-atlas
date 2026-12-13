@@ -4,6 +4,11 @@ Short dated entries, newest first within each group. Each has the decision, why,
 
 ## How we build
 
+### 2026-12-13: all development is hosted; deploys by GitHub Action; the tracker is a page on the site
+- **Decision.** Option B: all development runs in hosted sessions on claude.ai/code. An Opus coordinator plans, runs Sonnet workers as subagents in its own machine, reviews, merges and pushes `main`; a GitHub Action (`.github/workflows/deploy.yml`) builds, deploys to `science-atlas-32` and runs the live check on every push to `main`, so "deploy" means "push checked work to `main`". The tracker is https://science-atlas-32.web.app/tracker/, built from `tracker.json` with every deploy (the old claude.ai tracker artifact is stale and unused; its store held only the order, now the queue order in `tracker.json`). Handoffs are committed in `handoffs/`. A scheduled coordinator starts every 5 hours, one at a time, at most three small steps per run, never guessing an owner decision ([CLOUD.md](CLOUD.md)). The owner's order, notes and answers come in the session chat.
+- **Why.** The owner wants nothing to depend on their own computer.
+- **Where.** `plans/PLAN-hosted.md`, `plans/hosted/`, [CLOUD.md](CLOUD.md), [WORKFLOW.md](WORKFLOW.md) (Deploying, Tracker), `CLAUDE.md`.
+
 ### 2026-12-11: the whole body as the top level: real brain width, every organ now, then open on the body
 - **Decision.** The owner's answers to the p6 plan: (1) widen the brain level's hemisphere to real proportions before it goes inside a true-size head (it was about half as wide as a real one); (2) every major organ gets a real-looking outer shape in the body level now, replaced as each organ's slice is built (as `PLAN-v1.md` says; supersedes the free-exploration plan's "organs only with their slices"); (3) once the body has its organs (step 6g), the page opens on the whole body instead of the brain.
 - **Why.** True size and consistency: the brain must fit its own head, and the body level should show the whole body, not only the nervous system.

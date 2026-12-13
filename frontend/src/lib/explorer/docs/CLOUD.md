@@ -1,60 +1,97 @@
-# Running a step hosted (claude.ai/code, `claude --cloud`)
+# The hosted coordinator (claude.ai/code)
 
-A hosted session works on a fresh clone of the public repo and can build one explorer step end to end: install, bake, run the checks (headless Chrome included), commit, push a `cd-<step>` branch with a report. The main session (local) reviews, merges and deploys. Not yet proven by a trial step (needs the environment below).
+All development runs in hosted sessions on claude.ai/code, on a fresh clone of the public repo, with nothing needed from the owner's computer (owner, 13 December 2026; [DECISIONS.md](DECISIONS.md)). One **Opus coordinator** session plans, starts Sonnet `explorer-step` workers as subagents inside its own machine (one worktree and port each, 2 to 3 in parallel), reviews their shots, merges into `main` and pushes `main`. A GitHub Action deploys; the tracker is a page on the site; handoffs are committed files. The plan is `plans/PLAN-hosted.md`; the trial that proved the machine is `reports/m5-trial.md`.
 
-## Environment settings (the owner sets these once on claude.ai/code; they are not in the repo)
-- Network: "Limited", with package managers plus `api.crossref.org` and `www.ebi.ac.uk`.
+## Environment settings (the owner sets these on claude.ai/code; they are not in the repo)
+- Network: "Limited", package managers on, plus `api.crossref.org`, `www.ebi.ac.uk` and `science-atlas-32.web.app`.
 - Env vars: `CHROME=/usr/bin/google-chrome`, `BASH_MAX_TIMEOUT_MS=1800000`.
-- No secrets needed. Node 22 and Chrome are preinstalled in the image.
+- No secrets there (environment variables are readable by anyone using the environment). The Firebase deploy key is the GitHub secret `FIREBASE_SERVICE_ACCOUNT_SCIENCE_ATLAS_32`, already set on 13 December.
+- Node 22 and Chrome are preinstalled in the image.
 
-### Owner checklist (labels from the code.claude.com docs "Configure cloud environments" and the owner's screen, 13 December 2026)
+### Owner checklist: the environment (labels from the code.claude.com docs "Configure cloud environments" and the owner's screen, 13 December 2026; the Default environment was already set this way that day, so check it first and skip what is done)
 1. Open https://claude.ai/code. GitHub must already be connected (it is for this account).
-2. In the row under the message box, click **Cloud ⌄** (the environment selector, next to the repository name `science-atlas ⌄`), then **New environment** at the bottom of the menu.
+2. In the row under the message box, click **Cloud** (the environment selector, next to the repository name `science-atlas`). If a row already shows the settings below, nothing more is needed. Otherwise click **New environment** at the bottom of the menu, or hover the existing row and click its settings icon.
 3. Name it `science-atlas`. **Network access**: **Limited**, keep **Allow package managers** ticked, and in **Allowed domains** put, one per line:
    ```
    api.crossref.org
    www.ebi.ac.uk
+   science-atlas-32.web.app
    ```
 4. **Environment variables**, one per line:
    ```
    CHROME=/usr/bin/google-chrome
    BASH_MAX_TIMEOUT_MS=1800000
    ```
-5. Leave **Setup script** empty (the repo's own start hook installs and bakes). Click **Add environment**.
-6. Worked if: the environment selector (where it said **Cloud**) now shows `science-atlas`. To change it later: hover its row in the selector menu, click the settings icon, **Save changes**.
+5. Leave **Setup script** empty (the repo's own start hook installs and bakes). Click **Add environment** (or **Save changes**).
+6. Worked if: the selector shows the environment, and a new session's first lines show `[cloud-start]` stages finishing.
 
-### Starting a step hosted
-- In the browser: at https://claude.ai/code pick the environment `science-atlas`, the repository `Currie32/science-atlas` (selector below the input box) and branch `main`, paste the prompt the main session gives you, press Enter. The environment selector disappears after the first message, so set it first.
-- Or from the terminal in the main checkout: run `/remote-env` once in Claude Code and choose `science-atlas`; then `claude --cloud "<prompt>"` starts a hosted session on the current branch (it must be pushed).
-- Worked if: the session's first lines show `cloud-session-start` stages (npm ci, bake) finishing.
+## Starting a coordinator by hand
+- In the browser: at https://claude.ai/code pick the environment, the repository `Currie32/science-atlas` and branch `main`, choose **Opus**, paste the prompt below, press Enter. The environment selector disappears after the first message, so set it first.
+- Or from a terminal: `claude --cloud "<prompt>"` (run `/remote-env` once to pick the environment; the current branch must be pushed).
+- The owner talks to the coordinator in the session chat: order, notes, answers, new ideas. The coordinator writes them into the repo (tracker order in `tracker.json`, decisions in the plans or [DECISIONS.md](DECISIONS.md)) in the same commit as the work.
+
+### Starter prompt (a coordinator started by hand; fill in the goal)
+```text
+You are the Science Atlas coordinator in a cloud session. Check out main (git checkout main && git pull). Read CLAUDE.md, frontend/src/lib/explorer/docs/CLOUD.md, the newest file in handoffs/ and frontend/src/lib/explorer/tracker.json. Run the first-minute self-check from CLOUD.md. Then: <goal>. You only orchestrate: Sonnet explorer-step workers write the code, one worktree each. Review their shots yourself, merge, push main, check the Action run, update the tracker, write a handoff in handoffs/ and tell me in one line what went live. Never guess a decision that is mine: ask me here.
+```
 
 ## What happens at session start
-`scripts/cloud-session-start.sh` (a second `SessionStart` hook in `.claude/settings.json`) does nothing unless `CLAUDE_CODE_REMOTE=true`. Hosted, it prints one line per stage and fails loudly:
-1. `npm ci --no-audit --no-fund` in `frontend/` if `node_modules` is missing (the guard hook allows `npm ci` only when `CLAUDE_CODE_REMOTE=true` and only in this clone's `frontend/`; `npm install` stays blocked).
-2. `npm run bake:levels` (the level packages in `frontend/public/explorer/levels/` are git-ignored).
-3. `mkdir -p .claude/worktrees/checks/chrome-tmp` at the repo root (Chrome's TMPDIR).
+`scripts/cloud-session-start.sh` (a `SessionStart` hook in `.claude/settings.json`) does nothing unless `CLAUDE_CODE_REMOTE=true`. Hosted, it prints one `[cloud-start]` line per stage and fails loudly:
+1. `[cloud-start] gtimeout -> timeout`: links Linux `timeout` as `gtimeout`, the name the docs use (macOS). If `CHROME` is unset it says `[cloud-start] CHROME not set: use CHROME=/usr/bin/google-chrome` (a hook cannot set the session's environment: export it yourself).
+2. `[cloud-start] npm ci` (or `node_modules present, skipping npm ci`) in `frontend/`; the guard hook allows `npm ci` only when `CLAUDE_CODE_REMOTE=true` and only in this clone's `frontend/`; `npm install` stays blocked.
+3. `[cloud-start] bake:levels`: the level packages in `frontend/public/explorer/levels/` are git-ignored.
+4. `[cloud-start] checks folder`: `mkdir -p .claude/worktrees/checks/chrome-tmp` (Chrome's TMPDIR), then `[cloud-start] done`.
 
-Timing: not measured in this step. A cold bake of all packages takes minutes on a laptop (a repeat run, with nothing changed, takes seconds); expect the whole start to take several minutes on the VM.
+`scripts/hooks/session-start.mjs` prints the worktrees, ports, load, Chrome, the lock and the newest handoff. `scripts/hooks/handoff-reminder.py` (hosted only) says when the context passes 250 k tokens: write a handoff at the next stopping point.
 
-## The hosted agent's job
-The hosted session is the step's worker (the local `explorer-step` subagent's role): start it on **Sonnet** in the model picker, not Opus. Opus stays in the local main session, which writes the plan and the prompt, then reviews, merges and deploys. The hosted session builds the step itself and does not spawn further agents.
-- Read `CLAUDE.md`, then `.claude/agents/explorer-step.md` and follow it as your own instructions (it is the local worker's prompt: the rules, the checks, the report format), with "your worktree" meaning this clone and the branch below. Then read the step plan. Work on branch `cd-<step>` from `main`.
-- Don't edit `tracker.json` or publish anything: the main session moves the tracker (it would conflict on merge).
-- Build the step; run the checks the plan lists (CHECKS.md). Shots are shot with `CHROME` set; there is no baseline from the main checkout, so say so in the report.
-- Write `reports/<step>.md` in the report format of [ADDING-A-LEVEL.md](ADDING-A-LEVEL.md) ("Report format"), plus the shot paths. Commit shots under `reports/<step>/` only if they are small PNGs, at most 10 and 3 MB in all.
-- Push the branch `cd-<step>`. Never merge, never deploy, never push `main`.
+Timings measured in the trial (13 December 2026): `npm ci` about 10 s, cold bake about 55 s, dev server under 2 s, label checker 1.5 to 3 minutes per place per size. The machine has about 4 vCPU, 16 GB RAM and 30 GB disk.
 
-## The prompt (the main session gives the owner this, with the step filled in)
-```text
-Read CLAUDE.md, frontend/src/lib/explorer/docs/CLOUD.md and .claude/agents/explorer-step.md, and follow them. Your step plan: frontend/src/lib/explorer/plans/<topic>/<step>.md. Branch cd-<step> from main; report in reports/<step>.md; push the branch. Never merge, push main or deploy.
+## First-minute self-check (the coordinator runs it before anything else)
+```bash
+git checkout main && git pull                                   # the clone starts on a claude/... branch
+echo "$CHROME"                                                   # /usr/bin/google-chrome; if empty: export CHROME=/usr/bin/google-chrome
+curl -sI "https://api.crossref.org/works?rows=0" | head -1       # HTTP/2 200 (the network allow-list works)
+git push --dry-run origin HEAD:refs/heads/check-push             # shows "[new branch]"; nothing is pushed. Do not push it for real.
+command -v gtimeout                                              # the link from the start hook
 ```
-Start it on Sonnet, environment `science-atlas` (or the default Cloud until that exists), branch `main`.
+Anything that fails: say so to the owner before starting work.
 
-## How the main session takes it back
-`git fetch origin cd-<step>`, read `reports/<step>.md`, look at the shots, then `scripts/new-step.sh` a local worktree from that branch for its own checks (bake, related tests, shots against the baseline), and merge as usual. Remove `reports/<step>*` when merging, or keep the report in `reports/` if the owner wants a record.
+## What is lost when the machine is reclaimed
+The machine pauses after a few minutes idle. A reclaimed one is rebuilt and the conversation restored, but **background jobs, dev servers, headless Chrome and subagents are gone**, and so is everything git-ignored that is not rebuilt by the start hook: the checks folder (shots, the baseline store, the heavy lock, research records), and any worktree that was never committed. So: commit every working part (a WIP commit is fine), push `main` after each merge, write the handoff before a long wait, and restart dev servers before each shot run. Nothing important lives only in a running process or in the checks folder.
 
 ## Rules that differ from local
-- No lock contention: one session per VM, so `npm run heavy` never waits. `frontend/scripts/checks-dir.mjs` resolves to `<clone>/.claude/worktrees/checks` (the clone's own `.git` is the common dir).
-- Ports are free (use 5231 for the dev server). Background dev servers die when the VM idles: restart them before each shot run.
-- Software rendering only. No `/Users/...` paths in anything committed.
-- Never deploy from a hosted session.
+- One session per machine, so `npm run heavy` rarely waits (its own workers queue on the lock as before). `frontend/scripts/checks-dir.mjs` resolves to `<clone>/.claude/worktrees/checks`.
+- Ports are free: 5231 for the integration checkout's dev server, odd ports 5233 to 5249 for workers.
+- Software rendering only. No home paths in anything committed.
+- No baseline shot store at the start: see [CHECKS.md](CHECKS.md), section 8.
+- Artifacts cannot be published or read (the tracker is a page on the site instead).
+- The coordinator pushes `main`; workers never merge, push `main` or deploy.
+
+## The scheduled coordinator
+A cloud scheduled task starts a coordinator session **every 5 hours** (owner, 13 December 2026; the coordinator sets it up, with the owner's OK on the prompt, after the docs step and one or two coordinator runs started by hand). Its prompt is short; the rules are here.
+
+### The prompt
+```text
+You are the scheduled Science Atlas coordinator. Check out main (git checkout main && git pull). Read CLAUDE.md, frontend/src/lib/explorer/docs/CLOUD.md (section "The scheduled coordinator") and the newest file in handoffs/, then follow the run rules there exactly. If another run is under 5 hours old, say so and stop.
+```
+
+### Run rules
+1. **One coordinator at a time.** The marker is the branch `coordinator-lock` on origin, whose tip commit message is `coordinator run started <UTC time>`. Start of a run:
+   ```bash
+   git fetch origin
+   git ls-remote --heads origin coordinator-lock          # empty: no run active
+   git log -1 --format=%cI origin/coordinator-lock         # when one exists: its start time
+   ```
+   If the branch exists and its commit is **under 5 hours old**, exit at once with one line. If it is older (a dead run), delete it (`git push origin --delete coordinator-lock`) and carry on. To take the lock: `git commit --allow-empty -m "coordinator run started $(date -u +%FT%TZ)"` on a local branch from `main`, then `git push origin HEAD:refs/heads/coordinator-lock` (a push to an existing branch is refused: then exit). The lock branch never triggers a deploy. The last act of a run is `git push origin --delete coordinator-lock`, also when the run ends early.
+2. **Owner decisions are never guessed.** Add the question to `tracker.json` `questions` (id, asked, question, context, options; see [WORKFLOW.md](WORKFLOW.md), Tracker), commit and push it, and work on something else or stop. Settled answers arrive in a session's chat or in `questions` answers that a coordinator writes in (then record them in the plan or [DECISIONS.md](DECISIONS.md) and remove the question).
+3. **At most three small steps per run** (one plan each, [WORKFLOW.md](WORKFLOW.md), "Small steps"), taken from the top of the queue in `tracker.json` that needs no owner decision. No long agents started late: a run has about five hours and must end clean.
+4. **Each run ends clean:** every finished step reviewed and merged, `main` pushed (so deployed) and the Action's run checked and green, `tracker.json` updated, a handoff committed and pushed (`handoffs/HANDOFF-<topic>-<date>.md`), no subagent, dev server or Chrome still running, the lock branch deleted. An unfinished step is committed on its `cd-<step>` branch (pushed) and named in the handoff.
+5. The normal rules of [CLAUDE.md](../../../../../CLAUDE.md) apply: test only what a change can break, the full `check:explorer` once after a merge, the realism pass, never push unchecked work to `main`.
+
+## A single hosted step (still works)
+The older route: one hosted session builds one step and a coordinator takes it back. Use it when a step should run on its own machine.
+- Start it on **Sonnet** with the prompt below. It reads `CLAUDE.md`, follows `.claude/agents/explorer-step.md` as its own instructions (its clone is "your worktree"), works on branch `cd-<step>` from `main`, does not edit `tracker.json`, writes `reports/<step>.md` in the report format of [ADDING-A-LEVEL.md](ADDING-A-LEVEL.md), commits at most 10 small PNGs (3 MB) under `reports/<step>/`, and pushes the branch. It never merges, pushes `main` or deploys.
+  ```text
+  Read CLAUDE.md, frontend/src/lib/explorer/docs/CLOUD.md and .claude/agents/explorer-step.md, and follow them. Your step plan: frontend/src/lib/explorer/plans/<topic>/<step>.md. Branch cd-<step> from main; report in reports/<step>.md; push the branch. Never merge, push main or deploy.
+  ```
+- The coordinator takes it back: `git fetch origin cd-<step>`, read `reports/<step>.md`, look at the shots, `scripts/new-step.sh` a worktree from that branch for its own checks, merge as usual, remove `reports/<step>*` (or keep it as a record).
