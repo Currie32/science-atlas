@@ -6,20 +6,29 @@ import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { makeNoise3 } from './noise.js';
 import { tubeGeometry, smoothPoints } from './tube.js';
 
-// Width: an adult brain is 136 to 144 mm wide (Lancaster et al. 2007, Table I: Talairach 1988 atlas 136, ICBM-152 average 144 mm),
-// 172 to 180 mm long and 118 to 132 mm high, so a hemisphere reaches 68 to 72 mm from the midline. Cz is set so the built cortex
-// reaches about 7.0 cm (5.6 units; the folds take about 0.1 off the smooth Cz). Length (A, 12 units + cerebellum = 15.6 cm built) and height (B, 11.3 cm built) are 9 to 13 %
-// and 4 to 15 % short of those figures; they are left as they are in this step.
+// Size (steps 6-0 and 6-0c): an adult cerebrum is 136 to 144 mm wide, 172 to 180 mm long and 118 to 132 mm high (Lancaster et al.
+// 2007, Table I, "cerebral dimensions": Talairach 1988 atlas to ICBM-152 average), so a hemisphere reaches 68 to 72 mm from the
+// midline. The shape is built in the old frame (A0, B0, Cz, C0 with the polylines below, in old units) and stretched: Cz (width,
+// step 6-0), SX (front-back) and SY (top-bottom) (step 6-0c). Built cortex only (no cerebellum, no brainstem): the folds
+// take a little off the smooth shape, so SX and SY are set to give 17.7 cm long (frontal pole to occipital pole) and 12.3 cm high
+// (vertex to the lowest point of the temporal lobe), inside the source's 17.2 to 18.0 and 11.8 to 13.2 cm; 7.0 cm from the midline. With
+// the cerebellum and brainstem the whole built brain is about 17.7 x 14.4 cm. The cerebellum sits 1.2 units (1.5 cm) further forward
+// than the stretched old position, so its back lies under the occipital lobe, not behind it, as in life.
 const CZ_OLD = 3.0;
-export const C0 = [0, 0.1, 0], A = 6.0, B = 3.45, Cz = 5.7;
+export const SX = 1.21, SY = 1.27;   // front-back and top-bottom stretch of the old frame
+export const A0 = 6.0, B0 = 3.45, Cz = 5.7;
+export const A = A0 * SX, B = B0 * SY;   // the smooth hemisphere's half length and half height, in units
+export const C0 = [0, 0.1 * SY, 0];
 export const K = Cz / CZ_OLD;   // every z inside the hemisphere (hippocampus, entorhinal, cerebellum) and the fold noise's z scale with this
 export const HEMI_CM_PER_UNIT = 1.25;
-export const U_T = new THREE.Vector3(-0.3, -0.85, 0.45).normalize();
+export const U_T = new THREE.Vector3(-0.3, -0.85, 0.45).normalize();   // the temporal bulge's direction in the old frame
 
-// polylines in the lateral (x, y) plane
-export const LATERAL = [[-3.0, -0.9], [-1.6, -0.95], [0.1, -0.55], [1.7, 0.1], [3.0, 1.0], [3.8, 1.7]];
-export const CENTRAL = [[0.65, 3.35], [0.25, 2.5], [-0.35, 1.5], [-0.95, 0.55]];
-export const OCCIP = [[3.5, 3.2], [3.9, 1.0], [4.0, -1.6]];
+// polylines in the lateral (x, y) plane, in the old frame (the folds are sampled there), and stretched to the built hemisphere
+const LATERAL_0 = [[-3.0, -0.9], [-1.6, -0.95], [0.1, -0.55], [1.7, 0.1], [3.0, 1.0], [3.8, 1.7]];
+const CENTRAL_0 = [[0.65, 3.35], [0.25, 2.5], [-0.35, 1.5], [-0.95, 0.55]];
+const OCCIP_0 = [[3.5, 3.2], [3.9, 1.0], [4.0, -1.6]];
+const stretch = poly => poly.map(([x, y]) => [x * SX, y * SY]);
+export const LATERAL = stretch(LATERAL_0), CENTRAL = stretch(CENTRAL_0), OCCIP = stretch(OCCIP_0);
 
 export function distToPoly(x, y, poly) {
   let best = 1e9;
@@ -39,38 +48,40 @@ export function polyY(poly, x) {
   }
   return poly[poly.length - 1][1];
 }
-// x of a polyline at y (for lines that run mostly along y; poly is listed from high y to low y)
+// x of a polyline at y (for lines that run mostly along y; poly is listed from high y to low y); the slopes past the ends are the old frame's 0.15 and 0.25
 export function polyX(poly, y) {
-  if (y >= poly[0][1]) return poly[0][0] + (poly[0][1] - y) * 0.15;
+  if (y >= poly[0][1]) return poly[0][0] + (poly[0][1] - y) * 0.15 * SX / SY;
   for (let i = 0; i < poly.length - 1; i++) {
     if (y >= poly[i + 1][1]) { const u = (poly[i][1] - y) / (poly[i][1] - poly[i + 1][1]); return poly[i][0] + u * (poly[i + 1][0] - poly[i][0]); }
   }
-  const n = poly.length; return poly[n - 1][0] + (poly[n - 1][1] - y) * 0.25;
+  const n = poly.length; return poly[n - 1][0] + (poly[n - 1][1] - y) * 0.25 * SX / SY;
 }
 
 export function lobeAt(x, y) {
-  if (y < polyY(LATERAL, x) && x < 4.1 && x > -3.9) return 'temporal';
+  if (y < polyY(LATERAL, x) && x < 4.1 * SX && x > -3.9 * SX) return 'temporal';
   if (x > polyX(OCCIP, y)) return 'occipital';
   if (x < polyX(CENTRAL, y)) return 'frontal';
   return 'parietal';
 }
 
-// radius of the smooth hemisphere in direction d (no folds)
+// radius of the smooth hemisphere in direction d (no folds). The shape is defined in the old frame; a point at radius R along the
+// built direction d is (R dx / SX, R dy / SY, R dz) there, so the built radius is the old radius along that direction over its length.
 export function baseRadiusOf(dx, dy, dz) {
-  const az = Math.abs(dz);
-  let R = 1 / Math.sqrt((dx / A) ** 2 + (dy / B) ** 2 + (az / Cz) ** 2);
-  const ang = Math.acos(Math.max(-1, Math.min(1, dx * U_T.x + dy * U_T.y + dz * U_T.z)));
+  const ox = dx / SX, oy = dy / SY, m = Math.hypot(ox, oy, dz);
+  const ux = ox / m, uy = oy / m, uz = dz / m, az = Math.abs(uz);
+  let R = 1 / Math.sqrt((ux / A0) ** 2 + (uy / B0) ** 2 + (az / Cz) ** 2);
+  const ang = Math.acos(Math.max(-1, Math.min(1, ux * U_T.x + uy * U_T.y + uz * U_T.z)));
   R *= 1 + 0.34 * Math.exp(-((ang / 0.58) ** 2));
   // the frontal pole is blunt, the occipital pole tapers a little
-  R *= 1 - 0.05 * Math.max(0, dx) ** 2 / 4;
-  return R;
+  R *= 1 - 0.05 * Math.max(0, ux) ** 2 / 4;
+  return R / m;
 }
 
 export const LOBE_COLOR = { frontal: 0xeab3a0, parietal: 0xe6cb96, temporal: 0x6fa9d0, occipital: 0xb9cfa2 };
 
-// the hippocampus tube's control points (x, y as before; z scaled with the hemisphere)
+// the hippocampus tube's control points (x, y stretched with SX and SY; z scaled with the hemisphere)
 export const HIP_CTRL = [[-1.7, -1.55, 1.15], [-0.5, -2.0, 1.2], [0.9, -1.95, 1.15], [2.2, -1.45, 1.05], [3.1, -0.55, 0.9], [3.35, 0.7, 0.75], [3.0, 1.75, 0.6]]
-  .map(([x, y, z]) => [x, y, z * K]);
+  .map(([x, y, z]) => [x * SX, y * SY, z * K]);
 // is a point inside the smooth (unfolded) hemisphere?
 export function insideSmooth(x, y, z) {
   const dx = x - C0[0], dy = y - C0[1], dz = z - C0[2], l = Math.hypot(dx, dy, dz);
@@ -127,7 +138,7 @@ export function cortexSag(subdivision, n = 200) {
 }
 
 // Signed border functions of (x, y), negative inside the lobe; lobeAt tries the lobes in this order (temporal, occipital, frontal, rest).
-export const fT = (x, y) => Math.max(y - polyY(LATERAL, x), x - 4.1, -3.9 - x);
+export const fT = (x, y) => Math.max(y - polyY(LATERAL, x), x - 4.1 * SX, -3.9 * SX - x);
 export const fO = (x, y) => polyX(OCCIP, y) - x;
 export const fF = (x, y) => x - polyX(CENTRAL, y);
 const CLIPS = [['temporal', fT], ['occipital', fO], ['frontal', fF]];
@@ -204,14 +215,14 @@ export function brainGeometry({ detail = 'high' } = {}) {
     let dx = P.getX(i), dy = P.getY(i), dz = P.getZ(i);
     const R = baseRadius(dx, dy, dz);
     let x = C0[0] + dx * R, y = C0[1] + dy * R, z = C0[2] + dz * R;
-    const zn = z / K;   // the folds are sampled at the old z scale, so gyri and sulci keep their proportions on the wider hemisphere
+    const xo = x / SX, yo = y / SY, zn = z / K;   // the folds are sampled in the old frame, so gyri and sulci keep their proportions on the bigger hemisphere
     // folds: narrow valleys (sulci) between broad ridges (gyri)
-    const r1 = noise.ridged(x * 0.62 + 3, y * 0.62, zn * 0.62, 2), r2 = noise.ridged(x * 1.5, y * 1.5 + 5, zn * 1.5, 2);
+    const r1 = noise.ridged(xo * 0.62 + 3, yo * 0.62, zn * 0.62, 2), r2 = noise.ridged(xo * 1.5, yo * 1.5 + 5, zn * 1.5, 2);
     let depth = 0.34 * Math.pow(r1, 2.4) + 0.09 * Math.pow(r2, 2);
     // the explicit grooves
     const lat = Math.max(0, Math.min(1, (zn + 1) / 2));
-    depth += 0.7 * Math.exp(-((distToPoly(x, y, LATERAL) / 0.2) ** 2)) * lat;
-    depth += 0.42 * Math.exp(-((distToPoly(x, y, CENTRAL) / 0.14) ** 2)) * lat;
+    depth += 0.7 * Math.exp(-((distToPoly(xo, yo, LATERAL_0) / 0.2) ** 2)) * lat;
+    depth += 0.42 * Math.exp(-((distToPoly(xo, yo, CENTRAL_0) / 0.14) ** 2)) * lat;
     const k = (R - depth) / R;
     x = C0[0] + dx * R * k; y = C0[1] + dy * R * k; z = C0[2] + dz * R * k;
     // flat medial face
@@ -251,14 +262,14 @@ export function brainGeometry({ detail = 'high' } = {}) {
       const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
       const ridge = 0.045 * Math.sin(y * 17 + noise(x * 2, 0, z * 2) * 2.2) + 0.02 * Math.sin(y * 41 + x * 3);
       const r = 1 + ridge;
-      p.setXYZ(i, x * r * 2.15, y * r * 1.1, Math.max(z * r * 1.7 * K, 0) + 0);
+      p.setXYZ(i, x * r * 2.15 * SX, y * r * 1.1 * SY, Math.max(z * r * 1.7 * K, 0) + 0);
     }
     cg.computeVertexNormals();
   }
   const cerebellum = data(cg);
 
   // ---- brainstem: midbrain, pons (the bulge) and medulla ----
-  const stemPts = smoothPoints([[1.3, -1.7, 0.55], [1.5, -2.7, 0.55], [1.85, -3.7, 0.5], [2.2, -4.7, 0.45], [2.4, -5.5, 0.4]], D.stem[0]);
+  const stemPts = smoothPoints([[1.3, -1.7, 0.55], [1.5, -2.7, 0.55], [1.85, -3.7, 0.5], [2.2, -4.7, 0.45], [2.4, -5.5, 0.4]].map(([x, y, z]) => [x * SX, y * SY, z]), D.stem[0]);
   const brainstem = data(tubeGeometry(stemPts, u => 0.5 + 0.28 * Math.exp(-(((u - 0.38) / 0.18) ** 2)) - 0.2 * u, D.stem[1], true));
 
   // ---- hippocampus: a curved structure in the medial temporal lobe ----
@@ -271,6 +282,6 @@ export function brainGeometry({ detail = 'high' } = {}) {
   return { lobes, lateral, central, cerebellum, brainstem, hippocampus, entorhinal };
 }
 
-export const CEREBELLUM_AT = [4.35, -2.75, 0.0];
-export const ENTORHINAL_SCALE = [0.55, 0.3, 0.4 * K];
-export const ENTORHINAL_AT = [-1.9, -2.55, 1.0 * K];
+export const CEREBELLUM_AT = [4.35 * SX - 1.2, -2.75 * SY, 0.0];
+export const ENTORHINAL_SCALE = [0.55 * SX, 0.3 * SY, 0.4 * K];
+export const ENTORHINAL_AT = [-1.9 * SX, -2.55 * SY, 1.0 * K];

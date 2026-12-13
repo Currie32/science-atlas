@@ -89,9 +89,9 @@ register({
   span: VIEWS.brain.span,
   camera: { ...VIEWS.brain.camera, minDist: 3, maxDist: 34 },
   nav: {
-    // built extent from C0, A, B, Cz, cerebellum and brainstem (~12.5 x 9.0 x 5.6 units = 15.6 x 11.3 x 7.0 cm); z >= 0 keeps camera in front of medial cut face, +z reaches 1.7x zoom-out
-    bounds: { min: [-7.0, -6.5, 0], max: [8.0, 4.5, 31] },
+    // built extent from C0, A, B, Cz, SX, SY, cerebellum and brainstem (~14.1 x 11.5 x 5.6 units = 17.7 x 14.4 x 7.0 cm); z >= 0 keeps camera in front of medial cut face, +z reaches 1.7x zoom-out
+    bounds: { min: [-8.5, -8.0, 0], max: [9.0, 5.5, 31] },
   },
-  fitWidth: 15,
+  fitWidth: 17,
   build,
 });
