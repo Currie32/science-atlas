@@ -164,7 +164,7 @@ export function createFreeCam(c, camera) {
     const u = pointUnder(a.x, a.y);
     const pivot = u ? u.point : target.clone();
     camera.getWorldDirection(_f);
-    gesture = { kind, pivot, depth: Math.max(1e-12, pivot.clone().sub(camera.position).dot(_f)) };
+    gesture = { kind, pivot, ideal: { pos: camera.position.clone(), target: target.clone() }, depth: Math.max(1e-12, pivot.clone().sub(camera.position).dot(_f)) };
     void fromPinch;
   }
   canvas.addEventListener('contextmenu', e => e.preventDefault());
@@ -196,8 +196,11 @@ export function createFreeCam(c, camera) {
     if (!dx && !dy) return;
     if (gesture.kind === 'orbit') {
       const k = 2 * Math.PI / H();
-      const o = NAV.orbit(camera.position, target, gesture.pivot, -dx * k, dy * k);
-      moveTo(o.pos, o.target);
+      // turn the unconstrained "ideal" pose, then show it slid inside the bounds: reversible, not cumulative
+      const o = NAV.orbit(gesture.ideal.pos, gesture.ideal.target, gesture.pivot, -dx * k, dy * k);
+      const b = bounds();
+      const fit = NAV.fitOrbit(o, gesture.pivot, p => NAV.overshoot(p, b).lengthSq() === 0, 0.35, stopDistance());
+      if (fit) { gesture.ideal = o; moveTo(fit.pos, fit.target); }   // else the orbit stops at the wall
     } else {
       const r = NAV.pan(camera.position, target, dx, dy, gesture.depth, H());
       moveTo(r.pos, r.target);
