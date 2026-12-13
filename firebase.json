@@ -3,8 +3,8 @@
     "public": "frontend/dist",
     "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
     "rewrites": [
-      { "source": "/!(explorer|assets|data)", "destination": "/index.html" },
-      { "source": "/!(explorer|assets|data)/**", "destination": "/index.html" }
+      { "source": "/!(explorer|assets|data|tracker)", "destination": "/index.html" },
+      { "source": "/!(explorer|assets|data|tracker)/**", "destination": "/index.html" }
     ],
     "headers": [
       {

@@ -1,6 +1,8 @@
 // Keeps the Body Explorer roadmap tracker page in step with the repo.
 //   npm run tracker:sync            checks, then assembles the publish folder (<main checkout>/.claude/worktrees/checks/tracker)
 //   node scripts/tracker-sync.mjs --check    only the checks (used by check:explorer; plain node is enough)
+//   --out=<dir>     write the folder there instead (relative to frontend/); the build uses --out=dist/tracker --write-only
+//   --write-only    skip the checks that depend on git history and the plan list (a build on a step branch may be behind); never fails on them
 // The content lives in src/lib/explorer/tracker.json (now, queue, done, docs, areas); the page is src/lib/explorer/tracker/index.html.
 // "Live" is derived from the place registry (same source as docs/PLACES.md). The docs list is built from the files present.
 // Checks (non-zero exit when one fails):
@@ -21,6 +23,8 @@ import { badParents, badQuestions, badSteps, buildDocs, missingPlans, parseGitLo
 const FRONTEND = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const EXPLORER = join(FRONTEND, 'src/lib/explorer');
 const checkOnly = process.argv.includes('--check');
+const writeOnly = process.argv.includes('--write-only');
+const outArg = (process.argv.find(a => a.startsWith('--out=')) || '').slice(6);
 
 const git = (...a) => spawnSync('git', a, { cwd: FRONTEND, encoding: 'utf8', maxBuffer: 1 << 26 });
 const TOP = git('rev-parse', '--show-toplevel').stdout.trim();
@@ -45,24 +49,24 @@ addDir('docs', false);
 addDir('plans', true); // step plans live in plans/<topic>/
 
 const problems = [];
-const gitLog = git('log', '--first-parent', '-m', '--name-only', '--format=%x01%H%x09%P', '--', explorerRel);
+const gitLog = writeOnly ? { status: 0, stdout: '' } : git('log', '--first-parent', '-m', '--name-only', '--format=%x01%H%x09%P', '--', explorerRel);
 if (gitLog.status !== 0) problems.push('could not read the git log: ' + gitLog.stderr.trim());
 else {
   const stale = staleMerges(parseGitLog(gitLog.stdout), explorerRel, trackerJsonRel, trackerDirRel);
   if (stale.length) problems.push(`tracker.json is behind: ${stale.length} merge commit(s) touched ${explorerRel} after the last change to tracker.json (newest ${stale[0].slice(0, 9)}). Update ${trackerJsonRel} (now / queue / done / docs) and commit it.`);
 }
-problems.push(...missingPlans([...(data.now || []), ...(data.queue || [])], files));
-problems.push(...badParents(data.queue || []));
-problems.push(...badQuestions(data.questions || [], files, data.queue || []));
-problems.push(...badSteps(data.now || [], data.pipeline));
+if (!writeOnly) problems.push(...missingPlans([...(data.now || []), ...(data.queue || [])], files));
+if (!writeOnly) problems.push(...badParents(data.queue || []));
+if (!writeOnly) problems.push(...badQuestions(data.questions || [], files, data.queue || []));
+if (!writeOnly) problems.push(...badSteps(data.now || [], data.pipeline));
 const built = buildDocs(files, data.docs);
-problems.push(...built.problems);
+if (!writeOnly) problems.push(...built.problems);
 
 if (problems.length) {
   console.error('tracker: FAILED\n' + problems.map(p => '  - ' + p).join('\n'));
   process.exit(1);
 }
-console.log(`tracker: checks passed (${(data.questions || []).length} open question(s))`);
+console.log(writeOnly ? 'tracker: write-only (checks skipped)' : `tracker: checks passed (${(data.questions || []).length} open question(s))`);
 if (checkOnly) process.exit(0);
 
 // ---- assemble the publish folder ----
@@ -78,11 +82,11 @@ const walk = n => { const p = byId.get(n.id); live.push({ id: p.id, name: p.name
 buildPlacesTree(places).forEach(walk);
 
 // <main checkout>/.claude/worktrees/checks/tracker (scripts/checks-dir.mjs: the same folder from every worktree)
-const OUT = join(checksDir(), 'tracker');
+const OUT = outArg ? resolve(FRONTEND, outArg) : join(checksDir(), 'tracker');
 for (const d of ['docs', 'plans']) rmSync(join(OUT, d), { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });
 cpSync(join(EXPLORER, 'tracker/index.html'), join(OUT, 'index.html'));
 for (const [path, text] of Object.entries(files)) { mkdirSync(dirname(join(OUT, path)), { recursive: true }); writeFileSync(join(OUT, path), text); }
 writeFileSync(join(OUT, 'tracker.json'), JSON.stringify({ ...data, live, docs: built.docs }, null, 2) + '\n');
 
-console.log(`tracker: ${live.length} live places, ${built.docs.length} docs, ${data.queue.length} queued, ${(data.questions || []).length} open question(s), assembled in:\n  ${OUT}\nPublish it with the Artifact tool (publish that folder's index.html, with the other files in the folder as supporting files).`);
+console.log(`tracker: ${live.length} live places, ${built.docs.length} docs, ${data.queue.length} queued, ${(data.questions || []).length} open question(s), assembled in:\n  ${OUT}` + (outArg ? '' : '\nPublish it with the Artifact tool (publish that folder\'s index.html, with the other files in the folder as supporting files).'));
