@@ -38,10 +38,17 @@ Timing: not measured in this step. A cold bake of all packages takes minutes on 
 
 ## The hosted agent's job
 The hosted session is the step's worker (the local `explorer-step` subagent's role): start it on **Sonnet** in the model picker, not Opus. Opus stays in the local main session, which writes the plan and the prompt, then reviews, merges and deploys. The hosted session builds the step itself and does not spawn further agents.
-- Read `CLAUDE.md` and the step plan. Work on branch `cd-<step>` from `main`.
+- Read `CLAUDE.md`, then `.claude/agents/explorer-step.md` and follow it as your own instructions (it is the local worker's prompt: the rules, the checks, the report format), with "your worktree" meaning this clone and the branch below. Then read the step plan. Work on branch `cd-<step>` from `main`.
+- Don't edit `tracker.json` or publish anything: the main session moves the tracker (it would conflict on merge).
 - Build the step; run the checks the plan lists (CHECKS.md). Shots are shot with `CHROME` set; there is no baseline from the main checkout, so say so in the report.
 - Write `reports/<step>.md` in the report format of [ADDING-A-LEVEL.md](ADDING-A-LEVEL.md) ("Report format"), plus the shot paths. Commit shots under `reports/<step>/` only if they are small PNGs, at most 10 and 3 MB in all.
 - Push the branch `cd-<step>`. Never merge, never deploy, never push `main`.
+
+## The prompt (the main session gives the owner this, with the step filled in)
+```text
+Read CLAUDE.md, frontend/src/lib/explorer/docs/CLOUD.md and .claude/agents/explorer-step.md, and follow them. Your step plan: frontend/src/lib/explorer/plans/<topic>/<step>.md. Branch cd-<step> from main; report in reports/<step>.md; push the branch. Never merge, push main or deploy.
+```
+Start it on Sonnet, environment `science-atlas` (or the default Cloud until that exists), branch `main`.
 
 ## How the main session takes it back
 `git fetch origin cd-<step>`, read `reports/<step>.md`, look at the shots, then `scripts/new-step.sh` a local worktree from that branch for its own checks (bake, related tests, shots against the baseline), and merge as usual. Remove `reports/<step>*` when merging, or keep the report in `reports/` if the owner wants a record.
