@@ -1,5 +1,10 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Body Explorer Roadmap</title>
-<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Playfair+Display:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
@@ -112,7 +117,7 @@ section[hidden] { display: none; }
 .btn:disabled { opacity: .5; cursor: not-allowed; }
 .save-state { font-size: 12.5px; color: var(--muted); }
 ol.queue { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; counter-reset: q; }
-ol.queue li { counter-increment: q; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 0 12px; padding: 12px 12px 12px 8px; align-items: start; }
+ol.queue li { counter-increment: q; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 0 12px; padding: 12px 12px 12px 8px; align-items: start; }
 ol.queue li.dragging { opacity: .45; }
 ol.queue li.over { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
 ol.queue li.is-paused { background: var(--sunk); }
@@ -218,7 +223,10 @@ table.live td.scale-c { text-align: right; color: var(--muted); font-variant-num
 .close { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: 14px; }
 footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 18px; display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; }
 @media (prefers-reduced-motion: no-preference) { .doc, .chip, .move button { transition: border-color .15s, color .15s, background .15s; } }
+.qopts-list { margin: 0; padding-left: 20px; font-size: 14px; display: grid; gap: 2px; }
 </style>
+</head>
+<body>
 
 <div class="wrap">
   <header class="top">
@@ -235,7 +243,6 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
       <div><b>16</b><span>levels live</span></div>
       <div><b id="c-work">3</b><span>in progress</span></div>
       <div><b id="c-queue">–</b><span>in the queue</span></div>
-      <div><b id="c-yours">0</b><span>your additions</span></div>
       <div id="c-q-wrap" hidden><b id="c-q">0</b><span>questions for you</span></div>
     </div>
   </header>
@@ -243,10 +250,9 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
   <div class="cols">
     <main style="display:grid;gap:40px;min-width:0">
       <section aria-labelledby="h-questions" id="sec-questions" hidden>
-        <div class="sec-head"><h2 id="h-questions">Questions for you</h2><p>Decisions waiting on you. Pick an option or write an answer; I read the answers before choosing the next piece of work, then settle the question and remove it from this list.</p></div>
+        <div class="sec-head"><h2 id="h-questions">Questions for you</h2><p>Decisions waiting on you. Answer in the session chat; the answer is then recorded in the repo and the question removed from this list.</p></div>
         <div class="qs" id="questions"></div>
-        <span class="save-state" id="q-state" aria-live="polite"></span>
-      </section>
+              </section>
 
       <section aria-labelledby="h-in-progress">
         <div class="sec-head"><h2 id="h-in-progress">In progress</h2><p>What subagents are building at the moment. Each piece goes live as soon as it is merged and its checks pass.</p></div>
@@ -254,21 +260,11 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
       </section>
 
       <section aria-labelledby="h-queue">
-        <div class="sec-head"><h2 id="h-queue">Up next</h2><p>In priority order. Drag the number, or use the arrows, to reorder. Add notes or new items; I read this list before picking the next piece of work.</p></div>
+        <div class="sec-head"><h2 id="h-queue">Up next</h2><p>In priority order, as set by the owner. To change the order or add an idea, say so in the session chat.</p></div>
         <div class="queue-tools">
           <div class="filters" role="group" aria-label="Filter by area" id="filters"></div>
-          <span class="save-state" id="save-state" aria-live="polite">Loading your priorities…</span>
-        </div>
+                  </div>
         <ol class="queue" id="queue"></ol>
-        <form class="add" id="add-form" autocomplete="off">
-          <div class="eyebrow">Add to the roadmap</div>
-          <div class="grid">
-            <label for="add-title">What should be built?<input id="add-title" required maxlength="140" placeholder="e.g. Red blood cells squeezing through a capillary"></label>
-            <label for="add-area">Area<select id="add-area"></select></label>
-          </div>
-          <label for="add-detail">Details (optional)<textarea id="add-detail" maxlength="2000" placeholder="What you want to see or be able to do, and why it matters"></textarea></label>
-          <div class="row2"><span class="save-state" id="add-state"></span><button class="btn" type="submit" id="add-btn">Add to the queue</button></div>
-        </form>
       </section>
     </main>
 
@@ -289,7 +285,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     <div class="lib" id="lib"></div>
   </section>
 
-  <footer><span>Principles: very realistic · our own geometry only · true size · consistent zooms · complete detail · sourced · plain words.</span><span>Your order and notes are saved for everyone who opens this page.</span></footer>
+  <footer><span>Principles: very realistic · our own geometry only · true size · consistent zooms · complete detail · sourced · plain words.</span><span>Rebuilt from the repo on every build.</span></footer>
 </div>
 
 <div class="reader" id="reader" hidden role="dialog" aria-modal="true" aria-labelledby="reader-title">
@@ -347,8 +343,6 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
   for (const [name, scale] of LIVE) $('live').append(el('tr', {}, [el('td', { text: name }), el('td', {}, pill('live', 'Live')), el('td', { class: 'scale-c', text: scale })]));
   for (const d of DONE) $('done').append(el('li', {}, [el('time', { text: d.when }), el('p', { text: d.title }), el('p', { class: 'd', text: d.d })]));
   for (const [path, title, sub] of DOCS) $('lib').append(el('button', { class: 'doc', type: 'button', onclick: () => openDoc(path) }, [el('span', { class: 'mono', text: path }), el('b', { text: title }), el('span', { text: sub })]));
-  for (const [k, v] of Object.entries(AREAS)) if (k !== 'idea') $('add-area').append(el('option', { value: k, text: v }));
-  $('add-area').value = 'body';
 
   // ---------- reader ----------
   let lastFocus = null;
@@ -374,83 +368,40 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
   $('reader-close').addEventListener('click', closeDoc); $('scrim').addEventListener('click', closeDoc);
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('reader').hidden) closeDoc(); });
 
-  // ---------- queue state ----------
-  const state = { order: null, childOrder: {}, ideas: {}, notes: {}, answers: {}, qEditing: null, qDraft: {}, dbTried: false, filter: 'all', editing: null, db: null, canWrite: false, loaded: false };
-  // steps: queue items with a `parent`; they are not ranked in the main order, each parent keeps its own order (state.childOrder)
+  // ---------- queue (read-only: the order is the order in tracker.json) ----------
+  const state = { filter: 'all' };
+  // steps: queue items with a `parent`; each parent lists its own steps in file order
   const TOP = QUEUE.filter(q => !q.parent);
-  const childrenOf = pid => {
-    const base = QUEUE.filter(q => q.parent === pid).map(q => ({ ...q, yours: false }));
-    const byId = Object.fromEntries(base.map(i => [i.id, i]));
-    const ids = [];
-    for (const id of (state.childOrder[pid] || [])) if (byId[id] && !ids.includes(id)) ids.push(id);
-    for (const i of base) if (!ids.includes(i.id)) ids.push(i.id);
-    return ids.map(id => byId[id]);
-  };
+  const childrenOf = pid => QUEUE.filter(q => q.parent === pid);
   const collapsedKey = 'bodyExplorerTracker.collapsed';
   const readCollapsed = () => { try { return JSON.parse(localStorage.getItem(collapsedKey)) || {}; } catch { return {}; } };
   const isOpen = (pid, firstParent) => { const c = readCollapsed(); return pid in c ? !c[pid] : pid === firstParent; };
   const setOpen = (pid, open) => { try { const c = readCollapsed(); c[pid] = !open; localStorage.setItem(collapsedKey, JSON.stringify(c)); } catch {} };
   const svgChevron = () => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 12 12'); s.setAttribute('aria-hidden', 'true'); const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', 'M4 2 L8 6 L4 10'); p.setAttribute('fill', 'none'); p.setAttribute('stroke', 'currentColor'); p.setAttribute('stroke-width', '1.8'); p.setAttribute('stroke-linecap', 'round'); p.setAttribute('stroke-linejoin', 'round'); s.append(p); return s; };
-  const allItems = () => {
-    const base = TOP.map(q => ({ ...q, yours: false }));
-    const ideas = Object.entries(state.ideas).map(([id, d]) => ({ id, area: d.area && AREAS[d.area] ? d.area : 'idea', title: String(d.title || 'Untitled'), summary: String(d.detail || ''), plan: null, yours: true }));
-    const byId = Object.fromEntries([...base, ...ideas].map(i => [i.id, i]));
-    const ids = [];
-    for (const id of (state.order || [])) if (byId[id] && !ids.includes(id)) ids.push(id);
-    for (const i of base) if (!ids.includes(i.id)) { const at = TOP.findIndex(q => q.id === i.id); const prevId = TOP[at - 1] && TOP[at - 1].id; const pi = prevId ? ids.indexOf(prevId) : -1; ids.splice(pi + 1, 0, i.id); }
-    for (const i of ideas) if (!ids.includes(i.id)) ids.push(i.id);
-    return ids.map(id => byId[id]);
-  };
 
   function renderFilters() {
     const f = $('filters'); f.replaceChildren();
-    const opts = [['all', 'All'], ...Object.entries(AREAS)];
+    const opts = [['all', 'All'], ...Object.entries(AREAS).filter(([k]) => k !== 'idea')];
     for (const [k, v] of opts) f.append(el('button', { class: 'chip', type: 'button', 'aria-pressed': String(state.filter === k), text: v, onclick: () => { state.filter = k; renderFilters(); renderQueue(); } }));
   }
 
-  let dragId = null, dragScope = null; // scope: '' for the main order, else the parent id
-  // One row. o: { rank, scope, first, last, onShift(d), onMove(fromId, toId), kids (nodes to append under the row) }
-  function renderItem(it, o, list) {
+  // One row. o: { rank, kids (node to append under the row), toggle }
+  function renderItem(it, o) {
     const li = el('li', { 'data-id': it.id, class: (it.paused ? 'is-paused' : '') + (o.kids ? ' has-kids' : '') });
-    const rank = el('div', { class: 'rank', title: state.canWrite ? 'Drag to reorder' : '', 'aria-hidden': 'true', text: String(o.rank) });
-    if (state.canWrite) {
-      li.draggable = true;
-      li.addEventListener('dragstart', e => { e.stopPropagation(); dragId = it.id; dragScope = o.scope; li.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', it.id); } catch {} });
-      li.addEventListener('dragend', e => { e.stopPropagation(); dragId = null; dragScope = null; li.classList.remove('dragging'); document.querySelectorAll('.over').forEach(n => n.classList.remove('over')); });
-      li.addEventListener('dragover', e => { if (dragId && dragId !== it.id && dragScope === o.scope) { e.preventDefault(); e.stopPropagation(); li.classList.add('over'); } });
-      li.addEventListener('dragleave', e => { e.stopPropagation(); li.classList.remove('over'); });
-      li.addEventListener('drop', e => { if (dragId && dragId !== it.id && dragScope === o.scope) { e.preventDefault(); e.stopPropagation(); li.classList.remove('over'); o.onMove(dragId, it.id); } });
-    }
-    const title = el('div', { class: 'q-title' }, [el('h3', { text: it.title }), it.paused ? pill('paused', 'Paused') : null, it.yours ? pill('yours', 'Your idea') : null]);
+    const rank = el('div', { class: 'rank', 'aria-hidden': 'true', text: String(o.rank) });
+    const title = el('div', { class: 'q-title' }, [el('h3', { text: it.title }), it.paused ? pill('paused', 'Paused') : null]);
     const meta = el('div', { class: 'q-meta' }, [el('span', { class: 'area', text: AREAS[it.area] || 'Other' })]);
     if (o.toggle) meta.append(o.toggle);
     if (it.plan) meta.append(el('button', { class: 'linkbtn', type: 'button', text: 'Plan', onclick: () => openDoc(it.plan) }));
-    const note = state.notes[it.id] && state.notes[it.id].note;
-    if (state.canWrite) meta.append(el('button', { class: 'linkbtn', type: 'button', text: note ? 'Edit note' : 'Add a note', onclick: () => { state.editing = it.id; renderQueue(); const t = $('note-' + it.id); if (t) t.focus(); } }));
-    if (state.canWrite && it.yours) meta.append(el('button', { class: 'linkbtn', type: 'button', text: 'Remove', onclick: () => removeIdea(it.id, li) }));
     const body = el('div', { class: 'q-body' }, [title, it.summary ? el('p', { class: 'q-sum', text: it.summary }) : null, meta]);
-    if (state.editing === it.id) {
-      const ta = el('textarea', { id: 'note-' + it.id, maxlength: '2000', 'aria-label': 'Note for ' + it.title }); ta.value = note || '';
-      body.append(el('div', { class: 'q-edit' }, [ta, el('div', { class: 'row2' }, [
-        el('button', { class: 'btn ghost', type: 'button', text: 'Cancel', onclick: () => { state.editing = null; renderQueue(); } }),
-        el('button', { class: 'btn', type: 'button', text: 'Save note', onclick: () => saveNote(it.id, ta.value) }),
-      ])]));
-    } else if (note) body.append(el('p', { class: 'q-note', text: note }));
-    const move = el('div', { class: 'move' });
-    if (state.canWrite) {
-      move.append(el('button', { type: 'button', 'aria-label': 'Move ' + it.title + ' up', onclick: () => o.onShift(-1) }, svgArrow(true)));
-      move.append(el('button', { type: 'button', 'aria-label': 'Move ' + it.title + ' down', onclick: () => o.onShift(1) }, svgArrow(false)));
-      move.children[0].disabled = o.first; move.children[1].disabled = o.last;
-    }
-    li.append(rank, body, move);
+    li.append(rank, body);
     if (o.kids) li.append(o.kids);
     return li;
   }
 
   function renderQueue() {
-    const items = allItems();
+    const items = TOP;
     $('c-queue').textContent = items.filter(i => !i.paused).length;
-    $('c-yours').textContent = items.filter(i => i.yours).length;
     const list = $('queue'); list.replaceChildren();
     const match = i => state.filter === 'all' || i.area === state.filter;
     const kidsOf = Object.fromEntries(items.map(i => [i.id, childrenOf(i.id)]));
@@ -462,10 +413,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
       any = true;
       const mkKids = forceOpen => {
         const kl = el('ol', { class: 'queue kidlist', 'aria-label': 'Steps of ' + it.title });
-        shownKids.forEach(k => kl.append(renderItem(k, {
-          rank: kids.indexOf(k) + 1, scope: it.id, first: kids.indexOf(k) === 0, last: kids.indexOf(k) === kids.length - 1,
-          onShift: d => shiftKid(it.id, k.id, d), onMove: (from, to) => moveKidTo(it.id, from, to),
-        })));
+        shownKids.forEach(k => kl.append(renderItem(k, { rank: kids.indexOf(k) + 1 })));
         if (!shownKids.length) kl.append(el('li', { style: 'grid-template-columns:1fr;color:var(--muted)', text: 'No steps in this area.' }));
         const k = el('div', { class: 'kids', id: 'kids-' + it.id }, kl); k.hidden = !(forceOpen || isOpen(it.id, firstParent)); return k;
       };
@@ -479,67 +427,12 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
         kidsNode = mkKids(false);
         toggle = el('button', { class: 'togglekids', type: 'button', 'aria-expanded': String(open), 'aria-controls': 'kids-' + it.id, onclick: e => { const b = e.currentTarget, nowOpen = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', String(nowOpen)); kidsNode.hidden = !nowOpen; setOpen(it.id, nowOpen); } }, [svgChevron(), kids.length + ' steps']);
       }
-      list.append(renderItem(it, { rank: idx + 1, scope: '', first: idx === 0, last: idx === items.length - 1, onShift: d => shift(it.id, d), onMove: moveTo, kids: kidsNode, toggle }, list));
+      list.append(renderItem(it, { rank: idx + 1, kids: kidsNode, toggle }));
     });
     if (!any) list.append(el('li', { style: 'grid-template-columns:1fr;color:var(--muted)', text: 'Nothing in this area yet.' }));
   }
 
-  const setSave = t => { $('save-state').textContent = t; };
-  let saveTimer = null;
-  function persistOrder() {
-    renderQueue();
-    if (!state.db) return;
-    setSave('Saving…'); clearTimeout(saveTimer);
-    const ids = (state.order || allItems().map(i => i.id)).slice(), children = JSON.parse(JSON.stringify(state.childOrder));
-    saveTimer = setTimeout(async () => {
-      try { await state.db.doc('meta/order').set({ ids, children, updatedAt: new Date().toISOString() }); setSave('Order saved'); }
-      catch (e) { setSave('Could not save the order. Check you are signed in, then try again.'); }
-    }, 400);
-  }
-  function commitOrder(ids) { state.order = ids; persistOrder(); }
-  function shiftKid(pid, id, d) {
-    const ids = childrenOf(pid).map(i => i.id); const i = ids.indexOf(id), j = i + d; if (j < 0 || j >= ids.length) return;
-    [ids[i], ids[j]] = [ids[j], ids[i]]; state.childOrder[pid] = ids; if (!state.order) state.order = allItems().map(x => x.id); persistOrder();
-    requestAnimationFrame(() => { const b = document.querySelector(`li[data-id="${CSS.escape(id)}"] .move button:nth-child(${d < 0 ? 1 : 2})`); if (b && !b.disabled) b.focus(); });
-  }
-  function moveKidTo(pid, id, beforeId) { const ids = childrenOf(pid).map(i => i.id).filter(x => x !== id); const at = ids.indexOf(beforeId); if (at < 0) return; ids.splice(at, 0, id); state.childOrder[pid] = ids; if (!state.order) state.order = allItems().map(x => x.id); persistOrder(); }
-  function shift(id, d) { const ids = allItems().map(i => i.id); const i = ids.indexOf(id), j = i + d; if (j < 0 || j >= ids.length) return; [ids[i], ids[j]] = [ids[j], ids[i]]; commitOrder(ids); requestAnimationFrame(() => { const b = document.querySelector(`li[data-id="${CSS.escape(id)}"] .move button:nth-child(${d < 0 ? 1 : 2})`); if (b && !b.disabled) b.focus(); }); }
-  function moveTo(id, beforeId) { const ids = allItems().map(i => i.id).filter(x => x !== id); const at = ids.indexOf(beforeId); ids.splice(at, 0, id); commitOrder(ids); }
-  async function saveNote(id, text) {
-    state.editing = null; const t = text.trim();
-    state.notes[id] = { note: t }; renderQueue();
-    if (!state.db) return;
-    setSave('Saving note…');
-    try { if (t) await state.db.doc('notes/' + id).set({ note: t, updatedAt: new Date().toISOString() }); else await state.db.doc('notes/' + id).delete(); setSave('Note saved'); }
-    catch (e) { setSave('Could not save the note. Try again.'); }
-  }
-  async function removeIdea(id, li) {
-    if (li.dataset.confirm !== '1') { li.dataset.confirm = '1'; const b = [...li.querySelectorAll('.linkbtn')].find(x => x.textContent === 'Remove'); if (b) b.textContent = 'Click again to remove'; return; }
-    delete state.ideas[id]; renderQueue();
-    try { await state.db.doc('ideas/' + id).delete(); setSave('Removed'); } catch (e) { setSave('Could not remove it. Try again.'); }
-  }
-
-  $('add-form').addEventListener('submit', async e => {
-    e.preventDefault();
-    const title = $('add-title').value.trim(); if (!title) return;
-    if (!state.db || !state.canWrite) { $('add-state').textContent = 'Sign in to claude.ai with edit access to add items.'; return; }
-    const id = 'idea-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-    const doc = { title, detail: $('add-detail').value.trim(), area: $('add-area').value, createdAt: new Date().toISOString() };
-    $('add-btn').disabled = true; $('add-state').textContent = 'Adding…';
-    try {
-      await state.db.doc('ideas/' + id).set(doc);
-      state.ideas[id] = doc;
-      const ids = allItems().map(i => i.id).filter(x => x !== id);
-      const at = ids.findIndex(x => QUEUE.findIndex(q => q.id === x) >= QUEUE.findIndex(q => q.area === 'later'));
-      ids.splice(at < 0 ? ids.length : at, 0, id);
-      commitOrder(ids);
-      $('add-title').value = ''; $('add-detail').value = ''; $('add-state').textContent = 'Added. Move it up if it should come sooner.';
-    } catch (err) { $('add-state').textContent = 'Could not add it. Try again.'; }
-    $('add-btn').disabled = false;
-  });
-
-  // ---------- questions for you ----------
-  const setQState = t => { $('q-state').textContent = t; };
+  // ---------- questions for you (read-only: answer in the session chat) ----------
   const fmtDate = d => { const t = new Date(d + 'T12:00:00'); return isNaN(t) ? String(d) : t.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); };
   function gotoItem(id) {
     state.filter = 'all'; renderFilters(); renderQueue();
@@ -553,78 +446,22 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     sec.hidden = n === 0; $('c-q-wrap').hidden = n === 0; $('counts').classList.toggle('has-q', n > 0); $('c-q').textContent = n;
     const list = $('questions'); list.replaceChildren();
     for (const q of QUESTIONS) {
-      const saved = state.answers[q.id], editing = state.qEditing === q.id;
       const meta = el('div', { class: 'q-meta' }, [q.asked ? el('span', { text: 'Asked ' + fmtDate(q.asked) }) : null]);
       if (q.plan) meta.append(el('button', { class: 'linkbtn', type: 'button', text: 'Read the plan', onclick: () => openDoc(q.plan) }));
       if (q.item) meta.append(el('button', { class: 'linkbtn', type: 'button', text: 'Show in the queue', onclick: () => gotoItem(q.item) }));
       const card = el('article', { class: 'qcard', 'data-qid': q.id }, [
-        el('div', { class: 'row' }, [el('h3', { text: q.question }), pill(saved ? 'live' : 'yours', saved ? 'Answered' : 'Open')]),
+        el('div', { class: 'row' }, [el('h3', { text: q.question }), pill('yours', 'Open')]),
         q.context ? el('p', { class: 'ctx', text: q.context }) : null,
         meta,
       ]);
-      if (saved && !editing) {
-        const parts = [saved.choice ? el('b', { text: saved.choice }) : null, saved.text ? el('span', { style: 'white-space:pre-wrap;overflow-wrap:anywhere', text: (saved.choice ? ' · ' : '') + saved.text }) : null];
-        const box = el('p', { class: 'q-note' }, parts);
-        card.append(box);
-        if (state.canWrite) card.append(el('div', {}, el('button', { class: 'linkbtn', type: 'button', text: 'Edit', onclick: () => { state.qEditing = q.id; state.qDraft[q.id] = { choice: saved.choice || '', text: saved.text || '' }; renderQuestions(); } })));
-      } else if (!state.dbTried) {
-        card.append(el('p', { class: 'save-state', text: 'Loading answers…' }));
-      } else if (!state.canWrite) {
-        card.append(el('p', { class: 'save-state', text: state.db ? 'Read-only view: you can see answers but not give one.' : 'Read-only view. Sign in to answer.' }));
-      } else {
-        const d = state.qDraft[q.id] || (state.qDraft[q.id] = { choice: '', text: '' });
-        const ta = el('textarea', { maxlength: '2000', 'aria-label': 'Your answer to: ' + q.question, placeholder: 'Your answer, in your own words (optional if you pick an option)' }); ta.value = d.text;
-        ta.addEventListener('input', () => { d.text = ta.value; });
-        const opts = (q.options || []).map(o => el('button', { class: 'chip', type: 'button', 'aria-pressed': String(d.choice === o), text: o, onclick: e => {
-          d.choice = d.choice === o ? '' : o;
-          e.currentTarget.parentElement.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', String(c.textContent === d.choice)));
-        } }));
-        card.append(el('div', { class: 'qans' }, [
-          opts.length ? el('div', { class: 'qopts', role: 'group', 'aria-label': 'Options' }, opts) : null,
-          ta,
-          el('div', { class: 'row2' }, [
-            el('span', {}),
-            el('span', { style: 'display:flex;gap:8px' }, [
-              editing ? el('button', { class: 'btn ghost', type: 'button', text: 'Cancel', onclick: () => { state.qEditing = null; delete state.qDraft[q.id]; renderQuestions(); } }) : null,
-              el('button', { class: 'btn', type: 'button', text: 'Save answer', onclick: () => saveAnswer(q.id) }),
-            ]),
-          ]),
-        ]));
-      }
+      if ((q.options || []).length) card.append(el('ul', { class: 'qopts-list' }, q.options.map(o => el('li', { text: o }))));
+      card.append(el('p', { class: 'save-state', text: 'Answer in the session chat.' }));
       list.append(card);
     }
   }
-  async function saveAnswer(id) {
-    const d = state.qDraft[id] || { choice: '', text: '' }, choice = d.choice || '', text = d.text.trim();
-    state.qEditing = null; delete state.qDraft[id];
-    if (choice || text) state.answers[id] = { choice, text }; else delete state.answers[id];
-    renderQuestions();
-    if (!state.db) return;
-    setQState('Saving answer…');
-    try {
-      if (choice || text) await state.db.doc('answers/' + id).set({ choice, text, updatedAt: new Date().toISOString() }); else await state.db.doc('answers/' + id).delete();
-      setQState('Answer saved');
-    } catch (e) { setQState('Could not save the answer. Check you are signed in, then try again.'); }
-  }
 
   renderFilters(); renderQueue(); renderQuestions();
-
-  // ---------- shared store ----------
-  (async () => {
-    const giveUp = setTimeout(() => { if (!state.loaded) setSave('Showing the default order. Your saved order could not be loaded.'); }, 10000);
-    let db = null;
-    try { db = window.claude && window.claude.use ? await window.claude.use('db') : null; } catch { db = null; }
-    if (!db) { clearTimeout(giveUp); state.dbTried = true; renderQuestions(); setSave('Read-only view. Sign in to reorder, add notes or add items.'); $('add-btn').disabled = true; return; }
-    state.db = db;
-    let canWrite = true;
-    try { const user = await window.claude.use('user'); if (user && user.can) { const c = await user.can('data.write'); if (c === false) canWrite = false; } } catch {}
-    state.canWrite = canWrite; state.dbTried = true; renderQuestions();
-    if (!canWrite) { $('add-btn').disabled = true; setSave('Read-only view: you can see the order but not change it.'); }
-    let got = 0; const done = () => { if (++got >= 4) { state.loaded = true; clearTimeout(giveUp); if (canWrite && /Loading/.test($('save-state').textContent)) setSave('Saved for everyone who opens this page'); } };
-    db.doc('meta/order').onSnapshot(s => { if (s.exists) { const d = s.data(); if (Array.isArray(d.ids)) state.order = d.ids.slice(); const c = {}; if (d.children && typeof d.children === 'object') for (const [k, v] of Object.entries(d.children)) if (Array.isArray(v)) c[k] = v.slice(); state.childOrder = c; } renderQueue(); done(); }, () => { done(); });
-    db.collection('ideas').onSnapshot(s => { const o = {}; s.docs.forEach(d => { o[d.id] = { ...d.data() }; }); state.ideas = o; renderQueue(); done(); }, () => done());
-    db.collection('answers').onSnapshot(s => { const o = {}; s.docs.forEach(d => { const v = d.data(); o[d.id] = { choice: String(v.choice || ''), text: String(v.text || '') }; }); if (state.qEditing && state.answers[state.qEditing]) o[state.qEditing] = state.answers[state.qEditing]; state.answers = o; renderQuestions(); done(); }, () => done());
-    db.collection('notes').onSnapshot(s => { const o = {}; s.docs.forEach(d => { o[d.id] = { ...d.data() }; }); if (state.editing) o[state.editing] = state.notes[state.editing] || o[state.editing]; state.notes = o; renderQueue(); done(); }, () => done());
-  })();
 })();
 </script>
+</body>
+</html>

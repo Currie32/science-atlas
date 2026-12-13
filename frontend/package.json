@@ -9,6 +9,7 @@
     "dev": "vite",
     "prebuild": "node scripts/export-graph.mjs && npm run bake:levels",
     "build": "vite build",
+    "postbuild": "vite-node scripts/tracker-sync.mjs --out=dist/tracker --write-only",
     "lint": "eslint .",
     "preview": "vite preview",
     "pretest": "npm run bake:levels",

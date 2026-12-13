@@ -88,20 +88,6 @@
   ],
   "queue": [
     {
-      "id": "hosted",
-      "area": "platform",
-      "title": "All development in hosted sessions",
-      "summary": "The Opus coordinator and its Sonnet workers run on claude.ai/code; deploys by GitHub Action on push to main; the tracker becomes a page on the site; handoffs committed.",
-      "plan": "plans/PLAN-hosted.md"
-    },
-    {
-      "id": "h4",
-      "area": "platform",
-      "title": "The docs say how we work now (hosted coordinator)",
-      "plan": "plans/hosted/h4-hosted-docs.md",
-      "parent": "hosted"
-    },
-    {
       "id": "v1",
       "area": "body",
       "title": "Body Explorer v1",
@@ -311,6 +297,20 @@
       "summary": "Paused on 30 November. Existing Alzheimer’s layers stay; new ones wait until you ask.",
       "plan": null,
       "paused": true
+    },
+    {
+      "id": "hosted",
+      "area": "platform",
+      "title": "All development in hosted sessions",
+      "summary": "The Opus coordinator and its Sonnet workers run on claude.ai/code; deploys by GitHub Action on push to main; the tracker becomes a page on the site; handoffs committed.",
+      "plan": "plans/PLAN-hosted.md"
+    },
+    {
+      "id": "h4",
+      "area": "platform",
+      "title": "The docs say how we work now (hosted coordinator)",
+      "plan": "plans/hosted/h4-hosted-docs.md",
+      "parent": "hosted"
     },
     {
       "id": "cd-2d",
