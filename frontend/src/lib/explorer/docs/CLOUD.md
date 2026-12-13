@@ -7,9 +7,9 @@ A hosted session works on a fresh clone of the public repo and can build one exp
 - Env vars: `CHROME=/usr/bin/google-chrome`, `BASH_MAX_TIMEOUT_MS=1800000`.
 - No secrets needed. Node 22 and Chrome are preinstalled in the image.
 
-### Owner checklist (labels from the code.claude.com docs "Configure cloud environments", checked 13 December 2026)
+### Owner checklist (labels from the code.claude.com docs "Configure cloud environments" and the owner's screen, 13 December 2026)
 1. Open https://claude.ai/code. GitHub must already be connected (it is for this account).
-2. In the row under the message box, click the first control (the environment selector), then **New environment** at the bottom of the menu.
+2. In the row under the message box, click **Cloud ⌄** (the environment selector, next to the repository name `science-atlas ⌄`), then **New environment** at the bottom of the menu.
 3. Name it `science-atlas`. **Network access**: **Limited**, keep **Allow package managers** ticked, and in **Allowed domains** put, one per line:
    ```
    api.crossref.org
@@ -21,7 +21,7 @@ A hosted session works on a fresh clone of the public repo and can build one exp
    BASH_MAX_TIMEOUT_MS=1800000
    ```
 5. Leave **Setup script** empty (the repo's own start hook installs and bakes). Click **Add environment**.
-6. Worked if: the environment selector now shows `science-atlas`. To change it later: hover its row in the selector menu, click the settings icon, **Save changes**.
+6. Worked if: the environment selector (where it said **Cloud**) now shows `science-atlas`. To change it later: hover its row in the selector menu, click the settings icon, **Save changes**.
 
 ### Starting a step hosted
 - In the browser: at https://claude.ai/code pick the environment `science-atlas`, the repository `Currie32/science-atlas` (selector below the input box) and branch `main`, paste the prompt the main session gives you, press Enter. The environment selector disappears after the first message, so set it first.
