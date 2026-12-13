@@ -2,11 +2,11 @@
  "meshes": [
   {
    "name": null,
-   "vertices": 98538,
-   "triangles": 32846,
-   "positionHash": "cfaa58b065f08bcf",
-   "normalHash": "f50585110f4eb9ed",
-   "vertexColorHash": "debd516fb56d35cb",
+   "vertices": 101199,
+   "triangles": 33733,
+   "positionHash": "ca4b85ab2c2ef796",
+   "normalHash": "3dd6571aa4114952",
+   "vertexColorHash": "e59011ff0620082e",
    "material": {
     "color": "#ffffff",
     "opacity": 1,
@@ -28,11 +28,11 @@
   },
   {
    "name": null,
-   "vertices": 48423,
-   "triangles": 16141,
-   "positionHash": "e1199b598b4b5639",
-   "normalHash": "8e9fd28a2a6b17c1",
-   "vertexColorHash": "af31f105e055e0ff",
+   "vertices": 51507,
+   "triangles": 17169,
+   "positionHash": "d40e6ee526c8312d",
+   "normalHash": "fb788016bb819b89",
+   "vertexColorHash": "aced9fa7cfea09e9",
    "material": {
     "color": "#ffffff",
     "opacity": 1,
@@ -54,11 +54,11 @@
   },
   {
    "name": null,
-   "vertices": 108276,
-   "triangles": 36092,
-   "positionHash": "1dd6e3fb13859724",
-   "normalHash": "dad79809e385d6ea",
-   "vertexColorHash": "41f65ae4e1245547",
+   "vertices": 111300,
+   "triangles": 37100,
+   "positionHash": "c2139ac386d4e6d3",
+   "normalHash": "138da0ca443dad60",
+   "vertexColorHash": "d9dc068312fe6c3f",
    "material": {
     "color": "#ffffff",
     "opacity": 0.36,
@@ -80,11 +80,11 @@
   },
   {
    "name": null,
-   "vertices": 30423,
-   "triangles": 10141,
-   "positionHash": "2d0ea120650f12fe",
-   "normalHash": "bc47ae1c0ec7d13a",
-   "vertexColorHash": "0f1acb5681dc6a96",
+   "vertices": 32100,
+   "triangles": 10700,
+   "positionHash": "531b19659a5fa458",
+   "normalHash": "1bc7c673b307c9cb",
+   "vertexColorHash": "b7aa96899564e59b",
    "material": {
     "color": "#ffffff",
     "opacity": 1,
