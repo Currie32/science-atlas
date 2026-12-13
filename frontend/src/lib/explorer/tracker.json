@@ -60,17 +60,7 @@
       "explain": "Deployed to the site and verified there."
     }
   ],
-  "now": [
-    {
-      "id": "h5",
-      "title": "The heavy-job lock works on Linux (h5)",
-      "plan": "plans/hosted/h5-heavy-lock-linux.md",
-      "summary": "In cloud machines the lock did nothing (it called the macOS lockf), so parallel workers' heavy jobs ran at once; use flock there.",
-      "step": "building",
-      "activity": "An explorer-step agent is building it in its own worktree.",
-      "updated": "13 Dec 2026"
-    }
-  ],
+  "now": [],
   "queue": [
     {
       "id": "hosted",
@@ -387,6 +377,11 @@
     }
   ],
   "done": [
+    {
+      "when": "13 Dec",
+      "title": "The heavy-job lock works on Linux (h5)",
+      "d": "The heavy-job lock uses flock on Linux, so cloud workers' heavy jobs queue again"
+    },
     {
       "when": "13 Dec",
       "title": "Smooth lobe borders on the brain (6-0b)",
