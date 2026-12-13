@@ -60,17 +60,7 @@
       "explain": "Deployed to the site and verified there."
     }
   ],
-  "now": [
-    {
-      "id": "p6-0d",
-      "title": "A shallow parieto-occipital groove",
-      "plan": "plans/whole-body/6-0d-parieto-occipital-groove.md",
-      "summary": "Owner, 13 Dec: add a shallow groove along the parieto-occipital border (OCCIP in kit/brain.js), which today reads as a painted line. In life the parieto-occipital sulcus is deep on the medial surface and only a small notch on the lateral surface: make it shallow laterally (well under the central sulcus's 0.42) and deeper towards the medial edge; the lobe border stays in the groove. Snapshot regenerated once; shots before and after looked at. After p6-0c (same file). Needs a step plan.",
-      "step": "building",
-      "activity": "An explorer-step agent is building it in its own worktree.",
-      "updated": "13 Dec 2026"
-    }
-  ],
+  "now": [],
   "queue": [
     {
       "id": "hosted",
@@ -387,6 +377,11 @@
     }
   ],
   "done": [
+    {
+      "when": "13 Dec",
+      "title": "A shallow parieto-occipital groove",
+      "d": "Live: a shallow notch where the parietal-occipital border crosses the top margin of the brain, fading on the side (no stripe down the side)."
+    },
     {
       "when": "13 Dec",
       "title": "One-finger rotate on a phone keeps the object in view",
