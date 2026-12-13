@@ -223,6 +223,8 @@ export function brainGeometry({ detail = 'high' } = {}) {
     const lat = Math.max(0, Math.min(1, (zn + 1) / 2));
     depth += 0.7 * Math.exp(-((distToPoly(xo, yo, LATERAL_0) / 0.2) ** 2)) * lat;
     depth += 0.42 * Math.exp(-((distToPoly(xo, yo, CENTRAL_0) / 0.14) ** 2)) * lat;
+    // the parieto-occipital notch (6-0d): deepest where the border crosses the top margin (zn 0), gone by about zn 1; the medial face is a flat cut, so only the notch shows
+    depth += 0.35 * Math.exp(-((zn / 0.6) ** 2)) * Math.exp(-((distToPoly(xo, yo, OCCIP_0) / 0.14) ** 2));
     const k = (R - depth) / R;
     x = C0[0] + dx * R * k; y = C0[1] + dy * R * k; z = C0[2] + dz * R * k;
     // flat medial face
