@@ -7,6 +7,27 @@ A hosted session works on a fresh clone of the public repo and can build one exp
 - Env vars: `CHROME=/usr/bin/google-chrome`, `BASH_MAX_TIMEOUT_MS=1800000`.
 - No secrets needed. Node 22 and Chrome are preinstalled in the image.
 
+### Owner checklist (labels from the code.claude.com docs "Configure cloud environments", checked 13 December 2026)
+1. Open https://claude.ai/code. GitHub must already be connected (it is for this account).
+2. In the row under the message box, click the first control (the environment selector), then **New environment** at the bottom of the menu.
+3. Name it `science-atlas`. **Network access**: **Limited**, keep **Allow package managers** ticked, and in **Allowed domains** put, one per line:
+   ```
+   api.crossref.org
+   www.ebi.ac.uk
+   ```
+4. **Environment variables**, one per line:
+   ```
+   CHROME=/usr/bin/google-chrome
+   BASH_MAX_TIMEOUT_MS=1800000
+   ```
+5. Leave **Setup script** empty (the repo's own start hook installs and bakes). Click **Add environment**.
+6. Worked if: the environment selector now shows `science-atlas`. To change it later: hover its row in the selector menu, click the settings icon, **Save changes**.
+
+### Starting a step hosted
+- In the browser: at https://claude.ai/code pick the environment `science-atlas`, the repository `Currie32/science-atlas` (selector below the input box) and branch `main`, paste the prompt the main session gives you, press Enter. The environment selector disappears after the first message, so set it first.
+- Or from the terminal in the main checkout: run `/remote-env` once in Claude Code and choose `science-atlas`; then `claude --cloud "<prompt>"` starts a hosted session on the current branch (it must be pushed).
+- Worked if: the session's first lines show `cloud-session-start` stages (npm ci, bake) finishing.
+
 ## What happens at session start
 `scripts/cloud-session-start.sh` (a second `SessionStart` hook in `.claude/settings.json`) does nothing unless `CLAUDE_CODE_REMOTE=true`. Hosted, it prints one line per stage and fails loudly:
 1. `npm ci --no-audit --no-fund` in `frontend/` if `node_modules` is missing (the guard hook allows `npm ci` only when `CLAUDE_CODE_REMOTE=true` and only in this clone's `frontend/`; `npm install` stays blocked).

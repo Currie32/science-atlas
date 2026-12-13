@@ -20,6 +20,7 @@ In `frontend/src/lib/explorer/`:
 - Sonnet subagents (`.claude/agents/explorer-step.md`, `subagent_type: explorer-step`) write the code, one per worktree. Small, easy jobs can go to Haiku.
 - Run independent steps in parallel (2 to 3 agents); the heavy-job lock queues the heavy jobs.
 - Small steps: one step plan per agent, `plans/<topic>/<step>.md` with goal, files it may touch, acceptance, "Numbers checked" and rules (about an hour, a few hundred lines). The brief is just the plan path, worktree and port. See WORKFLOW.md "Small steps".
+- Steps the owner must do themselves (web settings, accounts, consoles): one numbered checklist with the exact URL, the exact button and field labels (checked against official docs first, never guessed; say if a step is unchecked), copy-paste blocks for anything typed, and how to tell it worked. Check first what is already set up. No status news mixed in.
 
 ## Layout and ports
 - The main checkout, on `main`, is the integration checkout; its dev server is port 5231. Merges and deploys happen here.
