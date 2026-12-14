@@ -6,14 +6,14 @@
 // nothing here may change them.
 //
 // 1 unit = 1 cm. The brain is the left hemisphere in the brain level's own units, put at `extra.brain.at` and scaled by 1.25 (one brain unit);
-// the right hemisphere is the same meshes mirrored in z (a negative scale: three.js flips the winding of a mirrored mesh by itself).
+// the right hemisphere is the same meshes mirrored in z, except the brainstem, which is one and lies on the midline (a negative scale: three.js flips the winding of a mirrored mesh by itself).
 // The skin is drawn last (it is translucent, with no depth write), so the brain and the cord inside show through it.
 import * as THREE from 'three';
 import { phys } from '../../kit/materials.js';
 
-// the brain's materials, as in places/brain.js (the lobes' colours are in the package as vertex colours)
+// the brain's materials, as in places/brain.js and the constants of kit/brain.js (body.test.js checks they agree; this file may not import kit/brain.js). The cortex's colour is in the package as vertex colours.
 const LOBES = ['frontal', 'parietal', 'temporal', 'occipital'];
-const COL = { groove: 0x6a4a44, cerebellum: 0xcfa9c0, brainstem: 0xd9c3a6, hippocampus: 0xd9482a, hippocampusEmissive: 0x7a2208, entorhinal: 0x2f9c8c, entorhinalEmissive: 0x0a3b34 };
+const COL = { groove: 0x5a423c, cerebellum: 0xb39d90, brainstem: 0xe2d2bb, hippocampus: 0xd9482a, hippocampusEmissive: 0x7a2208, entorhinal: 0x2f9c8c, entorhinalEmissive: 0x0a3b34 };
 export const CORD_COLOUR = 0xebdfc4;   // fresh spinal cord: white matter, a creamy white
 export const SKIN = { colour: 0xb4684a, opacity: 0.34, rim: 0xffb088 };
 
@@ -58,12 +58,12 @@ export function build(ctx, pkg) {
   half.add(mesh('brain:brainstem', phys(COL.brainstem, { r: 0.6, cc: 0.1, sh: 0.2 })));
   half.add(mesh('brain:hippocampus', phys(0xd9482a, { r: 0.45, cc: 0.3, sh: 0, em: COL.hippocampusEmissive, ei: 0.5 })));
   half.add(mesh('brain:entorhinal', phys(COL.entorhinal, { r: 0.45, cc: 0.4, sh: 0, em: COL.entorhinalEmissive, ei: 0.25 })));
-  // the right hemisphere: the same geometry and materials, mirrored in z
+  // the right hemisphere: the same geometry and materials, mirrored in z. The brainstem is one, on the midline (z 0): it is not mirrored.
   const other = new THREE.Group();
   other.scale.set(1, 1, -1);
   brainRoot.add(other);
   const mirrored = [];
-  half.children.forEach(m => {
+  half.children.filter(m => m.name !== 'brain:brainstem').forEach(m => {
     const c = new THREE.Mesh(m.geometry, m.material); c.renderOrder = m.renderOrder; c.name = m.name;
     other.add(c); mirrored.push(c);
   });

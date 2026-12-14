@@ -66,8 +66,8 @@ function placeDescriptor() {
   return {
     id: 'body', name: 'Body',
     text: 'An adult man of average size (1.76 m), seen through a translucent skin: both halves of the brain in the head, and the spinal cord down the back to the level of the first and second lumbar vertebrae. The body is the average of 4082 soldiers, drawn by our code; the brain is the same one as the next level down, at the same size.',
-    what: 'a man of average size, standing with his arms a little away from his sides, seen from his left and a little from the front. The skin is drawn almost clear. Inside the head are the two halves of the brain (colours as in the brain level, the cerebellum pink, the brainstem tan), and down the back the spinal cord (cream), which ends about 42 cm below the brain, level with the first and second lumbar vertebrae. The bones, the muscles and the other organs are not drawn yet.',
-    legend: { title: 'Colours', items: [['#d9b9a4', 'skin (translucent)'], ['#eab3a0', 'frontal lobe'], ['#e6cb96', 'parietal lobe'], ['#6fa9d0', 'temporal lobe'], ['#b9cfa2', 'occipital lobe'], ['#cfa9c0', 'cerebellum'], ['#d9c3a6', 'brainstem'], ['#ebdfc4', 'spinal cord']] },
+    what: 'a man of average size, standing with his arms a little away from his sides, seen from his left and a little from the front. The skin is drawn almost clear. Inside the head are the two halves of the brain (colours as in the brain level: a pinkish grey-beige cortex, the same for all four lobes, a darker grey-pink cerebellum and a paler, creamier brainstem, which is one, on the midline), and down the back the spinal cord (cream), which ends about 42 cm below the brain, level with the first and second lumbar vertebrae. The bones, the muscles and the other organs are not drawn yet.',
+    legend: { title: 'Colours', items: [['#d9b9a4', 'skin (translucent)'], ['#cdb3a6', 'brain cortex (all four lobes)'], ['#b39d90', 'cerebellum'], ['#e2d2bb', 'brainstem'], ['#ebdfc4', 'spinal cord']] },
     labels: [
       { at: [-0.5, 170.4, 7.0], text: 'brain: both halves, about 14 cm wide', side: -1, up: -1 },
       { at: [5.6, 138, 0.5], text: 'spinal cord: 42 cm, ends at L1 and L2', side: 1, up: 1 },
@@ -104,7 +104,7 @@ export function generate() {
   add('entorhinal', placed(D.entorhinal, ENTORHINAL_SCALE, ENTORHINAL_AT));
 
   // ----- the spinal cord: from the lower end of the brainstem to the conus -----
-  const e = stemEnd(D), top = [at[0] + e[0] * CM_PER_UNIT, at[1] + e[1] * CM_PER_UNIT, 0];   // the stem's middle line is 0.5 cm off the midline; the cord's top is on it
+  const e = stemEnd(D), top = [at[0] + e[0] * CM_PER_UNIT, at[1] + e[1] * CM_PER_UNIT, 0];   // the stem's middle line is on the midline (z 0), as is the cord's top
   const line = cordLine(frame, top), cord = cordMesh(line);
   const cg = new THREE.BufferGeometry();
   cg.setAttribute('position', new THREE.BufferAttribute(cord.position, 3));

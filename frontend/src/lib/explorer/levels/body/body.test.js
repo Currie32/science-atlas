@@ -10,9 +10,9 @@ import { bakeLevel } from '../bake.js';
 import LEVELS from '../levels.json';
 import { createRng } from '../../rng.js';
 import { bodyFrame, bodySd, headFrame, brainAnchor, BRAIN_UNITS, FIG } from '../../kit/body.js';
-import { brainGeometry, HEMI_CM_PER_UNIT, C0, baseRadiusOf, insideSmooth, LOBE_COLOR } from '../../kit/brain.js';
+import { brainGeometry, HEMI_CM_PER_UNIT, C0, baseRadiusOf, insideSmooth, CORTEX_COLOUR, CEREBELLUM_COLOUR, BRAINSTEM_COLOUR, GROOVE_COLOUR } from '../../kit/brain.js';
 import { VIEWS } from '../../places/layout.js';
-import { cordHalfWidths, CORD_LENGTH } from './anchor.js';
+import { CORD_LENGTH } from './anchor.js';
 import { stemEnd } from './bake.js';
 import { SKIN, CORD_COLOUR } from './runtime.js';
 import PARTS from '../../../../knowledge/parts/body.json';
@@ -52,7 +52,7 @@ describe('Body: registration and package', () => {
       expect(p.xrefs.length).toBe(1); expect(p.xrefs[0][0]).toMatch(/^UBERON:\d+$/);
     }
     for (const p of built.parts) { expect(p.name).toBeTruthy(); expect(p.objects.length).toBeGreaterThan(0); }
-    expect(built.parts[0].objects.length).toBe(2 * 10);   // 10 brain meshes, both hemispheres
+    expect(built.parts[0].objects.length).toBe(2 * 10 - 1);   // 10 brain meshes, both hemispheres, but one brainstem (on the midline)
   });
   it('the package is at most 400 KB (manifest and data), and a fresh bake gives the same bytes twice and the committed hash', async () => {
     const e = LEVELS.levels.body;
@@ -84,9 +84,10 @@ describe('Body: the skin', () => {
 
 describe('Body: the brain', () => {
   const left = meshes.filter(m => isBrain(m) && m.matrixWorld.determinant() > 0), right = meshes.filter(m => isBrain(m) && m.matrixWorld.determinant() < 0);
-  it('has both hemispheres: the right one is the left one mirrored in z (the same geometry, a negative scale)', () => {
-    expect(left.length).toBe(10); expect(right.length).toBe(10);
-    for (const l of left) {
+  it('has both hemispheres: the right one is the left one mirrored in z (the same geometry, a negative scale), and one brainstem on the midline', () => {
+    expect(left.length).toBe(10); expect(right.length).toBe(9);   // the brainstem is one, on the midline: not mirrored
+    expect(right.some(m => m.name === 'brain:brainstem')).toBe(false);
+    for (const l of left.filter(m => m.name !== 'brain:brainstem')) {
       const r = right.find(m => m.name === l.name);
       expect(r.geometry).toBe(l.geometry);
       const a = world(l), b = world(r);
@@ -113,16 +114,21 @@ describe('Body: the brain', () => {
     console.log(`top of the cortex to the top of the head: ${up.toFixed(2)} cm; up from the middle of the box to the skin: ${(y - box.max[1]).toFixed(2)} cm`);
     expect(up).toBeGreaterThan(0.9);
   });
-  it('is the brain level\'s own colours: lobe colours as kit/brain.js (as vertex colours), the other materials as places/brain.js', () => {
+  it('is the brain level\'s own colours: one cortex colour for all four lobes (kit/brain.js, as vertex colours), the other materials as kit/brain.js and places/brain.js', () => {
     const src = readFileSync(new URL('../../places/brain.js', import.meta.url), 'utf8'), rt = readFileSync(new URL('./runtime.js', import.meta.url), 'utf8');
-    for (const hex of ['0x6a4a44', '0xcfa9c0', '0xd9c3a6', '0xd9482a', '0x7a2208', '0x2f9c8c', '0x0a3b34']) { expect(src, hex).toContain(hex); expect(rt, hex).toContain(hex); }
+    for (const hex of ['0xd9482a', '0x7a2208', '0x2f9c8c', '0x0a3b34']) { expect(src, hex).toContain(hex); expect(rt, hex).toContain(hex); }
+    const lit = c => '0x' + c.toString(16).padStart(6, '0');
+    for (const c of [GROOVE_COLOUR, CEREBELLUM_COLOUR, BRAINSTEM_COLOUR]) expect(rt, lit(c)).toContain(lit(c));   // runtime.js may not import kit/brain.js: its copies must agree
+    const lo = new THREE.Color(CORTEX_COLOUR.sulcus), hi = new THREE.Color(CORTEX_COLOUR.crown), means = {};
     for (const lobe of ['frontal', 'parietal', 'temporal', 'occipital']) {
-      const m = named(`brain:${lobe}`)[0], c = m.geometry.attributes.color, want = new THREE.Color(LOBE_COLOR[lobe]);
+      const m = named(`brain:${lobe}`)[0], c = m.geometry.attributes.color;
       let r = 0, g = 0, b = 0; for (let i = 0; i < c.count; i++) { r += c.getX(i); g += c.getY(i); b += c.getZ(i); }
-      const s = r / c.count / want.r;   // the shade (folds darken a little) is the same for the three channels
-      expect(s).toBeGreaterThan(0.6); expect(s).toBeLessThanOrEqual(1);
-      expect(g / c.count / want.g / s).toBeCloseTo(1, 1); expect(b / c.count / want.b / s).toBeCloseTo(1, 1);
+      means[lobe] = [r / c.count, g / c.count, b / c.count];
+      // every vertex lies between the sulcus and the crown colour (the mottle and the folds only move it along that line)
+      for (let i = 0; i < c.count; i += 7) { expect(c.getX(i)).toBeGreaterThanOrEqual(lo.r - 1e-3); expect(c.getX(i)).toBeLessThanOrEqual(hi.r + 1e-3); }
     }
+    // one colour: the four lobes' mean colours are within 12 % of each other (the folds differ a little from lobe to lobe)
+    for (const lobe of Object.keys(means)) for (let k = 0; k < 3; k++) expect(means[lobe][k] / means.frontal[k], lobe).toBeGreaterThan(0.88), expect(means[lobe][k] / means.frontal[k], lobe).toBeLessThan(1.12);
     expect(named('brain:temporal')[0].material.opacity).toBeCloseTo(0.36, 6);   // as the brain level: the hippocampus shows through
     for (const m of meshes.filter(isBrain)) if (!m.name.endsWith('temporal')) expect(m.material.opacity, m.name).toBe(1);
   });
@@ -179,14 +185,12 @@ describe('Body: the spinal cord', () => {
   const cord = named('cord')[0], P = world(cord), R = 16, n = (P.length - 2) / R;
   const ring = i => { const c = [0, 0, 0]; for (let j = 0; j < R; j++) for (let k = 0; k < 3; k++) c[k] += P[i * R + j][k] / R; return c; };
   const top = ring(0), tip = ring(n - 1);
-  it('starts at the lower end of the brainstem (the middle of the cord\'s top within 0.3 cm of it in the side view, and it lies between the two mirrored stems) and is 42.3 cm long along its curve', () => {
+  it('starts at the lower end of the brainstem (the middle of the cord\'s top within 0.3 cm of it in the side view; the stem is one, on the midline, so its end and the cord\'s top are on the same line) and is 42.3 cm long along its curve', () => {
     const D = brainGeometry({ detail: 'low' }), e = stemEnd(D), end = toW(e);
     function toW(p) { return [AT[0] + p[0] * HEMI_CM_PER_UNIT, AT[1] + p[1] * HEMI_CM_PER_UNIT, p[2] * HEMI_CM_PER_UNIT]; }
-    // the stem's two ends are at z = +-0.5 cm, 0.4 cm thick; the cord's top is on the midline and wider than the gap between the ends
     expect(Math.hypot(top[0] - end[0], top[1] - end[1])).toBeLessThanOrEqual(0.3);
     expect(Math.abs(top[2])).toBeLessThan(1e-6);
-    const [hz] = cordHalfWidths(0);
-    expect(hz).toBeGreaterThan(Math.abs(end[2]) - 0.1);   // the stem's end (centre) lies within the cord's width, or just at its side
+    expect(Math.abs(end[2])).toBeLessThan(1e-6);   // one stem, centre line on the midline (z 0)
     let len = 0; for (let i = 1; i < n; i++) { const a = ring(i - 1), b = ring(i); len += Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); }
     expect(len).toBeCloseTo(CORD_LENGTH, 1);
   });

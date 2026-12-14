@@ -77,7 +77,14 @@ export function baseRadiusOf(dx, dy, dz) {
   return R / m;
 }
 
-export const LOBE_COLOR = { frontal: 0xeab3a0, parietal: 0xe6cb96, temporal: 0x6fa9d0, occipital: 0xb9cfa2 };
+// Colours (step brain-realism). A fresh brain's cortex is one colour all over, a pinkish grey-beige; the folds carry the look: the
+// crowns of the gyri are a little lighter, the sulci deeper and more grey-brown. The four lobes share it (told apart by their
+// borders and, when picked, by the highlight). The cerebellum is a little darker and greyer; the brainstem a paler, creamier beige
+// (white matter shows on its surface). places/brain.js and levels/body/runtime.js use these same constants.
+export const CORTEX_COLOUR = { crown: 0xdac4b8, mid: 0xcdb3a6, sulcus: 0x7d6256 };
+export const CEREBELLUM_COLOUR = 0xb39d90;
+export const BRAINSTEM_COLOUR = 0xe2d2bb;
+export const GROOVE_COLOUR = 0x5a423c;   // the lateral and central sulcus lines: dark grooves
 
 // the hippocampus tube's control points (x, y stretched with SX and SY; z scaled with the hemisphere)
 export const HIP_CTRL = [[-1.7, -1.55, 1.15], [-0.5, -2.0, 1.2], [0.9, -1.95, 1.15], [2.2, -1.45, 1.05], [3.1, -0.55, 0.9], [3.35, 0.7, 0.75], [3.0, 1.75, 0.6]]
@@ -143,6 +150,13 @@ export const fO = (x, y) => polyX(OCCIP, y) - x;
 export const fF = (x, y) => x - polyX(CENTRAL, y);
 const CLIPS = [['temporal', fT], ['occipital', fO], ['frontal', fF]];
 
+// The cortex's colour at a fold value s (-1 a gyrus crown ... 0 the open surface ... 1 the bottom of a sulcus), in the colours above.
+const CROWN = new THREE.Color(CORTEX_COLOUR.crown), MID = new THREE.Color(CORTEX_COLOUR.mid), SULCUS = new THREE.Color(CORTEX_COLOUR.sulcus);
+const tone = new THREE.Color();
+function cortexTone(s) {
+  return s < 0 ? tone.copy(MID).lerp(CROWN, Math.min(1, -s)) : tone.copy(MID).lerp(SULCUS, Math.min(1, s));
+}
+
 // Sort the cortex triangles into the four lobes by clipping along the borders. A triangle that crosses a border is cut where the border
 // function is zero (bisection along the straight edge), so the cut lies on the flat triangle and neighbours share cut points (no cracks).
 function clipLobes(P, N, shade, index) {
@@ -189,11 +203,11 @@ function clipLobes(P, N, shade, index) {
   const lobes = {};
   for (const [name, tri] of Object.entries(buckets)) {
     const pos = new Float32Array(tri.length * 3), nor = new Float32Array(tri.length * 3), col = new Float32Array(tri.length * 3);
-    const base = new THREE.Color(LOBE_COLOR[name]);
     tri.forEach((vi, k) => {
       for (let j = 0; j < 3; j++) { pos[k * 3 + j] = px[vi * 3 + j]; nor[k * 3 + j] = nx[vi * 3 + j]; }
       const s = sh[vi];
-      col[k * 3] = base.r * s; col[k * 3 + 1] = base.g * s; col[k * 3 + 2] = base.b * s;
+      const c = cortexTone(s);
+      col[k * 3] = c.r; col[k * 3 + 1] = c.g; col[k * 3 + 2] = c.b;
     });
     lobes[name] = { position: pos, normal: nor, color: col };
   }
@@ -210,7 +224,7 @@ export function brainGeometry({ detail = 'high' } = {}) {
   // ---- cortex ----
   let g = cortexSphere(D.cortex);   // finer than before: the wider hemisphere stretches the triangles and the lobe borders would show teeth
   const P = g.attributes.position, n = P.count;
-  const colorShade = new Float32Array(n);
+  const colorShade = new Float32Array(n);   // the fold value for cortexTone
   for (let i = 0; i < n; i++) {
     let dx = P.getX(i), dy = P.getY(i), dz = P.getZ(i);
     const R = baseRadius(dx, dy, dz);
@@ -230,7 +244,10 @@ export function brainGeometry({ detail = 'high' } = {}) {
     // flat medial face
     if (z < 0.02) { z = 0; }
     P.setXYZ(i, x, y, z);
-    colorShade[i] = 1 - Math.min(1, depth * 1.7) * 0.34;
+    // fold value for the colour: the sulci dark, the open surface in the middle, the crowns light (the unfolded part of the surface is a crown),
+    // and a faint, broad mottle (the existing noise, low frequency) so the surface is not one flat tone
+    const mottle = 0.14 * noise(xo * 0.33 + 7, yo * 0.33 + 2, zn * 0.33 + 4);
+    colorShade[i] = Math.max(-1, Math.min(1, Math.min(1, depth * 2.1) * 1.15 - 0.3 + mottle));
   }
   g.computeVertexNormals();
   // medial face normals point -z
@@ -254,7 +271,7 @@ export function brainGeometry({ detail = 'high' } = {}) {
     const pts = smoothPoints(poly.map(([x, y]) => [x, y, surfaceZ(x, y) - 0.2]), D.groove[0]);
     return data(tubeGeometry(pts, rad, D.groove[1], true));
   };
-  const lateral = groove(LATERAL, 0.05), central = groove(CENTRAL, 0.045);
+  const lateral = groove(LATERAL, 0.04), central = groove(CENTRAL, 0.036);
 
   // ---- cerebellum: an ellipsoid with fine horizontal folia (position it at CEREBELLUM_AT) ----
   const cg = new THREE.SphereGeometry(1, D.cere[0], D.cere[1]);
@@ -270,8 +287,8 @@ export function brainGeometry({ detail = 'high' } = {}) {
   }
   const cerebellum = data(cg);
 
-  // ---- brainstem: midbrain, pons (the bulge) and medulla ----
-  const stemPts = smoothPoints([[1.3, -1.7, 0.55], [1.5, -2.7, 0.55], [1.85, -3.7, 0.5], [2.2, -4.7, 0.45], [2.4, -5.5, 0.4]].map(([x, y, z]) => [x * SX, y * SY, z]), D.stem[0]);
+  // ---- brainstem: midbrain, pons (the bulge) and medulla; one stem, its centre line on the midline (z 0): the left half lies in front of the medial cut ----
+  const stemPts = smoothPoints([[1.3, -1.7], [1.5, -2.7], [1.85, -3.7], [2.2, -4.7], [2.4, -5.5]].map(([x, y]) => [x * SX, y * SY, 0]), D.stem[0]);
   const brainstem = data(tubeGeometry(stemPts, u => 0.5 + 0.28 * Math.exp(-(((u - 0.38) / 0.18) ** 2)) - 0.2 * u, D.stem[1], true));
 
   // ---- hippocampus: a curved structure in the medial temporal lobe ----
