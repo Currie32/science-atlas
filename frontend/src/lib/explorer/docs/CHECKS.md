@@ -137,7 +137,7 @@ LAYERS=healthy,alzheimers,side gtimeout 1500 npx -y node@22 scripts/shoot-steps.
 Mid-flight frames are hard to get (see Gotchas), so the usual test is: the parent's close-up on the anchor next to the child's arrival.
 
 ```bash
-# continuous frames through the zoom, in virtual time (a frame every 150 ms), then a few seconds after arrival
+# continuous frames through the zoom, on a stepped page clock (a frame every 150 ms of page time; toPlace ".." zooms out by Up; run with TMPDIR=.claude/worktrees/checks/chrome-tmp), then a few seconds after arrival
 gtimeout 1500 npx -y node@22 scripts/shoot-zoom.mjs <baseUrl> <fromPlace> <stepIndex> <toPlace> <outDir> [WxH] [afterMs] [everyMs] [look]
 
 # the same in real time, first close up on the anchor in the parent (the parent is hard-coded to neuronCell)
