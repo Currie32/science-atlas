@@ -437,7 +437,7 @@ const TORSO_RELIEF = [
 const TORSO_MUSCLES = [
   { side: 'F', y: 136.5, z: 9.0, t: 1.6, a: 6.4, b: 3.0, ang: 6, bury: 0.6, k: 1.8 },       // clavicular head of the pectoralis, under the collarbone
   { side: 'B', y: 131.0, z: 9.5, t: 2.1, a: 8.2, b: 5.0, ang: 72, bury: 0.8, k: 2.0 },    // shoulder blade and its muscles
-  { side: 'B', y: 129.0, z: 12.6, t: 1.5, a: 5.0, b: 2.2, ang: 35, bury: 0.8, k: 1.2 },    // teres major and the posterior fold of the armpit
+  { side: 'B', y: 129.0, z: 11.8, t: 1.1, a: 5.0, b: 2.2, ang: 35, bury: 0.8, k: 1.2 },    // teres major and the posterior fold of the armpit
 ];
 // ridges and grooves along the wall: P = [y, z, ...], r the tube's radius, h how far it stands out of (ridge) or sinks into (groove) the wall, from the
 // start to the end of the path ([h0, h1] or one number). The fibres of a fan run together at its end.
@@ -623,7 +623,7 @@ export function bodySd(x, y, z, frame) {
   if (y > 125 * s && y < frame.stature - 10 * s) {
     tr = smin(tr, tubeSd(x, y, az, P.trapezius.P, P.trapezius.R), 4.0 * s);
     const dl = P.deltoid; tr = smin(tr, ellipsoid(x, y, az, dl.c[0], dl.c[1], dl.c[2], dl.r[0], dl.r[1], dl.r[2]), 2.4 * s);
-    tr = smin(tr, tubeSd(x, y, az, P.clavicle.P, P.clavicle.R), 2.4 * s);
+    tr = smin(tr, tubeSd(x, y, az, P.clavicle.P, P.clavicle.R), 2.6 * s);
   }
   d = smin(d, tr, 2.5 * s);
   // the legs, then the feet (heel, arch, ball, toes, ankle bones)
