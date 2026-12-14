@@ -427,16 +427,17 @@ const TORSO_RELIEF = [
   // rectus abdominis: two panels each side of the linea alba, from the costal margin to the pubis
   { side: 'F', poly: [120.4, 1.0, 120.0, 5.2, 112.0, 6.4, 102.0, 6.0, 94.0, 5.2, 91.6, 3.6, 91.0, 1.0], w: 2.4, h: 0.55, dome: 0.5 },
   // latissimus dorsi: a broad sheet from the lower back up to the armpit (its edge shows as the flare under the arm)
-  { side: 'B', poly: [134.4, 14.0, 130.4, 12.0, 127.0, 8.4, 125.6, 5.4, 112.0, 4.8, 102.6, 5.4, 102.4, 9.0, 106.4, 11.6, 113.0, 13.2, 124.0, 14.2], w: 4.0, h: 1.1, dome: 0.5 },
+  { side: 'B', poly: [134.4, 14.0, 130.4, 12.0, 127.0, 8.4, 125.6, 5.4, 112.0, 4.8, 107.6, 5.4, 107.2, 9.0, 109.6, 11.6, 113.0, 13.2, 124.0, 14.2], w: 3.4, h: 1.4, dome: 0.5 },
   // the shoulder blade (the muscles over it), the erector muscles beside the spine
-  { side: 'B', poly: [139.4, 5.4, 140.0, 12.0, 138.0, 16.0, 131.0, 15.0, 126.8, 8.2, 128.0, 5.6, 134.0, 5.0], w: 3.0, h: 0.9, dome: 0.5 },
-  { side: 'B', poly: [124.0, 1.2, 125.0, 3.4, 114.0, 4.6, 102.0, 5.0, 98.0, 3.6, 98.5, 1.2, 112.0, 1.0], w: 3.2, h: 1.0, dome: 0.6 },
+  { side: 'B', poly: [139.4, 5.4, 140.0, 12.0, 138.0, 16.0, 131.0, 15.0, 126.8, 8.2, 128.0, 5.6, 134.0, 5.0], w: 2.2, h: 1.3, dome: 0.5 },
+  { side: 'B', poly: [124.0, 1.2, 125.0, 3.4, 114.0, 4.6, 106.0, 4.8, 102.4, 3.6, 102.4, 1.2, 112.0, 1.0], w: 2.4, h: 1.3, dome: 0.6 },
 ];
 // muscles: an ellipsoid lying on the core's wall at (y, z): thin half size t (out of the wall), a along its fibres, b across them; the fibres run
 // ang degrees from lateral toward up; it sits bury cm into the wall; k = the blend with what it meets
 const TORSO_MUSCLES = [
   { side: 'F', y: 136.5, z: 7.5, t: 1.6, a: 9, b: 3.0, ang: 6, bury: 0.6, k: 1.8 },       // clavicular head of the pectoralis, under the collarbone
   { side: 'B', y: 131.0, z: 9.5, t: 2.1, a: 8.2, b: 5.0, ang: 72, bury: 0.8, k: 2.0 },    // shoulder blade and its muscles
+  { side: 'B', y: 129.0, z: 12.6, t: 1.5, a: 5.0, b: 2.2, ang: 35, bury: 0.8, k: 1.2 },    // teres major and the posterior fold of the armpit
 ];
 // ridges and grooves along the wall: P = [y, z, ...], r the tube's radius, h how far it stands out of (ridge) or sinks into (groove) the wall, from the
 // start to the end of the path ([h0, h1] or one number). The fibres of a fan run together at its end.
@@ -446,14 +447,14 @@ const TORSO_RIDGES = [
   { side: 'F', P: [101.0, 12.4, 104.0, 14.8, 106.2, 15.4], r: 2.0, h: 0.2, k: 1.4 },   // iliac crest (front part)
   { side: 'B', P: [106.2, 15.4, 105.4, 12.0, 103.0, 8.0, 100.4, 5.2], r: 2.0, h: 0.18, k: 1.4 },   // (back part, to the back of the pelvis)
   // serratus anterior: three finger-like slips on the side of the ribs, under the lower border of the pectoral muscle
-  { side: 'F', P: [124.8, 14.0, 121.8, 12.7], r: 1.3, h: 0.1, k: 0.9 },
-  { side: 'F', P: [121.8, 14.5, 118.8, 13.2], r: 1.3, h: 0.1, k: 0.9 },
-  { side: 'F', P: [118.8, 14.8, 115.8, 13.5], r: 1.3, h: 0.1, k: 0.9 },
+  { side: 'F', P: [124.8, 13.4, 121.8, 12.4], r: 1.3, h: 0.06, k: 0.9 },
+  { side: 'F', P: [121.8, 13.9, 118.8, 12.9], r: 1.3, h: 0.06, k: 0.9 },
+  { side: 'F', P: [118.8, 14.2, 115.8, 13.2], r: 1.3, h: 0.06, k: 0.9 },
   // rectus abdominis (each side of the midline)
   // latissimus dorsi: a fan from the lower back to the arm
   // erector spinae (each side of the spine)
   // the spine of the scapula
-  { side: 'B', P: [138.6, 5.4, 139.8, 12, 141.8, 18.5], r: 1.6, h: 0.5, k: 1.6 },
+  { side: 'B', P: [138.6, 5.4, 139.8, 12, 141.8, 18.5], r: 1.6, h: 0.8, k: 1.6 },
   { side: 'B', P: [138.0, 5.6, 132.0, 6.2, 126.5, 7.4], r: 1.4, h: 0.7, k: 1.4 },     // medial border of the shoulder blade, to its lower angle
   { side: 'B', P: [126.5, 7.4, 128.0, 11.5, 131.0, 14.8], r: 1.3, h: 0.35, k: 1.3 },   // its lateral border
 ];
@@ -462,7 +463,7 @@ const TORSO_GROOVES = [
   { side: 'F', P: [100.4, 12, 96, 9, 91.5, 5.5, 88, 2.6], r: 2.8, h: 0.22, k: 2.0 },     // inguinal fold
   { side: 'F', P: [118.5, 0, 109.5, 0], r: 0.9, h: 0.2, lift: 0.6, k: 0.8 },                    // linea alba (two pieces, the navel between them)
   { side: 'F', P: [101.8, 0, 93.0, 0], r: 0.9, h: 0.2, lift: 0.6, k: 0.8 },
-  { side: 'F', P: [105.65, 0, 105.7, 0], r: 1.0, h: 0.75, lift: 0.6, k: 0.5 },              // navel
+  { side: 'F', P: [105.65, 0, 105.7, 0], r: 1.1, h: 0.55, lift: 0.6, k: 0.6 },              // navel
   { side: 'F', P: [115.4, 1.8, 115.0, 5.0], r: 1.4, h: 0.1, lift: 0.6, k: 1.2 },          // tendinous intersections of the rectus
   { side: 'F', P: [111.6, 1.8, 111.2, 5.2], r: 1.4, h: 0.1, lift: 0.6, k: 1.2 },
   { side: 'F', P: [108.0, 1.8, 107.8, 5.0], r: 1.4, h: 0.08, lift: 0.6, k: 1.2 },
@@ -486,16 +487,16 @@ function torsoPiece(F, s) {
     [88.0, -10.3, 11.0, 0.2, 15.2, 2.4, 2.4],
     [92.0, -11.2, 10.4, 0.2, 16.1, 2.4, 2.4],
     [97.0, -12.0, 10.2, 0.0, 16.3, 2.5, 2.4],
-    [101.0, -12.8, 10.6, 0.0, 16.3, 2.6, 2.4],
-    [F.waistHeight / s, -13.2, 11.0, -0.2, F.waistBreadth / 2 / s, 2.7, 2.4],
-    [108.0, -13.0, 11.1, -0.3, 15.5, 2.7, 2.4],
+    [101.0, -12.8, 10.3, 0.0, 16.3, 2.6, 2.4],
+    [F.waistHeight / s, -13.4, 10.6, -0.2, F.waistBreadth / 2 / s, 2.7, 2.4],
+    [108.0, -13.0, 10.9, -0.3, 15.5, 2.7, 2.4],
     [110.5, -12.8, 11.2, -0.3, 14.4, 2.7, 2.4],
     [112.8, -12.6, 11.3, -0.3, 13.8, 2.7, 2.4],
     [115.0, -12.4, 11.4, -0.2, 14.0, 2.7, 2.4],
-    [117.5, -12.4, 11.5, -0.1, 14.8, 2.7, 2.4],
-    [120.0, -12.4, 11.6, 0.0, 15.0, 2.7, 2.4],
+    [117.5, -12.7, 11.5, -0.1, 14.8, 2.7, 2.4],
+    [120.0, -12.7, 11.6, 0.0, 15.0, 2.7, 2.4],
     [125.0, -12.2, 11.8, 0.0, 14.5, 2.7, 2.4],
-    [F.chestHeight / s, -12.8, 12.0, 0.2, F.chestBreadth / 2 / s - 1.4, 2.7, 2.4],
+    [F.chestHeight / s, -12.8, 12.0, 0.2, F.chestBreadth / 2 / s - 1.8, 2.7, 2.4],
     [136.0, -10.0, 11.6, 0.5, 13.4, 2.7, 2.4],
     [141.0, -7.6, 10.7, 0.5, 12.6, 2.6, 2.4],
     [F.suprasternaleHeight / s, -4.6, 10.0, 0.5, 12.0, 2.4, 2.4],
