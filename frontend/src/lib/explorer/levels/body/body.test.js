@@ -39,7 +39,7 @@ describe('Body: registration and package', () => {
     expect(registry.root().id).toBe('body');   // the root since 6c2
     expect(registry.path('body')).toEqual(['body']);
     expect(VIEWS.body.unit).toBe(0.01);
-    expect(place.text.length).toBeGreaterThan(80); expect(place.what.length).toBeGreaterThan(80); expect(place.legend.items.length).toBeGreaterThan(3);
+    expect(place.text.length).toBeGreaterThan(80); expect(place.what.length).toBeGreaterThan(80); expect(place.legend).toBeUndefined(); expect(place.labels).toBeUndefined();   // no notes about the drawing: no legend, no labels
     expect(place.span).toBe(VIEWS.body.span);
     // the whole body is in the default view: 176 cm of the view's height
     expect(VIEWS.body.vh).toBeGreaterThan(FIG.stature * 1.1); expect(VIEWS.body.vh).toBeLessThan(FIG.stature * 1.3);
