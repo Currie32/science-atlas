@@ -117,8 +117,8 @@
     {
       "id": "remove-disease",
       "area": "explore",
-      "title": "Remove everything about diseases",
-      "summary": "Owner 14 Dec: remove anything related to diseases; we will get to that later. The part card Diseases list, the Disease layer toggle, disease words in place text, the disease data and links. Ask first: delete from the repo or only take off the site.",
+      "title": "Take diseases off the site (keep the data and code)",
+      "summary": "Owner 14 Dec: remove anything related to diseases from the site, keep the data and code for later. The part card Diseases list, the Disease layer toggle, disease words in place text and the disease links go behind one flag, off by default; nothing deleted.",
       "plan": "plans/cleanup/remove-disease.md"
     },
     {
