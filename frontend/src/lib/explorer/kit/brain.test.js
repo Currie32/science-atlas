@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
-import { brainGeometry, cortexSag, baseRadiusOf, distToPoly, K, C0, LATERAL, CENTRAL, OCCIP, polyX, polyY, fT, fO, fF } from './brain.js';
+import { brainGeometry, cortexSag, baseRadiusOf, distToPoly, K, C0, LATERAL, CENTRAL, OCCIP, polyX, polyY, fT, fO, fF, CORTEX_COLOUR } from './brain.js';
 
 const tris = d => Object.values(d.lobes).reduce((s, l) => s + l.position.length / 9, 0);
 const flat = d => [...Object.values(d.lobes), d.lateral, d.central, d.cerebellum, d.brainstem, d.hippocampus, d.entorhinal];
@@ -17,6 +17,24 @@ describe('kit/brain: brainGeometry', () => {
   it('makes plain typed arrays, no meshes or materials', () => {
     for (const p of flat(hi)) for (const v of Object.values(p)) expect(ArrayBuffer.isView(v)).toBe(true);
     expect(hi.lobes.frontal.position.length % 9).toBe(0);
+  });
+
+  it('the brainstem is one, centred on the midline (z 0), in both detail levels; it reaches both sides of the medial cut', () => {
+    for (const D of [lo, hi]) {
+      const p = D.brainstem.position; let zmin = 1e9, zmax = -1e9;
+      for (let i = 2; i < p.length; i += 3) { zmin = Math.min(zmin, p[i]); zmax = Math.max(zmax, p[i]); }
+      expect(zmin + zmax).toBeCloseTo(0, 3); expect(zmax).toBeGreaterThan(0.3);
+      expect(D.brainstem.position.slice(-3)[2]).toBeCloseTo(0, 6);   // the middle of the last cap (stemEnd) is on the midline
+    }
+  });
+
+  it('the cortex is one colour: every lobe\'s vertex colours lie between the sulcus and crown colours, the same for the four lobes', () => {
+    const a = new THREE.Color(CORTEX_COLOUR.sulcus), b = new THREE.Color(CORTEX_COLOUR.crown), mean = {};
+    for (const [name, l] of Object.entries(hi.lobes)) {
+      let s = 0; for (let i = 0; i < l.color.length; i += 3) { expect(l.color[i]).toBeGreaterThanOrEqual(a.r - 1e-3); expect(l.color[i]).toBeLessThanOrEqual(b.r + 1e-3); s += l.color[i]; }
+      mean[name] = s / (l.color.length / 3);
+    }
+    const all = Object.values(mean); expect(Math.max(...all) / Math.min(...all)).toBeLessThan(1.12);
   });
 
   it('low has fewer triangles than high in every part', () => {
