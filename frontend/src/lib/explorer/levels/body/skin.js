@@ -14,7 +14,7 @@ const BLOCK = 1;                             // cm: the field is evaluated in fu
 export const BAND = 1.5;
 // The grid is laid over the body shifted by this much (cm), and the vertices are shifted back: so no grid node lies exactly on a feature of the body
 // (a toe resting on the floor, a round finger at a grid plane), where marching cubes makes zero-area triangles that are not closed.
-export const SHIFT = [0.0611, 0.0407, 0.0523];
+export const SHIFT = [0.0659, 0.0211, 0.0759];
 export const BOX = { min: [-24, -1, -46], max: [20, 179, 46] };   // the grid; the outline must stay inside (checked below)
 export const ERROR = 0.05;                   // cm (0.5 mm): the simplifier's largest distance from the meshed surface
 
@@ -107,10 +107,18 @@ export function skinMesh(frame, { cell = CELL, slab = SLAB, box = BOX, error = E
   const turned = orient(I, P, sd);
   // simplify (a closed surface; the error is a distance in cm)
   const [simple, err] = MeshoptSimplifier.simplify(I, P, 3, 0, error, ['ErrorAbsolute']);
+  // The simplifier can leave two triangles on the same three vertices facing opposite ways (a sliver of zero volume folded onto itself, where a thin
+  // part of the skin is thinner than the error): the edges of the pair are then used twice in each direction. Both are taken out (they enclose nothing).
+  const seen = new Map(), dropT = new Set();
+  for (let t = 0; t < simple.length; t += 3) {
+    const k = [simple[t], simple[t + 1], simple[t + 2]].sort((x, y) => x - y).join(',');
+    if (seen.has(k)) { dropT.add(seen.get(k)); dropT.add(t); } else seen.set(k, t);
+  }
+  const kept = dropT.size ? simple.filter((_, i) => !dropT.has(i - (i % 3))) : simple;
   // keep only the vertices still used, in order of first use
   const re = new Int32Array(P.length / 3).fill(-1), keep = [];
-  const out = new Uint32Array(simple.length);
-  for (let i = 0; i < simple.length; i++) { const v = simple[i]; if (re[v] < 0) { re[v] = keep.length; keep.push(v); } out[i] = re[v]; }
+  const out = new Uint32Array(kept.length);
+  for (let i = 0; i < kept.length; i++) { const v = kept[i]; if (re[v] < 0) { re[v] = keep.length; keep.push(v); } out[i] = re[v]; }
   const position = new Float32Array(keep.length * 3), normal = new Float32Array(keep.length * 3);
   const h = 0.03;
   keep.forEach((v, i) => {
@@ -121,5 +129,5 @@ export function skinMesh(frame, { cell = CELL, slab = SLAB, box = BOX, error = E
     normal[i * 3] = nx / l; normal[i * 3 + 1] = ny / l; normal[i * 3 + 2] = nz / l;
   });
   const index = keep.length < 65536 ? Uint16Array.from(out) : out;
-  return { position, normal, index, stats: { slabs, trianglesBefore: before, trianglesAfter: out.length / 3, verticesAfter: keep.length, turned, simplifierError: err, min: lo.map((v, k) => v + SHIFT[k]), max: hi.map((v, k) => v + SHIFT[k]) } };
+  return { position, normal, index, stats: { slabs, trianglesBefore: before, trianglesAfter: out.length / 3, verticesAfter: keep.length, turned, simplifierError: err, doubledFaces: dropT.size / 2, min: lo.map((v, k) => v + SHIFT[k]), max: hi.map((v, k) => v + SHIFT[k]) } };
 }
