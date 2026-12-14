@@ -14,7 +14,7 @@ const BLOCK = 1;                             // cm: the field is evaluated in fu
 export const BAND = 1.5;
 // The grid is laid over the body shifted by this much (cm), and the vertices are shifted back: so no grid node lies exactly on a feature of the body
 // (a toe resting on the floor, a round finger at a grid plane), where marching cubes makes zero-area triangles that are not closed.
-export const SHIFT = [0.0611, 0.0407, 0.0523];
+export const SHIFT = [0.0659, 0.0211, 0.0759];
 export const BOX = { min: [-24, -1, -46], max: [20, 179, 46] };   // the grid; the outline must stay inside (checked below)
 export const ERROR = 0.05;                   // cm (0.5 mm): the simplifier's largest distance from the meshed surface
 
