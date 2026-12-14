@@ -21,7 +21,9 @@ All development runs in hosted sessions on claude.ai/code, on a fresh clone of t
    ```
    CHROME=/usr/bin/google-chrome
    BASH_MAX_TIMEOUT_MS=1800000
+   CLAUDE_CODE_EFFORT_LEVEL=high
    ```
+   (`CLAUDE_CODE_EFFORT_LEVEL` added 14 Dec: the scheduled task's dialog has no effort setting. It outranks every other effort setting, the workers' `effort` frontmatter too; both are high, so that is fine. Remove it if workers ever need another level.)
 5. Leave **Setup script** empty (the repo's own start hook installs and bakes). Click **Save changes**.
 6. Worked if: reopening the gear shows those settings, and a new session's first lines show `[cloud-start]` stages finishing.
 
@@ -70,7 +72,7 @@ The machine pauses after a few minutes idle. A reclaimed one is rebuilt and the 
 ## The scheduled coordinator
 A cloud scheduled task starts a coordinator session **every 5 hours** (owner, 13 December 2026; the coordinator sets it up, with the owner's OK on the prompt, after the docs step and one or two coordinator runs started by hand). Its prompt is short; the rules are here.
 
-**Model and effort** (owner, 14 December 2026): the coordinator runs on **Opus at high effort**, the `explorer-step` workers on **Sonnet at high effort**. The repo sets both (`.claude/settings.json` `"model": "opus"`, `"effortLevel": "high"`; `.claude/agents/explorer-step.md` `model: sonnet`, `effort: high`). The scheduled task also has its own model and effort selector (claude.ai/code/routines, the task's Edit dialog): set it to Opus, High too, since the docs do not say which of the two wins.
+**Model and effort** (owner, 14 December 2026): the coordinator runs on **Opus at high effort**, the `explorer-step` workers on **Sonnet at high effort**. The repo sets both (`.claude/settings.json` `"model": "opus"`, `"effortLevel": "high"`; `.claude/agents/explorer-step.md` `model: sonnet`, `effort: high`). The scheduled task also has its own model selector (claude.ai/code/routines, the task's Edit dialog): set it to Opus. It has no effort setting (owner, 14 Dec), so the effort comes from the repo's `effortLevel` and, as a backup, the environment variable `CLAUDE_CODE_EFFORT_LEVEL=high` on the Default environment (checklist above, step 4).
 
 ### The prompt
 ```text
