@@ -433,10 +433,15 @@ const TORSO_RIDGES = [
   { side: 'F', P: [141.0, 2.6, 139.2, 8.0, ...PEC], r: 3.4, h: [1.0, 0.6], k: 3.8 },
   { side: 'F', P: [135.4, 1.8, 134.4, 8.0, ...PEC], r: 3.4, h: [1.2, 0.8], k: 3.8 },
   { side: 'F', P: [131.0, 1.8, 131.0, 8.0, ...PEC], r: 3.4, h: [1.5, 1.0], k: 3.8 },
-  { side: 'F', P: [126.4, 1.8, 127.0, 8.0, 129.5, 11.5, ...PEC], r: 3.4, h: [1.7, 1.1], k: 3.8 },
-  { side: 'F', P: [122.0, 1.8, 123.0, 6.5, 126.5, 11.0, ...PEC], r: 3.4, h: [1.8, 1.2], k: 3.8 },
+  { side: 'F', P: [126.4, 1.8, 127.0, 8.0, 129.5, 11.5, ...PEC], r: 3.4, h: [1.5, 1.0], k: 3.8 },
+  { side: 'F', P: [122.0, 1.8, 123.0, 6.5, 126.5, 11.0, ...PEC], r: 3.4, h: [1.5, 1.0], k: 3.8 },
   { side: 'F', P: [101.0, 12.4, 104.0, 14.8, 106.2, 15.4], r: 1.6, h: 0.28, k: 1.4 },   // iliac crest (front part)
   { side: 'B', P: [106.2, 15.4, 105.4, 12.0, 103.0, 8.0, 100.4, 5.2], r: 1.6, h: 0.25, k: 1.4 },   // (back part, to the back of the pelvis)
+  // serratus anterior: four finger-like slips on the side of the ribs, under the lower border of the pectoral muscle
+  { side: 'F', P: [125.2, 14.0, 122.2, 12.7], r: 1.3, h: 0.16, k: 0.9 },
+  { side: 'F', P: [122.6, 14.5, 119.6, 13.2], r: 1.3, h: 0.16, k: 0.9 },
+  { side: 'F', P: [119.8, 14.8, 116.8, 13.5], r: 1.3, h: 0.16, k: 0.9 },
+  { side: 'F', P: [117.0, 14.9, 114.2, 13.8], r: 1.3, h: 0.14, k: 0.9 },
   // rectus abdominis (each side of the midline)
   { side: 'F', P: [115.0, 2.8, 103.5, 2.6, 92.0, 2.0], r: 3.6, h: 0.5, k: 1.5 },
   // latissimus dorsi: a fan from the lower back to the arm
@@ -456,12 +461,13 @@ const TORSO_GROOVES = [
   { side: 'F', P: [105.65, 0, 105.7, 0], r: 0.9, h: 0.9, lift: 0.6, k: 0.4 },              // navel
   { side: 'F', P: [112.2, 0.9, 112.2, 4.4], r: 1.0, h: 0.18, lift: 0.6, k: 0.6 },          // tendinous intersections of the rectus
   { side: 'F', P: [108.8, 0.9, 108.8, 4.4], r: 1.0, h: 0.18, lift: 0.6, k: 0.6 },
-  { side: 'F', P: [140.0, 0, 122.0, 0], r: 1.4, h: 1.0, lift: 2.6, k: 1.2 },               // the groove over the breastbone between the two pectoral muscles
+  { side: 'F', P: [144.6, 0, 142.6, 0], r: 1.5, h: 1.0, lift: 1.6, k: 1.0 },                // notch of the breastbone
+  { side: 'F', P: [142.6, 0, 122.0, 0], r: 1.4, h: 1.0, lift: 2.6, k: 1.2 },               // the groove over the breastbone between the two pectoral muscles
   { side: 'F', P: [119.0, 2.4, 119.6, 6.5, 123.0, 11.0, 127.0, 13.6], r: 2.0, h: 0.12, k: 1.5 },   // under the lower border of the pectoralis
   { side: 'F', P: [117.5, 1.2, 116.0, 4.8, 113.0, 9.3, 109.8, 13.2, 107.5, 15.2], r: 2.4, h: 0.18, k: 2.0 },   // under the costal margin
   { side: 'B', P: [146, 0, 94, 0], r: 0.8, h: 0.3, lift: 0.3, k: 0.5 },                    // spine furrow
   { side: 'B', P: [98.6, 4.4, 98.65, 4.4], r: 1.1, h: 0.45, lift: 0.8, k: 0.6 },            // dimples of Venus (over the back of the pelvis)
-  { side: 'B', P: [98.0, 0, 92.0, 0, 86.0, 0], r: 1.2, h: [1.0, 2.0], k: 1.0 },            // cleft between the buttocks
+  { side: 'B', P: [96.5, 0, 92.0, 0, 86.0, 0], r: 1.2, h: [0.6, 2.0], k: 1.0 },            // cleft between the buttocks
 ];
 
 // the torso's data (all sizes in cm, scaled with the stature). Core knots [y, xF (front at the midline), xB (back at the midline), xW (x of the
