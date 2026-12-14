@@ -69,15 +69,6 @@
       "step": "building",
       "activity": "An explorer-step agent is building it in its own worktree.",
       "updated": "14 Dec 2026"
-    },
-    {
-      "id": "touch-feel-2",
-      "title": "Phone camera: no zoom while rotating, same pinch speed everywhere",
-      "plan": "plans/free-exploration/touch-orbit-feel-2.md",
-      "summary": "Owner 14 Dec: sometimes it zooms when I rotate, and the zoom speed depends on where I zoom into.",
-      "step": "building",
-      "activity": "An explorer-step agent is building it in its own worktree.",
-      "updated": "14 Dec 2026"
     }
   ],
   "queue": [
@@ -388,6 +379,11 @@
     }
   ],
   "done": [
+    {
+      "when": "14 Dec",
+      "title": "Phone camera: no zoom while rotating, same pinch speed everywhere",
+      "d": "Live: a touch turn keeps its distance (was zooming in at CA1 neurons), pinch zooms at one speed wherever you pinch, a brief second finger is not a pinch. Wheel still depends on the point under the cursor"
+    },
     {
       "when": "14 Dec",
       "title": "Phone camera: less sensitive, moves as expected",
