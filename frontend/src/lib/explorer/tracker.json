@@ -60,35 +60,7 @@
       "explain": "Deployed to the site and verified there."
     }
   ],
-  "now": [
-    {
-      "id": "p6-s3",
-      "title": "Skin: stands off the ground, no dark patches (6s3)",
-      "plan": "plans/whole-body/6s3-skin-contrast.md",
-      "summary": "The translucent skin is pale on the beige ground and shows its own inner overlaps (shoulder blades, slivers) as darker patches: draw only the nearest skin surface (depth pre-pass or back faces first) and raise the contrast. Also left from 6s1/6s2: head loaf-like (brain 0.6 to 1 cm under the skin on top; rounding it means revisiting the fit rule: ask the owner), trunk a little boxy, no iliac crest or abdomen, flat pectorals, straight back, stiff fingers, fused toes.",
-      "step": "live",
-      "activity": "Live: the skin draws only its nearest surface, deeper colour and edge (check:explorer 6/6, vitest 887)",
-      "updated": "14 Dec 2026"
-    },
-    {
-      "id": "brain-realism",
-      "title": "A more realistic brain",
-      "plan": "plans/whole-body/brain-realism.md",
-      "summary": "Owner 14 Dec: the brain should be more realistic. Today the four lobes are bright diagram colours (coral, yellow, blue, green); real fixed or fresh brain is grey-pink cortex with the lobes the same colour, the folds carrying the look. Also: the brainstem is drawn twice (mirrored, 1.4 cm apart) at the body level (one stem on the midline); the low-detail folds at the body level are smoother than the brain level. Lobes may stay distinguishable by a look or a highlight on the selected lobe, not by colour. reference: photos of a whole brain from the side.",
-      "step": "live",
-      "activity": "Live: one cortex colour, folds carry the look, greyer cerebellum, one brainstem on the midline (check:explorer 6/6, vitest 889)",
-      "updated": "14 Dec 2026"
-    },
-    {
-      "id": "arrival-fit",
-      "title": "No size jump at the end of a zoom-in",
-      "plan": "plans/whole-body/arrival-fit.md",
-      "summary": "At the end of every zoom-in the child appears about 6 % smaller for one frame (frames 11 to 12 of body to brain). Likely: engine/transitions.js startIn draws the child from its raw default camera, arrival uses the fitted pose (childFit is computed but unused). Acceptance: the last transition frame equals the arrival frame (shoot-zoom.mjs body 1 brain, brain 0 hippocampus). see plans/whole-body/6d-brain-arrival.md.",
-      "step": "live",
-      "activity": "Live: the zoom-in fade draws the child from the arrival pose; no size jump at the end (8 % on a phone before). check:explorer 6/6, vitest 893",
-      "updated": "14 Dec 2026"
-    }
-  ],
+  "now": [],
   "queue": [
     {
       "id": "v1",
@@ -404,6 +376,21 @@
     }
   ],
   "done": [
+    {
+      "when": "14 Dec",
+      "title": "No size jump at the end of a zoom-in",
+      "d": "No size jump at the end of a zoom-in (8 % on a phone before)"
+    },
+    {
+      "when": "14 Dec",
+      "title": "A more realistic brain",
+      "d": "One real cortex colour, the folds carry the look; one brainstem on the midline"
+    },
+    {
+      "when": "14 Dec",
+      "title": "Skin: stands off the ground, no dark patches (6s3)",
+      "d": "The skin draws only its nearest surface (no dark patches) and stands off the background"
+    },
     {
       "when": "14 Dec",
       "title": "Phone pinch: steady at the CA1 neurons",
