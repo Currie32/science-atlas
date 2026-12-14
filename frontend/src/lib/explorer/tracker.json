@@ -60,7 +60,35 @@
       "explain": "Deployed to the site and verified there."
     }
   ],
-  "now": [],
+  "now": [
+    {
+      "id": "p6-s4",
+      "title": "A real torso (6s4)",
+      "plan": "plans/whole-body/6s4-torso.md",
+      "summary": "Owner 14 Dec: the body still isn't realistic. The trunk is a stack of elliptical cross-sections (a tube) with two round lumps for pectorals. Build it from the anatomy: ribcage, collarbones, flat pectoral sheet, abdomen, obliques, iliac crests, waist, spine furrow, shoulder-blade edges, latissimus, lumbar curve. Reviewed from at least eight directions.",
+      "step": "building",
+      "activity": "A Sonnet worker builds it (14 Dec, owner's notes)",
+      "updated": "14 Dec 2026"
+    },
+    {
+      "id": "body-labels",
+      "title": "Body level: no drawing notes; a link to the tracker",
+      "plan": "plans/whole-body/body-labels.md",
+      "summary": "Owner 14 Dec: the body's labels and rings ('skin, drawn almost clear') go; its text says facts about the body, never about the drawing. A link to this tracker in the page header.",
+      "step": "building",
+      "activity": "A Sonnet worker builds it (14 Dec, owner's notes)",
+      "updated": "14 Dec 2026"
+    },
+    {
+      "id": "camera-feel",
+      "title": "Turning feels the same at every level",
+      "plan": "plans/free-exploration/camera-feel.md",
+      "summary": "Owner 14 Dec: rotating at the body level is bad and too fast at times; the camera code should generalize to all levels. A mouse turns 2 pi per canvas height about the point under the cursor, so a press on a hand swings the body off screen. One rule for mouse and finger at every level, measured before and after.",
+      "step": "building",
+      "activity": "A Sonnet worker builds it (14 Dec, owner's notes)",
+      "updated": "14 Dec 2026"
+    }
+  ],
   "queue": [
     {
       "id": "v1",
@@ -82,6 +110,22 @@
       "title": "Whole-body top level (phase 6)",
       "summary": "The body's outline with the brain hung inside the head at true size, and a simple outer shape for every organ where it belongs, replaced as each slice is built (v1 phase 1).",
       "plan": "plans/PLAN-whole-body.md"
+    },
+    {
+      "id": "p6-s5",
+      "parent": "p6",
+      "area": "explore",
+      "title": "Real hands and feet (6s5)",
+      "summary": "Owner 14 Dec: look at the fingers. Today parallel tubes of one thickness and a sausage thumb; toes fused. Tapered fingers of real lengths with knuckles, nails, a relaxed curl and spread, a thumb with its thenar pad; separate toes. After 6s4 (same skin mesh). Plan to write.",
+      "plan": ""
+    },
+    {
+      "id": "p6-s6",
+      "parent": "p6",
+      "area": "explore",
+      "title": "A real head round a real brain (6s6)",
+      "summary": "Owner 14 Dec, answer to head-shape: follow the realistic principle. The brain keeps its sourced size; the head is built round it with the real (sourced) thickness of scalp, skull and coverings and a skull's rounding, even if a little larger than the ANSUR mean. After 6s5. Plan to write.",
+      "plan": ""
     },
     {
       "id": "p6-e",
@@ -844,19 +888,5 @@
       "blurb": "Moving the whole working pattern (Opus coordinator, Sonnet workers, deploys, tracker, handoffs) to claude.ai/code sessions."
     }
   ],
-  "questions": [
-    {
-      "id": "head-shape",
-      "asked": "14 Dec 2026",
-      "item": "p6",
-      "question": "The body's head looks loaf-shaped because the skin is fitted tightly round our brain (only 0.6 to 1 cm of scalp, skull and coverings on top; a real head has about 1.2 to 1.5 cm). How should we round it?",
-      "context": "The brain is 17.7 cm long (cortex, Lancaster 2007) and the head 19.7 cm (ANSUR II men's mean head length), so there is little room at the front and back. The step 6s3 (in progress) only fixes the skin's dark patches and contrast, not the shape.",
-      "options": [
-        "Make the head a little bigger than the survey's average so the gap is a real 1.2 to 1.5 cm",
-        "Make the brain a little smaller, toward the low end of the source's range",
-        "Keep the sizes and round the head only where there is room (top and sides)",
-        "Leave it as it is for now"
-      ]
-    }
-  ]
+  "questions": []
 }
