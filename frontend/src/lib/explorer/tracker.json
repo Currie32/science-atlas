@@ -69,6 +69,15 @@
       "step": "building",
       "activity": "An explorer-step agent is building it in its own worktree.",
       "updated": "14 Dec 2026"
+    },
+    {
+      "id": "touch-feel-2",
+      "title": "Phone camera: no zoom while rotating, same pinch speed everywhere",
+      "plan": "plans/free-exploration/touch-orbit-feel-2.md",
+      "summary": "Owner 14 Dec: sometimes it zooms when I rotate, and the zoom speed depends on where I zoom into.",
+      "step": "building",
+      "activity": "An explorer-step agent is building it in its own worktree.",
+      "updated": "14 Dec 2026"
     }
   ],
   "queue": [
