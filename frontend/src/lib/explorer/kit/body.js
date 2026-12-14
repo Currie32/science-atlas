@@ -33,7 +33,6 @@ export const BRAIN_UNITS = { min: [-7.1223, -5.3959, 0], max: [6.9924, 4.4274, 5
 export const BRAIN_CM_PER_UNIT = 1.25;   // = HEMI_CM_PER_UNIT of kit/brain.js (checked by body.test.js)
 
 const TAU = Math.PI * 2;
-const hyp = (a, b) => Math.sqrt(a * a + b * b);
 const sstep = t => { t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t); };
 
 // ellipsoid, axis-aligned (Inigo Quilez' bound: k0 (k0 - 1) / k1)
@@ -209,9 +208,6 @@ function footSd(x, y, az, Fp, s) {
 // (relief = displacement of the signed distance). Front reliefs act on the front half of the core, back reliefs on the back half.
 // The core's sizes are ANSUR columns where a figure is named (chest, waist and hip breadths and depths, heights of the landmarks); the rest is
 // "shape" (the artist's choice), like the rest of this file.
-const ramp = u => u <= 0 ? 0 : u >= 1 ? 1 : u * (2 - u);          // a rounded edge: 0 to 1, slope 2 at its foot
-const rampD = u => u <= 0 || u >= 1 ? 0 : 2 * (1 - u);
-
 // a monotone cubic through rows [y, v1, v2, ...] (no overshoot, continuous slope): returns f(y, out)
 function curveRows(rows) {
   const n = rows.length, m = rows[0].length - 1, ys = rows.map(r => r[0]);
@@ -233,89 +229,25 @@ function curveRows(rows) {
   };
 }
 
-// 2-D signed distance to a closed polygon V (flat [a0, b0, a1, b1, ...]) at (a, b)
-function polySd(a, b, V) {
-  const n = V.length / 2;
-  let d = (a - V[0]) * (a - V[0]) + (b - V[1]) * (b - V[1]), sg = 1;
-  for (let i = 0, j = n - 1; i < n; j = i, i++) {
-    const ea = V[2 * j] - V[2 * i], eb = V[2 * j + 1] - V[2 * i + 1], wa = a - V[2 * i], wb = b - V[2 * i + 1];
-    const t = Math.min(1, Math.max(0, (wa * ea + wb * eb) / (ea * ea + eb * eb || 1e-9))), qa = wa - ea * t, qb = wb - eb * t, q = qa * qa + qb * qb;
-    if (q < d) d = q;
-    const c1 = a >= V[2 * i], c2 = a < V[2 * j], c3 = ea * wb > eb * wa;
-    if ((c1 && c2 && c3) || (!c1 && !c2 && !c3)) sg = -sg;
-  }
-  return sg * Math.sqrt(d);
-}
-// distance to a polyline P (flat [a0, b0, a1, b1, ...]) at (a, b)
-function lineSd(a, b, P) {
-  let best = 1e9;
-  for (let i = 0; i < P.length - 2; i += 2) {
-    const ea = P[i + 2] - P[i], eb = P[i + 3] - P[i + 1], wa = a - P[i], wb = b - P[i + 1];
-    const t = Math.min(1, Math.max(0, (wa * ea + wb * eb) / (ea * ea + eb * eb || 1e-9))), qa = wa - ea * t, qb = wb - eb * t, q = qa * qa + qb * qb;
-    if (q < best) best = q;
-  }
-  return Math.sqrt(best);
-}
-
 // the accumulated relief at a point: height (cm, positive = raised) and a bound of how fast it changes (used to keep the field a distance)
 const _rl = { h: 0, s: 0 };
 const SLOPE_MAX = 4;
+// a 'bump': an ellipse (half sizes across and along its axis, the axis turned by rot from +z toward +y) of height h, profile (1 - r^2)^p
 function addRelief(R, y, az, mF, mB) {
   const wgt = R.side === 'F' ? mF : R.side === 'B' ? mB : 1;
   if (wgt <= 0 || y < R.y0 || y > R.y1 || az > R.z1) return;
-  let v = 0, sl = 0;
-  if (R.k === 'cvx') {   // a convex footprint, each edge with its own soft width: height h times the product of the edges' smooth steps
-    let f = 1, sg = 0;
-    const E = R.E;
-    for (let i = 0; i < E.length; i += 4) {
-      const dd = E[i] * y + E[i + 1] * az - E[i + 2];
-      if (dd <= 0) return;
-      if (dd < E[i + 3]) { const t = dd / E[i + 3]; f *= t * t * (3 - 2 * t); sg += 6 * t * (1 - t) / E[i + 3]; }
-    }
-    v = R.h * f; sl = Math.abs(R.h) * sg;
-  } else if (R.k === 'poly') {   // a footprint with a soft edge of width rim
-    const q = -polySd(y, az, R.V);
-    if (q <= 0) return;
-    const t = q >= R.rim ? 1 : q / R.rim;
-    v = R.h * t * t * (3 - 2 * t); sl = q >= R.rim ? 0 : Math.abs(R.h) * 6 * t * (1 - t) / R.rim;
-  } else if (R.k === 'line') {   // a ridge (h > 0) or a groove (h < 0) along a polyline, of half width w (cosine profile)
-    const d = lineSd(y, az, R.P);
-    if (d >= R.w) return;
-    const a = Math.PI * d / R.w;
-    v = R.h * 0.5 * (1 + Math.cos(a)); sl = Math.abs(R.h) * 0.5 * Math.PI * Math.sin(a) / R.w;
-  } else {   // 'bump': an ellipse (half sizes along and across its axis, turned by rot from +z toward +y), profile (1 - r^2)^p
-    const dy = y - R.c[0], dz = az - R.c[1], ca = R.cs, sa = R.sn;
-    const pa = (dz * ca + dy * sa) / R.r[1], pp = (-dz * sa + dy * ca) / R.r[0], r2 = pa * pa + pp * pp;
-    if (r2 >= 1) return;
-    const t = 1 - r2; v = R.h * Math.pow(t, R.p); sl = Math.min(SLOPE_MAX, Math.abs(R.h) * R.p * Math.pow(t, R.p - 1) * 2 * Math.sqrt(r2) / Math.min(R.r[0], R.r[1]));
-  }
+  const dy = y - R.c[0], dz = az - R.c[1], ca = R.cs, sa = R.sn;
+  const pa = (dz * ca + dy * sa) / R.r[1], pp = (-dz * sa + dy * ca) / R.r[0], r2 = pa * pa + pp * pp;
+  if (r2 >= 1) return;
+  const t = 1 - r2, v = R.h * Math.pow(t, R.p), sl = Math.min(SLOPE_MAX, Math.abs(R.h) * R.p * Math.pow(t, R.p - 1) * 2 * Math.sqrt(r2) / Math.min(R.r[0], R.r[1]));
   _rl.h += v * wgt; _rl.s += sl * wgt + Math.abs(v) * 0.15;
 }
 function prepRelief(list, s) {
   return list.map(r => {
-    const R = { ...r };
-    R.rot = r.rot;
-    if (R.V) R.V = r.V.map(v => v * s);
-    if (R.P) R.P = r.P.map(v => v * s);
-    if (R.c) R.c = r.c.map(v => v * s);
-    if (R.r) R.r = r.r.map(v => v * s);
-    for (const k of ['h', 'rim', 'w']) if (R[k] !== undefined) R[k] = r[k] * s;
-    if (R.k === 'cvx') {   // edges: inward unit normal (y, z), offset, rim
-      const n = R.V.length / 2; let area = 0;
-      for (let i = 0; i < n; i++) { const j = (i + 1) % n; area += R.V[2 * i] * R.V[2 * j + 1] - R.V[2 * j] * R.V[2 * i + 1]; }
-      const sgn = area > 0 ? 1 : -1; R.E = [];
-      for (let i = 0; i < n; i++) {
-        const j = (i + 1) % n, ey = R.V[2 * j] - R.V[2 * i], ez = R.V[2 * j + 1] - R.V[2 * i + 1], len = Math.hypot(ey, ez), ny = -ez / len * sgn, nz = ey / len * sgn;
-        R.E.push(ny, nz, ny * R.V[2 * i] + nz * R.V[2 * i + 1], (Array.isArray(r.rims) ? r.rims[i] : r.rims) * s);
-      }
-    }
-    const pts = R.V || R.P, ext = (R.rim || R.w || 0) + 0.5;   // (a cvx footprint ends where its edges do)
-    if (pts) { let lo = 1e9, hi = -1e9, zm = 0; for (let i = 0; i < pts.length; i += 2) { lo = Math.min(lo, pts[i]); hi = Math.max(hi, pts[i]); zm = Math.max(zm, pts[i + 1]); } R.y0 = lo - ext; R.y1 = hi + ext; R.z1 = zm + ext; }
-    else {   // bump: the bounding box of the turned ellipse; r = [across, along]
-      const th = (r.rot || 0) * Math.PI / 180; R.cs = Math.cos(th); R.sn = Math.sin(th);
-      const hy = Math.hypot(R.r[0] * R.cs, R.r[1] * R.sn), hz = Math.hypot(R.r[0] * R.sn, R.r[1] * R.cs);
-      R.y0 = R.c[0] - hy; R.y1 = R.c[0] + hy; R.z1 = R.c[1] + hz;
-    }
+    const R = { ...r, c: r.c.map(v => v * s), r: r.r.map(v => v * s), h: r.h * s };
+    const th = (r.rot || 0) * Math.PI / 180; R.cs = Math.cos(th); R.sn = Math.sin(th);
+    const hy = Math.hypot(R.r[0] * R.cs, R.r[1] * R.sn), hz = Math.hypot(R.r[0] * R.sn, R.r[1] * R.cs);
+    R.y0 = R.c[0] - hy; R.y1 = R.c[0] + hy; R.z1 = R.c[1] + hz;
     return R;
   });
 }
@@ -413,11 +345,11 @@ function buildTube(T, G, s, groove) {
   return { P, R, y0: lo - ext, y1: hi + ext, z1: zm + ext, k: (G.k ?? 0.5) * s, mirror: zmin < r + 0.5 * s };
 }
 
-// small reliefs [kind, side F (front) / B (back) / A (all), in (y, |z|) cm, height h (negative = a dent)]
+// small reliefs: bumps (see addRelief) on the front (F), the back (B) or all round (A); c = [y, |z|] cm, height h (negative = a dent)
 const TORSO_RELIEF = [
-  { k: 'bump', side: 'F', h: 0.3, c: [129.11, 9.8], r: [1.0, 1.0], rot: 0, p: 2 },        // nipple (at the height of chestHeight)
-  { k: 'bump', side: 'F', h: 0.5, c: [89.0, 0], r: [5.5, 6.5], rot: 0, p: 2 },               // pubic mound
-  { k: 'bump', side: 'F', h: 0.35, c: [100.8, 12.4], r: [2.3, 2.3], rot: 0, p: 2 },          // anterior superior iliac spine
+  { side: 'F', h: 0.3, c: [129.11, 9.8], r: [1.0, 1.0], rot: 0, p: 2 },        // nipple (at the height of chestHeight)
+  { side: 'F', h: 0.5, c: [89.0, 0], r: [5.5, 6.5], rot: 0, p: 2 },               // pubic mound
+  { side: 'F', h: 0.35, c: [100.8, 12.4], r: [2.3, 2.3], rot: 0, p: 2 },          // anterior superior iliac spine
 ];
 // muscles: an ellipsoid lying on the core's wall at (y, z): thin half size t (out of the wall), a along its fibres, b across them; the fibres run
 // ang degrees from lateral toward up; it sits bury cm into the wall; k = the blend with what it meets
@@ -459,8 +391,9 @@ const TORSO_GROOVES = [
   { side: 'F', P: [100.4, 12, 96, 9, 91.5, 5.5, 88, 2.6], r: 2.2, h: 0.28, k: 1.6 },     // inguinal fold
   { side: 'F', P: [117, 0, 92, 0], r: 0.7, h: 0.3, lift: 0.6, k: 0.5 },                    // linea alba
   { side: 'F', P: [105.65, 0, 105.7, 0], r: 0.9, h: 0.9, lift: 0.6, k: 0.4 },              // navel
-  { side: 'F', P: [112.2, 0.9, 112.2, 4.4], r: 1.0, h: 0.18, lift: 0.6, k: 0.6 },          // tendinous intersections of the rectus
-  { side: 'F', P: [108.8, 0.9, 108.8, 4.4], r: 1.0, h: 0.18, lift: 0.6, k: 0.6 },
+  { side: 'F', P: [115.4, 0.9, 115.4, 4.2], r: 1.3, h: 0.14, lift: 0.6, k: 0.8 },          // tendinous intersections of the rectus
+  { side: 'F', P: [111.6, 0.9, 111.6, 4.4], r: 1.3, h: 0.14, lift: 0.6, k: 0.8 },
+  { side: 'F', P: [108.0, 0.9, 108.0, 4.3], r: 1.3, h: 0.12, lift: 0.6, k: 0.8 },
   { side: 'F', P: [144.6, 0, 142.6, 0], r: 1.5, h: 1.0, lift: 1.6, k: 1.0 },                // notch of the breastbone
   { side: 'F', P: [142.6, 0, 122.0, 0], r: 1.4, h: 1.0, lift: 2.6, k: 1.2 },               // the groove over the breastbone between the two pectoral muscles
   { side: 'F', P: [119.0, 2.4, 119.6, 6.5, 123.0, 11.0, 127.0, 13.6], r: 2.0, h: 0.12, k: 1.5 },   // under the lower border of the pectoralis
@@ -499,7 +432,7 @@ function torsoPiece(F, s) {
     y0: rows[0][0], y1: rows[rows.length - 1][0], core: curveRows(rows),
     relief: prepRelief(TORSO_RELIEF, s),
     // ellipsoids [cx, cy, cz, rx, ry, rz, blend] united with the torso (the gluteal mass), and carved out of it (the cleft between the buttocks)
-    solids: [[7.6, F.trochanterionHeight + 1.5, 7.4, 5.6, 8.6, 6.6, 3.6], [3.5, 99.0, 12.6, 4.5, 5.5, 4.0, 3.0], [-4.0, 140.6, 14.0, 3.4, 3.2, 3.8, 2.2]].map(e => e.map(v => v * s)),
+    solids: [[7.6, F.trochanterionHeight + 1.5, 7.4, 5.6, 8.6, 6.6, 3.6], [3.5, 99.0, 12.6, 4.5, 5.5, 4.0, 3.0], [-4.0, 140.6, 14.0, 3.4, 3.2, 3.8, 2.2], [7.3, F.cervicaleHeight - 1.2, 0, 1.2, 2.6, 1.2, 1.8]].map(e => e.map(v => v * s)),
     carves: [],
   };
   T.muscles = TORSO_MUSCLES.map(M => buildMuscle(T, M, s));
