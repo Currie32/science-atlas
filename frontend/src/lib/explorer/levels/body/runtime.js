@@ -7,7 +7,8 @@
 //
 // 1 unit = 1 cm. The brain is the left hemisphere in the brain level's own units, put at `extra.brain.at` and scaled by 1.25 (one brain unit);
 // the right hemisphere is the same meshes mirrored in z (a negative scale: three.js flips the winding of a mirrored mesh by itself).
-// The skin is drawn last (it is translucent, with no depth write), so the brain and the cord inside show through it.
+// The skin is drawn last (it is translucent), so the brain and the cord inside show through it. Only its nearest surface is blended: a depth
+// pre-pass (the same geometry, no colour) is drawn just before it, and the skin passes the depth test only where it is that nearest surface.
 import * as THREE from 'three';
 import { phys } from '../../kit/materials.js';
 
@@ -15,18 +16,18 @@ import { phys } from '../../kit/materials.js';
 const LOBES = ['frontal', 'parietal', 'temporal', 'occipital'];
 const COL = { groove: 0x6a4a44, cerebellum: 0xcfa9c0, brainstem: 0xd9c3a6, hippocampus: 0xd9482a, hippocampusEmissive: 0x7a2208, entorhinal: 0x2f9c8c, entorhinalEmissive: 0x0a3b34 };
 export const CORD_COLOUR = 0xebdfc4;   // fresh spinal cord: white matter, a creamy white
-export const SKIN = { colour: 0xb4684a, opacity: 0.34, rim: 0xffb088 };
+export const SKIN = { colour: 0xa65a3c, opacity: 0.42, rim: 0x9c4a2a };
 
-// the skin: a translucent shell that is clearest face-on and a little brighter at the edge (a soft rim light)
+// the skin: a translucent shell that is clearest face-on and a little deeper in colour and denser at the edge (seen edge-on, a thin layer of skin reads darker)
 function skinMaterial() {
-  const m = new THREE.MeshStandardMaterial({ color: SKIN.colour, roughness: 0.55, metalness: 0, transparent: true, opacity: SKIN.opacity, depthWrite: false, side: THREE.FrontSide });
+  const m = new THREE.MeshStandardMaterial({ color: SKIN.colour, roughness: 0.55, metalness: 0, transparent: true, opacity: SKIN.opacity, depthWrite: false, depthFunc: THREE.LessEqualDepth, side: THREE.FrontSide });
   const rim = new THREE.Color(SKIN.rim);
   m.onBeforeCompile = sh => {
     sh.uniforms.uRim = { value: rim };
     sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'uniform vec3 uRim;\nvoid main() {').replace('#include <opaque_fragment>', `
       float rimK = pow(1.0 - clamp(abs(dot(normalize(normal), normalize(vViewPosition))), 0.0, 1.0), 2.6);
-      outgoingLight += uRim * rimK * 0.55;
-      diffuseColor.a = clamp(diffuseColor.a + rimK * 0.5, 0.0, 1.0);
+      outgoingLight = mix(outgoingLight, uRim, rimK * 0.75);
+      diffuseColor.a = clamp(diffuseColor.a + rimK * 0.55, 0.0, 1.0);
       #include <opaque_fragment>`);
   };
   m.customProgramCacheKey = () => 'body-skin-rim';
@@ -73,8 +74,14 @@ export function build(ctx, pkg) {
   root.add(cord);
 
   // ----- the skin: last -----
+  // the depth pre-pass: a second mesh on the skin's geometry that writes depth and no colour (transparent: true only puts it in the transparent
+  // list, after the opaque brain and cord, at renderOrder 9, just before the skin). It is not in any part: it is never picked, never tinted and
+  // not faded. It is pushed a little back so the skin (LessEqual) always passes on the nearest surface, whatever the two shaders do to depth.
+  // The skin's own opacity fades with the focus fade, but a depth-only mesh draws nothing, so it can never hide the brain.
   const skin = mesh('skin', skinMaterial(), 10);
-  root.add(skin);
+  const depth = new THREE.Mesh(skin.geometry, new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: true, transparent: true, side: THREE.FrontSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }));
+  depth.name = 'skin:depth'; depth.renderOrder = 9; depth.raycast = () => {};
+  root.add(depth, skin);
 
   // ----- parts: the package lists the objects of each, in the order a click must try them -----
   const parts = pkg.manifest.parts.map(p => {
