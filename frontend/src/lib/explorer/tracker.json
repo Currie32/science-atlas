@@ -63,6 +63,13 @@
   "now": [],
   "queue": [
     {
+      "id": "wheel-speed",
+      "area": "explore",
+      "title": "Mouse wheel: the same zoom speed wherever you point",
+      "summary": "The wheel still dollies by a share of the distance to the point under the cursor (measured 0.38 to 0.43 a 3-notch step, some unexplained 0 cases), as the pinch did before touch-feel-2. Use the pinch rule (NAV.pinchDolly: a share of the distance to the view target, toward the point under the cursor). The wheel eases notches per frame, so not a one-line change. Only if the owner wants it.",
+      "plan": ""
+    },
+    {
       "id": "hosted",
       "area": "platform",
       "title": "All development in hosted sessions",
@@ -88,6 +95,30 @@
       "area": "explore",
       "title": "Whole-body top level (phase 6)",
       "summary": "The body's outline with the brain hung inside the head at true size, and a simple outer shape for every organ where it belongs, replaced as each slice is built (v1 phase 1).",
+      "plan": "plans/PLAN-whole-body.md"
+    },
+    {
+      "id": "p6-s3",
+      "parent": "p6",
+      "area": "explore",
+      "title": "Skin: stands off the ground, no dark patches (6s3)",
+      "summary": "The translucent skin is pale on the beige ground and shows its own inner overlaps (shoulder blades, slivers) as darker patches: draw only the nearest skin surface (depth pre-pass or back faces first) and raise the contrast. Also left from 6s1/6s2: head loaf-like (brain 0.6 to 1 cm under the skin on top; rounding it means revisiting the fit rule: ask the owner), trunk a little boxy, no iliac crest or abdomen, flat pectorals, straight back, stiff fingers, fused toes. Plan to write.",
+      "plan": ""
+    },
+    {
+      "id": "arrival-fit",
+      "parent": "p6",
+      "area": "explore",
+      "title": "No size jump at the end of a zoom-in",
+      "summary": "At the end of every zoom-in the child appears about 6 % smaller for one frame (frames 11 to 12 of body to brain). Likely: engine/transitions.js startIn draws the child from its raw default camera, arrival uses the fitted pose (childFit is computed but unused). Acceptance: the last transition frame equals the arrival frame (shoot-zoom.mjs body 1 brain, brain 0 hippocampus). Plan to write; see plans/whole-body/6d-brain-arrival.md.",
+      "plan": ""
+    },
+    {
+      "id": "p6-e",
+      "parent": "p6",
+      "area": "explore",
+      "title": "Chest organs (6e)",
+      "summary": "Lungs with lobes, fissures and the cardiac notch, the heart in the pericardium, the great vessels stumps, the diaphragm; each sourced (Crossref-checked); nothing pokes through the skin or another organ. Plan to write: plans/whole-body/6e-chest-organs.md.",
       "plan": "plans/PLAN-whole-body.md"
     },
     {
