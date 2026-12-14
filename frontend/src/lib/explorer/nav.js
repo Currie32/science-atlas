@@ -101,12 +101,14 @@ export function capTurn(dYaw, dElev, max = MAX_TURN_STEP) {
 //     to the target. A press near the edge of the screen, or on the background, turns about the target.
 //  2. Then toward the place's own centre (its default target: the middle of the body, of the brain, of the cell), by a weight that is 1
 //     while that centre is in the middle of the view (inside CENTRE_NEAR, falling to 0 at CENTRE_FAR) and not much deeper than the
-//     target (the centre's depth over the target's: 1 up to DEPTH_NEAR, falling to 0 at DEPTH_FAR). With a whole object in view the
-//     view turns about its middle, like a turntable; zoomed in on a detail (the centre far behind it, or off to the side) it turns about the
-//     detail, which stays where it is.
+//     target (the centre's depth over the target's: 1 from SHALLOW_NEAR up to DEPTH_NEAR, falling to 0 at DEPTH_FAR deeper and at SHALLOW_FAR
+//     nearer: a centre well in front of the target, as when looking at the far wall of a cell, pulls nothing either). With a whole object in
+//     view the view turns about its middle, like a turntable (the default views of the body, the brain and a cell have it at 0.93 to 1.24
+//     times the target's distance); zoomed in on a detail (the centre 1.5 times the target's distance or more, or 0.75 or less, or off to
+//     the side) it turns about the detail, which stays where it is.
 // So the centre of the thing you look at stays in the middle half of the view for a drag of up to a quarter of a turn, at any level.
 export const PIVOT_NEAR = 0.2, PIVOT_FAR = 0.5, PIVOT_REACH = 0.1;
-export const CENTRE_NEAR = 0.3, CENTRE_FAR = 0.6, DEPTH_NEAR = 1.5, DEPTH_FAR = 3.5;
+export const CENTRE_NEAR = 0.3, CENTRE_FAR = 0.6, DEPTH_NEAR = 1.3, DEPTH_FAR = 1.5, SHALLOW_NEAR = 0.9, SHALLOW_FAR = 0.75;
 const smooth = (a, b, x) => { const t = THREE.MathUtils.clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 // pos, target: the camera; hit: the surface point under the press (null: none), (nx, ny): the press in -1..1 of the view (y up);
 // centre: the place's centre (or null); aspect: width over height of the view.
@@ -126,7 +128,7 @@ export function orbitPivot(pos, target, hit, nx, ny, centre = null, aspect = 1) 
     if (z > 0) {
       const t = Math.tan(THREE.MathUtils.degToRad(FOV) / 2);
       const cx = d.dot(right) / z / (t * aspect), cy = d.dot(up) / z / t;
-      const w = (1 - smooth(CENTRE_NEAR, CENTRE_FAR, Math.max(Math.abs(cx), Math.abs(cy)))) * (1 - smooth(DEPTH_NEAR, DEPTH_FAR, z / focus));
+      const w = (1 - smooth(CENTRE_NEAR, CENTRE_FAR, Math.max(Math.abs(cx), Math.abs(cy)))) * (1 - smooth(DEPTH_NEAR, DEPTH_FAR, z / focus)) * smooth(SHALLOW_FAR, SHALLOW_NEAR, z / focus);
       pivot.addScaledVector(centre.clone().sub(pivot), w);
     }
   }

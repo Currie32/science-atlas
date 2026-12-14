@@ -396,8 +396,8 @@ describe('orbitPivot: the turn keeps the centre of the thing in the middle of th
         prev = pv;
       }
       prev = null;
-      for (let i = 0; i <= 100; i++) {
-        const d = 1 + i * 0.04, centre = pos.clone().add(target.clone().sub(pos).multiplyScalar(d)), pv = NAV.orbitPivot(pos, target, null, 0, 0, centre, aspect);
+      for (let i = 0; i <= 200; i++) {
+        const d = 1 + i * 0.01, centre = pos.clone().add(target.clone().sub(pos).multiplyScalar(d)), pv = NAV.orbitPivot(pos, target, null, 0, 0, centre, aspect);
         if (prev) expect(pv.distanceTo(prev)).toBeLessThan(0.06 * f);
         prev = pv;
       }
@@ -411,6 +411,9 @@ describe('orbitPivot: the turn keeps the centre of the thing in the middle of th
     it(`zoomed in on a detail (the centre far behind it) or with the centre off to the side, the centre does not pull the turn, at scale ${sc}`, () => {
       const deep = V(0, 0, -20 * sc), aside = V(2.2 * sc, 0, 0);
       expect(NAV.orbitPivot(pos, target, null, 0, 0, deep, aspect).distanceTo(target)).toBe(0);
+      expect(NAV.orbitPivot(pos, target, null, 0, 0, V(0, 0, 1.5 * sc), aspect).distanceTo(target)).toBe(0);   // 0.7 x the focus distance: in front of the target
+      expect(NAV.orbitPivot(pos, target, null, 0, 0, V(0, 0, 0.25 * sc), aspect).distanceTo(V(0, 0, 0.25 * sc))).toBeLessThan(1e-9 * sc);   // 0.95: about as deep as the target
+      expect(NAV.orbitPivot(pos, target, null, 0, 0, V(0, 0, -2.6 * sc), aspect).distanceTo(target)).toBe(0);   // 1.52 x the focus distance: a body's centre seen from 40 cm
       expect(NAV.orbitPivot(pos, target, null, 0, 0, aside, aspect).distanceTo(target)).toBe(0);
       expect(NAV.orbitPivot(pos, target, null, 0, 0, pos.clone().add(V(0, 0, 3 * sc)), aspect).distanceTo(target)).toBe(0);   // behind the camera
     });
@@ -419,13 +422,13 @@ describe('orbitPivot: the turn keeps the centre of the thing in the middle of th
       let worst = 0;
       // the centre sits in the middle of the view (as at a place's default view), a little behind the surface or beyond it; `far` = no centre in play
       // (turning about the centre swings the surface in front of it by design, so the target is only held where the centre does not pull)
-      for (const behind of [0, 0.3, 1, 2.5, null]) {
+      for (const behind of [0, 0.3, 1, 1.5, 2.5, null]) {
         const centre = behind === null ? far : V(0, 0, -behind * sc);
         for (const nx of [-0.9, -0.6, -0.3, 0, 0.3, 0.6, 0.9]) for (const ny of [-0.9, -0.5, 0, 0.5, 0.9]) for (const depth of [0.4, 0.8, 1, 1.3, 2.5]) {
           const pv = NAV.orbitPivot(pos, target, hitAt(c, nx, ny, depth), nx, ny, centre, aspect);
           for (const [dy, de] of [[turn, 0], [-turn, 0], [0, turn], [0, -turn]]) {
             const o = NAV.orbit(pos, target, pv, dy, de), c2 = cam(o.pos, o.target, aspect);
-            for (const pt of behind === null ? [target] : [centre]) { const n = ndcOf(c2, pt); worst = Math.max(worst, Math.abs(n.x), Math.abs(n.y)); }
+            for (const pt of behind === null || behind >= 2.5 ? [target] : [centre]) { const n = ndcOf(c2, pt); worst = Math.max(worst, Math.abs(n.x), Math.abs(n.y)); }
           }
         }
       }

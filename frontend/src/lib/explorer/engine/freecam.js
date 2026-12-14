@@ -182,6 +182,7 @@ export function createFreeCam(c, camera) {
     // is in the middle of the view: a press near the edge of the screen or on the background never swings the object away
     const u = pointUnder(a.x, a.y);
     const pivot = kind === 'pan' ? (u ? u.point : target.clone()) : NAV.orbitPivot(camera.position, target, u && u.hit ? u.point : null, u ? u.nx : 0, u ? u.ny : 0, new THREE.Vector3(...place().camera.target), camera.aspect);
+    info.pivot = [pivot.x, pivot.y, pivot.z];   // read by tests and scripts/measure-camera-drag.mjs (navInfo)
     camera.getWorldDirection(_f);
     gesture = { kind, touch, dz: { x: 0, y: 0, out: false }, pivot, ideal: { pos: camera.position.clone(), target: target.clone() }, depth: Math.max(1e-12, pivot.clone().sub(camera.position).dot(_f)) };
     void fromPinch;

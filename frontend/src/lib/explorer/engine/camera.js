@@ -252,7 +252,7 @@ export function createCamera(c) {
   const navState = () => ({ mode: free ? 'free' : 'orbit', canUp: !!c.place().parent, isRoot: !c.place().parent });
   // test hook (scripts/measure-camera-drag.mjs): what a press at a client position would turn about: { hit (a surface), dist, point }
   const pickAt = (x, y) => { const u = controls.pointUnder ? controls.pointUnder(x, y) : null; return u ? { hit: !!u.hit, dist: u.dist, point: [u.point.x, u.point.y, u.point.z] } : null; };
-  const navInfo = () => ({ free, dNear: controls.info ? controls.info.dNear : null, hit: controls.info ? controls.info.hit : null, still: controls.stillMs ? controls.stillMs() : null, approach: lastApproach ? { target: lastApproach.target, chip: lastApproach.chip, held: lastApproach.held } : null, edgeUp: !!(lastApproach && lastApproach.edgeUp), near: camera.near, far: camera.far, pick: pickAt });
+  const navInfo = () => ({ free, dNear: controls.info ? controls.info.dNear : null, hit: controls.info ? controls.info.hit : null, still: controls.stillMs ? controls.stillMs() : null, approach: lastApproach ? { target: lastApproach.target, chip: lastApproach.chip, held: lastApproach.held } : null, edgeUp: !!(lastApproach && lastApproach.edgeUp), near: camera.near, far: camera.far, pivot: controls.info ? controls.info.pivot : null, pick: pickAt });
 
   Object.assign(c, { camera, camera2, controls, defaultPose, effMax, applyLimits, setCam, lctx, stepFly, guide, instantStep, setCamera, fitAspect, updateCameraPlanes, setCamPose, scaleFor, checkTriggers: free ? approach : checkTriggers, resetView, home, frameAt, enterApproached, navState, navInfo, freeNav: free });
 }

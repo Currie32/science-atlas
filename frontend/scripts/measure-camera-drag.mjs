@@ -26,6 +26,9 @@ const PRESS = opt('press') || ['a', 'b', 'c', 'd'];
 const TOUCH = args.includes('--touch');
 // --at=place:fx:fy[,place:fx:fy]: one more press point, d, at a fraction of the canvas (at the body, the hand); the strip uses it when given
 const AT = Object.fromEntries((opt('at') || []).map(a => { const [pl, fx, fy] = a.split(':'); return [pl, { fx: Number(fx), fy: Number(fy) }]; }));
+// --zoom=place:f[,place:f]: first move the camera to f times its distance from the view target (f < 1 goes in), and measure the surface point under the middle
+// of the view instead of the place's centre (what you are looking at when zoomed in: it must stay where it is)
+const ZOOM = Object.fromEntries((opt('zoom') || []).map(a => { const [pl, f] = a.split(':'); return [pl, Number(f)]; }));
 const CHROME = process.env.CHROME || '/usr/bin/google-chrome';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const VIEW = TOUCH ? { w: 390, h: 844 } : { w: 1100, h: 820 };
@@ -95,6 +98,7 @@ async function drag(press, dx, dy, { between = 0, onStep = null } = {}) {
     }
   }
   const p = await pose();   // the pose while the pointer is still down (the release retargets)
+  p.pivot = JSON.parse(await ev('JSON.stringify(window.__explorer.navInfo().pivot)'));
   if (TOUCH) await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   else await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: x0 + dx, y: y0 + dy, button: 'left', buttons: 0, clickCount: 1 });
   return p;
@@ -110,6 +114,7 @@ async function jump(press, dx, dy) {
     await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: press.x + dx, y: press.y + dy, button: 'left', buttons: 1 });
   }
   const p = await pose();
+  p.pivot = JSON.parse(await ev('JSON.stringify(window.__explorer.navInfo().pivot)'));
   if (TOUCH) await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   else await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: press.x + dx, y: press.y + dy, button: 'left', buttons: 0, clickCount: 1 });
   return p;
@@ -171,8 +176,19 @@ for (const place of PLACES) {
     for (let k = 0; k < 40; k++) { await frames(3); const w = await ev('window.__explorer.info().why'); if (!/flight|transition/.test(w || '')) break; }
     await frames(5);
     const meta = JSON.parse(await ev(`(async () => { const r = await import('/src/lib/explorer/registry.js'); const p = r.get('${place}'); return JSON.stringify({ target: p.camera.target }); })()`));
-    const start = await pose();
+    let start = await pose();
+    if (ZOOM[place]) {
+      const f = ZOOM[place], p = start.pos.map((v, i) => start.target[i] + (v - start.target[i]) * f);
+      await ev(`window.__explorer.setCamera(${JSON.stringify(p)}, ${JSON.stringify(start.target)}); 1`); await frames(6);
+      start = await pose();
+    }
     const scan = JSON.parse(await ev(SCAN_JS));
+    if (ZOOM[place]) {
+      // what is looked at: the surface under the middle of the view (else the view target)
+      const mid = JSON.parse(await ev(`JSON.stringify(window.__explorer.navInfo().pick(${scan.left + scan.w / 2}, ${scan.top + scan.h / 2}))`));
+      meta.target = mid && mid.hit ? mid.point : start.target;
+      console.log(`  zoomed to x${ZOOM[place]} of the distance; the measured point is ${mid && mid.hit ? 'the surface under the middle of the view' : 'the view target'}, ${len(sub(start.pos, meta.target)).toPrecision(4)} away`);
+    }
     const ch = choose(scan);
     if (AT[place]) {
       const x = scan.left + scan.w * AT[place].fx, y = scan.top + scan.h * AT[place].fy;
@@ -182,6 +198,7 @@ for (const place of PLACES) {
     console.log(`\n== ${place} (${TOUCH ? 'touch' : 'mouse'}, view ${Math.round(scan.w)}x${Math.round(scan.h)}): ${ch.hits}/${ch.total} scan points hit a surface; press points (a middle, b edge, c background): ${Object.entries(ch.out).map(([k, p]) => `${k}=(${Math.round(p.x)},${Math.round(p.y)}) at ${ch.nd(p).toFixed(2)} of the half-view`).join('; ')}`);
     const aspect = scan.w / scan.h;
     const p00 = project(start.pos, start.target, meta.target, aspect);
+    { const ff = norm(sub(start.target, start.pos)); console.log(`  start: view target ${len(sub(start.target, start.pos)).toPrecision(4)} away, the measured centre ${dot(sub(meta.target, start.pos), ff).toPrecision(4)} deep (x${(dot(sub(meta.target, start.pos), ff) / len(sub(start.target, start.pos))).toFixed(2)} of the target's distance), at (${p00 ? p00.nx.toFixed(2) + ',' + p00.ny.toFixed(2) : 'behind'})`); }
     const reset = async () => { await ev(`window.__explorer.setCamera(${JSON.stringify(start.pos)}, ${JSON.stringify(start.target)}); 1`); await frames(2); };
     for (const key of PRESS) {
       const press = ch.out[key];
@@ -193,9 +210,9 @@ for (const place of PLACES) {
           await reset();
           const after = kind === 'jump' ? await jump(press, sx, sy) : await drag(press, sx, sy);
           const t = turned(start, after), q = project(after.pos, after.target, meta.target, aspect);
-          const row = { place, device: TOUCH ? 'touch' : 'mouse', press: NAMES[key], pressAt: [Math.round(press.x), Math.round(press.y)], drag: `${kind} ${axis === 'x' ? 'H' : 'V'}${Math.abs(sx || sy)}`, yaw: +t.yaw.toFixed(1), pitch: +t.pitch.toFixed(1), total: +t.total.toFixed(1), moved: q ? Math.round(Math.hypot((q.nx - p00.nx) * scan.w / 2, (q.ny - p00.ny) * scan.h / 2)) : null, at: q ? [+q.nx.toFixed(2), +q.ny.toFixed(2)] : null, middleHalf: !!q && Math.abs(q.nx) <= 0.5 && Math.abs(q.ny) <= 0.5, left: !q || Math.abs(q.nx) > 1 || Math.abs(q.ny) > 1, dist: +(len(sub(after.pos, meta.target)) / len(sub(start.pos, meta.target))).toFixed(3) };
+          const row = { place, device: TOUCH ? 'touch' : 'mouse', press: NAMES[key], pressAt: [Math.round(press.x), Math.round(press.y)], drag: `${kind} ${axis === 'x' ? 'H' : 'V'}${Math.abs(sx || sy)}`, yaw: +t.yaw.toFixed(1), pitch: +t.pitch.toFixed(1), total: +t.total.toFixed(1), moved: q ? Math.round(Math.hypot((q.nx - p00.nx) * scan.w / 2, (q.ny - p00.ny) * scan.h / 2)) : null, at: q ? [+q.nx.toFixed(2), +q.ny.toFixed(2)] : null, middleHalf: !!q && Math.abs(q.nx) <= 0.5 && Math.abs(q.ny) <= 0.5, left: !q || Math.abs(q.nx) > 1 || Math.abs(q.ny) > 1, dist: +(len(sub(after.pos, meta.target)) / len(sub(start.pos, meta.target))).toFixed(3), pivotOff: after.pivot ? +(len(sub(after.pivot, meta.target)) / len(sub(start.pos, meta.target))).toFixed(2) : null };
           rows.push(row);
-          console.log(`  ${row.press.padEnd(10)} ${row.drag.padEnd(10)} yaw ${String(row.yaw).padStart(6)} pitch ${String(row.pitch).padStart(6)} total ${String(row.total).padStart(6)} deg | centre at ${row.at ? row.at.join(',') : 'behind'} moved ${row.moved} px | ${row.left ? 'LEFT THE VIEW' : row.middleHalf ? 'middle half' : 'in view, outside the middle half'} | camera distance x${row.dist}`);
+          console.log(`  ${row.press.padEnd(10)} ${row.drag.padEnd(10)} yaw ${String(row.yaw).padStart(6)} pitch ${String(row.pitch).padStart(6)} total ${String(row.total).padStart(6)} deg | centre at ${row.at ? row.at.join(',') : 'behind'} moved ${row.moved} px | ${row.left ? 'LEFT THE VIEW' : row.middleHalf ? 'middle half' : 'in view, outside the middle half'} | camera distance x${row.dist} | pivot ${row.pivotOff} of the distance from the centre`);
         }
       }
     }
