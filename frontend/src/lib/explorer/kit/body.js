@@ -106,7 +106,7 @@ function chainSd(a, b, c, ch) {
 function nailOf(ch, s) {
   const g = ch.seg[ch.seg.length - 1], q = 0.5, rb = g.r0[0] + (g.r1[0] - g.r0[0]) * q, rk = g.r0[2] + (g.r1[2] - g.r0[2]) * q;
   const o = [0, 1, 2].map(k => g.A[k] + g.d[k] * g.L * q - g.m[k] * (rk * 0.95));
-  return { o, d: g.d, s: g.s, m: g.m, r: [Math.min(0.95 * s, g.L * 0.40), rb * 0.80, 0.14 * s] };
+  return { o, d: g.d, s: g.s, m: g.m, r: [Math.min(0.9 * s, g.L * 0.32), rb * 0.8, 0.2 * s] };
 }
 // a finger: its MCP joint at (a0, b0, c0), segments lens, each segment turned from the one before by bends (degrees, toward the palm), the whole drifting sideways
 // by `lean` per unit length; sec = rows [half width, pad depth, back depth] for the 4 joints (MCP, PIP, DIP, tip); the shaft between two joints is thinner than its joints
@@ -119,7 +119,7 @@ function finger(p0, lens, bendsDeg, lean, sec) {
     const nx = [cur[0] + d[0] / l * lens[k], cur[1] + d[1] / l * lens[k], cur[2] + d[2] / l * lens[k]];
     const a = sec[k], b = sec[k + 1];
     // the middle of the shaft: narrower than both joints (the proximal phalanx's pad is full on the palm side), the middle phalanx the thinnest
-    nodes.push([(cur[0] + nx[0]) / 2, (cur[1] + nx[1]) / 2, (cur[2] + nx[2]) / 2]); rows.push([(a[0] + b[0]) / 2 * 0.96, Math.max(a[1], b[1]) * 1.06, (a[2] + b[2]) / 2 * 0.94]);
+    nodes.push([(cur[0] + nx[0]) / 2, (cur[1] + nx[1]) / 2, (cur[2] + nx[2]) / 2]); rows.push([(a[0] + b[0]) / 2 * 0.93, Math.max(a[1], b[1]) * 1.06, (a[2] + b[2]) / 2 * 0.88]);
     nodes.push(nx); rows.push(b);
     cur = nx;
   }
@@ -130,7 +130,7 @@ function handPiece(wrist, u, F, s) {
   const HL = F.handLength, HB = F.handBreadth, w = [0, -u[2], u[1]];
   const k = (r, f) => r.map(v => v * f * s);
   // sections per joint [half width, half depth on the pad side, half depth on the back] (shape): the joint PIP and DIP knuckles are wider than the shaft; the tip's pad is full and its back is thin (the nail)
-  const sec = [[0.95, 0.98, 0.98], [0.95, 0.80, 0.99], [0.86, 0.74, 0.80], [0.66, 0.82, 0.42]];
+  const sec = [[0.95, 0.98, 0.98], [1.02, 0.80, 1.10], [0.88, 0.74, 0.86], [0.66, 0.84, 0.44]];
   // fingers: [name, MCP a, MCP b, length relative to the middle finger, sideways drift per unit length, bend of each segment from the one before (deg), size of the finger, MCP c] (all shape):
   // a relaxed hand: the curl grows from the index to the little finger
   const spec = [
@@ -152,8 +152,8 @@ function handPiece(wrist, u, F, s) {
   });
   // the thumb: its metacarpal inside the thenar pad, rising at the side of the palm, then two visible segments; it points forward (-b) and down the hand, its pad toward the
   // fingers (+b), its nail facing sideways (-b): a quarter turn from the fingers' nails
-  const tn = [[1.7, -2.0, 0.6], [3.5, -3.3, 1.0], [5.4, -4.5, 1.25], [7.2, -5.1, 1.45], [8.9, -5.5, 1.55], [10.3, -5.75, 1.6], [11.7, -5.9, 1.5]].map(p => p.map(v => v * s));
-  const tr = [[1.5, 1.2, 1.1], [1.4, 1.1, 1.0], [1.18, 1.08, 1.0], [1.04, 1.02, 0.86], [1.1, 1.0, 0.92], [1.0, 1.0, 0.55], [0.72, 0.84, 0.40]].map(r => r.map(v => v * s));
+  const tn = [[1.7, -2.0, 0.6], [3.5, -3.3, 1.0], [5.5, -4.7, 1.3], [7.4, -5.5, 1.5], [9.3, -6.1, 1.6], [10.8, -6.4, 1.65], [12.3, -6.6, 1.5]].map(p => p.map(v => v * s));
+  const tr = [[1.6, 1.3, 1.2], [1.5, 1.2, 1.1], [1.3, 1.15, 1.05], [1.15, 1.08, 0.92], [1.2, 1.05, 0.98], [1.1, 1.05, 0.6], [0.8, 0.9, 0.45]].map(r => r.map(v => v * s));
   const thumbCh = chain(tn, tr, [0, 0.92, 0.38]);
   return {
     o: [...wrist], u: [...u], w, HL, HB, s, yTop: wrist[1] + 3.5 * s,
@@ -206,37 +206,47 @@ export function handSd(x, y, az, H) {
   return smin(smin(d, chainSd(a, b, c, H.thumb), 0.5 * s), nailSd(a, b, c, H.thumbNail), 0.12 * s);
 }
 
-// ---- the foot (step 6s2) ----
+// ---- the foot (steps 6s2, 6s5) ----
 // Local axes: f from the back of the heel toward the toes (forward = -x), y up, g across from the foot's midline (the outer side is +g, the arch side
-// -g). Shape unless said: the heel, the arch (raised on the inner side, the outer border on the floor), the ball, five toes with the big toe
-// longest, and the ankle bones, the inner one higher and further forward than the outer; footLength (heel to the longest toe), footBreadth (at the
-// ball) and bimalleolarBreadth (across the two ankle bones) are surveyed figures.
+// -g). Shape unless said: the heel, the arch (raised on the inner side, the outer border on the floor), the ball, five separate toes with the big toe
+// longest and thickest, and the ankle bones, the inner one higher and further forward than the outer; footLength (heel to the longest toe), footBreadth (at the
+// ball) and bimalleolarBreadth (across the two ankle bones) are surveyed figures. A toe is a chain (see the hand): elliptic sections along its joints,
+// the pad on the sole side, the nail plate on top.
 function footPiece(ankle, F, s) {
   const FL = F.footLength, FB = F.footBreadth, heelX = ankle[0] + 4.9 * s;
-  // the body of the foot: knots [f, half width, height of the top, centre of the section across]
-  const body = [[3.0, 3.1, 6.7, 0], [7.0, 3.35, 7.0, -0.1], [10.5, 3.8, 6.1, -0.25], [14.0, 4.5, 4.8, -0.35], [18.4, FB / s / 2, 3.15, -0.4], [19.9, FB / s / 2 - 1.0, 2.5, -0.5]]
-    .map(k => k.map(v => v * s));
-  // toes [f of the base, g of the base, tip's reach from the heel back, g of the tip, radii base, joint, tip, lift of the middle joint]
+  // the body of the foot: knots [f, half width, height of the top, centre of the section across], a smooth curve through them (no steps)
+  const body = curveRows([[3.0, 3.1, 6.7, 0], [7.0, 3.35, 7.7, -0.1], [10.5, 3.75, 7.3, -0.25], [14.0, 4.4, 6.0, -0.35], [17.0, FB / s / 2 - 0.2, 4.7, -0.4], [19.5, FB / s / 2 - 0.1, 3.6, -0.45], [21.2, FB / s / 2 - 0.4, 2.6, -0.5], [22.5, FB / s / 2 - 1.3, 1.9, -0.6]]
+    .map(k => [k[0] * s, k[1] * s, k[2] * s, k[3] * s]));
+  // toes: [f of the first joint, g, f of the tip (the end of its cap), size, the lift of the middle joints above the straight line, the toe's section rows at the base, the middle joint, the joint before the tip, the tip]
+  // (half width, depth on the sole side, depth on top). The first joints lie on an oblique line (the second toe's furthest forward, the fifth's furthest back)
   const spec = [
-    [19.0, -3.95, FL / s, -4.15, [1.42, 1.2, 1.02], 0.05],
-    [19.7, -1.8, FL / s - 0.6, -1.9, [1.04, 0.9, 0.76], 0.30],
-    [19.1, 0.05, FL / s - 2.2, 0.05, [1.0, 0.84, 0.7], 0.28],
-    [18.2, 1.8, FL / s - 3.6, 1.95, [0.94, 0.78, 0.64], 0.25],
-    [17.0, 3.5, FL / s - 5.0, 3.65, [0.88, 0.72, 0.58], 0.22],
+    [21.2, -3.85, FL / s, 1.00, 0.10, [[1.30, 1.20, 1.25], [1.28, 1.1, 1.15], [1.2, 1.0, 1.0], [1.0, 0.98, 0.72]]],
+    [20.9, -1.45, FL / s - 0.5, 1.00, 0.30, [[0.84, 0.88, 0.96], [0.82, 0.80, 0.86], [0.78, 0.70, 0.70], [0.64, 0.74, 0.52]]],
+    [20.4, 0.57, FL / s - 2.0, 1.00, 0.28, [[0.82, 0.86, 0.92], [0.78, 0.78, 0.84], [0.74, 0.68, 0.68], [0.60, 0.72, 0.50]]],
+    [19.7, 2.52, FL / s - 3.4, 1.00, 0.25, [[0.78, 0.82, 0.88], [0.74, 0.74, 0.80], [0.70, 0.64, 0.64], [0.57, 0.68, 0.48]]],
+    [18.8, 4.35, FL / s - 4.9, 1.00, 0.22, [[0.70, 0.76, 0.80], [0.66, 0.68, 0.72], [0.62, 0.60, 0.60], [0.52, 0.64, 0.46]]],
   ];
-  const toes = spec.map(([f0, g0, f1, g1, r, lift]) => {
-    const rt = r[2] * s, fb = f0 * s, ft = f1 * s - rt;
+  const toes = spec.map(([f0, g0, f1, sz, lift, rows], n) => {
+    const big = n === 0, last = rows[3];
+    const rowAt = q => { const x = q * 3, i = Math.min(2, Math.floor(x)), t = x - i; return rows[i].map((v, k) => v + (rows[i + 1][k] - v) * t); };
+    const ft = f1 - (0.85 * last[0] + 0.2 * last[1]) * sz;   // the end of the last segment; the cap adds the rest to the tip
     const P = [], R = [];
-    for (const [q, rr, ly] of [[0, r[0], 0], [0.48, (r[0] + r[1]) / 2, lift], [0.75, r[1], lift * 0.6], [1, r[2], 0]]) {
-      const f = fb + (ft - fb) * q, g = (g0 + (g1 - g0) * q) * s, rs = rr * s;
-      P.push(f, rs + ly * s, g); R.push(rs);
+    for (const q of big ? [0, 0.3, 0.6, 0.8, 1] : [0, 0.22, 0.45, 0.62, 0.8, 1]) {
+      const r = rowAt(q).map(v => v * sz);
+      // the centre line: the sole of the toe is on the floor; the big toe's tip turns up a little, the others arch at their middle joints
+      const y = r[1] + (big ? 0.25 * q * q * q : lift * Math.sin(q * Math.PI * 0.9));
+      P.push([(f0 + (ft - f0) * q) * s, y * s, g0 * s]); R.push(r.map(v => v * s));
     }
-    return { P, R };
+    const ch = chain(P, R, [0, -1, 0]);
+    return { ch, nail: nailOf(ch, s * sz * (big ? 1.1 : 0.8)) };
   });
+  // the skin between neighbouring toes at their bases (the web): [f, y, g, rf, ry, rg, blend]
+  const webs = [0, 1, 2, 3].map(i => { const A = spec[i], B = spec[i + 1]; return [(Math.max(A[0], B[0]) + 0.6) * s, 0.8 * s, (A[1] + B[1]) / 2 * s, 1.4 * s, 0.6 * s, 0.9 * s, 0.4 * s]; });
   return {
-    heelX, z0: ankle[2], FL, body, toes, s,
+    heelX, z0: ankle[2], FL, body, toes, webs, s,
     heel: [3.4 * s, 3.5 * s, 0, 3.5 * s, 3.5 * s, 3.1 * s],            // the heel pad: centre f, y, g and half sizes
     arch: [10.8 * s, -0.4 * s, -2.4 * s, 5.8 * s, 2.7 * s, 3.1 * s],     // the hollow under the inner midfoot (carved)
+    ball: [17.9 * s, 0.9 * s, -1.0 * s, 2.3 * s, 1.3 * s, 3.6 * s],     // the pad under the ball of the foot (the heads of the metatarsals)
     ankleBones: [
       [4.7 * s, F.ankleHeight + 1.0 * s, (F.bimalleolarBreadth / 2 - 1.3 * s), 1.5 * s, 1.55 * s, 1.3 * s],   // outer (lateral malleolus): its outside is half the bimalleolar breadth from the midline
       [6.0 * s, F.ankleHeight + 2.0 * s, -(F.bimalleolarBreadth / 2 - 1.3 * s), 1.5 * s, 1.6 * s, 1.3 * s],  // inner (medial malleolus): higher and further forward
@@ -250,21 +260,22 @@ export function footSd(x, y, az, Fp, s) {
   if (e > 0.5) return e;
   const hl = Fp.heel;
   let d = ellipsoid(f, y, g, hl[0], hl[1], hl[2], hl[3], hl[4], hl[5]);
-  // the stacked sections of the body of the foot (a rounded box on the floor), ended off beyond the first and last knot
-  const K = Fp.body, f0 = K[0][0], f1 = K[K.length - 1][0], fc = f < f0 ? f0 : f > f1 ? f1 : f;
-  let i = 0; while (i < K.length - 2 && fc > K[i + 1][0]) i++;
-  const t = sstep((fc - K[i][0]) / (K[i + 1][0] - K[i][0])), hw = K[i][1] + (K[i + 1][1] - K[i][1]) * t, top = K[i][2] + (K[i + 1][2] - K[i][2]) * t, gc = K[i][3] + (K[i + 1][3] - K[i][3]) * t;
+  // the sections of the body of the foot (a rounded box on the floor), ended off beyond the first and last knot
+  const K = Fp.body, f0 = 3.0 * s, f1 = 22.5 * s, fc = f < f0 ? f0 : f > f1 ? f1 : f, kv = K(fc, _fk), hw = kv[0], top = kv[1], gc = kv[2];
   // the corners: tight at the sole (the outer border lies on the floor), round on top; one radius that changes smoothly with height
-  const rr = (0.8 + (Math.min(hw, top / 2) * 0.9 - 0.8) * sstep(y / top)) * s, qg = Math.abs(g - gc) - hw + rr, qy = Math.abs(y - top / 2) - top / 2 + rr;
+  const topE = top * (1 - 0.14 * Math.max(-1, Math.min(1, (g - gc) / hw))), rr = (0.8 + (Math.min(hw, topE / 2) * 0.9 - 0.8) * sstep(y / topE)) * s, qg = Math.abs(g - gc) - hw + rr, qy = Math.abs(y - topE / 2) - topE / 2 + rr;   // the outer border of the foot is lower than the inner
   const sec = Math.hypot(qg > 0 ? qg : 0, qy > 0 ? qy : 0) + Math.min(Math.max(qg, qy), 0) - rr;
-  const ex = f < f0 ? f0 - f : f > f1 ? f - f1 : 0;
+  const gg = (g + 1.0 * s) / (4.6 * s), fEnd = f1 - (0.4 + 0.8 * gg * gg) * s, ex = f < f0 ? f0 - f : f > fEnd ? f - fEnd : 0;   // the front of the forefoot is an arc: the second toe's base furthest forward
   d = smin(d, ex === 0 ? sec : Math.sqrt(Math.max(sec, 0) ** 2 + ex * ex), 1.0 * s);
-  for (const tj of Fp.toes) d = smin(d, tubeSd(f, y, g, tj.P, tj.R), 0.8 * s);
+  const bl = Fp.ball; d = smin(d, ellipsoid(f, y, g, bl[0], bl[1], bl[2], bl[3], bl[4], bl[5]), 0.8 * s);
+  for (const e2 of Fp.webs) d = smin(d, ellipsoid(f, y, g, e2[0], e2[1], e2[2], e2[3], e2[4], e2[5]), e2[6]);
+  if (f > 16 * s) for (const tj of Fp.toes) d = smin(smin(d, chainSd(f, y, g, tj.ch), 0.35 * s), nailSd(f, y, g, tj.nail), 0.1 * s);
   for (const e2 of Fp.ankleBones) d = smin(d, ellipsoid(f, y, g, e2[0], e2[1], e2[2], e2[3], e2[4], e2[5]), 0.6 * s);
   const ar = Fp.arch;
   d = smax(d, -ellipsoid(f, y, g, ar[0], ar[1], ar[2], ar[3], ar[4], ar[5]), 0.9 * s);
   return Math.max(d, -y);   // the sole is flat on the floor
 }
+const _fk = [0, 0, 0];
 
 // ---- the torso (step 6s4) ----
 // The torso is a core (a stack of squared ellipses: the ribcage, the abdomen, the pelvis) with the surface anatomy of a lean adult man put on

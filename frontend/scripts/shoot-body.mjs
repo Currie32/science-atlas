@@ -22,6 +22,10 @@ const V = {
   chest3q: [[-70, 140, 70], [0, 128, 0]], chest3qb: [[-85, 135, 55], [0, 128, 0]],
   sideclose: [[0, 112, 120], [0, 112, 0]], neckbase: [[-50, 146, 12], [0, 143, 6]], axilla: [[70, 128, 55], [0, 130, 12]],
   hand: [[-30, 78, 60], [0, 74, 36]],
+  // the hand and foot review (6s5): the left hand hangs at z 34-39 with its palm toward the thigh (-z), the thumb forward (-x); the left foot is at z 7.2, toes toward -x
+  handback: [[0, 82, 76], [0, 75, 36.5]], handpalm: [[-20, 66, 17], [0, 74, 37]], handthumb: [[-42, 77, 36.5], [0, 75, 36.5]], handpinky: [[42, 77, 36.5], [0, 75, 36.5]], handtips: [[-8, 47, 38], [0, 68, 36.5]],
+  handclose: [[-28, 70, 54], [0, 70, 36.5]],
+  foottop: [[-26, 52, 12], [-9, 2, 7.2]], footinner: [[-48, 7, 2], [-9, 3, 5]], footouter: [[-9, 7, 52], [-9, 4, 7.2]], footfront: [[-52, 12, 8], [-14, 3, 7.2]], footback: [[40, 10, 14], [2, 4, 7.2]],
   // the face (6s6, 6s7): the eyes are near y 164, the chin near y 152
   face: [[-60, 162, 0], [0, 162, 0]], profile: [[0, 162, 60], [0, 162, 0]], face3q: [[-45, 163, 40], [0, 162, 0]],
   ownerside: [[0, 130, -320], [0, 110, 0]],
