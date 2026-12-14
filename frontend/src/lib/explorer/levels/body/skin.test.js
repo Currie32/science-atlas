@@ -3,6 +3,7 @@
 // triangles, once in each direction: no crack at a slab plane, none round a hand or foot), the banded field is the true field near the skin,
 // and the same input gives the same bytes.
 import { describe, it, expect } from 'vitest';
+import { Buffer } from 'node:buffer';
 import { bodyFrame, bodySd } from '../../kit/body.js';
 import { skinMesh, banded, BAND, BOX, SLAB } from './skin.js';
 
@@ -37,7 +38,7 @@ describe('Body skin mesh', () => {
     const roots = new Set(); for (let i = 0; i < V; i++) roots.add(find(i));
     expect(roots.size).toBe(1);
   });
-  it('the vertices lie on the outline (within 1 mm of the field\'s zero: the simplifier\'s 0.5 mm and the grid\'s) and the hands and feet are in the mesh', () => {
+  it('the vertices lie on the outline (within 1.5 mm of the field\'s zero: it is not an exact distance, and the simplifier allows 0.5 mm) and the hands and feet are in the mesh', () => {
     const P = skin.position; let worst = 0;
     for (let i = 0; i < P.length; i += 3) worst = Math.max(worst, Math.abs(bodySd(P[i], P[i + 1], P[i + 2], frame)));
     expect(worst).toBeLessThan(0.15);

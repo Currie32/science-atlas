@@ -117,7 +117,7 @@ function handPiece(wrist, u, F, s) {
     bulges: [
       [3.5 * s, -2.55 * s, 1.35 * s, 3.2 * s, 1.95 * s, 1.35 * s, 1.1 * s],
       [4.0 * s, 2.75 * s, 1.0 * s, 3.1 * s, 1.35 * s, 1.0 * s, 1.0 * s],
-      ...spec.map(([, a, b, , , , r]) => [(a - 0.5) * s, b * s, -0.55 * s, 0.95 * s, 0.95 * s, 0.95 * s, 0.4 * s]),
+      ...spec.map(([, a, b]) => [(a - 0.5) * s, b * s, -0.55 * s, 0.95 * s, 0.95 * s, 0.95 * s, 0.4 * s]),
     ],
     fingers, thumb: { P: th.P, R: th.R, tip: th.tip },
   };
