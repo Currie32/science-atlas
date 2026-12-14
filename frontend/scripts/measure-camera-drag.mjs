@@ -98,7 +98,7 @@ async function drag(press, dx, dy, { between = 0, onStep = null } = {}) {
     }
   }
   const p = await pose();   // the pose while the pointer is still down (the release retargets)
-  p.pivot = JSON.parse(await ev('JSON.stringify(window.__explorer.navInfo().pivot)'));
+  p.pivot = JSON.parse(await ev('JSON.stringify(window.__explorer.navInfo().pivot ?? null)'));
   if (TOUCH) await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   else await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: x0 + dx, y: y0 + dy, button: 'left', buttons: 0, clickCount: 1 });
   return p;
@@ -114,7 +114,7 @@ async function jump(press, dx, dy) {
     await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: press.x + dx, y: press.y + dy, button: 'left', buttons: 1 });
   }
   const p = await pose();
-  p.pivot = JSON.parse(await ev('JSON.stringify(window.__explorer.navInfo().pivot)'));
+  p.pivot = JSON.parse(await ev('JSON.stringify(window.__explorer.navInfo().pivot ?? null)'));
   if (TOUCH) await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   else await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: press.x + dx, y: press.y + dy, button: 'left', buttons: 0, clickCount: 1 });
   return p;
