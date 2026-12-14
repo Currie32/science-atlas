@@ -70,6 +70,8 @@ The machine pauses after a few minutes idle. A reclaimed one is rebuilt and the 
 ## The scheduled coordinator
 A cloud scheduled task starts a coordinator session **every 5 hours** (owner, 13 December 2026; the coordinator sets it up, with the owner's OK on the prompt, after the docs step and one or two coordinator runs started by hand). Its prompt is short; the rules are here.
 
+**Model and effort** (owner, 14 December 2026): the coordinator runs on **Opus at high effort**, the `explorer-step` workers on **Sonnet at high effort**. The repo sets both (`.claude/settings.json` `"model": "opus"`, `"effortLevel": "high"`; `.claude/agents/explorer-step.md` `model: sonnet`, `effort: high`). The scheduled task also has its own model and effort selector (claude.ai/code/routines, the task's Edit dialog): set it to Opus, High too, since the docs do not say which of the two wins.
+
 ### The prompt
 ```text
 You are the scheduled Science Atlas coordinator. Check out main (git checkout main && git pull). Read CLAUDE.md, frontend/src/lib/explorer/docs/CLOUD.md (section "The scheduled coordinator") and the newest file in handoffs/, then follow the run rules there exactly. If another run is under 5 hours old, say so and stop.

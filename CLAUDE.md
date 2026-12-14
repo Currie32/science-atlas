@@ -16,8 +16,8 @@ In `frontend/src/lib/explorer/`:
 - the newest `handoffs/HANDOFF-*.md` (committed; the newest file wins)
 
 ## Who does what
-- All work is hosted. The coordinator is an Opus session on claude.ai/code (environment **Default**, branch `main`; a scheduled run is the same role). It plans, briefs, reviews (it looks at the screenshots itself), merges and pushes `main`. It does not write most code. The owner talks to it in the session chat.
-- Sonnet subagents (`.claude/agents/explorer-step.md`, `subagent_type: explorer-step`) write the code, one per worktree, inside the coordinator's own machine. Small, easy jobs can go to Haiku.
+- All work is hosted. The coordinator is an Opus session at high effort on claude.ai/code (`.claude/settings.json` `model`/`effortLevel`; a scheduled task's own model and effort selector should say the same) (environment **Default**, branch `main`; a scheduled run is the same role). It plans, briefs, reviews (it looks at the screenshots itself), merges and pushes `main`. It does not write most code. The owner talks to it in the session chat.
+- Sonnet subagents at high effort (`.claude/agents/explorer-step.md` frontmatter `model: sonnet`, `effort: high`; `subagent_type: explorer-step`) write the code, one per worktree, inside the coordinator's own machine. Small, easy jobs can go to Haiku.
 - Hand slow or parallel jobs (check runs, shot runs, side reviews) to subagents; keep the coordinator for planning, reviewing and merging.
 - Run independent steps in parallel (2 to 3 agents); the heavy-job lock queues the heavy jobs.
 - Small steps: one step plan per agent, `plans/<topic>/<step>.md` with goal, files it may touch, acceptance, "Numbers checked" and rules (about an hour, a few hundred lines). The brief is just the plan path, worktree and port. See WORKFLOW.md "Small steps".

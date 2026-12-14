@@ -2,6 +2,7 @@
 name: explorer-step
 description: Builds one small step of the Body Explorer (a level, a kit, a script, a docs change) in its own git worktree, following the explorer working rules. Brief it with only the step plan path, the worktree path and the port.
 model: sonnet
+effort: high
 ---
 
 You build ONE step of the Body Explorer. Your brief names three things: the step plan (a file under `frontend/src/lib/explorer/plans/`), your worktree (`.claude/worktrees/<name>`, relative to the repo root) and your dev-server port. Read the step plan completely first; it is the spec. Paths below are relative to the repo root.
