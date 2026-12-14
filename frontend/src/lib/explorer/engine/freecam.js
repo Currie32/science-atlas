@@ -83,7 +83,7 @@ export function createFreeCam(c, camera) {
     camera.updateMatrixWorld();
     ndc.set(lx * 2 - 1, -(py / r.height) * 2 + 1);
     raycaster.setFromCamera(ndc, camera);
-    return { ray: raycaster.ray.clone(), v };
+    return { ray: raycaster.ray.clone(), v, nx: lx * 2 - 1, ny: -(py / r.height) * 2 + 1 };
   }
   function castFirst(ray) {
     raycaster.ray.copy(ray); raycaster.near = 0; raycaster.far = Infinity;
@@ -96,10 +96,10 @@ export function createFreeCam(c, camera) {
     const rt = rayThrough(cx, cy);
     if (!rt) return null;
     const h = castFirst(rt.ray);
-    if (h) return { point: h.point.clone(), ray: rt.ray, hit: h, dist: h.distance };
+    if (h) return { point: h.point.clone(), ray: rt.ray, hit: h, dist: h.distance, nx: rt.nx, ny: rt.ny };
     camera.getWorldDirection(_f);
     const t = focus() / Math.max(0.2, rt.ray.direction.dot(_f));
-    return { point: rt.ray.at(t, new THREE.Vector3()), ray: rt.ray, hit: null, dist: t };
+    return { point: rt.ray.at(t, new THREE.Vector3()), ray: rt.ray, hit: null, dist: t, nx: rt.nx, ny: rt.ny };
   }
 
   // the distance to the nearest visible surface over a grid of rays across the view (Infinity when nothing is visible): what a pinch measures
@@ -177,9 +177,12 @@ export function createFreeCam(c, camera) {
     const a = ptr[0]; if (!a) { gesture = null; return; }
     const touch = e && e.pointerType === 'touch';
     const kind = touch ? 'orbit' : a.button === 0 && !a.shift ? 'orbit' : 'pan';
-    // a mouse turns about the surface point under the cursor; a finger turns the thing in the middle of the view in place
-    const u = touch ? null : pointUnder(a.x, a.y);
-    const pivot = u ? u.point : target.clone();
+    // a pan slides the point under the pointer along with it. A turn (mouse or finger, one rule: NAV.orbitPivot) is about the view's target,
+    // moved toward the surface under the press only while the press is near the middle of the view, and toward the place's centre while that
+    // is in the middle of the view: a press near the edge of the screen or on the background never swings the object away
+    const u = pointUnder(a.x, a.y);
+    const pivot = kind === 'pan' ? (u ? u.point : target.clone()) : NAV.orbitPivot(camera.position, target, u && u.hit ? u.point : null, u ? u.nx : 0, u ? u.ny : 0, new THREE.Vector3(...place().camera.target), camera.aspect);
+    info.pivot = [pivot.x, pivot.y, pivot.z];   // read by tests and scripts/measure-camera-drag.mjs (navInfo)
     camera.getWorldDirection(_f);
     gesture = { kind, touch, dz: { x: 0, y: 0, out: false }, pivot, ideal: { pos: camera.position.clone(), target: target.clone() }, depth: Math.max(1e-12, pivot.clone().sub(camera.position).dot(_f)) };
     void fromPinch;
@@ -232,9 +235,11 @@ export function createFreeCam(c, camera) {
     }
     if (!dx && !dy) return;
     if (gesture.kind === 'orbit') {
-      const k = NAV.orbitGain(H(), gesture.touch);
+      const k = NAV.orbitGain(H());
+      // one event never turns more than NAV.MAX_TURN_STEP (a dropped frame brings one long step)
+      const turn = NAV.capTurn(-dx * k, dy * k);
       // turn the unconstrained "ideal" pose, then show it slid inside the bounds: reversible, not cumulative
-      const o = NAV.orbit(gesture.ideal.pos, gesture.ideal.target, gesture.pivot, -dx * k, dy * k);
+      const o = NAV.orbit(gesture.ideal.pos, gesture.ideal.target, gesture.pivot, turn.dYaw, turn.dElev);
       const b = bounds();
       if (gesture.touch) {
         // a finger's turn keeps the distance to the pivot whatever the box says (sliding it inside the box was a zoom): the camera may

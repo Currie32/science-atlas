@@ -81,13 +81,59 @@ export function pinchScale(focusDist, dView, dNear, stop = 0) {
 }
 
 // ---------- orbit and pan ----------
-// Gains for a finger on a touch screen (the mouse keeps 2*PI per canvas height). A full canvas-height swipe turns the view 180 degrees
-// (half the mouse's gain: a thumb on a phone covers the height in one short flick and 360 degrees was too touchy). The first
-// TOUCH_DEAD_ZONE_PX of finger travel move nothing, so a tap or a resting thumb never nudges the view.
-export const MOUSE_ORBIT_TURN = 2 * Math.PI;   // radians per canvas height
-export const TOUCH_ORBIT_TURN = Math.PI;
+// One turn rule for every place and every input. A drag of one canvas height turns the view ORBIT_TURN radians (half a turn), the
+// same for a mouse and a finger (a mouse used to turn twice that, and 400 px of an 820 px view swung the body through 176 degrees).
+// The first TOUCH_DEAD_ZONE_PX of finger travel move nothing, so a tap or a resting thumb never nudges the view. No single pointer event
+// turns more than MAX_TURN_STEP (a dropped frame brings one long step: it must not throw the view).
+export const ORBIT_TURN = Math.PI;   // radians per canvas height
+export const MAX_TURN_STEP = 0.2;    // radians per pointer event (11.5 degrees)
 export const TOUCH_DEAD_ZONE_PX = 6;
-export const orbitGain = (viewHeightPx, touch) => (touch ? TOUCH_ORBIT_TURN : MOUSE_ORBIT_TURN) / viewHeightPx;
+export const orbitGain = viewHeightPx => ORBIT_TURN / viewHeightPx;
+// Cap one event's turn (yaw and elevation together, so the direction of the drag is kept).
+export function capTurn(dYaw, dElev, max = MAX_TURN_STEP) {
+  const m = Math.hypot(dYaw, dElev);
+  return m > max ? { dYaw: dYaw * max / m, dElev: dElev * max / m } : { dYaw, dElev };
+}
+// The point a drag turns the view about. Turning about a point away from the middle of the view swings the middle (and the whole object
+// with it) across the screen, so the pivot is chosen in two steps, both smooth (no jump as the press or the zoom changes):
+//  1. The view's target, moved toward the surface point under the press only while the press is near the middle of the view (weight 1
+//     within PIVOT_NEAR of the middle, the larger of |nx|, |ny|, falling to 0 at PIVOT_FAR) and never by more than PIVOT_REACH x the distance
+//     to the target. A press near the edge of the screen, or on the background, turns about the target.
+//  2. Then toward the place's own centre (its default target: the middle of the body, of the brain, of the cell), by a weight that is 1
+//     while that centre is in the middle of the view (inside CENTRE_NEAR, falling to 0 at CENTRE_FAR) and not much deeper than the
+//     target (the centre's depth over the target's: 1 from SHALLOW_NEAR up to DEPTH_NEAR, falling to 0 at DEPTH_FAR deeper and at SHALLOW_FAR
+//     nearer: a centre well in front of the target, as when looking at the far wall of a cell, pulls nothing either). With a whole object in
+//     view the view turns about its middle, like a turntable (the default views of the body, the brain and a cell have it at 0.93 to 1.24
+//     times the target's distance); zoomed in on a detail (the centre 1.5 times the target's distance or more, or 0.75 or less, or off to
+//     the side) it turns about the detail, which stays where it is.
+// So the centre of the thing you look at stays in the middle half of the view for a drag of up to a quarter of a turn, at any level.
+export const PIVOT_NEAR = 0.2, PIVOT_FAR = 0.5, PIVOT_REACH = 0.1;
+export const CENTRE_NEAR = 0.3, CENTRE_FAR = 0.6, DEPTH_NEAR = 1.3, DEPTH_FAR = 1.5, SHALLOW_NEAR = 0.9, SHALLOW_FAR = 0.75;
+const smooth = (a, b, x) => { const t = THREE.MathUtils.clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+// pos, target: the camera; hit: the surface point under the press (null: none), (nx, ny): the press in -1..1 of the view (y up);
+// centre: the place's centre (or null); aspect: width over height of the view.
+export function orbitPivot(pos, target, hit, nx, ny, centre = null, aspect = 1) {
+  const focus = pos.distanceTo(target);
+  if (!(focus > 0)) return target.clone();
+  let pivot = target.clone();
+  if (hit) {
+    const w = 1 - smooth(PIVOT_NEAR, PIVOT_FAR, Math.max(Math.abs(nx), Math.abs(ny)));
+    const off = hit.clone().sub(target).multiplyScalar(w), cap = PIVOT_REACH * focus, l = off.length();
+    if (l > cap) off.multiplyScalar(cap / l);
+    pivot.add(off);
+  }
+  if (centre) {
+    const { right, up, f } = basisOf(pos, target, new THREE.Vector3(), new THREE.Vector3());
+    const d = centre.clone().sub(pos), z = d.dot(f);
+    if (z > 0) {
+      const t = Math.tan(THREE.MathUtils.degToRad(FOV) / 2);
+      const cx = d.dot(right) / z / (t * aspect), cy = d.dot(up) / z / t;
+      const w = (1 - smooth(CENTRE_NEAR, CENTRE_FAR, Math.max(Math.abs(cx), Math.abs(cy)))) * (1 - smooth(DEPTH_NEAR, DEPTH_FAR, z / focus)) * smooth(SHALLOW_FAR, SHALLOW_NEAR, z / focus);
+      pivot.addScaledVector(centre.clone().sub(pivot), w);
+    }
+  }
+  return pivot;
+}
 // Dead zone of one finger: `st` = { x, y, out } holds the travel since the finger went down. Returns the movement { dx, dy } to apply
 // for this step: nothing while the finger is still inside the zone, the whole step once it left (the zone is crossed once per touch).
 export function deadZone(st, dx, dy, radius = TOUCH_DEAD_ZONE_PX) {

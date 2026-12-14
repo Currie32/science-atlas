@@ -62,7 +62,7 @@ Flying freely is the default (`opts.nav`, from `?nav=orbit` on the page): `?nav=
 
 | Input | Does |
 |---|---|
-| Left drag, one finger | Orbit round the point under the cursor at press (the surface hit, else a point at the focus depth). The view never goes past +-86 degrees up or down. |
+| Left drag, one finger | Orbit, one rule for a mouse and a finger and for every place: a drag of one canvas height turns half a turn (`NAV.ORBIT_TURN`), no single pointer event turns more than 0.2 rad (`MAX_TURN_STEP`), the view never goes past +-86 degrees up or down. The turn is about `NAV.orbitPivot`: the view target, moved a little toward the surface under a press near the middle of the view, and toward the place's own centre while that is in the middle of the view and about as deep as the target (a whole body, brain or cell turns like a turntable). Zoomed in on a detail it turns about the detail. A press near the edge of the screen or on the background never swings the object away. |
 | Right drag, Shift-drag, two fingers | Pan in the screen plane; the point under the pointer follows it |
 | Wheel, ctrl+wheel (trackpad pinch), pinch | Dolly toward the point under the cursor: 15% of the distance per notch, exponential, so it feels the same from 1 cm to 0.1 nm. It stops short of the surface (the smaller of 2% of the default distance and the place's `camera.minDist`). The notches ease in over about 0.2 s |
 | W A S D, arrows, Q (down) E (up), PgUp/PgDn | Fly; Shift is 3 times faster. Speed is 2 x the distance to the nearest surface a second (floor 0.3% and ceiling 80% of the bounds radius a second). In a guided step (a timeline with focus on) the left and right arrows still change step (`onKey` in engine.js) |
