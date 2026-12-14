@@ -84,8 +84,8 @@
       "title": "No size jump at the end of a zoom-in",
       "plan": "plans/whole-body/arrival-fit.md",
       "summary": "At the end of every zoom-in the child appears about 6 % smaller for one frame (frames 11 to 12 of body to brain). Likely: engine/transitions.js startIn draws the child from its raw default camera, arrival uses the fitted pose (childFit is computed but unused). Acceptance: the last transition frame equals the arrival frame (shoot-zoom.mjs body 1 brain, brain 0 hippocampus). see plans/whole-body/6d-brain-arrival.md.",
-      "step": "merged",
-      "activity": "Merged; full checks running",
+      "step": "live",
+      "activity": "Live: the zoom-in fade draws the child from the arrival pose; no size jump at the end (8 % on a phone before). check:explorer 6/6, vitest 893",
       "updated": "14 Dec 2026"
     }
   ],
