@@ -437,7 +437,6 @@ const TORSO_RELIEF = [
 const TORSO_MUSCLES = [
   { side: 'F', y: 136.5, z: 9.0, t: 1.6, a: 6.4, b: 3.0, ang: 6, bury: 0.6, k: 1.8 },       // clavicular head of the pectoralis, under the collarbone
   { side: 'B', y: 131.0, z: 9.5, t: 2.1, a: 8.2, b: 5.0, ang: 72, bury: 0.8, k: 2.0 },    // shoulder blade and its muscles
-  { side: 'B', y: 129.0, z: 11.8, t: 1.1, a: 5.0, b: 2.2, ang: 35, bury: 0.8, k: 1.2 },    // teres major and the posterior fold of the armpit
 ];
 // ridges and grooves along the wall: P = [y, z, ...], r the tube's radius, h how far it stands out of (ridge) or sinks into (groove) the wall, from the
 // start to the end of the path ([h0, h1] or one number). The fibres of a fan run together at its end.
@@ -456,7 +455,7 @@ const TORSO_RIDGES = [
   // the spine of the scapula
   { side: 'B', P: [138.6, 5.4, 139.8, 12, 141.8, 18.5], r: 1.6, h: 0.8, k: 1.6 },
   { side: 'B', P: [138.0, 5.6, 132.0, 6.2, 126.5, 7.4], r: 1.4, h: 0.7, k: 1.4 },     // medial border of the shoulder blade, to its lower angle
-  { side: 'B', P: [126.5, 7.4, 128.0, 11.5, 131.0, 14.8], r: 1.3, h: 0.35, k: 1.3 },   // its lateral border
+  { side: 'B', P: [126.5, 7.4, 128.2, 10.4, 130.4, 12.2], r: 1.3, h: 0.3, k: 1.3 },   // its lateral border
 ];
 // (the groove's centre is moved lift cm out along the wall's normal first, to the surface of a muscle it crosses)
 const TORSO_GROOVES = [
