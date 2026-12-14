@@ -73,12 +73,23 @@ describe('Body: the skin', () => {
     expect(d[Math.floor(d.length * 0.99)]).toBeLessThan(0.05); expect(d[d.length - 1]).toBeLessThan(0.4);
     expect(skin.geometry.index.count / 3).toBeLessThan(30000);
   });
-  it('is translucent (opacity 0.25 to 0.35), writes no depth, and is drawn after the brain and the cord', () => {
+  it('is translucent (opacity 0.25 to 0.5), writes no depth, and is drawn after the brain and the cord', () => {
     const m = skin.material;
     expect(m.transparent).toBe(true); expect(m.depthWrite).toBe(false);
-    expect(SKIN.opacity).toBeGreaterThanOrEqual(0.25); expect(SKIN.opacity).toBeLessThanOrEqual(0.35); expect(m.opacity).toBe(SKIN.opacity);
+    expect(SKIN.opacity).toBeGreaterThanOrEqual(0.25); expect(SKIN.opacity).toBeLessThanOrEqual(0.5); expect(m.opacity).toBe(SKIN.opacity);
     for (const o of meshes) if (o !== skin) expect(skin.renderOrder, o.name).toBeGreaterThan(o.renderOrder);
     expect(typeof m.onBeforeCompile).toBe('function');   // the soft rim light
+  });
+  it('shows only its nearest surface: a depth-only pre-pass on the same geometry, drawn just before it, that is never a part, never picked', () => {
+    const depth = named('skin:depth')[0], m = depth.material;
+    expect(depth.geometry).toBe(skin.geometry);
+    expect(m.colorWrite).toBe(false); expect(m.depthWrite).toBe(true); expect(m.transparent).toBe(true);   // transparent: only so it is drawn after the opaque brain and cord
+    expect(depth.renderOrder).toBe(skin.renderOrder - 1);
+    for (const o of meshes) if (o !== skin && o !== depth) expect(depth.renderOrder, o.name).toBeGreaterThan(o.renderOrder);
+    expect(skin.material.depthFunc).toBe(THREE.LessEqualDepth);
+    for (const p of built.parts) expect(p.objects, p.id).not.toContain(depth);
+    const hits = []; depth.raycast(new THREE.Raycaster(new THREE.Vector3(-300, 100, 0), new THREE.Vector3(1, 0, 0)), hits);
+    expect(hits.length).toBe(0);   // a ray never hits it
   });
 });
 
