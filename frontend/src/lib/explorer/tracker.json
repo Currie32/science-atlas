@@ -60,7 +60,17 @@
       "explain": "Deployed to the site and verified there."
     }
   ],
-  "now": [],
+  "now": [
+    {
+      "id": "p6-d",
+      "title": "Arrival in the brain (6d)",
+      "plan": "plans/whole-body/6d-brain-arrival.md",
+      "summary": "Zoom frames body to brain and back; the skin and right hemisphere fade instead of popping, if the cross-fade does not already do it.",
+      "step": "building",
+      "activity": "6d started by scheduled run 4",
+      "updated": "14 Dec 2026"
+    }
+  ],
   "queue": [
     {
       "id": "hosted",
