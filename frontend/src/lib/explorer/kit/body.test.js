@@ -150,7 +150,7 @@ describe('body outline: the skin of step 6s1 (head, neck, trunk) against the sur
     expect(Math.abs(2 * trunkHalf(F.chestHeight) - F.chestBreadth), `chest breadth ${2 * trunkHalf(F.chestHeight)}`).toBeLessThan(1);
     expect(Math.abs(2 * trunkHalf(F.waistHeight) - F.waistBreadth), `waist breadth ${2 * trunkHalf(F.waistHeight)}`).toBeLessThan(1);
     expect(Math.abs(2 * trunkHalf(F.trochanterionHeight) - F.hipBreadth), `hip breadth ${2 * trunkHalf(F.trochanterionHeight)}`).toBeLessThan(1);
-    const depth = (y, z) => { const [a, b] = sliceExtent(y, 'x', -30, 30, 0); return b - a; };
+    const depth = y => { const [a, b] = sliceExtent(y, 'x', -30, 30, 0); return b - a; };
     expect(Math.abs(depth(F.chestHeight) - F.chestDepth), `chest depth ${depth(F.chestHeight)}`).toBeLessThan(1);
     expect(Math.abs(depth(F.waistHeight) - F.waistDepth), `waist depth ${depth(F.waistHeight)}`).toBeLessThan(1);
   });

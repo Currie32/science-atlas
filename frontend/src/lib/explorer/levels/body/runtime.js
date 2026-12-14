@@ -15,7 +15,7 @@ import { phys } from '../../kit/materials.js';
 const LOBES = ['frontal', 'parietal', 'temporal', 'occipital'];
 const COL = { groove: 0x6a4a44, cerebellum: 0xcfa9c0, brainstem: 0xd9c3a6, hippocampus: 0xd9482a, hippocampusEmissive: 0x7a2208, entorhinal: 0x2f9c8c, entorhinalEmissive: 0x0a3b34 };
 export const CORD_COLOUR = 0xebdfc4;   // fresh spinal cord: white matter, a creamy white
-export const SKIN = { colour: 0xc98466, opacity: 0.33, rim: 0xffc29f };
+export const SKIN = { colour: 0xb4684a, opacity: 0.34, rim: 0xffb088 };
 
 // the skin: a translucent shell that is clearest face-on and a little brighter at the edge (a soft rim light)
 function skinMaterial() {

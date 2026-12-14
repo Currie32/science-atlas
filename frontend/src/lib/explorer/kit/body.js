@@ -147,7 +147,7 @@ export function bodyFrame(params = {}) {
     clavicle: { P: [-6.2 * s, F.suprasternaleHeight - 0.3 * s, 1.8 * s, -4.2 * s, F.acromialHeight - 0.9 * s, 11.0 * s, -1.4 * s, F.acromialHeight - 1.4 * s, acromion[2] - 0.8 * s], R: [1.0 * s, 0.9 * s, 0.9 * s] },
     deltoid: { c: [0.6 * s, P0[1] + 0.4 * s, P0[2] + 1.0 * s], r: [4.9 * s, 4.6 * s, 4.2 * s] },
     sternocleidomastoid: { P: [x0 + 2.6 * s, stature - 19.5 * s, 4.6 * s, 0.4 * s, F.suprasternaleHeight + 2.0 * s, 3.0 * s, -4.6 * s, F.suprasternaleHeight - 0.2 * s, 1.8 * s], R: [1.2 * s, 1.35 * s, 1.1 * s] },
-    spine: { P: [11.5 * s, 108 * s, 0, 11.8 * s, 129 * s, 0, 9.9 * s, 144 * s, 0], R: [0.8 * s, 0.8 * s, 0.8 * s] },   // the shallow groove down the back
+    spine: { P: [11.9 * s, 108 * s, 0, 12.2 * s, 129 * s, 0, 10.3 * s, 144 * s, 0], R: [0.8 * s, 0.8 * s, 0.8 * s] },   // the shallow groove down the back
     neck: { P: [2.9 * s, F.cervicaleHeight - 7 * s, 0, 2.2 * s, F.cervicaleHeight, 0, 1.4 * s, F.cervicaleHeight + 6 * s, 0], R: [F.neckCircumference / TAU * 1.02, F.neckCircumference / TAU * 0.94, F.neckCircumference / TAU * 0.9] },
     arm: {
       // joint centre, deltoid, biceps, elbow, forearm bulge, wrist
@@ -173,6 +173,7 @@ export function bodyFrame(params = {}) {
       [x0 - 8.7 * s, T - 10.2 * s, 2.6 * s, 1.1 * s, 0.9 * s, 3.2 * s, 1.0 * s],                               // brow ridge
       [x0 - 7.7 * s, T - 18.7 * s, 0, 1.4 * s, 1.5 * s, 2.6 * s, 0.7 * s],                                      // lips
       [x0 - 9.3 * s, T - 16.0 * s, 0, 1.2 * s, 0.9 * s, 1.9 * s, 0.5 * s],                                      // wings of the nose
+      [x0 + 4.6 * s, T - 17.5 * s, 0, 3.6 * s, 3.4 * s, 4.2 * s, 3.0 * s],                                      // the base of the skull and the muscles of the nape
     ],
     nose: { P: [x0 - 8.6 * s, T - 11.3 * s, 0, x0 - 10.2 * s, T - 14.5 * s, 0, x0 - 10.9 * s, T - 16.0 * s, 0], R: [1.0 * s, 1.3 * s, 1.35 * s] },
     orbit: [x0 - 9.0 * s, T - F.vertexToEye, 3.3 * s, 0.9 * s, 0.8 * s, 1.4 * s],                              // the hollow of the eye socket, carved
@@ -201,7 +202,7 @@ export function bodySd(x, y, z, frame) {
   // the head and the neck (above the chin's reach)
   let d = y > frame.stature - 30 * s ? headSd(x, y, az, P, frame, s) : 1e9;
   d = smin(d, tubeSd(x, y, az, P.neck.P, P.neck.R), 2.2 * s);
-  if (y < frame.stature - 14 * s) d = smin(d, neckMuscleSd(x, y, az, P, s), 1.4 * s);
+  if (y < frame.stature - 14 * s) d = smin(d, neckMuscleSd(x, y, az, P), 1.4 * s);
   // the trunk (stacked ellipses, flatter at the back, with the chest, the shoulder blades, the buttocks), the groove of the spine, then the shoulder girdle
   let tr = y < frame.figures.cervicaleHeight + 10 * s ? trunkSd(x, y, az, P) : 1e9;
   if (y < frame.figures.cervicaleHeight + 10 * s) {
@@ -248,7 +249,7 @@ function headSd(x, y, az, P, frame, s) {
 }
 
 // the sternocleidomastoid: from behind the ear to the notch of the breastbone
-function neckMuscleSd(x, y, az, P, s) { return tubeSd(x, y, az, P.sternocleidomastoid.P, P.sternocleidomastoid.R); }
+function neckMuscleSd(x, y, az, P) { return tubeSd(x, y, az, P.sternocleidomastoid.P, P.sternocleidomastoid.R); }
 
 const _tp = [0, 0, 0, 0];
 function trunkSd(x, y, az, P) {
