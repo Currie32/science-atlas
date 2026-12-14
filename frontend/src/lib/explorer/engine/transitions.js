@@ -6,6 +6,19 @@ import * as registry from '../registry.js';
 import * as TR from '../transition.js';
 import { V3, arr } from './util.js';
 
+// The poses of a zoom into `child` (not the "here" path): `fit` is the pose arrival will use (the child's default pose pushed back to fit
+// its `fitWidth` to the screen, or to half of it when the side panel is open); the fade draws the child from it, so the last fade frame is
+// the arrival frame. `s` (parent units per child unit) stays on the child's raw camera: it is the true size ratio of the two scenes (the
+// anchor sphere is the child's raw view), so the fitted, farther child pose maps to a parent camera farther from the anchor by the same
+// factor, and the parent picture shows the same object at the same apparent size as the child. `mapped` is that parent camera.
+export function arrivalPoses(child, defaultPose, aspect, fitAspect) {
+  const anchor = child.anchor;
+  const raw = { pos: V3(child.camera.pos), target: V3(child.camera.target) };
+  const s = TR.childScale(anchor, TR.viewHeight(arr(raw.pos), arr(raw.target)));
+  const fit = defaultPose(child, aspect, fitAspect);
+  return { raw, fit, s, mapped: TR.poseToParent(anchor, s, { pos: arr(fit.pos), target: arr(fit.target) }) };
+}
+
 export function createTransitions(c) {
   const { renderer, camera, camera2, controls, tip } = c;
   const savedDir = new Map();    // parent id -> direction we last left it from
@@ -38,11 +51,8 @@ export function createTransitions(c) {
     if (!c.whenReady(childId, () => startIn(childId, speed, o))) return;
     const child = registry.get(childId), from = c.mainInstance();
     const anchor = child.anchor;
-    const childPose = c.defaultPose(child, c.size.w / c.size.h, c.size.w / c.size.h);
-    const cDef = { pos: V3(child.camera.pos), target: V3(child.camera.target) };
-    const vh = TR.viewHeight(arr(cDef.pos), arr(cDef.target));
-    const s = TR.childScale(anchor, vh);
-    let mapped = TR.poseToParent(anchor, s, { pos: arr(cDef.pos), target: arr(cDef.target) });
+    const { fit, s, mapped: fitMapped } = arrivalPoses(child, c.defaultPose, c.size.w / c.size.h, c.fitAspect());
+    let mapped = fitMapped;
     let here = null;
     if (o.here) {
       // centre the child on the view axis, keeping the view direction
@@ -65,7 +75,7 @@ export function createTransitions(c) {
       kind: 'in', from, to, anchor, s, speed, start: performance.now() / 1000,
       camFrom: clone({ pos: camera.position, target: controls.target }),
       camEnd: { pos: V3(mapped.pos), target: V3(mapped.target) },
-      childPose: here || cDef, childFit: here || childPose, toId: childId, here: !!here,
+      childPose: here || fit, toId: childId, here: !!here,
     };
     if (here) {
       // a short centring: skip the first half of the fly phase, starting the pose at the extrapolated point whose half-way pose is where the camera is now
