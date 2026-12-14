@@ -60,17 +60,7 @@
       "explain": "Deployed to the site and verified there."
     }
   ],
-  "now": [
-    {
-      "id": "p6-s1",
-      "title": "Realistic skin, part 1: head, neck, shoulders, trunk (6s1)",
-      "plan": "plans/whole-body/6s1-skin-trunk-head.md",
-      "summary": "Owner 14 Dec: make the body more realistic. Trapezius and deltoid, a shaped neck and face, a real ear, chest, shoulder blades and buttocks, a skin that stands off the ground.",
-      "step": "review",
-      "activity": "Built in cd-skin-trunk-head; tests pass; awaiting coordinator review",
-      "updated": "14 Dec 2026"
-    }
-  ],
+  "now": [],
   "queue": [
     {
       "id": "hosted",
@@ -379,6 +369,11 @@
     }
   ],
   "done": [
+    {
+      "when": "14 Dec",
+      "title": "Realistic skin, part 1: head, neck, shoulders, trunk (6s1)",
+      "d": "Live: face with nose, lips, chin and jaw; real ear; forward neck; trapezius and deltoid; chest, shoulder blades, buttocks; no crease at the hips. Head still loaf-like (brain 0.6 cm under the skin)"
+    },
     {
       "when": "14 Dec",
       "title": "Phone camera: no zoom while rotating, same pinch speed everywhere",
