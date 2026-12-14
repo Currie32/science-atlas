@@ -68,6 +68,18 @@ export function pinchDolly(pos, point, focusDist, lnSpread, moved, stop = 0) {
   return { pos: pos.clone().addScaledVector(_a, step / d), moved: moved + step };
 }
 
+// The distance scale a pinch measures its zoom by. `focusDist` (the camera's distance to the view's target) can be several times the
+// distance to anything on screen: in a sparse field of thin cells the middle of the view often lies between cells, the target stays
+// behind and the same finger spread flew the camera through the near cells. So the scale is clamped to `dView`, the distance to the
+// nearest visible surface (a grid of rays over the view): a spread of the fingers by s then brings that surface s times closer and
+// never carries the camera through it. With nothing visible (dView not finite) `dNear`, the engine's own nearest-surface distance, stands
+// in. Never above `focusDist` (the zoom is never faster than it was) and never below `stop` (the camera's stop distance).
+export function pinchScale(focusDist, dView, dNear, stop = 0) {
+  if (!(focusDist > 0)) return focusDist;
+  const near = dView > 0 && Number.isFinite(dView) ? dView : dNear > 0 && Number.isFinite(dNear) ? dNear : focusDist;
+  return Math.min(focusDist, Math.max(near, stop));
+}
+
 // ---------- orbit and pan ----------
 // Gains for a finger on a touch screen (the mouse keeps 2*PI per canvas height). A full canvas-height swipe turns the view 180 degrees
 // (half the mouse's gain: a thumb on a phone covers the height in one short flick and 360 degrees was too touchy). The first

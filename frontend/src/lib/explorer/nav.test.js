@@ -400,3 +400,41 @@ describe('pinchDolly: one zoom speed wherever the fingers are', () => {
     }
   });
 });
+
+describe('pinchScale: the pinch measures its zoom by what is on screen', () => {
+  it('is the distance to the target when that is the nearest thing (a brain, a slab)', () => {
+    expect(NAV.pinchScale(40, 40, 30)).toBe(40);
+    expect(NAV.pinchScale(40, 55, 30)).toBe(40);   // never above the distance to the target: never faster than before
+  });
+  it('is the distance to the nearest visible surface when that is nearer than the target', () => {
+    expect(NAV.pinchScale(51.8, 12, 3)).toBe(12);
+    expect(NAV.pinchScale(51.8, 0.5, 3)).toBe(0.5);
+  });
+  it('with nothing visible, the engine\'s own nearest distance stands in (still never above the target distance)', () => {
+    expect(NAV.pinchScale(51.8, Infinity, 7.3)).toBe(7.3);
+    expect(NAV.pinchScale(51.8, Infinity, 90)).toBe(51.8);
+    expect(NAV.pinchScale(51.8, Infinity, NaN)).toBe(51.8);
+  });
+  it('never below the stop distance, and a missing target distance passes through', () => {
+    expect(NAV.pinchScale(40, 0.001, 0.001, 0.8)).toBe(0.8);
+    expect(NAV.pinchScale(0.5, 0.001, 0.001, 0.8)).toBe(0.5);
+    expect(NAV.pinchScale(0, 3, 3)).toBe(0);
+  });
+  it('a spread of s brings the nearest visible surface s times closer, whatever the target distance', () => {
+    const pos = V(0, 0, 40);
+    for (const focus of [45, 300, 5000]) {
+      const point = V(0, 0, 40 - 12);   // the nearest surface, 12 away, straight ahead
+      const f0 = NAV.pinchScale(focus, 12, 12, 0);
+      const r = NAV.pinchDolly(pos, point, f0, Math.log(2), 0, 0);
+      expect(r.pos.distanceTo(point)).toBeCloseTo(6, 9);
+    }
+  });
+  it('never carries the camera through the nearest surface, however far the fingers spread', () => {
+    const pos = V(0, 0, 40), point = V(0, 0, 28), f0 = NAV.pinchScale(600, 12, 12, 0);
+    const r = NAV.pinchDolly(pos, point, f0, Math.log(40), 0, 0);
+    expect(r.pos.z).toBeGreaterThan(point.z);
+  });
+  it('works at any scale', () => {
+    for (const s of SCALES) expect(NAV.pinchScale(50 * s, 12 * s, 3 * s, 0.1 * s)).toBeCloseTo(12 * s, 9);
+  });
+});
