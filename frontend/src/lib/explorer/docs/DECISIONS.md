@@ -146,3 +146,6 @@ Short dated entries, newest first within each group. Each has the decision, why,
 - **Decision.** Plans go in `plans/`; Sonnet subagents write the code in their own git worktree and branch (in parallel when pieces do not touch the same files); the main session looks at the screenshots itself, merges into `main` and runs the checks.
 - **Why.** The owner's standing instruction: use subagents whenever useful, parallelise with worktrees when possible.
 - **Where.** ROADMAP.md ("Way of working"), [WORKFLOW.md](WORKFLOW.md).
+
+### 2026-12-14: the body's skin made realistic before the organs; the phone camera's feel
+- **Decision.** Asked whether the mannequin-like skin of `#body` (6c1) should be improved before the chest organs (6e), the owner said: "Yes make it more realistic." Steps 6s1 (head, neck, shoulders, trunk) and 6s2 (hands, feet) come before 6e. The same message: "moving the camera on my phone can be too sensitive and not move in the expected way" (step touch-orbit-feel).

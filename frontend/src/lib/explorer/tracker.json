@@ -60,7 +60,26 @@
       "explain": "Deployed to the site and verified there."
     }
   ],
-  "now": [],
+  "now": [
+    {
+      "id": "touch-feel",
+      "title": "Phone camera: less sensitive, moves as expected",
+      "plan": "plans/free-exploration/touch-orbit-feel.md",
+      "summary": "Owner 14 Dec: on a phone the camera is too sensitive and does not move the expected way. Reproduce, then a lower touch gain, a dead zone, orbit about the view centre.",
+      "step": "building",
+      "activity": "An explorer-step agent is building it in its own worktree.",
+      "updated": "14 Dec 2026"
+    },
+    {
+      "id": "p6-s1",
+      "title": "Realistic skin, part 1: head, neck, shoulders, trunk (6s1)",
+      "plan": "plans/whole-body/6s1-skin-trunk-head.md",
+      "summary": "Owner 14 Dec: make the body more realistic. Trapezius and deltoid, a shaped neck and face, a real ear, chest, shoulder blades and buttocks, a skin that stands off the ground.",
+      "step": "building",
+      "activity": "An explorer-step agent is building it in its own worktree.",
+      "updated": "14 Dec 2026"
+    }
+  ],
   "queue": [
     {
       "id": "hosted",
@@ -89,6 +108,14 @@
       "title": "Whole-body top level (phase 6)",
       "summary": "The body's outline with the brain hung inside the head at true size, and a simple outer shape for every organ where it belongs, replaced as each slice is built (v1 phase 1).",
       "plan": "plans/PLAN-whole-body.md"
+    },
+    {
+      "id": "p6-s2",
+      "parent": "p6",
+      "area": "explore",
+      "title": "Realistic skin, part 2: hands and feet (6s2)",
+      "summary": "Hands with fingers and thumb, feet with heel, arch and toes, meshed fine enough to show them.",
+      "plan": ""
     },
     {
       "id": "p1",
