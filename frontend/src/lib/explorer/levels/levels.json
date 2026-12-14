@@ -2,70 +2,17 @@
  "format": 1,
  "levels": {
   "body": {
-   "dir": "body.70cf2a3fc8",
-   "hash": "70cf2a3fc8",
+   "dir": "body.62dca3a8b1",
+   "hash": "62dca3a8b1",
    "bytes": {
-    "manifest": 11007,
+    "manifest": 10914,
     "data": 220772
    },
    "place": {
     "id": "body",
     "name": "Body",
-    "text": "An adult man of average size (1.76 m), seen through a translucent skin: both halves of the brain in the head, and the spinal cord down the back to the level of the first and second lumbar vertebrae. The body is the average of 4082 soldiers, drawn by our code; the brain is the same one as the next level down, at the same size.",
-    "what": "a man of average size, standing with his arms a little away from his sides, seen from his left and a little from the front. The skin is drawn almost clear. Inside the head are the two halves of the brain (colours as in the brain level: a pinkish grey-beige cortex, the same for all four lobes, a darker grey-pink cerebellum and a paler, creamier brainstem, which is one, on the midline), and down the back the spinal cord (cream), which ends about 42 cm below the brain, level with the first and second lumbar vertebrae. The bones, the muscles and the other organs are not drawn yet.",
-    "legend": {
-     "title": "Colours",
-     "items": [
-      [
-       "#d9b9a4",
-       "skin (translucent)"
-      ],
-      [
-       "#cdb3a6",
-       "brain cortex (all four lobes)"
-      ],
-      [
-       "#b39d90",
-       "cerebellum"
-      ],
-      [
-       "#e2d2bb",
-       "brainstem"
-      ],
-      [
-       "#ebdfc4",
-       "spinal cord"
-      ]
-     ]
-    },
-    "labels": [
-     {
-      "at": [
-       -0.5,
-       170.4,
-       7
-      ],
-      "text": "brain: both halves, about 14 cm wide",
-      "side": -1,
-      "up": -1
-     },
-     {
-      "at": [
-       5.6,
-       138,
-       0.5
-      ],
-      "text": "spinal cord: 42 cm, ends at L1 and L2",
-      "side": 1,
-      "up": 1
-     },
-     {
-      "part": "skin",
-      "text": "skin, drawn almost clear",
-      "side": 1,
-      "up": -1
-     }
-    ],
+    "text": "An adult man of average size, 1.76 m tall (the average of 4082 US Army men). His brain, about 14 cm wide, fills his head, and his spinal cord runs down the back to the level of the first and second lumbar vertebrae, 42 cm below the top of the brain.",
+    "what": "An adult man of average size, 1.76 m tall. In his head are the two halves of the brain: the cortex in four lobes (frontal, parietal, temporal and occipital), the cerebellum behind and below it, and the brainstem on the midline. Down his back runs the spinal cord, about 42 cm long and about 1 cm thick, which ends level with the first and second lumbar vertebrae.",
     "span": 2.0497379051414275,
     "camera": {
      "pos": [
