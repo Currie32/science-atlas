@@ -498,8 +498,8 @@ function torsoPiece(F, s) {
     [F.chestHeight / s, -12.8, 12.0, 0.2, F.chestBreadth / 2 / s - 1.8, 2.7, 2.4],
     [136.0, -10.0, 11.6, 0.5, 13.4, 2.7, 2.4],
     [141.0, -7.6, 10.7, 0.5, 12.6, 2.6, 2.4],
-    [F.suprasternaleHeight / s, -4.6, 10.0, 0.5, 12.0, 2.4, 2.4],
-    [146.0, -3.0, 8.4, 0.5, 9.5, 2.4, 2.4],
+    [F.suprasternaleHeight / s, -6.0, 10.0, 0.5, 12.0, 2.4, 2.4],
+    [146.0, -3.9, 8.4, 0.5, 9.5, 2.4, 2.4],
     [149.3, -0.8, 6.8, 0.8, 5.0, 2.4, 2.4],
   ].map(r => r.map((v, i) => i < 5 ? v * s : v));
   const T = {
@@ -555,7 +555,7 @@ export function bodyFrame(params = {}) {
     torso: torsoPiece(F, s),
     // the shoulder girdle: trapezius from the neck to the acromion (its top at acromialHeight), a tube [x, y, z] with radii
     trapezius: { P: [2.4 * s, F.cervicaleHeight - 5.2 * s, 4.2 * s, 1.5 * s, F.acromialHeight + 0.4 * s, 11.5 * s, 0.7 * s, F.acromialHeight - 3.0 * s, acromion[2] - 0.8 * s], R: [3.4 * s, 3.4 * s, 3.0 * s] },
-    clavicle: { P: [-5.8 * s, F.suprasternaleHeight - 0.4 * s, 2.6 * s, -6.3 * s, F.suprasternaleHeight - 0.2 * s, 6.5 * s, -5.4 * s, F.acromialHeight - 0.2 * s, 11.0 * s, -3.4 * s, F.acromialHeight - 0.1 * s, 15.5 * s, -1.6 * s, F.acromialHeight - 0.5 * s, acromion[2] - 1.2 * s], R: [0.85 * s, 0.95 * s, 0.95 * s, 0.85 * s, 0.8 * s] },   // S-shaped: convex forward over its inner two thirds, concave over the outer third
+    clavicle: { P: [-5.0 * s, F.suprasternaleHeight - 0.4 * s, 2.6 * s, -5.5 * s, F.suprasternaleHeight - 0.2 * s, 6.5 * s, -4.9 * s, F.acromialHeight - 0.2 * s, 11.0 * s, -3.4 * s, F.acromialHeight - 0.1 * s, 15.5 * s, -1.6 * s, F.acromialHeight - 0.5 * s, acromion[2] - 1.2 * s], R: [0.85 * s, 0.95 * s, 0.95 * s, 0.85 * s, 0.8 * s] },   // S-shaped: convex forward over its inner two thirds, concave over the outer third
     deltoid: { c: [0.6 * s, P0[1] + 0.4 * s, P0[2] + 1.0 * s], r: [4.9 * s, 4.6 * s, 4.2 * s] },
     sternocleidomastoid: { P: [x0 + 2.6 * s, stature - 19.5 * s, 4.6 * s, 0.4 * s, F.suprasternaleHeight + 2.0 * s, 3.0 * s, -4.6 * s, F.suprasternaleHeight - 0.2 * s, 1.8 * s], R: [1.2 * s, 1.35 * s, 1.1 * s] },
     neck: { P: [2.9 * s, F.cervicaleHeight - 7 * s, 0, 2.2 * s, F.cervicaleHeight, 0, 1.4 * s, F.cervicaleHeight + 6 * s, 0], R: [F.neckCircumference / TAU * 1.02, F.neckCircumference / TAU * 0.94, F.neckCircumference / TAU * 0.9] },
