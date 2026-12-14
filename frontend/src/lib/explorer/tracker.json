@@ -75,8 +75,8 @@
       "title": "Realistic skin, part 1: head, neck, shoulders, trunk (6s1)",
       "plan": "plans/whole-body/6s1-skin-trunk-head.md",
       "summary": "Owner 14 Dec: make the body more realistic. Trapezius and deltoid, a shaped neck and face, a real ear, chest, shoulder blades and buttocks, a skin that stands off the ground.",
-      "step": "building",
-      "activity": "An explorer-step agent is building it in its own worktree.",
+      "step": "review",
+      "activity": "Built in cd-skin-trunk-head; tests pass; awaiting coordinator review",
       "updated": "14 Dec 2026"
     }
   ],
