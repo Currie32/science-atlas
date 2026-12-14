@@ -419,18 +419,22 @@ function buildTube(T, G, s, groove) {
 const TORSO_RELIEF = [
   { side: 'F', h: 0.14, c: [129.11, 9.8], r: [1.5, 1.5], rot: 0, p: 2 },        // nipple (at the height of chestHeight)
   { side: 'F', h: 0.5, c: [89.0, 0], r: [5.5, 6.5], rot: 0, p: 2 },               // pubic mound
-  { side: 'F', h: 0.35, c: [100.8, 12.4], r: [2.3, 2.3], rot: 0, p: 2 },          // anterior superior iliac spine
+  { side: 'F', h: 0.2, c: [100.8, 12.4], r: [3.0, 3.0], rot: 0, p: 2 },          // anterior superior iliac spine
   // pectoralis major: a flat sheet from the collarbone and the breastbone to the arm; its lower border runs from the breastbone at the sixth rib up and out to
   // the armpit's front fold; and its thicker lower-outer part (the fibres twist there); a shallow furrow lies between the two muscles over the breastbone
   { side: 'F', poly: [142.0, -2.0, 142.2, 5.0, 141.4, 10.0, 138.8, 13.8, 134.4, 15.0, 130.4, 15.0, 127.2, 13.8, 124.8, 11.6, 123.4, 8.0, 123.0, 4.5, 123.2, -2.0], w: 3.0, h: 0.85, dome: 0.55 },
   { side: 'F', poly: [133.0, 6.0, 134.0, 11.0, 131.6, 15.0, 127.0, 13.6, 124.4, 10.6, 124.0, 6.5], w: 5.0, h: 0.5, dome: 0.5 },
   // rectus abdominis: two panels each side of the linea alba, from the costal margin to the pubis
-  { side: 'F', poly: [120.4, 1.0, 120.0, 5.2, 112.0, 6.4, 102.0, 6.0, 94.0, 5.2, 91.6, 3.6, 91.0, 1.0], w: 2.4, h: 0.55, dome: 0.5 },
+  { side: 'F', poly: [120.4, 1.0, 120.0, 5.2, 112.0, 6.4, 102.0, 6.0, 94.0, 5.2, 91.6, 3.6, 91.0, 1.0], w: 2.4, h: 0.5, dome: 0.5 },
+  // the muscle bellies between the tendinous intersections (the top pair under the pectorals is smaller; the bands differ a little)
+  { side: 'F', poly: [119.6, 0.8, 119.8, 4.6, 118.4, 5.4, 116.4, 5.2, 116.2, 0.8], w: 1.6, h: 0.22, dome: 0.4 },
+  { side: 'F', poly: [115.4, 0.8, 115.6, 5.6, 114.0, 6.0, 112.6, 5.7, 112.5, 0.8], w: 1.6, h: 0.25, dome: 0.4 },
+  { side: 'F', poly: [111.6, 0.8, 111.8, 6.0, 110.2, 6.3, 108.7, 5.8, 108.5, 0.8], w: 1.6, h: 0.25, dome: 0.4 },
   // latissimus dorsi: a broad sheet from the lower back up to the armpit (its edge shows as the flare under the arm)
-  { side: 'B', poly: [134.4, 14.0, 130.4, 12.0, 127.0, 8.4, 125.6, 5.4, 112.0, 4.8, 107.6, 5.4, 107.2, 9.0, 109.6, 11.6, 113.0, 13.2, 124.0, 14.2], w: 4.6, h: 1.2, dome: 0.5 },
+  { side: 'B', poly: [134.4, 14.0, 130.4, 12.0, 127.0, 8.4, 125.6, 5.4, 114.0, 4.8, 111.4, 6.4, 111.0, 9.6, 112.4, 12.0, 115.0, 13.4, 124.0, 14.2], w: 4.6, h: 1.2, dome: 0.5 },
   // the shoulder blade (the muscles over it), the erector muscles beside the spine
   { side: 'B', poly: [139.4, 5.4, 140.0, 12.0, 138.0, 16.0, 131.0, 15.0, 126.8, 8.2, 128.0, 5.6, 134.0, 5.0], w: 3.0, h: 1.1, dome: 0.5 },
-  { side: 'B', poly: [124.0, 1.2, 125.0, 3.4, 114.0, 4.6, 106.0, 4.8, 102.4, 3.6, 102.4, 1.2, 112.0, 1.0], w: 3.0, h: 1.1, dome: 0.6 },
+  { side: 'B', poly: [124.0, 1.4, 125.0, 3.6, 114.0, 4.8, 106.0, 4.8, 102.6, 3.8, 103.0, 1.4, 112.0, 1.2], w: 3.0, h: 1.1, dome: 0.6 },
 ];
 // muscles: an ellipsoid lying on the core's wall at (y, z): thin half size t (out of the wall), a along its fibres, b across them; the fibres run
 // ang degrees from lateral toward up; it sits bury cm into the wall; k = the blend with what it meets
@@ -443,8 +447,8 @@ const TORSO_MUSCLES = [
 const PEC = [134.0, 13.0], LAT = [135.0, 13.0];
 const TORSO_RIDGES = [
   // pectoralis major: a fan of fibres from the collarbone and the breastbone to the arm
-  { side: 'F', P: [101.0, 12.4, 104.0, 14.8, 106.2, 15.4], r: 2.0, h: 0.2, k: 1.4 },   // iliac crest (front part)
-  { side: 'B', P: [106.2, 15.4, 105.4, 12.0, 103.0, 8.0, 100.4, 5.2], r: 2.0, h: 0.18, k: 1.4 },   // (back part, to the back of the pelvis)
+  { side: 'F', P: [101.0, 12.4, 104.0, 14.4, 106.2, 15.0], r: 2.6, h: 0.1, k: 2.2 },   // iliac crest (front part)
+  { side: 'B', P: [106.2, 15.0, 105.4, 12.0, 103.0, 8.0, 100.4, 5.2], r: 2.6, h: 0.08, k: 2.2 },   // (back part, to the back of the pelvis)
   // serratus anterior: three finger-like slips on the side of the ribs, under the lower border of the pectoral muscle
   { side: 'F', P: [124.8, 13.4, 121.8, 12.4], r: 1.3, h: 0.06, k: 0.9 },
   { side: 'F', P: [121.8, 13.9, 118.8, 12.9], r: 1.3, h: 0.06, k: 0.9 },
@@ -462,15 +466,12 @@ const TORSO_GROOVES = [
   { side: 'F', P: [100.4, 12, 96, 9, 91.5, 5.5, 88, 2.6], r: 2.8, h: 0.22, k: 2.0 },     // inguinal fold
   { side: 'F', P: [142.0, 0, 123.5, 0], r: 2.6, h: 0.16, lift: 1.3, k: 2.0 },                    // the shallow furrow over the breastbone between the two pectoral muscles
   { side: 'F', P: [118.5, 0, 109.5, 0], r: 2.0, h: 0.07, lift: 0.6, k: 1.6 },                    // linea alba (two pieces, the navel between them)
-  { side: 'F', P: [105.65, 0, 105.7, 0], r: 1.1, h: 0.55, lift: 0.6, k: 0.6 },              // navel
-  { side: 'F', P: [115.4, 1.8, 115.0, 5.0], r: 1.4, h: 0.1, lift: 0.6, k: 1.2 },          // tendinous intersections of the rectus
-  { side: 'F', P: [111.6, 1.8, 111.2, 5.2], r: 1.4, h: 0.1, lift: 0.6, k: 1.2 },
-  { side: 'F', P: [108.0, 1.8, 107.8, 5.0], r: 1.4, h: 0.08, lift: 0.6, k: 1.2 },
+  { side: 'F', P: [105.65, 0, 105.7, 0], r: 1.2, h: 0.62, lift: 0.4, k: 0.7 },              // navel
   { side: 'F', P: [144.6, 0, 143.4, 0], r: 1.5, h: 0.6, lift: 1.0, k: 1.2 },                // notch of the breastbone
   { side: 'F', P: [120.6, 1.2, 119.6, 4.8, 116.8, 9.3, 112.4, 13.0, 108.6, 15.2], r: 2.6, h: 0.18, k: 2.2 },   // under the costal margin
-  { side: 'B', P: [146, 0, 94, 0], r: 1.0, h: 0.7, lift: 0.3, k: 0.7 },                    // spine furrow
-  { side: 'B', P: [98.6, 4.4, 98.65, 4.4], r: 2.0, h: 0.1, lift: 0.8, k: 1.6 },            // dimples of Venus (over the back of the pelvis)
-  { side: 'B', P: [96.5, 0, 92.0, 0, 86.0, 0], r: 1.2, h: [0.6, 2.0], k: 1.0 },            // cleft between the buttocks
+  { side: 'B', P: [146, 0, 105, 0], r: 1.8, h: 0.22, lift: 0.3, k: 1.4 },                    // spine furrow (a soft groove between the erector muscles)
+  { side: 'B', P: [98.6, 4.4, 98.65, 4.4], r: 1.4, h: 0.3, lift: 0.8, k: 1.2 },            // dimples of Venus (over the back of the pelvis)
+  { side: 'B', P: [93.0, 0, 90.0, 0, 86.0, 0], r: 2.0, h: [0.0, 2.0], k: 1.6 },            // cleft between the buttocks
 ];
 
 // the torso's data (all sizes in cm, scaled with the stature). Core knots [y, xF (front at the midline), xB (back at the midline), xW (x of the
@@ -488,10 +489,10 @@ function torsoPiece(F, s) {
     [97.0, -12.0, 10.2, 0.0, 16.3, 2.5, 2.4],
     [101.0, -12.8, 10.3, 0.0, 16.3, 2.6, 2.4],
     [F.waistHeight / s, -13.4, 10.6, -0.2, F.waistBreadth / 2 / s, 2.7, 2.4],
-    [108.0, -13.0, 10.9, -0.3, 15.5, 2.7, 2.4],
-    [110.5, -12.8, 11.2, -0.3, 14.4, 2.7, 2.4],
-    [112.8, -12.6, 11.3, -0.3, 13.8, 2.7, 2.4],
-    [115.0, -12.4, 11.4, -0.2, 14.0, 2.7, 2.4],
+    [108.0, -13.0, 10.9, -0.3, 15.9, 2.7, 2.4],
+    [110.5, -12.8, 11.2, -0.3, 15.1, 2.7, 2.4],
+    [112.8, -12.6, 11.3, -0.3, 14.3, 2.7, 2.4],
+    [115.0, -12.4, 11.4, -0.2, 13.9, 2.7, 2.4],
     [117.5, -12.7, 11.5, -0.1, 14.8, 2.7, 2.4],
     [120.0, -12.7, 11.6, 0.0, 15.0, 2.7, 2.4],
     [125.0, -12.2, 11.8, 0.0, 14.5, 2.7, 2.4],
