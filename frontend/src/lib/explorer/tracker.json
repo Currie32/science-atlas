@@ -75,8 +75,8 @@
       "title": "Turning feels the same at every level",
       "plan": "plans/free-exploration/camera-feel.md",
       "summary": "Owner 14 Dec: rotating at the body level is bad and too fast at times; the camera code should generalize to all levels. A mouse turns 2 pi per canvas height about the point under the cursor, so a press on a hand swings the body off screen. One rule for mouse and finger at every level, measured before and after.",
-      "step": "merged",
-      "activity": "Merged: one turn rule (half a turn per view height for mouse and finger, capped step); the view turns about the place's centre while it is in the middle, so body, brain and cell stay centred",
+      "step": "live",
+      "activity": "Live: one turn rule for mouse and finger at every level; body, brain and cell stay centred while you turn",
       "updated": "14 Dec 2026"
     }
   ],
