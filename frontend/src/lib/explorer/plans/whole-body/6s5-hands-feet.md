@@ -21,7 +21,7 @@ The owner (14 Dec 2026, chat): "The body still isn't very realistic. Look at the
 
 ## Acceptance (verify more than before)
 - All body and skin tests pass (as 6s2's list, plus the new ones above).
-- Shots at 1100x820 with the UI hidden, before (your worktree first) and after: the hand from the back, the palm, the thumb side, the little-finger side, from below (fingertips); the foot from above, the inner side, the outer side, the front (toes); and the whole body at the default view. Coordinator's script: `/tmp/claude-0/-home-user-science-atlas/ab70ddef-f54e-5c40-9f1b-e1bcba43489d/scratchpad/shoot-body.mjs` (copy it; point its imports at your worktree; the body faces -x).
+- Shots at 1100x820 with the UI hidden, before (your worktree first) and after: the hand from the back, the palm, the thumb side, the little-finger side, from below (fingertips); the foot from above, the inner side, the outer side, the front (toes); and the whole body at the default view. Script: `frontend/scripts/shoot-body.mjs` (views `hand`, and add your own to its table; the body faces -x).
 - In the report, one line per after-shot: what a person would see wrong compared with photos of a relaxed adult male hand and foot. Fix what you can before reporting; do not report done while the fingers read as parallel tubes or the toes as one paddle.
 - `npm run heavy -- npx vitest related --run` on the changed files; eslint clean; label checker on `body` at `--sizes=1100x820` (one call, `gtimeout 2400`, pass the URL).
 - Dropped: other places, build.
@@ -32,4 +32,4 @@ The owner (14 Dec 2026, chat): "The body still isn't very realistic. Look at the
 - `levels/body/skin.js`: `CELL` 0.25 cm, `SLAB` 12 cm, grid `SHIFT` [0.0611, 0.0407, 0.0523] (6s2).
 
 ## Rules
-The brief rules (the explorer-step agent type has them). Port 5243. Heavy jobs through the lock; no npm install; nothing in /tmp except reading the coordinator's script (TMPDIR=.claude/worktrees/checks/chrome-tmp); stage named paths; `git -c core.hooksPath=/dev/null commit`. Don't merge, push or deploy; do not move the tracker. Stop every server and Chrome you start, before you report.
+The brief rules (the explorer-step agent type has them). Port 5243. Heavy jobs through the lock; no npm install; nothing in /tmp (TMPDIR=.claude/worktrees/checks/chrome-tmp); stage named paths; `git -c core.hooksPath=/dev/null commit`. Don't merge, push or deploy; do not move the tracker. Stop every server and Chrome you start, before you report.
