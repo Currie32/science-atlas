@@ -149,3 +149,6 @@ Short dated entries, newest first within each group. Each has the decision, why,
 
 ### 2026-12-14: the body's skin made realistic before the organs; the phone camera's feel
 - **Decision.** Asked whether the mannequin-like skin of `#body` (6c1) should be improved before the chest organs (6e), the owner said: "Yes make it more realistic." Steps 6s1 (head, neck, shoulders, trunk) and 6s2 (hands, feet) come before 6e. The same message: "moving the camera on my phone can be too sensitive and not move in the expected way" (step touch-orbit-feel).
+
+### 2026-12-14: remove everything about diseases (later)
+- **Decision.** The owner: "Add to the plan to remove anything related to diseases. We'll get to that later". Queued as tracker item `remove-disease` (plan `plans/cleanup/remove-disease.md`) after the whole-body items; not started. Open: delete from the repo, or only take off the site.
