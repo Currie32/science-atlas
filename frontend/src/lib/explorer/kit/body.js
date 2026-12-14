@@ -106,7 +106,7 @@ function chainSd(a, b, c, ch) {
 function nailOf(ch, s) {
   const g = ch.seg[ch.seg.length - 1], q = 0.5, rb = g.r0[0] + (g.r1[0] - g.r0[0]) * q, rk = g.r0[2] + (g.r1[2] - g.r0[2]) * q;
   const o = [0, 1, 2].map(k => g.A[k] + g.d[k] * g.L * q - g.m[k] * (rk * 0.95));
-  return { o, d: g.d, s: g.s, m: g.m, r: [Math.min(0.9 * s, g.L * 0.32), rb * 0.8, 0.2 * s] };
+  return { o, d: g.d, s: g.s, m: g.m, r: [Math.min(0.9 * s, g.L * 0.32), rb * 0.8, 0.17 * s] };
 }
 // a finger: its MCP joint at (a0, b0, c0), segments lens, each segment turned from the one before by bends (degrees, toward the palm), the whole drifting sideways
 // by `lean` per unit length; sec = rows [half width, pad depth, back depth] for the 4 joints (MCP, PIP, DIP, tip); the shaft between two joints is thinner than its joints
@@ -153,7 +153,7 @@ function handPiece(wrist, u, F, s) {
   // the thumb: its metacarpal inside the thenar pad, rising at the side of the palm, then two visible segments; it points forward (-b) and down the hand, its pad toward the
   // fingers (+b), its nail facing sideways (-b): a quarter turn from the fingers' nails
   const tn = [[1.7, -2.0, 0.9], [3.5, -3.3, 1.4], [5.5, -4.7, 1.7], [7.4, -5.5, 1.9], [9.3, -6.1, 2.0], [10.8, -6.4, 2.0], [12.3, -6.6, 1.85]].map(p => p.map(v => v * s));
-  const tr = [[1.6, 1.3, 1.2], [1.5, 1.2, 1.1], [1.3, 1.15, 1.05], [1.15, 1.08, 0.92], [1.2, 1.05, 0.98], [1.1, 1.05, 0.6], [0.8, 0.9, 0.45]].map(r => r.map(v => v * s));
+  const tr = [[1.6, 1.3, 1.2], [1.5, 1.2, 1.1], [1.25, 1.1, 1.0], [1.08, 1.0, 0.88], [1.12, 1.0, 0.92], [1.02, 1.0, 0.58], [0.76, 0.86, 0.44]].map(r => r.map(v => v * s));
   const thumbCh = chain(tn, tr, [0, 0.92, 0.38]);
   return {
     o: [...wrist], u: [...u], w, HL, HB, s, yTop: wrist[1] + 3.5 * s,
@@ -215,7 +215,7 @@ export function handSd(x, y, az, H) {
 function footPiece(ankle, F, s) {
   const FL = F.footLength, FB = F.footBreadth, heelX = ankle[0] + 4.9 * s;
   // the body of the foot: knots [f, half width, height of the top, centre of the section across], a smooth curve through them (no steps)
-  const body = curveRows([[0.8, 2.2, 3.6, 0], [1.6, 2.8, 5.6, 0], [3.0, 3.1, 6.7, 0], [7.0, 3.35, 7.7, -0.1], [10.5, 3.75, 7.3, -0.25], [14.0, 4.4, 6.0, -0.35], [17.0, FB / s / 2 - 0.2, 4.7, -0.4], [19.5, FB / s / 2 - 0.1, 3.6, -0.45], [21.2, FB / s / 2 - 0.4, 2.6, -0.5], [22.5, FB / s / 2 - 1.3, 1.9, -0.6]]
+  const body = curveRows([[0.8, 2.2, 3.6, 0], [1.6, 2.8, 5.6, 0], [3.0, 3.1, 6.7, 0], [7.0, 3.35, 7.7, -0.1], [10.5, 3.75, 7.4, -0.25], [14.0, 4.4, 6.5, -0.35], [17.0, FB / s / 2 - 0.2, 5.0, -0.4], [19.5, FB / s / 2 - 0.1, 3.6, -0.45], [21.2, FB / s / 2 - 0.4, 2.6, -0.5], [22.5, FB / s / 2 - 1.3, 1.9, -0.6]]
     .map(k => [k[0] * s, k[1] * s, k[2] * s, k[3] * s]));
   // toes: [f of the first joint, g, f of the tip (the end of its cap), size, the lift of the middle joints above the straight line, the toe's section rows at the base, the middle joint, the joint before the tip, the tip]
   // (half width, depth on the sole side, depth on top). The first joints lie on an oblique line (the second toe's furthest forward, the fifth's furthest back)

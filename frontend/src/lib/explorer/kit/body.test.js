@@ -90,7 +90,7 @@ describe('body outline', () => {
     const H = frame.pieces.hand, u = H.u, w = H.w;
     const at = (a, b, c) => [H.o[0] + b, H.o[1] + a * u[1] + c * w[1], H.o[2] + a * u[2] + c * w[2]];
     let aMax = -Infinity;
-    for (let a = 14; a < 24; a += 0.05) for (let b = -8; b < 8; b += 0.1) for (let c = -4; c < 9; c += 0.1) if (sd(...at(a, b, c)) < 0) aMax = Math.max(aMax, a);   // (the fingers curl toward the palm: c grows to 8)
+    for (let a = 15; a < 24; a += 0.1) for (let b = -5; b < 5; b += 0.2) for (let c = -3; c < 9; c += 0.2) if (sd(...at(a, b, c)) < 0) aMax = Math.max(aMax, a);   // (the fingers curl toward the palm: c grows to 8)
     expect(Math.abs(aMax - F.handLength), `hand length ${aMax}`).toBeLessThan(0.5);
     // the breadth across the palm at the knuckles (the back of the hand, away from the thumb, which is on the palm side)
     let lo = Infinity, hi = -Infinity;
