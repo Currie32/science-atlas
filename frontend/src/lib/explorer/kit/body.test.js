@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { bodyFrame, bodySd, headFrame, brainAnchor, FIG, BRAIN_UNITS, BRAIN_CM_PER_UNIT } from './body.js';
 import { brainGeometry, HEMI_CM_PER_UNIT } from './brain.js';
+import { tubeSd } from './sdf.js';
 import BODY from '../../../knowledge/figures/body.json';
 
 const frame = bodyFrame();
@@ -58,7 +59,7 @@ describe('the brain box is the built brain', () => {
 describe('body outline', () => {
   it('the top of the head is at the stature (1 cm) and the soles at y = 0 (0.5 cm)', () => {
     expect(Math.abs(topAt(frame.vertex[0], 0) - F.stature)).toBeLessThan(1);
-    expect(Math.abs(bottomAt(L.sole[0], L.sole[2]))).toBeLessThan(0.5);
+    expect(Math.abs(bottomAt(L.sole[0], L.sole[2], -1))).toBeLessThan(0.5);
     expect(bottomAt(-4, 0, 0, 30)).toBe(Infinity);   // nothing under the soles or between the feet
   });
   it('head height, shoulder width, hip width and chest depth are within 5 % of the survey', () => {
@@ -84,13 +85,59 @@ describe('body outline', () => {
     expect(within(L.knee[1] - L.outerAnkle[1], F.kneeHeight - F.ankleHeight, 0.05)).toBe(true);    // shank
     // the arm is 15 degrees from the vertical
     const d = frame.arm.dir; expect(Math.atan2(d[2], -d[1]) * 180 / Math.PI).toBeCloseTo(15, 6);
-    // the hand ends at the fingertip, the foot is one foot long
-    const a = [(L.wrist[0]), L.wrist[1] + d[1] * 1, L.wrist[2] + d[2] * 1];
-    const along = reach(a, [0, d[1], d[2]]) + 1;
-    expect(within(along, F.handLength, 0.05), `hand ${along}`).toBe(true);
+  });
+  it('the hand: wrist to the tip of the middle finger is handLength (along the arm, 0.5 cm), the palm is handBreadth wide at the knuckles (0.5 cm), the fingers are separate and the thumb is forward', () => {
+    const H = frame.pieces.hand, u = H.u, w = H.w;
+    const at = (a, b, c) => [H.o[0] + b, H.o[1] + a * u[1] + c * w[1], H.o[2] + a * u[2] + c * w[2]];
+    let aMax = -Infinity;
+    for (let a = 14; a < 24; a += 0.05) for (let b = -3; b < 3; b += 0.1) for (let c = -3; c < 4; c += 0.1) if (sd(...at(a, b, c)) < 0) aMax = Math.max(aMax, a);
+    expect(Math.abs(aMax - F.handLength), `hand length ${aMax}`).toBeLessThan(0.5);
+    // the breadth across the palm at the knuckles (the back of the hand, away from the thumb, which is on the palm side)
     let lo = Infinity, hi = -Infinity;
-    for (let x = -40; x < 30; x += 0.05) if (sd(x, 3.8, L.ankle[2]) < 0) { lo = Math.min(lo, x); hi = Math.max(hi, x); }
-    expect(within(hi - lo, F.footLength, 0.05), `foot ${hi - lo}`).toBe(true);
+    for (let a = 6.8; a < 8.0; a += 0.1) for (let b = -7; b < 7; b += 0.05) for (let c = -1.2; c <= 0.4; c += 0.2) if (sd(...at(a, b, c)) < 0) { lo = Math.min(lo, b); hi = Math.max(hi, b); }
+    expect(Math.abs(hi - lo - F.handBreadth), `hand breadth ${hi - lo}`).toBeLessThan(0.5);
+    // the four fingers are apart 4 cm past the knuckles: 4 separate runs across the hand
+    let runs = 0;
+    for (let c = -1; c <= 5; c += 0.5) { let n = 0, inside = false; for (let b = -6; b < 6; b += 0.05) { const i = sd(...at(12, b, c)) < 0; if (i && !inside) n++; inside = i; } runs = Math.max(runs, n); }
+    expect(runs).toBe(4);
+    // the thumb is on the front side (-x), pointing forward and in: its tip is 3 cm or more in front of the hand's middle line, inside the outline
+    const tp = H.thumb.tip; expect(tp[1]).toBeLessThan(-3);
+    expect(sd(...at(tp[0], tp[1], tp[2]))).toBeLessThan(0);
+  });
+  it('the hand does not touch the thigh (at least 0.5 cm), and is not inside the trunk', () => {
+    const H = frame.pieces.hand, u = H.u, w = H.w, P = frame.pieces.leg;
+    let least = Infinity;
+    for (let a = -1; a < 20; a += 0.4) for (let b = -6; b < 6; b += 0.4) for (let c = -3; c < 4; c += 0.4) {
+      const p = [H.o[0] + b, H.o[1] + a * u[1] + c * w[1], H.o[2] + a * u[2] + c * w[2]];
+      if (sd(...p) < 0.2 && p[1] < 100) least = Math.min(least, tubeSd(p[0], p[1], p[2], P.P, P.R));
+    }
+    expect(least).toBeGreaterThanOrEqual(0.5);
+  });
+  it('the foot: heel to the longest toe is footLength, the ball is footBreadth wide, the ankle bones are bimalleolarBreadth apart (0.5 cm), the sole is flat on y = 0', () => {
+    const Fp = frame.pieces.foot, z0 = Fp.z0;
+    let lo = Infinity, hi = -Infinity, ymin = Infinity;
+    for (let x = -30; x < 12; x += 0.05) for (let z = z0 - 6; z <= z0 + 6; z += 0.2) for (let y = 0.1; y < 3; y += 0.2) if (sd(x, y, z) < 0) { lo = Math.min(lo, x); hi = Math.max(hi, x); }
+    expect(Math.abs(hi - lo - F.footLength), `foot ${hi - lo}`).toBeLessThan(0.5);
+    for (let x = lo; x < hi; x += 0.5) for (let z = z0 - 6; z <= z0 + 6; z += 0.5) for (let y = -0.5; y < 0.5; y += 0.05) if (sd(x, y, z) < 0) ymin = Math.min(ymin, y);
+    expect(Math.abs(ymin)).toBeLessThan(0.2);
+    // the breadth at the ball (the metatarsal heads, 18.4 cm from the back of the heel)
+    let zl = Infinity, zh = -Infinity;
+    for (let x = Fp.heelX - 19.0; x < Fp.heelX - 17.8; x += 0.1) for (let z = z0 - 7; z <= z0 + 7; z += 0.05) for (let y = 0.2; y < 3; y += 0.2) if (sd(x, y, z) < 0) { zl = Math.min(zl, z); zh = Math.max(zh, z); }
+    expect(Math.abs(zh - zl - F.footBreadth), `foot breadth ${zh - zl}`).toBeLessThan(0.5);
+    // the ankle bones: the widest the leg gets across between 5 and 11 cm up, near the ankle
+    let bl = Infinity, bh = -Infinity;
+    for (let y = 5; y < 11; y += 0.25) for (let x = -3; x < 6; x += 0.25) for (let z = z0 - 6; z <= z0 + 6; z += 0.05) if (sd(x, y, z) < 0) { bl = Math.min(bl, z); bh = Math.max(bh, z); }
+    expect(Math.abs(bh - bl - F.bimalleolarBreadth), `bimalleolar ${bh - bl}`).toBeLessThan(0.5);
+    // the inner ankle bone is higher and further forward than the outer one
+    const [lat, med] = Fp.ankleBones;
+    expect(med[1]).toBeGreaterThan(lat[1]); expect(med[0]).toBeGreaterThan(lat[0]);   // f grows toward the toes (forward)
+    // the arch: the sole is off the floor on the inner side of the midfoot and on the floor along the outer border
+    expect(bottomAt(Fp.heelX - 10.8, z0 - 2.4, 0, 8)).toBeGreaterThan(1.0);
+    expect(Math.abs(bottomAt(L.sole[0], L.sole[2], -1, 8))).toBeLessThan(0.3);
+    // five toes: five separate runs across the foot, 4.5 cm behind the tip of the big toe
+    let runs = 0;
+    for (let fx = 20.5; fx < 25; fx += 0.25) for (let y = 0.3; y < 1.2; y += 0.1) { let n = 0, inside = false; for (let z = z0 - 7; z < z0 + 7; z += 0.05) { const i = sd(Fp.heelX - fx, y, z) < 0; if (i && !inside) n++; inside = i; } runs = Math.max(runs, n); }
+    expect(runs).toBe(5);
   });
   it('is symmetric in z', () => {
     for (let i = 0; i < 400; i++) {

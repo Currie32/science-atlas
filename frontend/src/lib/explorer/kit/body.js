@@ -155,11 +155,11 @@ function footPiece(ankle, F, s) {
     .map(k => k.map(v => v * s));
   // toes [f of the base, g of the base, tip's reach from the heel back, g of the tip, radii base, joint, tip, lift of the middle joint]
   const spec = [
-    [19.0, -3.7, FL / s, -3.9, [1.50, 1.25, 1.05], 0.05],
-    [19.7, -1.75, FL / s - 0.6, -1.85, [1.0, 0.88, 0.76], 0.30],
-    [19.1, 0.0, FL / s - 2.2, 0.0, [0.96, 0.82, 0.70], 0.28],
-    [18.2, 1.7, FL / s - 3.6, 1.85, [0.9, 0.76, 0.64], 0.25],
-    [17.0, 3.35, FL / s - 5.0, 3.5, [0.84, 0.70, 0.58], 0.22],
+    [19.0, -3.95, FL / s, -4.15, [1.42, 1.2, 1.02], 0.05],
+    [19.7, -1.8, FL / s - 0.6, -1.9, [1.04, 0.9, 0.76], 0.30],
+    [19.1, 0.05, FL / s - 2.2, 0.05, [1.0, 0.84, 0.7], 0.28],
+    [18.2, 1.8, FL / s - 3.6, 1.95, [0.94, 0.78, 0.64], 0.25],
+    [17.0, 3.5, FL / s - 5.0, 3.65, [0.88, 0.72, 0.58], 0.22],
   ];
   const toes = spec.map(([f0, g0, f1, g1, r, lift]) => {
     const rt = r[2] * s, fb = f0 * s, ft = f1 * s - rt;
@@ -191,11 +191,12 @@ function footSd(x, y, az, Fp, s) {
   const K = Fp.body, f0 = K[0][0], f1 = K[K.length - 1][0], fc = f < f0 ? f0 : f > f1 ? f1 : f;
   let i = 0; while (i < K.length - 2 && fc > K[i + 1][0]) i++;
   const t = sstep((fc - K[i][0]) / (K[i + 1][0] - K[i][0])), hw = K[i][1] + (K[i + 1][1] - K[i][1]) * t, top = K[i][2] + (K[i + 1][2] - K[i][2]) * t, gc = K[i][3] + (K[i + 1][3] - K[i][3]) * t;
-  const rr = Math.min(hw, top / 2) * 0.85, qg = Math.abs(g - gc) - hw + rr, qy = Math.abs(y - top / 2) - top / 2 + rr;
+  // the corners: tight at the sole (the outer border lies on the floor), round on top; one radius that changes smoothly with height
+  const rr = (0.8 + (Math.min(hw, top / 2) * 0.9 - 0.8) * sstep(y / top)) * s, qg = Math.abs(g - gc) - hw + rr, qy = Math.abs(y - top / 2) - top / 2 + rr;
   const sec = Math.hypot(qg > 0 ? qg : 0, qy > 0 ? qy : 0) + Math.min(Math.max(qg, qy), 0) - rr;
   const ex = f < f0 ? f0 - f : f > f1 ? f - f1 : 0;
   d = smin(d, ex === 0 ? sec : Math.sqrt(Math.max(sec, 0) ** 2 + ex * ex), 1.0 * s);
-  for (const tj of Fp.toes) d = smin(d, tubeSd(f, y, g, tj.P, tj.R), 0.45 * s);
+  for (const tj of Fp.toes) d = smin(d, tubeSd(f, y, g, tj.P, tj.R), 0.8 * s);
   for (const e2 of Fp.ankleBones) d = smin(d, ellipsoid(f, y, g, e2[0], e2[1], e2[2], e2[3], e2[4], e2[5]), 0.6 * s);
   const ar = Fp.arch;
   d = smax(d, -ellipsoid(f, y, g, ar[0], ar[1], ar[2], ar[3], ar[4], ar[5]), 0.9 * s);
@@ -314,7 +315,7 @@ export function bodyFrame(params = {}) {
     landmarks: {
       acromion, shoulder: P0, elbow, wrist, fingertip, hip, knee, ankle,
       trochanter: [0, F.trochanterionHeight, F.hipBreadth / 2], outerKnee: [knee[0], F.kneeHeight, knee[2] + 5.3 * s], outerAnkle: [ankle[0], F.ankleHeight, ankle[2] + 3.7 * s],
-      sole: [pieces.foot.heelX - F.footLength / 2, 0, ankle[2]], heel: [pieces.foot.heelX, 0, ankle[2]], toe: [pieces.foot.heelX - F.footLength, 0, ankle[2]],
+      sole: [pieces.foot.heelX - 11 * s, 0, ankle[2] + 2.9 * s], heel: [pieces.foot.heelX, 0, ankle[2]], toe: [pieces.foot.heelX - F.footLength, 0, ankle[2]],
     },
     arm: { dir: [0, dy, dz], abductionDeg: FIG.armAbduction },
     head: { cranium: pieces.cranium, face: pieces.face },

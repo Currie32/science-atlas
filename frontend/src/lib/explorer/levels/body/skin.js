@@ -11,14 +11,17 @@ await MeshoptSimplifier.ready;
 export const CELL = 0.25;                    // cm: the marching cubes grid (a power of two: every grid position is exact, so the slabs weld)
 export const SLAB = 12;                      // cm of height per slab (48 cells)
 const BLOCK = 1;                             // cm: the field is evaluated in full only within BAND of the skin (see banded)
-const BAND = 1.5;
+export const BAND = 1.5;
+// The grid is laid over the body shifted by this much (cm), and the vertices are shifted back: so no grid node lies exactly on a feature of the body
+// (a toe resting on the floor, a round finger at a grid plane), where marching cubes makes zero-area triangles that are not closed.
+export const SHIFT = [0.0611, 0.0407, 0.0523];
 export const BOX = { min: [-24, -1, -46], max: [20, 179, 46] };   // the grid; the outline must stay inside (checked below)
 export const ERROR = 0.05;                   // cm (0.5 mm): the simplifier's largest distance from the meshed surface
 
 // The field with its far part left out: in a block of BLOCK cm the field is evaluated once at the block's centre, and when that is farther
 // than BAND from the skin the whole block is taken as that one value (it can only matter for its sign: no skin passes through the block).
 // Near the skin the field is the true one, so the mesh is the same as from the full field, with one grid for the whole body.
-function banded(sd, box) {
+export function banded(sd, box) {
   const n = [0, 1, 2].map(k => Math.ceil((box.max[k] - box.min[k]) / BLOCK) + 1), cache = new Float32Array(n[0] * n[1] * n[2]).fill(NaN);
   return (x, y, z) => {
     const i = Math.floor((x - box.min[0]) / BLOCK), j = Math.floor((y - box.min[1]) / BLOCK), k = Math.floor((z - box.min[2]) / BLOCK);
@@ -29,9 +32,55 @@ function banded(sd, box) {
   };
 }
 
+// Marching cubes (sdfGeometry) turns each triangle to face along the field's gradient, which fails where the field has a sharp crease (the
+// midline between the thighs, a carved eye socket): neighbouring triangles then disagree and the mesh is not closed (an edge used twice in the
+// same direction). Here the triangles are turned to agree with their neighbours across every edge that has exactly two triangles, and each
+// connected piece is then turned as a whole to face outward (the field's gradient, tested on a sample of its triangles).
+// tri: flat array of triangle vertex indices (changed in place); P: Float32Array of positions; sd: the field. Returns the number of triangles turned.
+function orient(tri, P, sd) {
+  const T = tri.length / 3, N = P.length / 3;
+  const ends = new Map();
+  for (let t = 0; t < T; t++) for (let k = 0; k < 3; k++) {
+    const a = tri[3 * t + k], b = tri[3 * t + (k + 1) % 3], key = (a < b ? a : b) * N + (a < b ? b : a), e = 3 * t + k, got = ends.get(key);
+    if (got === undefined) ends.set(key, e); else if (typeof got === 'number') ends.set(key, [got, e]); else got.push(e);
+  }
+  const mate = new Int32Array(3 * T).fill(-1);
+  for (const v of ends.values()) if (typeof v !== 'number' && v.length === 2) { mate[v[0]] = v[1]; mate[v[1]] = v[0]; }
+  const sign = new Int8Array(T), comp = new Int32Array(T).fill(-1), queue = new Int32Array(T);
+  const dirOf = e => { const t = (e / 3) | 0, k = e % 3; return tri[3 * t + k] < tri[3 * t + (k + 1) % 3] ? 1 : -1; };
+  let turned = 0;
+  for (let t0 = 0, nc = 0; t0 < T; t0++) {
+    if (comp[t0] >= 0) continue;
+    let head = 0, tail = 0; queue[tail++] = t0; comp[t0] = nc; sign[t0] = 1;
+    while (head < tail) {
+      const t = queue[head++];
+      for (let k = 0; k < 3; k++) {
+        const e = 3 * t + k, m = mate[e]; if (m < 0) continue;
+        const t2 = (m / 3) | 0; if (comp[t2] >= 0) continue;
+        sign[t2] = -dirOf(e) * sign[t] * dirOf(m); comp[t2] = nc; queue[tail++] = t2;
+      }
+    }
+    // the piece's outward side: the field's gradient against the triangles' normals (a sample of at most 300 triangles, weighted by area)
+    let vote = 0; const step = Math.max(1, Math.floor(tail / 300)), h = 0.05;
+    for (let i = 0; i < tail; i += step) {
+      const t = queue[i], a = tri[3 * t] * 3, b = tri[3 * t + 1] * 3, c = tri[3 * t + 2] * 3;
+      const ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2];
+      const fx = uy * vz - uz * vy, fy = uz * vx - ux * vz, fz = ux * vy - uy * vx;
+      const x = (P[a] + P[b] + P[c]) / 3, y = (P[a + 1] + P[b + 1] + P[c + 1]) / 3, z = (P[a + 2] + P[b + 2] + P[c + 2]) / 3;
+      const gx = sd(x + h, y, z) - sd(x - h, y, z), gy = sd(x, y + h, z) - sd(x, y - h, z), gz = sd(x, y, z + h) - sd(x, y, z - h);
+      vote += sign[t] * (fx * gx + fy * gy + fz * gz) / (Math.hypot(gx, gy, gz) || 1);
+    }
+    if (vote < 0) for (let i = 0; i < tail; i++) sign[queue[i]] *= -1;
+    nc++;
+  }
+  for (let t = 0; t < T; t++) if (sign[t] < 0) { const b = tri[3 * t + 1]; tri[3 * t + 1] = tri[3 * t + 2]; tri[3 * t + 2] = b; turned++; }
+  return turned;
+}
+
 // -> { position: Float32Array, normal: Float32Array, index: Uint16Array | Uint32Array, stats }
-export function skinMesh(frame, { cell = CELL, slab = SLAB, box = BOX, error = ERROR } = {}) {
-  const sd = (x, y, z) => bodySd(x, y, z, frame);
+export function skinMesh(frame, { cell = CELL, slab = SLAB, box = BOX, error = ERROR, shift = SHIFT } = {}) {
+  const SHIFT = shift;
+  const sd0 = (x, y, z) => bodySd(x, y, z, frame), sd = (x, y, z) => bodySd(x + SHIFT[0], y + SHIFT[1], z + SHIFT[2], frame);
   const field = banded(sd, box);
   const pos = [], idx = new Map(), tri = [];   // welded: key of the three floats -> index
   const weld = (px, py, pz) => {
@@ -55,6 +104,7 @@ export function skinMesh(frame, { cell = CELL, slab = SLAB, box = BOX, error = E
   let lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
   for (let i = 0; i < P.length; i += 3) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], P[i + k]); hi[k] = Math.max(hi[k], P[i + k]); }
   for (let k = 0; k < 3; k++) if (lo[k] <= box.min[k] + cell || hi[k] >= box.max[k] - cell) throw new Error(`skin: the outline reaches the wall of the grid on axis ${k} (${lo[k]} .. ${hi[k]})`);
+  const turned = orient(I, P, sd);
   // simplify (a closed surface; the error is a distance in cm)
   const [simple, err] = MeshoptSimplifier.simplify(I, P, 3, 0, error, ['ErrorAbsolute']);
   // keep only the vertices still used, in order of first use
@@ -64,12 +114,12 @@ export function skinMesh(frame, { cell = CELL, slab = SLAB, box = BOX, error = E
   const position = new Float32Array(keep.length * 3), normal = new Float32Array(keep.length * 3);
   const h = 0.03;
   keep.forEach((v, i) => {
-    const x = P[v * 3], y = P[v * 3 + 1], z = P[v * 3 + 2];
-    let nx = sd(x + h, y, z) - sd(x - h, y, z), ny = sd(x, y + h, z) - sd(x, y - h, z), nz = sd(x, y, z + h) - sd(x, y, z - h);
+    const x = P[v * 3] + SHIFT[0], y = P[v * 3 + 1] + SHIFT[1], z = P[v * 3 + 2] + SHIFT[2];
+    let nx = sd0(x + h, y, z) - sd0(x - h, y, z), ny = sd0(x, y + h, z) - sd0(x, y - h, z), nz = sd0(x, y, z + h) - sd0(x, y, z - h);
     const l = Math.hypot(nx, ny, nz) || 1;
     position[i * 3] = x; position[i * 3 + 1] = y; position[i * 3 + 2] = z;
     normal[i * 3] = nx / l; normal[i * 3 + 1] = ny / l; normal[i * 3 + 2] = nz / l;
   });
   const index = keep.length < 65536 ? Uint16Array.from(out) : out;
-  return { position, normal, index, stats: { slabs, trianglesBefore: before, trianglesAfter: out.length / 3, verticesAfter: keep.length, simplifierError: err, min: lo, max: hi } };
+  return { position, normal, index, stats: { slabs, trianglesBefore: before, trianglesAfter: out.length / 3, verticesAfter: keep.length, turned, simplifierError: err, min: lo.map((v, k) => v + SHIFT[k]), max: hi.map((v, k) => v + SHIFT[k]) } };
 }
