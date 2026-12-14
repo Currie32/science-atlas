@@ -245,3 +245,55 @@ describe('body outline: the skin of step 6s1 (head, neck, trunk) against the sur
     expect(ytop).toBeGreaterThan(F.stature - F.vertexToEye);   // its top is level with the brow, above the eye's line
   });
 });
+
+describe('body outline: the torso of step 6s4 (surface anatomy of a lean adult man)', () => {
+  // x of the skin on the front (first inside, scanning from in front) or the back (scanning from behind) at height y and distance z from the midline
+  const front = (y, z) => { for (let x = -22; x < 0; x += 0.02) if (sd(x, y, z) < 0) return x; return NaN; };
+  const back = (y, z) => { for (let x = 22; x > 0; x -= 0.02) if (sd(x, y, z) < 0) return x; return NaN; };
+  const half = (y, x = -0.5) => { let t = 0; while (sd(x, y, t) < 0 && t < 60) t += 0.05; return t; };
+  it('the pectoral muscle is a flat fan, not a breast: it stands 1 to 3 cm in front of the ribs below its lower border, and no more than 2 cm in front of the breastbone', () => {
+    const over = front(118, 8.8) - front(127, 8.8);   // the front is toward -x: a positive number means the muscle is further forward
+    expect(over, `pectoral step ${over.toFixed(2)}`).toBeGreaterThan(1.0); expect(over).toBeLessThan(3.2);
+    const proud = front(129, 0) - front(129, 4.5);
+    expect(proud, `pectoral over the breastbone ${proud.toFixed(2)}`).toBeGreaterThan(0.3); expect(proud).toBeLessThan(2.0);   // there is a shallow groove over the breastbone between the muscles
+  });
+  it('the collarbones stand proud of the chest below and the neck base above them, with the notch of the breastbone between their inner ends', () => {
+    const yTop = (x, z, y0, y1) => { let t = y0; for (let y = y0; y <= y1; y += 0.02) if (sd(x, y, z) < 0) t = y; return t; };
+    // the skin at the collarbone's x (front) is above the skin 3 cm further out in front of the notch: a ridge
+    const notch = front(143.2, 0), medial = front(143.2, 2.6);
+    expect(notch - medial, `notch ${notch.toFixed(2)} collarbone end ${medial.toFixed(2)}`).toBeGreaterThan(0.4);   // the notch is behind the collarbone's end
+    // at a given depth in front, the highest skin over the collarbone is above the skin over the chest 3 cm below it
+    const x = front(143.6, 7) + 0.3, over = yTop(x, 7, 140, 147);
+    expect(over).toBeGreaterThan(143.0);
+    expect(front(140.0, 7)).toBeLessThan(front(143.6, 7) + 0.6);   // the chest just below the collarbone is in front of it (the infraclavicular slope forward), not behind it
+  });
+  it('the abdomen: a rectus panel with a midline groove and a navel, a waist narrower than the ribs and the hips, the groin lines to the pubis', () => {
+    const lineAlba = front(110, 0), panel = front(110, 2.6);
+    expect(lineAlba - panel, `linea alba ${(lineAlba - panel).toFixed(2)}`).toBeGreaterThan(0.1);   // the midline is behind the muscle (a groove; the front is toward -x)
+    const navel = front(F.waistHeight, 0), around = (front(F.waistHeight + 2.5, 0) + front(F.waistHeight - 2.5, 0)) / 2;
+    expect(navel - around, `navel ${(navel - around).toFixed(2)}`).toBeGreaterThan(0.3);   // the navel is a pit
+    const waist = Math.min(...[108, 110, 112, 114].map(y => half(y))), ribs = half(118), hips = half(F.iliocristaleHeight - 6);
+    expect(ribs - waist, `ribs ${ribs.toFixed(2)} waist ${waist.toFixed(2)}`).toBeGreaterThan(0.4);
+    expect(hips - waist, `hips ${hips.toFixed(2)} waist ${waist.toFixed(2)}`).toBeGreaterThan(1.0);
+    // the inguinal fold: the skin at the fold is behind the skin on either side (towards the thigh and towards the navel) along the way to the pubis
+    const fold = front(94, 7.6), muscle = front(94, 3.0), thigh = front(94, 10.4);
+    expect(fold - Math.min(thigh, muscle), `inguinal fold ${(fold - Math.min(thigh, muscle)).toFixed(2)}`).toBeGreaterThan(0.1);
+    // the costal margin: the ribs at the xiphoid stand in front of the soft belly just under them at the side
+    expect(front(111.5, 11.8) - front(121.0, 11.8), `rib edge ${(front(111.5, 11.8) - front(121.0, 11.8)).toFixed(2)}`).toBeGreaterThan(0.2);
+  });
+  it('the iliac crest shows at the side of the belly: the flank above it is narrower', () => {
+    expect(half(F.iliocristaleHeight + 0.3, 0.0) - half(F.iliocristaleHeight + 4.5, 0.0), 'the flank above the crest is narrower than the crest').toBeGreaterThan(0.3);
+  });
+  it('the back: the spine runs in a furrow between the erector muscles, the spine bows back over the ribs and forward over the loin, the shoulder blades and the latissimus show, the buttocks are two masses with a cleft', () => {
+    expect(back(112, 3.6) - back(112, 0), 'spine furrow').toBeGreaterThan(0.4);
+    expect(back(122, 0) - back(104, 0), 'thoracic kyphosis against lumbar lordosis').toBeGreaterThan(0.5);
+    expect(back(131, 9.5) - back(131, 15.2), 'shoulder blade stands out of the back').toBeGreaterThan(0.3);
+    expect(back(90, 8) - back(90, 0), 'cleft between the buttocks').toBeGreaterThan(1.5);
+    expect(back(90, 8) - back(106, 8), 'the buttock stands behind the loin').toBeGreaterThan(1.5);
+    expect(back(98.6, 4.4) - back(98.6, 7.4), 'dimples of Venus are not bumps').toBeLessThan(0.1);
+  });
+  it('the sides: the ribs are widest around the lower ribs and the chest narrows toward the armpit before the shoulder girdle begins', () => {
+    expect(half(118)).toBeGreaterThan(half(F.chestHeight) - 0.2);
+    expect(half(F.waistHeight)).toBeGreaterThan(half(112) + 0.8);
+  });
+});

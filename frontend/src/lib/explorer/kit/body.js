@@ -416,10 +416,8 @@ function buildTube(T, G, s, groove) {
 // small reliefs [kind, side F (front) / B (back) / A (all), in (y, |z|) cm, height h (negative = a dent)]
 const TORSO_RELIEF = [
   { k: 'bump', side: 'F', h: 0.3, c: [129.11, 9.8], r: [1.0, 1.0], rot: 0, p: 2 },        // nipple (at the height of chestHeight)
-  { k: 'bump', side: 'F', h: -1.0, c: [105.65, 0], r: [0.8, 0.8], rot: 0, p: 1 },          // navel (at the height of waistHeight)
   { k: 'bump', side: 'F', h: 0.5, c: [89.0, 0], r: [5.5, 6.5], rot: 0, p: 2 },               // pubic mound
   { k: 'bump', side: 'F', h: 0.35, c: [100.8, 12.4], r: [2.3, 2.3], rot: 0, p: 2 },          // anterior superior iliac spine
-  { k: 'bump', side: 'B', h: -0.4, c: [98.6, 4.4], r: [1.5, 1.5], rot: 0, p: 2 },          // dimple of Venus
 ];
 // muscles: an ellipsoid lying on the core's wall at (y, z): thin half size t (out of the wall), a along its fibres, b across them; the fibres run
 // ang degrees from lateral toward up; it sits bury cm into the wall; k = the blend with what it meets
@@ -432,12 +430,13 @@ const TORSO_MUSCLES = [
 const PEC = [134.0, 13.0], LAT = [135.0, 13.0];
 const TORSO_RIDGES = [
   // pectoralis major: a fan of fibres from the collarbone and the breastbone to the arm
-  { side: 'F', P: [140.2, 2.2, 138.0, 8.0, ...PEC], r: 3.4, h: [0.6, 0.4], k: 3.4 },
-  { side: 'F', P: [135.4, 1.8, 134.4, 8.0, ...PEC], r: 3.4, h: [1.3, 0.8], k: 3.4 },
-  { side: 'F', P: [131.0, 1.8, 131.0, 8.0, ...PEC], r: 3.4, h: [1.7, 1.0], k: 3.4 },
-  { side: 'F', P: [126.4, 1.8, 127.0, 8.0, 129.5, 11.5, ...PEC], r: 3.4, h: [1.9, 1.1], k: 3.4 },
-  { side: 'F', P: [122.0, 1.8, 123.0, 6.5, 126.5, 11.0, ...PEC], r: 3.4, h: [2.0, 1.2], k: 3.4 },
-  { side: 'F', P: [101.0, 12.4, 104.0, 14.8, 106.2, 15.4], r: 1.6, h: 0.35, k: 1.4 },   // iliac crest
+  { side: 'F', P: [141.0, 2.6, 139.2, 8.0, ...PEC], r: 3.4, h: [1.0, 0.6], k: 3.8 },
+  { side: 'F', P: [135.4, 1.8, 134.4, 8.0, ...PEC], r: 3.4, h: [1.2, 0.8], k: 3.8 },
+  { side: 'F', P: [131.0, 1.8, 131.0, 8.0, ...PEC], r: 3.4, h: [1.5, 1.0], k: 3.8 },
+  { side: 'F', P: [126.4, 1.8, 127.0, 8.0, 129.5, 11.5, ...PEC], r: 3.4, h: [1.7, 1.1], k: 3.8 },
+  { side: 'F', P: [122.0, 1.8, 123.0, 6.5, 126.5, 11.0, ...PEC], r: 3.4, h: [1.8, 1.2], k: 3.8 },
+  { side: 'F', P: [101.0, 12.4, 104.0, 14.8, 106.2, 15.4], r: 1.6, h: 0.28, k: 1.4 },   // iliac crest (front part)
+  { side: 'B', P: [106.2, 15.4, 105.4, 12.0, 103.0, 8.0, 100.4, 5.2], r: 1.6, h: 0.25, k: 1.4 },   // (back part, to the back of the pelvis)
   // rectus abdominis (each side of the midline)
   { side: 'F', P: [115.0, 2.8, 103.5, 2.6, 92.0, 2.0], r: 3.6, h: 0.5, k: 1.5 },
   // latissimus dorsi: a fan from the lower back to the arm
@@ -454,12 +453,14 @@ const TORSO_RIDGES = [
 const TORSO_GROOVES = [
   { side: 'F', P: [100.4, 12, 96, 9, 91.5, 5.5, 88, 2.6], r: 2.2, h: 0.28, k: 1.6 },     // inguinal fold
   { side: 'F', P: [117, 0, 92, 0], r: 0.7, h: 0.3, lift: 0.6, k: 0.5 },                    // linea alba
+  { side: 'F', P: [105.65, 0, 105.7, 0], r: 0.9, h: 0.9, lift: 0.6, k: 0.4 },              // navel
   { side: 'F', P: [112.2, 0.9, 112.2, 4.4], r: 1.0, h: 0.18, lift: 0.6, k: 0.6 },          // tendinous intersections of the rectus
   { side: 'F', P: [108.8, 0.9, 108.8, 4.4], r: 1.0, h: 0.18, lift: 0.6, k: 0.6 },
-  { side: 'F', P: [140.0, 0, 122.0, 0], r: 1.4, h: 0.6, lift: 2.6, k: 1.2 },               // the groove over the breastbone between the two pectoral muscles
+  { side: 'F', P: [140.0, 0, 122.0, 0], r: 1.4, h: 1.0, lift: 2.6, k: 1.2 },               // the groove over the breastbone between the two pectoral muscles
   { side: 'F', P: [119.0, 2.4, 119.6, 6.5, 123.0, 11.0, 127.0, 13.6], r: 2.0, h: 0.12, k: 1.5 },   // under the lower border of the pectoralis
-  { side: 'F', P: [117.5, 1.2, 116.0, 4.8, 113.0, 9.3, 109.8, 13.2, 107.5, 15.2], r: 2.4, h: 0.25, k: 2.0 },   // under the costal margin
+  { side: 'F', P: [117.5, 1.2, 116.0, 4.8, 113.0, 9.3, 109.8, 13.2, 107.5, 15.2], r: 2.4, h: 0.18, k: 2.0 },   // under the costal margin
   { side: 'B', P: [146, 0, 94, 0], r: 0.8, h: 0.3, lift: 0.3, k: 0.5 },                    // spine furrow
+  { side: 'B', P: [98.6, 4.4, 98.65, 4.4], r: 1.1, h: 0.45, lift: 0.8, k: 0.6 },            // dimples of Venus (over the back of the pelvis)
   { side: 'B', P: [98.0, 0, 92.0, 0, 86.0, 0], r: 1.2, h: [1.0, 2.0], k: 1.0 },            // cleft between the buttocks
 ];
 
@@ -474,12 +475,15 @@ function torsoPiece(F, s) {
     [97.0, -12.0, 10.2, 0.0, 16.3, 2.5, 2.4],
     [101.0, -12.8, 10.6, 0.0, 16.3, 2.6, 2.4],
     [F.waistHeight / s, -13.2, 11.0, -0.2, 16.3, 2.7, 2.4],
-    [110.0, -12.8, 11.2, -0.3, 15.2, 2.7, 2.4],
-    [115.0, -12.4, 11.3, -0.2, 14.8, 2.7, 2.4],
-    [120.0, -12.4, 11.4, 0.0, 14.8, 2.7, 2.4],
-    [125.0, -12.2, 11.5, 0.0, 14.4, 2.7, 2.4],
-    [F.chestHeight / s, -11.6, 11.5, 0.2, 14.3, 2.7, 2.4],
-    [136.0, -10.0, 11.3, 0.5, 13.4, 2.7, 2.4],
+    [108.0, -13.0, 11.1, -0.3, 15.4, 2.7, 2.4],
+    [110.5, -12.8, 11.2, -0.3, 14.9, 2.7, 2.4],
+    [112.8, -12.6, 11.3, -0.3, 14.7, 2.7, 2.4],
+    [115.0, -12.4, 11.4, -0.2, 14.8, 2.7, 2.4],
+    [117.5, -12.4, 11.5, -0.1, 15.3, 2.7, 2.4],
+    [120.0, -12.4, 11.6, 0.0, 15.0, 2.7, 2.4],
+    [125.0, -12.2, 11.8, 0.0, 14.5, 2.7, 2.4],
+    [F.chestHeight / s, -11.6, 11.9, 0.2, 14.3, 2.7, 2.4],
+    [136.0, -10.0, 11.6, 0.5, 13.4, 2.7, 2.4],
     [141.0, -7.6, 10.7, 0.5, 12.6, 2.6, 2.4],
     [F.suprasternaleHeight / s, -4.6, 10.0, 0.5, 12.0, 2.4, 2.4],
     [146.0, -3.0, 8.4, 0.5, 9.5, 2.4, 2.4],
@@ -489,7 +493,7 @@ function torsoPiece(F, s) {
     y0: rows[0][0], y1: rows[rows.length - 1][0], core: curveRows(rows),
     relief: prepRelief(TORSO_RELIEF, s),
     // ellipsoids [cx, cy, cz, rx, ry, rz, blend] united with the torso (the gluteal mass), and carved out of it (the cleft between the buttocks)
-    solids: [[7.6, F.trochanterionHeight + 1.5, 7.4, 5.6, 8.6, 6.6, 3.6], [3.5, 99.0, 12.6, 4.5, 5.5, 4.0, 3.0]].map(e => e.map(v => v * s)),
+    solids: [[7.6, F.trochanterionHeight + 1.5, 7.4, 5.6, 8.6, 6.6, 3.6], [3.5, 99.0, 12.6, 4.5, 5.5, 4.0, 3.0], [-4.0, 140.6, 14.0, 3.4, 3.2, 3.8, 2.2]].map(e => e.map(v => v * s)),
     carves: [],
   };
   T.muscles = TORSO_MUSCLES.map(M => buildMuscle(T, M, s));
@@ -538,7 +542,7 @@ export function bodyFrame(params = {}) {
     torso: torsoPiece(F, s),
     // the shoulder girdle: trapezius from the neck to the acromion (its top at acromialHeight), a tube [x, y, z] with radii
     trapezius: { P: [2.4 * s, F.cervicaleHeight - 5.2 * s, 4.2 * s, 1.5 * s, F.acromialHeight + 0.4 * s, 11.5 * s, 0.7 * s, F.acromialHeight - 3.0 * s, acromion[2] - 0.8 * s], R: [3.4 * s, 3.4 * s, 3.0 * s] },
-    clavicle: { P: [-5.8 * s, F.suprasternaleHeight - 0.4 * s, 2.6 * s, -6.3 * s, F.suprasternaleHeight - 0.2 * s, 6.5 * s, -5.4 * s, F.acromialHeight - 0.2 * s, 11.0 * s, -3.4 * s, F.acromialHeight - 0.1 * s, 15.5 * s, -1.6 * s, F.acromialHeight - 0.5 * s, acromion[2] - 1.2 * s], R: [0.85 * s, 0.9 * s, 0.9 * s, 0.85 * s, 0.8 * s] },   // S-shaped: convex forward over its inner two thirds, concave over the outer third
+    clavicle: { P: [-5.8 * s, F.suprasternaleHeight - 0.4 * s, 2.6 * s, -6.3 * s, F.suprasternaleHeight - 0.2 * s, 6.5 * s, -5.4 * s, F.acromialHeight - 0.2 * s, 11.0 * s, -3.4 * s, F.acromialHeight - 0.1 * s, 15.5 * s, -1.6 * s, F.acromialHeight - 0.5 * s, acromion[2] - 1.2 * s], R: [0.75 * s, 0.8 * s, 0.8 * s, 0.75 * s, 0.7 * s] },   // S-shaped: convex forward over its inner two thirds, concave over the outer third
     deltoid: { c: [0.6 * s, P0[1] + 0.4 * s, P0[2] + 1.0 * s], r: [4.9 * s, 4.6 * s, 4.2 * s] },
     sternocleidomastoid: { P: [x0 + 2.6 * s, stature - 19.5 * s, 4.6 * s, 0.4 * s, F.suprasternaleHeight + 2.0 * s, 3.0 * s, -4.6 * s, F.suprasternaleHeight - 0.2 * s, 1.8 * s], R: [1.2 * s, 1.35 * s, 1.1 * s] },
     neck: { P: [2.9 * s, F.cervicaleHeight - 7 * s, 0, 2.2 * s, F.cervicaleHeight, 0, 1.4 * s, F.cervicaleHeight + 6 * s, 0], R: [F.neckCircumference / TAU * 1.02, F.neckCircumference / TAU * 0.94, F.neckCircumference / TAU * 0.9] },
@@ -605,7 +609,7 @@ export function bodySd(x, y, z, frame) {
   if (y > 125 * s && y < frame.stature - 10 * s) {
     tr = smin(tr, tubeSd(x, y, az, P.trapezius.P, P.trapezius.R), 4.0 * s);
     const dl = P.deltoid; tr = smin(tr, ellipsoid(x, y, az, dl.c[0], dl.c[1], dl.c[2], dl.r[0], dl.r[1], dl.r[2]), 2.4 * s);
-    tr = smin(tr, tubeSd(x, y, az, P.clavicle.P, P.clavicle.R), 1.6 * s);
+    tr = smin(tr, tubeSd(x, y, az, P.clavicle.P, P.clavicle.R), 2.4 * s);
   }
   d = smin(d, tr, 2.5 * s);
   // the legs, then the feet (heel, arch, ball, toes, ankle bones)
