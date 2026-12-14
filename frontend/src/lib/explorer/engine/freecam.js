@@ -178,10 +178,10 @@ export function createFreeCam(c, camera) {
     const touch = e && e.pointerType === 'touch';
     const kind = touch ? 'orbit' : a.button === 0 && !a.shift ? 'orbit' : 'pan';
     // a pan slides the point under the pointer along with it. A turn (mouse or finger, one rule: NAV.orbitPivot) is about the view's target,
-    // moved toward the surface under the press only while the press is near the middle of the view and the surface near the target:
-    // a press near the edge of the screen or on the background never swings the object away
+    // moved toward the surface under the press only while the press is near the middle of the view, and toward the place's centre while that
+    // is in the middle of the view: a press near the edge of the screen or on the background never swings the object away
     const u = pointUnder(a.x, a.y);
-    const pivot = kind === 'pan' ? (u ? u.point : target.clone()) : NAV.orbitPivot(target, u && u.hit ? u.point : null, u ? u.nx : 0, u ? u.ny : 0, focus());
+    const pivot = kind === 'pan' ? (u ? u.point : target.clone()) : NAV.orbitPivot(camera.position, target, u && u.hit ? u.point : null, u ? u.nx : 0, u ? u.ny : 0, new THREE.Vector3(...place().camera.target), camera.aspect);
     camera.getWorldDirection(_f);
     gesture = { kind, touch, dz: { x: 0, y: 0, out: false }, pivot, ideal: { pos: camera.position.clone(), target: target.clone() }, depth: Math.max(1e-12, pivot.clone().sub(camera.position).dot(_f)) };
     void fromPinch;

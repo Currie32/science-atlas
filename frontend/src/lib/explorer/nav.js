@@ -95,20 +95,42 @@ export function capTurn(dYaw, dElev, max = MAX_TURN_STEP) {
   return m > max ? { dYaw: dYaw * max / m, dElev: dElev * max / m } : { dYaw, dElev };
 }
 // The point a drag turns the view about. Turning about a point away from the middle of the view swings the middle (and the whole object
-// with it) across the screen, so the pivot is the view's target, moved toward the surface point under the press only as far as it
-// is near the middle of the view and near the target:
-//  - weight 1 while the press is within PIVOT_NEAR of the middle of the view (nx, ny in -1..1, the larger of the two), falling
-//    smoothly to 0 at PIVOT_FAR (a press near the edge of the screen, or on the background, turns about the target);
-//  - the offset from the target is never longer than PIVOT_REACH x the distance to the target (a surface far in front of or behind it).
-// With these the target never leaves the middle half of the view for a drag of up to a quarter of a turn, whatever is under the press.
+// with it) across the screen, so the pivot is chosen in two steps, both smooth (no jump as the press or the zoom changes):
+//  1. The view's target, moved toward the surface point under the press only while the press is near the middle of the view (weight 1
+//     within PIVOT_NEAR of the middle, the larger of |nx|, |ny|, falling to 0 at PIVOT_FAR) and never by more than PIVOT_REACH x the distance
+//     to the target. A press near the edge of the screen, or on the background, turns about the target.
+//  2. Then toward the place's own centre (its default target: the middle of the body, of the brain, of the cell), by a weight that is 1
+//     while that centre is in the middle of the view (inside CENTRE_NEAR, falling to 0 at CENTRE_FAR) and not much deeper than the
+//     target (the centre's depth over the target's: 1 up to DEPTH_NEAR, falling to 0 at DEPTH_FAR). With a whole object in view the
+//     view turns about its middle, like a turntable; zoomed in on a detail (the centre far behind it, or off to the side) it turns about the
+//     detail, which stays where it is.
+// So the centre of the thing you look at stays in the middle half of the view for a drag of up to a quarter of a turn, at any level.
 export const PIVOT_NEAR = 0.2, PIVOT_FAR = 0.5, PIVOT_REACH = 0.1;
+export const CENTRE_NEAR = 0.3, CENTRE_FAR = 0.6, DEPTH_NEAR = 1.5, DEPTH_FAR = 3.5;
 const smooth = (a, b, x) => { const t = THREE.MathUtils.clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
-export function orbitPivot(target, point, nx, ny, focusDist) {
-  if (!point || !(focusDist > 0)) return target.clone();
-  const w = 1 - smooth(PIVOT_NEAR, PIVOT_FAR, Math.max(Math.abs(nx), Math.abs(ny)));
-  const off = point.clone().sub(target).multiplyScalar(w), cap = PIVOT_REACH * focusDist, l = off.length();
-  if (l > cap) off.multiplyScalar(cap / l);
-  return off.add(target);
+// pos, target: the camera; hit: the surface point under the press (null: none), (nx, ny): the press in -1..1 of the view (y up);
+// centre: the place's centre (or null); aspect: width over height of the view.
+export function orbitPivot(pos, target, hit, nx, ny, centre = null, aspect = 1) {
+  const focus = pos.distanceTo(target);
+  if (!(focus > 0)) return target.clone();
+  let pivot = target.clone();
+  if (hit) {
+    const w = 1 - smooth(PIVOT_NEAR, PIVOT_FAR, Math.max(Math.abs(nx), Math.abs(ny)));
+    const off = hit.clone().sub(target).multiplyScalar(w), cap = PIVOT_REACH * focus, l = off.length();
+    if (l > cap) off.multiplyScalar(cap / l);
+    pivot.add(off);
+  }
+  if (centre) {
+    const { right, up, f } = basisOf(pos, target, new THREE.Vector3(), new THREE.Vector3());
+    const d = centre.clone().sub(pos), z = d.dot(f);
+    if (z > 0) {
+      const t = Math.tan(THREE.MathUtils.degToRad(FOV) / 2);
+      const cx = d.dot(right) / z / (t * aspect), cy = d.dot(up) / z / t;
+      const w = (1 - smooth(CENTRE_NEAR, CENTRE_FAR, Math.max(Math.abs(cx), Math.abs(cy)))) * (1 - smooth(DEPTH_NEAR, DEPTH_FAR, z / focus));
+      pivot.addScaledVector(centre.clone().sub(pivot), w);
+    }
+  }
+  return pivot;
 }
 // Dead zone of one finger: `st` = { x, y, out } holds the travel since the finger went down. Returns the movement { dx, dy } to apply
 // for this step: nothing while the finger is still inside the zone, the whole step once it left (the zone is crossed once per touch).
