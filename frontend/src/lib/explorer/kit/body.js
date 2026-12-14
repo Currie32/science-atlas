@@ -365,15 +365,14 @@ const TORSO_RIDGES = [
   { side: 'F', P: [141.0, 2.6, 139.2, 8.0, ...PEC], r: 3.4, h: [1.0, 0.6], k: 3.8 },
   { side: 'F', P: [135.4, 1.8, 134.4, 8.0, ...PEC], r: 3.4, h: [1.2, 0.8], k: 3.8 },
   { side: 'F', P: [131.0, 1.8, 131.0, 8.0, ...PEC], r: 3.4, h: [1.5, 1.0], k: 3.8 },
-  { side: 'F', P: [126.4, 1.8, 127.0, 8.0, 129.5, 11.5, ...PEC], r: 3.4, h: [1.5, 1.0], k: 3.8 },
-  { side: 'F', P: [122.0, 1.8, 123.0, 6.5, 126.5, 11.0, ...PEC], r: 3.4, h: [1.5, 1.0], k: 3.8 },
-  { side: 'F', P: [101.0, 12.4, 104.0, 14.8, 106.2, 15.4], r: 1.6, h: 0.28, k: 1.4 },   // iliac crest (front part)
-  { side: 'B', P: [106.2, 15.4, 105.4, 12.0, 103.0, 8.0, 100.4, 5.2], r: 1.6, h: 0.25, k: 1.4 },   // (back part, to the back of the pelvis)
-  // serratus anterior: four finger-like slips on the side of the ribs, under the lower border of the pectoral muscle
-  { side: 'F', P: [125.2, 14.0, 122.2, 12.7], r: 1.3, h: 0.16, k: 0.9 },
-  { side: 'F', P: [122.6, 14.5, 119.6, 13.2], r: 1.3, h: 0.16, k: 0.9 },
-  { side: 'F', P: [119.8, 14.8, 116.8, 13.5], r: 1.3, h: 0.16, k: 0.9 },
-  { side: 'F', P: [117.0, 14.9, 114.2, 13.8], r: 1.3, h: 0.14, k: 0.9 },
+  { side: 'F', P: [126.4, 1.8, 126.6, 4.8, 127.6, 7.8, 129.4, 10.4, 131.6, 12.2, ...PEC], r: 3.4, h: [1.5, 1.0], k: 3.8 },
+  { side: 'F', P: [122.0, 1.8, 122.4, 4.5, 123.6, 7.2, 125.5, 9.6, 128.2, 11.6, 131.2, 12.7, ...PEC], r: 3.4, h: [1.5, 1.0], k: 3.8 },
+  { side: 'F', P: [101.0, 12.4, 104.0, 14.8, 106.2, 15.4], r: 2.0, h: 0.2, k: 1.4 },   // iliac crest (front part)
+  { side: 'B', P: [106.2, 15.4, 105.4, 12.0, 103.0, 8.0, 100.4, 5.2], r: 2.0, h: 0.18, k: 1.4 },   // (back part, to the back of the pelvis)
+  // serratus anterior: three finger-like slips on the side of the ribs, under the lower border of the pectoral muscle
+  { side: 'F', P: [124.8, 14.0, 121.8, 12.7], r: 1.3, h: 0.1, k: 0.9 },
+  { side: 'F', P: [121.8, 14.5, 118.8, 13.2], r: 1.3, h: 0.1, k: 0.9 },
+  { side: 'F', P: [118.8, 14.8, 115.8, 13.5], r: 1.3, h: 0.1, k: 0.9 },
   // rectus abdominis (each side of the midline)
   { side: 'F', P: [115.0, 2.8, 103.5, 2.6, 92.0, 2.0], r: 3.6, h: 0.5, k: 1.5 },
   // latissimus dorsi: a fan from the lower back to the arm
@@ -405,6 +404,10 @@ const TORSO_GROOVES = [
 
 // the torso's data (all sizes in cm, scaled with the stature). Core knots [y, xF (front at the midline), xB (back at the midline), xW (x of the
 // widest point), half width, squareness of the front, of the back]; the front is toward -x.
+// ANSUR (figures/body.json): the heights of the rows at the navel (waistHeight), the nipples (chestHeight) and the notch of the breastbone (suprasternaleHeight),
+// the half widths at the navel (waistBreadth) and the nipples (chestBreadth, less 0.2 cm for the muscle on the side of the ribs); the depths (front, back) are
+// chosen so that the front-to-back distance on the midline is chestDepth and waistDepth (body.test.js checks them, and hipBreadth, buttockDepth). Every other number in
+// the rows, the muscles, the ridges and the grooves is "shape": the artist's choice from a surface-anatomy atlas, not a measurement.
 function torsoPiece(F, s) {
   const rows = [
     [80.0, -7.2, 8.7, 0.3, 10.0, 2.4, 2.4],
@@ -413,7 +416,7 @@ function torsoPiece(F, s) {
     [92.0, -11.2, 10.4, 0.2, 16.1, 2.4, 2.4],
     [97.0, -12.0, 10.2, 0.0, 16.3, 2.5, 2.4],
     [101.0, -12.8, 10.6, 0.0, 16.3, 2.6, 2.4],
-    [F.waistHeight / s, -13.2, 11.0, -0.2, 16.3, 2.7, 2.4],
+    [F.waistHeight / s, -13.2, 11.0, -0.2, F.waistBreadth / 2 / s, 2.7, 2.4],
     [108.0, -13.0, 11.1, -0.3, 15.4, 2.7, 2.4],
     [110.5, -12.8, 11.2, -0.3, 14.9, 2.7, 2.4],
     [112.8, -12.6, 11.3, -0.3, 14.7, 2.7, 2.4],
@@ -421,7 +424,7 @@ function torsoPiece(F, s) {
     [117.5, -12.4, 11.5, -0.1, 15.3, 2.7, 2.4],
     [120.0, -12.4, 11.6, 0.0, 15.0, 2.7, 2.4],
     [125.0, -12.2, 11.8, 0.0, 14.5, 2.7, 2.4],
-    [F.chestHeight / s, -11.6, 11.9, 0.2, 14.3, 2.7, 2.4],
+    [F.chestHeight / s, -11.6, 11.9, 0.2, F.chestBreadth / 2 / s - 0.2, 2.7, 2.4],
     [136.0, -10.0, 11.6, 0.5, 13.4, 2.7, 2.4],
     [141.0, -7.6, 10.7, 0.5, 12.6, 2.6, 2.4],
     [F.suprasternaleHeight / s, -4.6, 10.0, 0.5, 12.0, 2.4, 2.4],
