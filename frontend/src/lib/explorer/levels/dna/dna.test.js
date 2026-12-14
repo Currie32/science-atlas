@@ -43,7 +43,7 @@ describe('dna place: registration and structure', () => {
     expect(place.detached).toBeUndefined();
     expect(place.anchor.radius).toBeGreaterThan(0); expect(place.anchor.at.length).toBe(3);
     expect(registry.validate()).toEqual([]);
-    expect(registry.root().id).toBe('brain');
+    expect(registry.root().id).toBe('body');
     expect(registry.path('dna').slice(-5)).toEqual(['neuronCell', 'nucleus', 'chromatin', 'nucleosome', 'dna']);
     expect(registry.children('dna')).toEqual([]);
     expect(registry.children('nucleosome')).toEqual([place]);

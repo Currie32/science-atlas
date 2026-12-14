@@ -36,7 +36,7 @@ describe('transport place: registration and structure', () => {
     expect(place.body).toBe('microtubule');
     expect(place.layers).toBeTruthy();
     expect(registry.validate()).toEqual([]);
-    expect(registry.path('transport')).toEqual(['brain', 'hippocampus', 'neurons', 'neuron', 'neuronCell', 'transport']);
+    expect(registry.path('transport')).toEqual(['body', 'brain', 'hippocampus', 'neurons', 'neuron', 'neuronCell', 'transport']);
     expect(place.timeline.steps.map(s => s.id)).toEqual(['track', 'kinesin', 'dynein', 'tau']);
     const st = place.timeline.steps;
     expect(st[0].t0).toBe(0); expect(st.at(-1).t1).toBe(place.timeline.duration);

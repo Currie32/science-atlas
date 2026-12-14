@@ -46,7 +46,7 @@ describe('mitochondrion place: registration and structure', () => {
     expect(place.body).toBe('mitochondrion');
     expect(place.layers).toBeTruthy();
     expect(registry.validate()).toEqual([]);
-    expect(registry.path('mitochondrion')).toEqual(['brain', 'hippocampus', 'neurons', 'neuron', 'neuronCell', 'mitochondrion']);
+    expect(registry.path('mitochondrion')).toEqual(['body', 'brain', 'hippocampus', 'neurons', 'neuron', 'neuronCell', 'mitochondrion']);
     expect(place.timeline.steps.map(s => s.id)).toEqual(['membranes', 'chain', 'synthase', 'matrix']);
     const st = place.timeline.steps;
     expect(st[0].t0).toBe(0); expect(st.at(-1).t1).toBe(place.timeline.duration);

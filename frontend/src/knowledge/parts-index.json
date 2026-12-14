@@ -3,7 +3,7 @@
   {
    "id": "brain",
    "name": "Brain",
-   "parent": null,
+   "parent": "body",
    "body": "brain",
    "xrefs": [
     [

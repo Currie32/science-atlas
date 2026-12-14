@@ -38,7 +38,7 @@ describe('nucleus place: registration and structure', () => {
     expect(place.parent).toBe('neuronCell');
     expect(place.layers).toBeTruthy();
     expect(registry.validate()).toEqual([]);
-    expect(registry.path('nucleus')).toEqual(['brain', 'hippocampus', 'neurons', 'neuron', 'neuronCell', 'nucleus']);
+    expect(registry.path('nucleus')).toEqual(['body', 'brain', 'hippocampus', 'neurons', 'neuron', 'neuronCell', 'nucleus']);
     expect(place.timeline.steps.map(s => s.id)).toEqual(['envelope', 'territories', 'chromatin', 'nucleolus', 'pores']);
     const st = place.timeline.steps;
     expect(st[0].t0).toBe(0); expect(st.at(-1).t1).toBe(place.timeline.duration);

@@ -1,6 +1,7 @@
 source,target,kind
 model:hodgkin-huxley,source:hodgkin-huxley-1952,cites
 model:hodgkin-huxley,source:dayan-abbott-2001,cites
+place:brain,place:body,part-of
 place:brain,xref:UBERON:0000955,xref
 place:brain,body-page:brain,described-by
 place:chromatin,place:nucleus,part-of

@@ -16,26 +16,26 @@ import { tubeSd } from './kit/sdf.js';
 
 await loadLevelsForNode();   // the hippocampus is a level package: it builds from its baked files
 
-const chain = ['brain', 'hippocampus', 'neurons', 'neuron', 'dendrite', 'synapse', 'actionPotential'];
-const ids = [...chain, 'membrane', 'ampa', 'neuronCell', 'transport', 'mitochondrion', 'nucleus'];
+const chain = ['body', 'brain', 'hippocampus', 'neurons', 'neuron', 'dendrite', 'synapse', 'actionPotential'];
+const ids = [...chain.slice(1), 'membrane', 'ampa', 'neuronCell', 'transport', 'mitochondrion', 'nucleus'];
 
 describe('place registry', () => {
-  it('has the seventeen places (the chain nucleus, chromatin, nucleosome, DNA below the neuron cell; the detached body, step 6c1), a single root and no problems', () => {
+  it('has the seventeen places (the chain nucleus, chromatin, nucleosome, DNA below the neuron cell; the body, the root since step 6c2), a single root and no problems', () => {
     expect(registry.all().map(p => p.id).sort()).toEqual([...ids, 'chromatin', 'nucleosome', 'dna', 'body'].sort());
     expect(registry.validate()).toEqual([]);
-    expect(registry.root().id).toBe('brain');
+    expect(registry.root().id).toBe('body');
   });
-  it('every place is reachable from brain, in order', () => {
+  it('every place is reachable from the body, in order', () => {
     expect(registry.path('actionPotential')).toEqual(chain);
-    expect(registry.path('membrane')).toEqual([...chain.slice(0, 6), 'membrane']);
+    expect(registry.path('membrane')).toEqual([...chain.slice(0, 7), 'membrane']);
     expect(registry.children('dendrite').map(p => p.id)).toEqual(['synapse']);
     expect(registry.children('neurons').map(p => p.id)).toEqual(['neuron']);
     expect(registry.children('neuron').map(p => p.id).sort()).toEqual(['dendrite', 'neuronCell']);
-    expect(registry.path('neuronCell')).toEqual([...chain.slice(0, 4), 'neuronCell']);
+    expect(registry.path('neuronCell')).toEqual([...chain.slice(0, 5), 'neuronCell']);
     expect(registry.children('neuronCell').map(p => p.id).sort()).toEqual(['mitochondrion', 'nucleus', 'transport']);
-    expect(registry.path('mitochondrion')).toEqual([...chain.slice(0, 4), 'neuronCell', 'mitochondrion']);
-    expect(registry.path('transport')).toEqual([...chain.slice(0, 4), 'neuronCell', 'transport']);
-    expect(registry.path('nucleus')).toEqual([...chain.slice(0, 4), 'neuronCell', 'nucleus']);
+    expect(registry.path('mitochondrion')).toEqual([...chain.slice(0, 5), 'neuronCell', 'mitochondrion']);
+    expect(registry.path('transport')).toEqual([...chain.slice(0, 5), 'neuronCell', 'transport']);
+    expect(registry.path('nucleus')).toEqual([...chain.slice(0, 5), 'neuronCell', 'nucleus']);
     expect(registry.children('synapse').map(p => p.id).sort()).toEqual(['actionPotential', 'ampa', 'membrane']);
   });
   it('spans shrink with depth and anchors sit inside a sensible radius', () => {
@@ -634,8 +634,8 @@ describe('a whole neuron place', () => {
     expect(p.parent).toBe('neurons');
     expect(p.name).toBe('A whole neuron');
     expect(registry.children('neuron').map(x => x.id).sort()).toEqual(['dendrite', 'neuronCell']);
-    expect(registry.path('dendrite')).toEqual(['brain', 'hippocampus', 'neurons', 'neuron', 'dendrite']);
-    expect(registry.path('synapse').slice(0, 5)).toEqual(['brain', 'hippocampus', 'neurons', 'neuron', 'dendrite']);
+    expect(registry.path('dendrite')).toEqual(['body', 'brain', 'hippocampus', 'neurons', 'neuron', 'dendrite']);
+    expect(registry.path('synapse').slice(0, 6)).toEqual(['body', 'brain', 'hippocampus', 'neurons', 'neuron', 'dendrite']);
     // true size: the view is about 0.8 mm across, one scene unit is a micrometre
     expect(p.span).toBeGreaterThan(0.5e-3); expect(p.span).toBeLessThan(1.2e-3);
     // the cell body of the "Inside a neuron" place and the dendrite place hang on this cell, at the same scale (1 unit = 1 µm)

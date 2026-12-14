@@ -51,12 +51,12 @@ describe('placesTree', () => {
     expect(cx(m.get('b'))).toBeCloseTo((cx(m.get('d')) + cx(m.get('e'))) / 2);
     expect(g.edges).toHaveLength(5);
   });
-  it('lists every real place exactly once, one root, brain (nucleus, chromatin, nucleosome and DNA hang below it in a chain), and lays them out', () => {
+  it('lists every real place exactly once, one root, body (the brain hangs below it; nucleus, chromatin, nucleosome and DNA hang below it in a chain), and lays them out', () => {
     const t = buildPlacesTree(registry.all());
     const ids = flat(t).map(n => n.id);
     expect([...ids].sort()).toEqual(registry.all().map(p => p.id).sort());
     expect(new Set(ids).size).toBe(ids.length);
-    expect(t.map(n => n.id)).toEqual(['brain', 'body']);   // the chain nucleus > chromatin > nucleosome > DNA hangs on the tree; only the body (step 6c1, until 6c2 makes it the root) is detached
+    expect(t.map(n => n.id)).toEqual(['body']);   // one root since step 6c2: body > brain > ..., the chain nucleus > chromatin > nucleosome > DNA hangs on the tree; nothing is detached
     checkLayout(layoutPlacesGraph(t), ids);
   });
 });
