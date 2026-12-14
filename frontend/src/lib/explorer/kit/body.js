@@ -417,15 +417,15 @@ function buildTube(T, G, s, groove) {
 
 // small reliefs: bumps (see addRelief) on the front (F), the back (B) or all round (A); c = [y, |z|] cm, height h (negative = a dent)
 const TORSO_RELIEF = [
-  { side: 'F', h: 0.3, c: [129.11, 9.8], r: [1.0, 1.0], rot: 0, p: 2 },        // nipple (at the height of chestHeight)
+  { side: 'F', h: 0.14, c: [129.11, 9.8], r: [1.5, 1.5], rot: 0, p: 2 },        // nipple (at the height of chestHeight)
   { side: 'F', h: 0.5, c: [89.0, 0], r: [5.5, 6.5], rot: 0, p: 2 },               // pubic mound
   { side: 'F', h: 0.35, c: [100.8, 12.4], r: [2.3, 2.3], rot: 0, p: 2 },          // anterior superior iliac spine
   // pectoralis major: a flat sheet from the collarbone and the breastbone to the arm; its lower border runs from the breastbone at the sixth rib up and out to
   // the armpit's front fold; and its thicker lower-outer part (the fibres twist there); a shallow furrow lies between the two muscles over the breastbone
-  { side: 'F', poly: [140.4, 1.0, 140.6, 5.0, 139.6, 10.0, 137.6, 14.0, 134.4, 15.8, 130.4, 15.6, 127.2, 14.2, 124.8, 11.6, 123.4, 8.0, 123.0, 4.5, 123.2, 1.0], w: 3.0, h: 0.9, dome: 0.55 },
-  { side: 'F', poly: [133.0, 6.0, 134.0, 11.0, 131.6, 15.0, 127.0, 13.6, 124.4, 10.6, 124.0, 6.5], w: 5.0, h: 0.6, dome: 0.5 },
+  { side: 'F', poly: [140.4, 1.4, 140.6, 5.0, 139.6, 10.0, 137.6, 14.0, 134.4, 15.8, 130.4, 15.6, 127.2, 14.2, 124.8, 11.6, 123.4, 8.0, 123.0, 4.5, 123.2, 1.4], w: 3.0, h: 0.8, dome: 0.55 },
+  { side: 'F', poly: [133.0, 6.0, 134.0, 11.0, 131.6, 15.0, 127.0, 13.6, 124.4, 10.6, 124.0, 6.5], w: 5.0, h: 0.5, dome: 0.5 },
   // rectus abdominis: two panels each side of the linea alba, from the costal margin to the pubis
-  { side: 'F', poly: [120.4, 0.7, 120.0, 5.2, 112.0, 6.4, 102.0, 6.0, 94.0, 4.8, 90.8, 2.4, 90.6, 0.7], w: 2.4, h: 0.55, dome: 0.5 },
+  { side: 'F', poly: [120.4, 1.0, 120.0, 5.2, 112.0, 6.4, 102.0, 6.0, 94.0, 5.2, 91.6, 3.6, 91.0, 1.0], w: 2.4, h: 0.55, dome: 0.5 },
   // latissimus dorsi: a broad sheet from the lower back up to the armpit (its edge shows as the flare under the arm)
   { side: 'B', poly: [134.4, 15.6, 130.4, 12.6, 127.0, 8.4, 125.6, 5.4, 112.0, 4.8, 102.6, 5.4, 102.4, 9.0, 106.4, 12.2, 113.0, 14.4, 124.0, 15.6], w: 4.0, h: 0.8, dome: 0.5 },
   // the shoulder blade (the muscles over it), the erector muscles beside the spine
@@ -460,6 +460,8 @@ const TORSO_RIDGES = [
 // (the groove's centre is moved lift cm out along the wall's normal first, to the surface of a muscle it crosses)
 const TORSO_GROOVES = [
   { side: 'F', P: [100.4, 12, 96, 9, 91.5, 5.5, 88, 2.6], r: 2.8, h: 0.22, k: 2.0 },     // inguinal fold
+  { side: 'F', P: [118.5, 0, 109.5, 0], r: 0.9, h: 0.2, lift: 0.6, k: 0.8 },                    // linea alba (two pieces, the navel between them)
+  { side: 'F', P: [101.8, 0, 93.0, 0], r: 0.9, h: 0.2, lift: 0.6, k: 0.8 },
   { side: 'F', P: [105.65, 0, 105.7, 0], r: 1.0, h: 0.75, lift: 0.6, k: 0.5 },              // navel
   { side: 'F', P: [115.4, 1.8, 115.0, 5.0], r: 1.4, h: 0.1, lift: 0.6, k: 1.2 },          // tendinous intersections of the rectus
   { side: 'F', P: [111.6, 1.8, 111.2, 5.2], r: 1.4, h: 0.1, lift: 0.6, k: 1.2 },
@@ -493,7 +495,7 @@ function torsoPiece(F, s) {
     [117.5, -12.4, 11.5, -0.1, 15.3, 2.7, 2.4],
     [120.0, -12.4, 11.6, 0.0, 15.0, 2.7, 2.4],
     [125.0, -12.2, 11.8, 0.0, 14.5, 2.7, 2.4],
-    [F.chestHeight / s, -11.6, 11.6, 0.2, F.chestBreadth / 2 / s - 0.2, 2.7, 2.4],
+    [F.chestHeight / s, -12.8, 12.0, 0.2, F.chestBreadth / 2 / s - 1.4, 2.7, 2.4],
     [136.0, -10.0, 11.6, 0.5, 13.4, 2.7, 2.4],
     [141.0, -7.6, 10.7, 0.5, 12.6, 2.6, 2.4],
     [F.suprasternaleHeight / s, -4.6, 10.0, 0.5, 12.0, 2.4, 2.4],
