@@ -57,6 +57,15 @@ function vault(x, y, z, cx, cy, cz, rx, ry, rz, n, nLow) {
   return (f - 1) / (Math.hypot(gx, gy, gz) || 1e-9);
 }
 
+// smooth maximum (a carve: a with b cut out of it), the mirror of smin
+const smax = (a, b, k) => -smin(-a, -b, k);
+
+// ellipsoid turned about the z axis by `ang` (radians, in the x-y plane; positive turns the top toward +x, backward on the body: the ear's tilt)
+function ellipsoidTilt(x, y, z, cx, cy, cz, rx, ry, rz, ang) {
+  const dx = x - cx, dy = y - cy, c = Math.cos(ang), sn = Math.sin(ang);
+  return ellipsoid(cx + dx * c - dy * sn, cy + dx * sn + dy * c, z, cx, cy, cz, rx, ry, rz);
+}
+
 // ellipsoid with one long axis along the unit vector u = (0, uy, uz) in the y-z plane (a hand), its width along x and its thickness across
 function ellipsoidAlong(x, y, z, c, uy, uz, ru, rv, rw) {
   const dx = x - c[0], dy = y - c[1], dz = z - c[2];
@@ -101,6 +110,7 @@ export function bodyFrame(params = {}) {
 
   // the head: its length (brow to back) and breadth are the skull's; the chin is the head height below the top of the head
   const vertex = [0.45 * s, stature, 0];
+  const x0 = vertex[0], T = stature;
   const headTop = stature, chinY = stature - F.headHeight;
   const crSize = [F.headLength / 2, 8.0 * s, F.headBreadth / 2];   // the cranium's half sizes (the height is shape: a dome 8 cm tall, its top at the top of the head)
   const crown = [vertex[0], headTop - crSize[1], 0];
@@ -112,22 +122,37 @@ export function bodyFrame(params = {}) {
   const brain = { center: [crown[0], headTop - F.scalpSkullGap - brainSize[1] / 2, 0], size: brainSize, cmPerUnit: cmu };
 
   const pieces = {
-    // [y, cx, front half-depth, back half-depth, half-width]
+    // [y, cx, front half-depth, back half-depth, half-width]; the lowest knot lies inside the thighs, so that the trunk has no visible end
     trunk: [
-      [84.0 * s, 0.3 * s, 9.5 * s, 12.6 * s, 14.6 * s],
-      [F.trochanterionHeight + 1.5 * s, 0.3 * s, F.buttockDepth * 0.43, F.buttockDepth * 0.57, F.hipBreadth / 2 - 0.9 * s],
-      [F.waistHeight, -0.4 * s, F.waistDepth * 0.53, F.waistDepth * 0.47, F.waistBreadth / 2],
+      [80.0 * s, 0.3 * s, 7.5 * s, 8.4 * s, 10.0 * s],
+      [84.0 * s, 0.3 * s, 9.2 * s, 10.4 * s, 13.8 * s],
+      [F.trochanterionHeight + 1.5 * s, 0.3 * s, F.buttockDepth * 0.46, F.buttockDepth * 0.44, F.hipBreadth / 2 - 2.2 * s],
+      [F.waistHeight, -0.4 * s, F.waistDepth * 0.53, F.waistDepth * 0.44, F.waistBreadth / 2],
+      [F.chestHeight - 11 * s, -0.5 * s, F.chestDepth * 0.54, F.waistDepth * 0.42, 15.3 * s],   // the lower ribs, where the trunk narrows (shape)
       [F.chestHeight, -0.6 * s, F.chestDepth * 0.54, F.chestDepth * 0.46, F.chestBreadth / 2],
+      [F.chestHeight + 8.5 * s, -0.4 * s, 11.6 * s, 10.8 * s, 16.4 * s],   // upper chest at the armpit: the ribs, the latissimus and the pectoral muscle widen it (shape)
       [F.suprasternaleHeight, 0.0, 8.2 * s, 9.2 * s, 12.2 * s],
       [stature * 0.85, 1.2 * s, 6.0 * s, 7.0 * s, 8.5 * s],
     ],
-    trunkY: [84.0 * s, stature * 0.85],
-    neck: { P: [2.8 * s, F.cervicaleHeight - 6 * s, 0, 2.9 * s, F.cervicaleHeight, 0, 2.9 * s, F.cervicaleHeight + 6 * s, 0], R: [F.neckCircumference / TAU * 1.04, F.neckCircumference / TAU, F.neckCircumference / TAU * 0.98] },
-    shoulder: { P: [0.8 * s, 143.5 * s, 0, 0.4 * s, 141.6 * s, 10 * s, 0, 139.5 * s, 18.5 * s], R: [5.5 * s, 4.8 * s, 4.6 * s] },
+    trunkY: [80.0 * s, stature * 0.85],
+    // ellipsoids [cx, cy, cz, rx, ry, rz, blend] for the +z side (shape, unless a figure is named in the comment), united with the trunk
+    trunkBulges: [
+      [-0.6 * s - F.chestDepth * 0.54 + 3.4 * s, F.chestHeight + 4.0 * s, 8.4 * s, 2.0 * s, 5.2 * s, 7.8 * s, 3.5 * s],   // pectoral muscle: a wide flat sheet
+      [0.0 * s + 8.4 * s, F.chestHeight + 4.5 * s, 9.0 * s, 2.0 * s, 7.5 * s, 5.5 * s, 3.5 * s],                          // shoulder blade
+      [8.6 * s, F.trochanterionHeight + 0.2 * s, 8.0 * s, 5.6 * s, 8.4 * s, 7.0 * s, 4.2 * s],                            // gluteal mass (buttock)
+      [3.4 * s, F.cervicaleHeight - 3.0 * s, 2.0 * s, 4.2 * s, 3.6 * s, 4.2 * s, 3.0 * s],                                // nape and the upper back (C7)
+    ],
+    // the shoulder girdle: trapezius from the neck to the acromion (its top at acromialHeight), a tube [x, y, z] with radii
+    trapezius: { P: [2.4 * s, F.cervicaleHeight - 5.2 * s, 4.2 * s, 1.5 * s, F.acromialHeight + 0.4 * s, 11.5 * s, 0.7 * s, F.acromialHeight - 3.0 * s, acromion[2] - 0.8 * s], R: [3.4 * s, 3.4 * s, 3.0 * s] },
+    clavicle: { P: [-6.2 * s, F.suprasternaleHeight - 0.3 * s, 1.8 * s, -4.2 * s, F.acromialHeight - 0.9 * s, 11.0 * s, -1.4 * s, F.acromialHeight - 1.4 * s, acromion[2] - 0.8 * s], R: [1.0 * s, 0.9 * s, 0.9 * s] },
+    deltoid: { c: [0.6 * s, P0[1] + 0.4 * s, P0[2] + 1.0 * s], r: [4.9 * s, 4.6 * s, 4.2 * s] },
+    sternocleidomastoid: { P: [x0 + 2.6 * s, stature - 19.5 * s, 4.6 * s, 0.4 * s, F.suprasternaleHeight + 2.0 * s, 3.0 * s, -4.6 * s, F.suprasternaleHeight - 0.2 * s, 1.8 * s], R: [1.2 * s, 1.35 * s, 1.1 * s] },
+    spine: { P: [11.9 * s, 108 * s, 0, 12.2 * s, 129 * s, 0, 10.3 * s, 144 * s, 0], R: [0.8 * s, 0.8 * s, 0.8 * s] },   // the shallow groove down the back
+    neck: { P: [2.9 * s, F.cervicaleHeight - 7 * s, 0, 2.2 * s, F.cervicaleHeight, 0, 1.4 * s, F.cervicaleHeight + 6 * s, 0], R: [F.neckCircumference / TAU * 1.02, F.neckCircumference / TAU * 0.94, F.neckCircumference / TAU * 0.9] },
     arm: {
       // joint centre, deltoid, biceps, elbow, forearm bulge, wrist
       P: [...P0, ...along(P0, 7 * s), ...along(P0, 0.5 * tElbow), ...elbow, ...along(elbow, 8 * s), ...wrist],
-      R: [5.0 * s, 5.5 * s, F.bicepsCircumference / TAU * 0.96, 4.3 * s, F.forearmCircumference / TAU * 0.96, F.wristCircumference / TAU],
+      R: [5.0 * s, 4.8 * s, F.bicepsCircumference / TAU * 0.96, 4.3 * s, F.forearmCircumference / TAU * 0.96, F.wristCircumference / TAU],
     },
     hand: { c: along(wrist, F.handLength / 2), r: [F.handLength / 2, F.handBreadth / 2, 1.9 * s] },
     leg: {
@@ -136,10 +161,24 @@ export function bodyFrame(params = {}) {
       R: [F.upperThighCircumference / TAU * 0.97, (F.upperThighCircumference + F.lowerThighCircumference) / 2 / TAU, F.lowerThighCircumference / TAU, 5.3 * s, F.calfCircumference / TAU, 4.3 * s, F.ankleCircumference / TAU],
     },
     foot: { c: [ankle[0] + 4.9 * s - F.footLength / 2, 3.8 * s, ankle[2]], r: [F.footLength / 2, 3.8 * s, F.footBreadth / 2] },
-    cranium: { c: crown, r: crSize },
-    face: { c: [vertex[0] - 4.9 * s, chinY + 6.7 * s, 0], r: [4.9 * s, 6.7 * s, F.bizygomaticBreadth / 2] },
-    nose: { c: [vertex[0] - F.headLength / 2 - 1.2 * s, chinY + 8.0 * s, 0], r: [2.2 * s, 3.0 * s, 1.5 * s] },
-    ear: { c: [vertex[0] + 0.3 * s, chinY + 10.0 * s, F.headBreadth / 2 + 0.3 * s], r: [1.9 * s, 3.2 * s, 0.9 * s] },
+    cranium: { c: crown, r: crSize, n: 2.6, nLow: 2.4, shear: 1.2, taper: 0 },
+    face: { c: [x0 - 5.0 * s, T - 14.6 * s, 0], r: [4.6 * s, 4.8 * s, F.bizygomaticBreadth / 2 * 0.84] },   // the middle of the face (kept as `face` for the landmarks)
+    // the face as ellipsoids [cx, cy, cz, rx, ry, rz, blend] for the +z side (shape; the widths are bizygomaticBreadth, the chin is headHeight below the vertex)
+    faceParts: [
+      [x0 - 3.0 * s, T - 19.9 * s, 0, 6.0 * s, F.headHeight / 2 - 8.1 * s, 5.4 * s, 1.8 * s],                  // jaw (mandible): its lowest point is the chin, headHeight under the top
+      [x0 - 7.4 * s, T - F.headHeight + 1.75 * s, 0, 1.9 * s, 1.75 * s, 2.3 * s, 1.0 * s],                      // chin
+      [x0 - 3.8 * s, T - 13.8 * s, F.bizygomaticBreadth / 2 - 1.2 * s, 3.6 * s, 1.15 * s, 1.2 * s, 1.4 * s],    // cheekbone and zygomatic arch (its outside is the bizygomatic breadth)
+      [x0 - 7.3 * s, T - 14.2 * s, 3.9 * s, 1.9 * s, 1.8 * s, 1.7 * s, 1.0 * s],                                // cheek
+      [x0 + 0.8 * s, T - 17.0 * s, 5.0 * s, 2.2 * s, 3.6 * s, 1.3 * s, 1.0 * s],                                // angle of the jaw
+      [x0 - 8.7 * s, T - 10.2 * s, 2.6 * s, 1.1 * s, 0.9 * s, 3.2 * s, 1.0 * s],                               // brow ridge
+      [x0 - 7.7 * s, T - 18.7 * s, 0, 1.4 * s, 1.5 * s, 2.6 * s, 0.7 * s],                                      // lips
+      [x0 - 9.3 * s, T - 16.0 * s, 0, 1.2 * s, 0.9 * s, 1.9 * s, 0.5 * s],                                      // wings of the nose
+      [x0 + 4.6 * s, T - 17.5 * s, 0, 3.6 * s, 3.4 * s, 4.2 * s, 3.0 * s],                                      // the base of the skull and the muscles of the nape
+    ],
+    nose: { P: [x0 - 8.6 * s, T - 11.3 * s, 0, x0 - 10.2 * s, T - 14.5 * s, 0, x0 - 10.9 * s, T - 16.0 * s, 0], R: [1.0 * s, 1.3 * s, 1.35 * s] },
+    orbit: [x0 - 9.0 * s, T - F.vertexToEye, 3.3 * s, 0.9 * s, 0.8 * s, 1.4 * s],                              // the hollow of the eye socket, carved
+    // the ear: about 6 cm high, its top level with the brow, its middle at the tragion's height, close to the head, tilted back 12 degrees
+    ear: { c: [x0 + 1.0 * s, T - F.tragionTopOfHead - 0.3 * s, 6.7 * s], r: [1.75 * s, 2.9 * s, 0.85 * s], tilt: 0.21 },
   };
 
   return {
@@ -160,29 +199,57 @@ export function bodyFrame(params = {}) {
 // The signed distance (negative inside) from (x, y, z) to the body outline, in cm. frame = bodyFrame(...). Symmetric in z.
 export function bodySd(x, y, z, frame) {
   const P = frame.pieces, s = frame.scale, az = z < 0 ? -z : z;
-  const hd = P.cranium, fc = P.face;
-  // the head
-  let d = vault(x, y, az, hd.c[0], hd.c[1], hd.c[2], hd.r[0], hd.r[1], hd.r[2], 3, 2.6);
-  d = smin(d, ellipsoid(x, y, az, fc.c[0], fc.c[1], fc.c[2], fc.r[0], fc.r[1], fc.r[2]), 2.2 * s);
-  d = smin(d, ellipsoid(x, y, az, P.nose.c[0], P.nose.c[1], P.nose.c[2], P.nose.r[0], P.nose.r[1], P.nose.r[2]), 0.8 * s);
-  d = smin(d, ellipsoid(x, y, az, P.ear.c[0], P.ear.c[1], P.ear.c[2], P.ear.r[0], P.ear.r[1], P.ear.r[2]), 0.6 * s);
-  // the neck and the shoulders
+  // the head and the neck (above the chin's reach)
+  let d = y > frame.stature - 30 * s ? headSd(x, y, az, P, frame, s) : 1e9;
   d = smin(d, tubeSd(x, y, az, P.neck.P, P.neck.R), 2.2 * s);
-  // the trunk (stacked ellipses, flatter at the back) and the shoulder line
-  let tr = trunkSd(x, y, az, P);
-  tr = smin(tr, tubeSd(x, y, az, P.shoulder.P, P.shoulder.R), 3.0 * s);
+  if (y < frame.stature - 14 * s) d = smin(d, neckMuscleSd(x, y, az, P), 1.4 * s);
+  // the trunk (stacked ellipses, flatter at the back, with the chest, the shoulder blades, the buttocks), the groove of the spine, then the shoulder girdle
+  let tr = y < frame.figures.cervicaleHeight + 10 * s ? trunkSd(x, y, az, P) : 1e9;
+  if (y < frame.figures.cervicaleHeight + 10 * s) {
+    for (const e of P.trunkBulges) tr = smin(tr, ellipsoid(x, y, az, e[0], e[1], e[2], e[3], e[4], e[5]), e[6]);
+    if (y > 105 * s) tr = smax(tr, -tubeSd(x, y, az, P.spine.P, P.spine.R), 0.8 * s);
+  }
+  if (y > 125 * s && y < frame.stature - 10 * s) {
+    tr = smin(tr, tubeSd(x, y, az, P.trapezius.P, P.trapezius.R), 4.0 * s);
+    const dl = P.deltoid; tr = smin(tr, ellipsoid(x, y, az, dl.c[0], dl.c[1], dl.c[2], dl.r[0], dl.r[1], dl.r[2]), 2.4 * s);
+    tr = smin(tr, tubeSd(x, y, az, P.clavicle.P, P.clavicle.R), 1.6 * s);
+  }
   d = smin(d, tr, 2.5 * s);
   // the legs, then the feet
   let leg = tubeSd(x, y, az, P.leg.P, P.leg.R);
   const fo = P.foot;
   leg = smin(leg, ellipsoid(x, y, az, fo.c[0], fo.c[1], fo.c[2], fo.r[0], fo.r[1], fo.r[2]), 1.2 * s);
-  d = smin(d, leg, 3.0 * s);
+  d = smin(d, leg, 4.5 * s);
   // the arm, then the hand
   let arm = tubeSd(x, y, az, P.arm.P, P.arm.R);
   const h = P.hand, ad = frame.arm.dir;
   arm = smin(arm, ellipsoidAlong(x, y, az, h.c, ad[1], ad[2], h.r[0], h.r[1], h.r[2]), 0.8 * s);
   return smin(d, arm, 1.0 * s);
 }
+
+// the head: the vault of the skull, the face (jaw, chin, cheekbones, brow, lips, nose), the eye sockets carved, the ear
+function headSd(x, y, az, P, frame, s) {
+  const hd = P.cranium;
+  // egg-shaped from above and from the side: the forehead leans back at the top (shear), the back of the head is broader than the front (taper)
+  const hy = (y - hd.c[1]) / hd.r[1], xs = x + hd.shear * s * (hy > 0 ? hy : hy * 0.5), zs = az / (1 + hd.taper * (xs - hd.c[0]) / hd.r[0]);
+  let d = vault(xs, y, zs, hd.c[0], hd.c[1], hd.c[2], hd.r[0], hd.r[1], hd.r[2], hd.n, hd.nLow);
+  const fc = P.face;
+  if (x < hd.c[0] + 5 * s) {
+    d = smin(d, ellipsoid(x, y, az, fc.c[0], fc.c[1], fc.c[2], fc.r[0], fc.r[1], fc.r[2]), 2.2 * s);
+    for (const e of P.faceParts) d = smin(d, ellipsoid(x, y, az, e[0], e[1], e[2], e[3], e[4], e[5]), e[6]);
+    d = smin(d, tubeSd(x, y, az, P.nose.P, P.nose.R), 0.7 * s);
+    const o = P.orbit;
+    d = smax(d, -ellipsoid(x, y, az, o[0], o[1], o[2], o[3], o[4], o[5]), 1.0 * s);
+  }
+  const e = P.ear;
+  d = smin(d, ellipsoidTilt(x, y, az, e.c[0], e.c[1], e.c[2], e.r[0], e.r[1], e.r[2], e.tilt), 0.5 * s);
+  // the hollow of the ear (concha), on its outer face
+  d = smax(d, -ellipsoidTilt(x, y, az, e.c[0] - 0.1 * s, e.c[1] - 0.4 * s, e.c[2] + 0.9 * s, 0.75 * s, 1.1 * s, 0.55 * s, e.tilt), 0.35 * s);
+  return d;
+}
+
+// the sternocleidomastoid: from behind the ear to the notch of the breastbone
+function neckMuscleSd(x, y, az, P) { return tubeSd(x, y, az, P.sternocleidomastoid.P, P.sternocleidomastoid.R); }
 
 const _tp = [0, 0, 0, 0];
 function trunkSd(x, y, az, P) {
