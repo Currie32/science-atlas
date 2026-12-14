@@ -62,15 +62,6 @@
   ],
   "now": [
     {
-      "id": "touch-feel",
-      "title": "Phone camera: less sensitive, moves as expected",
-      "plan": "plans/free-exploration/touch-orbit-feel.md",
-      "summary": "Owner 14 Dec: on a phone the camera is too sensitive and does not move the expected way. Reproduce, then a lower touch gain, a dead zone, orbit about the view centre.",
-      "step": "building",
-      "activity": "An explorer-step agent is building it in its own worktree.",
-      "updated": "14 Dec 2026"
-    },
-    {
       "id": "p6-s1",
       "title": "Realistic skin, part 1: head, neck, shoulders, trunk (6s1)",
       "plan": "plans/whole-body/6s1-skin-trunk-head.md",
@@ -388,6 +379,11 @@
     }
   ],
   "done": [
+    {
+      "when": "14 Dec",
+      "title": "Phone camera: less sensitive, moves as expected",
+      "d": "Live: phone orbit 180 deg per screen height (was 360), 6 px dead zone, turns about the view centre; pinch dollies then pans. Not yet tried on a real phone"
+    },
     {
       "when": "14 Dec",
       "title": "Arrival in the brain (6d)",
