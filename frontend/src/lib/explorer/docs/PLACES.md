@@ -10,21 +10,22 @@ A place with no parent that is not the root is `detached` (a temporary state, se
 
 | # | depth | id | title | parent | 1 unit = | package | layers or looks | steps |
 |---|---|---|---|---|---|---|---|---|
-| 1 | 0 | `brain` | Brain | (root) | 1.25 cm | no | none | 0 |
-| 2 | 1 | `hippocampus` | Hippocampus | `brain` | 1.2 mm | yes | looks: nissl, natural | 5 |
-| 3 | 2 | `neurons` | CA1 neurons | `hippocampus` | 30 µm | no | none | 0 |
-| 4 | 3 | `neuron` | A whole neuron | `neurons` | 1 µm | no | looks: realistic, stained | 5 |
-| 5 | 4 | `dendrite` | Dendrite | `neuron` | 1 µm | no | none | 0 |
-| 6 | 5 | `synapse` | Synapse | `dendrite` | 150 nm | no | Healthy / Alzheimer's / side by side | 12 |
-| 7 | 6 | `actionPotential` | Action potential | `synapse` | 100 nm | no | none | 6 |
-| 8 | 6 | `membrane` | Cell membrane | `synapse` | 2.5 nm | no | none | 5 |
-| 9 | 6 | `ampa` | AMPA receptor | `synapse` | 2 nm | no | none | 6 |
-| 10 | 4 | `neuronCell` | Inside a neuron | `neuron` | 1 µm | no | looks: realistic, stained | 5 |
-| 11 | 5 | `mitochondrion` | Inside a mitochondrion | `neuronCell` | 10 nm | yes | Healthy / Alzheimer's / side by side | 4 |
-| 12 | 5 | `nucleus` | Inside the nucleus | `neuronCell` | 10 nm | yes | Healthy / Alzheimer's / side by side | 5 |
-| 13 | 6 | `chromatin` | Chromatin | `nucleus` | 1 nm | yes | none | 4 |
-| 14 | 7 | `nucleosome` | The nucleosome | `chromatin` | 1 Å (0.1 nm) | yes | none | 4 |
-| 15 | 8 | `dna` | DNA | `nucleosome` | 1 Å (0.1 nm) | yes | none | 4 |
-| 16 | 5 | `transport` | Transport on a microtubule | `neuronCell` | 10 nm | yes | Healthy / Alzheimer's / side by side | 4 |
+| 1 | 0 | `body` | Body | (root) | 1 cm | yes | none | 0 |
+| 2 | 1 | `brain` | Brain | `body` | 1.25 cm | no | none | 0 |
+| 3 | 2 | `hippocampus` | Hippocampus | `brain` | 1.2 mm | yes | looks: nissl, natural | 5 |
+| 4 | 3 | `neurons` | CA1 neurons | `hippocampus` | 30 µm | no | none | 0 |
+| 5 | 4 | `neuron` | A whole neuron | `neurons` | 1 µm | no | looks: realistic, stained | 5 |
+| 6 | 5 | `dendrite` | Dendrite | `neuron` | 1 µm | no | none | 0 |
+| 7 | 6 | `synapse` | Synapse | `dendrite` | 150 nm | no | Healthy / Alzheimer's / side by side | 12 |
+| 8 | 7 | `actionPotential` | Action potential | `synapse` | 100 nm | no | none | 6 |
+| 9 | 7 | `membrane` | Cell membrane | `synapse` | 2.5 nm | no | none | 5 |
+| 10 | 7 | `ampa` | AMPA receptor | `synapse` | 2 nm | no | none | 6 |
+| 11 | 5 | `neuronCell` | Inside a neuron | `neuron` | 1 µm | no | looks: realistic, stained | 5 |
+| 12 | 6 | `mitochondrion` | Inside a mitochondrion | `neuronCell` | 10 nm | yes | Healthy / Alzheimer's / side by side | 4 |
+| 13 | 6 | `nucleus` | Inside the nucleus | `neuronCell` | 10 nm | yes | Healthy / Alzheimer's / side by side | 5 |
+| 14 | 7 | `chromatin` | Chromatin | `nucleus` | 1 nm | yes | none | 4 |
+| 15 | 8 | `nucleosome` | The nucleosome | `chromatin` | 1 Å (0.1 nm) | yes | none | 4 |
+| 16 | 9 | `dna` | DNA | `nucleosome` | 1 Å (0.1 nm) | yes | none | 4 |
+| 17 | 6 | `transport` | Transport on a microtubule | `neuronCell` | 10 nm | yes | Healthy / Alzheimer's / side by side | 4 |
 
-16 places.
+17 places.
