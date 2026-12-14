@@ -15,7 +15,7 @@ import { phys } from '../../kit/materials.js';
 const LOBES = ['frontal', 'parietal', 'temporal', 'occipital'];
 const COL = { groove: 0x6a4a44, cerebellum: 0xcfa9c0, brainstem: 0xd9c3a6, hippocampus: 0xd9482a, hippocampusEmissive: 0x7a2208, entorhinal: 0x2f9c8c, entorhinalEmissive: 0x0a3b34 };
 export const CORD_COLOUR = 0xebdfc4;   // fresh spinal cord: white matter, a creamy white
-export const SKIN = { colour: 0xe6c3ad, opacity: 0.3, rim: 0xffe6d6 };
+export const SKIN = { colour: 0xd9a58b, opacity: 0.3, rim: 0xffd2b8 };
 
 // the skin: a translucent shell that is clearest face-on and a little brighter at the edge (a soft rim light)
 function skinMaterial() {
@@ -25,8 +25,8 @@ function skinMaterial() {
     sh.uniforms.uRim = { value: rim };
     sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'uniform vec3 uRim;\nvoid main() {').replace('#include <opaque_fragment>', `
       float rimK = pow(1.0 - clamp(abs(dot(normalize(normal), normalize(vViewPosition))), 0.0, 1.0), 2.6);
-      outgoingLight += uRim * rimK * 0.45;
-      diffuseColor.a = clamp(diffuseColor.a + rimK * 0.38, 0.0, 1.0);
+      outgoingLight += uRim * rimK * 0.55;
+      diffuseColor.a = clamp(diffuseColor.a + rimK * 0.5, 0.0, 1.0);
       #include <opaque_fragment>`);
   };
   m.customProgramCacheKey = () => 'body-skin-rim';
