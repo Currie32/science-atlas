@@ -270,7 +270,7 @@ function makeMask(P, sigma, c) {
   const pad = Math.ceil(9 * sigma / c) * c;
   let lo = 1e9, hi = -1e9, zh = -1e9;
   for (let i = 0; i < P.length; i += 2) { lo = Math.min(lo, P[i]); hi = Math.max(hi, P[i]); zh = Math.max(zh, P[i + 1]); }
-  const y0 = lo - pad, z0 = -zh - pad, ny = Math.ceil((hi - lo + 2 * pad) / c) + 1, nz = Math.ceil((2 * zh + 2 * pad) / c) + 1;
+  const kz = Math.ceil((zh + pad) / c), y0 = lo - pad, z0 = -kz * c, ny = Math.ceil((hi - lo + 2 * pad) / c) + 1, nz = 2 * kz + 1;   // z = 0 is a grid column: the mask is symmetric (no crease on the midline)
   const M = P.map((v, i) => i % 2 ? -v : v), a = new Float32Array(ny * nz);
   for (let y = 0; y < ny; y++) for (let z = 0; z < nz; z++) { const yy = y0 + y * c, zz = z0 + z * c; a[y * nz + z] = insideLoop(P, yy, zz) || insideLoop(M, yy, zz) ? 1 : 0; }
   const m1 = blur2(a, ny, nz, Math.ceil(3 * sigma / c), sigma / c), m2 = blur2(a, ny, nz, Math.ceil(9 * sigma / c), 3 * sigma / c);
@@ -427,15 +427,15 @@ const TORSO_RELIEF = [
   // rectus abdominis: two panels each side of the linea alba, from the costal margin to the pubis
   { side: 'F', poly: [120.4, 1.0, 120.0, 5.2, 112.0, 6.4, 102.0, 6.0, 94.0, 5.2, 91.6, 3.6, 91.0, 1.0], w: 2.4, h: 0.55, dome: 0.5 },
   // latissimus dorsi: a broad sheet from the lower back up to the armpit (its edge shows as the flare under the arm)
-  { side: 'B', poly: [134.4, 14.0, 130.4, 12.0, 127.0, 8.4, 125.6, 5.4, 112.0, 4.8, 107.6, 5.4, 107.2, 9.0, 109.6, 11.6, 113.0, 13.2, 124.0, 14.2], w: 3.4, h: 1.4, dome: 0.5 },
+  { side: 'B', poly: [134.4, 14.0, 130.4, 12.0, 127.0, 8.4, 125.6, 5.4, 112.0, 4.8, 107.6, 5.4, 107.2, 9.0, 109.6, 11.6, 113.0, 13.2, 124.0, 14.2], w: 4.6, h: 1.2, dome: 0.5 },
   // the shoulder blade (the muscles over it), the erector muscles beside the spine
-  { side: 'B', poly: [139.4, 5.4, 140.0, 12.0, 138.0, 16.0, 131.0, 15.0, 126.8, 8.2, 128.0, 5.6, 134.0, 5.0], w: 2.2, h: 1.3, dome: 0.5 },
-  { side: 'B', poly: [124.0, 1.2, 125.0, 3.4, 114.0, 4.6, 106.0, 4.8, 102.4, 3.6, 102.4, 1.2, 112.0, 1.0], w: 2.4, h: 1.3, dome: 0.6 },
+  { side: 'B', poly: [139.4, 5.4, 140.0, 12.0, 138.0, 16.0, 131.0, 15.0, 126.8, 8.2, 128.0, 5.6, 134.0, 5.0], w: 3.0, h: 1.1, dome: 0.5 },
+  { side: 'B', poly: [124.0, 1.2, 125.0, 3.4, 114.0, 4.6, 106.0, 4.8, 102.4, 3.6, 102.4, 1.2, 112.0, 1.0], w: 3.0, h: 1.1, dome: 0.6 },
 ];
 // muscles: an ellipsoid lying on the core's wall at (y, z): thin half size t (out of the wall), a along its fibres, b across them; the fibres run
 // ang degrees from lateral toward up; it sits bury cm into the wall; k = the blend with what it meets
 const TORSO_MUSCLES = [
-  { side: 'F', y: 136.5, z: 7.5, t: 1.6, a: 9, b: 3.0, ang: 6, bury: 0.6, k: 1.8 },       // clavicular head of the pectoralis, under the collarbone
+  { side: 'F', y: 136.5, z: 9.0, t: 1.6, a: 6.4, b: 3.0, ang: 6, bury: 0.6, k: 1.8 },       // clavicular head of the pectoralis, under the collarbone
   { side: 'B', y: 131.0, z: 9.5, t: 2.1, a: 8.2, b: 5.0, ang: 72, bury: 0.8, k: 2.0 },    // shoulder blade and its muscles
   { side: 'B', y: 129.0, z: 12.6, t: 1.5, a: 5.0, b: 2.2, ang: 35, bury: 0.8, k: 1.2 },    // teres major and the posterior fold of the armpit
 ];
