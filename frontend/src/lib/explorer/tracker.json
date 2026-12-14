@@ -63,13 +63,6 @@
   "now": [],
   "queue": [
     {
-      "id": "wheel-speed",
-      "area": "explore",
-      "title": "Mouse wheel: the same zoom speed wherever you point",
-      "summary": "The wheel still dollies by a share of the distance to the point under the cursor (measured 0.38 to 0.43 a 3-notch step, some unexplained 0 cases), as the pinch did before touch-feel-2. Use the pinch rule (NAV.pinchDolly: a share of the distance to the view target, toward the point under the cursor). The wheel eases notches per frame, so not a one-line change. Only if the owner wants it.",
-      "plan": ""
-    },
-    {
       "id": "v1",
       "area": "body",
       "title": "Body Explorer v1",
@@ -128,6 +121,13 @@
       "title": "Take diseases off the site (keep the data and code)",
       "summary": "Owner 14 Dec: remove anything related to diseases from the site, keep the data and code for later. The part card Diseases list, the Disease layer toggle, disease words in place text and the disease links go behind one flag, off by default; nothing deleted.",
       "plan": "plans/cleanup/remove-disease.md"
+    },
+    {
+      "id": "wheel-speed",
+      "area": "explore",
+      "title": "Mouse wheel: the same zoom speed wherever you point",
+      "summary": "The wheel still dollies by a share of the distance to the point under the cursor (measured 0.38 to 0.43 a 3-notch step, some unexplained 0 cases), as the pinch did before touch-feel-2. Use the pinch rule (NAV.pinchDolly: a share of the distance to the view target, toward the point under the cursor). The wheel eases notches per frame, so not a one-line change. Only if the owner wants it.",
+      "plan": ""
     },
     {
       "id": "p1",
