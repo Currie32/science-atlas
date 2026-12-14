@@ -287,7 +287,7 @@ describe('body outline: the torso of step 6s4 (surface anatomy of a lean adult m
   it('the back: the spine runs in a furrow between the erector muscles, the spine bows back over the ribs and forward over the loin, the shoulder blades and the latissimus show, the buttocks are two masses with a cleft', () => {
     expect(back(112, 3.6) - back(112, 0), 'spine furrow').toBeGreaterThan(0.4);
     expect(back(122, 0) - back(104, 0), 'thoracic kyphosis against lumbar lordosis').toBeGreaterThan(0.5);
-    expect(back(131, 9.5) - back(131, 15.2), 'shoulder blade stands out of the back').toBeGreaterThan(0.3);
+    expect(back(131, 9.5) - back(131, 13.2), 'shoulder blade stands out of the back').toBeGreaterThan(0.3);   // (the trunk's side is at about z = 14.5 here: ribs and latissimus)
     expect(back(90, 8) - back(90, 0), 'cleft between the buttocks').toBeGreaterThan(1.5);
     expect(back(90, 8) - back(106, 8), 'the buttock stands behind the loin').toBeGreaterThan(1.0);
     expect(back(98.6, 4.4) - back(98.6, 7.4), 'dimples of Venus are not bumps').toBeLessThan(0.1);
