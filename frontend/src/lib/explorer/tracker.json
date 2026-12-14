@@ -67,16 +67,7 @@
       "plan": "plans/whole-body/6s4-torso.md",
       "summary": "Owner 14 Dec: the body still isn't realistic. The trunk is a stack of elliptical cross-sections (a tube) with two round lumps for pectorals. Build it from the anatomy: ribcage, collarbones, flat pectoral sheet, abdomen, obliques, iliac crests, waist, spine furrow, shoulder-blade edges, latissimus, lumbar curve. Reviewed from at least eight directions.",
       "step": "building",
-      "activity": "A Sonnet worker builds it (14 Dec, owner's notes)",
-      "updated": "14 Dec 2026"
-    },
-    {
-      "id": "body-labels",
-      "title": "Body level: no drawing notes; a link to the tracker",
-      "plan": "plans/whole-body/body-labels.md",
-      "summary": "Owner 14 Dec: the body's labels and rings ('skin, drawn almost clear') go; its text says facts about the body, never about the drawing. A link to this tracker in the page header.",
-      "step": "live",
-      "activity": "Live: no labels or drawing notes on the body level; Progress link in the header (check:explorer 6/6, vitest 892)",
+      "activity": "Stopped mid-step (usage): branch cd-torso has the new trunk, closed mesh unfinished, not reviewed",
       "updated": "14 Dec 2026"
     },
     {
@@ -85,7 +76,7 @@
       "plan": "plans/free-exploration/camera-feel.md",
       "summary": "Owner 14 Dec: rotating at the body level is bad and too fast at times; the camera code should generalize to all levels. A mouse turns 2 pi per canvas height about the point under the cursor, so a press on a hand swings the body off screen. One rule for mouse and finger at every level, measured before and after.",
       "step": "building",
-      "activity": "A Sonnet worker builds it (14 Dec, owner's notes)",
+      "activity": "Stopped mid-step (usage): branch cd-camera-feel has the new turn rule, no measurements yet, not reviewed",
       "updated": "14 Dec 2026"
     }
   ],
@@ -420,6 +411,11 @@
     }
   ],
   "done": [
+    {
+      "when": "14 Dec",
+      "title": "Body level: no drawing notes; a link to the tracker",
+      "d": "No labels or drawing notes on the body level; Progress link in the header"
+    },
     {
       "when": "14 Dec",
       "title": "No size jump at the end of a zoom-in",
