@@ -65,8 +65,8 @@ const BRAIN_BOX = BRAIN_UNITS;
 function placeDescriptor() {
   return {
     id: 'body', name: 'Body',
-    text: 'An adult man of average size, 1.76 m tall (the average of 4082 US Army men). His brain, about 14 cm wide, fills his head, and his spinal cord runs down the back to the level of the first and second lumbar vertebrae, 42 cm below the top of the brain.',
-    what: 'An adult man of average size, 1.76 m tall. In his head are the two halves of the brain: the cortex in four lobes (frontal, parietal, temporal and occipital), the cerebellum behind and below it, and the brainstem on the midline. Down his back runs the spinal cord, about 42 cm long and about 1 cm thick, which ends level with the first and second lumbar vertebrae.',
+    text: 'The body of an average adult man, 1.76 m tall: the means of 4082 US Army men. His brain fills the head, and his spinal cord runs down his back, from the brain to the level of the first and second lumbar vertebrae.',
+    what: 'an adult man of average size. In his head are the two halves of the brain: the cortex in four lobes (frontal, parietal, temporal and occipital), the cerebellum behind and below it, and the brainstem on the midline. Down his back runs the spinal cord, about 42 cm long and about 1 cm thick, which ends level with the first and second lumbar vertebrae.',
     span: VIEWS.body.span,
     camera: { ...VIEWS.body.camera, minDist: 1.5, maxDist: 600 },
     nav: {
