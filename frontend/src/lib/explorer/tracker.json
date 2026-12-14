@@ -60,17 +60,7 @@
       "explain": "Deployed to the site and verified there."
     }
   ],
-  "now": [
-    {
-      "id": "pinch-neurons",
-      "title": "Phone pinch: steady at the CA1 neurons",
-      "plan": "plans/free-exploration/touch-pinch-neurons.md",
-      "summary": "Owner 14 Dec: pinch zoom is fine on the brain but too fast and unpredictable at the CA1 neurons. Likely the distance it scales by (to the view target) jumps where the centre ray passes between cells.",
-      "step": "building",
-      "activity": "An explorer-step agent is building it in its own worktree.",
-      "updated": "14 Dec 2026"
-    }
-  ],
+  "now": [],
   "queue": [
     {
       "id": "v1",
@@ -410,6 +400,11 @@
     }
   ],
   "done": [
+    {
+      "when": "14 Dec",
+      "title": "Phone pinch: steady at the CA1 neurons",
+      "d": "Live: pinch zoom scaled by the nearest visible surface; at the CA1 neurons a pinch no longer jumps 4x past the cells. Not yet tried on a real phone"
+    },
     {
       "when": "14 Dec",
       "title": "All development in hosted sessions",
