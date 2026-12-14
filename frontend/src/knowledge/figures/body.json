@@ -3,7 +3,7 @@
  "id": "body",
  "subject": "One adult man of average size: the means of the 4082 men of the ANSUR II survey (US Army, 2010 to 2012). A woman (the survey also has the means of 1986 women) is a later option.",
  "unit": "cm",
- "note": "The measurements of the body outline (kit/body.js), used by the whole-body level. Every figure is the survey mean of the men, computed from the survey's public data file, with the column name given. Figures with no source say so (noSource). This file has no place and no parts, so the parts index and the level checks skip it. Heights are from the floor; breadths and depths are standing; circumferences are over skin or light clothing. The soldiers are younger, fitter and heavier than the general public, so the trunk and limbs are a little more muscular than the average adult.",
+ "note": "The measurements of the body outline (kit/body.js), used by the whole-body level. Every figure is the survey mean of the men, computed from the survey's public data file, with the column name given. Figures with no source say so (noSource). This file is in src/knowledge/figures/, not parts/, because parts/body.json holds the parts of the body level package (skin, brain, spinal cord). It has no place and no parts. The brain's size is not here: it is the extent of the built brain (kit/brain.js, brainGeometry low), measured in kit/body.js (BRAIN_UNITS) and checked by kit/body.test.js. Heights are from the floor; breadths and depths are standing; circumferences are over skin or light clothing. The soldiers are younger, fitter and heavier than the general public, so the trunk and limbs are a little more muscular than the average adult.",
  "figures": [
   {
    "id": "stature",
@@ -337,27 +337,6 @@
   }
  ],
  "noSource": [
-  {
-   "id": "brainLength",
-   "value": 16.5,
-   "unit": "cm",
-   "noSource": true,
-   "note": "Taken from the whole-body plan (about 16 to 17 cm). Step 6-0 (brain width) is finding the published figure; step 6c must use that one."
-  },
-  {
-   "id": "brainWidth",
-   "value": 13.5,
-   "unit": "cm",
-   "noSource": true,
-   "note": "Plan figure, about 13 to 14 cm for both hemispheres together. As above."
-  },
-  {
-   "id": "brainHeight",
-   "value": 12.1,
-   "unit": "cm",
-   "noSource": true,
-   "note": "Chosen so that the bottom of the brain box is at the height of the ear (tragion) and the top 1 cm under the top of the head. Not a published figure."
-  },
   {
    "id": "scalpSkullGap",
    "value": 1.0,

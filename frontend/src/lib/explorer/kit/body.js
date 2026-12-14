@@ -5,10 +5,11 @@
 // the midline at z = 0, the shoulder and hip joints in the plane x = 0. Standing straight, arms 15 degrees away from the
 // sides. The body is symmetric in z (every piece is built for +z and evaluated at |z|).
 //
-// Figures: FIG below is a copy of knowledge/parts/body.json (the means of 4082 men of the ANSUR II survey,
+// Figures: FIG below is a copy of knowledge/figures/body.json (the means of 4082 men of the ANSUR II survey,
 // Gordon et al. 2014, source `gordon-2014`); body.test.js checks that the copy is exact. Numbers marked
-// "shape" are the artist's choices (how round a knee is, where the nose ends), not measurements; the ones
-// that matter for the brain (brain size, the gap to the skin) have no source yet and say so in body.json.
+// "shape" are the artist's choices (how round a knee is, where the nose ends), not measurements; the gap
+// between the brain and the top of the head has no source yet and says so in figures/body.json.
+// The brain is not a figure: its size is the extent of the brain level's own built brain (BRAIN_UNITS, below).
 import { smin, tubeSd } from './sdf.js';
 
 export const FIG = {
@@ -20,9 +21,16 @@ export const FIG = {
   bicepsCircumference: 35.81, forearmCircumference: 31.01, wristCircumference: 17.59,
   upperArmLength: 33.52, forearmLength: 26.79, handLength: 19.33, handBreadth: 8.83, footLength: 27.12, footBreadth: 10.19, bimalleolarBreadth: 7.48,
   mentonSellionLength: 12.26, vertexToEye: 11.38, headHeight: 23.64,
-  // no source (see body.json, noSource)
-  brainLength: 16.5, brainWidth: 13.5, brainHeight: 12.1, scalpSkullGap: 1.0, minGap: 0.5, armAbduction: 15,
+  // no source (see figures/body.json, noSource)
+  scalpSkullGap: 1.0, minGap: 0.5, armAbduction: 15,
 };
+
+// The brain level's built brain (kit/brain.js brainGeometry({ detail: 'low' }): the cortex and the cerebellum of the left hemisphere), in
+// brain units: x front-back (front is -x), y up, z from the midline (0) to the left. The right hemisphere is its mirror in z. Measured
+// (the cortex sets every side: frontal pole x, temporal lobe y lowest, frontal lobe y highest, occipital pole x highest, parietal z widest;
+// the cerebellum lies inside); body.test.js measures it again and fails if brain.js changes it.
+export const BRAIN_UNITS = { min: [-7.1223, -5.3959, 0], max: [6.9924, 4.4274, 5.6209] };
+export const BRAIN_CM_PER_UNIT = 1.25;   // = HEMI_CM_PER_UNIT of kit/brain.js (checked by body.test.js)
 
 const TAU = Math.PI * 2;
 const hyp = (a, b) => Math.sqrt(a * a + b * b);
@@ -35,6 +43,18 @@ function ellipsoid(x, y, z, cx, cy, cz, rx, ry, rz) {
   const qx = px / rx, qy = py / ry, qz = pz / rz;
   const k1 = Math.sqrt(qx * qx + qy * qy + qz * qz) || 1e-9;
   return k0 * (k0 - 1) / k1;
+}
+
+// The cranium: an ellipsoid at its middle; above it the exponent of the shape grows from 2 (the ellipsoid) to n (3 is boxier), and below it
+// to nLow (2.6, the occiput stays full over the nape), over the next 40 % of its half height: the same length, breadth and top, but the sides stay near their full width up to the dome, as a skull does (a
+// plain ellipsoid narrows too early and the brain, which is widest 5 cm under the top, would touch the skin: step 6c1).
+// Distance to first order, (f - 1) / |grad f| (the change of the exponent with height is left out of the gradient).
+function vault(x, y, z, cx, cy, cz, rx, ry, rz, n, nLow) {
+  const ux = Math.abs(x - cx) / rx, uy = Math.abs(y - cy) / ry, uz = Math.abs(z - cz) / rz;
+  const e = y > cy ? 2 + (n - 2) * sstep((y - cy) / (0.4 * ry)) : 2 + (nLow - 2) * sstep((cy - y) / (0.4 * ry));
+  const f = Math.pow(Math.pow(ux, e) + Math.pow(uy, e) + Math.pow(uz, e), 1 / e) || 1e-9, k = Math.pow(f, 1 - e);
+  const gx = k * Math.pow(ux, e - 1) / rx, gy = k * Math.pow(uy, e - 1) / ry, gz = k * Math.pow(uz, e - 1) / rz;
+  return (f - 1) / (Math.hypot(gx, gy, gz) || 1e-9);
 }
 
 // ellipsoid with one long axis along the unit vector u = (0, uy, uz) in the y-z plane (a hand), its width along x and its thickness across
@@ -85,9 +105,11 @@ export function bodyFrame(params = {}) {
   const crSize = [F.headLength / 2, 8.0 * s, F.headBreadth / 2];   // the cranium's half sizes (the height is shape: a dome 8 cm tall, its top at the top of the head)
   const crown = [vertex[0], headTop - crSize[1], 0];
 
-  // the brain's box: its top F.scalpSkullGap under the top of the head, its middle above the middle of the cranium's front-back extent
-  const brainSize = [F.brainLength, F.brainHeight, F.brainWidth];
-  const brain = { center: [crown[0], headTop - F.scalpSkullGap - F.brainHeight / 2, 0], size: brainSize };
+  // the brain's box: the built brain's extent (BRAIN_UNITS, both hemispheres), its top F.scalpSkullGap under the top of the head, its middle
+  // above the middle of the cranium's front-back extent. It grows with the stature like the head.
+  const cmu = BRAIN_CM_PER_UNIT * s, bu = BRAIN_UNITS;
+  const brainSize = [(bu.max[0] - bu.min[0]) * cmu, (bu.max[1] - bu.min[1]) * cmu, 2 * bu.max[2] * cmu];
+  const brain = { center: [crown[0], headTop - F.scalpSkullGap - brainSize[1] / 2, 0], size: brainSize, cmPerUnit: cmu };
 
   const pieces = {
     // [y, cx, front half-depth, back half-depth, half-width]
@@ -140,7 +162,7 @@ export function bodySd(x, y, z, frame) {
   const P = frame.pieces, s = frame.scale, az = z < 0 ? -z : z;
   const hd = P.cranium, fc = P.face;
   // the head
-  let d = ellipsoid(x, y, az, hd.c[0], hd.c[1], hd.c[2], hd.r[0], hd.r[1], hd.r[2]);
+  let d = vault(x, y, az, hd.c[0], hd.c[1], hd.c[2], hd.r[0], hd.r[1], hd.r[2], 3, 2.6);
   d = smin(d, ellipsoid(x, y, az, fc.c[0], fc.c[1], fc.c[2], fc.r[0], fc.r[1], fc.r[2]), 2.2 * s);
   d = smin(d, ellipsoid(x, y, az, P.nose.c[0], P.nose.c[1], P.nose.c[2], P.nose.r[0], P.nose.r[1], P.nose.r[2]), 0.8 * s);
   d = smin(d, ellipsoid(x, y, az, P.ear.c[0], P.ear.c[1], P.ear.c[2], P.ear.r[0], P.ear.r[1], P.ear.r[2]), 0.6 * s);
@@ -187,4 +209,12 @@ export function headFrame(frame) {
     max: [center[0] + size[0] / 2, center[1] + size[1] / 2, center[2] + size[2] / 2],
     minGap: frame.figures.minGap,
   };
+}
+
+// Where the brain level's origin is in the body, in cm: the centre of the brain's box (BRAIN_UNITS, both hemispheres) lands on
+// headFrame(frame).center. A point p (brain units) of the left hemisphere is at brainAnchor + p * frame.brain.cmPerUnit; the right
+// hemisphere is the same with z negated.
+export function brainAnchor(frame) {
+  const { center, cmPerUnit } = frame.brain, bu = BRAIN_UNITS;
+  return [center[0] - (bu.min[0] + bu.max[0]) / 2 * cmPerUnit, center[1] - (bu.min[1] + bu.max[1]) / 2 * cmPerUnit, center[2]];
 }
