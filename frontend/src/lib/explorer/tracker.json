@@ -60,7 +60,35 @@
       "explain": "Deployed to the site and verified there."
     }
   ],
-  "now": [],
+  "now": [
+    {
+      "id": "p6-s3",
+      "title": "Skin: stands off the ground, no dark patches (6s3)",
+      "plan": "plans/whole-body/6s3-skin-contrast.md",
+      "summary": "The translucent skin is pale on the beige ground and shows its own inner overlaps (shoulder blades, slivers) as darker patches: draw only the nearest skin surface (depth pre-pass or back faces first) and raise the contrast. Also left from 6s1/6s2: head loaf-like (brain 0.6 to 1 cm under the skin on top; rounding it means revisiting the fit rule: ask the owner), trunk a little boxy, no iliac crest or abdomen, flat pectorals, straight back, stiff fingers, fused toes.",
+      "step": "building",
+      "activity": "A Sonnet worker builds it (scheduled run, 14 Dec)",
+      "updated": "14 Dec 2026"
+    },
+    {
+      "id": "brain-realism",
+      "title": "A more realistic brain",
+      "plan": "plans/whole-body/brain-realism.md",
+      "summary": "Owner 14 Dec: the brain should be more realistic. Today the four lobes are bright diagram colours (coral, yellow, blue, green); real fixed or fresh brain is grey-pink cortex with the lobes the same colour, the folds carrying the look. Also: the brainstem is drawn twice (mirrored, 1.4 cm apart) at the body level (one stem on the midline); the low-detail folds at the body level are smoother than the brain level. Lobes may stay distinguishable by a look or a highlight on the selected lobe, not by colour. reference: photos of a whole brain from the side.",
+      "step": "building",
+      "activity": "A Sonnet worker builds it (scheduled run, 14 Dec)",
+      "updated": "14 Dec 2026"
+    },
+    {
+      "id": "arrival-fit",
+      "title": "No size jump at the end of a zoom-in",
+      "plan": "plans/whole-body/arrival-fit.md",
+      "summary": "At the end of every zoom-in the child appears about 6 % smaller for one frame (frames 11 to 12 of body to brain). Likely: engine/transitions.js startIn draws the child from its raw default camera, arrival uses the fitted pose (childFit is computed but unused). Acceptance: the last transition frame equals the arrival frame (shoot-zoom.mjs body 1 brain, brain 0 hippocampus). see plans/whole-body/6d-brain-arrival.md.",
+      "step": "building",
+      "activity": "A Sonnet worker builds it (scheduled run, 14 Dec)",
+      "updated": "14 Dec 2026"
+    }
+  ],
   "queue": [
     {
       "id": "v1",
@@ -82,30 +110,6 @@
       "title": "Whole-body top level (phase 6)",
       "summary": "The body's outline with the brain hung inside the head at true size, and a simple outer shape for every organ where it belongs, replaced as each slice is built (v1 phase 1).",
       "plan": "plans/PLAN-whole-body.md"
-    },
-    {
-      "id": "p6-s3",
-      "parent": "p6",
-      "area": "explore",
-      "title": "Skin: stands off the ground, no dark patches (6s3)",
-      "summary": "The translucent skin is pale on the beige ground and shows its own inner overlaps (shoulder blades, slivers) as darker patches: draw only the nearest skin surface (depth pre-pass or back faces first) and raise the contrast. Also left from 6s1/6s2: head loaf-like (brain 0.6 to 1 cm under the skin on top; rounding it means revisiting the fit rule: ask the owner), trunk a little boxy, no iliac crest or abdomen, flat pectorals, straight back, stiff fingers, fused toes. Plan to write.",
-      "plan": ""
-    },
-    {
-      "id": "brain-realism",
-      "parent": "p6",
-      "area": "explore",
-      "title": "A more realistic brain",
-      "summary": "Owner 14 Dec: the brain should be more realistic. Today the four lobes are bright diagram colours (coral, yellow, blue, green); real fixed or fresh brain is grey-pink cortex with the lobes the same colour, the folds carrying the look. Also: the brainstem is drawn twice (mirrored, 1.4 cm apart) at the body level (one stem on the midline); the low-detail folds at the body level are smoother than the brain level. Lobes may stay distinguishable by a look or a highlight on the selected lobe, not by colour. Plan to write; reference: photos of a whole brain from the side.",
-      "plan": ""
-    },
-    {
-      "id": "arrival-fit",
-      "parent": "p6",
-      "area": "explore",
-      "title": "No size jump at the end of a zoom-in",
-      "summary": "At the end of every zoom-in the child appears about 6 % smaller for one frame (frames 11 to 12 of body to brain). Likely: engine/transitions.js startIn draws the child from its raw default camera, arrival uses the fitted pose (childFit is computed but unused). Acceptance: the last transition frame equals the arrival frame (shoot-zoom.mjs body 1 brain, brain 0 hippocampus). Plan to write; see plans/whole-body/6d-brain-arrival.md.",
-      "plan": ""
     },
     {
       "id": "p6-e",
@@ -853,5 +857,19 @@
       "blurb": "Moving the whole working pattern (Opus coordinator, Sonnet workers, deploys, tracker, handoffs) to claude.ai/code sessions."
     }
   ],
-  "questions": []
+  "questions": [
+    {
+      "id": "head-shape",
+      "asked": "14 Dec 2026",
+      "item": "p6",
+      "question": "The body's head looks loaf-shaped because the skin is fitted tightly round our brain (only 0.6 to 1 cm of scalp, skull and coverings on top; a real head has about 1.2 to 1.5 cm). How should we round it?",
+      "context": "The brain is 17.7 cm long (cortex, Lancaster 2007) and the head 19.7 cm (ANSUR II men's mean head length), so there is little room at the front and back. The step 6s3 (in progress) only fixes the skin's dark patches and contrast, not the shape.",
+      "options": [
+        "Make the head a little bigger than the survey's average so the gap is a real 1.2 to 1.5 cm",
+        "Make the brain a little smaller, toward the low end of the source's range",
+        "Keep the sizes and round the head only where there is room (top and sides)",
+        "Leave it as it is for now"
+      ]
+    }
+  ]
 }
