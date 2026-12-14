@@ -102,6 +102,20 @@ export function createFreeCam(c, camera) {
     return { point: rt.ray.at(t, new THREE.Vector3()), ray: rt.ray, hit: null, dist: t };
   }
 
+  // the distance to the nearest visible surface over a grid of rays across the view (Infinity when nothing is visible): what a pinch measures
+  // its zoom by (NAV.pinchScale). The five probe rays are too few for a sparse field of thin cells.
+  const VIEW_GRID = [9, 7];
+  function nearestVisible() {
+    const r = canvas.getBoundingClientRect();
+    let best = Infinity;
+    for (let j = 0; j < VIEW_GRID[1]; j++) for (let i = 0; i < VIEW_GRID[0]; i++) {
+      const rt = rayThrough(r.left + r.width * (0.05 + 0.9 * i / (VIEW_GRID[0] - 1)), r.top + r.height * (0.05 + 0.9 * j / (VIEW_GRID[1] - 1)));
+      const h = rt && castFirst(rt.ray);
+      if (h && h.distance < best) best = h.distance;
+    }
+    return best;
+  }
+
   // distance to the nearest surface, and to the one at the centre of the view; a few cached rays, or the place's own `nav.distance`
   function probe(force = false) {
     const now = performance.now();
@@ -171,11 +185,13 @@ export function createFreeCam(c, camera) {
     void fromPinch;
   }
   const PINCH_ARM_EVENTS = 3, PINCH_ARM_MS = 80;
-  // the pinch begins here: the point under the fingers, the view's distance to its target (the zoom speed does not depend on what is under
-  // the fingers: NAV.pinchDolly) and the finger positions to measure from
+  // the pinch begins here: the point under the fingers, the distance scale of the zoom (the view's distance to its target, clamped to the
+  // nearest visible surface: NAV.pinchScale; it does not depend on what is under the fingers: NAV.pinchDolly) and the finger positions to measure from
   function armPinch(g, a, b) {
     const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, u = pointUnder(mx, my);
-    Object.assign(g, { armed: true, mx, my, dist: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)), spread0: 0, moved: 0, f0: Math.max(focus(), 1e-12), point: u ? u.point : target.clone() });
+    probe(true);   // a fresh info.dNear for the case that nothing is in view
+    const f0 = NAV.pinchScale(Math.max(focus(), 1e-12), nearestVisible(), info.dNear, stopDistance());
+    Object.assign(g, { armed: true, mx, my, dist: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)), spread0: 0, moved: 0, f0, point: u ? u.point : target.clone() });
     g.spread0 = g.dist; orbitOut = false;
   }
   canvas.addEventListener('contextmenu', e => e.preventDefault());
