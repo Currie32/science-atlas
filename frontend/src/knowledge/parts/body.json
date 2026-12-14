@@ -1,0 +1,9 @@
+{
+ "place": "body",
+ "note": "The parts of the Body place (the whole-body level): names, texts, sources and standard ids. The level package (levels/body/bake.js) lists which 3D objects each part is; the bake joins the two. Standard ids (xrefs) were looked up in the EBI Ontology Lookup Service (UBERON) by exact label on 14 December 2026 (record: ols-body.json in the checks folder): `skin of body`, `brain` and `spinal cord` each gave one term of that label. The table of body measurements is in src/knowledge/figures/body.json.",
+ "parts": [
+  {"id":"brain","name":"Brain","body":"brain","text":"Both halves of the brain, the same one as in the brain level at the same size: about 17.7 cm long, 14 cm wide and 12.3 cm high, 1 cm under the top of the head. Each half is drawn from the same code as the brain level.","sources":["lancaster-2007"],"xrefs":[["UBERON:0000955","brain"]],"status":"draft"},
+  {"id":"spinal-cord","name":"Spinal cord","text":"The spinal cord runs from the brainstem down the back and ends in a tip (the conus medullaris) opposite the disc between the first and second lumbar vertebrae, 42 cm below its top in men. It is about 1 cm thick, thickest at the neck (13 mm across) and again in the low back, thinnest in the middle of the chest (8 mm). The bones that surround it are not drawn yet, and how far it lies in from the skin is drawn without a source.","sources":["boonpirak-1994","saifuddin-1998","frostell-2016","ko-2004"],"xrefs":[["UBERON:0002240","spinal cord"]],"status":"draft"},
+  {"id":"skin","name":"Skin","text":"The outline of an average adult man: the means of 4082 US Army men (ANSUR II), 1.76 m tall. The skin is drawn almost clear so the brain and the cord show through. It is a smooth body without hair or detail, with the arms held a little away from the sides.","sources":["gordon-2014"],"xrefs":[["UBERON:0002097","skin of body"]],"status":"draft"}
+ ]
+}

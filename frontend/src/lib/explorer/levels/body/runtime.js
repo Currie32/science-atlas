@@ -1,0 +1,93 @@
+// The Body level in the browser: builds the three.js objects from the decoded package (levels/body/bake.js made the buffers).
+// build(ctx, pkg, place) has the same shape as every place's build(): it returns { root, parts, update, info }. Nothing here generates
+// geometry: it must not import kit/body.js, kit/brain.js or kit/sdf.js (the bundle check in the build looks for them).
+//
+// pkg = { manifest, buffers, geometry(name), texture(name), array(name) }; its typed arrays are shared by every build of the level, so
+// nothing here may change them.
+//
+// 1 unit = 1 cm. The brain is the left hemisphere in the brain level's own units, put at `extra.brain.at` and scaled by 1.25 (one brain unit);
+// the right hemisphere is the same meshes mirrored in z (a negative scale: three.js flips the winding of a mirrored mesh by itself).
+// The skin is drawn last (it is translucent, with no depth write), so the brain and the cord inside show through it.
+import * as THREE from 'three';
+import { phys } from '../../kit/materials.js';
+
+// the brain's materials, as in places/brain.js (the lobes' colours are in the package as vertex colours)
+const LOBES = ['frontal', 'parietal', 'temporal', 'occipital'];
+const COL = { groove: 0x6a4a44, cerebellum: 0xcfa9c0, brainstem: 0xd9c3a6, hippocampus: 0xd9482a, hippocampusEmissive: 0x7a2208, entorhinal: 0x2f9c8c, entorhinalEmissive: 0x0a3b34 };
+export const CORD_COLOUR = 0xebdfc4;   // fresh spinal cord: white matter, a creamy white
+export const SKIN = { colour: 0xe6c3ad, opacity: 0.3, rim: 0xffe6d6 };
+
+// the skin: a translucent shell that is clearest face-on and a little brighter at the edge (a soft rim light)
+function skinMaterial() {
+  const m = new THREE.MeshStandardMaterial({ color: SKIN.colour, roughness: 0.55, metalness: 0, transparent: true, opacity: SKIN.opacity, depthWrite: false, side: THREE.FrontSide });
+  const rim = new THREE.Color(SKIN.rim);
+  m.onBeforeCompile = sh => {
+    sh.uniforms.uRim = { value: rim };
+    sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'uniform vec3 uRim;\nvoid main() {').replace('#include <opaque_fragment>', `
+      float rimK = pow(1.0 - clamp(abs(dot(normalize(normal), normalize(vViewPosition))), 0.0, 1.0), 2.6);
+      outgoingLight += uRim * rimK * 0.45;
+      diffuseColor.a = clamp(diffuseColor.a + rimK * 0.38, 0.0, 1.0);
+      #include <opaque_fragment>`);
+  };
+  m.customProgramCacheKey = () => 'body-skin-rim';
+  return m;
+}
+
+export function build(ctx, pkg, place) {
+  const { brain } = pkg.manifest.extra;
+  const root = new THREE.Group();
+  const byName = new Map();
+  const mesh = (name, mat, order = 0) => { const m = new THREE.Mesh(pkg.geometry(name), mat); m.name = name; m.renderOrder = order; byName.set(name, m); return m; };
+
+  // ----- the brain: one hemisphere, then its mirror -----
+  const brainRoot = new THREE.Group();
+  brainRoot.position.set(...brain.at);
+  brainRoot.scale.setScalar(brain.cmPerUnit);
+  root.add(brainRoot);
+  const half = new THREE.Group();
+  brainRoot.add(half);
+  const mats = new Map();
+  for (const l of LOBES) {
+    const translucent = l === 'temporal';   // as in the brain level: the hippocampus shows through the temporal lobe
+    const mat = phys(0xffffff, { r: 0.62, cc: 0.15, sh: 0.2, op: translucent ? 0.36 : 1, side: THREE.FrontSide });
+    mat.vertexColors = true; mats.set(l, mat);
+    half.add(mesh(`brain:${l}`, mat, translucent ? 2 : 0));
+  }
+  half.add(mesh('brain:lateral', phys(COL.groove, { r: 0.6, cc: 0, sh: 0 })), mesh('brain:central', phys(COL.groove, { r: 0.6, cc: 0, sh: 0 })));
+  half.add(mesh('brain:cerebellum', phys(COL.cerebellum, { r: 0.65, cc: 0.1, sh: 0.2, side: THREE.DoubleSide })));
+  half.add(mesh('brain:brainstem', phys(COL.brainstem, { r: 0.6, cc: 0.1, sh: 0.2 })));
+  half.add(mesh('brain:hippocampus', phys(0xd9482a, { r: 0.45, cc: 0.3, sh: 0, em: COL.hippocampusEmissive, ei: 0.5 })));
+  half.add(mesh('brain:entorhinal', phys(COL.entorhinal, { r: 0.45, cc: 0.4, sh: 0, em: COL.entorhinalEmissive, ei: 0.25 })));
+  // the right hemisphere: the same geometry and materials, mirrored in z
+  const other = new THREE.Group();
+  other.scale.set(1, 1, -1);
+  brainRoot.add(other);
+  const mirrored = [];
+  half.children.forEach(m => {
+    const c = new THREE.Mesh(m.geometry, m.material); c.renderOrder = m.renderOrder; c.name = m.name;
+    other.add(c); mirrored.push(c);
+  });
+
+  // ----- the spinal cord -----
+  const cord = mesh('cord', phys(CORD_COLOUR, { r: 0.55, cc: 0, sh: 0 }));
+  root.add(cord);
+
+  // ----- the skin: last -----
+  const skin = mesh('skin', skinMaterial(), 10);
+  root.add(skin);
+
+  // ----- parts: the package lists the objects of each, in the order a click must try them -----
+  const parts = pkg.manifest.parts.map(p => {
+    const part = { id: p.id, name: p.name };
+    if (p.body) part.body = p.body;
+    part.sources = p.sources; part.text = p.text;
+    part.objects = p.objects.map(n => { const o = byName.get(n); if (!o) throw new Error(`level ${pkg.manifest.id}: part ${p.id} names an object ${n} that is not in the package`); return o; });
+    if (p.id === 'brain') part.objects.push(...mirrored);   // the other half is part of the brain too
+    if (p.noFade) part.noFade = true;
+    return part;
+  });
+
+  const api = { root, parts, update() {}, info: { manifest: pkg.manifest } };
+  if (typeof window !== 'undefined' && import.meta.env && import.meta.env.DEV) window.__body = api;   // a hook for the browser checks
+  return api;
+}

@@ -3010,5 +3010,79 @@
     "url": "https://doi.org/10.1002/hbm.20345",
     "verified": "2026-12-11",
     "note": "Table I (Cerebral dimensions of brain templates): left-right 136 mm, front-back 172 mm, top-bottom 118 mm for the Talairach 1988 atlas brain; 144, 180 and 132 mm for the ICBM-152 average. Read in the open-access full text. Used for the brain level's hemisphere width (68 to 72 mm from the midline)."
+  },
+  "saifuddin-1998": {
+    "id": "saifuddin-1998",
+    "type": "article",
+    "authors": [
+      "Saifuddin A",
+      "Burnett SJ",
+      "White J"
+    ],
+    "title": "The variation of position of the conus medullaris in an adult population: a magnetic resonance imaging study",
+    "container": "Spine",
+    "year": 1998,
+    "volume": "23",
+    "pages": "1452-1456",
+    "doi": "10.1097/00007632-199807010-00005",
+    "url": "https://doi.org/10.1097/00007632-199807010-00005",
+    "verified": "2026-12-14",
+    "note": "The tip of the cord (conus medullaris) on MRI of 504 adults without spinal deformity: the mean is the lower third of L1, the range the middle third of T12 to the upper third of L3; no difference between men and women. Read in the abstract (Europe PMC). Used for the level where the body level's cord ends."
+  },
+  "boonpirak-1994": {
+    "id": "boonpirak-1994",
+    "type": "article",
+    "authors": [
+      "Boonpirak N",
+      "Apinhasmit W"
+    ],
+    "title": "Length and caudal level of termination of the spinal cord in Thai adults",
+    "container": "Cells Tissues Organs (Acta Anatomica)",
+    "year": 1994,
+    "volume": "149",
+    "pages": "74-78",
+    "doi": "10.1159/000147558",
+    "url": "https://doi.org/10.1159/000147558",
+    "verified": "2026-12-14",
+    "note": "129 adult Thais: cord length 30 to 49 cm, mean 40.8 cm; men 42.3 +/- 2.5 cm, women 38.9 +/- 3.1 cm; the cord ends opposite the disc between L1 and L2 on average (middle third of T12 to upper third of L3). Read in the abstract (Europe PMC). Used for the cord's length and end level (the men's mean)."
+  },
+  "frostell-2016": {
+    "id": "frostell-2016",
+    "type": "article",
+    "authors": [
+      "Frostell A",
+      "Hakim R",
+      "Thelin EP",
+      "Mattsson P",
+      "Svensson M"
+    ],
+    "title": "A review of the segmental diameter of the healthy human spinal cord",
+    "container": "Frontiers in Neurology",
+    "year": 2016,
+    "volume": "7",
+    "pages": "238",
+    "doi": "10.3389/fneur.2016.00238",
+    "url": "https://doi.org/10.3389/fneur.2016.00238",
+    "verified": "2026-12-14",
+    "note": "Population estimates of the cord's width (transverse) and front-to-back diameter: largest transverse diameter at segment C5, 13.3 mm; smallest at T8, 8.3 mm; 9.4 mm again at L3. Front-to-back 7.4 mm (C5), 6.3 mm (T8), 7.5 mm (L3). Read in the abstract (Europe PMC). Used for the widths of the body level's cord."
+  },
+  "ko-2004": {
+    "id": "ko-2004",
+    "type": "article",
+    "authors": [
+      "Ko HY",
+      "Park JH",
+      "Shin YB",
+      "Baek SY"
+    ],
+    "title": "Gross quantitative measurements of spinal cord segments in human",
+    "container": "Spinal Cord",
+    "year": 2004,
+    "volume": "42",
+    "pages": "35-40",
+    "doi": "10.1038/sj.sc.3101538",
+    "url": "https://doi.org/10.1038/sj.sc.3101538",
+    "verified": "2026-12-14",
+    "note": "15 embalmed adults: the transverse diameter of the cord is largest at C5 and falls to T8; the cervical and lumbar enlargements show in the transverse diameters; segment C5 has the largest cross-section, 75.0 mm2. Read in the abstract (Europe PMC). Used for the enlargements of the cord."
   }
 }
