@@ -359,3 +359,44 @@ describe('touch orbit gain and dead zone', () => {
     for (let i = 0; i < 50; i++) expect(NAV.deadZone(st, i % 2 ? -3 : 3, 0)).toEqual({ dx: 0, dy: 0 });
   });
 });
+
+describe('pinchDolly: one zoom speed wherever the fingers are', () => {
+  const pos = V(0, 0, 40), focus = 40;
+  const run = (point, ln, stop = 0) => NAV.pinchDolly(pos, point, focus, ln, 0, stop);
+  it('moves the camera the same distance for a near point, a far point and the target', () => {
+    const near = run(V(3, 0, 20), Math.log(2)), far = run(V(-10, 5, -200), Math.log(2)), mid = run(V(0, 0, 0), Math.log(2));
+    const move = r => r.pos.distanceTo(pos);
+    expect(move(near)).toBeCloseTo(0.5 * focus, 6);
+    expect(move(far)).toBeCloseTo(0.5 * focus, 6);
+    expect(move(mid)).toBeCloseTo(0.5 * focus, 6);
+  });
+  it('keeps the point on its ray (it keeps its place on screen)', () => {
+    const point = V(8, -3, -30), r = run(point, 0.4);
+    const a = point.clone().sub(pos).normalize(), b = point.clone().sub(r.pos).normalize();
+    expect(a.distanceTo(b)).toBeLessThan(1e-12);
+  });
+  it('is reversible: out by the same spread comes back', () => {
+    const point = V(5, 2, -20);
+    let r = NAV.pinchDolly(pos, point, focus, 0.7, 0, 0);
+    r = NAV.pinchDolly(r.pos, point, focus, 0, r.moved, 0);
+    expect(r.pos.distanceTo(pos)).toBeLessThan(1e-9);
+  });
+  it('never ends nearer than the stop to the point, and does not drift out of step after it', () => {
+    const point = V(0, 0, 30);
+    const r = NAV.pinchDolly(pos, point, focus, 3, 0, 4);
+    expect(r.pos.distanceTo(point)).toBeCloseTo(4, 9);
+    const back = NAV.pinchDolly(r.pos, point, focus, 3, r.moved, 4);
+    expect(back.pos.distanceTo(r.pos)).toBe(0);
+  });
+  it('going out is unlimited and the same for any point', () => {
+    const a = run(V(0, 0, 38), -0.5), b = run(V(0, 0, -500), -0.5);
+    expect(a.pos.distanceTo(pos)).toBeCloseTo(b.pos.distanceTo(pos), 9);
+    expect(a.pos.distanceTo(pos)).toBeCloseTo(focus * (Math.exp(0.5) - 1), 9);
+  });
+  it('works at any scale', () => {
+    for (const s of SCALES) {
+      const r = NAV.pinchDolly(pos.clone().multiplyScalar(s), V(2, 1, -9).multiplyScalar(s), focus * s, Math.log(2), 0, 0);
+      expect(r.pos.distanceTo(pos.clone().multiplyScalar(s)) / (focus * s)).toBeCloseTo(0.5, 9);
+    }
+  });
+});

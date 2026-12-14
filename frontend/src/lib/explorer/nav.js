@@ -53,6 +53,21 @@ export function dollyLog(pos, point, dlog, stop = 0) {
   return point.clone().addScaledVector(_a, nd / d);
 }
 
+// Pinch dolly with one speed wherever the fingers are. The camera moves along the ray to `point` (the surface under the fingers, so it
+// keeps its place on screen) but by a share of `focusDist` (the distance to the view's target at the start of the pinch), not of the
+// distance to the point: pinching over a near surface and over the background zoom at the same rate. `lnSpread` is the total
+// ln(finger spread now / finger spread at the start) of the pinch, `moved` the distance already travelled toward the point (signed,
+// positive = in). Returns the new position and the new `moved`. Going in never ends nearer than `stop` to the point (nor past it);
+// going out is unlimited. Reversible: opening then closing the fingers by the same amount comes back to the same place.
+export function pinchDolly(pos, point, focusDist, lnSpread, moved, stop = 0) {
+  _a.subVectors(point, pos);
+  const d = _a.length();
+  if (d < 1e-300 || !(focusDist > 0)) return { pos: pos.clone(), moved };
+  let step = focusDist * (1 - Math.exp(-lnSpread)) - moved;
+  if (step > 0) step = Math.min(step, Math.max(0, d - Math.min(d, stop)));
+  return { pos: pos.clone().addScaledVector(_a, step / d), moved: moved + step };
+}
+
 // ---------- orbit and pan ----------
 // Gains for a finger on a touch screen (the mouse keeps 2*PI per canvas height). A full canvas-height swipe turns the view 180 degrees
 // (half the mouse's gain: a thumb on a phone covers the height in one short flick and 360 degrees was too touchy). The first

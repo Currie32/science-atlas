@@ -29,6 +29,7 @@ export function createFreeCam(c, camera) {
   let dirty = false, last = performance.now(), probeAt = 0, sigP = null, sigT = null;
   const keys = new Set();
   const vel = new THREE.Vector3();
+  let orbitOut = false;   // the camera is outside the box only because a finger turned it: no spring pulls it back
   let pending = 0, wheelPoint = null, wheelClient = null;   // wheel notches still to apply (log distance), toward wheelPoint
   const raycaster = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
@@ -154,8 +155,9 @@ export function createFreeCam(c, camera) {
     const ptr = [...pointers.values()];
     if (ptr.length >= 2) {
       const [a, b] = ptr, mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
-      const u = pointUnder(mx, my);
-      gesture = { kind: 'pinch', mx, my, dist: Math.hypot(a.x - b.x, a.y - b.y), point: u ? u.point : target.clone(), depth: u ? Math.max(1e-12, u.point.clone().sub(camera.position).dot(camera.getWorldDirection(_f))) : focus() };
+      // a second finger that is there for fewer than PINCH_ARM_EVENTS moves or PINCH_ARM_MS (a palm, the base of the thumb) is not a pinch yet:
+      // the view stays still until it is (armPinch), and if the finger lifts first the first finger just starts a fresh turn
+      gesture = { kind: 'pinch', armed: false, n: 0, t0: performance.now(), mx, my, dist: Math.hypot(a.x - b.x, a.y - b.y) };
       return;
     }
     const a = ptr[0]; if (!a) { gesture = null; return; }
@@ -168,6 +170,14 @@ export function createFreeCam(c, camera) {
     gesture = { kind, touch, dz: { x: 0, y: 0, out: false }, pivot, ideal: { pos: camera.position.clone(), target: target.clone() }, depth: Math.max(1e-12, pivot.clone().sub(camera.position).dot(_f)) };
     void fromPinch;
   }
+  const PINCH_ARM_EVENTS = 3, PINCH_ARM_MS = 80;
+  // the pinch begins here: the point under the fingers, the view's distance to its target (the zoom speed does not depend on what is under
+  // the fingers: NAV.pinchDolly) and the finger positions to measure from
+  function armPinch(g, a, b) {
+    const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, u = pointUnder(mx, my);
+    Object.assign(g, { armed: true, mx, my, dist: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)), spread0: 0, moved: 0, f0: Math.max(focus(), 1e-12), point: u ? u.point : target.clone() });
+    g.spread0 = g.dist; orbitOut = false;
+  }
   canvas.addEventListener('contextmenu', e => e.preventDefault());
   canvas.addEventListener('pointerdown', e => {
     if (!ctl.enabled || c.tr) return;
@@ -176,6 +186,7 @@ export function createFreeCam(c, camera) {
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, button: e.button, shift: e.shiftKey });
     pending = 0;
     startGesture(e);
+    if (e.pointerType !== 'touch') orbitOut = false;
   });
   canvas.addEventListener('pointermove', e => {
     const p = pointers.get(e.pointerId);
@@ -186,11 +197,17 @@ export function createFreeCam(c, camera) {
     if (gesture.kind === 'pinch') {
       const [a, b] = [...pointers.values()];
       if (!b) return;
+      if (!gesture.armed) {
+        if (++gesture.n < PINCH_ARM_EVENTS || performance.now() - gesture.t0 < PINCH_ARM_MS) return;
+        armPinch(gesture, a, b);
+        return;
+      }
       const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, dist = Math.max(1, Math.hypot(a.x - b.x, a.y - b.y));
       // two fingers: pan with the midpoint, dolly toward the point under it as they spread or close
       // the dolly goes first (the point keeps its place on screen), then the pan at the point's new depth, so the two do not fight
-      const np = NAV.dollyLog(camera.position, gesture.point, Math.log(dist / gesture.dist), stopDistance());
-      translate(np.sub(camera.position));
+      const pd = NAV.pinchDolly(camera.position, gesture.point, gesture.f0, Math.log(dist / gesture.spread0), gesture.moved, stopDistance());
+      gesture.moved = pd.moved;
+      translate(pd.pos.sub(camera.position));
       gesture.depth = Math.max(1e-12, gesture.point.clone().sub(camera.position).dot(camera.getWorldDirection(_f)));
       const r = NAV.pan(camera.position, target, mx - gesture.mx, my - gesture.my, gesture.depth, H());
       moveTo(r.pos, r.target);
@@ -203,8 +220,14 @@ export function createFreeCam(c, camera) {
       // turn the unconstrained "ideal" pose, then show it slid inside the bounds: reversible, not cumulative
       const o = NAV.orbit(gesture.ideal.pos, gesture.ideal.target, gesture.pivot, -dx * k, dy * k);
       const b = bounds();
-      const fit = NAV.fitOrbit(o, gesture.pivot, p => NAV.overshoot(p, b).lengthSq() === 0, 0.35, stopDistance());
-      if (fit) { gesture.ideal = o; moveTo(fit.pos, fit.target); }   // else the orbit stops at the wall
+      if (gesture.touch) {
+        // a finger's turn keeps the distance to the pivot whatever the box says (sliding it inside the box was a zoom): the camera may
+        // leave the box for the turn, and the soft-bounds spring stays off until something else moves the camera (orbitOut)
+        gesture.ideal = o; moveTo(o.pos, o.target); orbitOut = NAV.overshoot(o.pos, b).lengthSq() > 0;
+      } else {
+        const fit = NAV.fitOrbit(o, gesture.pivot, p => NAV.overshoot(p, b).lengthSq() === 0, 0.35, stopDistance());
+        if (fit) { gesture.ideal = o; moveTo(fit.pos, fit.target); }   // else the orbit stops at the wall
+      }
     } else {
       const r = NAV.pan(camera.position, target, dx, dy, gesture.depth, H());
       moveTo(r.pos, r.target);
@@ -233,6 +256,7 @@ export function createFreeCam(c, camera) {
       wheelPoint = u.point; wheelClient = { x: e.clientX, y: e.clientY }; info.wheelRay = u.ray;
     }
     info.wheelUntil = now + 350;
+    orbitOut = false;
     pending += NAV.wheelToLog(dy, e.ctrlKey);
     pending = Math.max(-3, Math.min(3, pending));
   }, { passive: false });
@@ -251,14 +275,14 @@ export function createFreeCam(c, camera) {
     const k = FLY_KEYS[e.code];
     if (k && !(guided() && (e.code === 'ArrowLeft' || e.code === 'ArrowRight'))) {
       keys.add(e.code); e.preventDefault(); e.stopImmediatePropagation();
-      c.fly = null; c.userMoved = true; c.manual = true; pending = 0;
+      c.fly = null; c.userMoved = true; c.manual = true; pending = 0; orbitOut = false;
       return;
     }
     if (e.key === '+' || e.key === '=' || e.key === '-' || e.key === '_' || e.code === 'NumpadAdd' || e.code === 'NumpadSubtract') {
       const inward = e.key === '+' || e.key === '=' || e.code === 'NumpadAdd';
       camera.getWorldDirection(_f);
       wheelPoint = camera.position.clone().addScaledVector(_f, focus()); wheelClient = null; info.wheelUntil = 0; info.wheelRay = null;
-      c.fly = null; c.manual = true; c.userMoved = true;
+      c.fly = null; c.manual = true; c.userMoved = true; orbitOut = false;
       pending = Math.max(-3, Math.min(3, pending + NAV.wheelToLog(inward ? -100 : 100)));
       e.preventDefault();
     } else if (e.code === 'Home') { e.preventDefault(); c.resetView(); }
@@ -298,7 +322,7 @@ export function createFreeCam(c, camera) {
       else if (vel.lengthSq() > 0) { translate(vel.clone().multiplyScalar(dt)); moved = true; if (!idle) info.keyAt = now; }
       // soft bounds and solids
       const over = NAV.overshoot(camera.position, b);
-      if (over.lengthSq() > 0) { translate(NAV.springBack(over, dt)); moved = true; }
+      if (over.lengthSq() > 0 && !orbitOut) { translate(NAV.springBack(over, dt)); moved = true; }
       const p = place();
       if (p.nav && p.nav.distance && c.mainInstance()) {
         const sd = p.nav.distance(camera.position);
@@ -337,7 +361,7 @@ export function createFreeCam(c, camera) {
   ctl.castFirst = castFirst;
   ctl.rayThrough = rayThrough;
   // the camera was put somewhere by the engine (entering a place, a guide flight): forget what we measured
-  ctl.reposition = () => { info.dNear = Math.max(camera.position.distanceTo(target) * 0.5, 1e-12); info.hit = null; probeAt = 0; pending = 0; vel.set(0, 0, 0); dirty = true; };
+  ctl.reposition = () => { orbitOut = false; info.dNear = Math.max(camera.position.distanceTo(target) * 0.5, 1e-12); info.hit = null; probeAt = 0; pending = 0; vel.set(0, 0, 0); dirty = true; };
   ctl.dispose = () => {
     window.removeEventListener('keydown', onKeyDown); window.removeEventListener('keyup', onKeyUp); window.removeEventListener('blur', onBlur);
     window.removeEventListener('keydown', shiftTrack); window.removeEventListener('keyup', shiftTrack);
