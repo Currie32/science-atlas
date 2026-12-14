@@ -340,3 +340,22 @@ describe('fitOrbit is reversible when fed the ideal pose', () => {
     expect(shown.pos.distanceTo(V(0.3, 1.92, 38))).toBeLessThan(1e-9);
   });
 });
+
+describe('touch orbit gain and dead zone', () => {
+  it('a touch swipe of one canvas height turns 180 degrees, a mouse drag 360', () => {
+    expect(NAV.orbitGain(600, true) * 600).toBeCloseTo(Math.PI, 12);
+    expect(NAV.orbitGain(600, false) * 600).toBeCloseTo(2 * Math.PI, 12);
+  });
+  it('a touch inside the dead zone moves nothing; leaving it passes the travel on once', () => {
+    const st = { x: 0, y: 0, out: false };
+    expect(NAV.deadZone(st, 2, 1)).toEqual({ dx: 0, dy: 0 });
+    expect(NAV.deadZone(st, -2, 3)).toEqual({ dx: 0, dy: 0 });
+    const r = NAV.deadZone(st, 7, 0);
+    expect(r).toEqual({ dx: 7, dy: 4 });
+    expect(NAV.deadZone(st, 1, 1)).toEqual({ dx: 1, dy: 1 });
+  });
+  it('a small jitter that returns to the start never leaves the dead zone', () => {
+    const st = { x: 0, y: 0, out: false };
+    for (let i = 0; i < 50; i++) expect(NAV.deadZone(st, i % 2 ? -3 : 3, 0)).toEqual({ dx: 0, dy: 0 });
+  });
+});

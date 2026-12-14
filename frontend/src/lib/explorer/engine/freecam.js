@@ -161,10 +161,11 @@ export function createFreeCam(c, camera) {
     const a = ptr[0]; if (!a) { gesture = null; return; }
     const touch = e && e.pointerType === 'touch';
     const kind = touch ? 'orbit' : a.button === 0 && !a.shift ? 'orbit' : 'pan';
-    const u = pointUnder(a.x, a.y);
+    // a mouse turns about the surface point under the cursor; a finger turns the thing in the middle of the view in place
+    const u = touch ? null : pointUnder(a.x, a.y);
     const pivot = u ? u.point : target.clone();
     camera.getWorldDirection(_f);
-    gesture = { kind, pivot, ideal: { pos: camera.position.clone(), target: target.clone() }, depth: Math.max(1e-12, pivot.clone().sub(camera.position).dot(_f)) };
+    gesture = { kind, touch, dz: { x: 0, y: 0, out: false }, pivot, ideal: { pos: camera.position.clone(), target: target.clone() }, depth: Math.max(1e-12, pivot.clone().sub(camera.position).dot(_f)) };
     void fromPinch;
   }
   canvas.addEventListener('contextmenu', e => e.preventDefault());
@@ -179,23 +180,26 @@ export function createFreeCam(c, camera) {
   canvas.addEventListener('pointermove', e => {
     const p = pointers.get(e.pointerId);
     if (!p || !gesture || !ctl.enabled || c.tr) return;
-    const dx = e.clientX - p.x, dy = e.clientY - p.y;
+    let dx = e.clientX - p.x, dy = e.clientY - p.y;
     p.x = e.clientX; p.y = e.clientY;
+    if (gesture.kind !== 'pinch' && gesture.touch) ({ dx, dy } = NAV.deadZone(gesture.dz, dx, dy));
     if (gesture.kind === 'pinch') {
       const [a, b] = [...pointers.values()];
       if (!b) return;
       const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, dist = Math.max(1, Math.hypot(a.x - b.x, a.y - b.y));
       // two fingers: pan with the midpoint, dolly toward the point under it as they spread or close
-      const r = NAV.pan(camera.position, target, mx - gesture.mx, my - gesture.my, gesture.depth, H());
-      moveTo(r.pos, r.target);
+      // the dolly goes first (the point keeps its place on screen), then the pan at the point's new depth, so the two do not fight
       const np = NAV.dollyLog(camera.position, gesture.point, Math.log(dist / gesture.dist), stopDistance());
       translate(np.sub(camera.position));
+      gesture.depth = Math.max(1e-12, gesture.point.clone().sub(camera.position).dot(camera.getWorldDirection(_f)));
+      const r = NAV.pan(camera.position, target, mx - gesture.mx, my - gesture.my, gesture.depth, H());
+      moveTo(r.pos, r.target);
       gesture.mx = mx; gesture.my = my; gesture.dist = dist;
       return;
     }
     if (!dx && !dy) return;
     if (gesture.kind === 'orbit') {
-      const k = 2 * Math.PI / H();
+      const k = NAV.orbitGain(H(), gesture.touch);
       // turn the unconstrained "ideal" pose, then show it slid inside the bounds: reversible, not cumulative
       const o = NAV.orbit(gesture.ideal.pos, gesture.ideal.target, gesture.pivot, -dx * k, dy * k);
       const b = bounds();

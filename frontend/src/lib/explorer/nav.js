@@ -54,6 +54,23 @@ export function dollyLog(pos, point, dlog, stop = 0) {
 }
 
 // ---------- orbit and pan ----------
+// Gains for a finger on a touch screen (the mouse keeps 2*PI per canvas height). A full canvas-height swipe turns the view 180 degrees
+// (half the mouse's gain: a thumb on a phone covers the height in one short flick and 360 degrees was too touchy). The first
+// TOUCH_DEAD_ZONE_PX of finger travel move nothing, so a tap or a resting thumb never nudges the view.
+export const MOUSE_ORBIT_TURN = 2 * Math.PI;   // radians per canvas height
+export const TOUCH_ORBIT_TURN = Math.PI;
+export const TOUCH_DEAD_ZONE_PX = 6;
+export const orbitGain = (viewHeightPx, touch) => (touch ? TOUCH_ORBIT_TURN : MOUSE_ORBIT_TURN) / viewHeightPx;
+// Dead zone of one finger: `st` = { x, y, out } holds the travel since the finger went down. Returns the movement { dx, dy } to apply
+// for this step: nothing while the finger is still inside the zone, the whole step once it left (the zone is crossed once per touch).
+export function deadZone(st, dx, dy, radius = TOUCH_DEAD_ZONE_PX) {
+  if (st.out) return { dx, dy };
+  st.x += dx; st.y += dy;
+  if (Math.hypot(st.x, st.y) <= radius) return { dx: 0, dy: 0 };
+  st.out = true;
+  return { dx: st.x, dy: st.y };   // the travel so far, so the finger and the view stay in step
+}
+
 // Turn the whole camera (position and target) about `pivot`: yaw about world up, then elevation about the camera's right axis.
 // dElev > 0 moves the camera up and looks down. Elevation of the view direction is clamped to +-ELEV_MAX. The pivot keeps its
 // place on screen because the camera turns as a rigid body about it and stays level.
