@@ -66,8 +66,8 @@
       "title": "Skin: stands off the ground, no dark patches (6s3)",
       "plan": "plans/whole-body/6s3-skin-contrast.md",
       "summary": "The translucent skin is pale on the beige ground and shows its own inner overlaps (shoulder blades, slivers) as darker patches: draw only the nearest skin surface (depth pre-pass or back faces first) and raise the contrast. Also left from 6s1/6s2: head loaf-like (brain 0.6 to 1 cm under the skin on top; rounding it means revisiting the fit rule: ask the owner), trunk a little boxy, no iliac crest or abdomen, flat pectorals, straight back, stiff fingers, fused toes.",
-      "step": "merged",
-      "activity": "Merged; full checks after the other two steps",
+      "step": "live",
+      "activity": "Live: the skin draws only its nearest surface, deeper colour and edge (check:explorer 6/6, vitest 887)",
       "updated": "14 Dec 2026"
     },
     {
