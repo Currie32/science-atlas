@@ -1,5 +1,5 @@
 // The Body level in the browser: builds the three.js objects from the decoded package (levels/body/bake.js made the buffers).
-// build(ctx, pkg, place) has the same shape as every place's build(): it returns { root, parts, update, info }. Nothing here generates
+// build(ctx, pkg, place) (place is not needed here) has the same shape as every place's build(): it returns { root, parts, update, info }. Nothing here generates
 // geometry: it must not import kit/body.js, kit/brain.js or kit/sdf.js (the bundle check in the build looks for them).
 //
 // pkg = { manifest, buffers, geometry(name), texture(name), array(name) }; its typed arrays are shared by every build of the level, so
@@ -33,7 +33,7 @@ function skinMaterial() {
   return m;
 }
 
-export function build(ctx, pkg, place) {
+export function build(ctx, pkg) {
   const { brain } = pkg.manifest.extra;
   const root = new THREE.Group();
   const byName = new Map();

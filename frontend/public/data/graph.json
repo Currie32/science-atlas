@@ -405,6 +405,24 @@
    "verified": "2026-11-29"
   },
   {
+   "id": "source:boonpirak-1994",
+   "kind": "source",
+   "label": "Boonpirak N et al. (1994) Length and caudal level of termination of the spinal cord in Thai adults",
+   "type": "article",
+   "authors": [
+    "Boonpirak N",
+    "Apinhasmit W"
+   ],
+   "title": "Length and caudal level of termination of the spinal cord in Thai adults",
+   "container": "Cells Tissues Organs (Acta Anatomica)",
+   "year": 1994,
+   "volume": "149",
+   "pages": "74-78",
+   "doi": "10.1159/000147558",
+   "url": "https://doi.org/10.1159/000147558",
+   "verified": "2026-12-14"
+  },
+  {
    "id": "source:bourne-harris-2008",
    "kind": "source",
    "label": "Bourne JN et al. (2008) Balancing Structure and Function at Hippocampal Dendritic Spines",
@@ -1126,6 +1144,27 @@
    "verified": "2026-11-29"
   },
   {
+   "id": "source:frostell-2016",
+   "kind": "source",
+   "label": "Frostell A et al. (2016) A review of the segmental diameter of the healthy human spinal cord",
+   "type": "article",
+   "authors": [
+    "Frostell A",
+    "Hakim R",
+    "Thelin EP",
+    "Mattsson P",
+    "Svensson M"
+   ],
+   "title": "A review of the segmental diameter of the healthy human spinal cord",
+   "container": "Frontiers in Neurology",
+   "year": 2016,
+   "volume": "7",
+   "pages": "238",
+   "doi": "10.3389/fneur.2016.00238",
+   "url": "https://doi.org/10.3389/fneur.2016.00238",
+   "verified": "2026-12-14"
+  },
+  {
    "id": "source:fulton-1982",
    "kind": "source",
    "label": "Fulton AB (1982) How crowded is the cytoplasm?",
@@ -1641,6 +1680,26 @@
    "doi": "10.1126/science.aat1780",
    "url": "https://doi.org/10.1126/science.aat1780",
    "verified": "2026-11-25"
+  },
+  {
+   "id": "source:ko-2004",
+   "kind": "source",
+   "label": "Ko HY et al. (2004) Gross quantitative measurements of spinal cord segments in human",
+   "type": "article",
+   "authors": [
+    "Ko HY",
+    "Park JH",
+    "Shin YB",
+    "Baek SY"
+   ],
+   "title": "Gross quantitative measurements of spinal cord segments in human",
+   "container": "Spinal Cord",
+   "year": 2004,
+   "volume": "42",
+   "pages": "35-40",
+   "doi": "10.1038/sj.sc.3101538",
+   "url": "https://doi.org/10.1038/sj.sc.3101538",
+   "verified": "2026-12-14"
   },
   {
    "id": "source:kole-2012",
@@ -2407,6 +2466,25 @@
    "doi": "10.1038/nature01595",
    "url": "https://doi.org/10.1038/nature01595",
    "verified": "2026-11-29"
+  },
+  {
+   "id": "source:saifuddin-1998",
+   "kind": "source",
+   "label": "Saifuddin A et al. (1998) The variation of position of the conus medullaris in an adult population: a magnetic resonance imaging study",
+   "type": "article",
+   "authors": [
+    "Saifuddin A",
+    "Burnett SJ",
+    "White J"
+   ],
+   "title": "The variation of position of the conus medullaris in an adult population: a magnetic resonance imaging study",
+   "container": "Spine",
+   "year": 1998,
+   "volume": "23",
+   "pages": "1452-1456",
+   "doi": "10.1097/00007632-199807010-00005",
+   "url": "https://doi.org/10.1097/00007632-199807010-00005",
+   "verified": "2026-12-14"
   },
   {
    "id": "source:schneider-2017",
@@ -3491,6 +3569,12 @@
    "url": "http://purl.obolibrary.org/obo/UBERON_0000955"
   },
   {
+   "id": "place:body",
+   "kind": "place",
+   "label": "Body",
+   "body": null
+  },
+  {
    "id": "place:chromatin",
    "kind": "place",
    "label": "Chromatin",
@@ -3783,6 +3867,36 @@
    "kind": "part",
    "label": "Central sulcus",
    "body": null
+  },
+  {
+   "id": "part:body/brain",
+   "kind": "part",
+   "label": "Brain",
+   "body": "brain"
+  },
+  {
+   "id": "part:body/spinal-cord",
+   "kind": "part",
+   "label": "Spinal cord",
+   "body": null
+  },
+  {
+   "id": "xref:UBERON:0002240",
+   "kind": "xref",
+   "label": "spinal cord",
+   "url": "http://purl.obolibrary.org/obo/UBERON_0002240"
+  },
+  {
+   "id": "part:body/skin",
+   "kind": "part",
+   "label": "Skin",
+   "body": null
+  },
+  {
+   "id": "xref:UBERON:0002097",
+   "kind": "xref",
+   "label": "skin of body",
+   "url": "http://purl.obolibrary.org/obo/UBERON_0002097"
   },
   {
    "id": "part:chromatin/nucleosomes",
@@ -7776,6 +7890,41 @@
    "source": "part:brain/central-sulcus",
    "target": "place:brain",
    "kind": "located-in"
+  },
+  {
+   "source": "part:body/brain",
+   "target": "place:body",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:body/brain",
+   "target": "xref:UBERON:0000955",
+   "kind": "xref"
+  },
+  {
+   "source": "part:body/brain",
+   "target": "body-page:brain",
+   "kind": "described-by"
+  },
+  {
+   "source": "part:body/spinal-cord",
+   "target": "place:body",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:body/spinal-cord",
+   "target": "xref:UBERON:0002240",
+   "kind": "xref"
+  },
+  {
+   "source": "part:body/skin",
+   "target": "place:body",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:body/skin",
+   "target": "xref:UBERON:0002097",
+   "kind": "xref"
   },
   {
    "source": "part:chromatin/nucleosomes",

@@ -70,12 +70,16 @@ function placeDescriptor() {
     what: 'a man of average size, standing with his arms a little away from his sides, seen from his left and a little from the front. The skin is drawn almost clear. Inside the head are the two halves of the brain (colours as in the brain level, the cerebellum pink, the brainstem tan), and down the back the spinal cord (cream), which ends about 42 cm below the brain, level with the first and second lumbar vertebrae. The bones, the muscles and the other organs are not drawn yet.',
     legend: { title: 'Colours', items: [['#d9b9a4', 'skin (translucent)'], ['#eab3a0', 'frontal lobe'], ['#e6cb96', 'parietal lobe'], ['#6fa9d0', 'temporal lobe'], ['#b9cfa2', 'occipital lobe'], ['#cfa9c0', 'cerebellum'], ['#d9c3a6', 'brainstem'], ['#ebdfc4', 'spinal cord']] },
     labels: [
-      { part: 'brain', text: 'brain: both halves, about 14 cm wide', side: -1, up: -1 },
-      { part: 'spinal-cord', text: 'spinal cord: 42 cm, ends at L1 and L2', side: 1, up: 1 },
+      { at: [-0.5, 170.4, 7.0], text: 'brain: both halves, about 14 cm wide', side: -1, up: -1 },
+      { at: [5.6, 138, 0.5], text: 'spinal cord: 42 cm, ends at L1 and L2', side: 1, up: 1 },
       { part: 'skin', text: 'skin, drawn almost clear', side: 1, up: -1 },
     ],
     span: VIEWS.body.span,
-    camera: { ...VIEWS.body.camera, minDist: 1.5, maxDist: 900 },
+    camera: { ...VIEWS.body.camera, minDist: 1.5, maxDist: 600 },
+    nav: {
+      // the camera's reach (6 m round the middle of the body): the built extent is x -22 to 14, y 0 to 176, z -39 to 39 cm (the bounds are wider, as the other places'; bounds.test.js)
+      bounds: { center: [0, 88, 0], radius: 600 },
+    },
     fitWidth: 90,
   };
 }

@@ -53,13 +53,21 @@
     },
     "labels": [
      {
-      "part": "brain",
+      "at": [
+       -0.5,
+       170.4,
+       7
+      ],
       "text": "brain: both halves, about 14 cm wide",
       "side": -1,
       "up": -1
      },
      {
-      "part": "spinal-cord",
+      "at": [
+       5.6,
+       138,
+       0.5
+      ],
       "text": "spinal cord: 42 cm, ends at L1 and L2",
       "side": 1,
       "up": 1
@@ -84,7 +92,17 @@
       0
      ],
      "minDist": 1.5,
-     "maxDist": 900
+     "maxDist": 600
+    },
+    "nav": {
+     "bounds": {
+      "center": [
+       0,
+       88,
+       0
+      ],
+      "radius": 600
+     }
     },
     "fitWidth": 90
    }
