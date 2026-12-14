@@ -70,13 +70,6 @@
       "plan": ""
     },
     {
-      "id": "hosted",
-      "area": "platform",
-      "title": "All development in hosted sessions",
-      "summary": "The Opus coordinator and its Sonnet workers run on claude.ai/code; deploys by GitHub Action on push to main; the tracker becomes a page on the site; handoffs committed.",
-      "plan": "plans/PLAN-hosted.md"
-    },
-    {
       "id": "v1",
       "area": "body",
       "title": "Body Explorer v1",
@@ -392,6 +385,11 @@
     }
   ],
   "done": [
+    {
+      "when": "14 Dec",
+      "title": "All development in hosted sessions",
+      "d": "All development hosted: h1-h5 merged 13 Dec; deploys by GitHub Action on every push to main; tracker page on the site; scheduled coordinator every 5 hours running since 14 Dec"
+    },
     {
       "when": "14 Dec",
       "title": "Realistic skin, part 2: hands and feet (6s2)",
