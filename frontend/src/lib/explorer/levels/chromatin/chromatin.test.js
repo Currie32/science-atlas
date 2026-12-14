@@ -39,10 +39,10 @@ describe('chromatin place: registration and structure', () => {
     expect(place.parent).toBe('nucleus'); expect(place.detached).toBeUndefined();
     expect(place.anchor.radius).toBeGreaterThan(0); expect(place.anchor.at.length).toBe(3);
     expect(registry.validate()).toEqual([]);
-    expect(registry.all().filter(p => !p.parent && !p.detached).map(p => p.id)).toEqual(['brain']);   // the tree has a single root; the only detached place is the body (step 6c1)
-    expect(registry.all().filter(p => p.detached).map(p => p.id)).toEqual(['body']);
+    expect(registry.all().filter(p => !p.parent && !p.detached).map(p => p.id)).toEqual(['body']);   // the tree has a single root, the body (step 6c2)
+    expect(registry.all().filter(p => p.detached).map(p => p.id)).toEqual([]);   // nothing is detached
     expect(registry.path('dna').slice(-5)).toEqual(['neuronCell', 'nucleus', 'chromatin', 'nucleosome', 'dna']);
-    expect(registry.path('dna')[0]).toBe('brain');
+    expect(registry.path('dna').slice(0, 2)).toEqual(['body', 'brain']);
     expect(registry.path('chromatin').slice(-3)).toEqual(['neuronCell', 'nucleus', 'chromatin']);
     expect(registry.children('chromatin').map(p => p.id)).toEqual(['nucleosome']);
     expect(registry.children('nucleus').map(p => p.id)).toContain('chromatin');

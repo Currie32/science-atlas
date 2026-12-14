@@ -58,7 +58,7 @@ describe('nucleosome place: registration and structure', () => {
     expect(place.anchor.radius).toBeGreaterThan(0); expect(place.anchor.at.length).toBe(3);
     expect(registry.validate()).toEqual([]);
     expect(registry.path('nucleosome').slice(-3)).toEqual(['nucleus', 'chromatin', 'nucleosome']);
-    expect(registry.root().id).toBe('brain');
+    expect(registry.root().id).toBe('body');
     expect(registry.children('nucleosome').map(p => p.id)).toEqual(['dna']);
     const flat = ns => ns.flatMap(n => [n, ...flat(n.children || [])]);
     expect(flat(buildPlacesTree(registry.all())).find(n => n.id === 'chromatin').children.map(n => n.id)).toEqual(['nucleosome']);

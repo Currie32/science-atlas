@@ -7573,6 +7573,11 @@
   },
   {
    "source": "place:brain",
+   "target": "place:body",
+   "kind": "part-of"
+  },
+  {
+   "source": "place:brain",
    "target": "xref:UBERON:0000955",
    "kind": "xref"
   },

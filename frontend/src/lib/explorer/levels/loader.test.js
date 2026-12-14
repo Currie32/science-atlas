@@ -21,7 +21,7 @@ describe('level loader', () => {
   it('registers the packaged level with everything the registry needs, and no build() until it is loaded', () => {
     expect(place().pkg).toEqual({ dir: LEVELS.levels.hippocampus.dir, hash: LEVELS.levels.hippocampus.hash });
     expect(registry.validate()).toEqual([]);
-    expect(registry.path('neurons')).toEqual(['brain', 'hippocampus', 'neurons']);
+    expect(registry.path('neurons')).toEqual(['body', 'brain', 'hippocampus', 'neurons']);
   });
 
   it('loads the hippocampus in Node (no Worker) and builds it through the runtime', async () => {

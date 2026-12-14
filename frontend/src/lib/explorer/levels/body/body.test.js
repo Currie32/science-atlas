@@ -31,12 +31,12 @@ const world = m => { const P = m.geometry.attributes.position, out = []; const v
 const brainVerts = meshes.filter(isBrain).flatMap(world);
 
 describe('Body: registration and package', () => {
-  it('is a detached level package: no parent, not in the tree, a view of the whole body at 1 cm a unit', () => {
+  it('is the root level package: no parent, nothing detached, the brain level hangs under it, a view of the whole body at 1 cm a unit', () => {
     expect(place.pkg).toBeTruthy();
     expect(place.id).toBe('body'); expect(place.name).toBe('Body');
-    expect(place.detached).toBe(true); expect(place.parent).toBeFalsy();
+    expect(place.detached).toBeUndefined(); expect(place.parent).toBeFalsy();
     expect(registry.validate()).toEqual([]);
-    expect(registry.root().id).toBe('brain');   // the root is still the brain (6c2 makes the body the root)
+    expect(registry.root().id).toBe('body');   // the root since 6c2
     expect(registry.path('body')).toEqual(['body']);
     expect(VIEWS.body.unit).toBe(0.01);
     expect(place.text.length).toBeGreaterThan(80); expect(place.what.length).toBeGreaterThan(80); expect(place.legend.items.length).toBeGreaterThan(3);
