@@ -195,6 +195,7 @@ A level is done when all of this is true:
 - [ ] Labels are pinned; the browser label checker shows 0 problems at 1440x900 and 1100x820 for the level and its parent.
 - [ ] `npm run check:explorer` passes ([CHECKS.md](CHECKS.md)), and `bake:levels` run twice says up to date.
 - [ ] You looked at every step screenshot in every layer and look, and at the zoom frames, against [REALISM.md](REALISM.md); what still looks unrealistic is written down honestly.
+- [ ] The new part meets the first-build bar ([REALISM.md](REALISM.md), "Realistic from the first build"): it reads as the real thing next to its reference image; no mannequin, diagram colours or primitives merged for "later".
 - [ ] SPEC.md has the paragraph, ROADMAP.md is current, `docs/PLACES.md` and `docs/SCALES.md` are updated.
 - [ ] Everything is committed (specific paths, `git -c core.hooksPath=/dev/null commit`), the timestamp diff reverted, the dev server stopped, no headless Chrome left running.
 - [ ] After review and merge into `main`, the merged result passes the checks again, then deploys under the standing rule ([WORKFLOW.md](WORKFLOW.md)).

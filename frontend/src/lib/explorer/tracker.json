@@ -99,6 +99,14 @@
       "plan": ""
     },
     {
+      "id": "brain-realism",
+      "parent": "p6",
+      "area": "explore",
+      "title": "A more realistic brain",
+      "summary": "Owner 14 Dec: the brain should be more realistic. Today the four lobes are bright diagram colours (coral, yellow, blue, green); real fixed or fresh brain is grey-pink cortex with the lobes the same colour, the folds carrying the look. Also: the brainstem is drawn twice (mirrored, 1.4 cm apart) at the body level (one stem on the midline); the low-detail folds at the body level are smoother than the brain level. Lobes may stay distinguishable by a look or a highlight on the selected lobe, not by colour. Plan to write; reference: photos of a whole brain from the side.",
+      "plan": ""
+    },
+    {
       "id": "arrival-fit",
       "parent": "p6",
       "area": "explore",

@@ -47,7 +47,7 @@ In `frontend/src/lib/explorer/`:
 Test only what a change can break, with the cheapest check for each risk (`npx vitest related`, the step's own tests, a place's shots). Run the full `npm run check:explorer` once after a merge, never repeatedly on unchanged code. Say in the report which checks were dropped and why. Details: `docs/CHECKS.md`.
 
 ## Content rules
-- Very realistic: like EM/tomography and real tissue; every plan and review has a realism pass.
+- Very realistic: like EM/tomography and real tissue; every plan and review has a realism pass. A new part is realistic from its first build, never a mannequin, diagram or primitives "made realistic later" (`docs/REALISM.md`, "Realistic from the first build").
 - Own geometry only; true size (`docs/SCALES.md`).
 - Zooming feels continuous: a child level shows the same object as its parent (shared generators and palette), never a new look.
 - Complete detail wherever the camera can go; no one detailed spot with proxies round it.

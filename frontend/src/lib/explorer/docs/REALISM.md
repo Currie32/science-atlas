@@ -46,6 +46,16 @@ Things far below a pixel (protons, single ions, hydrogen atoms, water) cannot be
 - Label a flow by its machine (a pump or channel), never by a single moving particle.
 - Time may be slowed (a rotor turns once in six picture seconds) only if the text says so.
 
+## Realistic from the first build (owner, 14 December 2026)
+
+The owner: "when a new part of the body is added, it is reasonably realistic. For example, the body and brain should be more realistic." A new part (an organ, a level, a body region) is not merged as a rough first pass to be made realistic later.
+
+- **The bar for a first build:** at its default view and at every view the camera can reach, it reads as the real thing to a non-expert, next to a photo, an anatomy atlas plate or a micrograph of the same thing. Real shape (no plain ellipsoids, tubes or boxes standing for an organ, a limb, a hand), real tissue colours (no diagram colours: the lobes of a brain are not four bright hues), real surface (folds, creases, texture where the real thing has them), real proportions (sourced).
+- **What is allowed:** less detail than the real thing at a level the camera does not reach yet, if the text says so; an honest stand-in for something the camera never sees close; a later step that adds finer detail. Not allowed: a mannequin, a diagram or a set of primitives merged with "realism later".
+- **The plan says how:** every step plan that adds a part has a "Realism" section naming its reference (which kind of image to compare against), the features it must show to read as real, and what is knowingly left out. Steps too big to reach the bar in one turn are split (as 6s1 and 6s2 split the skin), and the part is shown on the site only when the bar is reached (it can be built detached first).
+- **The review:** the coordinator looks at the shots against the reference before merging and sends a step back if it reads as a placeholder, a mannequin or a diagram. The report's realism verdict says plainly whether the bar is met.
+- **Existing parts below the bar** are in the tracker as realism items (the body's skin `p6-s3`, the brain `brain-realism`) and come before new parts of the same area.
+
 ## Natural variation and no placeholders
 
 - Every random choice is seeded (`rng.js`), with a new seed name for anything new (for example `'mito-cristae-<index>'`), so existing pictures and pins do not move. Same place, same picture.

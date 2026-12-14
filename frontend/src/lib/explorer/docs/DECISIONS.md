@@ -152,3 +152,6 @@ Short dated entries, newest first within each group. Each has the decision, why,
 
 ### 2026-12-14: remove everything about diseases (later)
 - **Decision.** The owner: "Add to the plan to remove anything related to diseases. We'll get to that later". Queued as tracker item `remove-disease` (plan `plans/cleanup/remove-disease.md`) after the whole-body items; not started. The owner's answer the same day: "Take it off the site, but keep the data and code" (hide it behind a flag, off by default; delete nothing).
+
+### 2026-12-14: every new part realistic from its first build
+- **Decision.** The owner: "update the plan so that when a new part of the body is added, it is reasonably realistic. For example, the body and brain should be more realistic." A new part is merged only when it reads as the real thing (REALISM.md, "Realistic from the first build"); bigger parts are split and stay detached until they do. The body (`p6-s3`) and the brain (`brain-realism`) are brought up to the bar before the chest organs (6e).
