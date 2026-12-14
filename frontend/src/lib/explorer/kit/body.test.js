@@ -136,3 +136,65 @@ describe('body outline', () => {
     expect(Math.abs(top - 190)).toBeLessThan(1);
   });
 });
+
+describe('body outline: the skin of step 6s1 (head, neck, trunk) against the surveyed breadths', () => {
+  // widest and deepest extents of a horizontal slice (sampled), measured outward from points inside the body
+  const sliceExtent = (y, axis, lo, hi, zmax = 40) => {
+    let a = Infinity, b = -Infinity;
+    for (let x = lo; x <= hi; x += 0.05) for (let z = 0; z <= zmax; z += 0.1) if (sd(x, y, z) < 0) { const v = axis === 'x' ? x : z; a = Math.min(a, v); b = Math.max(b, v); }
+    return [a, b];
+  };
+  it('chest breadth and depth, waist breadth and depth, hip breadth are within 1 cm of the survey at their heights', () => {
+    // the trunk only: the arms hang away from it (their width is the deltoid's: see below)
+    const trunkHalf = y => { let t = 0; while (sd(-0.5, y, t) < 0 && t < 60) t += 0.05; return t; };   // from the middle outward along z (stops at the arm if they touch: the arms are away from the trunk at 15 degrees)
+    expect(Math.abs(2 * trunkHalf(F.chestHeight) - F.chestBreadth), `chest breadth ${2 * trunkHalf(F.chestHeight)}`).toBeLessThan(1);
+    expect(Math.abs(2 * trunkHalf(F.waistHeight) - F.waistBreadth), `waist breadth ${2 * trunkHalf(F.waistHeight)}`).toBeLessThan(1);
+    expect(Math.abs(2 * trunkHalf(F.trochanterionHeight) - F.hipBreadth), `hip breadth ${2 * trunkHalf(F.trochanterionHeight)}`).toBeLessThan(1);
+    const depth = (y, z) => { const [a, b] = sliceExtent(y, 'x', -30, 30, 0); return b - a; };
+    expect(Math.abs(depth(F.chestHeight) - F.chestDepth), `chest depth ${depth(F.chestHeight)}`).toBeLessThan(1);
+    expect(Math.abs(depth(F.waistHeight) - F.waistDepth), `waist depth ${depth(F.waistHeight)}`).toBeLessThan(1);
+  });
+  it('the buttock depth (the back of the buttocks to the front of the belly, the most of the heights from the trochanter to the crotch) is within 1 cm of the survey', () => {
+    let best = 0;
+    for (let y = F.crotchHeight; y <= F.trochanterionHeight + 6; y += 1) {
+      const [, back] = sliceExtent(y, 'x', -30, 30, 13); const [front] = sliceExtent(y, 'x', -30, 30, 0);
+      best = Math.max(best, back - front);
+    }
+    expect(Math.abs(best - F.buttockDepth), `buttock depth ${best}`).toBeLessThan(1);
+  });
+  it('the shoulders: the deltoids reach the surveyed bideltoid breadth (1 cm) and the skin over the acromion is at its height', () => {
+    let maxZ = 0;
+    for (let y = L.acromion[1] - 10; y <= L.acromion[1] + 2; y += 0.25) for (let z = 10; z < 40; z += 0.05) if (sd(0, y, z) < 0) maxZ = Math.max(maxZ, z);
+    expect(Math.abs(2 * maxZ - F.bideltoidBreadth), `bideltoid ${2 * maxZ}`).toBeLessThan(1);
+    expect(Math.abs(topAt(0, L.acromion[2]) - F.acromialHeight), `top over the acromion ${topAt(0, L.acromion[2])}`).toBeLessThan(1.5);
+  });
+  it('the neck: its least circumference between the collar and the jaw is within 1 cm of the survey (39.76 cm)', () => {
+    let least = Infinity;
+    for (let y = F.cervicaleHeight - 6; y <= F.cervicaleHeight + 4; y += 0.5) {
+      // polar scan round the neck's axis
+      const cx = frame.pieces.neck.P[3] , cz = 0; let per = 0, prev = null;
+      for (let a = 0; a < 360; a += 2) { const r = reach([cx, y, cz], [Math.cos(a * Math.PI / 180), 0, Math.sin(a * Math.PI / 180)], 0.05); const p = [cx + r * Math.cos(a * Math.PI / 180), r * Math.sin(a * Math.PI / 180)]; if (prev) per += Math.hypot(p[0] - prev[0], p[1] - prev[1]); prev = p; }
+      per += Math.hypot(prev[0] - (cx + reach([cx, y, 0], [1, 0, 0], 0.05)), prev[1]);
+      least = Math.min(least, per);
+    }
+    expect(Math.abs(least - F.neckCircumference), `neck ${least}`).toBeLessThan(1);
+  });
+  it('the head: length (brow to back) and breadth are the survey\'s within 1 cm; the ear is 5.5 to 7 cm high and its top is above the eye line', () => {
+    let w = 0;
+    // the head length is measured at the brow (above the nose): at the eye's height
+    let a = Infinity, b = -Infinity; const yb = F.stature - 10.4;
+    for (let x = -20; x <= 20; x += 0.05) if (sd(x, yb, 0) < 0) { a = Math.min(a, x); b = Math.max(b, x); }
+    expect(Math.abs((b - a) - F.headLength), `head length at the brow ${b - a}`).toBeLessThan(1);
+    for (let y = F.stature - 30; y <= F.stature; y += 0.25) for (let z = 0; z < 20; z += 0.05) if (sd(0.5, y, z) < 0 && y > F.stature - 11) w = Math.max(w, z);
+    expect(Math.abs(2 * w - F.headBreadth), `head breadth ${2 * w}`).toBeLessThan(1);
+    // the ear
+    const e = frame.pieces.ear, ytop = e.c[1] + e.r[1], ybot = e.c[1] - e.r[1];
+    expect(ytop - ybot).toBeGreaterThan(5.5); expect(ytop - ybot).toBeLessThan(7);
+    expect(sd(e.c[0], e.c[1], e.c[2] + 0.3)).toBeLessThan(0);   // the ear is part of the skin, 0.3 cm out from the middle of its thickness
+    expect(sd(e.c[0] + 0.4, ytop - 0.4, e.c[2])).toBeLessThan(0.3);   // and reaches up to about its top
+    expect(e.c[2] - e.r[2]).toBeLessThan(frame.figures.headBreadth / 2);   // it starts inside the head's breadth: close to the head, not standing off
+    expect(e.c[2] + e.r[2]).toBeLessThan(frame.figures.headBreadth / 2 + 1.2);
+    expect(Math.abs(F.stature - F.tragionTopOfHead - e.c[1])).toBeLessThan(0.5);   // its middle at the tragion's height
+    expect(ytop).toBeGreaterThan(F.stature - F.vertexToEye);   // its top is level with the brow, above the eye's line
+  });
+});
