@@ -81,13 +81,35 @@ export function pinchScale(focusDist, dView, dNear, stop = 0) {
 }
 
 // ---------- orbit and pan ----------
-// Gains for a finger on a touch screen (the mouse keeps 2*PI per canvas height). A full canvas-height swipe turns the view 180 degrees
-// (half the mouse's gain: a thumb on a phone covers the height in one short flick and 360 degrees was too touchy). The first
-// TOUCH_DEAD_ZONE_PX of finger travel move nothing, so a tap or a resting thumb never nudges the view.
-export const MOUSE_ORBIT_TURN = 2 * Math.PI;   // radians per canvas height
-export const TOUCH_ORBIT_TURN = Math.PI;
+// One turn rule for every place and every input. A drag of one canvas height turns the view ORBIT_TURN radians (half a turn), the
+// same for a mouse and a finger (a mouse used to turn twice that, and 400 px of an 820 px view swung the body through 176 degrees).
+// The first TOUCH_DEAD_ZONE_PX of finger travel move nothing, so a tap or a resting thumb never nudges the view. No single pointer event
+// turns more than MAX_TURN_STEP (a dropped frame brings one long step: it must not throw the view).
+export const ORBIT_TURN = Math.PI;   // radians per canvas height
+export const MAX_TURN_STEP = 0.2;    // radians per pointer event (11.5 degrees)
 export const TOUCH_DEAD_ZONE_PX = 6;
-export const orbitGain = (viewHeightPx, touch) => (touch ? TOUCH_ORBIT_TURN : MOUSE_ORBIT_TURN) / viewHeightPx;
+export const orbitGain = viewHeightPx => ORBIT_TURN / viewHeightPx;
+// Cap one event's turn (yaw and elevation together, so the direction of the drag is kept).
+export function capTurn(dYaw, dElev, max = MAX_TURN_STEP) {
+  const m = Math.hypot(dYaw, dElev);
+  return m > max ? { dYaw: dYaw * max / m, dElev: dElev * max / m } : { dYaw, dElev };
+}
+// The point a drag turns the view about. Turning about a point away from the middle of the view swings the middle (and the whole object
+// with it) across the screen, so the pivot is the view's target, moved toward the surface point under the press only as far as it
+// is near the middle of the view and near the target:
+//  - weight 1 while the press is within PIVOT_NEAR of the middle of the view (nx, ny in -1..1, the larger of the two), falling
+//    smoothly to 0 at PIVOT_FAR (a press near the edge of the screen, or on the background, turns about the target);
+//  - the offset from the target is never longer than PIVOT_REACH x the distance to the target (a surface far in front of or behind it).
+// With these the target never leaves the middle half of the view for a drag of up to a quarter of a turn, whatever is under the press.
+export const PIVOT_NEAR = 0.2, PIVOT_FAR = 0.5, PIVOT_REACH = 0.1;
+const smooth = (a, b, x) => { const t = THREE.MathUtils.clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+export function orbitPivot(target, point, nx, ny, focusDist) {
+  if (!point || !(focusDist > 0)) return target.clone();
+  const w = 1 - smooth(PIVOT_NEAR, PIVOT_FAR, Math.max(Math.abs(nx), Math.abs(ny)));
+  const off = point.clone().sub(target).multiplyScalar(w), cap = PIVOT_REACH * focusDist, l = off.length();
+  if (l > cap) off.multiplyScalar(cap / l);
+  return off.add(target);
+}
 // Dead zone of one finger: `st` = { x, y, out } holds the travel since the finger went down. Returns the movement { dx, dy } to apply
 // for this step: nothing while the finger is still inside the zone, the whole step once it left (the zone is crossed once per touch).
 export function deadZone(st, dx, dy, radius = TOUCH_DEAD_ZONE_PX) {

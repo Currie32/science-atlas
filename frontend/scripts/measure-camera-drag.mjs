@@ -5,7 +5,7 @@
 // (the place's default target) ends up on screen, how far it moved, whether it is still inside the middle half of the view and whether it
 // left the view. The press points are found with the engine's own ray (window.__explorer.navInfo().pick).
 //   node scripts/measure-camera-drag.mjs <baseUrl> [outDir] [--only=body,brain,neuronCell] [--touch] [--strip=body,brain] [--press=a,b,c] [--detail=full]
-// --strip writes a four-frame contact sheet (0, 100, 200, 300 px) of one horizontal drag pressed on the edge point of those places.
+// --strip writes a four-frame contact sheet (0, 100, 200, 300 px) of one horizontal drag pressed on the chosen (--at) or else the edge point of those places.
 // Needs Node 22+ (global WebSocket) and Google Chrome. The table goes to stdout (markdown) and to <outDir>/drag-<mode>.json.
 import { spawn } from 'node:child_process';
 import { holdHeavyLock } from './heavy.mjs';
@@ -22,8 +22,10 @@ const OUT = resolve(pos[1] || 'camera-drag');
 const opt = k => args.find(a => a.startsWith(`--${k}=`))?.slice(k.length + 3).split(',');
 const PLACES = opt('only') || ['body', 'brain', 'neuronCell'];
 const STRIP = opt('strip') || [];
-const PRESS = opt('press') || ['a', 'b', 'c'];
+const PRESS = opt('press') || ['a', 'b', 'c', 'd'];
 const TOUCH = args.includes('--touch');
+// --at=place:fx:fy[,place:fx:fy]: one more press point, d, at a fraction of the canvas (at the body, the hand); the strip uses it when given
+const AT = Object.fromEntries((opt('at') || []).map(a => { const [pl, fx, fy] = a.split(':'); return [pl, { fx: Number(fx), fy: Number(fy) }]; }));
 const CHROME = process.env.CHROME || '/usr/bin/google-chrome';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const VIEW = TOUCH ? { w: 390, h: 844 } : { w: 1100, h: 820 };
@@ -154,7 +156,7 @@ if (TOUCH) {
 }
 
 const rows = [];
-const NAMES = { a: 'middle', b: 'edge', c: 'background' };
+const NAMES = { a: 'middle', b: 'edge', c: 'background', d: 'chosen' };
 const DRAGS = [['x', 100, 0], ['x', 300, 0], ['y', 0, 100], ['y', 0, 300]];
 for (const place of PLACES) {
   try {
@@ -171,6 +173,11 @@ for (const place of PLACES) {
     const start = await pose();
     const scan = JSON.parse(await ev(SCAN_JS));
     const ch = choose(scan);
+    if (AT[place]) {
+      const x = scan.left + scan.w * AT[place].fx, y = scan.top + scan.h * AT[place].fy;
+      const pk = JSON.parse(await ev(`JSON.stringify(window.__explorer.navInfo().pick(${x}, ${y}))`));
+      if (pk) { ch.out.d = { x, y, hit: pk.hit, dist: pk.dist }; console.log(`  chosen point (${Math.round(x)},${Math.round(y)}): ${pk.hit ? 'a surface' : 'no surface'} at ${pk.dist.toPrecision(4)}`); }
+    }
     console.log(`\n== ${place} (${TOUCH ? 'touch' : 'mouse'}, view ${Math.round(scan.w)}x${Math.round(scan.h)}): ${ch.hits}/${ch.total} scan points hit a surface; press points (a middle, b edge, c background): ${Object.entries(ch.out).map(([k, p]) => `${k}=(${Math.round(p.x)},${Math.round(p.y)}) at ${ch.nd(p).toFixed(2)} of the half-view`).join('; ')}`);
     const aspect = scan.w / scan.h;
     const p00 = project(start.pos, start.target, meta.target, aspect);
@@ -191,15 +198,16 @@ for (const place of PLACES) {
         }
       }
     }
-    if (STRIP.includes(place) && ch.out.b) {
+    if (STRIP.includes(place) && (ch.out.d || ch.out.b)) {
+      const sp = ch.out.d || ch.out.b;
       // a four-frame contact sheet of a horizontal 300 px drag pressed on the edge point; a frame between the pointer steps, as a real drag has
       await reset(); await frames(6);
       const png = [await shotB64()];
       const mark = i => (i === STEPS / 3 || i === 2 * STEPS / 3 || i === STEPS);
-      await drag(ch.out.b, 300, 0, { between: 1, onStep: async i => { if (mark(i)) { await frames(1); png.push(await shotB64()); } } });
+      await drag(sp, 300, 0, { between: 1, onStep: async i => { if (mark(i)) { await frames(1); png.push(await shotB64()); } } });
       const sheet = await ev(`(async () => { const b = ${JSON.stringify(png)}; const im = await Promise.all(b.map(async s => createImageBitmap(await (await fetch('data:image/png;base64,' + s)).blob()))); const w = im[0].width, h = im[0].height; const c = document.createElement('canvas'); c.width = w * 2; c.height = h * 2; const g = c.getContext('2d'); im.forEach((m, i) => g.drawImage(m, (i % 2) * w, Math.floor(i / 2) * h)); return c.toDataURL('image/png').split(',')[1]; })()`);
       writeFileSync(join(OUT, `strip-${place}-${TOUCH ? 'touch' : 'mouse'}.png`), Buffer.from(sheet, 'base64'));
-      console.log(`  strip written: ${join(OUT, `strip-${place}-${TOUCH ? 'touch' : 'mouse'}.png`)} (frames 0, 100, 200, 300 px; press at ${Math.round(ch.out.b.x)},${Math.round(ch.out.b.y)})`);
+      console.log(`  strip written: ${join(OUT, `strip-${place}-${TOUCH ? 'touch' : 'mouse'}.png`)} (frames 0, 100, 200, 300 px; press at ${Math.round(sp.x)},${Math.round(sp.y)})`);
     }
   } catch (e) {
     console.log(`  ${place}: FAILED ${e && e.message}`);
