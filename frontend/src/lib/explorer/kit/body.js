@@ -234,9 +234,71 @@ const _rl = { h: 0, s: 0 };
 const SLOPE_MAX = 4;
 const RELIEF_GAIN = 1.6;   // shape: how much the surface anatomy stands out (the skin is drawn translucent and softly lit: a 0.5 cm fold barely shows)
 // a 'bump': an ellipse (half sizes across and along its axis, the axis turned by rot from +z toward +y) of height h, profile (1 - r^2)^p
+// a 'region': a swelling over the outline of a muscle on the wall (a polygon [y, |z|, ...], mirrored across the midline), whose edges are soft: the outline is
+// filled on a small grid, blurred (a Gaussian, sigma = w / 2) and the blurred mask m (0.5 on the outline) gives the height h * sstep(m) * (1 + dome * m2), where m2
+// is the mask blurred 3 times as wide (the muscle is thicker in the middle). A blurred mask has none of the creases of a polygon's distance.
+// the outline's corners are rounded: the points are the knots of a closed Catmull-Rom spline, sampled 8 times per segment
+function smoothLoop(P) {
+  const n = P.length / 2, out = [];
+  for (let i = 0; i < n; i++) {
+    const p0 = [P[((i + n - 1) % n) * 2], P[((i + n - 1) % n) * 2 + 1]], p1 = [P[i * 2], P[i * 2 + 1]], p2 = [P[((i + 1) % n) * 2], P[((i + 1) % n) * 2 + 1]], p3 = [P[((i + 2) % n) * 2], P[((i + 2) % n) * 2 + 1]];
+    for (let k = 0; k < 8; k++) {
+      const t = k / 8, t2 = t * t, t3 = t2 * t;
+      for (let c = 0; c < 2; c++) out.push(0.5 * ((2 * p1[c]) + (-p0[c] + p2[c]) * t + (2 * p0[c] - 5 * p1[c] + 4 * p2[c] - p3[c]) * t2 + (-p0[c] + 3 * p1[c] - 3 * p2[c] + p3[c]) * t3));
+    }
+  }
+  return out;
+}
+function insideLoop(P, y, z) {
+  let inside = false;
+  for (let i = 0, j = P.length - 2; i < P.length; j = i, i += 2) {
+    const yi = P[i], zi = P[i + 1], yj = P[j], zj = P[j + 1];
+    if ((zi > z) !== (zj > z) && y < (yj - yi) * (z - zi) / (zj - zi) + yi) inside = !inside;
+  }
+  return inside;
+}
+function blur2(a, ny, nz, rad, sig) {
+  const k = []; let sum = 0;
+  for (let i = -rad; i <= rad; i++) { const v = Math.exp(-0.5 * i * i / (sig * sig)); k.push(v); sum += v; }
+  for (let i = 0; i < k.length; i++) k[i] /= sum;
+  const t = new Float32Array(a.length), o = new Float32Array(a.length);
+  for (let y = 0; y < ny; y++) for (let z = 0; z < nz; z++) { let v = 0; for (let i = -rad; i <= rad; i++) { const zz = z + i; v += k[i + rad] * (zz < 0 ? a[y * nz] : zz >= nz ? a[y * nz + nz - 1] : a[y * nz + zz]); } t[y * nz + z] = v; }
+  for (let y = 0; y < ny; y++) for (let z = 0; z < nz; z++) { let v = 0; for (let i = -rad; i <= rad; i++) { const yy = y + i; v += k[i + rad] * (yy < 0 ? t[z] : yy >= ny ? t[(ny - 1) * nz + z] : t[yy * nz + z]); } o[y * nz + z] = v; }
+  return o;
+}
+function makeMask(P, sigma, c) {
+  const pad = Math.ceil(9 * sigma / c) * c;
+  let lo = 1e9, hi = -1e9, zh = -1e9;
+  for (let i = 0; i < P.length; i += 2) { lo = Math.min(lo, P[i]); hi = Math.max(hi, P[i]); zh = Math.max(zh, P[i + 1]); }
+  const y0 = lo - pad, z0 = -zh - pad, ny = Math.ceil((hi - lo + 2 * pad) / c) + 1, nz = Math.ceil((2 * zh + 2 * pad) / c) + 1;
+  const M = P.map((v, i) => i % 2 ? -v : v), a = new Float32Array(ny * nz);
+  for (let y = 0; y < ny; y++) for (let z = 0; z < nz; z++) { const yy = y0 + y * c, zz = z0 + z * c; a[y * nz + z] = insideLoop(P, yy, zz) || insideLoop(M, yy, zz) ? 1 : 0; }
+  const m1 = blur2(a, ny, nz, Math.ceil(3 * sigma / c), sigma / c), m2 = blur2(a, ny, nz, Math.ceil(9 * sigma / c), 3 * sigma / c);
+  return { y0, z0, c, ny, nz, m1, m2, yEnd: y0 + (ny - 1) * c, zEnd: z0 + (nz - 1) * c };
+}
+const _sm = { m: 0, my: 0, mz: 0, d: 0, dy: 0, dz: 0 };
+function sampleMask(K, y, z) {
+  const fy = (y - K.y0) / K.c, fz = (z - K.z0) / K.c;
+  if (fy < 0 || fz < 0 || fy >= K.ny - 1 || fz >= K.nz - 1) return false;
+  const iy = Math.floor(fy), iz = Math.floor(fz), ty = fy - iy, tz = fz - iz, n = K.nz, o = iy * n + iz;
+  for (const [A, key] of [[K.m1, 'm'], [K.m2, 'd']]) {
+    const a = A[o], b = A[o + 1], c = A[o + n], d = A[o + n + 1];
+    _sm[key] = (a * (1 - tz) + b * tz) * (1 - ty) + (c * (1 - tz) + d * tz) * ty;
+    _sm[key + 'y'] = ((c - a) * (1 - tz) + (d - b) * tz) / K.c; _sm[key + 'z'] = ((b - a) * (1 - ty) + (d - c) * ty) / K.c;
+  }
+  return true;
+}
 function addRelief(R, y, az, mF, mB) {
   const wgt = R.side === 'F' ? mF : R.side === 'B' ? mB : 1;
-  if (wgt <= 0 || y < R.y0 || y > R.y1 || az > R.z1) return;
+  if (wgt <= 0 || y < R.y0 || y > R.y1 || az > R.z1 || az < R.z0) return;
+  if (R.mask) {
+    if (!sampleMask(R.mask, y, az)) return;
+    const x = (_sm.m - 0.1) / 0.8; if (x <= 0) return;
+    const t = x > 1 ? 1 : x, g = t * t * (3 - 2 * t), gp = 6 * t * (1 - t) / 0.8, dm = 1 + R.dome * _sm.d;
+    const v = R.h * g * dm, sl = Math.abs(R.h) * (gp * dm * Math.hypot(_sm.my, _sm.mz) + g * R.dome * Math.hypot(_sm.dy, _sm.dz));
+    _rl.h += v * wgt; _rl.s += Math.min(SLOPE_MAX, sl) * wgt + Math.abs(v) * 0.15;
+    return;
+  }
   const dy = y - R.c[0], dz = az - R.c[1], ca = R.cs, sa = R.sn;
   const pa = (dz * ca + dy * sa) / R.r[1], pp = (-dz * sa + dy * ca) / R.r[0], r2 = pa * pa + pp * pp;
   if (r2 >= 1) return;
@@ -245,10 +307,17 @@ function addRelief(R, y, az, mF, mB) {
 }
 function prepRelief(list, s) {
   return list.map(r => {
+    if (r.poly) {
+      const P = smoothLoop(r.poly.map(v => v * s)), R = { ...r, poly: P, h: r.h * s * RELIEF_GAIN, dome: r.dome ?? 0.35 };
+      let lo = 1e9, hi = -1e9, zh = -1e9;
+      for (let i = 0; i < P.length; i += 2) { lo = Math.min(lo, P[i]); hi = Math.max(hi, P[i]); zh = Math.max(zh, P[i + 1]); }
+      const pad = 3 * r.w * s;
+      R.mask = makeMask(P, r.w * s / 2, 0.25 * s); R.y0 = lo - pad; R.y1 = hi + pad; R.z0 = -1e9; R.z1 = zh + pad; return R;
+    }
     const R = { ...r, c: r.c.map(v => v * s), r: r.r.map(v => v * s), h: r.h * s * RELIEF_GAIN };
     const th = (r.rot || 0) * Math.PI / 180; R.cs = Math.cos(th); R.sn = Math.sin(th);
     const hy = Math.hypot(R.r[0] * R.cs, R.r[1] * R.sn), hz = Math.hypot(R.r[0] * R.sn, R.r[1] * R.cs);
-    R.y0 = R.c[0] - hy; R.y1 = R.c[0] + hy; R.z1 = R.c[1] + hz;
+    R.y0 = R.c[0] - hy; R.y1 = R.c[0] + hy; R.z1 = R.c[1] + hz; R.z0 = -1e9;
     return R;
   });
 }
@@ -351,6 +420,17 @@ const TORSO_RELIEF = [
   { side: 'F', h: 0.3, c: [129.11, 9.8], r: [1.0, 1.0], rot: 0, p: 2 },        // nipple (at the height of chestHeight)
   { side: 'F', h: 0.5, c: [89.0, 0], r: [5.5, 6.5], rot: 0, p: 2 },               // pubic mound
   { side: 'F', h: 0.35, c: [100.8, 12.4], r: [2.3, 2.3], rot: 0, p: 2 },          // anterior superior iliac spine
+  // pectoralis major: a flat sheet from the collarbone and the breastbone to the arm; its lower border runs from the breastbone at the sixth rib up and out to
+  // the armpit's front fold; and its thicker lower-outer part (the fibres twist there); a shallow furrow lies between the two muscles over the breastbone
+  { side: 'F', poly: [140.4, 1.0, 140.6, 5.0, 139.6, 10.0, 137.6, 14.0, 134.4, 15.8, 130.4, 15.6, 127.2, 14.2, 124.8, 11.6, 123.4, 8.0, 123.0, 4.5, 123.2, 1.0], w: 3.0, h: 0.9, dome: 0.55 },
+  { side: 'F', poly: [133.0, 6.0, 134.0, 11.0, 131.6, 15.0, 127.0, 13.6, 124.4, 10.6, 124.0, 6.5], w: 5.0, h: 0.6, dome: 0.5 },
+  // rectus abdominis: two panels each side of the linea alba, from the costal margin to the pubis
+  { side: 'F', poly: [120.4, 0.7, 120.0, 5.2, 112.0, 6.4, 102.0, 6.0, 94.0, 4.8, 90.8, 2.4, 90.6, 0.7], w: 2.4, h: 0.55, dome: 0.5 },
+  // latissimus dorsi: a broad sheet from the lower back up to the armpit (its edge shows as the flare under the arm)
+  { side: 'B', poly: [134.4, 15.6, 130.4, 12.6, 127.0, 8.4, 125.6, 5.4, 112.0, 4.8, 102.6, 5.4, 102.4, 9.0, 106.4, 12.2, 113.0, 14.4, 124.0, 15.6], w: 4.0, h: 0.8, dome: 0.5 },
+  // the shoulder blade (the muscles over it), the erector muscles beside the spine
+  { side: 'B', poly: [139.4, 5.4, 140.0, 12.0, 138.0, 16.0, 131.0, 15.0, 126.8, 8.2, 128.0, 5.6, 134.0, 5.0], w: 3.0, h: 0.5, dome: 0.5 },
+  { side: 'B', poly: [124.0, 1.2, 125.0, 3.4, 114.0, 4.6, 102.0, 5.0, 98.0, 3.6, 98.5, 1.2, 112.0, 1.0], w: 2.8, h: 0.9, dome: 0.6 },
 ];
 // muscles: an ellipsoid lying on the core's wall at (y, z): thin half size t (out of the wall), a along its fibres, b across them; the fibres run
 // ang degrees from lateral toward up; it sits bury cm into the wall; k = the blend with what it meets
@@ -363,11 +443,6 @@ const TORSO_MUSCLES = [
 const PEC = [134.0, 13.0], LAT = [135.0, 13.0];
 const TORSO_RIDGES = [
   // pectoralis major: a fan of fibres from the collarbone and the breastbone to the arm
-  { side: 'F', P: [141.0, 2.6, 139.2, 8.0, ...PEC], r: 3.4, h: [1.0, 0.6], k: 3.8 },
-  { side: 'F', P: [135.4, 1.8, 134.4, 8.0, ...PEC], r: 3.4, h: [1.2, 0.8], k: 3.8 },
-  { side: 'F', P: [131.0, 1.8, 131.0, 8.0, ...PEC], r: 3.4, h: [1.5, 1.0], k: 3.8 },
-  { side: 'F', P: [126.4, 1.8, 126.6, 4.8, 127.6, 7.8, 129.4, 10.4, 131.6, 12.2, ...PEC], r: 3.4, h: [1.5, 1.0], k: 3.8 },
-  { side: 'F', P: [122.0, 1.8, 122.4, 4.5, 123.6, 7.2, 125.5, 9.6, 128.2, 11.6, 131.2, 12.7, ...PEC], r: 3.4, h: [1.5, 1.0], k: 3.8 },
   { side: 'F', P: [101.0, 12.4, 104.0, 14.8, 106.2, 15.4], r: 2.0, h: 0.2, k: 1.4 },   // iliac crest (front part)
   { side: 'B', P: [106.2, 15.4, 105.4, 12.0, 103.0, 8.0, 100.4, 5.2], r: 2.0, h: 0.18, k: 1.4 },   // (back part, to the back of the pelvis)
   // serratus anterior: three finger-like slips on the side of the ribs, under the lower border of the pectoral muscle
@@ -375,31 +450,24 @@ const TORSO_RIDGES = [
   { side: 'F', P: [121.8, 14.5, 118.8, 13.2], r: 1.3, h: 0.1, k: 0.9 },
   { side: 'F', P: [118.8, 14.8, 115.8, 13.5], r: 1.3, h: 0.1, k: 0.9 },
   // rectus abdominis (each side of the midline)
-  { side: 'F', P: [115.0, 2.8, 103.5, 2.6, 92.0, 2.0], r: 3.6, h: 0.5, k: 1.5 },
   // latissimus dorsi: a fan from the lower back to the arm
-  { side: 'B', P: [127.0, 3.2, 131.5, 9.0, ...LAT], r: 3.4, h: [0.7, 0.6], k: 3.4 },
-  { side: 'B', P: [119.0, 3.4, 125.0, 9.5, ...LAT], r: 3.4, h: [0.8, 0.7], k: 3.4 },
-  { side: 'B', P: [110.0, 3.6, 117.5, 10.5, ...LAT], r: 3.4, h: [0.9, 0.7], k: 3.4 },
-  { side: 'B', P: [103.0, 6.5, 110.5, 12.0, ...LAT], r: 3.4, h: [0.7, 0.6], k: 3.4 },
   // erector spinae (each side of the spine)
-  { side: 'B', P: [125.0, 3.2, 112.0, 3.6, 98.0, 3.8], r: 2.4, h: [0.5, 0.9], k: 2.2 },
   // the spine of the scapula
   { side: 'B', P: [138.6, 5.4, 139.8, 12, 141.8, 18.5], r: 1.6, h: 0.3, k: 1.6 },
+  { side: 'B', P: [138.0, 5.6, 132.0, 6.2, 126.5, 7.4], r: 1.4, h: 0.5, k: 1.4 },     // medial border of the shoulder blade, to its lower angle
+  { side: 'B', P: [126.5, 7.4, 128.0, 11.5, 131.0, 14.8], r: 1.3, h: 0.35, k: 1.3 },   // its lateral border
 ];
 // (the groove's centre is moved lift cm out along the wall's normal first, to the surface of a muscle it crosses)
 const TORSO_GROOVES = [
-  { side: 'F', P: [100.4, 12, 96, 9, 91.5, 5.5, 88, 2.6], r: 2.2, h: 0.28, k: 1.6 },     // inguinal fold
-  { side: 'F', P: [117, 0, 95, 0], r: 0.9, h: 0.22, lift: 0.6, k: 0.8 },                    // linea alba
+  { side: 'F', P: [100.4, 12, 96, 9, 91.5, 5.5, 88, 2.6], r: 2.8, h: 0.22, k: 2.0 },     // inguinal fold
   { side: 'F', P: [105.65, 0, 105.7, 0], r: 1.0, h: 0.75, lift: 0.6, k: 0.5 },              // navel
-  { side: 'F', P: [115.4, 0.9, 115.4, 4.2], r: 1.3, h: 0.14, lift: 0.6, k: 0.8 },          // tendinous intersections of the rectus
-  { side: 'F', P: [111.6, 0.9, 111.6, 4.4], r: 1.3, h: 0.14, lift: 0.6, k: 0.8 },
-  { side: 'F', P: [108.0, 0.9, 108.0, 4.3], r: 1.3, h: 0.12, lift: 0.6, k: 0.8 },
-  { side: 'F', P: [144.6, 0, 142.6, 0], r: 1.5, h: 1.0, lift: 1.6, k: 1.0 },                // notch of the breastbone
-  { side: 'F', P: [142.6, 0, 122.0, 0], r: 1.5, h: 1.5, lift: 2.6, k: 1.4 },               // the groove over the breastbone between the two pectoral muscles
-  { side: 'F', P: [119.0, 2.4, 119.6, 6.5, 123.0, 11.0, 127.0, 13.6], r: 2.0, h: 0.12, k: 1.5 },   // under the lower border of the pectoralis
-  { side: 'F', P: [117.5, 1.2, 116.0, 4.8, 113.0, 9.3, 109.8, 13.2, 107.5, 15.2], r: 2.4, h: 0.18, k: 2.0 },   // under the costal margin
-  { side: 'B', P: [146, 0, 94, 0], r: 0.8, h: 0.3, lift: 0.3, k: 0.5 },                    // spine furrow
-  { side: 'B', P: [98.6, 4.4, 98.65, 4.4], r: 1.4, h: 0.28, lift: 0.8, k: 0.8 },            // dimples of Venus (over the back of the pelvis)
+  { side: 'F', P: [115.4, 1.8, 115.0, 5.0], r: 1.4, h: 0.1, lift: 0.6, k: 1.2 },          // tendinous intersections of the rectus
+  { side: 'F', P: [111.6, 1.8, 111.2, 5.2], r: 1.4, h: 0.1, lift: 0.6, k: 1.2 },
+  { side: 'F', P: [108.0, 1.8, 107.8, 5.0], r: 1.4, h: 0.08, lift: 0.6, k: 1.2 },
+  { side: 'F', P: [144.6, 0, 143.4, 0], r: 1.5, h: 0.6, lift: 1.0, k: 1.2 },                // notch of the breastbone
+  { side: 'F', P: [120.6, 1.2, 119.6, 4.8, 116.8, 9.3, 112.4, 13.0, 108.6, 15.2], r: 2.6, h: 0.18, k: 2.2 },   // under the costal margin
+  { side: 'B', P: [146, 0, 94, 0], r: 1.0, h: 0.5, lift: 0.3, k: 0.7 },                    // spine furrow
+  { side: 'B', P: [98.6, 4.4, 98.65, 4.4], r: 2.0, h: 0.1, lift: 0.8, k: 1.6 },            // dimples of Venus (over the back of the pelvis)
   { side: 'B', P: [96.5, 0, 92.0, 0, 86.0, 0], r: 1.2, h: [0.6, 2.0], k: 1.0 },            // cleft between the buttocks
 ];
 
