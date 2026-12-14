@@ -35,7 +35,7 @@ describe('kit/brain: brainGeometry', () => {
       mean[name] = s / (l.color.length / 3);
     }
     const all = Object.values(mean); expect(Math.max(...all) / Math.min(...all)).toBeLessThan(1.12);
-  });
+  }, 20000);   // one expect per vertex: about 5 s on a cloud machine
 
   it('low has fewer triangles than high in every part', () => {
     expect(tris(lo)).toBeLessThan(tris(hi) / 4);
@@ -115,7 +115,7 @@ describe('kit/brain: lobe borders (6-0b)', () => {
           });
         }
       });
-    });
+    }, 20000);   // one expect per vertex per border: about 5 s for high on a cloud machine
     it(`${detail}: the borders are smooth (mesh border length within 3 % of the analytic one)`, () => {
       const T = borderLength(d, 'temporal', 'parietal', fT, 0, -3.5, 3.5), O = borderLength(d, 'occipital', 'parietal', fO, 1, 1.9, 3.0), F = borderLength(d, 'frontal', 'parietal', fF, 1, 0.7, 3.0);
       const tests = [[T, t => [t, polyY(LATERAL, t)]], [O, t => [polyX(OCCIP, t), t]], [F, t => [polyX(CENTRAL, t), t]]];
