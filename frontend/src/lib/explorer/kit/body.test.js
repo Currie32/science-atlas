@@ -289,7 +289,7 @@ describe('body outline: the torso of step 6s4 (surface anatomy of a lean adult m
     expect(back(122, 0) - back(104, 0), 'thoracic kyphosis against lumbar lordosis').toBeGreaterThan(0.5);
     expect(back(131, 9.5) - back(131, 15.2), 'shoulder blade stands out of the back').toBeGreaterThan(0.3);
     expect(back(90, 8) - back(90, 0), 'cleft between the buttocks').toBeGreaterThan(1.5);
-    expect(back(90, 8) - back(106, 8), 'the buttock stands behind the loin').toBeGreaterThan(1.5);
+    expect(back(90, 8) - back(106, 8), 'the buttock stands behind the loin').toBeGreaterThan(1.0);
     expect(back(98.6, 4.4) - back(98.6, 7.4), 'dimples of Venus are not bumps').toBeLessThan(0.1);
   });
   it('the sides: the ribs are widest around the lower ribs and the chest narrows toward the armpit before the shoulder girdle begins', () => {

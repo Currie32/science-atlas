@@ -232,6 +232,7 @@ function curveRows(rows) {
 // the accumulated relief at a point: height (cm, positive = raised) and a bound of how fast it changes (used to keep the field a distance)
 const _rl = { h: 0, s: 0 };
 const SLOPE_MAX = 4;
+const RELIEF_GAIN = 1.6;   // shape: how much the surface anatomy stands out (the skin is drawn translucent and softly lit: a 0.5 cm fold barely shows)
 // a 'bump': an ellipse (half sizes across and along its axis, the axis turned by rot from +z toward +y) of height h, profile (1 - r^2)^p
 function addRelief(R, y, az, mF, mB) {
   const wgt = R.side === 'F' ? mF : R.side === 'B' ? mB : 1;
@@ -244,7 +245,7 @@ function addRelief(R, y, az, mF, mB) {
 }
 function prepRelief(list, s) {
   return list.map(r => {
-    const R = { ...r, c: r.c.map(v => v * s), r: r.r.map(v => v * s), h: r.h * s };
+    const R = { ...r, c: r.c.map(v => v * s), r: r.r.map(v => v * s), h: r.h * s * RELIEF_GAIN };
     const th = (r.rot || 0) * Math.PI / 180; R.cs = Math.cos(th); R.sn = Math.sin(th);
     const hy = Math.hypot(R.r[0] * R.cs, R.r[1] * R.sn), hz = Math.hypot(R.r[0] * R.sn, R.r[1] * R.cs);
     R.y0 = R.c[0] - hy; R.y1 = R.c[0] + hy; R.z1 = R.c[1] + hz;
@@ -322,14 +323,14 @@ function buildMuscle(T, M, s) {
   return { c: [wp.p[0] - n[0] * bury, wp.p[1] - n[1] * bury, wp.p[2] - n[2] * bury], q: [...n, ...f, ...g], r, k: (M.k ?? 0.8) * s, bound: (Math.max(...r) + (M.k ?? 0.8) * s + 6) ** 2 };
 }
 function buildTube(T, G, s, groove) {
-  const P = [], R = [], r = G.r * s;
+  const P = [], R = [], r = G.r * s, gain = G.ownGain ?? RELIEF_GAIN;
   // a ridge's centre lies (r - height) inside the wall, a groove's (r - depth) outside it; the height runs from h[0] at the start of the path to h[1] at its end
   const hs = Array.isArray(G.h) ? G.h : [G.h ?? G.depth, G.h ?? G.depth];
   let total = 0;
   for (let i = 2; i < G.P.length; i += 2) total += Math.hypot(G.P[i] - G.P[i - 2], G.P[i + 1] - G.P[i - 1]);
   let run = 0;
   const put = (y, z, t) => {
-    const wp = wallPoint(T, y * s, z * s, G.side === 'F'), h = (hs[0] + (hs[1] - hs[0]) * t) * s, k = groove ? r - h + (G.lift ?? 0) * s : -(r - h);
+    const wp = wallPoint(T, y * s, z * s, G.side === 'F'), h = (hs[0] + (hs[1] - hs[0]) * t) * s * gain, k = groove ? r - h + (G.lift ?? 0) * s * gain : -(r - h);
     P.push(wp.p[0] + wp.n[0] * k, wp.p[1] + wp.n[1] * k, wp.p[2] + wp.n[2] * k); R.push(r);
   };
   for (let i = 0; i + 2 < G.P.length; i += 2) {
@@ -354,8 +355,8 @@ const TORSO_RELIEF = [
 // muscles: an ellipsoid lying on the core's wall at (y, z): thin half size t (out of the wall), a along its fibres, b across them; the fibres run
 // ang degrees from lateral toward up; it sits bury cm into the wall; k = the blend with what it meets
 const TORSO_MUSCLES = [
-  { side: 'F', y: 136.5, z: 7.5, t: 1.3, a: 9, b: 3.0, ang: 6, bury: 0.6, k: 1.8 },       // clavicular head of the pectoralis, under the collarbone
-  { side: 'B', y: 131.0, z: 9.5, t: 1.5, a: 8.2, b: 5.0, ang: 72, bury: 0.9, k: 2.0 },    // shoulder blade and its muscles
+  { side: 'F', y: 136.5, z: 7.5, t: 1.6, a: 9, b: 3.0, ang: 6, bury: 0.6, k: 1.8 },       // clavicular head of the pectoralis, under the collarbone
+  { side: 'B', y: 131.0, z: 9.5, t: 2.1, a: 8.2, b: 5.0, ang: 72, bury: 0.8, k: 2.0 },    // shoulder blade and its muscles
 ];
 // ridges and grooves along the wall: P = [y, z, ...], r the tube's radius, h how far it stands out of (ridge) or sinks into (groove) the wall, from the
 // start to the end of the path ([h0, h1] or one number). The fibres of a fan run together at its end.
@@ -388,17 +389,17 @@ const TORSO_RIDGES = [
 // (the groove's centre is moved lift cm out along the wall's normal first, to the surface of a muscle it crosses)
 const TORSO_GROOVES = [
   { side: 'F', P: [100.4, 12, 96, 9, 91.5, 5.5, 88, 2.6], r: 2.2, h: 0.28, k: 1.6 },     // inguinal fold
-  { side: 'F', P: [117, 0, 92, 0], r: 0.7, h: 0.3, lift: 0.6, k: 0.5 },                    // linea alba
-  { side: 'F', P: [105.65, 0, 105.7, 0], r: 0.9, h: 0.9, lift: 0.6, k: 0.4 },              // navel
+  { side: 'F', P: [117, 0, 95, 0], r: 0.9, h: 0.22, lift: 0.6, k: 0.8 },                    // linea alba
+  { side: 'F', P: [105.65, 0, 105.7, 0], r: 1.0, h: 0.75, lift: 0.6, k: 0.5 },              // navel
   { side: 'F', P: [115.4, 0.9, 115.4, 4.2], r: 1.3, h: 0.14, lift: 0.6, k: 0.8 },          // tendinous intersections of the rectus
   { side: 'F', P: [111.6, 0.9, 111.6, 4.4], r: 1.3, h: 0.14, lift: 0.6, k: 0.8 },
   { side: 'F', P: [108.0, 0.9, 108.0, 4.3], r: 1.3, h: 0.12, lift: 0.6, k: 0.8 },
   { side: 'F', P: [144.6, 0, 142.6, 0], r: 1.5, h: 1.0, lift: 1.6, k: 1.0 },                // notch of the breastbone
-  { side: 'F', P: [142.6, 0, 122.0, 0], r: 1.4, h: 1.0, lift: 2.6, k: 1.2 },               // the groove over the breastbone between the two pectoral muscles
+  { side: 'F', P: [142.6, 0, 122.0, 0], r: 1.5, h: 1.5, lift: 2.6, k: 1.4 },               // the groove over the breastbone between the two pectoral muscles
   { side: 'F', P: [119.0, 2.4, 119.6, 6.5, 123.0, 11.0, 127.0, 13.6], r: 2.0, h: 0.12, k: 1.5 },   // under the lower border of the pectoralis
   { side: 'F', P: [117.5, 1.2, 116.0, 4.8, 113.0, 9.3, 109.8, 13.2, 107.5, 15.2], r: 2.4, h: 0.18, k: 2.0 },   // under the costal margin
   { side: 'B', P: [146, 0, 94, 0], r: 0.8, h: 0.3, lift: 0.3, k: 0.5 },                    // spine furrow
-  { side: 'B', P: [98.6, 4.4, 98.65, 4.4], r: 1.1, h: 0.45, lift: 0.8, k: 0.6 },            // dimples of Venus (over the back of the pelvis)
+  { side: 'B', P: [98.6, 4.4, 98.65, 4.4], r: 1.4, h: 0.28, lift: 0.8, k: 0.8 },            // dimples of Venus (over the back of the pelvis)
   { side: 'B', P: [96.5, 0, 92.0, 0, 86.0, 0], r: 1.2, h: [0.6, 2.0], k: 1.0 },            // cleft between the buttocks
 ];
 
@@ -424,7 +425,7 @@ function torsoPiece(F, s) {
     [117.5, -12.4, 11.5, -0.1, 15.3, 2.7, 2.4],
     [120.0, -12.4, 11.6, 0.0, 15.0, 2.7, 2.4],
     [125.0, -12.2, 11.8, 0.0, 14.5, 2.7, 2.4],
-    [F.chestHeight / s, -11.6, 11.9, 0.2, F.chestBreadth / 2 / s - 0.2, 2.7, 2.4],
+    [F.chestHeight / s, -11.6, 11.6, 0.2, F.chestBreadth / 2 / s - 0.2, 2.7, 2.4],
     [136.0, -10.0, 11.6, 0.5, 13.4, 2.7, 2.4],
     [141.0, -7.6, 10.7, 0.5, 12.6, 2.6, 2.4],
     [F.suprasternaleHeight / s, -4.6, 10.0, 0.5, 12.0, 2.4, 2.4],
@@ -435,7 +436,7 @@ function torsoPiece(F, s) {
     y0: rows[0][0], y1: rows[rows.length - 1][0], core: curveRows(rows),
     relief: prepRelief(TORSO_RELIEF, s),
     // ellipsoids [cx, cy, cz, rx, ry, rz, blend] united with the torso (the gluteal mass), and carved out of it (the cleft between the buttocks)
-    solids: [[7.6, F.trochanterionHeight + 1.5, 7.4, 5.6, 8.6, 6.6, 3.6], [3.5, 99.0, 12.6, 4.5, 5.5, 4.0, 3.0], [-4.0, 140.6, 14.0, 3.4, 3.2, 3.8, 2.2], [7.3, F.cervicaleHeight - 1.2, 0, 1.2, 2.6, 1.2, 1.8]].map(e => e.map(v => v * s)),
+    solids: [[7.4, F.trochanterionHeight + 1.5, 7.4, 5.6, 8.6, 6.6, 3.6], [3.5, 99.0, 12.6, 4.5, 5.5, 4.0, 3.0], [-4.0, 140.6, 14.0, 3.4, 3.2, 3.8, 2.2], [7.3, F.cervicaleHeight - 1.2, 0, 1.2, 2.6, 1.2, 1.8]].map(e => e.map(v => v * s)),
     carves: [],
   };
   T.muscles = TORSO_MUSCLES.map(M => buildMuscle(T, M, s));
@@ -484,7 +485,7 @@ export function bodyFrame(params = {}) {
     torso: torsoPiece(F, s),
     // the shoulder girdle: trapezius from the neck to the acromion (its top at acromialHeight), a tube [x, y, z] with radii
     trapezius: { P: [2.4 * s, F.cervicaleHeight - 5.2 * s, 4.2 * s, 1.5 * s, F.acromialHeight + 0.4 * s, 11.5 * s, 0.7 * s, F.acromialHeight - 3.0 * s, acromion[2] - 0.8 * s], R: [3.4 * s, 3.4 * s, 3.0 * s] },
-    clavicle: { P: [-5.8 * s, F.suprasternaleHeight - 0.4 * s, 2.6 * s, -6.3 * s, F.suprasternaleHeight - 0.2 * s, 6.5 * s, -5.4 * s, F.acromialHeight - 0.2 * s, 11.0 * s, -3.4 * s, F.acromialHeight - 0.1 * s, 15.5 * s, -1.6 * s, F.acromialHeight - 0.5 * s, acromion[2] - 1.2 * s], R: [0.75 * s, 0.8 * s, 0.8 * s, 0.75 * s, 0.7 * s] },   // S-shaped: convex forward over its inner two thirds, concave over the outer third
+    clavicle: { P: [-5.8 * s, F.suprasternaleHeight - 0.4 * s, 2.6 * s, -6.3 * s, F.suprasternaleHeight - 0.2 * s, 6.5 * s, -5.4 * s, F.acromialHeight - 0.2 * s, 11.0 * s, -3.4 * s, F.acromialHeight - 0.1 * s, 15.5 * s, -1.6 * s, F.acromialHeight - 0.5 * s, acromion[2] - 1.2 * s], R: [0.85 * s, 0.95 * s, 0.95 * s, 0.85 * s, 0.8 * s] },   // S-shaped: convex forward over its inner two thirds, concave over the outer third
     deltoid: { c: [0.6 * s, P0[1] + 0.4 * s, P0[2] + 1.0 * s], r: [4.9 * s, 4.6 * s, 4.2 * s] },
     sternocleidomastoid: { P: [x0 + 2.6 * s, stature - 19.5 * s, 4.6 * s, 0.4 * s, F.suprasternaleHeight + 2.0 * s, 3.0 * s, -4.6 * s, F.suprasternaleHeight - 0.2 * s, 1.8 * s], R: [1.2 * s, 1.35 * s, 1.1 * s] },
     neck: { P: [2.9 * s, F.cervicaleHeight - 7 * s, 0, 2.2 * s, F.cervicaleHeight, 0, 1.4 * s, F.cervicaleHeight + 6 * s, 0], R: [F.neckCircumference / TAU * 1.02, F.neckCircumference / TAU * 0.94, F.neckCircumference / TAU * 0.9] },
