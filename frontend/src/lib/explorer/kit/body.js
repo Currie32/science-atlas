@@ -422,7 +422,7 @@ const TORSO_RELIEF = [
   { side: 'F', h: 0.35, c: [100.8, 12.4], r: [2.3, 2.3], rot: 0, p: 2 },          // anterior superior iliac spine
   // pectoralis major: a flat sheet from the collarbone and the breastbone to the arm; its lower border runs from the breastbone at the sixth rib up and out to
   // the armpit's front fold; and its thicker lower-outer part (the fibres twist there); a shallow furrow lies between the two muscles over the breastbone
-  { side: 'F', poly: [142.0, 1.4, 142.2, 5.0, 141.4, 10.0, 138.8, 13.8, 134.4, 15.0, 130.4, 15.0, 127.2, 13.8, 124.8, 11.6, 123.4, 8.0, 123.0, 4.5, 123.2, 1.4], w: 3.0, h: 0.85, dome: 0.55 },
+  { side: 'F', poly: [142.0, -2.0, 142.2, 5.0, 141.4, 10.0, 138.8, 13.8, 134.4, 15.0, 130.4, 15.0, 127.2, 13.8, 124.8, 11.6, 123.4, 8.0, 123.0, 4.5, 123.2, -2.0], w: 3.0, h: 0.85, dome: 0.55 },
   { side: 'F', poly: [133.0, 6.0, 134.0, 11.0, 131.6, 15.0, 127.0, 13.6, 124.4, 10.6, 124.0, 6.5], w: 5.0, h: 0.5, dome: 0.5 },
   // rectus abdominis: two panels each side of the linea alba, from the costal margin to the pubis
   { side: 'F', poly: [120.4, 1.0, 120.0, 5.2, 112.0, 6.4, 102.0, 6.0, 94.0, 5.2, 91.6, 3.6, 91.0, 1.0], w: 2.4, h: 0.55, dome: 0.5 },
@@ -460,8 +460,8 @@ const TORSO_RIDGES = [
 // (the groove's centre is moved lift cm out along the wall's normal first, to the surface of a muscle it crosses)
 const TORSO_GROOVES = [
   { side: 'F', P: [100.4, 12, 96, 9, 91.5, 5.5, 88, 2.6], r: 2.8, h: 0.22, k: 2.0 },     // inguinal fold
-  { side: 'F', P: [118.5, 0, 109.5, 0], r: 1.2, h: 0.14, lift: 0.6, k: 1.0 },                    // linea alba (two pieces, the navel between them)
-  { side: 'F', P: [101.8, 0, 93.0, 0], r: 1.5, h: 0.1, lift: 0.6, k: 1.2 },
+  { side: 'F', P: [142.0, 0, 123.5, 0], r: 2.6, h: 0.16, lift: 1.3, k: 2.0 },                    // the shallow furrow over the breastbone between the two pectoral muscles
+  { side: 'F', P: [118.5, 0, 109.5, 0], r: 2.0, h: 0.07, lift: 0.6, k: 1.6 },                    // linea alba (two pieces, the navel between them)
   { side: 'F', P: [105.65, 0, 105.7, 0], r: 1.1, h: 0.55, lift: 0.6, k: 0.6 },              // navel
   { side: 'F', P: [115.4, 1.8, 115.0, 5.0], r: 1.4, h: 0.1, lift: 0.6, k: 1.2 },          // tendinous intersections of the rectus
   { side: 'F', P: [111.6, 1.8, 111.2, 5.2], r: 1.4, h: 0.1, lift: 0.6, k: 1.2 },
