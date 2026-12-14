@@ -160,8 +160,9 @@ const NAMES = { a: 'middle', b: 'edge', c: 'background', d: 'chosen' };
 const DRAGS = [['x', 100, 0], ['x', 300, 0], ['y', 0, 100], ['y', 0, 300]];
 for (const place of PLACES) {
   try {
+    await send('Page.navigate', { url: 'about:blank' });   // a new page for every place (a hash-only change would not load one)
+    await sleep(300);
     await send('Page.navigate', { url: explorerUrl(base, place) });
-    await send('Page.reload');
     const until = Date.now() + 20 * 60 * 1000;
     while (!(await ev(`!!window.__explorer && window.__explorer.getState().placeId === '${place}' && !window.__explorer.isTransitioning()`).catch(() => false))) {
       if (Date.now() > until) throw new Error('never reached the place');
@@ -202,6 +203,8 @@ for (const place of PLACES) {
       const sp = ch.out.d || ch.out.b;
       // a four-frame contact sheet of a horizontal 300 px drag pressed on the edge point; a frame between the pointer steps, as a real drag has
       await reset(); await frames(6);
+      { const p0 = await pose(), t0 = turned(start, p0); console.log(`  strip start frame: the view is ${t0.total.toFixed(1)} degrees from the start pose`); }
+      await shotB64(); await frames(3);
       const png = [await shotB64()];
       const mark = i => (i === STEPS / 3 || i === 2 * STEPS / 3 || i === STEPS);
       await drag(sp, 300, 0, { between: 1, onStep: async i => { if (mark(i)) { await frames(1); png.push(await shotB64()); } } });
@@ -213,7 +216,7 @@ for (const place of PLACES) {
     console.log(`  ${place}: FAILED ${e && e.message}`);
   }
 }
-writeFileSync(join(OUT, `drag-${TOUCH ? 'touch' : 'mouse'}.json`), JSON.stringify(rows, null, 1));
+writeFileSync(join(OUT, `drag-${TOUCH ? 'touch' : 'mouse'}-${PLACES.join('+')}.json`), JSON.stringify(rows, null, 1));
 // the markdown table
 console.log('\n| place | press | drag | yaw | pitch | turn | centre moved (px) | centre at (x,y) | view |\n|---|---|---|---|---|---|---|---|---|');
 for (const r of rows) console.log(`| ${r.place} | ${r.press} | ${r.drag} | ${r.yaw} | ${r.pitch} | ${r.total} | ${r.moved} | ${r.at ? r.at.join(', ') : 'behind'} | ${r.left ? 'LEFT' : r.middleHalf ? 'middle half' : 'in view'} |`);
