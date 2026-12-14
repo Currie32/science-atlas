@@ -152,7 +152,7 @@ function handPiece(wrist, u, F, s) {
   });
   // the thumb: its metacarpal inside the thenar pad, rising at the side of the palm, then two visible segments; it points forward (-b) and down the hand, its pad toward the
   // fingers (+b), its nail facing sideways (-b): a quarter turn from the fingers' nails
-  const tn = [[1.7, -2.0, 0.6], [3.5, -3.3, 1.0], [5.5, -4.7, 1.3], [7.4, -5.5, 1.5], [9.3, -6.1, 1.6], [10.8, -6.4, 1.65], [12.3, -6.6, 1.5]].map(p => p.map(v => v * s));
+  const tn = [[1.7, -2.0, 0.9], [3.5, -3.3, 1.4], [5.5, -4.7, 1.7], [7.4, -5.5, 1.9], [9.3, -6.1, 2.0], [10.8, -6.4, 2.0], [12.3, -6.6, 1.85]].map(p => p.map(v => v * s));
   const tr = [[1.6, 1.3, 1.2], [1.5, 1.2, 1.1], [1.3, 1.15, 1.05], [1.15, 1.08, 0.92], [1.2, 1.05, 0.98], [1.1, 1.05, 0.6], [0.8, 0.9, 0.45]].map(r => r.map(v => v * s));
   const thumbCh = chain(tn, tr, [0, 0.92, 0.38]);
   return {
@@ -165,7 +165,7 @@ function handPiece(wrist, u, F, s) {
       [3.7 * s, -2.7 * s, 1.55 * s, 3.3 * s, 2.0 * s, 1.5 * s, 1.1 * s],
       [4.2 * s, 2.9 * s, 1.05 * s, 3.1 * s, 1.35 * s, 1.0 * s, 1.0 * s],
       [6.6 * s, -3.3 * s, -0.9 * s, 2.4 * s, 1.3 * s, 0.9 * s, 0.9 * s],
-      [7.4 * s, -4.0 * s, 0.7 * s, 2.3 * s, 1.2 * s, 1.1 * s, 0.8 * s],
+      [7.4 * s, -4.0 * s, 1.0 * s, 2.3 * s, 1.2 * s, 1.1 * s, 0.8 * s],
       ...spec.map(([, a, b]) => [(a - 0.8) * s, b * s, -0.3 * s, 1.0 * s, 1.0 * s, 0.85 * s, 0.6 * s]),
     ],
     // the hollow of the palm (carved) between the two balls
@@ -215,16 +215,16 @@ export function handSd(x, y, az, H) {
 function footPiece(ankle, F, s) {
   const FL = F.footLength, FB = F.footBreadth, heelX = ankle[0] + 4.9 * s;
   // the body of the foot: knots [f, half width, height of the top, centre of the section across], a smooth curve through them (no steps)
-  const body = curveRows([[3.0, 3.1, 6.7, 0], [7.0, 3.35, 7.7, -0.1], [10.5, 3.75, 7.3, -0.25], [14.0, 4.4, 6.0, -0.35], [17.0, FB / s / 2 - 0.2, 4.7, -0.4], [19.5, FB / s / 2 - 0.1, 3.6, -0.45], [21.2, FB / s / 2 - 0.4, 2.6, -0.5], [22.5, FB / s / 2 - 1.3, 1.9, -0.6]]
+  const body = curveRows([[0.8, 2.2, 3.6, 0], [1.6, 2.8, 5.6, 0], [3.0, 3.1, 6.7, 0], [7.0, 3.35, 7.7, -0.1], [10.5, 3.75, 7.3, -0.25], [14.0, 4.4, 6.0, -0.35], [17.0, FB / s / 2 - 0.2, 4.7, -0.4], [19.5, FB / s / 2 - 0.1, 3.6, -0.45], [21.2, FB / s / 2 - 0.4, 2.6, -0.5], [22.5, FB / s / 2 - 1.3, 1.9, -0.6]]
     .map(k => [k[0] * s, k[1] * s, k[2] * s, k[3] * s]));
   // toes: [f of the first joint, g, f of the tip (the end of its cap), size, the lift of the middle joints above the straight line, the toe's section rows at the base, the middle joint, the joint before the tip, the tip]
   // (half width, depth on the sole side, depth on top). The first joints lie on an oblique line (the second toe's furthest forward, the fifth's furthest back)
   const spec = [
     [21.2, -3.85, FL / s, 1.00, 0.10, [[1.30, 1.20, 1.25], [1.28, 1.1, 1.15], [1.2, 1.0, 1.0], [1.0, 0.98, 0.72]]],
     [20.9, -1.45, FL / s - 0.5, 1.00, 0.30, [[0.84, 0.88, 0.96], [0.82, 0.80, 0.86], [0.78, 0.70, 0.70], [0.64, 0.74, 0.52]]],
-    [20.4, 0.57, FL / s - 2.0, 1.00, 0.28, [[0.82, 0.86, 0.92], [0.78, 0.78, 0.84], [0.74, 0.68, 0.68], [0.60, 0.72, 0.50]]],
-    [19.7, 2.52, FL / s - 3.4, 1.00, 0.25, [[0.78, 0.82, 0.88], [0.74, 0.74, 0.80], [0.70, 0.64, 0.64], [0.57, 0.68, 0.48]]],
-    [18.8, 4.35, FL / s - 4.9, 1.00, 0.22, [[0.70, 0.76, 0.80], [0.66, 0.68, 0.72], [0.62, 0.60, 0.60], [0.52, 0.64, 0.46]]],
+    [20.4, 0.57, FL / s - 1.9, 1.00, 0.28, [[0.82, 0.86, 0.92], [0.78, 0.78, 0.84], [0.74, 0.68, 0.68], [0.60, 0.72, 0.50]]],
+    [19.7, 2.52, FL / s - 3.2, 1.00, 0.25, [[0.78, 0.82, 0.88], [0.74, 0.74, 0.80], [0.70, 0.64, 0.64], [0.57, 0.68, 0.48]]],
+    [18.8, 4.35, FL / s - 4.4, 1.00, 0.22, [[0.70, 0.76, 0.80], [0.66, 0.68, 0.72], [0.62, 0.60, 0.60], [0.52, 0.64, 0.46]]],
   ];
   const toes = spec.map(([f0, g0, f1, sz, lift, rows], n) => {
     const big = n === 0, last = rows[3];
@@ -241,10 +241,10 @@ function footPiece(ankle, F, s) {
     return { ch, nail: nailOf(ch, s * sz * (big ? 1.1 : 0.8)) };
   });
   // the skin between neighbouring toes at their bases (the web): [f, y, g, rf, ry, rg, blend]
-  const webs = [0, 1, 2, 3].map(i => { const A = spec[i], B = spec[i + 1]; return [(Math.max(A[0], B[0]) + 0.6) * s, 0.8 * s, (A[1] + B[1]) / 2 * s, 1.4 * s, 0.6 * s, 0.9 * s, 0.4 * s]; });
+  const webs = [0, 1, 2, 3].map(i => { const A = spec[i], B = spec[i + 1]; return [(Math.max(A[0], B[0]) + 0.1) * s, 0.75 * s, (A[1] + B[1]) / 2 * s, 0.75 * s, 0.55 * s, 0.9 * s, 0.4 * s]; });
   return {
     heelX, z0: ankle[2], FL, body, toes, webs, s,
-    heel: [3.4 * s, 3.5 * s, 0, 3.5 * s, 3.5 * s, 3.1 * s],            // the heel pad: centre f, y, g and half sizes
+    heel: [3.2 * s, 3.4 * s, 0, 3.3 * s, 3.4 * s, 3.0 * s],            // the heel pad: centre f, y, g and half sizes
     arch: [10.8 * s, -0.4 * s, -2.4 * s, 5.8 * s, 2.7 * s, 3.1 * s],     // the hollow under the inner midfoot (carved)
     ball: [17.9 * s, 0.9 * s, -1.0 * s, 2.3 * s, 1.3 * s, 3.6 * s],     // the pad under the ball of the foot (the heads of the metatarsals)
     ankleBones: [
@@ -261,7 +261,7 @@ export function footSd(x, y, az, Fp, s) {
   const hl = Fp.heel;
   let d = ellipsoid(f, y, g, hl[0], hl[1], hl[2], hl[3], hl[4], hl[5]);
   // the sections of the body of the foot (a rounded box on the floor), ended off beyond the first and last knot
-  const K = Fp.body, f0 = 3.0 * s, f1 = 22.5 * s, fc = f < f0 ? f0 : f > f1 ? f1 : f, kv = K(fc, _fk), hw = kv[0], top = kv[1], gc = kv[2];
+  const K = Fp.body, f0 = 0.8 * s, f1 = 22.5 * s, fc = f < f0 ? f0 : f > f1 ? f1 : f, kv = K(fc, _fk), hw = kv[0], top = kv[1], gc = kv[2];
   // the corners: tight at the sole (the outer border lies on the floor), round on top; one radius that changes smoothly with height
   const topE = top * (1 - 0.14 * Math.max(-1, Math.min(1, (g - gc) / hw))), rr = (0.8 + (Math.min(hw, topE / 2) * 0.9 - 0.8) * sstep(y / topE)) * s, qg = Math.abs(g - gc) - hw + rr, qy = Math.abs(y - topE / 2) - topE / 2 + rr;   // the outer border of the foot is lower than the inner
   const sec = Math.hypot(qg > 0 ? qg : 0, qy > 0 ? qy : 0) + Math.min(Math.max(qg, qy), 0) - rr;

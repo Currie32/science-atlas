@@ -16,7 +16,7 @@ export const BAND = 1.5;
 // (a toe resting on the floor, a round finger at a grid plane), where marching cubes makes zero-area triangles that are not closed.
 export const SHIFT = [0.0659, 0.0211, 0.0759];
 export const BOX = { min: [-24, -1, -46], max: [20, 179, 46] };   // the grid; the outline must stay inside (checked below)
-export const ERROR = 0.035;                  // cm (0.5 mm): the simplifier's largest distance from the meshed surface
+export const ERROR = 0.04;                   // cm (0.4 mm): the simplifier's largest distance from the meshed surface
 
 // The field with its far part left out: in a block of BLOCK cm the field is evaluated once at the block's centre, and when that is farther
 // than BAND from the skin the whole block is taken as that one value (it can only matter for its sign: no skin passes through the block).
