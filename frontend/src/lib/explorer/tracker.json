@@ -66,8 +66,8 @@
       "title": "A real torso (6s4)",
       "plan": "plans/whole-body/6s4-torso.md",
       "summary": "Owner 14 Dec: the body still isn't realistic. The trunk is a stack of elliptical cross-sections (a tube) with two round lumps for pectorals. Build it from the anatomy: ribcage, collarbones, flat pectoral sheet, abdomen, obliques, iliac crests, waist, spine furrow, shoulder-blade edges, latissimus, lumbar curve. Reviewed from at least eight directions.",
-      "step": "building",
-      "activity": "Stopped mid-step (usage): branch cd-torso has the new trunk, closed mesh unfinished, not reviewed",
+      "step": "merged",
+      "activity": "Merged: pectoral sheets with a lower border (no breasts), rectus pads, waist taper, shoulder blades, erectors, lats, a flat sacrum; still soft in the translucent skin",
       "updated": "14 Dec 2026"
     },
     {
