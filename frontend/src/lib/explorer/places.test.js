@@ -20,8 +20,8 @@ const chain = ['brain', 'hippocampus', 'neurons', 'neuron', 'dendrite', 'synapse
 const ids = [...chain, 'membrane', 'ampa', 'neuronCell', 'transport', 'mitochondrion', 'nucleus'];
 
 describe('place registry', () => {
-  it('has the sixteen places (the chain nucleus, chromatin, nucleosome, DNA below the neuron cell), a single root and no problems', () => {
-    expect(registry.all().map(p => p.id).sort()).toEqual([...ids, 'chromatin', 'nucleosome', 'dna'].sort());
+  it('has the seventeen places (the chain nucleus, chromatin, nucleosome, DNA below the neuron cell; the detached body, step 6c1), a single root and no problems', () => {
+    expect(registry.all().map(p => p.id).sort()).toEqual([...ids, 'chromatin', 'nucleosome', 'dna', 'body'].sort());
     expect(registry.validate()).toEqual([]);
     expect(registry.root().id).toBe('brain');
   });

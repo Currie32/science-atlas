@@ -5,6 +5,9 @@
 // every step names a place and a step that exist; every validation test name exists in its test file;
 // every part of a level package has a node in parts/<place>.json and every node there is a part of the package.
 
+// the tables of figures (knowledge/figures/*.json); the checker reads them itself (data.figures overrides, for the tests that break a copy)
+const FIGURE_FILES = import.meta.glob('./figures/*.json', { eager: true, import: 'default' });
+
 const ID = /^[a-z0-9][a-z0-9-]*$/;
 const STATUS = ['draft', 'sourced', 'reviewed'];
 const XREF = /^(UBERON|CL|GO|CHEBI|MONDO|PR):\d+$/;
@@ -20,6 +23,7 @@ export function testNames(text) {
 //         partFiles: [{place, parts: [node]}], packages: { placeId: manifest } (the packaged levels),
 //         testFiles: { path: text }, fileExists(path) }
 export function check(data) {
+  const figureFiles = data.figures || Object.values(FIGURE_FILES);
   const out = [];
   const bad = msg => out.push(msg);
   const { sources, models, stepFiles, places, parts, atlas, partFiles = [], packages = {} } = data;
@@ -124,12 +128,13 @@ export function check(data) {
 
   // part files (parts/<place>.json) and the level packages they belong to
   const fileOf = new Map();
+  // the tables of measurements (figures/<id>.json, step 6c1: they used to be in parts/): each figure cites a source or says noSource
+  for (const f of figureFiles) {
+    for (const g of [...(f.figures || []), ...(f.crossChecks || [])]) if (!hasSource(g.source)) bad(`figures ${f.id}/${g.id}: source ${g.source} is not in the registry`);
+    for (const g of f.noSource || []) if (!g.noSource) bad(`figures ${f.id}/${g.id}: listed without a source but not marked noSource`);
+  }
   for (const f of partFiles) {
-    if (f.kind === 'figures') {   // a table of measurements (parts/body.json), not the parts of a place: each figure cites a source or says noSource
-      for (const g of [...(f.figures || []), ...(f.crossChecks || [])]) if (!hasSource(g.source)) bad(`figures ${f.id}/${g.id}: source ${g.source} is not in the registry`);
-      for (const g of f.noSource || []) if (!g.noSource) bad(`figures ${f.id}/${g.id}: listed without a source but not marked noSource`);
-      continue;
-    }
+    if (f.kind === 'figures') { bad(`parts/${f.id}.json is a table of figures: it belongs in knowledge/figures/`); continue; }
     fileOf.set(f.place, f);
     if (!placeIds.has(f.place)) bad(`part file ${f.place}.json: there is no place ${f.place}`);
     else if (!packages[f.place]) bad(`part file ${f.place}.json: place ${f.place} has no level package`);

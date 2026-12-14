@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { bodyFrame, bodySd, headFrame, FIG } from './body.js';
-import BODY from '../../../knowledge/parts/body.json';
+import { bodyFrame, bodySd, headFrame, brainAnchor, FIG, BRAIN_UNITS, BRAIN_CM_PER_UNIT } from './body.js';
+import { brainGeometry, HEMI_CM_PER_UNIT } from './brain.js';
+import BODY from '../../../knowledge/figures/body.json';
 
 const frame = bodyFrame();
 const sd = (x, y, z) => bodySd(x, y, z, frame);
@@ -15,13 +16,42 @@ const bottomAt = (x, z, y0 = 0, y1 = 200) => { for (let y = y0; y <= y1; y += 0.
 const reach = (p, dir, step = 0.05) => { let t = 0; while (sd(p[0] + dir[0] * t, p[1] + dir[1] * t, p[2] + dir[2] * t) < 0 && t < 200) t += step; return t; };
 
 describe('body figures', () => {
-  it('FIG in body.js is an exact copy of knowledge/parts/body.json', () => {
+  it('FIG in body.js is an exact copy of knowledge/figures/body.json', () => {
     for (const g of [...BODY.figures, ...BODY.noSource]) expect(FIG[g.id], g.id).toBe(g.value);
     for (const k of Object.keys(FIG)) expect([...BODY.figures, ...BODY.noSource].some(g => g.id === k), k).toBe(true);
   });
   it('every figure names a source, or says it has none', () => {
     for (const g of BODY.figures) expect(g.source, g.id).toBeTruthy();
     for (const g of BODY.noSource) expect(g.noSource, g.id).toBe(true);
+  });
+});
+
+describe('the brain box is the built brain', () => {
+  // kit/brain.js brainGeometry low: the cortex lobes and the cerebellum (placed at CEREBELLUM_AT) of the left hemisphere
+  const D = brainGeometry({ detail: 'low' });
+  const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
+  const take = (pos, off = [0, 0, 0]) => { for (let i = 0; i < pos.length; i += 3) for (let k = 0; k < 3; k++) { const v = pos[i + k] + off[k]; if (v < lo[k]) lo[k] = v; if (v > hi[k]) hi[k] = v; } };
+  for (const l of Object.values(D.lobes)) take(l.position);
+  it('BRAIN_UNITS is the extent of the low-detail cortex (to 0.001 unit), and the cerebellum lies inside it', () => {
+    for (let k = 0; k < 3; k++) { expect(Math.abs(lo[k] - BRAIN_UNITS.min[k]), 'min ' + k).toBeLessThan(1e-3); expect(Math.abs(hi[k] - BRAIN_UNITS.max[k]), 'max ' + k).toBeLessThan(1e-3); }
+    expect(BRAIN_CM_PER_UNIT).toBe(HEMI_CM_PER_UNIT);
+    const cl = [1e9, 1e9, 1e9], ch = [-1e9, -1e9, -1e9], at = [4.35 * 1.21 - 1.2, -2.75 * 1.27, 0];   // CEREBELLUM_AT
+    for (let i = 0; i < D.cerebellum.position.length; i += 3) for (let k = 0; k < 3; k++) { const v = D.cerebellum.position[i + k] + at[k]; cl[k] = Math.min(cl[k], v); ch[k] = Math.max(ch[k], v); }
+    for (let k = 0; k < 3; k++) { expect(cl[k], 'cerebellum min ' + k).toBeGreaterThanOrEqual(BRAIN_UNITS.min[k] - 1e-3); expect(ch[k], 'cerebellum max ' + k).toBeLessThanOrEqual(BRAIN_UNITS.max[k] + 1e-3); }
+  });
+  it('brainAnchor puts the centre of the built brain on the centre of the head frame', () => {
+    const a = brainAnchor(frame), h = headFrame(frame), c = frame.brain.cmPerUnit;
+    const mid = [(BRAIN_UNITS.min[0] + BRAIN_UNITS.max[0]) / 2, (BRAIN_UNITS.min[1] + BRAIN_UNITS.max[1]) / 2];
+    expect(a[0] + mid[0] * c).toBeCloseTo(h.center[0], 9); expect(a[1] + mid[1] * c).toBeCloseTo(h.center[1], 9); expect(a[2]).toBe(0);
+    // both hemispheres: the lowest and the highest point of the cortex in the body
+    expect(a[1] + BRAIN_UNITS.max[1] * c).toBeCloseTo(h.max[1], 9); expect(a[1] + BRAIN_UNITS.min[1] * c).toBeCloseTo(h.min[1], 9);
+    expect(a[2] + BRAIN_UNITS.max[2] * c).toBeCloseTo(h.max[2], 9);
+  });
+  it('the real gaps between the cortex and the skin (the box is an ellipsoid test; here the cortex itself)', () => {
+    const a = brainAnchor(frame), c = frame.brain.cmPerUnit;
+    let worst = Infinity;
+    for (const l of Object.values(D.lobes)) for (let i = 0; i < l.position.length; i += 9) worst = Math.min(worst, -sd(a[0] + l.position[i] * c, a[1] + l.position[i + 1] * c, a[2] + l.position[i + 2] * c));
+    expect(worst).toBeGreaterThanOrEqual(F.minGap);
   });
 });
 
@@ -91,7 +121,9 @@ describe('body outline', () => {
       const p = [...h.center]; p[i] += s * h.size[i] / 2; worst = Math.min(worst, -sd(...p));
     }
     expect(worst).toBeGreaterThanOrEqual(h.minGap);
-    expect(h.size[0]).toBeGreaterThan(16); expect(h.size[0]).toBeLessThan(17); expect(h.size[2]).toBeGreaterThan(13); expect(h.size[2]).toBeLessThan(14);
+    expect(h.size[0]).toBeGreaterThan(17.5); expect(h.size[0]).toBeLessThan(17.8); expect(h.size[1]).toBeGreaterThan(12.2); expect(h.size[1]).toBeLessThan(12.4);
+    expect(h.size[2]).toBeGreaterThan(14); expect(h.size[2]).toBeLessThan(14.1);
+    expect(F.stature - h.max[1]).toBeCloseTo(F.scalpSkullGap, 6);   // the top of the brain is the scalp-skull gap under the top of the head
     expect(h.max[1]).toBeLessThan(F.stature);
   });
   it('is deterministic, and scales with the stature', () => {

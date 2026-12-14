@@ -1,0 +1,232 @@
+// The Body level (6c1): the package, the skin, the brain (the brain level's own generator, both hemispheres) and the spinal cord.
+// The brain test that 6c2 relies on is "the brain coincides": the package's brain is brainGeometry low moved by brainAnchor and scaled 1.25.
+import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { Buffer } from 'node:buffer';
+import * as THREE from 'three';
+import * as registry from '../../registry.js';
+import { loadLevelsForNode, levelManifests } from '../node.js';
+import { bakeLevel } from '../bake.js';
+import LEVELS from '../levels.json';
+import { createRng } from '../../rng.js';
+import { bodyFrame, bodySd, headFrame, brainAnchor, BRAIN_UNITS, FIG } from '../../kit/body.js';
+import { brainGeometry, HEMI_CM_PER_UNIT, C0, baseRadiusOf, insideSmooth, LOBE_COLOR } from '../../kit/brain.js';
+import { VIEWS } from '../../places/layout.js';
+import { cordHalfWidths, CORD_LENGTH } from './anchor.js';
+import { stemEnd } from './bake.js';
+import { SKIN, CORD_COLOUR } from './runtime.js';
+import PARTS from '../../../../knowledge/parts/body.json';
+import SOURCES from '../../../../knowledge/sources.json';
+
+await loadLevelsForNode();
+const manifest = (await levelManifests()).body;
+const place = registry.get('body');
+const frame = bodyFrame(), AT = brainAnchor(frame), box = headFrame(frame);
+const built = place.build({ THREE, rng: createRng('body'), kit: {} });
+built.root.updateMatrixWorld(true);
+const meshes = []; built.root.traverse(o => { if (o.isMesh) meshes.push(o); });
+const named = n => meshes.filter(m => m.name === n);
+const isBrain = m => m.name.startsWith('brain:');
+const world = m => { const P = m.geometry.attributes.position, out = []; const v = new THREE.Vector3(); for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(m.matrixWorld); out.push([v.x, v.y, v.z]); } return out; };
+const brainVerts = meshes.filter(isBrain).flatMap(world);
+
+describe('Body: registration and package', () => {
+  it('is a detached level package: no parent, not in the tree, a view of the whole body at 1 cm a unit', () => {
+    expect(place.pkg).toBeTruthy();
+    expect(place.id).toBe('body'); expect(place.name).toBe('Body');
+    expect(place.detached).toBe(true); expect(place.parent).toBeFalsy();
+    expect(registry.validate()).toEqual([]);
+    expect(registry.root().id).toBe('brain');   // the root is still the brain (6c2 makes the body the root)
+    expect(registry.path('body')).toEqual(['body']);
+    expect(VIEWS.body.unit).toBe(0.01);
+    expect(place.text.length).toBeGreaterThan(80); expect(place.what.length).toBeGreaterThan(80); expect(place.legend.items.length).toBeGreaterThan(3);
+    expect(place.span).toBe(VIEWS.body.span);
+    // the whole body is in the default view: 176 cm of the view's height
+    expect(VIEWS.body.vh).toBeGreaterThan(FIG.stature * 1.1); expect(VIEWS.body.vh).toBeLessThan(FIG.stature * 1.3);
+  });
+  it('the parts are skin, brain and spinal cord, each named, short, sourced and with an id from the ontology; every source exists', () => {
+    expect(built.parts.map(p => p.id)).toEqual(['brain', 'spinal-cord', 'skin']);   // a click tries them in this order: the skin covers the others, so it is last
+    for (const p of PARTS.parts) {
+      expect(p.name.length).toBeGreaterThan(2); expect(p.text.length).toBeGreaterThan(60); expect(p.text.length).toBeLessThan(600);
+      expect(p.sources.length).toBeGreaterThan(0); for (const s of p.sources) expect(SOURCES[s], s).toBeTruthy();
+      expect(p.xrefs.length).toBe(1); expect(p.xrefs[0][0]).toMatch(/^UBERON:\d+$/);
+    }
+    for (const p of built.parts) { expect(p.name).toBeTruthy(); expect(p.objects.length).toBeGreaterThan(0); }
+    expect(built.parts[0].objects.length).toBe(2 * 10);   // 10 brain meshes, both hemispheres
+  });
+  it('the package is at most 400 KB (manifest and data), and a fresh bake gives the same bytes twice and the committed hash', async () => {
+    const e = LEVELS.levels.body;
+    expect(e.bytes.manifest + e.bytes.data).toBeLessThanOrEqual(400 * 1024);
+    const a = await bakeLevel('body'), b = await bakeLevel('body');
+    expect(a.manifestText).toBe(b.manifestText);
+    expect(Buffer.from(a.data).equals(Buffer.from(b.data))).toBe(true);
+    expect(a.hash).toBe(e.hash);
+  }, 120000);
+});
+
+describe('Body: the skin', () => {
+  const skin = named('skin')[0], sv = world(skin);
+  it('is as tall as the surveyed stature (175.62 cm, 1 cm), stands on y = 0, and is the outline of kit/body.js (99 % of the vertices within 0.5 mm, none beyond 4 mm)', () => {
+    let top = -1e9, bottom = 1e9; for (const v of sv) { top = Math.max(top, v[1]); bottom = Math.min(bottom, v[1]); }
+    expect(Math.abs(top - 175.62)).toBeLessThan(1); expect(Math.abs(bottom)).toBeLessThan(0.5);
+    const d = sv.map(v => Math.abs(bodySd(v[0], v[1], v[2], frame))).sort((a, b) => a - b);
+    expect(d[Math.floor(d.length * 0.99)]).toBeLessThan(0.05); expect(d[d.length - 1]).toBeLessThan(0.4);
+    expect(skin.geometry.index.count / 3).toBeLessThan(30000);
+  });
+  it('is translucent (opacity 0.25 to 0.35), writes no depth, and is drawn after the brain and the cord', () => {
+    const m = skin.material;
+    expect(m.transparent).toBe(true); expect(m.depthWrite).toBe(false);
+    expect(SKIN.opacity).toBeGreaterThanOrEqual(0.25); expect(SKIN.opacity).toBeLessThanOrEqual(0.35); expect(m.opacity).toBe(SKIN.opacity);
+    for (const o of meshes) if (o !== skin) expect(skin.renderOrder, o.name).toBeGreaterThan(o.renderOrder);
+    expect(typeof m.onBeforeCompile).toBe('function');   // the soft rim light
+  });
+});
+
+describe('Body: the brain', () => {
+  const left = meshes.filter(m => isBrain(m) && m.matrixWorld.determinant() > 0), right = meshes.filter(m => isBrain(m) && m.matrixWorld.determinant() < 0);
+  it('has both hemispheres: the right one is the left one mirrored in z (the same geometry, a negative scale)', () => {
+    expect(left.length).toBe(10); expect(right.length).toBe(10);
+    for (const l of left) {
+      const r = right.find(m => m.name === l.name);
+      expect(r.geometry).toBe(l.geometry);
+      const a = world(l), b = world(r);
+      for (let i = 0; i < a.length; i += 37) { expect(b[i][0]).toBeCloseTo(a[i][0], 9); expect(b[i][1]).toBeCloseTo(a[i][1], 9); expect(b[i][2]).toBeCloseTo(-a[i][2], 9); }
+    }
+  });
+  it('is placed by brainAnchor with 1.25 cm a unit, and fills the box of the head frame (17.6 x 12.3 x 14.0 cm)', () => {
+    expect(manifest.extra.brain.at).toEqual(AT); expect(manifest.extra.brain.cmPerUnit).toBe(HEMI_CM_PER_UNIT);
+    const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
+    for (const m of meshes.filter(x => isBrain(x) && !x.name.match(/cerebellum|brainstem/))) for (const v of world(m)) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], v[k]); hi[k] = Math.max(hi[k], v[k]); }
+    // the cortex (the grooves and the hippocampus lie inside it): its extent is the head frame's box (the lobes are 0.001 unit off at most: 16 bit positions)
+    for (let k = 0; k < 3; k++) { expect(Math.abs(lo[k] - box.min[k]), 'min ' + k).toBeLessThan(0.01); expect(Math.abs(hi[k] - box.max[k]), 'max ' + k).toBeLessThan(0.01); }
+    expect(hi[0] - lo[0]).toBeGreaterThan(17.5); expect(hi[1] - lo[1]).toBeGreaterThan(12.2); expect(hi[2] - lo[2]).toBeGreaterThan(14);
+    expect(175.62 - hi[1]).toBeCloseTo(FIG.scalpSkullGap, 1);   // the top of the brain is 1 cm under the top of the head
+  });
+  it('every brain vertex, both hemispheres, is inside the skin with at least 0.5 cm to spare (the real least gap and the top and bottom gaps are printed)', () => {
+    let worst = 1e9, at = null;
+    for (const v of brainVerts) { const g = -bodySd(v[0], v[1], v[2], frame); if (g < worst) { worst = g; at = v; } }
+    console.log(`brain to skin: least gap ${worst.toFixed(2)} cm at (${at.map(x => x.toFixed(1))})`);
+    expect(worst).toBeGreaterThanOrEqual(0.5);
+    // straight up and straight down from the middle of the brain
+    const up = frame.stature - Math.max(...brainVerts.map(v => v[1])), x0 = box.center[0];
+    let y = box.max[1]; while (bodySd(x0, y, 0, frame) < 0) y += 0.01;
+    console.log(`top of the cortex to the top of the head: ${up.toFixed(2)} cm; up from the middle of the box to the skin: ${(y - box.max[1]).toFixed(2)} cm`);
+    expect(up).toBeGreaterThan(0.9);
+  });
+  it('is the brain level\'s own colours: lobe colours as kit/brain.js (as vertex colours), the other materials as places/brain.js', () => {
+    const src = readFileSync(new URL('../../places/brain.js', import.meta.url), 'utf8'), rt = readFileSync(new URL('./runtime.js', import.meta.url), 'utf8');
+    for (const hex of ['0x6a4a44', '0xcfa9c0', '0xd9c3a6', '0xd9482a', '0x7a2208', '0x2f9c8c', '0x0a3b34']) { expect(src, hex).toContain(hex); expect(rt, hex).toContain(hex); }
+    for (const lobe of ['frontal', 'parietal', 'temporal', 'occipital']) {
+      const m = named(`brain:${lobe}`)[0], c = m.geometry.attributes.color, want = new THREE.Color(LOBE_COLOR[lobe]);
+      let r = 0, g = 0, b = 0; for (let i = 0; i < c.count; i++) { r += c.getX(i); g += c.getY(i); b += c.getZ(i); }
+      const s = r / c.count / want.r;   // the shade (folds darken a little) is the same for the three channels
+      expect(s).toBeGreaterThan(0.6); expect(s).toBeLessThanOrEqual(1);
+      expect(g / c.count / want.g / s).toBeCloseTo(1, 1); expect(b / c.count / want.b / s).toBeCloseTo(1, 1);
+    }
+    expect(named('brain:temporal')[0].material.opacity).toBeCloseTo(0.36, 6);   // as the brain level: the hippocampus shows through
+    for (const m of meshes.filter(isBrain)) if (!m.name.endsWith('temporal')) expect(m.material.opacity, m.name).toBe(1);
+  });
+});
+
+describe('Body: the brain coincides with the brain level (the test 6c2 relies on)', () => {
+  const lo = brainGeometry({ detail: 'low' }), hi = brainGeometry({ detail: 'high' });
+  const toWorld = p => [AT[0] + p[0] * HEMI_CM_PER_UNIT, AT[1] + p[1] * HEMI_CM_PER_UNIT, AT[2] + p[2] * HEMI_CM_PER_UNIT];
+  it('the cortex of the package is brainGeometry low (the brain level\'s generator), moved by brainAnchor and scaled by 1.25: every vertex within 0.02 cm', () => {
+    for (const lobe of ['frontal', 'parietal', 'temporal', 'occipital']) {
+      // the package welds the lobe's vertices, so compare as sets: each vertex of the generator is in the package's mesh
+      const m = named(`brain:${lobe}`).find(x => x.matrixWorld.determinant() > 0), W = world(m), src = lo.lobes[lobe].position;
+      const key = v => v.map(x => Math.round(x / 0.02)).join(','), have = new Map(); for (const v of W) have.set(key(v), v);
+      let missed = 0;
+      for (let i = 0; i < src.length; i += 9) {   // a third of the vertices
+        const w = toWorld([src[i], src[i + 1], src[i + 2]]);
+        let near = false;
+        for (let dx = -1; dx <= 1 && !near; dx++) for (let dy = -1; dy <= 1 && !near; dy++) for (let dz = -1; dz <= 1 && !near; dz++) {
+          const v = have.get([Math.round(w[0] / 0.02) + dx, Math.round(w[1] / 0.02) + dy, Math.round(w[2] / 0.02) + dz].join(','));
+          if (v && Math.hypot(v[0] - w[0], v[1] - w[1], v[2] - w[2]) < 0.02) near = true;
+        }
+        if (!near) missed++;
+      }
+      expect(missed, lobe).toBe(0);
+    }
+  });
+  it('the brain level\'s smooth surface (the unfolded hemisphere), moved and scaled, encloses every cortex vertex of the body and the low mesh sags under it by under 1 mm', () => {
+    // body vertex -> brain units -> insideSmooth (the smooth surface the brain level's folds are cut into)
+    let outside = 0;
+    for (const m of meshes.filter(x => /brain:(frontal|parietal|temporal|occipital)$/.test(x.name))) for (const v of world(m)) {
+      const p = [(v[0] - AT[0]) / HEMI_CM_PER_UNIT, (v[1] - AT[1]) / HEMI_CM_PER_UNIT, Math.abs(v[2] - AT[2]) / HEMI_CM_PER_UNIT];
+      const dx = p[0] - C0[0], dy = p[1] - C0[1], dz = p[2] - C0[2], l = Math.hypot(dx, dy, dz);
+      if (l > baseRadiusOf(dx / l, dy / l, dz / l) + 0.002) outside++;
+    }
+    expect(outside).toBe(0);
+    expect(insideSmooth(C0[0], C0[1], 1)).toBe(true);
+  });
+  it('the outline matches the brain level\'s own high-detail mesh: over 400 directions the outermost cortex vertex differs by 0.5 mm in the middle, under 1.2 mm for 9 in 10 directions and under 3 mm at most (the folds are sampled coarser at low detail)', () => {
+    const V = d => { const out = []; for (const l of Object.values(d.lobes)) for (let i = 0; i < l.position.length; i += 3) out.push([l.position[i], l.position[i + 1], l.position[i + 2]]); return out; };
+    const L = V(lo), H = V(hi), diffs = [], N = 400, cosC = Math.cos(4 * Math.PI / 180);
+    for (let i = 0; i < N; i++) {
+      const y = 1 - (i + 0.5) / N, r = Math.sqrt(1 - y * y), a = i * 2.399963229728653, d = [r * Math.cos(a), y, Math.abs(r * Math.sin(a))];
+      const cone = S => { let m = -1; for (const v of S) { const x = v[0] - C0[0], yy = v[1] - C0[1], z = v[2] - C0[2], l = Math.hypot(x, yy, z); if ((x * d[0] + yy * d[1] + z * d[2]) / l > cosC) m = Math.max(m, l); } return m; };
+      const p = cone(L), q = cone(H); if (p > 0 && q > 0) diffs.push(Math.abs(p - q) * HEMI_CM_PER_UNIT);
+    }
+    diffs.sort((a, b) => a - b);
+    console.log(`outline, low against high: median ${(diffs[diffs.length >> 1] * 10).toFixed(2)} mm, 90 % ${(diffs[Math.floor(diffs.length * 0.9)] * 10).toFixed(2)} mm, largest ${(diffs[diffs.length - 1] * 10).toFixed(2)} mm (n ${diffs.length})`);
+    expect(diffs.length).toBeGreaterThan(350);
+    expect(diffs[diffs.length >> 1]).toBeLessThan(0.05); expect(diffs[Math.floor(diffs.length * 0.9)]).toBeLessThan(0.12); expect(diffs[diffs.length - 1]).toBeLessThan(0.3);
+  }, 120000);
+});
+
+describe('Body: the spinal cord', () => {
+  const cord = named('cord')[0], P = world(cord), R = 16, n = (P.length - 2) / R;
+  const ring = i => { const c = [0, 0, 0]; for (let j = 0; j < R; j++) for (let k = 0; k < 3; k++) c[k] += P[i * R + j][k] / R; return c; };
+  const top = ring(0), tip = ring(n - 1);
+  it('starts at the lower end of the brainstem (the middle of the cord\'s top within 0.3 cm of it in the side view, and it lies between the two mirrored stems) and is 42.3 cm long along its curve', () => {
+    const D = brainGeometry({ detail: 'low' }), e = stemEnd(D), end = toW(e);
+    function toW(p) { return [AT[0] + p[0] * HEMI_CM_PER_UNIT, AT[1] + p[1] * HEMI_CM_PER_UNIT, p[2] * HEMI_CM_PER_UNIT]; }
+    // the stem's two ends are at z = +-0.5 cm, 0.4 cm thick; the cord's top is on the midline and wider than the gap between the ends
+    expect(Math.hypot(top[0] - end[0], top[1] - end[1])).toBeLessThanOrEqual(0.3);
+    expect(Math.abs(top[2])).toBeLessThan(1e-6);
+    const [hz] = cordHalfWidths(0);
+    expect(hz).toBeGreaterThan(Math.abs(end[2]) - 0.1);   // the stem's end (centre) lies within the cord's width, or just at its side
+    let len = 0; for (let i = 1; i < n; i++) { const a = ring(i - 1), b = ring(i); len += Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); }
+    expect(len).toBeCloseTo(CORD_LENGTH, 1);
+  });
+  it('ends at the L1 / L2 level: the tip is 9 to 17 cm above the top of the pelvis (the iliac crest is about the 4th lumbar vertebra; a vertebra with its disc is about 3.7 cm), which is the lower third of L1 to the L1-L2 disc of the sources', () => {
+    const above = tip[1] - FIG.iliocristaleHeight;
+    console.log(`cord tip at ${tip[1].toFixed(1)} cm, ${above.toFixed(1)} cm above the iliac crest; length ${(top[1] - tip[1]).toFixed(1)} cm down`);
+    expect(above).toBeGreaterThan(9); expect(above).toBeLessThan(17);
+    expect(tip[1]).toBeLessThan(top[1] - 36); expect(tip[1]).toBeGreaterThan(top[1] - CORD_LENGTH - 0.5);
+  });
+  it('is inside the skin (at least 2 cm in), close to the back (the nearest part of the skin is behind it), and about 1 cm thick with the enlargements and the taper', () => {
+    let worst = 1e9; for (const v of P) worst = Math.min(worst, -bodySd(v[0], v[1], v[2], frame));
+    expect(worst).toBeGreaterThan(2);
+    const width = i => { let lo = 1e9, hi = -1e9; for (let j = 0; j < R; j++) { lo = Math.min(lo, P[i * R + j][2]); hi = Math.max(hi, P[i * R + j][2]); } return (hi - lo) * 10; };   // mm
+    const at = u => width(Math.round(u * (n - 1)));
+    // C5, T8 and L3 are Frostell 2016's 13.3, 8.3 and 9.4 mm across (the rings are 16 points, so the width is 2 r cos(11 degrees) at the least: 2 %)
+    expect(at(0.14)).toBeGreaterThan(13.3 * 0.97); expect(at(0.14)).toBeLessThan(13.3 * 1.02);
+    expect(at(0.62)).toBeGreaterThan(8.3 * 0.97); expect(at(0.62)).toBeLessThan(8.3 * 1.02);
+    expect(at(0.88)).toBeGreaterThan(9.4 * 0.97); expect(at(0.88)).toBeLessThan(9.4 * 1.02);
+    expect(at(0.14)).toBeGreaterThan(at(0.62)); expect(at(0.88)).toBeGreaterThan(at(0.62));   // the cervical enlargement, the thoracic narrowing, the lumbar enlargement
+    expect(at(0.99)).toBeLessThan(0.6 * at(0.88));   // the conus tapers
+    for (let u = 0.2; u < 0.8; u += 0.1) { expect(at(u)).toBeGreaterThan(7); expect(at(u)).toBeLessThan(14); }   // about 1 cm
+    // behind the middle of the cord there is skin within 6 cm (the cord lies close to the back): the distance from the middle of the cord to the skin straight back
+    for (let i = 0; i < n; i += 10) { const c = ring(i); let x = c[0]; while (bodySd(x, c[1], 0, frame) < 0) x += 0.05; expect(x - c[0], 'ring ' + i).toBeLessThan(7); expect(x - c[0], 'ring ' + i).toBeGreaterThan(2.5); }
+  });
+  it('is opaque and creamy white; the triangles face outward', () => {
+    expect(cord.material.opacity).toBe(1); expect(new THREE.Color(CORD_COLOUR).getHex()).toBe(CORD_COLOUR);
+    const cr = CORD_COLOUR >> 16 & 255, cb = CORD_COLOUR & 255; expect(cr).toBeGreaterThan(210); expect(cb).toBeGreaterThan(170); expect(cr - cb).toBeLessThan(60);   // sRGB bytes: a cream
+    const idx = cord.geometry.index.array, N = cord.geometry.attributes.normal; let ok = 0, all = 0;
+    for (let t = 0; t < idx.length; t += 3 * 7) {
+      const a = P[idx[t]], b = P[idx[t + 1]], d = P[idx[t + 2]], u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [d[0] - a[0], d[1] - a[1], d[2] - a[2]];
+      const f = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+      const nrm = [N.getX(idx[t]), N.getY(idx[t]), N.getZ(idx[t])]; all++; if (f[0] * nrm[0] + f[1] * nrm[1] + f[2] * nrm[2] > 0) ok++;
+    }
+    expect(ok / all).toBeGreaterThan(0.99);
+  });
+});
+
+describe('Body: the figures', () => {
+  it('has no figure for the brain any more: its box is the built brain\'s extent (BRAIN_UNITS, measured by kit/body.test.js)', () => {
+    expect(FIG.brainLength).toBeUndefined();
+    expect(BRAIN_UNITS.max[2] * 2 * HEMI_CM_PER_UNIT).toBeCloseTo(box.size[2], 6);
+  });
+});

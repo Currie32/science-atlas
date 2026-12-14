@@ -56,7 +56,7 @@ describe('placesTree', () => {
     const ids = flat(t).map(n => n.id);
     expect([...ids].sort()).toEqual(registry.all().map(p => p.id).sort());
     expect(new Set(ids).size).toBe(ids.length);
-    expect(t.map(n => n.id)).toEqual(['brain']);   // nothing is detached any more: the chain nucleus > chromatin > nucleosome > DNA hangs on the tree
+    expect(t.map(n => n.id)).toEqual(['brain', 'body']);   // the chain nucleus > chromatin > nucleosome > DNA hangs on the tree; only the body (step 6c1, until 6c2 makes it the root) is detached
     checkLayout(layoutPlacesGraph(t), ids);
   });
 });

@@ -13,6 +13,13 @@
    ]
   },
   {
+   "id": "body",
+   "name": "Body",
+   "parent": null,
+   "body": null,
+   "xrefs": []
+  },
+  {
    "id": "chromatin",
    "name": "Chromatin",
    "parent": "nucleus",
@@ -309,6 +316,42 @@
    "name": "Central sulcus",
    "body": null,
    "xrefs": []
+  },
+  {
+   "place": "body",
+   "id": "brain",
+   "name": "Brain",
+   "body": "brain",
+   "xrefs": [
+    [
+     "UBERON:0000955",
+     "brain"
+    ]
+   ]
+  },
+  {
+   "place": "body",
+   "id": "spinal-cord",
+   "name": "Spinal cord",
+   "body": null,
+   "xrefs": [
+    [
+     "UBERON:0002240",
+     "spinal cord"
+    ]
+   ]
+  },
+  {
+   "place": "body",
+   "id": "skin",
+   "name": "Skin",
+   "body": null,
+   "xrefs": [
+    [
+     "UBERON:0002097",
+     "skin of body"
+    ]
+   ]
   },
   {
    "place": "chromatin",

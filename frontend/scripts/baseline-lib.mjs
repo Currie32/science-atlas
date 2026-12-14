@@ -21,7 +21,7 @@ export const PLACE_FILES = {
   neuronCell: ['places/neuronCell.js'],
 };
 // the places that are baked level packages: their id is a key of levels/levels.json
-export const PACKAGED = ['chromatin', 'dna', 'hippocampus', 'mitochondrion', 'nucleosome', 'nucleus', 'transport'];
+export const PACKAGED = ['body', 'chromatin', 'dna', 'hippocampus', 'mitochondrion', 'nucleosome', 'nucleus', 'transport'];
 export const ALL_PLACES = [...Object.keys(PLACE_FILES), ...PACKAGED].sort();
 
 // a change to any of these makes every place stale (how the shots are taken, how the app is built)
