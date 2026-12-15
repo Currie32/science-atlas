@@ -354,3 +354,44 @@ describe('body outline: the torso of step 6s4 (surface anatomy of a lean adult m
     expect(half(F.waistHeight)).toBeGreaterThan(half(112) + 0.8);
   });
 });
+
+// Step 6s8: the arm is oval sections with the muscles and the bones, not a tube. The sections are measured on the skin (bodySd) in the plane across the
+// arm's axis, from the axis point out along rays (the arm hangs away from the trunk below the armpit, so a ray from the axis meets only the arm there).
+describe('the arm: sections, circumferences and surface anatomy', () => {
+  const A = frame.pieces.arm, ey = A.dz, ez = -A.dy;   // u (outward) = (0, ey, ez)
+  const axisAt = t => [0, A.o[1] + A.dy * t, A.o[2] + A.dz * t];
+  // from the axis point at t out along (dx front-back, de across): the distance to the skin
+  const ext = (t, dx, de) => { const c = axisAt(t); let lo = 0, hi = 14; for (let k = 0; k < 30; k++) { const m = (lo + hi) / 2; if (sd(c[0] + dx * m, c[1] + ey * de * m, c[2] + ez * de * m) < 0) lo = m; else hi = m; } return lo; };
+  const perim = (t, n = 180) => { let P = 0, prev = null, first = null; for (let i = 0; i <= n; i++) { const a = i / n * 2 * Math.PI, r = ext(t, Math.cos(a), Math.sin(a)), p = [Math.cos(a) * r, Math.sin(a) * r]; if (prev) P += Math.hypot(p[0] - prev[0], p[1] - prev[1]); prev = p; first = first || p; } return P; };
+  const front = t => ext(t, -1, 0), back = t => ext(t, 1, 0), outer = t => ext(t, 0, 1), inner = t => ext(t, 0, -1);
+  const tE = A.tE, tB = A.levels.biceps;
+  it('the circumferences at the biceps, the forearm and the wrist are the surveyed ones (ANSUR II, 1 cm), measured on the skin', () => {
+    expect(Math.abs(perim(tB) - F.bicepsCircumference), `biceps ${perim(tB)}`).toBeLessThan(1);
+    expect(Math.abs(perim(A.levels.forearm) - F.forearmCircumference), `forearm ${perim(A.levels.forearm)}`).toBeLessThan(1);
+    expect(Math.abs(perim(A.levels.wrist) - F.wristCircumference), `wrist ${perim(A.levels.wrist)}`).toBeLessThan(1);
+  });
+  it('the forearm level is its fullest part (within 1 cm of the largest section between the elbow and the wrist)', () => {
+    let max = 0; for (let t = tE + 2; t < A.tW - 4; t += 2) max = Math.max(max, perim(t, 90));
+    expect(max - perim(A.levels.forearm, 90), `max ${max}`).toBeLessThan(1);
+  });
+  it('the upper arm is oval: deeper from front to back than across, and the biceps stands out in front above the elbow, which has a hollow in front (the cubital fossa)', () => {
+    expect(front(tB) + back(tB) - (outer(tB) + inner(tB)), 'depth minus width at the biceps').toBeGreaterThan(0.3);
+    expect(front(tB) - front(tE + 0.5), 'biceps belly against the fossa').toBeGreaterThan(2);
+  });
+  it('the elbow: the olecranon stands out behind, the inner (medial) epicondyle is a bigger knob than the outer one', () => {
+    expect(back(tE + 0.8) - back(tE - 5), 'olecranon behind the lower arm').toBeGreaterThan(0.4);
+    expect(back(tE + 0.8) - back(tE + 6), 'olecranon behind the forearm').toBeGreaterThan(0.4);
+    expect(inner(tE - 1.6) - outer(tE - 1.6), 'medial minus lateral epicondyle').toBeGreaterThan(0.1);
+  });
+  it('the forearm is full in its upper third and tapers to a wrist that is wider from front to back than across (the palm hangs facing the thigh: its breadth is front to back)', () => {
+    expect(perim(A.levels.forearm) - perim(A.levels.wrist), 'forearm against wrist').toBeGreaterThan(10);
+    const w = A.levels.wrist;
+    expect(front(w) + back(w) - (outer(w) + inner(w)), 'wrist breadth minus depth').toBeGreaterThan(0.8);
+    // the ulna's head is a knob behind the wrist (just above the hand)
+    expect(back(A.tW - 1.5) - back(A.tW - 6), 'ulna head').toBeGreaterThan(0.3);
+  });
+  it('the deltoid is a cap: deeper from front to back than the arm above the elbow, and its top is no higher than the shoulder point', () => {
+    expect(front(6) + back(6) - (front(26) + back(26)), 'deltoid depth against the arm above the elbow').toBeGreaterThan(2);
+    for (let z = 20; z <= 27; z += 1) expect(topAt(0, z, 135, 160), `shoulder top at z ${z}`).toBeLessThan(L.acromion[1] + 1.5);
+  });
+});
