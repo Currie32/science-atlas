@@ -165,5 +165,5 @@ Short dated entries, newest first within each group. Each has the decision, why,
 - **Where.** `plans/whole-body/6s7-face.md`; tracker `p6-s7`.
 
 ### 2026-12-15: keep making the body realistic
-- **Decision.** The owner: "Update the plan and handoff to continue trying to make the body look realistic." Making `#body` look like a real adult man is standing work before the chest organs (6e): after 6s5b, 6s6 and 6s7, every coordinator run reviews the whole body from every side, logs the faults and turns the worst into small steps until a review finds nothing unrealistic. Merged improvements are not "done"; their remaining faults go in the review log. Open: question `skin-look` (how far the skin may move from see-through toward solid).
-- **Where.** `plans/whole-body/realism-loop.md`; tracker `p6-real`, question `skin-look`.
+- **Decision.** The owner: "Update the plan and handoff to continue trying to make the body look realistic." Making `#body` look like a real adult man is standing work before the chest organs (6e): after 6s5b, 6s6 and 6s7, every coordinator run reviews the whole body from every side, logs the faults and turns the worst into small steps until a review finds nothing unrealistic. Merged improvements are not "done"; their remaining faults go in the review log. On question `skin-look` (how far the skin may move toward solid), the owner: "Keep the skin see through". Steps may tune its tone, rim and light, never make it solid.
+- **Where.** `plans/whole-body/realism-loop.md`; tracker `p6-real`.

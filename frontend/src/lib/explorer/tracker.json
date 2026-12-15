@@ -909,19 +909,5 @@
       "blurb": "Moving the whole working pattern (Opus coordinator, Sonnet workers, deploys, tracker, handoffs) to claude.ai/code sessions."
     }
   ],
-  "questions": [
-    {
-      "id": "skin-look",
-      "asked": "15 Dec 2026",
-      "question": "At the body level the skin is see-through (so the brain shows inside), which also hides the body's shape: muscles 1 cm high barely show. How far may it move toward real, solid-looking skin?",
-      "context": "Today: one orange-pink tone at 42 % opacity with a soft light. Real skin varies in tone and shows form under a key light.",
-      "plan": "plans/whole-body/realism-loop.md",
-      "item": "p6-real",
-      "options": [
-        "Keep it see-through; only tune tone and light",
-        "Mostly solid skin, see-through only near the brain or when you point at an organ",
-        "Solid skin, with a button to see inside"
-      ]
-    }
-  ]
+  "questions": []
 }

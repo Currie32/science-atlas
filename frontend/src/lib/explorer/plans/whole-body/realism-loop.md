@@ -14,7 +14,7 @@ The owner (15 Dec 2026, chat): "Update the plan and handoff to continue trying t
 ## Rules for every realism step
 - Realistic from the first build (`docs/REALISM.md`); own geometry; true size (`docs/SCALES.md`); figures from ANSUR II (`figures/body.json`) or a Crossref-checked source; proportions with no source are marked "shape" in the code.
 - One skin mesh: body steps that change `kit/body.js` or `levels/body/skin.js` run one at a time.
-- The skin stays see-through, with the brain and cord visible inside, unless the owner decides otherwise (question `skin-look` in `tracker.json`). Lighting and the skin's material may be tuned in a step only within that.
+- **The skin stays see-through** (owner, 15 Dec: "Keep the skin see through"), with the brain and cord visible inside. Steps may tune its tone, rim and the light so the body's form reads better, but never make it solid or hide what is inside. The body's shape must read through form, silhouette and shading, not by an opaque skin.
 - Package size: body data under 400 KB; skin triangles under the test's limit (raise the limit only with a reason in the plan).
 
 ## Known faults (seed list from the 14 to 15 Dec reviews; update as steps merge)
@@ -25,7 +25,7 @@ The owner (15 Dec 2026, chat): "Update the plan and handoff to continue trying t
 - **Torso** (after 6s4): relief faint under the see-through skin; mild V taper (the waist figure is larger than the chest figure; check the ANSUR definitions); a faint line at the neck base; a small step at one hip.
 - **Hands** (after 6s5): no palm creases; the finger creases read as dark scratches; the nails are flat plates; the fingertips faceted at the 0.25 cm grid.
 - **Not yet reviewed closely**: shoulders and deltoids, upper arms (biceps, triceps), elbows, forearms, thighs (quadriceps, inner thigh), knees (kneecap and its hollows), calves, buttocks from the side, the genital region (keep it anatomically plain and modest, as an anatomy atlas does).
-- **The look of the skin**: one flat orange-pink tone with a soft light, so 0.5 to 1.5 cm of relief barely shows. Real skin varies in tone (redder at the knuckles, knees, elbows, face; paler on the inner arm) and shows form under a key light. Owner question `skin-look` asks how far the body level may move from the see-through look.
+- **The look of the skin**: one flat orange-pink tone with a soft light, so 0.5 to 1.5 cm of relief barely shows. Real skin varies in tone (redder at the knuckles, knees, elbows, face; paler on the inner arm) and shows form under a key light. The skin stays see-through (owner, 15 Dec); tone and light may still be tuned within that.
 
 ## Review log
 (Newest first. Each entry: date, run, the shots folder, the ranked faults, the steps made from them.)
