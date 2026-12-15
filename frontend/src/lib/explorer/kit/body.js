@@ -511,8 +511,10 @@ export function armSd(x, y, az, A) {
   const L = A.loft, t0 = L.K[0][0], t1 = A.tEnd, tc = t < t0 ? t0 : t > t1 ? t1 : t;
   const o = armLoftAt(L, tc);
   let d = ovalSd(u, q, o[0], o[1], o[2], o[3], o[4]);
-  const dt = t < t0 ? t0 - t : t > t1 ? t - t1 : 0;
-  if (dt > 0) d = d > 0 ? Math.hypot(d, dt) : Math.max(d, dt);   // past the ends: flat caps
+  // flat caps at both ends. (6s10: the cap was applied only past the end, so the field stepped from -d to about 0 across the cap plane, by 0.2 cm at the shoulder: a ledge
+  // and a few flipped triangles where the arm's surface crosses it; now the cap is a max on both sides of the plane: the same zero set, no step)
+  const dt = t0 - t > t - t1 ? t0 - t : t - t1;
+  d = d > 0 || dt > 0 ? Math.hypot(d > 0 ? d : 0, dt > 0 ? dt : 0) : Math.max(d, dt);
   for (const e of A.solids) d = smin(d, armEll(t, u, q, e), e[6]);
   for (const e of A.carves) d = smax(d, -armEll(t, u, q, e), e[6]);
   return d;
@@ -829,18 +831,26 @@ function makeMask(P, sigma, c) {
   const M = P.map((v, i) => i % 2 ? -v : v), a = new Float32Array(ny * nz);
   for (let y = 0; y < ny; y++) for (let z = 0; z < nz; z++) { const yy = y0 + y * c, zz = z0 + z * c; a[y * nz + z] = insideLoop(P, yy, zz) || insideLoop(M, yy, zz) ? 1 : 0; }
   const m1 = blur2(a, ny, nz, Math.ceil(3 * sigma / c), sigma / c), m2 = blur2(a, ny, nz, Math.ceil(9 * sigma / c), 3 * sigma / c);
-  return { y0, z0, c, ny, nz, m1, m2, yEnd: y0 + (ny - 1) * c, zEnd: z0 + (nz - 1) * c };
+  // the gradients at the grid nodes (central differences), interpolated bilinearly in sampleMask: the gradient of the bilinear mask itself is constant in a cell and steps
+  // at every cell border (a faint line every 0.25 cm across the relief: the hairlines over the chest; step 6s10)
+  const grad = A => {
+    const gy = new Float32Array(A.length), gz = new Float32Array(A.length);
+    for (let y = 0; y < ny; y++) for (let z = 0; z < nz; z++) {
+      const y1 = Math.min(ny - 1, y + 1), y2 = Math.max(0, y - 1), z1 = Math.min(nz - 1, z + 1), z2 = Math.max(0, z - 1);
+      gy[y * nz + z] = (A[y1 * nz + z] - A[y2 * nz + z]) / ((y1 - y2) * c); gz[y * nz + z] = (A[y * nz + z1] - A[y * nz + z2]) / ((z1 - z2) * c);
+    }
+    return [gy, gz];
+  };
+  const [g1y, g1z] = grad(m1), [g2y, g2z] = grad(m2);
+  return { y0, z0, c, ny, nz, m1, m2, g1y, g1z, g2y, g2z, yEnd: y0 + (ny - 1) * c, zEnd: z0 + (nz - 1) * c };
 }
 const _sm = { m: 0, my: 0, mz: 0, d: 0, dy: 0, dz: 0 };
 function sampleMask(K, y, z) {
   const fy = (y - K.y0) / K.c, fz = (z - K.z0) / K.c;
   if (fy < 0 || fz < 0 || fy >= K.ny - 1 || fz >= K.nz - 1) return false;
   const iy = Math.floor(fy), iz = Math.floor(fz), ty = fy - iy, tz = fz - iz, n = K.nz, o = iy * n + iz;
-  for (const [A, key] of [[K.m1, 'm'], [K.m2, 'd']]) {
-    const a = A[o], b = A[o + 1], c = A[o + n], d = A[o + n + 1];
-    _sm[key] = (a * (1 - tz) + b * tz) * (1 - ty) + (c * (1 - tz) + d * tz) * ty;
-    _sm[key + 'y'] = ((c - a) * (1 - tz) + (d - b) * tz) / K.c; _sm[key + 'z'] = ((b - a) * (1 - ty) + (d - c) * ty) / K.c;
-  }
+  const bil = A => (A[o] * (1 - tz) + A[o + 1] * tz) * (1 - ty) + (A[o + n] * (1 - tz) + A[o + n + 1] * tz) * ty;
+  _sm.m = bil(K.m1); _sm.d = bil(K.m2); _sm.my = bil(K.g1y); _sm.mz = bil(K.g1z); _sm.dy = bil(K.g2y); _sm.dz = bil(K.g2z);
   return true;
 }
 function addRelief(R, y, az, mF, mB) {
@@ -905,7 +915,10 @@ function torsoSd(x, y, az, T) {
     const xW = T.core(y, _tp)[2], u = x - xW, mF = sstep(0.5 - u / 9), mB = 1 - mF;
     _rl.h = 0; _rl.s = 0;
     for (const R of T.relief) addRelief(R, y, az, mF, mB);
-    d = (d0 - _rl.h) / (1 + _rl.s);
+    // (6s10: the reliefs fade out between 4 and 6 cm from the core, and in between -4 and -2 inside: the hard gate at 6 cm made the field step by up to 2 cm along a slanted line
+    // over the shoulder top, a ledge in the skin where the girdle's surface crosses that shell)
+    const gw = sstep((6 - d0) / 2) * sstep((d0 + 4) / 2);
+    d = (d0 - _rl.h * gw) / (1 + _rl.s * gw);
   }
   for (const M of T.muscles) {
     const dx = x - M.c[0], dy = y - M.c[1], dz = az - M.c[2];
@@ -978,7 +991,7 @@ const TORSO_RELIEF = [
   { side: 'F', h: 0.2, c: [100.8, 12.4], r: [3.0, 3.0], rot: 0, p: 2 },          // anterior superior iliac spine
   // pectoralis major: a flat sheet from the collarbone and the breastbone to the arm; its lower border runs from the breastbone at the sixth rib up and out to
   // the armpit's front fold; and its thicker lower-outer part (the fibres twist there); a shallow furrow lies between the two muscles over the breastbone
-  { side: 'F', poly: [142.0, -2.0, 142.2, 5.0, 141.4, 10.0, 138.8, 13.8, 134.4, 15.0, 130.4, 15.0, 127.2, 13.8, 124.8, 11.6, 123.4, 8.0, 123.0, 4.5, 123.2, -2.0], w: 3.0, h: 0.85, dome: 0.55 },
+  { side: 'F', poly: [140.2, -2.0, 140.4, 5.0, 139.8, 10.0, 138.0, 13.8, 134.4, 15.0, 130.4, 15.0, 127.2, 13.8, 124.8, 11.6, 123.4, 8.0, 123.0, 4.5, 123.2, -2.0], w: 3.0, h: 0.85, dome: 0.55 },
   { side: 'F', poly: [133.0, 6.0, 134.0, 11.0, 131.6, 15.0, 127.0, 13.6, 124.4, 10.6, 124.0, 6.5], w: 5.0, h: 0.5, dome: 0.5 },
   // rectus abdominis: two panels each side of the linea alba, from the costal margin to the pubis
   { side: 'F', poly: [120.4, 1.0, 120.0, 5.2, 112.0, 6.4, 102.0, 6.0, 94.0, 5.2, 91.6, 3.6, 91.0, 1.0], w: 2.4, h: 0.5, dome: 0.5 },
@@ -989,7 +1002,7 @@ const TORSO_RELIEF = [
   // latissimus dorsi: a broad sheet from the lower back up to the armpit (its edge shows as the flare under the arm)
   { side: 'B', poly: [134.4, 14.0, 130.4, 12.0, 127.0, 8.4, 125.6, 5.4, 114.0, 4.8, 111.4, 6.4, 111.0, 9.6, 112.4, 12.0, 115.0, 13.4, 124.0, 14.2], w: 4.6, h: 1.2, dome: 0.5 },
   // the shoulder blade (the muscles over it), the erector muscles beside the spine
-  { side: 'B', poly: [139.4, 5.4, 140.0, 12.0, 138.0, 16.0, 131.0, 15.0, 126.8, 8.2, 128.0, 5.6, 134.0, 5.0], w: 3.0, h: 1.1, dome: 0.5 },
+  { side: 'B', poly: [136.8, 6.0, 138.6, 10.6, 137.2, 13.8, 131.5, 14.0, 127.6, 10.8, 126.0, 8.0, 129.5, 6.2, 133.5, 5.8], w: 5.0, h: 0.85, dome: 1.2 },
   { side: 'B', poly: [124.0, 1.4, 125.0, 3.6, 114.0, 4.8, 106.0, 4.8, 102.6, 3.8, 103.0, 1.4, 112.0, 1.2], w: 3.0, h: 1.1, dome: 0.6 },
 ];
 // muscles: an ellipsoid lying on the core's wall at (y, z): thin half size t (out of the wall), a along its fibres, b across them; the fibres run
@@ -1013,9 +1026,8 @@ const TORSO_RIDGES = [
   // latissimus dorsi: a fan from the lower back to the arm
   // erector spinae (each side of the spine)
   // the spine of the scapula
-  { side: 'B', P: [138.6, 5.4, 139.8, 12, 141.8, 18.5], r: 1.6, h: 0.8, k: 1.6 },
-  { side: 'B', P: [138.0, 5.6, 132.0, 6.2, 126.5, 7.4], r: 1.4, h: 0.7, k: 1.4 },     // medial border of the shoulder blade, to its lower angle
-  { side: 'B', P: [126.5, 7.4, 128.2, 10.4, 130.4, 12.2], r: 1.3, h: 0.3, k: 1.3 },   // its lateral border
+  { side: 'B', P: [137.6, 5.6, 138.8, 9.0, 140.0, 12.0], r: 1.6, h: [0.85, 0.1], k: 1.5 },
+  { side: 'B', P: [137.0, 5.8, 132.0, 6.2, 127.2, 7.4], r: 1.6, h: 0.5, k: 1.6 },     // medial border of the shoulder blade, to its lower angle
 ];
 // (the groove's centre is moved lift cm out along the wall's normal first, to the surface of a muscle it crosses)
 const TORSO_GROOVES = [
@@ -1054,10 +1066,10 @@ function torsoPiece(F, s) {
     [125.0, -12.2, 11.8, 0.0, 14.5, 2.7, 2.4],
     [F.chestHeight / s, -12.8, 12.0, 0.2, F.chestBreadth / 2 / s - 1.8, 2.7, 2.4],
     [136.0, -10.0, 11.6, 0.5, 13.4, 2.7, 2.4],
-    [141.0, -7.6, 10.7, 0.5, 12.6, 2.6, 2.4],
-    [F.suprasternaleHeight / s, -6.0, 10.0, 0.5, 12.0, 2.4, 2.4],
-    [146.0, -3.9, 8.4, 0.5, 9.5, 2.4, 2.4],
-    [149.3, -0.8, 6.8, 0.8, 5.0, 2.4, 2.4],
+    [141.0, -7.6, 10.7, 0.5, 12.6, 2.5, 2.3],
+    [F.suprasternaleHeight / s, -6.0, 10.0, 0.5, 12.0, 2.2, 2.1],
+    [146.0, -3.9, 8.4, 0.5, 9.5, 2.0, 2.0],
+    [149.3, -0.8, 6.8, 0.8, 5.0, 2.0, 2.0],
   ].map(r => r.map((v, i) => i < 5 ? v * s : v));
   const T = {
     y0: rows[0][0], y1: rows[rows.length - 1][0], core: curveRows(rows),
@@ -1115,7 +1127,9 @@ export function bodyFrame(params = {}) {
     torso: torsoPiece(F, s),
     // the shoulder girdle: trapezius from the neck to the acromion (its top at acromialHeight), a tube [x, y, z] with radii
     trapezius: { P: [2.4 * s, F.cervicaleHeight - 5.2 * s, 4.2 * s, 1.5 * s, F.acromialHeight + 0.4 * s, 11.5 * s, 0.7 * s, F.acromialHeight - 3.0 * s, acromion[2] - 0.8 * s], R: [3.4 * s, 3.4 * s, 3.0 * s] },
-    clavicle: { P: [-5.0 * s, F.suprasternaleHeight - 0.4 * s, 2.6 * s, -5.5 * s, F.suprasternaleHeight - 0.2 * s, 6.5 * s, -4.9 * s, F.acromialHeight - 0.2 * s, 11.0 * s, -3.4 * s, F.acromialHeight - 0.1 * s, 15.5 * s, -1.6 * s, F.acromialHeight - 0.5 * s, acromion[2] - 1.2 * s], R: [0.85 * s, 0.95 * s, 0.95 * s, 0.85 * s, 0.8 * s] },   // S-shaped: convex forward over its inner two thirds, concave over the outer third
+    clavicle: { P: [-5.4 * s, F.suprasternaleHeight - 0.4 * s, 2.6 * s, -5.0 * s, F.suprasternaleHeight - 0.2 * s, 6.5 * s, -3.4 * s, F.acromialHeight - 0.2 * s, 11.0 * s, -2.3 * s, F.acromialHeight - 0.1 * s, 15.5 * s, -1.2 * s, F.acromialHeight - 0.5 * s, acromion[2] - 1.2 * s], R: [0.9 * s, 1.0 * s, 1.0 * s, 0.9 * s, 0.8 * s] },   // S-shaped: convex forward over its inner two thirds, concave over the outer third
+    // the soft slope from the collarbone's top up to the trapezius (the border of the muscle): the collarbone's path moved up and back, thinner; without it the collarbone's top and the trapezius left a flat ledge between them (6s10)
+    clavSlope: { P: [-3.8 * s, F.suprasternaleHeight + 0.5 * s, 2.6 * s, -3.6 * s, F.suprasternaleHeight + 0.8 * s, 6.5 * s, -2.1 * s, F.acromialHeight + 0.9 * s, 11.0 * s, -1.0 * s, F.acromialHeight + 0.7 * s, 15.5 * s, 0.0 * s, F.acromialHeight + 0.1 * s, acromion[2] - 1.2 * s], R: [1.0 * s, 1.0 * s, 1.0 * s, 1.0 * s, 0.9 * s] },
     sternocleidomastoid: { P: [x0 + 2.9 * s, stature - 16.6 * s, 5.0 * s, 0.4 * s, F.suprasternaleHeight + 2.0 * s, 3.0 * s, -4.6 * s, F.suprasternaleHeight - 0.2 * s, 1.8 * s], R: [1.2 * s, 1.35 * s, 1.1 * s] },
     adam: [x0 - 4.55 * s, stature - 27.1 * s, 0, 0.7 * s, 1.5 * s, 0.6 * s],   // the Adam's apple (the thyroid cartilage): a small prominence at the front of the neck, a little under the chin
     neck: { P: [2.9 * s, F.cervicaleHeight - 7 * s, 0, 2.2 * s, F.cervicaleHeight, 0, 1.4 * s, F.cervicaleHeight + 6 * s, 0], R: [F.neckCircumference / TAU * 1.055, F.neckCircumference / TAU * 0.975, F.neckCircumference / TAU * 0.93] },
@@ -1159,9 +1173,10 @@ export function bodySd(x, y, z, frame) {
   }
   if (y > 125 * s && y < frame.stature - 10 * s) {
     tr = smin(tr, tubeSd(x, y, az, P.trapezius.P, P.trapezius.R), 4.0 * s);
-    tr = smin(tr, tubeSd(x, y, az, P.clavicle.P, P.clavicle.R), 2.6 * s);
+    tr = smin(tr, tubeSd(x, y, az, P.clavSlope.P, P.clavSlope.R), 1.6 * s);
+    tr = smin(tr, tubeSd(x, y, az, P.clavicle.P, P.clavicle.R), 2.2 * s);
   }
-  if (y > 112 * s && y < frame.stature - 10 * s) tr = smin(tr, deltoidSd(x, y, az, P.arm), 2.4 * s);   // the deltoid: a cap over the shoulder joint, joined to the girdle and the chest
+  if (y > 112 * s && y < frame.stature - 10 * s) tr = smin(tr, deltoidSd(x, y, az, P.arm), 2.8 * s);   // the deltoid: a cap over the shoulder joint, joined to the girdle and the chest
   d = smin(d, tr, 2.5 * s);
   // the legs, then the feet (heel, arch, ball, toes, ankle bones)
   let leg = legSd(x, y, az, s);
@@ -1174,7 +1189,7 @@ export function bodySd(x, y, z, frame) {
   // the arm, then the hand (palm, thumb, four fingers)
   let arm = armSd(x, y, az, P.arm);
   if (y < P.hand.yTop) arm = smin(arm, handSd(x, y, az, P.hand), 1.6 * s);
-  return smin(d, arm, 1.0 * s);
+  return smin(d, arm, 1.4 * s);
 }
 
 // the head: the vault of the skull, the face (jaw, chin, cheekbones, brow, lips, nose), the eye sockets carved, the ear

@@ -62,12 +62,16 @@ await send('Page.navigate', { url: 'about:blank' });
 await send('Page.navigate', { url: explorerUrl(base, 'body', { still: '1' }) });
 for (let k = 0; k < 900 && !(await ev(`!!window.__explorer && window.__explorer.getState().placeId === 'body' && !window.__explorer.isTransitioning()`)); k++) await sleep(100);
 await ev(`(() => { const s = document.createElement('style'); s.textContent = ${JSON.stringify(HIDE)}; document.head.appendChild(s); return 1; })()`);
-// HIDEBRAIN=1 hides the brain and the cord (the form of the face on its own); SOLID=1 makes the skin opaque (dev builds only: window.__body)
-if (process.env.HIDEBRAIN || process.env.SOLID) await ev(`(() => { const r = window.__body.root; r.traverse(o => { if (${process.env.HIDEBRAIN ? 1 : 0} && (o.name.startsWith('brain:') || o.name === 'cord')) o.visible = false; if (${process.env.SOLID ? 1 : 0} && o.name === 'skin') { o.material.opacity = 1; o.material.transparent = false; o.material.depthWrite = true; o.material.needsUpdate = true; } }); return 1; })()`);
+// HIDEBRAIN=1 hides the brain and the cord (the form of the face on its own); SOLID=1 makes the skin opaque (dev builds only: window.__body; add HIDEBRAIN=1, the cord is drawn through the skin).
+// Applied again before every shot. The engine's fade (labels.js setFade) rewrites the material's opacity every frame from userData._op0, so that is set too.
+const SOLIDIFY = `(() => { const r = window.__body.root; r.traverse(o => { if (${process.env.HIDEBRAIN ? 1 : 0} && (o.name.startsWith('brain:') || o.name === 'cord')) o.visible = false; if (${process.env.SOLID ? 1 : 0} && o.name === 'skin') { const u = o.material.userData; u._op0 = 1; u._tr0 = false; u._dw0 = true; o.material.opacity = 1; o.material.transparent = false; o.material.depthWrite = true; o.material.needsUpdate = true; } if (${process.env.SOLID ? 1 : 0} && o.name === 'skin:depth') o.visible = false; }); return 1; })()`;
+const applyLook = async () => { if (process.env.HIDEBRAIN || process.env.SOLID) await ev(SOLIDIFY); };
+await applyLook();
 mkdirSync(resolve(outDir), { recursive: true });
 for (const n of names) {
   const [p, t] = V[n];
   await ev(`window.__explorer.setCamera(${JSON.stringify(p)}, ${JSON.stringify(t)}); 1`);
+  await applyLook();
   const w = await waitStill(b, 40000);
   const r = await ev('(() => { const r = document.querySelector(".bx-stage").getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height, scale: 1 }; })()');
   writeFileSync(join(resolve(outDir), `${prefix}-${n}.png`), Buffer.from((await send('Page.captureScreenshot', { format: 'png', clip: r })).data, 'base64'));
