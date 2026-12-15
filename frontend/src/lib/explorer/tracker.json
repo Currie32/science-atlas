@@ -141,6 +141,15 @@
       "step": "live",
       "activity": "Shoulder seam gone (its causes: a field step at the arm's cap and the relief mask's stepped slope); soft shoulder blades with a spine ridge, no rim",
       "updated": "15 Dec 2026"
+    },
+    {
+      "id": "p6-s11",
+      "title": "The crotch at its surveyed height (6s11)",
+      "plan": "plans/whole-body/6s11-crotch.md",
+      "summary": "The legs part at about 79 cm, not at the surveyed 84.6 cm: the torso's bottom fills the gap between the thighs. Narrow the lower torso to the midline so the thighs part at the crotch height; the stacked rectus steps in profile if small.",
+      "step": "live",
+      "activity": "The legs part at 84.4 cm (survey 84.59; was 78.75): a carve under the crotch",
+      "updated": "15 Dec 2026"
     }
   ],
   "queue": [
@@ -164,14 +173,6 @@
       "title": "Whole-body top level (phase 6)",
       "summary": "The body's outline with the brain hung inside the head at true size, and a simple outer shape for every organ where it belongs, replaced as each slice is built (v1 phase 1).",
       "plan": "plans/PLAN-whole-body.md"
-    },
-    {
-      "id": "p6-s11",
-      "parent": "p6",
-      "area": "explore",
-      "title": "The crotch at its surveyed height (6s11)",
-      "summary": "The legs part at about 79 cm, not at the surveyed 84.6 cm: the torso's bottom fills the gap between the thighs. Narrow the lower torso to the midline so the thighs part at the crotch height; the stacked rectus steps in profile if small.",
-      "plan": "plans/whole-body/6s11-crotch.md"
     },
     {
       "id": "p6-real",
