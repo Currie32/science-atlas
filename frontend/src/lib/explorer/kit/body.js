@@ -246,8 +246,8 @@ function footPiece(ankle, F, s) {
     [21.2, -3.85, FL / s, 1.00, 0.10, 0, 1.30],
     [20.9, -1.48, FL / s - 0.5, 1.00, 0.30, 0, 0.82],
     [20.4, 0.35, FL / s - 1.9, 1.00, 0.28, 0, 0.76],
-    [19.7, 2.06, FL / s - 3.2, 1.00, 0.25, -0.3, 0.70],
-    [18.9, 3.85, FL / s - 4.4, 1.00, 0.18, -0.5, 0.62],
+    [19.7, 2.10, FL / s - 3.2, 1.00, 0.25, 0, 0.70],
+    [18.9, 3.95, FL / s - 4.4, 1.00, 0.18, -0.4, 0.62],
   ];
   const toes = spec.map(([f0, g0, f1, sz, lift, curl, hw], n) => {
     const big = n === 0;
@@ -282,7 +282,7 @@ function footPiece(ankle, F, s) {
   const knobs = [];
   return {
     heelX, z0: ankle[2], FL, body, toes, webs, ridges, knobs, s,
-    heel: [3.7 * s, 3.3 * s, 0.1 * s, 3.65 * s, 3.5 * s, 2.95 * s],      // the heel: the calcaneus under its fat pad (round from the side and from above); centre f, y, g and half sizes
+    heel: [3.7 * s, 3.9 * s, 0.1 * s, 3.65 * s, 3.1 * s, 2.95 * s],      // the heel: the calcaneus under its fat pad (round from the side and from above); centre f, y, g and half sizes
     // the Achilles tendon: a cord down the back of the ankle into the heel bone; it fades into the calf above (a thin end inside the leg, so the foot's reach stops at FOOT_TOP)
     achilles: { P: [2.9 * s, 17 * s, 0, 2.3 * s, 12 * s, 0, 1.9 * s, 8 * s, 0, 2.1 * s, 5.0 * s, 0], R: [0.15 * s, 1.0 * s, 1.15 * s, 1.4 * s] },
     // the shallow hollows beside the Achilles tendon behind the ankle bones (carved from the leg, see bodySd): [f, y, g, rf, ry, rg]
