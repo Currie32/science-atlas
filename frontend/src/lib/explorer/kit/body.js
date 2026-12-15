@@ -913,9 +913,6 @@ export function bodyFrame(params = {}) {
     },
     foot: footPiece(ankle, F, s),
     cranium: { c: brain.center },   // the skull and scalp: HEAD_SH (radius by direction) round the middle of the brain's box
-    // the base of the skull (under the brain: the occipital bone with the muscles of the nape, the temporal bone with the mastoid) has no sourced covering, so it keeps the
-    // survey's head length and breadth: an egg of the ANSUR head length and breadth (the 6c1 vault: half sizes, exponents, forehead lean), used only below the brain's middle
-    base: { c: [x0, headTop - 8.0 * s, 0], r: [F.headLength / 2, 8.0 * s, F.headBreadth / 2], n: 2.6, nLow: 2.4, shear: 1.2, yMax: brain.center[1] - 3.0 * s },
     face: { c: [x0 - 5.0 * s, T - 14.6 * s, 0], r: [4.6 * s, 4.8 * s, F.bizygomaticBreadth / 2 * 0.84] },   // the middle of the face (kept as `face` for the landmarks)
     // the face as ellipsoids [cx, cy, cz, rx, ry, rz, blend] for the +z side (shape; the widths are bizygomaticBreadth, the chin is headHeight below the vertex)
     faceParts: [
@@ -999,13 +996,8 @@ function headSd(x, y, az, P, frame, s) {
   const E = 0.02, a1 = Math.hypot(ux + E * t1x, uy + E * t1y, uz + E * t1z), a2 = Math.hypot(ux + E * t2x, uy + E * t2y, uz + E * t2z);
   const g1 = (headRadius((ux + E * t1x) / a1, (uy + E * t1y) / a1, (uz + E * t1z) / a1) - R0) / E, g2 = (headRadius((ux + E * t2x) / a2, (uy + E * t2y) / a2, (uz + E * t2z) / a2) - R0) / E;
   let d = (rr - R0 * s) / Math.sqrt(1 + (g1 * g1 + g2 * g2) / (R0 * R0));
-  const bs = P.base;
-  if (y < bs.yMax + 3 * s) {   // the base of the skull, joined to the dome and faded out over 3 cm of height, so that it adds nothing round the brain's middle and above
-    const hy = (y - bs.c[1]) / bs.r[1], xs = x + bs.shear * s * (hy > 0 ? hy : hy * 0.5);
-    d = smin(d, vault(xs, y, az, bs.c[0], bs.c[1], bs.c[2], bs.r[0], bs.r[1], bs.r[2], bs.n, bs.nLow) + 8 * sstep((y - bs.yMax) / (2.5 * s)), 1.0 * s);
-  }
   const fc = P.face;
-  if (x < x0g + 12 * s) {   // the face pieces and the nape (the farthest, the nape's ellipsoid and its blend, reach x0 + 9: a gate any nearer would cut the field in a wall)
+  if (x < x0g + 20 * s) {   // the face pieces and the nape: their blends reach the head field up to 10 cm behind the nape, so the gate is far (a nearer one cut the field in a wall)
     d = smin(d, ellipsoid(x, y, az, fc.c[0], fc.c[1], fc.c[2], fc.r[0], fc.r[1], fc.r[2]), 2.2 * s);
     for (const e of P.faceParts) d = smin(d, ellipsoid(x, y, az, e[0], e[1], e[2], e[3], e[4], e[5]), e[6]);
     d = smin(d, tubeSd(x, y, az, P.nose.P, P.nose.R), 0.7 * s);

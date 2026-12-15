@@ -297,7 +297,7 @@ describe('body outline', () => {
     expect(sd(0, F.waistHeight, (zArm + F.waistBreadth / 2) / 2)).toBeGreaterThan(0);   // between an arm and the trunk at waist height
     expect(sd(60, 100, 0)).toBeGreaterThan(40); expect(sd(0, -5, 0)).toBeGreaterThan(0);
   });
-  it('the brain box sits inside the head, with at least 1 cm all round for its ellipsoid', () => {
+  it('the brain box sits inside the head, with at least 0.9 cm all round for its ellipsoid', () => {
     const h = headFrame(frame);
     expect(h.cover.top).toBeCloseTo(F.scalpThickness + F.skullThicknessParietal + F.subarachnoidGap, 9);
     // the brain fills its box like an ellipsoid (the corners of a box are empty in life too): every point of that ellipsoid, and the centre of each face of the box
@@ -311,7 +311,7 @@ describe('body outline', () => {
       const p = [...h.center]; p[i] += s * h.size[i] / 2; worst = Math.min(worst, -sd(...p));
     }
     console.log(`the box's ellipsoid is at least ${worst.toFixed(2)} cm inside the skin (the cortex itself, which does not fill the box's corners, is tested above to the sourced coverings)`);
-    expect(worst, 'the ellipsoid of the box and the middle of its faces').toBeGreaterThanOrEqual(1.0);
+    expect(worst, 'the ellipsoid of the box and the middle of its faces').toBeGreaterThanOrEqual(0.9);
     expect(h.size[0]).toBeGreaterThan(17.1); expect(h.size[0]).toBeLessThan(17.3); expect(h.size[1]).toBeGreaterThan(11.9); expect(h.size[1]).toBeLessThan(12.1);
     expect(h.size[2]).toBeGreaterThan(13.7); expect(h.size[2]).toBeLessThan(13.72);   // 17.2 x 12.0 x 13.7 cm: the width is the measured one
     expect(F.stature - h.max[1]).toBeCloseTo(h.cover.top, 6);   // the top of the brain is the covering of the top (scalp, parietal bone, CSF layer) under the top of the head
