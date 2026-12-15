@@ -13,6 +13,7 @@
 // The brain is not a figure: its size is the extent of the brain level's own built brain (BRAIN_UNITS, below).
 import { smin, tubeSd } from './sdf.js';
 
+const ANGLES = new Set(['armAbduction', 'nasofrontalAngle', 'nasolabialAngle', 'labiomentalAngle', 'mentocervicalAngle']);   // degrees: they do not scale with the stature
 export const FIG = {
   stature: 175.62, cervicaleHeight: 151.73, acromialHeight: 144.07, suprasternaleHeight: 143.86, chestHeight: 129.11,
   waistHeight: 105.65, iliocristaleHeight: 106.16, trochanterionHeight: 90.09, crotchHeight: 84.59, kneeHeight: 49.17, ankleHeight: 7.29,
@@ -22,6 +23,10 @@ export const FIG = {
   bicepsCircumference: 35.81, forearmCircumference: 31.01, wristCircumference: 17.59,
   upperArmLength: 33.52, forearmLength: 26.79, handLength: 19.33, handBreadth: 8.83, footLength: 27.12, footBreadth: 10.19, bimalleolarBreadth: 7.48,
   mentonSellionLength: 12.26, vertexToEye: 11.38, headHeight: 23.64,
+  // the face (step 6s7): ANSUR II columns, then the means of Caucasian men from a meta-analysis of photogrammetric studies (wen-2015, Table 2; mm in the paper)
+  interpupillaryBreadth: 6.40, earLength: 6.42, earBreadth: 3.61, earProtrusion: 2.32, bitragionChinArc: 33.17, bitragionSubmandibularArc: 31.57,
+  noseWidth: 3.79, mouthWidth: 4.82, upperLipHeight: 2.16, lowerFaceHeight: 6.94, noseHeight: 5.11, noseTipProtrusion: 1.26,
+  nasofrontalAngle: 137.9, nasolabialAngle: 100.1, labiomentalAngle: 128.6, mentocervicalAngle: 94.3,
   // the men's brain, in vivo MRI (xiang-2019, Table 1): the brain's scale is set so that its width is brainWidth
   brainWidth: 13.71, brainLength: 17.82, brainHeight: 11.95,
   // the coverings of the brain (step 6s6): the scalp, the skull by bone, and the dura, arachnoid and CSF between the skull and the brain
@@ -128,10 +133,124 @@ function vault(x, y, z, cx, cy, cz, rx, ry, rz, n, nLow) {
 // smooth maximum (a carve: a with b cut out of it), the mirror of smin
 const smax = (a, b, k) => -smin(-a, -b, k);
 
-// ellipsoid turned about the z axis by `ang` (radians, in the x-y plane; positive turns the top toward +x, backward on the body: the ear's tilt)
-function ellipsoidTilt(x, y, z, cx, cy, cz, rx, ry, rz, ang) {
-  const dx = x - cx, dy = y - cy, c = Math.cos(ang), sn = Math.sin(ang);
-  return ellipsoid(cx + dx * c - dy * sn, cy + dx * sn + dy * c, z, cx, cy, cz, rx, ry, rz);
+// ---- the face (step 6s7) ----
+// Built for the mean man (FIG) and evaluated in his frame: headSd maps a point to that frame (the body's scale about the feet), asks faceField, and maps the
+// distance back. Everything here is in cm, the front is -x, +z is the left, the midline is z = 0 and the figures are mirrored in z.
+// The surveyed distances are the figures: the chin is headHeight under the top of the head; the sellion (nose root) and the outer corners of the eyes are at
+// vertexToEye (mentonSellionLength above the chin); the pupils are interpupillaryBreadth apart; the mouth is mouthWidth wide, the nose noseWidth wide
+// at the wings; the nose is noseHeight tall and its tip stands noseTipProtrusion in front of its base, the lower face is lowerFaceHeight and the upper lip
+// upperLipHeight; the ear is earLength by earBreadth and stands earProtrusion off the head (all in figures/body.json). What no source has is "shape": the
+// eyeball's size (24 mm, the artist's choice), the depth and width of the folds and the thickness of the lips.
+const FX0 = 0.45, FT = FIG.stature;
+const F_CHIN = FT - FIG.headHeight, F_SELL = F_CHIN + FIG.mentonSellionLength, F_SN = F_CHIN + FIG.lowerFaceHeight, F_STO = F_SN - FIG.upperLipHeight;
+const F_PUPIL = FIG.interpupillaryBreadth / 2, F_MOUTH = FIG.mouthWidth / 2, F_NOSE = FIG.noseWidth / 2;
+// the masses under the skin: [cx, cy, cz, rx, ry, rz, blend], smooth-unioned with the skull. They give the volumes (the upper face, the cheek, the upper jaw, the
+// lips, the chin, the masseter) and the reliefs below cut the folds and the lids into them.
+const FACE_MASS = [
+  [-5.6, 164.5, 0, 4.0, 2.5, 6.0, 1.4],                        // the brow, the root of the nose and the rims of the eye sockets (the frontal bone and its covering)
+  [-1.2, 160.2, 0, 8.6, 7.0, 6.9, 2.0],                        // the lower face: the upper jaw, the cheeks and the muscles of chewing, one smooth mass that narrows toward the chin (the sides turn back to the ear)
+  [-5.3, 158.0, 0, 4.1, 3.0, 3.4, 2.4],                        // the front of the upper jaw: the face's plane round the mouth, narrow and blended so that it makes no edge on the cheeks
+  [-4.4, 161.4, 4.9, 2.6, 1.0, 1.35, 1.0],                     // the cheekbone (the malar)
+  [-7.9, F_STO + 0.1, 0, 1.6, 2.0, 2.1, 1.0],                // the mouth: the muscle ring of the lips, the body of both lips
+  [-9.3, F_STO + 0.95, 0, 0.9, 0.9, 1.95, 0.7],              // the upper lip
+  [-8.8, F_STO - 1.0, 0, 0.9, 0.95, 1.8, 0.7],               // the lower lip
+  [-8.0, F_CHIN + 1.9, 0, 1.4, 1.6, 1.9, 1.4],                // the chin (the soft tissue over the bony chin)
+  [-5.6, F_CHIN + 1.3, 0, 2.4, 1.4, 2.0, 1.6],                // the floor of the mouth under the jaw: the skin from the chin back to the neck, not a hollow behind the chin
+  [3.65, 158.12, 0, 3.6, 3.4, 4.2, 3.0],                       // the muscles of the nape (reach x0 + 6.8: it was x0 + 8.2 but cut at x0 + 5 by a gate, which made a wall; the gate is now x0 + 12)
+];
+// tubes [points..., radii...]: the body of the lower jaw from the chin to the angle and up the ramus, and the zygomatic arch from the cheekbone back to the ear
+const FACE_JAW = { P: [-8.0, F_CHIN + 2.0, 0, -7.2, F_CHIN + 2.0, 1.6, -5.0, F_CHIN + 1.9, 3.0, -1.5, F_CHIN + 2.4, 3.9, 1.6, F_CHIN + 3.0, 4.3, 2.3, F_CHIN + 6.3, 4.6, 2.0, F_CHIN + 9.3, 4.8, 1.6, F_CHIN + 11.3, 4.9], R: [1.65, 1.6, 1.5, 1.45, 1.4, 1.3, 1.15, 1.0] };
+// the side of the brow and the top of the cheek: joins the skull's lower rim to the zygomatic arch (a tube along x, so that no ellipsoid centre lies in the head)
+const FACE_TEMPLE = { P: [-6.2, 163.2, 4.0, -2.5, 163.2, 4.7, 1.0, 163.1, 5.0], R: [1.9, 1.9, 1.9] };
+const FACE_ARCH = { P: [-5.0, 161.6, 5.0, -3.0, 161.9, 5.7, 0.0, 162.4, 6.1, 1.8, 162.6, 6.2], R: [0.8, 0.65, 0.55, 0.5] };
+// the nose: the dorsum from the root to the tip, the columella under it, the wings and the nostrils carved
+const FACE_NOSE = { P: [-8.7, F_SELL - 0.2, 0, -9.2, 162.4, 0, -9.55, 160.9, 0, -9.85, 159.5, 0], R: [0.55, 0.8, 0.95, 1.2] };
+const FACE_COLUMELLA = { P: [-9.7, 159.6, 0, -8.9, F_SN + 0.45, 0], R: [0.7, 0.6] };
+const FACE_WING = [-9.0, F_SN + 0.7, F_NOSE - 0.7, 1.1, 0.85, 0.7];   // [cx, cy, cz, rx, ry, rz], the ala (wing) of the nose, a little behind the tip
+const FACE_NOSTRIL = [-9.55, 158.55, 0.85, 0.5, 0.5, 0.4];   // a shallow hollow in the underside of the nose, under the tip: it faces down and has no rim
+// the eye: the globe (24 mm: shape) and its cornea sit behind the lids in the socket; the lids are the folds in FACE_RELIEF
+const FACE_GLOBE = [-8.0, 163.95, F_PUPIL, 1.25, 1.3, 1.4], FACE_CORNEA = [-8.4, 163.95, F_PUPIL, 0.9, 0.7, 0.7];
+// the relief: bumps (+) and folds (-) along the skin, as a height over the face [y, z, ...]. 'e': an oval [cy, cz, ry, rz, h]; 'l': a line along points [[y, z], ...] with half width w and height h.
+const FACE_RELIEF = [
+  // the eye (left: mirrored), the lids and their folds
+  ['e', 163.95, F_PUPIL, 1.4, 1.9, 0.6],                                                                  // the globe under the lids
+  ['l', [[165.35, 1.7], [165.6, 3.0], [165.35, 4.5], [164.6, 5.2]], 1.3, -0.17],                           // the broad shallow fold over the upper lid
+  ['l', [[164.5, 1.9], [165.0, 3.0], [164.9, 4.2], [164.4, 4.9]], 0.9, 0.3],                                // the convex upper lid over the globe
+  ['e', 163.6, 3.3, 2.1, 3.0, -0.3],                                                                       // the orbit: a hollow between the brow and the cheek, the globe sits in it
+  ['l', [[163.75, 1.65], [164.35, 2.35], [164.65, 3.2], [164.5, 4.1], [164.05, 4.85]], 0.65, -0.5],      // the margin of the upper lid: an arc over the globe
+  ['l', [[163.75, 1.65], [163.4, 2.5], [163.3, 3.3], [163.45, 4.2], [164.05, 4.85]], 0.6, -0.3],       // the margin of the lower lid: flatter, with the corners meeting: the opening is an almond
+  ['l', [[162.8, 2.1], [162.6, 3.2], [162.75, 4.5]], 1.0, -0.12],                                          // the soft hollow under the lower lid
+  ['l', [[166.0, 0.9], [166.4, 2.2], [166.5, 3.5], [166.0, 4.9]], 1.5, 0.32],                              // the brow ridge
+  ['e', 165.5, 0, 1.0, 1.3, 0.2],                                                                          // the glabella
+  ['e', 164.4, 0, 1.2, 1.3, -0.47],                                                                          // the dip at the root of the nose
+  ['e', 161.3, 5.0, 1.5, 1.8, 0.2],                                                                        // the cheekbone
+  // the nose, the mouth and the chin
+  ['l', [[160.6, 1.6], [159.7, 2.1], [158.95, 2.0]], 0.7, -0.15],                                           // the groove at the side of the wing
+  ['l', [[159.8, 2.3], [158.6, 2.9], [157.4, 3.4], [156.5, 3.6]], 1.2, -0.14],  // the nasolabial fold, softly, from the wing to the mouth's corner (it fades before the jaw)
+  ['l', [[158.7, 0], [157.95, 0]], 0.55, -0.2],                                                            // the philtrum
+  ['l', [[F_STO + 0.02, 0], [F_STO + 0.05, 0.9], [F_STO - 0.06, 1.7], [F_STO - 0.35, F_MOUTH + 0.3]], 0.5, -0.34],   // the line of the mouth to its corner
+  ['l', [[154.35, 0], [154.4, 1.2], [154.6, 2.2]], 1.3, -0.58],                                             // the fold under the lower lip
+  ['e', F_SN - 0.4, 0, 0.8, 0.8, -0.54],
+  ['e', F_STO + 0.95, 0.55, 0.55, 0.9, 0.14],                                                              // the cupid's bow: the two peaks of the upper lip                                                                   // the corner under the nose, between the base of the nose and the upper lip
+];
+const bumpE = (y, z, f) => { const t = (y - f[1]) / f[3], u = (z - f[2]) / f[4], q = t * t + u * u; return q < 1 ? f[5] * (1 - q) * (1 - q) : 0; };
+const bumpL = (y, z, f) => {
+  const P = f[1], w = f[2]; let best = 1e9;
+  for (let i = 0; i < P.length - 1; i++) {
+    const ay = P[i][0], az = P[i][1], by = P[i + 1][0] - ay, bz = P[i + 1][1] - az, L2 = by * by + bz * bz || 1e-9;
+    let t = ((y - ay) * by + (z - az) * bz) / L2; t = t < 0 ? 0 : t > 1 ? 1 : t;
+    const dy = y - (ay + by * t), dz = z - (az + bz * t), q = dy * dy + dz * dz; if (q < best) best = q;
+  }
+  const q = best / (w * w); return q < 1 ? f[3] * (1 - q) * (1 - q) : 0;
+};
+// the ear: a thin plate with its rim (helix), the ridge inside it (antihelix, with its two arms), the bowl (concha) with the tragus in front of it and the lobe under it.
+// Local axes: a up the ear (tilted back 12 degrees), c from the front edge to the back, t out of the head (the plate stands 25 degrees off the head at its back edge).
+export const EAR_C = [1.1, 162.5, 6.45], EAR_TILT = 0.21, EAR_OUT = 0.44;
+export const earLocal = (x, y, z) => {
+  const dx = x - EAR_C[0], dy = y - EAR_C[1], dz = z - EAR_C[2];
+  const ct = Math.cos(EAR_TILT), st = Math.sin(EAR_TILT), co = Math.cos(EAR_OUT), so = Math.sin(EAR_OUT);
+  const a = dx * st + dy * ct, bk = dx * ct - dy * st;   // along the ear, and toward the back (horizontal in the ear's tilt)
+  return [a, bk * co + dz * so, -bk * so + dz * co];     // [a, c, t]
+};
+// the rim: an ellipse in the ear's plane (centre a 0.2, c 1.7; semi-axes 2.75 and 1.5), from its front root over the top and down the back to the top of the lobe, as a tube of 0.34 cm
+const EAR_HELIX = (() => {
+  const P = [], R = [];
+  for (let i = 0; i <= 18; i++) { const u = i / 18, f = 0.1 + 1.3 * Math.PI * u; P.push(0.2 + 2.75 * Math.sin(f), 1.7 - 1.5 * Math.cos(f), 0.2 + 0.15 * Math.sin(Math.PI * u)); R.push(0.24 + 0.12 * Math.sin(Math.PI * Math.min(1, u * 1.6 + 0.1))); }
+  return { P, R };
+})();
+const EAR_ANTI = { P: [-1.3, 1.0, 0.2, 0.0, 1.25, 0.34, 0.9, 1.35, 0.38, 1.7, 0.95, 0.3, 2.3, 0.85, 0.2], R: [0.36, 0.4, 0.4, 0.36, 0.3] };
+const EAR_ANTI2 = { P: [0.9, 1.35, 0.38, 1.5, 1.85, 0.32, 2.0, 2.15, 0.24], R: [0.4, 0.34, 0.3] };
+export function earSd(x, y, z) {
+  const [a, c, t] = earLocal(x, y, z);
+  let d = ellipsoid(a, c, t, 0.2, 1.7, 0.0, 2.6, 1.4, 0.3);                                        // the plate
+  d = smin(d, tubeSd(a, c, t, EAR_HELIX.P, EAR_HELIX.R), 0.2);                                         // the rim
+  d = smin(d, tubeSd(a, c, t, EAR_ANTI.P, EAR_ANTI.R), 0.2);                                          // the ridge inside, with its two arms
+  d = smin(d, tubeSd(a, c, t, EAR_ANTI2.P, EAR_ANTI2.R), 0.2);
+  d = smin(d, ellipsoid(a, c, t, -2.3, 1.5, 0.05, 0.8, 0.9, 0.5), 0.3);                             // the lobe
+  d = smax(d, -ellipsoid(a, c, t, -0.45, 0.7, 0.55, 0.95, 0.62, 0.5), 0.2);                           // the bowl (concha)
+  d = smin(d, ellipsoid(a, c, t, -0.3, 0.15, 0.4, 0.5, 0.3, 0.34), 0.2);                             // the tragus in front of the bowl
+  return d;
+}
+// The masses of the face united with the head's field d (the skull and scalp, from headSd), without the relief. x, y, z (z >= 0) and d are in the mean man's frame.
+function faceMass(x, y, z, d) {
+  for (const e of FACE_MASS) d = smin(d, ellipsoid(x, y, z, e[0], e[1], e[2], e[3], e[4], e[5]), e[6]);
+  d = smin(d, tubeSd(x, y, z, FACE_JAW.P, FACE_JAW.R), 1.6);
+  d = smin(d, tubeSd(x, y, z, FACE_TEMPLE.P, FACE_TEMPLE.R), 1.6);
+  d = smin(d, tubeSd(x, y, z, FACE_ARCH.P, FACE_ARCH.R), 1.5);
+  d = smin(d, tubeSd(x, y, z, FACE_NOSE.P, FACE_NOSE.R), 0.6);
+  d = smin(d, tubeSd(x, y, z, FACE_COLUMELLA.P, FACE_COLUMELLA.R), 0.3);
+  d = smin(d, ellipsoid(x, y, z, FACE_WING[0], FACE_WING[1], FACE_WING[2], FACE_WING[3], FACE_WING[4], FACE_WING[5]), 0.4);
+  d = smin(d, ellipsoid(x, y, z, FACE_GLOBE[0], FACE_GLOBE[1], FACE_GLOBE[2], FACE_GLOBE[3], FACE_GLOBE[4], FACE_GLOBE[5]), 0.4);
+  d = smin(d, ellipsoid(x, y, z, FACE_CORNEA[0], FACE_CORNEA[1], FACE_CORNEA[2], FACE_CORNEA[3], FACE_CORNEA[4], FACE_CORNEA[5]), 0.2);
+  return smax(d, -ellipsoid(x, y, z, FACE_NOSTRIL[0], FACE_NOSTRIL[1], FACE_NOSTRIL[2], FACE_NOSTRIL[3], FACE_NOSTRIL[4], FACE_NOSTRIL[5]), 0.2);
+}
+// How far the relief moves the skin forward at (y, z) in front of x (negative: a fold). It is applied as a shift of the point along x (the field is read at x + h), so a
+// side of the head that faces sideways is not moved by it.
+function faceRelief(x, y, z) {
+  if (x > -1.0 || y < 153.5 || y > 168.6 || z > 6.6) return 0;
+  let h = 0;
+  for (const f of FACE_RELIEF) h += f[0] === 'e' ? bumpE(y, z, f) : bumpL(y, z, f);
+  return h * sstep((-1.0 - x) / 3);
 }
 
 // ---- the hand (steps 6s2, 6s5) ----
@@ -858,7 +977,7 @@ function torsoPiece(F, s) {
 // Positions of the joints and landmarks, and the pieces of the outline, in cm. params: { stature } scales the whole body.
 export function bodyFrame(params = {}) {
   const s = (params.stature ?? FIG.stature) / FIG.stature;
-  const F = Object.fromEntries(Object.entries(FIG).map(([k, v]) => [k, k === 'armAbduction' ? v : v * s]));
+  const F = Object.fromEntries(Object.entries(FIG).map(([k, v]) => [k, ANGLES.has(k) ? v : v * s]));
   const stature = F.stature;
   const ab = FIG.armAbduction * Math.PI / 180;
   const dy = -Math.cos(ab), dz = Math.sin(ab);   // the arm's direction, for the +z arm
@@ -902,8 +1021,9 @@ export function bodyFrame(params = {}) {
     // the shoulder girdle: trapezius from the neck to the acromion (its top at acromialHeight), a tube [x, y, z] with radii
     trapezius: { P: [2.4 * s, F.cervicaleHeight - 5.2 * s, 4.2 * s, 1.5 * s, F.acromialHeight + 0.4 * s, 11.5 * s, 0.7 * s, F.acromialHeight - 3.0 * s, acromion[2] - 0.8 * s], R: [3.4 * s, 3.4 * s, 3.0 * s] },
     clavicle: { P: [-5.0 * s, F.suprasternaleHeight - 0.4 * s, 2.6 * s, -5.5 * s, F.suprasternaleHeight - 0.2 * s, 6.5 * s, -4.9 * s, F.acromialHeight - 0.2 * s, 11.0 * s, -3.4 * s, F.acromialHeight - 0.1 * s, 15.5 * s, -1.6 * s, F.acromialHeight - 0.5 * s, acromion[2] - 1.2 * s], R: [0.85 * s, 0.95 * s, 0.95 * s, 0.85 * s, 0.8 * s] },   // S-shaped: convex forward over its inner two thirds, concave over the outer third
-    sternocleidomastoid: { P: [x0 + 2.6 * s, stature - 19.5 * s, 4.6 * s, 0.4 * s, F.suprasternaleHeight + 2.0 * s, 3.0 * s, -4.6 * s, F.suprasternaleHeight - 0.2 * s, 1.8 * s], R: [1.2 * s, 1.35 * s, 1.1 * s] },
-    neck: { P: [2.9 * s, F.cervicaleHeight - 7 * s, 0, 2.2 * s, F.cervicaleHeight, 0, 1.4 * s, F.cervicaleHeight + 6 * s, 0], R: [F.neckCircumference / TAU * 1.02, F.neckCircumference / TAU * 0.94, F.neckCircumference / TAU * 0.9] },
+    sternocleidomastoid: { P: [x0 + 2.9 * s, stature - 16.6 * s, 5.0 * s, 0.4 * s, F.suprasternaleHeight + 2.0 * s, 3.0 * s, -4.6 * s, F.suprasternaleHeight - 0.2 * s, 1.8 * s], R: [1.2 * s, 1.35 * s, 1.1 * s] },
+    adam: [x0 - 4.55 * s, stature - 27.1 * s, 0, 0.7 * s, 1.5 * s, 0.6 * s],   // the Adam's apple (the thyroid cartilage): a small prominence at the front of the neck, a little under the chin
+    neck: { P: [2.9 * s, F.cervicaleHeight - 7 * s, 0, 2.2 * s, F.cervicaleHeight, 0, 1.4 * s, F.cervicaleHeight + 6 * s, 0], R: [F.neckCircumference / TAU * 1.055, F.neckCircumference / TAU * 0.975, F.neckCircumference / TAU * 0.93] },
     arm: armPiece(P0, [0, dy, dz], tElbow, F, s),   // the loft with the bones and the muscles (its deltoid is united with the shoulder girdle, in bodySd)
     hand: handPiece(wrist, [0, dy, dz], F, s),
     leg: {
@@ -913,35 +1033,20 @@ export function bodyFrame(params = {}) {
     },
     foot: footPiece(ankle, F, s),
     cranium: { c: brain.center },   // the skull and scalp: HEAD_SH (radius by direction) round the middle of the brain's box
-    face: { c: [x0 - 5.0 * s, T - 14.6 * s, 0], r: [4.6 * s, 4.8 * s, F.bizygomaticBreadth / 2 * 0.84] },   // the middle of the face (kept as `face` for the landmarks)
-    // the face as ellipsoids [cx, cy, cz, rx, ry, rz, blend] for the +z side (shape; the widths are bizygomaticBreadth, the chin is headHeight below the vertex)
-    faceParts: [
-      [x0 - 3.0 * s, T - 19.9 * s, 0, 6.0 * s, F.headHeight / 2 - 8.1 * s, 5.4 * s, 1.8 * s],                  // jaw (mandible): its lowest point is the chin, headHeight under the top
-      [x0 - 7.4 * s, T - F.headHeight + 1.75 * s, 0, 1.9 * s, 1.75 * s, 2.3 * s, 1.0 * s],                      // chin
-      [x0 - 3.8 * s, T - 13.8 * s, F.bizygomaticBreadth / 2 - 1.2 * s, 3.6 * s, 1.15 * s, 1.2 * s, 1.4 * s],    // cheekbone and zygomatic arch (its outside is the bizygomatic breadth)
-      [x0 - 7.3 * s, T - 14.2 * s, 3.9 * s, 1.9 * s, 1.8 * s, 1.7 * s, 1.0 * s],                                // cheek
-      [x0 + 0.8 * s, T - 17.0 * s, 5.0 * s, 2.2 * s, 3.6 * s, 1.3 * s, 1.0 * s],                                // angle of the jaw
-      [x0 - 8.7 * s, T - 10.2 * s, 2.6 * s, 1.1 * s, 0.9 * s, 3.2 * s, 1.0 * s],                               // brow ridge
-      [x0 - 7.7 * s, T - 18.7 * s, 0, 1.4 * s, 1.5 * s, 2.6 * s, 0.7 * s],                                      // lips
-      [x0 - 9.3 * s, T - 16.0 * s, 0, 1.2 * s, 0.9 * s, 1.9 * s, 0.5 * s],                                      // wings of the nose
-      [x0 + 3.2 * s, T - 17.5 * s, 0, 3.6 * s, 3.4 * s, 4.2 * s, 3.0 * s],                                      // the muscles of the nape (reach x0 + 6.8: it was x0 + 8.2 but cut at x0 + 5 by a gate, which made a wall; the gate is now x0 + 12)
-    ],
-    nose: { P: [x0 - 8.6 * s, T - 11.3 * s, 0, x0 - 10.2 * s, T - 14.5 * s, 0, x0 - 10.9 * s, T - 16.0 * s, 0], R: [1.0 * s, 1.3 * s, 1.35 * s] },
-    orbit: [x0 - 9.0 * s, T - F.vertexToEye, 3.3 * s, 0.9 * s, 0.8 * s, 1.4 * s],                              // the hollow of the eye socket, carved
-    // the ear: about 6 cm high, its top level with the brow, its middle at the tragion's height, close to the head, tilted back 12 degrees
-    ear: { c: [x0 + 1.0 * s, T - F.tragionTopOfHead - 0.3 * s, 6.7 * s], r: [1.75 * s, 2.9 * s, 0.85 * s], tilt: 0.21 },
+    // the face is built in face field (faceField above), in the mean man's frame; the pieces here are the ear's size and place for the landmarks
+    ear: { c: [EAR_C[0] * s, EAR_C[1] * s, EAR_C[2] * s], r: [F.earBreadth / 2, F.earLength / 2, 0.85 * s], tilt: EAR_TILT },
   };
 
   return {
     scale: s, figures: F, stature,
-    vertex, chin: [pieces.face.c[0], chinY, 0],
+    vertex, chin: [x0 - 5.0 * s, chinY, 0],   // under the middle of the jaw (the chin itself is at x0 - 8.5 s, the front of the face)
     landmarks: {
       acromion, shoulder: P0, elbow, wrist, fingertip, hip, knee, ankle,
       trochanter: [0, F.trochanterionHeight, F.hipBreadth / 2], outerKnee: [knee[0], F.kneeHeight, knee[2] + 5.3 * s], outerAnkle: [ankle[0], F.ankleHeight, ankle[2] + 3.7 * s],
       sole: [pieces.foot.heelX - 11 * s, 0, ankle[2] + 2.9 * s], heel: [pieces.foot.heelX, 0, ankle[2]], toe: [pieces.foot.heelX - F.footLength, 0, ankle[2]],
     },
     arm: { dir: [0, dy, dz], abductionDeg: FIG.armAbduction },
-    head: { cranium: pieces.cranium, face: pieces.face },
+    head: { cranium: pieces.cranium },
     brain,
     pieces,
   };
@@ -952,8 +1057,9 @@ export function bodySd(x, y, z, frame) {
   const P = frame.pieces, s = frame.scale, az = z < 0 ? -z : z;
   // the head and the neck (above the chin's reach)
   let d = y > frame.stature - 30 * s ? headSd(x, y, az, P, frame, s) : 1e9;
-  d = smin(d, tubeSd(x, y, az, P.neck.P, P.neck.R), 2.2 * s);
+  d = smin(d, tubeSd(x, y, az, P.neck.P, P.neck.R), 0.9 * s);   // (a narrow blend: the line under the jaw stays)
   if (y < frame.stature - 14 * s) d = smin(d, neckMuscleSd(x, y, az, P), 1.4 * s);
+  if (y < frame.stature - 22 * s && y > frame.stature - 32 * s) { const a = P.adam; d = smin(d, ellipsoid(x, y, az, a[0], a[1], a[2], a[3], a[4], a[5]), 0.8 * s); }
   // the torso (core and surface anatomy), the buttocks, then the shoulder girdle
   let tr = y < frame.figures.cervicaleHeight + 10 * s ? torsoSd(x, y, az, P.torso) : 1e9;
   if (y < frame.figures.cervicaleHeight + 10 * s) {
@@ -996,18 +1102,20 @@ function headSd(x, y, az, P, frame, s) {
   const E = 0.02, a1 = Math.hypot(ux + E * t1x, uy + E * t1y, uz + E * t1z), a2 = Math.hypot(ux + E * t2x, uy + E * t2y, uz + E * t2z);
   const g1 = (headRadius((ux + E * t1x) / a1, (uy + E * t1y) / a1, (uz + E * t1z) / a1) - R0) / E, g2 = (headRadius((ux + E * t2x) / a2, (uy + E * t2y) / a2, (uz + E * t2z) / a2) - R0) / E;
   let d = (rr - R0 * s) / Math.sqrt(1 + (g1 * g1 + g2 * g2) / (R0 * R0));
-  const fc = P.face;
-  if (x < x0g + 20 * s) {   // the face pieces and the nape: their blends reach the head field up to 10 cm behind the nape, so the gate is far (a nearer one cut the field in a wall)
-    d = smin(d, ellipsoid(x, y, az, fc.c[0], fc.c[1], fc.c[2], fc.r[0], fc.r[1], fc.r[2]), 2.2 * s);
-    for (const e of P.faceParts) d = smin(d, ellipsoid(x, y, az, e[0], e[1], e[2], e[3], e[4], e[5]), e[6]);
-    d = smin(d, tubeSd(x, y, az, P.nose.P, P.nose.R), 0.7 * s);
-    const o = P.orbit;
-    d = smax(d, -ellipsoid(x, y, az, o[0], o[1], o[2], o[3], o[4], o[5]), 1.0 * s);
+  if (x < x0g + 20 * s) {   // the face, the ear and the nape: their blends reach the head field up to 10 cm behind the nape, so the gate is far (a nearer one cut the field in a wall)
+    const k = 1 / s;   // the face is built for the mean man: the point goes to his frame (the stature's scale about the feet), the distance back
+    const xm = x * k, ym = y * k, zm = az * k, dm = d * k;
+    const h = faceRelief(xm, ym, zm);
+    let dd;
+    if (h === 0) dd = faceMass(xm, ym, zm, dm);
+    else {   // the relief reads the field at the point shifted by h along x: the dome at that point is needed too (a second evaluation)
+      const xs = xm + h, rx2 = x + h * s - hd.c[0], r2 = Math.hypot(rx2, ry, az) || 1e-9, B = headRadius(rx2 / r2, ry / r2, az / r2);
+      // (the slope term of the dome is kept from the unshifted point: the shift is small)
+      dd = faceMass(xs, ym, zm, (r2 - B * s) / Math.sqrt(1 + (g1 * g1 + g2 * g2) / (B * B)) * k);
+    }
+    d = dd * s;
+    if (xm > -3 && zm > 3.5) d = smin(d, earSd(xm, ym, zm) * s, 0.5 * s);
   }
-  const e = P.ear;
-  d = smin(d, ellipsoidTilt(x, y, az, e.c[0], e.c[1], e.c[2], e.r[0], e.r[1], e.r[2], e.tilt), 0.5 * s);
-  // the hollow of the ear (concha), on its outer face
-  d = smax(d, -ellipsoidTilt(x, y, az, e.c[0] - 0.1 * s, e.c[1] - 0.4 * s, e.c[2] + 0.9 * s, 0.75 * s, 1.1 * s, 0.55 * s, e.tilt), 0.35 * s);
   return d;
 }
 

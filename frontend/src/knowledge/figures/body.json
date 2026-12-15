@@ -3,7 +3,7 @@
  "id": "body",
  "subject": "One adult man of average size: the means of the 4082 men of the ANSUR II survey (US Army, 2010 to 2012). A woman (the survey also has the means of 1986 women) is a later option.",
  "unit": "cm",
- "note": "The measurements of the body outline (kit/body.js), used by the whole-body level. Every figure is the survey mean of the men, computed from the survey's public data file, with the column name given. Figures with no source say so (noSource). This file is in src/knowledge/figures/, not parts/, because parts/body.json holds the parts of the body level package (skin, brain, spinal cord). It has no place and no parts. The coverings of the brain (scalp, skull by bone, the layer of dura, arachnoid and CSF under the skull) are the figures from scalpThickness on, from four papers (step 6s6); the head is built round the brain from them (kit/body.js). The brain is the built brain (kit/brain.js, brainGeometry low) at a scale (cm per unit) that makes its width the measured width of the men's brain below (brainWidth, brainLength and brainHeight, from one MRI study); its extent in units is measured in kit/body.js (BRAIN_UNITS) and checked by kit/body.test.js. Heights are from the floor; breadths and depths are standing; circumferences are over skin or light clothing. The soldiers are younger, fitter and heavier than the general public, so the trunk and limbs are a little more muscular than the average adult.",
+ "note": "The measurements of the body outline (kit/body.js), used by the whole-body level. Every figure is the survey mean of the men, computed from the survey's public data file, with the column name given. Figures with no source say so (noSource). This file is in src/knowledge/figures/, not parts/, because parts/body.json holds the parts of the body level package (skin, brain, spinal cord). It has no place and no parts. The coverings of the brain (scalp, skull by bone, the layer of dura, arachnoid and CSF under the skull) are the figures from scalpThickness on, from four papers (step 6s6); the head is built round the brain from them (kit/body.js). The brain is the built brain (kit/brain.js, brainGeometry low) at a scale (cm per unit) that makes its width the measured width of the men's brain below (brainWidth, brainLength and brainHeight, from one MRI study); its extent in units is measured in kit/body.js (BRAIN_UNITS) and checked by kit/body.test.js. Heights are from the floor; breadths and depths are standing; circumferences are over skin or light clothing. The soldiers are younger, fitter and heavier than the general public, so the trunk and limbs are a little more muscular than the average adult. The face figures after headHeight (step 6s7) are the ANSUR II columns named, and, for the proportions the survey does not measure (the nose, the mouth, the lips, the angles of the profile), the means for Caucasian men of a meta-analysis of photogrammetric studies (wen-2015, Table 2, millimetres in the paper); the eye's size, the lids, the folds and the thickness of the lips are shape (the artist's choice).",
  "figures": [
   {
    "id": "stature",
@@ -334,6 +334,134 @@
    "source": "gordon-2014",
    "where": "derived: vertexToEye plus mentonSellionLength (the sellion is taken to be at eye level; about 0.5 cm uncertain)",
    "derived": true
+  },
+  {
+   "id": "interpupillaryBreadth",
+   "name": "Distance between the pupils",
+   "value": 6.4,
+   "unit": "cm",
+   "source": "gordon-2014",
+   "where": "mean of the men, column interpupillarybreadth"
+  },
+  {
+   "id": "earLength",
+   "name": "Ear length (top of the ear to the bottom of the lobe)",
+   "value": 6.42,
+   "unit": "cm",
+   "source": "gordon-2014",
+   "where": "mean of the men, column earlength"
+  },
+  {
+   "id": "earBreadth",
+   "name": "Ear breadth (front to back)",
+   "value": 3.61,
+   "unit": "cm",
+   "source": "gordon-2014",
+   "where": "mean of the men, column earbreadth"
+  },
+  {
+   "id": "earProtrusion",
+   "name": "Ear protrusion (how far the ear stands off the head)",
+   "value": 2.32,
+   "unit": "cm",
+   "source": "gordon-2014",
+   "where": "mean of the men, column earprotrusion"
+  },
+  {
+   "id": "bitragionChinArc",
+   "name": "Arc from ear to ear (tragion to tragion) over the chin",
+   "value": 33.17,
+   "unit": "cm",
+   "source": "gordon-2014",
+   "where": "mean of the men, column bitragionchinarc"
+  },
+  {
+   "id": "bitragionSubmandibularArc",
+   "name": "Arc from ear to ear (tragion to tragion) under the jaw",
+   "value": 31.57,
+   "unit": "cm",
+   "source": "gordon-2014",
+   "where": "mean of the men, column bitragionsubmandibulararc"
+  },
+  {
+   "id": "noseWidth",
+   "name": "Width of the nose (across the wings)",
+   "value": 3.79,
+   "unit": "cm",
+   "source": "wen-2015",
+   "where": "Table 2, Caucasian men, mean of the meta-analysis: width of the nose 37.9 mm"
+  },
+  {
+   "id": "mouthWidth",
+   "name": "Width of the mouth (corner to corner)",
+   "value": 4.82,
+   "unit": "cm",
+   "source": "wen-2015",
+   "where": "Table 2, Caucasian men, mean of the meta-analysis: width of the mouth 48.2 mm"
+  },
+  {
+   "id": "upperLipHeight",
+   "name": "Height of the upper lip (base of the nose to the mouth line)",
+   "value": 2.16,
+   "unit": "cm",
+   "source": "wen-2015",
+   "where": "Table 2, Caucasian men, mean of the meta-analysis: height of the upper lip 21.6 mm"
+  },
+  {
+   "id": "lowerFaceHeight",
+   "name": "Height of the lower face (base of the nose to the chin)",
+   "value": 6.94,
+   "unit": "cm",
+   "source": "wen-2015",
+   "where": "Table 2, Caucasian men, mean of the meta-analysis: height of the lower face 69.4 mm"
+  },
+  {
+   "id": "noseHeight",
+   "name": "Height of the nose (root to base)",
+   "value": 5.11,
+   "unit": "cm",
+   "source": "wen-2015",
+   "where": "Table 2, Caucasian men, mean of the meta-analysis: height of the nose 51.1 mm"
+  },
+  {
+   "id": "noseTipProtrusion",
+   "name": "How far the tip of the nose stands in front of its base",
+   "value": 1.26,
+   "unit": "cm",
+   "source": "wen-2015",
+   "where": "Table 2, Caucasian men, mean of the meta-analysis: nasal tip protrusion 12.6 mm (95 % interval 7.0 to 18.1 mm, two studies of 102 men)"
+  },
+  {
+   "id": "nasofrontalAngle",
+   "name": "Nasofrontal angle (forehead to the bridge of the nose, at the root)",
+   "value": 137.9,
+   "unit": "degrees",
+   "source": "wen-2015",
+   "where": "Table 2, Caucasian men, mean of the meta-analysis: nasofrontal angle 137.9 degrees"
+  },
+  {
+   "id": "nasolabialAngle",
+   "name": "Nasolabial angle (columella to the upper lip, at the base of the nose)",
+   "value": 100.1,
+   "unit": "degrees",
+   "source": "wen-2015",
+   "where": "Table 2, Caucasian men, mean of the meta-analysis: nasolabial angle 100.1 degrees"
+  },
+  {
+   "id": "labiomentalAngle",
+   "name": "Labiomental angle (lower lip to chin, at the fold under the lip)",
+   "value": 128.6,
+   "unit": "degrees",
+   "source": "wen-2015",
+   "where": "Table 2, Caucasian men, mean of the meta-analysis: labiomental angle 128.6 degrees"
+  },
+  {
+   "id": "mentocervicalAngle",
+   "name": "Mentocervical angle (under the chin to the front of the neck)",
+   "value": 94.3,
+   "unit": "degrees",
+   "source": "wen-2015",
+   "where": "Table 2, Caucasian men, mean of the meta-analysis: mentocervical angle 94.3 degrees"
   },
   {
    "id": "scalpThickness",

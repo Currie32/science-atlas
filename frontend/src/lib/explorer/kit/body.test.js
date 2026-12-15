@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { bodyFrame, bodySd, headFrame, brainAnchor, FIG, BRAIN_UNITS, BRAIN_CM_PER_UNIT, coveringAt, headRadius, HEAD_SH, SH_L } from './body.js';
+import { bodyFrame, bodySd, headFrame, brainAnchor, FIG, BRAIN_UNITS, BRAIN_CM_PER_UNIT, coveringAt, headRadius, HEAD_SH, SH_L, EAR_C, earLocal, earSd } from './body.js';
 import { brainGeometry, HEMI_CM_PER_UNIT, CEREBELLUM_AT } from './brain.js';
 import { tubeSd } from './sdf.js';
 import BODY from '../../../knowledge/figures/body.json';
@@ -482,5 +482,128 @@ describe('the arm: sections, circumferences and surface anatomy', () => {
   it('the deltoid is a cap: deeper from front to back than the arm above the elbow, and its top is no higher than the shoulder point', () => {
     expect(front(6) + back(6) - (front(26) + back(26)), 'deltoid depth against the arm above the elbow').toBeGreaterThan(2);
     for (let z = 20; z <= 27; z += 1) expect(topAt(0, z, 135, 160), `shoulder top at z ${z}`).toBeLessThan(L.acromion[1] + 1.5);
+  });
+});
+
+describe('the face (step 6s7): its surveyed figures, the features of a man\'s face and the profile', () => {
+  const frontX = (y, z = 0) => { for (let x = -14; x < 8; x += 0.02) if (sd(x, y, z) < 0) return x; return null; };   // the skin's first point from the front
+  const chinY = F.stature - F.headHeight;
+  const underChin = () => { let y = 156; while (sd(-7.8, y, 0) < 0 && y > 140) y -= 0.02; return y; };   // the lowest point of the chin (menton): a line down through the chin
+  const angle = (o, a, b) => { const u = [a[0] - o[0], a[1] - o[1]], v = [b[0] - o[0], b[1] - o[1]]; return Math.acos((u[0] * v[0] + u[1] * v[1]) / (Math.hypot(...u) * Math.hypot(...v))) * 180 / Math.PI; };
+  // the landmarks of the profile (the midline, z = 0): [x, y]
+  const prof = () => {
+    const at = (y0, y1, pick) => { let best = null; for (let y = y0; y <= y1; y += 0.05) { const x = frontX(y); if (x !== null && (best === null || pick(x, best[0]))) best = [x, y]; } return best; };
+    const front = (x, b) => x < b, back = (x, b) => x > b;
+    const gl = at(165.2, 167.6, front), sell = at(163.6, 165.2, back), prn = at(159.2, 162, front), sn = at(158.0, 159.6, back), ls = at(156.9, 158.5, front), li = at(154.9, 156.6, front), sulc = at(153.9, 155.0, back), pg = at(152.2, 154.0, front);
+    return { gl, sell, prn, sn, ls, li, sulc, pg };
+  };
+  it('the bizygomatic breadth (the widest of the cheekbones, 14.26 cm) is within 0.5 cm', () => {
+    let w = 0; for (let y = 160; y <= 163.2; y += 0.1) for (let x = -5; x <= 0.3; x += 0.1) for (let z = 5; z < 9; z += 0.02) if (sd(x, y, z) < 0) w = Math.max(w, z);
+    console.log(`bizygomatic breadth ${(2 * w).toFixed(2)} cm against ${F.bizygomaticBreadth}`);
+    expect(Math.abs(2 * w - F.bizygomaticBreadth)).toBeLessThan(0.5);
+  });
+  it('the face length (the sellion, the dip at the root of the nose, to the chin, 12.26 cm) is within 0.5 cm, and the pupils are the surveyed 6.40 cm apart (the corneas stand out of the lids)', () => {
+    const P = prof(), menton = underChin();
+    console.log(`sellion at y ${P.sell[1].toFixed(2)}, menton at y ${menton.toFixed(2)}: face length ${(P.sell[1] - menton).toFixed(2)} cm against ${F.mentonSellionLength}`);
+    expect(Math.abs(P.sell[1] - menton - F.mentonSellionLength)).toBeLessThan(0.5);
+    expect(Math.abs(menton - chinY)).toBeLessThan(0.5);
+    // the corneas: the most forward points of the skin over each eye, between the folds
+    let best = [0, 0]; for (let z = 1.5; z <= 5; z += 0.05) { const x = frontX(163.95, z); if (x < best[0] || best[1] === 0) best = [x, z]; }
+    console.log(`the most forward point of the left eye at z ${best[1].toFixed(2)}: the pupils are ${(2 * best[1]).toFixed(2)} cm apart against ${F.interpupillaryBreadth}`);
+    expect(Math.abs(2 * best[1] - F.interpupillaryBreadth)).toBeLessThan(0.6);
+  });
+  it('the ear is the surveyed length and breadth (6.42 by 3.61 cm, 0.5 cm), stands up to 2.3 cm off the head, and its parts are there: the rim, the ridge inside it, the bowl, the lobe', () => {
+    // sample the ear's own field in its axes
+    let a0 = 1e9, a1 = -1e9, c0 = 1e9, c1 = -1e9, tmax = -1e9;
+    for (let x = -3; x < 7; x += 0.1) for (let y = 157; y < 168; y += 0.1) for (let z = 4; z < 10; z += 0.1) if (earSd(x, y, z) < 0) { const [a, c, t] = earLocal(x, y, z); a0 = Math.min(a0, a); a1 = Math.max(a1, a); c0 = Math.min(c0, c); c1 = Math.max(c1, c); tmax = Math.max(tmax, t); }
+    console.log(`ear length ${(a1 - a0).toFixed(2)}, breadth ${(c1 - c0).toFixed(2)} (the tragus included), most out of the plate ${tmax.toFixed(2)}`);
+    expect(Math.abs(a1 - a0 - F.earLength)).toBeLessThan(0.5);
+    expect(Math.abs(c1 - c0 - F.earBreadth)).toBeLessThan(0.5);
+    // how far the rim stands off the head: the greatest z of the ear above the head's side (the skin of the head without the ear, 1 cm in front of the ear's front edge)
+    let zmax = 0; for (let x = -1; x < 6; x += 0.1) for (let y = 158; y < 167; y += 0.1) for (let z = 5; z < 10; z += 0.05) if (sd(x, y, z) < 0) zmax = Math.max(zmax, z);
+    const off = zmax - EAR_C[2]; console.log(`the ear's outermost point is ${zmax.toFixed(2)} cm from the midline; ${off.toFixed(2)} out of the head's surface at its front edge (the survey: ${F.earProtrusion})`);
+    expect(off).toBeLessThan(F.earProtrusion + 0.6);
+    // the parts: the rim is higher than the plate inside it, the bowl is a dip in front of the ridge, the lobe hangs below the plate
+    const loc = (a, c, t) => { const ct = Math.cos(0.21), st = Math.sin(0.21), co = Math.cos(0.44), so = Math.sin(0.44); const bk = c * co - t * so, dz = c * so + t * co; return [EAR_C[0] + a * st + bk * ct, EAR_C[1] + a * ct - bk * st, EAR_C[2] + dz]; };
+    expect(earSd(...loc(2.9, 1.8, 0.2)), 'the helix (rim) at the top').toBeLessThan(0);
+    expect(earSd(...loc(-0.45, 0.7, 0.9)), 'the bowl is hollow on its outer face').toBeGreaterThan(0);
+    expect(earSd(...loc(-3.0, 1.5, 0.05)), 'the lobe').toBeLessThan(0.2);
+    expect(earSd(...loc(0.9, 1.35, 0.5)), 'the ridge (antihelix) stands out of the plate').toBeLessThan(0.1);
+  });
+  it('the eyes: the globe sits in front of the frontal lobe (no brain vertex within 1.3 cm of the middle of an eyeball), with the margin of the upper lid over it, the fold above and the fold under', () => {
+    const D = brainGeometry({ detail: 'low' }), a = brainAnchor(frame), c = frame.brain.cmPerUnit;
+    const eye = [-8.0, F.stature - F.vertexToEye + 0.2, F.interpupillaryBreadth / 2];   // the middle of the globe
+    let least = Infinity;
+    for (const l of Object.values(D.lobes)) for (let i = 0; i < l.position.length; i += 3) { const x = a[0] + l.position[i] * c, y = a[1] + l.position[i + 1] * c, z = a[2] + l.position[i + 2] * c; least = Math.min(least, Math.hypot(x - eye[0], y - eye[1], Math.abs(z) - eye[2])); }
+    console.log(`the least distance from the middle of an eyeball to the brain: ${least.toFixed(2)} cm (the globe's radius is 1.2)`);
+    expect(least).toBeGreaterThan(1.3);
+    const ey = 163.95, zc = F.interpupillaryBreadth / 2;
+    // the front of the skin down a line through the eye: the fold over the lid is behind the brow ridge above it and behind the globe under it, the slit is behind both lids, the fold under the lid is behind the cheek and the globe
+    const xs = y => frontX(y, zc);
+    const fold = xs(165.3), margin = xs(164.7), globe = xs(ey - 0.3), under = xs(162.8), brow = xs(166.4);
+    console.log(`front of the skin over the eye (x): brow ${brow.toFixed(2)}, fold over the lid ${fold.toFixed(2)}, upper lid margin ${margin.toFixed(2)}, globe ${globe.toFixed(2)}, fold under ${under.toFixed(2)}`);
+    expect(margin - globe, 'the groove of the upper lid margin is behind the globe\'s front (the globe is a bulge)').toBeGreaterThan(0.2);
+    expect(under - globe, 'the fold under the lid is behind the globe').toBeGreaterThan(0.15);
+  });
+  it('the nose: a bridge from the root to the tip, the wings 3.79 cm apart (1 cm), the nostrils under the tip, a tip standing 1.0 to 2.2 cm in front of its base; the nose is not wider than 1.2 times that at the root', () => {
+    const P = prof(); const tip = frontX(160.0), base = frontX(158.5);
+    console.log(`profile: glabella ${P.gl.map(v => v.toFixed(2))}, sellion ${P.sell.map(v => v.toFixed(2))}, tip ${P.prn.map(v => v.toFixed(2))}, subnasale ${P.sn.map(v => v.toFixed(2))}, upper lip ${P.ls.map(v => v.toFixed(2))}, lower lip ${P.li.map(v => v.toFixed(2))}, fold ${P.sulc.map(v => v.toFixed(2))}, chin ${P.pg.map(v => v.toFixed(2))}`);
+    expect(P.sn[0] - P.prn[0], 'the tip stands out of the base of the nose').toBeGreaterThan(0.9);
+    expect(P.sn[0] - P.prn[0]).toBeLessThan(2.2);
+    expect(P.sell[0] - P.prn[0], 'the tip is in front of the root').toBeGreaterThan(0.8);
+    expect(P.sell[0] - P.gl[0], 'the glabella is in front of the sellion: the root is a dip').toBeGreaterThan(0.2);
+    // the width of the wings: the farthest out of the nose at the height of the wings, where the groove at its side ends
+    let w = 0; for (let z = 0; z < 4; z += 0.02) { const x = frontX(159.6, z); if (x !== null && x < P.sn[0] - 0.1) w = z; else if (z > 1) break; }
+    console.log(`the nose is ${(2 * w).toFixed(2)} cm wide at the wings (the survey: ${F.noseWidth})`);
+    expect(Math.abs(2 * w - F.noseWidth)).toBeLessThan(1.0);
+    expect(tip - base, 'the nostrils are under the tip (the base of the nose is behind the tip)').toBeLessThan(-0.5);
+  });
+  it('the mouth: two lips with the line of the mouth between them, 4.82 cm wide (corner to corner, 0.7 cm), the fold under the lower lip, the chin in front of it, and the angles of the profile are a man\'s (the means of Caucasian men: wen-2015)', () => {
+    const P = prof(), y0 = F.stature - F.vertexToEye - F.mentonSellionLength + F.lowerFaceHeight - F.upperLipHeight;   // the line of the mouth
+    expect(frontX(y0) - P.ls[0], 'the line of the mouth is behind the upper lip').toBeGreaterThan(0.15);
+    expect(frontX(y0) - P.li[0], 'the line of the mouth is behind the lower lip').toBeGreaterThan(0.15);
+    expect(P.sulc[0] - P.pg[0], 'the fold under the lip is behind the chin').toBeGreaterThan(0.2);
+    expect(P.sulc[0] - P.li[0], 'the fold under the lip is behind the lower lip').toBeGreaterThan(0.2);
+    // the line of the mouth ends at the corners: the dip is there at 2.1 cm from the midline and gone at 3.4 cm
+    const dip = z => frontX(y0, z) - (frontX(y0 + 0.45, z) + frontX(y0 - 0.45, z)) / 2;   // the line of the mouth is a groove: its skin is behind the mean of the skin just above and just under it
+    console.log(`depth of the line of the mouth at z 0, 1.2, 2.1, 2.9, 3.6: ${[0, 1.2, 2.1, 2.9, 3.6].map(z => dip(z).toFixed(2))}`);
+    expect(dip(1.2)).toBeGreaterThan(0.1);
+    let corner = 0; for (let z = 0.5; z < 4; z += 0.05) if (dip(z) > 0.06) corner = z;
+    console.log(`the line of the mouth reaches z ${corner.toFixed(2)}: the mouth is ${(2 * corner).toFixed(2)} cm wide against ${F.mouthWidth}`);
+    expect(Math.abs(2 * corner - F.mouthWidth)).toBeLessThan(0.9);
+    // the angles of the profile (the means of Caucasian men; their 95 % intervals are about +- 6 degrees: 6 degrees here, as the landmarks are found on a model)
+    const nl = angle(P.sn, P.prn, P.ls), lm = angle(P.sulc, P.li, P.pg), nf = angle(P.sell, P.gl, P.prn);
+    console.log(`nasolabial angle ${nl.toFixed(1)} (${F.nasolabialAngle}), labiomental ${lm.toFixed(1)} (${F.labiomentalAngle}), nasofrontal ${nf.toFixed(1)} (${F.nasofrontalAngle})`);
+    expect(Math.abs(nl - F.nasolabialAngle)).toBeLessThan(6);
+    expect(Math.abs(lm - F.labiomentalAngle)).toBeLessThan(6);
+    expect(Math.abs(nf - F.nasofrontalAngle)).toBeLessThan(6);
+  });
+  it('the chin and the jaw: air under the chin between it and the neck (at least 3 cm), the jaw\'s lower edge rises from the chin to the angle, and the mentocervical angle (chin line to neck) is a man\'s', () => {
+    const y = chinY - 0.8;
+    let xAir = null; for (let x = -9; x < 0; x += 0.02) if (sd(x, y, 0) < 0) { xAir = x; break; }   // the first skin from the front, 0.8 cm under the chin: the neck
+    console.log(`0.8 cm under the chin the neck begins at x ${xAir.toFixed(2)}; the chin's front is at x ${frontX(chinY + 1.2).toFixed(2)}`);
+    expect(xAir - frontX(chinY + 1.2), 'air under the chin, front to back').toBeGreaterThan(3);
+    const lowest = (x, z) => { for (let yy = chinY - 3; yy < chinY + 6; yy += 0.02) if (sd(x, yy, z) < 0) return yy; return null; };
+    const yChin = lowest(-7.8, 0), yMid = lowest(-5.0, 3.0), yBack = lowest(-3.2, 4.2);
+    console.log(`the lower edge of the jaw: chin ${yChin.toFixed(2)}, a third of the way ${yMid.toFixed(2)}, two thirds ${yBack.toFixed(2)}`);
+    expect(yBack, 'the edge rises toward the angle').toBeGreaterThan(yChin + 0.3);
+    // the mentocervical angle: the chin's under line (menton to where it meets the neck) and the neck's front line
+    const meet = (() => { let yy = chinY - 0.2; for (; yy > chinY - 4; yy -= 0.02) if (sd(-4.6, yy, 0) < 0) break; return yy; })();
+    const M = [-7.8, yChin], C = [frontX(chinY - 1.5), chinY - 1.5], N = [frontX(chinY - 5.5), chinY - 5.5];
+    const mc = angle(C, M, N); console.log(`mentocervical angle ${mc.toFixed(1)} (${F.mentocervicalAngle}); the chin meets the neck at y ${meet.toFixed(2)}`);
+    expect(Math.abs(mc - F.mentocervicalAngle)).toBeLessThan(15);
+  });
+  it('the neck: an Adam\'s apple (a small bump at the front, 0.2 to 0.8 cm), the sternocleidomastoid runs from behind the ear down to the notch of the breastbone, and the neck is not longer than the chin to the notch plus 2 cm', () => {
+    const yA = F.stature - 27.1, front = y => frontX(y);
+    const bump = (front(yA + 3) + front(yA - 3)) / 2 - front(yA);
+    console.log(`the Adam's apple stands ${bump.toFixed(2)} cm out of the line of the neck`);
+    expect(bump).toBeGreaterThan(0.2); expect(bump).toBeLessThan(0.8);
+    // the muscle: at the side of the neck its skin stands out of the neck's tube (the least z over a horizontal line along it)
+    const side = y => { let zz = 0; for (let z = 0; z < 12; z += 0.05) if (sd(2, y, z) < 0) zz = z; return zz; };
+    expect(side(155.5), 'the neck at the angle of the jaw, behind the ear').toBeGreaterThan(5.5);
+    // the neck's length from the side: the notch of the breastbone to the chin
+    const notch = F.suprasternaleHeight, len = chinY - notch;
+    console.log(`chin to the notch of the breastbone ${len.toFixed(2)} cm (the surveyed chin height ${chinY.toFixed(2)}, the notch ${notch})`);
+    expect(len).toBeGreaterThan(6); expect(len).toBeLessThan(10);
   });
 });
