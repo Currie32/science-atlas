@@ -173,11 +173,11 @@ const FACE_GLOBE = [-8.0, 163.95, F_PUPIL, 1.2, 1.2, 1.2], FACE_CORNEA = [-8.35,
 // the relief: bumps (+) and folds (-) along the skin, as a height over the face [y, z, ...]. 'e': an oval [cy, cz, ry, rz, h]; 'l': a line along points [[y, z], ...] with half width w and height h.
 const FACE_RELIEF = [
   // the eye (left: mirrored), the lids and their folds
-  ['e', 163.95, F_PUPIL, 1.2, 1.7, 0.2],                                                                   // the globe under the lids
-  ['l', [[165.15, 1.9], [165.4, 3.0], [165.25, 4.4], [164.55, 5.1]], 0.8, -0.22],                            // the fold over the upper lid
-  ['l', [[163.85, 1.7], [164.15, 2.6], [164.25, 3.4], [164.1, 4.3], [163.9, 4.85]], 0.38, -0.3],          // the slit between the lids
-  ['l', [[162.9, 2.1], [162.75, 3.2], [162.85, 4.5]], 0.75, -0.16],                                          // the fold under the lower lid
-  ['l', [[166.0, 0.9], [166.4, 2.2], [166.5, 3.5], [166.0, 4.9]], 1.0, 0.3],                              // the brow ridge
+  ['e', 163.95, F_PUPIL, 1.2, 1.7, 0.3],                                                                   // the globe under the lids
+  ['l', [[165.15, 1.9], [165.4, 3.0], [165.25, 4.4], [164.55, 5.1]], 0.8, -0.3],                            // the fold over the upper lid
+  ['l', [[163.85, 1.7], [164.15, 2.6], [164.25, 3.4], [164.1, 4.3], [163.9, 4.85]], 0.4, -0.4],          // the slit between the lids
+  ['l', [[162.9, 2.1], [162.75, 3.2], [162.85, 4.5]], 0.75, -0.22],                                          // the fold under the lower lid
+  ['l', [[166.0, 0.9], [166.4, 2.2], [166.5, 3.5], [166.0, 4.9]], 1.0, 0.4],                              // the brow ridge
   ['e', 165.5, 0, 1.0, 1.3, 0.2],                                                                          // the glabella
   ['e', 164.4, 0, 0.9, 1.0, -0.4],                                                                          // the dip at the root of the nose
   ['e', 161.3, 5.0, 1.5, 1.8, 0.2],                                                                        // the cheekbone
