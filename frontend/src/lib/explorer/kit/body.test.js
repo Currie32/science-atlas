@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { bodyFrame, bodySd, headFrame, brainAnchor, FIG, BRAIN_UNITS, BRAIN_CM_PER_UNIT, headCover, coveringAt, headRadius, shBasis, HEAD_SH, SH_L } from './body.js';
+import { bodyFrame, bodySd, headFrame, brainAnchor, FIG, BRAIN_UNITS, BRAIN_CM_PER_UNIT, coveringAt, headRadius, HEAD_SH, SH_L } from './body.js';
 import { brainGeometry, HEMI_CM_PER_UNIT, CEREBELLUM_AT } from './brain.js';
 import { tubeSd } from './sdf.js';
 import BODY from '../../../knowledge/figures/body.json';
