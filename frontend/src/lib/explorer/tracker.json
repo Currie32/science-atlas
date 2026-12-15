@@ -87,6 +87,15 @@
       "step": "live",
       "activity": "Live (first pass): fingers with pads, nails, creases and a relaxed curl; thumb on the thenar pad; five separate toes; rounder heel. Feet still wedge-like: second pass 6s5b",
       "updated": "15 Dec 2026"
+    },
+    {
+      "id": "p6-s5b",
+      "title": "Feet and ankles, second pass (6s5b)",
+      "plan": "plans/whole-body/6s5b-feet.md",
+      "summary": "After 6s5's first pass the feet still read as wedges with a squared heel and peg toes, and a thin ring circles each lower leg. Find the ring's cause; build the foot from its bones out (heel, arch, ball, malleoli, Achilles); real toes. Before 6s6.",
+      "step": "live",
+      "activity": "Second pass merged: lower-leg ring fixed (foot bound step at 13.5 cm); foot from oval sections with domed arch, low rolled outer border, round heel, thick curled toes, smooth nails. Still plain: lateral wall and instep relief, faint nails, subtle Achilles",
+      "updated": "15 Dec 2026"
     }
   ],
   "queue": [
@@ -110,14 +119,6 @@
       "title": "Whole-body top level (phase 6)",
       "summary": "The body's outline with the brain hung inside the head at true size, and a simple outer shape for every organ where it belongs, replaced as each slice is built (v1 phase 1).",
       "plan": "plans/PLAN-whole-body.md"
-    },
-    {
-      "id": "p6-s5b",
-      "parent": "p6",
-      "area": "explore",
-      "title": "Feet and ankles, second pass (6s5b)",
-      "summary": "After 6s5's first pass the feet still read as wedges with a squared heel and peg toes, and a thin ring circles each lower leg. Find the ring's cause; build the foot from its bones out (heel, arch, ball, malleoli, Achilles); real toes. Before 6s6.",
-      "plan": "plans/whole-body/6s5b-feet.md"
     },
     {
       "id": "p6-s6",
