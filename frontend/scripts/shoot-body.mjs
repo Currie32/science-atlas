@@ -53,6 +53,8 @@ const V = {
   kneeinner: [[-34, 52, -0.4], [0, 52, 6]], kneeinnerb: [[34, 52, -0.4], [0, 52, 6]], thighback: [[105, 78, 20], [0, 78, 0]], leg3q: [[-90, 48, 70], [0, 46, 8]], leg3qb: [[90, 48, 70], [0, 46, 8]],
   legside: [[0, 46, 200], [0, 46, 8]], legfront: [[-190, 46, 8], [0, 46, 8]],
   // 6s11: looking up between the thighs from the front and from behind, at the crotch; and the crotch from the side, close
+  // 6s12: the lower back raked from low behind (looking up the spine) and from behind and the side, close (the profile of the erector columns)
+  backrakeup: [[130, 70, 0], [0, 108, 0]], backrake3q: [[70, 104, -70], [0, 104, 0]],
   crotchup: [[-70, 66, 0], [0, 86, 0]], crotchupb: [[70, 66, 0], [0, 86, 0]], crotchside: [[0, 86, 60], [0, 86, 0]], crotchlow: [[-90, 50, 3], [0, 86, 0]],
 };
 const names = (process.env.VIEWS || Object.keys(V).join(',')).split(',');
