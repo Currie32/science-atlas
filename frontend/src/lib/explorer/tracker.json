@@ -165,6 +165,14 @@
       "plan": "plans/whole-body/6s10-shoulders-back.md"
     },
     {
+      "id": "p6-s11",
+      "parent": "p6",
+      "area": "explore",
+      "title": "The crotch at its surveyed height (6s11)",
+      "summary": "The legs part at about 79 cm, not at the surveyed 84.6 cm: the torso's bottom fills the gap between the thighs. Narrow the lower torso to the midline so the thighs part at the crotch height; the stacked rectus steps in profile if small.",
+      "plan": "plans/whole-body/6s11-crotch.md"
+    },
+    {
       "id": "p6-real",
       "parent": "p6",
       "area": "explore",
