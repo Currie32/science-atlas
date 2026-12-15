@@ -258,7 +258,7 @@ function armPiece(P0, dir, tE, F, s) {
   const tW = tE + F.forearmLength;
   // sections [t, half width across, half depth in front, half depth behind, centre across, centre in front], t from the joint centre
   const rows = [
-    [-1.5, 4.6, 4.6, 4.6, 0, 0], [0.0, 5.0, 5.0, 5.0, 0, 0],   // the loft starts inside the deltoid and the shoulder girdle (its flat end is hidden there)
+    [0.0, 4.8, 4.9, 4.9, 0, 0],   // the loft starts inside the deltoid and the shoulder girdle (its flat end is hidden there; 1.5 cm higher it cut a sliver at the shoulder's top)
     [5.0, 4.4, 4.6, 4.6, 0, 0], [10.0, 4.8, 3.9, 3.9, 0, 0], [15.0, 5.5, 3.7, 3.7, 0, 0],
     [20.0, 5.5, 3.7, 3.8, 0, 0], [25.0, 4.4, 3.6, 3.8, 0, 0],
   ];
@@ -278,9 +278,9 @@ function armPiece(P0, dir, tE, F, s) {
     el(25.0, -2.9, 1.0, 4, 1.4, 1.6, 1.0),         // the brachialis, inner side
     el(25.0, 3.0, 1.0, 4, 1.3, 1.5, 1.0),          // the brachialis, outer side
     el(E + 0.8, -0.1, -3.2, 1.6, 1.8, 1.9, 0.7),   // the olecranon: a blunt point behind the elbow
-    el(E - 1.6, -3.5, -0.6, 1.6, 1.2, 1.3, 1.0),   // the medial epicondyle (inner side)
-    el(E - 1.6, 3.2, -0.5, 1.3, 0.8, 1.1, 0.8),    // the lateral epicondyle (fainter)
-    el(E + 7, -1.9, 0.3, 8, 2.9, 3.2, 1.8),        // the flexor mass (inner side)
+    el(E - 1.2, -3.5, -0.5, 1.0, 0.7, 0.8, 1.3),   // the medial epicondyle (inner side): a small blunt knob about 1.5 cm across, blending into the flexor mass
+    el(E - 1.2, 3.3, -0.4, 0.9, 0.5, 0.7, 1.1),    // the lateral epicondyle (fainter)
+    el(E + 9, -1.9, 0.3, 10.5, 2.6, 3.1, 2.2),     // the flexor mass (inner side): long, so it swells gradually below the epicondyle
     el(E + 6, 2.3, 1.8, 8.5, 2.6, 2.9, 1.8),       // the brachioradialis (outer, in front)
     el(E + 8, 1.5, -2.0, 8.5, 2.7, 3.0, 1.8),      // the extensor mass (outer, behind)
     el(E + 25.0, -0.3, -2.9, 1.2, 1.0, 0.8, 0.9),  // the ulna's head (little-finger side, behind)
@@ -288,8 +288,8 @@ function armPiece(P0, dir, tE, F, s) {
   ];
   // hollows [same]: carved out
   const carves = [
-    el(E + 0.5, -0.2, 4.6, 3.0, 2.4, 1.7, 1.2),    // the cubital fossa, in front of the elbow
-    el(E + 11, -1.5, -3.6, 9, 0.5, 0.5, 1.2),      // the furrow along the ulna between the flexors and the extensors
+    el(E + 0.8, -0.2, 4.9, 3.2, 2.6, 1.7, 2.0),    // the cubital fossa, in front of the elbow
+    el(E + 16, -1.5, -3.9, 8, 0.7, 0.7, 2.4),    // the furrow along the ulna between the flexors and the extensors (it starts well below the olecranon and fades in)
   ];
   // the deltoid: the three heads [t, u, q, half sizes, blend], united with the shoulder girdle (not with the arm), tapering to a point on the outside
   const deltoid = [
@@ -319,7 +319,7 @@ function ovalSd(u, q, ru, rf, rb, cu, cq) {
 export function armSd(x, y, az, A) {
   const [t, u, q] = armLocal(x, y, az, A), s = A.s;
   const rad = Math.hypot(u, q);
-  if (t < -8 * s || t > A.tEnd + 6 * s || rad > 16 * s) return Math.max(-1.5 * s - t, t - A.tEnd, rad - 7 * s);   // far away: a lower bound of the distance (the loft starts at t = -1.5 and its sections and muscles stay within 7 cm of the axis), always over 5 cm here
+  if (t < -8 * s || t > A.tEnd + 6 * s || rad > 16 * s) return Math.max(-s - t, t - A.tEnd, rad - 7 * s);   // far away: a lower bound of the distance (the loft starts at t = 0 and its sections and muscles stay within 7 cm of the axis), always over 5 cm here
   const L = A.loft, t0 = L.K[0][0], t1 = A.tEnd, tc = t < t0 ? t0 : t > t1 ? t1 : t;
   const o = armLoftAt(L, tc);
   let d = ovalSd(u, q, o[0], o[1], o[2], o[3], o[4]);
@@ -612,7 +612,8 @@ function torsoCoreSd(x, y, az, T) {
 // the torso: the core with the reliefs on it, then the muscles (ellipsoids lying on the core's wall) and the ridges and grooves (tubes along it)
 function torsoSd(x, y, az, T) {
   const d0 = torsoCoreSd(x, y, az, T);
-  if (d0 > 8 || y < T.y0 - 6 || y > T.y1 + 6) return d0;
+  // (6s8: the shortcut was at 8 cm; the collarbone and trapezius muscles reach farther from the core than that near the shoulder top, where the field jumped by 0.3 cm and left a crease)
+  if (d0 > 12 || y < T.y0 - 6 || y > T.y1 + 6) return d0;
   let d = d0;
   if (d0 < 6 && d0 > -4 && y > T.y0 && y < T.y1) {
     const xW = T.core(y, _tp)[2], u = x - xW, mF = sstep(0.5 - u / 9), mB = 1 - mF;

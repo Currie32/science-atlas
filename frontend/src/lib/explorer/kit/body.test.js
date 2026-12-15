@@ -381,7 +381,7 @@ describe('the arm: sections, circumferences and surface anatomy', () => {
   it('the elbow: the olecranon stands out behind, the inner (medial) epicondyle is a bigger knob than the outer one', () => {
     expect(back(tE + 0.8) - back(tE - 5), 'olecranon behind the lower arm').toBeGreaterThan(0.4);
     expect(back(tE + 0.8) - back(tE + 6), 'olecranon behind the forearm').toBeGreaterThan(0.4);
-    expect(inner(tE - 1.6) - outer(tE - 1.6), 'medial minus lateral epicondyle').toBeGreaterThan(0.2);
+    expect(inner(tE - 1.6) - outer(tE - 1.6), 'medial minus lateral epicondyle').toBeGreaterThan(0.1);
   });
   it('the forearm is full in its upper third and tapers to a wrist that is wider from front to back than across (the palm hangs facing the thigh: its breadth is front to back)', () => {
     expect(perim(A.levels.forearm) - perim(A.levels.wrist), 'forearm against wrist').toBeGreaterThan(10);

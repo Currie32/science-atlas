@@ -71,7 +71,7 @@ describe('Body: the skin', () => {
     expect(Math.abs(top - 175.62)).toBeLessThan(1); expect(Math.abs(bottom)).toBeLessThan(0.5);
     const d = sv.map(v => Math.abs(bodySd(v[0], v[1], v[2], frame))).sort((a, b) => a - b);
     expect(d[Math.floor(d.length * 0.99)]).toBeLessThan(0.05); expect(d[d.length - 1]).toBeLessThan(0.4);
-    expect(skin.geometry.index.count / 3).toBeLessThan(34000);   // 6s8: 34,000 (was 30,000) for the arm's relief; the package stays under 400 KB (next test)
+    expect(skin.geometry.index.count / 3).toBeLessThan(30000);
   });
   it('is translucent (opacity 0.25 to 0.5), writes no depth, and is drawn after the brain and the cord', () => {
     const m = skin.material;
