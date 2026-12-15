@@ -3267,6 +3267,27 @@
    "verified": "2026-11-29"
   },
   {
+   "id": "source:wen-2015",
+   "kind": "source",
+   "label": "Wen YF et al. (2015) Inter-Ethnic/Racial Facial Variations: A Systematic Review and Bayesian Meta-Analysis of Photogrammetric Studies",
+   "type": "article",
+   "authors": [
+    "Wen YF",
+    "Wong HM",
+    "Lin R",
+    "Yin G",
+    "McGrath C"
+   ],
+   "title": "Inter-Ethnic/Racial Facial Variations: A Systematic Review and Bayesian Meta-Analysis of Photogrammetric Studies",
+   "container": "PLOS ONE",
+   "year": 2015,
+   "volume": "10",
+   "pages": "e0134525",
+   "doi": "10.1371/journal.pone.0134525",
+   "url": "https://doi.org/10.1371/journal.pone.0134525",
+   "verified": "2026-12-15"
+  },
+  {
    "id": "source:west-1994",
    "kind": "source",
    "label": "West MJ et al. (1994) Differences in the pattern of hippocampal neuronal loss in normal ageing and Alzheimer's disease",
