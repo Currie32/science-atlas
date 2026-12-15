@@ -52,6 +52,8 @@ const V = {
   // 6s9: the legs: the inner side of the left knee from in front of and behind the gap between the thighs, the thigh from behind, the leg from the front and back three-quarter sides, the whole leg from the outer side
   kneeinner: [[-34, 52, -0.4], [0, 52, 6]], kneeinnerb: [[34, 52, -0.4], [0, 52, 6]], thighback: [[105, 78, 20], [0, 78, 0]], leg3q: [[-90, 48, 70], [0, 46, 8]], leg3qb: [[90, 48, 70], [0, 46, 8]],
   legside: [[0, 46, 200], [0, 46, 8]], legfront: [[-190, 46, 8], [0, 46, 8]],
+  // 6s11: looking up between the thighs from the front and from behind, at the crotch; and the crotch from the side, close
+  crotchup: [[-70, 66, 0], [0, 86, 0]], crotchupb: [[70, 66, 0], [0, 86, 0]], crotchside: [[0, 86, 60], [0, 86, 0]], crotchlow: [[-90, 50, 3], [0, 86, 0]],
 };
 const names = (process.env.VIEWS || Object.keys(V).join(',')).split(',');
 const W = 1100, H = 820;

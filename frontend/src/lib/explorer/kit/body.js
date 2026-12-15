@@ -1076,7 +1076,7 @@ function torsoPiece(F, s) {
     relief: prepRelief(TORSO_RELIEF, s),
     // ellipsoids [cx, cy, cz, rx, ry, rz, blend] united with the torso (the gluteal mass), and carved out of it (the cleft between the buttocks)
     solids: [[7.4, F.trochanterionHeight + 1.5, 7.4, 5.6, 8.6, 6.6, 3.6], [3.5, 99.0, 12.6, 4.5, 5.5, 4.0, 3.0], [-4.0, 140.6, 14.0, 3.4, 3.2, 3.8, 2.2], [7.3, F.cervicaleHeight - 1.2, 0, 1.2, 2.6, 1.2, 1.8]].map(e => e.map(v => v * s)),
-    carves: [],
+    carves: [[1.0, 79.7, 0, 20.0, 6.0, 3.0, 1.2]].map(e => e.map(v => v * s)),
   };
   T.muscles = TORSO_MUSCLES.map(M => buildMuscle(T, M, s));
   T.ridges = TORSO_RIDGES.map(G => buildTube(T, G, s, false));
