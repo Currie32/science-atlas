@@ -22,6 +22,8 @@ export const FIG = {
   bicepsCircumference: 35.81, forearmCircumference: 31.01, wristCircumference: 17.59,
   upperArmLength: 33.52, forearmLength: 26.79, handLength: 19.33, handBreadth: 8.83, footLength: 27.12, footBreadth: 10.19, bimalleolarBreadth: 7.48,
   mentonSellionLength: 12.26, vertexToEye: 11.38, headHeight: 23.64,
+  // the men's brain, in vivo MRI (xiang-2019, Table 1): the brain's scale is set so that its width is brainWidth
+  brainWidth: 13.71, brainLength: 17.82, brainHeight: 11.95,
   // the coverings of the brain (step 6s6): the scalp, the skull by bone, and the dura, arachnoid and CSF between the skull and the brain
   scalpThickness: 0.553, scalpThicknessSide: 0.8, skullThicknessFrontal: 0.772, skullThicknessParietal: 0.748, skullThicknessTemporal: 0.477,
   skullThicknessOccipital: 0.878, subarachnoidGap: 0.2,
@@ -60,7 +62,7 @@ export function coveringAt(cv, qx, qy, qz, half) {
 // that radius round every vertex of the built brain), smoothed by the series into a rounded skull. The coefficients are made from the built brain
 // (kit/brain.js brainGeometry low) by scripts/fit-head.mjs, and kit/body.test.js checks that every vertex of the brain is still covered.
 export const SH_L = 10;
-export const HEAD_SH = [31.46114, 0.14494, 0.27724, -2.04158, -0.17429, 1.8751, -0.07656, -0.04666, -0.23919, 0.39415, -0.19507, 0.31009, -0.02388, -0.47596, 0.09558, 0.29193, -0.4063, 0.07613, 0.38469, -0.01647, -0.00237, 0.05275, 0.19299, -0.20241, -0.18996, -0.05234, -0.04924, -0.07502, -0.09076, 0.01032, 0.20262, 0.03713, 0.03041, -0.01912, 0.09621, -0.02018, 0.01061, -0.11829, -0.05544, -0.01595, -0.02837, 0.05214, -0.09333, 0.02397, -0.03485, 0.0816, 0.03941, -0.00681, 0.06194, -0.02154, -0.02188, 0.08242, -0.0462, 0.00437, -0.03257, -0.04464, 0.03743, -0.00825, -0.02432, 0.05262, -0.04874, -0.02395, 0.02544, -0.01424, -0.00929, 0.024];
+export const HEAD_SH = [30.83313, 0.13936, 0.2745, -1.99078, -0.17268, 1.83307, -0.07581, -0.04413, -0.23367, 0.3843, -0.19154, 0.30182, -0.02217, -0.46296, 0.09237, 0.28501, -0.39616, 0.07384, 0.37401, -0.0146, -0.0033, 0.05116, 0.18843, -0.19697, -0.18495, -0.05215, -0.04689, -0.07369, -0.08731, 0.00966, 0.19624, 0.03643, 0.03054, -0.0198, 0.09386, -0.01991, 0.00968, -0.11449, -0.05367, -0.0164, -0.028, 0.0515, -0.09141, 0.02337, -0.03381, 0.07916, 0.03751, -0.00657, 0.06067, -0.02135, -0.02145, 0.08018, -0.04463, 0.00396, -0.03166, -0.04305, 0.03693, -0.00835, -0.02398, 0.05121, -0.04718, -0.02369, 0.02419, -0.01289, -0.00894, 0.02388];
 const SH_N = (SH_L + 1) * (SH_L + 2) / 2;
 const shBuf = new Float64Array(SH_N), shCm = new Float64Array(SH_L + 2);
 // the basis at the unit direction (ux, uy, uz): the normalised associated Legendre functions of the angle from the up axis, times cos(m azimuth)
@@ -99,7 +101,7 @@ export function headRadius(ux, uy, uz, sh = HEAD_SH) {
 // (the cortex sets every side: frontal pole x, temporal lobe y lowest, frontal lobe y highest, occipital pole x highest, parietal z widest;
 // the cerebellum lies inside); body.test.js measures it again and fails if brain.js changes it.
 export const BRAIN_UNITS = { min: [-7.1223, -5.3959, 0], max: [6.9924, 4.4274, 5.6209] };
-export const BRAIN_CM_PER_UNIT = 1.25;   // = HEMI_CM_PER_UNIT of kit/brain.js (checked by body.test.js)
+export const BRAIN_CM_PER_UNIT = 1.2196;   // = HEMI_CM_PER_UNIT of kit/brain.js and VIEWS.brain.unit * 100 (checked by body.test.js); the brain's width 2 * BRAIN_UNITS.max[2] units is then FIG.brainWidth, the measured width of a man's brain
 
 const TAU = Math.PI * 2;
 const sstep = t => { t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t); };

@@ -3159,5 +3159,23 @@
     "url": "https://doi.org/10.1002/lio2.218",
     "verified": "2026-12-15",
     "note": "Crossref title checked 2026-12-15. Full text read (PubMed Central PMC6302726). 120 adults aged 18 to 85 (49 % men); the scalp over the temporo-parietal skull (70 mm from the ear canal, 60 degrees from the Frankfurt plane) measured directly with a needle under anaesthesia: a mean of 8 mm in the third decade of life falling to 5 mm in the ninth; no difference between the sexes (P = 0.482). Used for the scalp over the side of the head (it includes the temporalis muscle's fascia and the temporal fat)."
+  },
+  "xiang-2019": {
+    "id": "xiang-2019",
+    "type": "article",
+    "authors": [
+      "Xiang L",
+      "Crow TJ",
+      "Roberts N"
+    ],
+    "title": "Cerebral torque is human specific and unrelated to brain size",
+    "container": "Brain Structure and Function",
+    "year": 2019,
+    "volume": "224",
+    "pages": "1141-1150",
+    "doi": "10.1007/s00429-018-01818-0",
+    "url": "https://doi.org/10.1007/s00429-018-01818-0",
+    "verified": "2026-12-15",
+    "note": "Crossref title checked 2026-12-15. Full text read (PubMed Central PMC6499874). In vivo MRI (3 T and 1.5 T, 1 mm voxels) of 91 healthy adults (52 men, 39 women, mean age 33.5 years); the length, height and width of the smallest box round the smooth outer surface of the cerebrum (the sulci closed), in native space (the scaling of the registration undone). Table 1, whole cerebral surface, men: length 178.2 +- 7.1 mm, height 119.5 +- 4.7 mm, width 137.1 +- 4.6 mm (women 170.5, 115.3, 129.9; all 174.9, 117.7, 134.0). Used for the size of the brain at both levels."
   }
 }

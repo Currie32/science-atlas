@@ -9,7 +9,7 @@
 //  - the skin: the outline of kit/body.js (the means of 4082 men, ANSUR II, `gordon-2014`), meshed (skin.js), translucent;
 //  - the brain: the brain level's own generator (kit/brain.js brainGeometry, detail 'low': the cortex within 1 mm of the smooth
 //    surface the high detail has), the left hemisphere once; the runtime draws the right one as a mirror. The brain level's origin is at
-//    BRAIN_AT, one brain unit is 1.25 cm (anchor.js);
+//    BRAIN_AT, one brain unit is 1.2196 cm (anchor.js);
 //  - the spinal cord (anchor.js): from the lower end of the brainstem to the tip of the conus medullaris, 42.3 cm along the curve.
 //
 // Names, texts, sources and standard ids of the parts are in src/knowledge/parts/body.json; this file only says which objects each part

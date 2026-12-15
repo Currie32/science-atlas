@@ -36,6 +36,10 @@ describe('the brain box is the built brain', () => {
   it('BRAIN_UNITS is the extent of the low-detail cortex (to 0.001 unit), and the cerebellum lies inside it', () => {
     for (let k = 0; k < 3; k++) { expect(Math.abs(lo[k] - BRAIN_UNITS.min[k]), 'min ' + k).toBeLessThan(1e-3); expect(Math.abs(hi[k] - BRAIN_UNITS.max[k]), 'max ' + k).toBeLessThan(1e-3); }
     expect(BRAIN_CM_PER_UNIT).toBe(HEMI_CM_PER_UNIT);
+    // the scale is the measured width of a man's brain (xiang-2019, Table 1: 137.1 mm, in vivo MRI of 52 men): the width of the built cortex in cm; the length and the height within one standard deviation of the same table (178.2 +- 7.1 and 119.5 +- 4.7 mm)
+    expect(Math.abs(2 * BRAIN_UNITS.max[2] * BRAIN_CM_PER_UNIT - F.brainWidth)).toBeLessThan(0.005);
+    expect(Math.abs((BRAIN_UNITS.max[0] - BRAIN_UNITS.min[0]) * BRAIN_CM_PER_UNIT - F.brainLength)).toBeLessThan(0.71);
+    expect(Math.abs((BRAIN_UNITS.max[1] - BRAIN_UNITS.min[1]) * BRAIN_CM_PER_UNIT - F.brainHeight)).toBeLessThan(0.47);
     const cl = [1e9, 1e9, 1e9], ch = [-1e9, -1e9, -1e9], at = [4.35 * 1.21 - 1.2, -2.75 * 1.27, 0];   // CEREBELLUM_AT
     for (let i = 0; i < D.cerebellum.position.length; i += 3) for (let k = 0; k < 3; k++) { const v = D.cerebellum.position[i + k] + at[k]; cl[k] = Math.min(cl[k], v); ch[k] = Math.max(ch[k], v); }
     for (let k = 0; k < 3; k++) { expect(cl[k], 'cerebellum min ' + k).toBeGreaterThanOrEqual(BRAIN_UNITS.min[k] - 1e-3); expect(ch[k], 'cerebellum max ' + k).toBeLessThanOrEqual(BRAIN_UNITS.max[k] + 1e-3); }
@@ -100,7 +104,7 @@ describe('the head is built round the brain (step 6s6)', () => {
     expect(worst).toBeGreaterThanOrEqual(-0.04);   // the surface is sampled every 0.25 cm
     for (const v of Object.values(by)) expect(v).toBeGreaterThanOrEqual(-0.04);
   });
-  it('the head against the survey: its length and breadth are printed; the length is within 1 cm and the breadth 0 to 2 cm over the survey\'s mean (the brain\'s 14.05 cm and its coverings), the top is the top of the head', () => {
+  it('the head against the survey: its length and breadth are printed; the length is within 1 cm and the breadth 0 to 2 cm over the survey\'s mean (the brain\'s measured width and its coverings), the top is the top of the head', () => {
     let xa = Infinity, xb = -Infinity, zw = 0, top = -Infinity;
     for (const p of surf) { xa = Math.min(xa, p[0]); xb = Math.max(xb, p[0]); zw = Math.max(zw, Math.abs(p[2])); top = Math.max(top, p[1]); }
     // the skull and scalp of the dome (the face and the neck are blended on in bodySd; the length at the brow is in the head test below)
@@ -308,8 +312,8 @@ describe('body outline', () => {
     }
     console.log(`the box's ellipsoid is at least ${worst.toFixed(2)} cm inside the skin (the cortex itself, which does not fill the box's corners, is tested above to the sourced coverings)`);
     expect(worst, 'the ellipsoid of the box and the middle of its faces').toBeGreaterThanOrEqual(1.0);
-    expect(h.size[0]).toBeGreaterThan(17.5); expect(h.size[0]).toBeLessThan(17.8); expect(h.size[1]).toBeGreaterThan(12.2); expect(h.size[1]).toBeLessThan(12.4);
-    expect(h.size[2]).toBeGreaterThan(14); expect(h.size[2]).toBeLessThan(14.1);
+    expect(h.size[0]).toBeGreaterThan(17.1); expect(h.size[0]).toBeLessThan(17.3); expect(h.size[1]).toBeGreaterThan(11.9); expect(h.size[1]).toBeLessThan(12.1);
+    expect(h.size[2]).toBeGreaterThan(13.7); expect(h.size[2]).toBeLessThan(13.72);   // 17.2 x 12.0 x 13.7 cm: the width is the measured one
     expect(F.stature - h.max[1]).toBeCloseTo(h.cover.top, 6);   // the top of the brain is the covering of the top (scalp, parietal bone, CSF layer) under the top of the head
     expect(h.max[1]).toBeLessThan(F.stature);
   });

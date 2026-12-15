@@ -2,11 +2,11 @@
  "format": 1,
  "levels": {
   "body": {
-   "dir": "body.9a16e3de8f",
-   "hash": "9a16e3de8f",
+   "dir": "body.529352beb4",
+   "hash": "529352beb4",
    "bytes": {
-    "manifest": 10954,
-    "data": 291984
+    "manifest": 11695,
+    "data": 292503
    },
    "place": {
     "id": "body",
@@ -1028,7 +1028,7 @@
       -2.413,
       2.13
      ],
-     "radius": 0.4258687629773435
+     "radius": 0.4364840551998027
     },
     "fitWidth": 12.5,
     "timeline": {

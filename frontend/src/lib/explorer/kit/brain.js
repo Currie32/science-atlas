@@ -1,6 +1,6 @@
 // The brain's shape and geometry as pure data (step 6b): the places/brain.js level and, from step 6c, the body level both build the
 // brain from this module, so zooming from the body into the brain shows the same object. It makes typed arrays only, no Mesh and no
-// material. 1 unit is about 1.25 cm (HEMI_CM_PER_UNIT).
+// material. 1 unit is 1.2196 cm (HEMI_CM_PER_UNIT).
 import * as THREE from 'three';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { makeNoise3 } from './noise.js';
@@ -20,7 +20,11 @@ export const A0 = 6.0, B0 = 3.45, Cz = 5.7;
 export const A = A0 * SX, B = B0 * SY;   // the smooth hemisphere's half length and half height, in units
 export const C0 = [0, 0.1 * SY, 0];
 export const K = Cz / CZ_OLD;   // every z inside the hemisphere (hippocampus, entorhinal, cerebellum) and the fold noise's z scale with this
-export const HEMI_CM_PER_UNIT = 1.25;
+// The scale (step 6s6): the built cortex is 11.24 units wide (both hemispheres), and a man's brain is 137.1 mm wide (xiang-2019: in vivo MRI of 52 men,
+// the smooth outer surface of the cerebrum, Table 1), so one unit is 137.1 mm / 11.24 units = 12.196 mm. The length (17.2 cm) and the height (12.0 cm) then
+// come out within one standard deviation of the same table's 178 +- 7 mm and 119.5 +- 4.7 mm. The same number is BRAIN_CM_PER_UNIT of kit/body.js
+// and VIEWS.brain.unit * 100 of places/layout.js: the brain is the same size at the brain level and inside the body.
+export const HEMI_CM_PER_UNIT = 1.2196;
 export const U_T = new THREE.Vector3(-0.3, -0.85, 0.45).normalize();   // the temporal bulge's direction in the old frame
 
 // polylines in the lateral (x, y) plane, in the old frame (the folds are sampled there), and stretched to the built hemisphere

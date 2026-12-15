@@ -11,7 +11,7 @@ function view(pos, target, unit) {
 export const VIEWS = {
   // The whole body: 1 unit = 1 cm, the body's axes (y up, front -x, left +z, feet at y = 0). The camera looks at the middle of the body from its left (+z) and a little from the front (-x), 3.25 m away, with about 2.05 m in view.
   body: view([-93.4, 97.3, 311.2], [0, 88, 0], 0.01),
-  brain: view([0.0, -0.1, 21], [0.0, -1.3, 0], 0.0125),
+  brain: view([0.0, -0.1, 21], [0.0, -1.3, 0], 0.012196),   // 1.2196 cm a unit: HEMI_CM_PER_UNIT of kit/brain.js (checked by places/brain.width.test.js)
   hippocampus: view([0.9, 0.15, 14], [-0.31, -0.55, 0], 1.2e-3),   // face-on to the cut across the body (see levels/hippocampus/bake.js)
   neurons: view([0, -0.5, 25], [0, -0.5, 0], 30e-6),
   neuron: view([40, 200, 1310], [10, 185, 0], 1e-6),

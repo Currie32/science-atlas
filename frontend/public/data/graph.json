@@ -3319,6 +3319,25 @@
    "verified": "2026-11-13"
   },
   {
+   "id": "source:xiang-2019",
+   "kind": "source",
+   "label": "Xiang L et al. (2019) Cerebral torque is human specific and unrelated to brain size",
+   "type": "article",
+   "authors": [
+    "Xiang L",
+    "Crow TJ",
+    "Roberts N"
+   ],
+   "title": "Cerebral torque is human specific and unrelated to brain size",
+   "container": "Brain Structure and Function",
+   "year": 2019,
+   "volume": "224",
+   "pages": "1141-1150",
+   "doi": "10.1007/s00429-018-01818-0",
+   "url": "https://doi.org/10.1007/s00429-018-01818-0",
+   "verified": "2026-12-15"
+  },
+  {
    "id": "source:yildiz-2004",
    "kind": "source",
    "label": "Yildiz A et al. (2004) Kinesin Walks Hand-Over-Hand",
