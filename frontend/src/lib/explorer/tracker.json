@@ -105,6 +105,15 @@
       "step": "live",
       "activity": "Arms merged: oval loft with biceps, triceps, elbow, forearm masses, flat wrist, three-headed deltoid; wrist ticks and shoulder-top creases fixed. Still: upper arm plain from the side, deltoid heads not visible, a few flipped-triangle specks (6s10)",
       "updated": "15 Dec 2026"
+    },
+    {
+      "id": "p6-s6",
+      "title": "A real head round a real brain (6s6)",
+      "plan": "plans/whole-body/6s6-head.md",
+      "summary": "Owner 14 Dec, answer to head-shape: follow the realistic principle. The brain keeps its sourced size; the head is built round it with the real (sourced) thickness of scalp, skull and coverings and a skull's rounding, even if a little larger than the ANSUR mean. After 6s5.",
+      "step": "live",
+      "activity": "Head merged: brain scaled to a measured adult man's (Xiang 2019) at both levels, skull and scalp built round it with sourced coverings. Still: 1.27 cm wider than ANSUR, a little bulb-like over the old face",
+      "updated": "15 Dec 2026"
     }
   ],
   "queue": [
@@ -128,14 +137,6 @@
       "title": "Whole-body top level (phase 6)",
       "summary": "The body's outline with the brain hung inside the head at true size, and a simple outer shape for every organ where it belongs, replaced as each slice is built (v1 phase 1).",
       "plan": "plans/PLAN-whole-body.md"
-    },
-    {
-      "id": "p6-s6",
-      "parent": "p6",
-      "area": "explore",
-      "title": "A real head round a real brain (6s6)",
-      "summary": "Owner 14 Dec, answer to head-shape: follow the realistic principle. The brain keeps its sourced size; the head is built round it with the real (sourced) thickness of scalp, skull and coverings and a skull's rounding, even if a little larger than the ANSUR mean. After 6s5.",
-      "plan": "plans/whole-body/6s6-head.md"
     },
     {
       "id": "p6-s7",
