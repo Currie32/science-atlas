@@ -3084,5 +3084,80 @@
     "url": "https://doi.org/10.1038/sj.sc.3101538",
     "verified": "2026-12-14",
     "note": "15 embalmed adults: the transverse diameter of the cord is largest at C5 and falls to T8; the cervical and lumbar enlargements show in the transverse diameters; segment C5 has the largest cross-section, 75.0 mm2. Read in the abstract (Europe PMC). Used for the enlargements of the cord."
+  },
+  "thulung-2019": {
+    "id": "thulung-2019",
+    "type": "article",
+    "authors": [
+      "Thulung S",
+      "Ranabhat K",
+      "Bishokarma S",
+      "Gongal DN"
+    ],
+    "title": "Morphometric Measurement of Cranial Vault Thickness: A Tertiary Hospital Based Study",
+    "container": "Journal of Nepal Medical Association",
+    "year": 2019,
+    "volume": "57",
+    "pages": "215",
+    "doi": "10.31729/jnma.3949",
+    "url": "https://doi.org/10.31729/jnma.3949",
+    "verified": "2026-12-15",
+    "note": "Crossref title checked 2026-12-15. Full text read (PubMed Central PMC8827567). 100 patients aged 15 to 50 years with a normal head CT (51 men, 49 women); thickness of the whole bone (both tables and the diploe) measured on axial CT slices: frontal bone midway between the coronal suture and the nasion, parietal at the parietal eminence, temporal in its front part, occipital midway between the mastoid and the internal occipital protuberance. Men (Table 1, mean): frontal 7.72 mm, parietal 7.48 mm, temporal 4.77 mm, occipital 8.78 mm. Used for the skull thickness by region."
+  },
+  "deng-2015": {
+    "id": "deng-2015",
+    "type": "article",
+    "authors": [
+      "Deng ZD",
+      "Lisanby SH",
+      "Peterchev AV"
+    ],
+    "title": "Effect of Anatomical Variability on Electric Field Characteristics of Electroconvulsive Therapy and Magnetic Seizure Therapy: A Parametric Modeling Study",
+    "container": "IEEE Transactions on Neural Systems and Rehabilitation Engineering",
+    "year": 2015,
+    "volume": "23",
+    "pages": "22-31",
+    "doi": "10.1109/TNSRE.2014.2339014",
+    "url": "https://doi.org/10.1109/TNSRE.2014.2339014",
+    "verified": "2026-12-15",
+    "note": "Crossref title checked 2026-12-15. Full text read (PubMed Central PMC4289667). Table I, nominal adult male head model: scalp 5.53 mm (the weighted mean of adult measurements of Hori et al. and Lupin and Gardiner, which were not read), skull 6.50 mm (the mean of the frontal, parietal and occipital bone of Li et al.'s CT of living people, not read), CSF layer 3.00 mm (a model value, no source given in the text). Used for the scalp thickness of the top, front and back of the head, and as a cross-check of the skull and the CSF layer."
+  },
+  "abdi-2024": {
+    "id": "abdi-2024",
+    "type": "article",
+    "authors": [
+      "Abdi H",
+      "Mirani A",
+      "Jafari R"
+    ],
+    "title": "Quantitative assessment of traumatic brain injury risk in diverse age groups of females: Insights from computational biomechanics",
+    "container": "Heliyon",
+    "year": 2024,
+    "volume": "10",
+    "pages": "e31123",
+    "doi": "10.1016/j.heliyon.2024.e31123",
+    "url": "https://doi.org/10.1016/j.heliyon.2024.e31123",
+    "verified": "2026-12-15",
+    "note": "Crossref title checked 2026-12-15. Full text read (PubMed Central PMC11109875). A finite element head model of a healthy young man built from CT scans (scalp, skull, CSF, brain); Table 1: CSF thickness 2 mm. A modelling value, not a measurement. Used for the layer of cerebrospinal fluid and meninges between the brain and the skull."
+  },
+  "ungar-2018": {
+    "id": "ungar-2018",
+    "type": "article",
+    "authors": [
+      "Ungar OJ",
+      "Amit U",
+      "Cavel O",
+      "Oron Y",
+      "Handzel O"
+    ],
+    "title": "Age-dependent variations of scalp thickness in the area designated for a cochlear implant receiver stimulator",
+    "container": "Laryngoscope Investigative Otolaryngology",
+    "year": 2018,
+    "volume": "3",
+    "pages": "496-499",
+    "doi": "10.1002/lio2.218",
+    "url": "https://doi.org/10.1002/lio2.218",
+    "verified": "2026-12-15",
+    "note": "Crossref title checked 2026-12-15. Full text read (PubMed Central PMC6302726). 120 adults aged 18 to 85 (49 % men); the scalp over the temporo-parietal skull (70 mm from the ear canal, 60 degrees from the Frankfurt plane) measured directly with a needle under anaesthesia: a mean of 8 mm in the third decade of life falling to 5 mm in the ninth; no difference between the sexes (P = 0.482). Used for the scalp over the side of the head (it includes the temporalis muscle's fascia and the temporal fat)."
   }
 }

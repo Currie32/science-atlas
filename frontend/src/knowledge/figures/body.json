@@ -334,23 +334,65 @@
    "source": "gordon-2014",
    "where": "derived: vertexToEye plus mentonSellionLength (the sellion is taken to be at eye level; about 0.5 cm uncertain)",
    "derived": true
+  },
+  {
+   "id": "scalpThickness",
+   "name": "Scalp thickness over the top, front and back of the head",
+   "value": 0.553,
+   "unit": "cm",
+   "source": "deng-2015",
+   "where": "Table I, nominal adult male head model: 5.53 mm (the weighted mean of adult measurements)"
+  },
+  {
+   "id": "scalpThicknessSide",
+   "name": "Scalp thickness over the side of the head (temporo-parietal), young adults",
+   "value": 0.8,
+   "unit": "cm",
+   "source": "ungar-2018",
+   "where": "mean of 8 mm in the third decade of life (needle measurement, both sexes alike)"
+  },
+  {
+   "id": "skullThicknessFrontal",
+   "name": "Skull thickness, frontal bone",
+   "value": 0.772,
+   "unit": "cm",
+   "source": "thulung-2019",
+   "where": "Table 1, men (n = 51), mean: 7.72 mm, on CT"
+  },
+  {
+   "id": "skullThicknessParietal",
+   "name": "Skull thickness, parietal bone (at the parietal eminence)",
+   "value": 0.748,
+   "unit": "cm",
+   "source": "thulung-2019",
+   "where": "Table 1, men (n = 51), mean: 7.48 mm, on CT"
+  },
+  {
+   "id": "skullThicknessTemporal",
+   "name": "Skull thickness, temporal bone (squama, front part)",
+   "value": 0.477,
+   "unit": "cm",
+   "source": "thulung-2019",
+   "where": "Table 1, men (n = 51), mean: 4.77 mm, on CT"
+  },
+  {
+   "id": "skullThicknessOccipital",
+   "name": "Skull thickness, occipital bone",
+   "value": 0.878,
+   "unit": "cm",
+   "source": "thulung-2019",
+   "where": "Table 1, men (n = 51), mean: 8.78 mm, on CT"
+  },
+  {
+   "id": "subarachnoidGap",
+   "name": "Space between the skull and the brain (dura, arachnoid, cerebrospinal fluid)",
+   "value": 0.2,
+   "unit": "cm",
+   "source": "abdi-2024",
+   "where": "Table 1, young male head model built from CT: CSF thickness 2 mm (a model value)"
   }
  ],
  "noSource": [
-  {
-   "id": "scalpSkullGap",
-   "value": 1.0,
-   "unit": "cm",
-   "noSource": true,
-   "note": "The gap from the top of the brain to the top of the head (scalp, skull, meninges); the plan says about 0.5 to 1 cm. No source was found (the CT papers found give thicknesses only in their full text, which was not available)."
-  },
-  {
-   "id": "minGap",
-   "value": 0.5,
-   "unit": "cm",
-   "noSource": true,
-   "note": "The smallest gap the test accepts between the brain and the outline anywhere; the plan figure."
-  },
   {
    "id": "armAbduction",
    "value": 15,
@@ -375,6 +417,14 @@
    "source": "winter-2009",
    "where": "as quoted in PMC4014438; the book was not read",
    "note": "Elbow to wrist. The survey figure used here (radiale to stylion) is 0.153 of stature."
+  },
+  {
+   "id": "headCoveringsNominalMale",
+   "value": 1.503,
+   "unit": "cm",
+   "source": "deng-2015",
+   "where": "Table I, nominal adult male head model: scalp 5.53 + skull 6.50 + CSF 3.00 mm",
+   "note": "The whole covering of the brain in a spherical head model, 15.03 mm. The figures here (scalp 5.53, parietal bone 7.48, CSF 2.0) give 15.0 mm over the top of the head: the same."
   }
  ]
 }
