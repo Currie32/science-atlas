@@ -524,7 +524,7 @@ describe('the face (step 6s7): its surveyed figures, the features of a man\'s fa
     const off = zmax - EAR_C[2]; console.log(`the ear's outermost point is ${zmax.toFixed(2)} cm from the midline; ${off.toFixed(2)} out of the head's surface at its front edge (the survey: ${F.earProtrusion})`);
     expect(off).toBeLessThan(F.earProtrusion + 0.6);
     // the parts: the rim is higher than the plate inside it, the bowl is a dip in front of the ridge, the lobe hangs below the plate
-    const loc = (a, c, t) => { const ct = Math.cos(0.21), st = Math.sin(0.21), co = Math.cos(0.38), so = Math.sin(0.38); const bk = c * co - t * so, dz = c * so + t * co; return [EAR_C[0] + a * st + bk * ct, EAR_C[1] + a * ct - bk * st, EAR_C[2] + dz]; };
+    const loc = (a, c, t) => { const ct = Math.cos(0.21), st = Math.sin(0.21), co = Math.cos(0.44), so = Math.sin(0.44); const bk = c * co - t * so, dz = c * so + t * co; return [EAR_C[0] + a * st + bk * ct, EAR_C[1] + a * ct - bk * st, EAR_C[2] + dz]; };
     expect(earSd(...loc(2.9, 1.8, 0.2)), 'the helix (rim) at the top').toBeLessThan(0);
     expect(earSd(...loc(-0.45, 0.7, 0.9)), 'the bowl is hollow on its outer face').toBeGreaterThan(0);
     expect(earSd(...loc(-3.0, 1.5, 0.05)), 'the lobe').toBeLessThan(0.2);

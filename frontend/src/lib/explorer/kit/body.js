@@ -167,7 +167,7 @@ const FACE_ARCH = { P: [-5.0, 161.6, 5.0, -3.0, 161.9, 5.7, 0.0, 162.4, 6.1, 1.8
 const FACE_NOSE = { P: [-8.7, F_SELL - 0.2, 0, -9.2, 162.4, 0, -9.55, 160.9, 0, -9.85, 159.95, 0], R: [0.55, 0.8, 0.95, 1.2] };
 const FACE_COLUMELLA = { P: [-9.7, 159.85, 0, -8.9, F_SN + 0.45, 0], R: [0.7, 0.6] };
 const FACE_WING = [-9.0, F_SN + 0.7, F_NOSE - 0.7, 1.1, 0.85, 0.7];   // [cx, cy, cz, rx, ry, rz], the ala (wing) of the nose, a little behind the tip
-const FACE_NOSTRIL = [-9.15, F_SN - 0.05, 0.85, 0.5, 0.85, 0.45];   // a vertical oval under the tip: the nostril opens downward
+const FACE_NOSTRIL = [-9.8, F_SN + 0.2, 0.85, 0.5, 0.72, 0.45];   // a vertical oval under the tip: the nostril opens downward
 // the eye: the globe (24 mm: shape) and its cornea sit behind the lids in the socket; the lids are the folds in FACE_RELIEF
 const FACE_GLOBE = [-8.0, 163.95, F_PUPIL, 1.25, 1.3, 1.4], FACE_CORNEA = [-8.4, 163.95, F_PUPIL, 0.9, 0.7, 0.7];
 // the relief: bumps (+) and folds (-) along the skin, as a height over the face [y, z, ...]. 'e': an oval [cy, cz, ry, rz, h]; 'l': a line along points [[y, z], ...] with half width w and height h.
@@ -203,7 +203,7 @@ const bumpL = (y, z, f) => {
 };
 // the ear: a thin plate with its rim (helix), the ridge inside it (antihelix, with its two arms), the bowl (concha) with the tragus in front of it and the lobe under it.
 // Local axes: a up the ear (tilted back 12 degrees), c from the front edge to the back, t out of the head (the plate stands 25 degrees off the head at its back edge).
-export const EAR_C = [1.1, 162.5, 6.45], EAR_TILT = 0.21, EAR_OUT = 0.38;
+export const EAR_C = [1.1, 162.5, 6.45], EAR_TILT = 0.21, EAR_OUT = 0.44;
 export const earLocal = (x, y, z) => {
   const dx = x - EAR_C[0], dy = y - EAR_C[1], dz = z - EAR_C[2];
   const ct = Math.cos(EAR_TILT), st = Math.sin(EAR_TILT), co = Math.cos(EAR_OUT), so = Math.sin(EAR_OUT);
@@ -216,15 +216,15 @@ const EAR_HELIX = (() => {
   for (let i = 0; i <= 18; i++) { const u = i / 18, f = 0.1 + 1.3 * Math.PI * u; P.push(0.2 + 2.75 * Math.sin(f), 1.7 - 1.5 * Math.cos(f), 0.2 + 0.15 * Math.sin(Math.PI * u)); R.push(0.24 + 0.12 * Math.sin(Math.PI * Math.min(1, u * 1.6 + 0.1))); }
   return { P, R };
 })();
-const EAR_ANTI = { P: [-1.3, 1.0, 0.2, 0.0, 1.25, 0.34, 0.9, 1.35, 0.38, 1.7, 0.95, 0.3, 2.3, 0.85, 0.2], R: [0.3, 0.32, 0.32, 0.3, 0.26] };
-const EAR_ANTI2 = { P: [0.9, 1.35, 0.38, 1.5, 1.85, 0.32, 2.0, 2.15, 0.24], R: [0.32, 0.28, 0.26] };
+const EAR_ANTI = { P: [-1.3, 1.0, 0.2, 0.0, 1.25, 0.34, 0.9, 1.35, 0.38, 1.7, 0.95, 0.3, 2.3, 0.85, 0.2], R: [0.36, 0.4, 0.4, 0.36, 0.3] };
+const EAR_ANTI2 = { P: [0.9, 1.35, 0.38, 1.5, 1.85, 0.32, 2.0, 2.15, 0.24], R: [0.4, 0.34, 0.3] };
 export function earSd(x, y, z) {
   const [a, c, t] = earLocal(x, y, z);
   let d = ellipsoid(a, c, t, 0.2, 1.7, 0.0, 2.6, 1.4, 0.3);                                        // the plate
   d = smin(d, tubeSd(a, c, t, EAR_HELIX.P, EAR_HELIX.R), 0.2);                                         // the rim
   d = smin(d, tubeSd(a, c, t, EAR_ANTI.P, EAR_ANTI.R), 0.2);                                          // the ridge inside, with its two arms
   d = smin(d, tubeSd(a, c, t, EAR_ANTI2.P, EAR_ANTI2.R), 0.2);
-  d = smin(d, ellipsoid(a, c, t, -2.3, 1.5, 0.05, 0.85, 0.95, 0.5), 0.6);                             // the lobe
+  d = smin(d, ellipsoid(a, c, t, -2.3, 1.5, 0.05, 0.8, 0.9, 0.5), 0.3);                             // the lobe
   d = smax(d, -ellipsoid(a, c, t, -0.45, 0.7, 0.55, 0.95, 0.62, 0.5), 0.2);                           // the bowl (concha)
   d = smin(d, ellipsoid(a, c, t, -0.3, 0.15, 0.4, 0.5, 0.3, 0.34), 0.2);                             // the tragus in front of the bowl
   return d;
