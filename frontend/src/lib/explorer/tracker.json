@@ -132,6 +132,15 @@
       "step": "live",
       "activity": "Legs merged: oval loft with quadriceps, vastus medialis teardrop, hamstrings; kneecap on its tendons with hollows; both calf heads, soleus, shin crest; Achilles between hollows; circumferences within 1 cm. Still: thigh relief soft, the legs part at 79 cm (torso step), heel faceted",
       "updated": "15 Dec 2026"
+    },
+    {
+      "id": "p6-s10",
+      "title": "Shoulder line and shoulder blades (6s10)",
+      "plan": "plans/whole-body/6s10-shoulders-back.md",
+      "summary": "Review 15 Dec: a hard seam-like line across the shoulders, shoulder blades like raised plates, the navel a knob. Remove the seam at its cause; soft shoulder blades; navel as a hollow.",
+      "step": "live",
+      "activity": "Shoulder seam gone (its causes: a field step at the arm's cap and the relief mask's stepped slope); soft shoulder blades with a spine ridge, no rim",
+      "updated": "15 Dec 2026"
     }
   ],
   "queue": [
@@ -155,14 +164,6 @@
       "title": "Whole-body top level (phase 6)",
       "summary": "The body's outline with the brain hung inside the head at true size, and a simple outer shape for every organ where it belongs, replaced as each slice is built (v1 phase 1).",
       "plan": "plans/PLAN-whole-body.md"
-    },
-    {
-      "id": "p6-s10",
-      "parent": "p6",
-      "area": "explore",
-      "title": "Shoulder line and shoulder blades (6s10)",
-      "summary": "Review 15 Dec: a hard seam-like line across the shoulders, shoulder blades like raised plates, the navel a knob. Remove the seam at its cause; soft shoulder blades; navel as a hollow.",
-      "plan": "plans/whole-body/6s10-shoulders-back.md"
     },
     {
       "id": "p6-s11",
