@@ -108,6 +108,13 @@ function nailOf(ch, s) {
   const o = [0, 1, 2].map(k => g.A[k] + g.d[k] * g.L * q - g.m[k] * (rk * 0.95));
   return { o, d: g.d, s: g.s, m: g.m, r: [Math.min(0.9 * s, g.L * 0.32), rb * 0.8, 0.17 * s] };
 }
+// the creases across the pad side of a digit at its joints (nodes 2 and 4 of a finger): thin ellipsoids [centre, frame d, s, m, half sizes] carved out
+function creasesOf(ch, nodes) {
+  return nodes.map(i => {
+    const g = ch.seg[i - 1], rb = g.r1[0], rp = g.r1[1];
+    return { o: [0, 1, 2].map(k => g.A[k] + g.d[k] * g.L + g.m[k] * rp * 1.03), d: g.d, s: g.s, m: g.m, r: [0.16, rb * 0.78, 0.17] };
+  });
+}
 // a finger: its MCP joint at (a0, b0, c0), segments lens, each segment turned from the one before by bends (degrees, toward the palm), the whole drifting sideways
 // by `lean` per unit length; sec = rows [half width, pad depth, back depth] for the 4 joints (MCP, PIP, DIP, tip); the shaft between two joints is thinner than its joints
 function finger(p0, lens, bendsDeg, lean, sec) {
@@ -148,12 +155,12 @@ function handPiece(wrist, u, F, s) {
   const fingers = spec.map(([name, a, b, f, lean, bd, sz, c0]) => {
     const L = Lmid * f, g = finger([a * s, b * s, c0 * s], prop.map(p => p * L * s), bd, lean, sec.map(r => k(r, sz)));
     const ch = chain(g.nodes, g.rows, [0, 0, 1]);
-    return { name, ch, nail: nailOf(ch, s * sz), a0: a * s, b0: b * s, sz };
+    return { name, ch, nail: nailOf(ch, s * sz), creases: creasesOf(ch, [2, 4]).map(cr => ({ ...cr, r: cr.r.map(v => v * s) })), a0: a * s, b0: b * s, sz };
   });
   // the thumb: its metacarpal inside the thenar pad, rising at the side of the palm, then two visible segments; it points forward (-b) and down the hand, its pad toward the
   // fingers (+b), its nail facing sideways (-b): a quarter turn from the fingers' nails
-  const tn = [[1.7, -2.0, 0.9], [3.5, -3.3, 1.4], [5.5, -4.7, 1.7], [7.4, -5.5, 1.9], [9.3, -6.1, 2.0], [10.8, -6.4, 2.0], [12.3, -6.6, 1.85]].map(p => p.map(v => v * s));
-  const tr = [[1.6, 1.3, 1.2], [1.5, 1.2, 1.1], [1.25, 1.1, 1.0], [1.08, 1.0, 0.88], [1.12, 1.0, 0.92], [1.02, 1.0, 0.58], [0.76, 0.86, 0.44]].map(r => r.map(v => v * s));
+  const tn = [[1.7, -1.6, 0.9], [3.5, -2.8, 1.4], [5.5, -4.4, 1.7], [7.4, -5.5, 1.9], [9.3, -6.1, 2.0], [10.8, -6.4, 2.0], [12.3, -6.6, 1.85]].map(p => p.map(v => v * s));
+  const tr = [[1.4, 1.2, 1.1], [1.35, 1.15, 1.05], [1.25, 1.1, 1.0], [1.08, 1.0, 0.88], [1.12, 1.0, 0.92], [1.02, 1.0, 0.58], [0.76, 0.86, 0.44]].map(r => r.map(v => v * s));
   const thumbCh = chain(tn, tr, [0, 0.92, 0.38]);
   return {
     o: [...wrist], u: [...u], w, HL, HB, s, yTop: wrist[1] + 3.5 * s,
@@ -202,7 +209,10 @@ export function handSd(x, y, az, H) {
   for (const e2 of H.webs) d = smin(d, ellipsoid(a, b, c, e2[0], e2[1], e2[2], e2[3], e2[4], e2[5]), e2[6]);
   for (const tn of H.tendons) d = smin(d, tubeSd(a, b, c, tn.P, tn.R), 0.9 * s);
   const hl = H.hollow; d = smax(d, -ellipsoid(a, b, c, hl[0], hl[1], hl[2], hl[3], hl[4], hl[5]), 1.0 * s);
-  for (const f of H.fingers) d = smin(smin(d, chainSd(a, b, c, f.ch), 0.25 * s), nailSd(a, b, c, f.nail), 0.12 * s);
+  for (const f of H.fingers) {
+    d = smin(smin(d, chainSd(a, b, c, f.ch), 0.25 * s), nailSd(a, b, c, f.nail), 0.12 * s);
+    for (const cr of f.creases) d = smax(d, -nailSd(a, b, c, cr), 0.1 * s);
+  }
   return smin(smin(d, chainSd(a, b, c, H.thumb), 0.5 * s), nailSd(a, b, c, H.thumbNail), 0.12 * s);
 }
 
