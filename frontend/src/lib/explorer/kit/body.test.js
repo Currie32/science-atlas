@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { bodyFrame, bodySd, headFrame, brainAnchor, FIG, BRAIN_UNITS, BRAIN_CM_PER_UNIT, coveringAt, headRadius, HEAD_SH, SH_L, EAR_C, earLocal, earSd } from './body.js';
+import { bodyFrame, bodySd, legSd, headFrame, brainAnchor, FIG, BRAIN_UNITS, BRAIN_CM_PER_UNIT, coveringAt, headRadius, HEAD_SH, SH_L, EAR_C, earLocal, earSd } from './body.js';
 import { brainGeometry, HEMI_CM_PER_UNIT, CEREBELLUM_AT } from './brain.js';
-import { tubeSd } from './sdf.js';
 import BODY from '../../../knowledge/figures/body.json';
 
 const frame = bodyFrame();
@@ -201,11 +200,11 @@ describe('body outline', () => {
     expect(sd(...at(tp[0], tp[1], tp[2]))).toBeLessThan(0);
   });
   it('the hand does not touch the thigh (at least 0.5 cm), and is not inside the trunk', () => {
-    const H = frame.pieces.hand, u = H.u, w = H.w, P = frame.pieces.leg;
+    const H = frame.pieces.hand, u = H.u, w = H.w;
     let least = Infinity;
     for (let a = -1; a < 20; a += 0.4) for (let b = -6; b < 6; b += 0.4) for (let c = -3; c < 4; c += 0.4) {
       const p = [H.o[0] + b, H.o[1] + a * u[1] + c * w[1], H.o[2] + a * u[2] + c * w[2]];
-      if (sd(...p) < 0.2 && p[1] < 100) least = Math.min(least, tubeSd(p[0], p[1], p[2], P.P, P.R));
+      if (sd(...p) < 0.2 && p[1] < 100) least = Math.min(least, legSd(p[0], p[1], Math.abs(p[2]), frame.scale));
     }
     expect(least).toBeGreaterThanOrEqual(0.5);
   });
@@ -254,6 +253,10 @@ describe('body outline', () => {
   });
   it('the ankle is smooth: nothing of the foot stops at a height (no ring round the leg, the foot piece that stopped at 13.5 cm left a step of 0.05 to 0.45 cm)', () => {
     const Fp = frame.pieces.foot;
+    // 6s9: the hollows beside the Achilles tendon (a local shape, at the back-outer and back-inner azimuths) may end between 9 and 31 cm, so a ring is now a step that
+    // shows at several azimuths at the same height: the front, side, back, inner and front-outer rays must stay smooth (second difference under 0.04 per 0.05 cm), and no
+    // height may step on 3 or more of the 6 rays together. (Before 6s9 all six rays had to be smooth.)
+    const bad = new Map(), strict = ['front', 'side', 'back', 'inner', 'front-outer'];
     for (const [name, a] of [['front', Math.PI], ['side', Math.PI / 2], ['back', 0], ['inner', -Math.PI / 2], ['front-outer', 3 * Math.PI / 4], ['back-outer', Math.PI / 4]]) {
       const r = [];
       for (let y = 9; y <= 31; y += 0.05) {
@@ -261,9 +264,14 @@ describe('body outline', () => {
         for (let i = 0; i < 34; i++) { const m = (lo + hi) / 2; if (sd(Fp.heelX - 4.9 + Math.cos(a) * m, y, Fp.z0 + Math.sin(a) * m) < 0) lo = m; else hi = m; }
         r.push(lo);
       }
-      let worst = 0; for (let i = 1; i < r.length - 1; i++) worst = Math.max(worst, Math.abs(r[i + 1] - 2 * r[i] + r[i - 1]));
-      expect(worst, `the surface along the ${name} of the leg between 9 and 31 cm`).toBeLessThan(0.04);
+      let worst = 0;
+      for (let i = 1; i < r.length - 1; i++) {
+        const d = Math.abs(r[i + 1] - 2 * r[i] + r[i - 1]); worst = Math.max(worst, d);
+        if (d > 0.04) { const k = Math.round(i / 4); bad.set(k, (bad.get(k) || 0) + 1); }   // (a step is counted in cells of 0.2 cm of height)
+      }
+      if (strict.includes(name)) expect(worst, `the surface along the ${name} of the leg between 9 and 31 cm`).toBeLessThan(0.04);
     }
+    for (const [k, n] of bad) expect(n, `rays that step together at ${(9 + k * 0.2).toFixed(1)} cm (a ring)`).toBeLessThan(3);
   });
   it('the toes have joints and nails: the big toe is the thickest, the nail plates stand proud of the toe, the fifth toe is turned in toward the fourth', () => {
     const Fp = frame.pieces.foot, z0 = Fp.z0, T = Fp.toes;
@@ -482,6 +490,53 @@ describe('the arm: sections, circumferences and surface anatomy', () => {
   it('the deltoid is a cap: deeper from front to back than the arm above the elbow, and its top is no higher than the shoulder point', () => {
     expect(front(6) + back(6) - (front(26) + back(26)), 'deltoid depth against the arm above the elbow').toBeGreaterThan(2);
     for (let z = 20; z <= 27; z += 1) expect(topAt(0, z, 135, 160), `shoulder top at z ${z}`).toBeLessThan(L.acromion[1] + 1.5);
+  });
+});
+
+// Step 6s9: the leg is a loft of oval sections with the muscles and the bones, not a tube. The sections are measured on the skin (bodySd) in a horizontal plane, from
+// the leg's axis point outward along rays until the first point outside (so the other leg, where the thighs are near each other, is never reached).
+describe('the leg: sections, circumferences and surface anatomy', () => {
+  const axisZ = y => y > F.kneeHeight ? 7.6 + 0.4 * (y - F.kneeHeight) / (F.trochanterionHeight - F.kneeHeight) : 7.2 + 0.4 * (y - 8.49) / (F.kneeHeight - 8.49);   // the legs' axis (bodyFrame: hip, knee, ankle)
+  // the distance from the axis to the skin along the angle a in the plane at height y (a = 0: toward the back (+x), pi/2: outward (+z))
+  const ext = (y, a, cx = 0.2) => { const cz = axisZ(y); let lo = 0, hi = 0; while (sd(cx + Math.cos(a) * hi, y, cz + Math.sin(a) * hi) < 0 && hi < 20) { lo = hi; hi += 0.1; } for (let k = 0; k < 20; k++) { const m = (lo + hi) / 2; if (sd(cx + Math.cos(a) * m, y, cz + Math.sin(a) * m) < 0) lo = m; else hi = m; } return lo; };
+  const perim = (y, n = 180) => { let P = 0, prev = null; for (let i = 0; i <= n; i++) { const a = i / n * 2 * Math.PI, r = ext(y, a), p = [Math.cos(a) * r, Math.sin(a) * r]; if (prev) P += Math.hypot(p[0] - prev[0], p[1] - prev[1]); prev = p; } return P; };
+  const back = (y, dz = 0) => { const cz = axisZ(y) + dz; let x = 0.2; while (sd(x, y, cz) < 0 && x < 20) x += 0.02; return x; };            // the skin behind the axis, at the side offset dz
+  const front = (y, dz = 0) => { const cz = axisZ(y) + dz; let x = 0.2; while (sd(x, y, cz) < 0 && x > -20) x -= 0.02; return x; };         // the skin in front
+  const levels = { upperThigh: 78, lowerThigh: 52.5 };   // shape: the level of the survey's thigh circumferences, 6.6 cm under the crotch (the legs part at 79 cm: the torso's rows begin at 80) and 3.3 cm over the middle of the kneecap
+  it('the circumferences of the upper thigh, the lower thigh, the calf (its fullest part) and the ankle (its narrowest part) are the surveyed ones (ANSUR II, 1 cm), measured on the skin', () => {
+    expect(Math.abs(perim(levels.upperThigh) - F.upperThighCircumference), `upper thigh ${perim(levels.upperThigh)}`).toBeLessThan(1);
+    expect(Math.abs(perim(levels.lowerThigh) - F.lowerThighCircumference), `lower thigh ${perim(levels.lowerThigh)}`).toBeLessThan(1);
+    let calf = 0, calfY = 0; for (let y = 28; y <= 44; y += 1) { const p = perim(y, 90); if (p > calf) { calf = p; calfY = y; } }
+    expect(Math.abs(calf - F.calfCircumference), `calf ${calf} at ${calfY}`).toBeLessThan(1);
+    let ankle = 1e9, ankleY = 0; for (let y = 10; y <= 20; y += 1) { const p = perim(y, 90); if (p < ankle) { ankle = p; ankleY = y; } }
+    expect(Math.abs(ankle - F.ankleCircumference), `ankle ${ankle} at ${ankleY}`).toBeLessThan(1);
+  });
+  it('the legs do not touch below 77 cm (the torso starts at 80): there is a gap on the midline at every height from the ankle up, and the inner thigh at 77 cm is off the midline', () => {
+    for (let y = 10; y <= 77; y += 1) expect(sd(0.1, y, 0), `a gap between the legs at ${y}`).toBeGreaterThan(0);
+    let gap = 0; for (let z = 0; z < 6; z += 0.02) { if (sd(0.2, 77, z) < 0) { gap = z; break; } } expect(gap, 'the inner thigh at 77 cm is off the midline').toBeGreaterThan(0.4);
+  });
+  it('the thigh is oval, deeper from front to back than across, and flatter on the inside than the outside', () => {
+    const y = 68, cz = axisZ(y);
+    expect(front(y) < -8 && back(y) > 7.5, 'depth of the thigh at 68 cm').toBe(true);
+    const depth = back(y) - front(y), width = ext(y, Math.PI / 2) + ext(y, -Math.PI / 2);
+    expect(depth - width, 'depth minus width at 68 cm').toBeGreaterThan(2);
+    expect(ext(y, Math.PI / 2) - ext(y, -Math.PI / 2), `the outer half is wider than the inner (centre ${cz})`).toBeGreaterThan(0.5);
+  });
+  it('the knee: the kneecap stands out in front, the patellar tendon runs down from it with a hollow on each side, the knee is wider than the leg above and below, and behind it is hollow (the popliteal fossa)', () => {
+    const cap = front(F.kneeHeight + 0.2, 0.3);
+    expect(front(44, 0.3) - cap, 'the kneecap stands in front of the tibia below it').toBeGreaterThan(0.8);
+    expect(front(45.5, 2.2) - front(45.5, 0.3), 'the patellar tendon stands in front of the leg beside it').toBeGreaterThan(1);
+    const w = y => ext(y, Math.PI / 2) + ext(y, -Math.PI / 2);
+    expect(w(F.kneeHeight) - w(58), 'the knee against the lower thigh').toBeGreaterThan(-0.5);
+    expect(back(56) - back(F.kneeHeight - 1.2), 'the hamstrings against the popliteal fossa').toBeGreaterThan(0.3);
+    expect(back(38) - back(F.kneeHeight - 1.2), 'the calf against the popliteal fossa').toBeGreaterThan(0.5);
+  });
+  it('the calf: a belly behind (the gastrocnemius, its inner head the bigger and lower), narrowing into the Achilles tendon, which stands out between two hollows above the heel; the front of the shin is straight', () => {
+    expect(back(36) - back(18), 'calf belly against the lower leg').toBeGreaterThan(2.8);
+    const y = 15, mid = back(y), side = Math.min(back(y, -2.3), back(y, 2.3));
+    expect(mid - side, 'the Achilles tendon against the leg beside it').toBeGreaterThan(0.5);
+    expect(Math.min(back(36, -2.4), back(36, 2.6)), 'both heads of the gastrocnemius stand out behind at 36 cm').toBeGreaterThan(6.5);
+    expect(Math.abs(front(40) - front(12)), 'the shin runs nearly straight (front edge, 40 cm against 12 cm)').toBeLessThan(2.5);
   });
 });
 
