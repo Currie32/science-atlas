@@ -34,6 +34,16 @@ The owner (15 Dec 2026, chat): "Update the plan and handoff to continue trying t
 ## Review log
 (Newest first. Each entry: date, run, the shots folder, the ranked faults, the steps made from them.)
 
+### 15 Dec 2026, scheduled run 2 (body `body.9697109538`, after 6s10 and 6s11)
+Shots: `.claude/worktrees/checks/shots/review-1215b/r-<view>.png` (87 views, 1100x820, see-through; git-ignored). Looked at in six montages (whole, head, trunk, arms, legs, feet). Ranked faults (D = default view, C = up close, X = close-up):
+1. D. **The lower back has a slot**: the erector muscles are two flat raised bars with hard edges that start and stop abruptly, a U-shaped rim either side of the spine (`back`, `backclose`, `backlow`, `back3q`); the latissimus a plateau with a rim (`back3ql`). → **6s12**.
+2. C. **Feet**: long flat wedges with a near-vertical heel (`footouter`, `ownerside`); from the front the toes are a row of separate small pegs on a broad flat plate (`footfront`); from behind the heel is a blocky slab and the far foot shows as a pointed wedge (`footback`, `heelclose`); a hard horizontal line where the leg meets the foot at the ankle top (`foottop`, `footfront`, `ankleouter`). Next foot step (6s13), not yet planned.
+3. C. **Hands**: fingers splayed and sausage-like, hooked like a claw at rest (`hand`, `handback`, `handpalm`); a dark speck on a fingertip (`hand`). Not yet a step.
+4. C. **Head**: still a little large and bulb-like over the neck from the front and back (`face`, `headback`; known); the eyes low in contrast. Known, waiting for a covering source.
+5. C. **Front of the deltoid** a proud round knob over the chest (`chest`, `chest3q`; 6s10's notes).
+6. C. **Rectus pads** as stacked steps in profile (`sideclose`; known).
+7. C. **Thigh gap** a narrow slit at the top (`crotchup`; 6s11's notes); thighs plain from the front.
+
 ### 15 Dec 2026, scheduled run (body `body.96b9e6dc8b`, after 6s5b)
 Shots: `.claude/worktrees/checks/shots/review-1215/r-<view>.png` (56 views, 1100x820, `detail: low`; git-ignored). New review views in `shoot-body.mjs`: `sider`, `front3qr`, `back3ql`, `headback`, `headtop`, `shoulder*`, `arm*`, `thigh*`, `hips`, `knee*`, `calf*`. Ranked faults (D = seen at the default view, C = up close, X = only in a close-up):
 1. D. **Arms are round pipes** from shoulder to wrist: no deltoid cap, biceps, triceps, elbow or forearm shape (`front`, `back`, `armfront`, `armside`, `armback`). → **6s8**.

@@ -175,6 +175,14 @@
       "plan": "plans/PLAN-whole-body.md"
     },
     {
+      "id": "p6-s12",
+      "parent": "p6",
+      "area": "explore",
+      "title": "The lower back (6s12)",
+      "summary": "Review 15 Dec (2): the erector muscles are two flat bars with hard edges, a slot in the lower back; the latissimus a plateau with a rim. Rounded tapering columns, fullest at the lumbar level, a soft spine furrow, a soft latissimus.",
+      "plan": "plans/whole-body/6s12-lower-back.md"
+    },
+    {
       "id": "p6-real",
       "parent": "p6",
       "area": "explore",
