@@ -18,7 +18,7 @@ The owner (15 Dec 2026, chat): "Update the plan and handoff to continue trying t
 - Package size: body data under 400 KB; skin triangles under the test's limit (raise the limit only with a reason in the plan).
 
 ## Known faults (seed list from the 14 to 15 Dec reviews; update as steps merge)
-- **Feet and ankles** (6s5b): from the side a wedge with a squared heel; peg-like lesser toes; no visible arch; a thin ring round each lower leg at about y 23 to 24 (cause unknown, already live before 6s5).
+- **Feet and ankles** (after 6s5b, merged 15 Dec, `body.96b9e6dc8b`): the ring round the lower leg is fixed (it was the foot's far bound, a step at y 13.5), the top view and toes read as a foot. Still: from the outside the foot is long and a little wedge-like with a near-vertical heel back; no relief over the instep (tendons, metatarsal heads) or the lateral wall (5th metatarsal base, peroneal groove); nails almost invisible (a 0.09 cm plate on the 0.25 cm grid, one skin colour); the Achilles and its hollows faint, so the back of the ankle is a smooth column; the lower leg a near-straight pipe (no calf-to-ankle shape).
 - **Head** (6s6): a loaf from the side; brain only 0.6 to 1 cm under the skin on top.
 - **Face** (6s7): a blob with a nose bump in profile; no eyes or lids, no mouth; the chin melts into the neck.
 - **Neck**: long and thick from the side; no line under the jaw (6s7 checks it).
