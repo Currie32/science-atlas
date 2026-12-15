@@ -150,6 +150,15 @@
       "step": "live",
       "activity": "The legs part at 84.4 cm (survey 84.59; was 78.75): a carve under the crotch",
       "updated": "15 Dec 2026"
+    },
+    {
+      "id": "p6-s12",
+      "title": "The lower back (6s12)",
+      "plan": "plans/whole-body/6s12-lower-back.md",
+      "summary": "Review 15 Dec (2): the erector muscles are two flat bars with hard edges, a slot in the lower back; the latissimus a plateau with a rim. Rounded tapering columns, fullest at the lumbar level, a soft spine furrow, a soft latissimus.",
+      "step": "live",
+      "activity": "Lower back: soft erector columns fullest in the loin, no slot or rim; a soft latissimus",
+      "updated": "15 Dec 2026"
     }
   ],
   "queue": [
@@ -173,14 +182,6 @@
       "title": "Whole-body top level (phase 6)",
       "summary": "The body's outline with the brain hung inside the head at true size, and a simple outer shape for every organ where it belongs, replaced as each slice is built (v1 phase 1).",
       "plan": "plans/PLAN-whole-body.md"
-    },
-    {
-      "id": "p6-s12",
-      "parent": "p6",
-      "area": "explore",
-      "title": "The lower back (6s12)",
-      "summary": "Review 15 Dec (2): the erector muscles are two flat bars with hard edges, a slot in the lower back; the latissimus a plateau with a rim. Rounded tapering columns, fullest at the lumbar level, a soft spine furrow, a soft latissimus.",
-      "plan": "plans/whole-body/6s12-lower-back.md"
     },
     {
       "id": "p6-real",
