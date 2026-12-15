@@ -642,6 +642,9 @@ export function bodyFrame(params = {}) {
   const brainSize = [(bu.max[0] - bu.min[0]) * cmu, (bu.max[1] - bu.min[1]) * cmu, 2 * bu.max[2] * cmu];
   const brain = { center: [crown[0], headTop - F.scalpSkullGap - brainSize[1] / 2, 0], size: brainSize, cmPerUnit: cmu };
 
+  // the shin from the calf to the ankle: a smooth taper sampled every 1.5 cm (a few knots would show as a ring round the leg)
+  const shinP = [], shinR = [], yA = ankle[1], rA = F.ankleCircumference / TAU, rC = F.calfCircumference / TAU;
+  for (let y = 34.5; y > yA + 1.2; y -= 1.5) { const t = (y - yA) / (36 - yA); shinP.push((0.4 + 0.5 * t) * s, y * s, (7.2 + 0.3 * t) * s); shinR.push(rA + (rC - rA) * Math.pow(t, 1.8)); }
   const pieces = {
     torso: torsoPiece(F, s),
     // the shoulder girdle: trapezius from the neck to the acromion (its top at acromialHeight), a tube [x, y, z] with radii
@@ -658,8 +661,8 @@ export function bodyFrame(params = {}) {
     hand: handPiece(wrist, [0, dy, dz], F, s),
     leg: {
       // buttock fold, mid thigh, above the knee, knee, calf, below the calf, ankle
-      P: [0, F.crotchHeight + 2 * s, 8.0 * s, 0.1 * s, 68 * s, 7.9 * s, 0.2 * s, 54 * s, 7.7 * s, ...knee, 0.9 * s, 36 * s, 7.5 * s, 0.85 * s, 32 * s, 7.4 * s, 0.8 * s, 28 * s, 7.35 * s, 0.75 * s, 24 * s, 7.3 * s, 0.7 * s, 20 * s, 7.3 * s, 0.6 * s, 16 * s, 7.25 * s, 0.5 * s, 12 * s, 7.2 * s, ...ankle],
-      R: [F.upperThighCircumference / TAU * 0.97, (F.upperThighCircumference + F.lowerThighCircumference) / 2 / TAU, F.lowerThighCircumference / TAU, 5.3 * s, F.calfCircumference / TAU, 5.55 * s, 4.95 * s, 4.45 * s, 4.1 * s, 3.85 * s, 3.7 * s, F.ankleCircumference / TAU],
+      P: [0, F.crotchHeight + 2 * s, 8.0 * s, 0.1 * s, 68 * s, 7.9 * s, 0.2 * s, 54 * s, 7.7 * s, ...knee, 0.9 * s, 36 * s, 7.5 * s, ...shinP, ...ankle],
+      R: [F.upperThighCircumference / TAU * 0.97, (F.upperThighCircumference + F.lowerThighCircumference) / 2 / TAU, F.lowerThighCircumference / TAU, 5.3 * s, F.calfCircumference / TAU, ...shinR, F.ankleCircumference / TAU],
     },
     foot: footPiece(ankle, F, s),
     cranium: { c: crown, r: crSize, n: 2.6, nLow: 2.4, shear: 1.2, taper: 0 },
