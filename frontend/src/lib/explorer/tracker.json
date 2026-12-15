@@ -114,6 +114,15 @@
       "step": "live",
       "activity": "Head merged: brain scaled to a measured adult man's (Xiang 2019) at both levels, skull and scalp built round it with sourced coverings. Still: 1.27 cm wider than ANSUR, a little bulb-like over the old face",
       "updated": "15 Dec 2026"
+    },
+    {
+      "id": "p6-s7",
+      "title": "A real face (6s7)",
+      "plan": "plans/whole-body/6s7-face.md",
+      "summary": "Owner 14 Dec: \"The face also looks weird. Fix that too.\" A real profile (brow, nose root, nose, lips, chin, jaw line), eyes with lids, a real ear, the neck's join under the jaw; ANSUR face figures. After 6s6.",
+      "step": "live",
+      "activity": "Face merged: a man's profile (brow, nose root, nose, lips, chin, round jaw line, space under the chin), lids over globes, downward nostrils, modelled ear, Adam's apple. Still: eyes soft and low contrast, ear faceted, neck long from the side",
+      "updated": "15 Dec 2026"
     }
   ],
   "queue": [
@@ -137,14 +146,6 @@
       "title": "Whole-body top level (phase 6)",
       "summary": "The body's outline with the brain hung inside the head at true size, and a simple outer shape for every organ where it belongs, replaced as each slice is built (v1 phase 1).",
       "plan": "plans/PLAN-whole-body.md"
-    },
-    {
-      "id": "p6-s7",
-      "parent": "p6",
-      "area": "explore",
-      "title": "A real face (6s7)",
-      "summary": "Owner 14 Dec: \"The face also looks weird. Fix that too.\" A real profile (brow, nose root, nose, lips, chin, jaw line), eyes with lids, a real ear, the neck's join under the jaw; ANSUR face figures. After 6s6.",
-      "plan": "plans/whole-body/6s7-face.md"
     },
     {
       "id": "p6-s9",
