@@ -22,9 +22,15 @@ The owner (14 Dec 2026, chat, with a phone screenshot of `#body` from the side):
 - `npm run heavy -- npx vitest related --run` on the changed files; eslint clean; label checker on `body` at `--sizes=1100x820` (one call, `gtimeout 2400`, pass the URL).
 - Dropped: other places, build.
 
-## Numbers checked (14 December 2026; re-check line numbers after 6s4, 6s5 and 6s6 merge)
-- `kit/body.js` on main, 413 lines: figures line ~23 (`mentonSellionLength` 12.26, `vertexToEye` 11.38, `headHeight` 23.64); `headTop`, `chinY` line 242; `neck` tube line 279; `pieces.face` line 293; `faceParts` lines 295-304; `nose` tube line 306; `orbit` line 307; `ear` line 309; `headSd` line 357 (face blend 364-368, ear 370-371).
-- Skin: `levels/body/skin.js` `CELL` 0.25 cm, `SLAB` 12 cm, `SHIFT` line 17; opacity 0.42 (`levels/body/runtime.js`).
+## Numbers checked (15 December 2026, re-checked on `main` after 6s6, `197518f`)
+- `kit/body.js` on main, 1035 lines: figures line 24 (`mentonSellionLength` 12.26, `vertexToEye` 11.38, `headHeight` 23.64); `HEAD_SH` line 65 and `headRadius` line 93 (6s6's cranium: do not change); `headTop`, `chinY` line 884; the brain's box lines 889-894 (`frame.brain`); `sternocleidomastoid` line 904; `neck` tube line 905; `cranium` line 915; `pieces.face` line 916; `faceParts` lines 918-928 (the last entry, the muscles of the nape, is 6s6's nape fix: keep its reach); `nose` tube line 929; `orbit` line 930; `ear` line 932; `bodySd` line 951 (head gate `y > stature - 30`, neck blend 2.2, `neckMuscleSd` below `stature - 14`); `headSd` line 986 (cranium field 989-998; face gate `x < x0g + 20 * s` line 1000, keep it far: a near gate made the nape wall; face blend 1001-1005; ear 1007-1009).
+- Skin: `levels/body/skin.js` `CELL` 0.25 cm (line 11), `SLAB` 12 cm (line 12), `SHIFT` line 17; opacity 0.42 (`levels/body/runtime.js`).
+
+## Notes after 6s6 (coordinator, 15 Dec)
+- The face must sit under the new dome: 6s6 made the cranium wider (16.7 cm against ANSUR's 15.43, sourced coverings round a measured brain), so from the front the dome is a little bulb-like over the old face. Build the face to its own surveyed figures (bizygomatic breadth, menton-sellion length) and let the cheekbones, zygomatic arches and jaw angles carry the width down naturally; do not shrink or reshape the cranium.
+- Temporal fullness (the temporalis over the temple, which would soften the bulb look) may be added only if its thickness can be sourced (a Crossref-checked paper; PubMed Central, PubMed, Springer and OpenAlex answer through the proxy; MDPI and bioRxiv refuse, read those through PubMed Central or Europe PMC). If no source is found, leave it out and say so.
+- The brain must stay inside with 6s6's margins (its tests); the eye sockets and eyeballs sit in front of the frontal lobes, not into them.
+- Check the space under the chin and the jaw line also in the `ownerside` shot: the owner's complaint was from the side.
 
 ## Rules
 The brief rules (the explorer-step agent type has them). Port 5243. Heavy jobs through the lock; no npm install; nothing in /tmp (TMPDIR=.claude/worktrees/checks/chrome-tmp); stage named paths; `git -c core.hooksPath=/dev/null commit`. Don't merge, push or deploy; do not move the tracker. Stop every server and Chrome you start, before you report.
