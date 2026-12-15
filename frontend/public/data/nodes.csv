@@ -1,4 +1,5 @@
 id,kind,label,status,doi,url
+source:abdi-2024,source,Abdi H et al. (2024) Quantitative assessment of traumatic brain injury risk in diverse age groups of females: Insights from computational biomechanics,,10.1016/j.heliyon.2024.e31123,https://doi.org/10.1016/j.heliyon.2024.e31123
 source:alberts-2014,source,"Alberts B et al. (2014) Molecular Biology of the Cell, 6th edition",,,
 source:allis-jenuwein-2016,source,Allis CD et al. (2016) The molecular hallmarks of epigenetic control,,10.1038/nrg.2016.59,https://doi.org/10.1038/nrg.2016.59
 source:altona-sundaralingam-1972,source,Altona C et al. (1972) Conformational analysis of the sugar ring in nucleosides and nucleotides. A new description using the concept of pseudorotation,,10.1021/ja00778a043,https://doi.org/10.1021/ja00778a043
@@ -38,6 +39,7 @@ source:davey-2002,source,Davey CA et al. (2002) Solvent Mediated Interactions in
 source:davies-2011,source,Davies KM et al. (2011) Macromolecular organization of ATP synthase and complex I in whole mitochondria,,10.1073/pnas.1103621108,https://doi.org/10.1073/pnas.1103621108
 source:davies-2012,source,Davies KM et al. (2012) Structure of the yeast F 1 F o -ATP synthase dimer and its role in shaping the mitochondrial cristae,,10.1073/pnas.1204593109,https://doi.org/10.1073/pnas.1204593109
 source:dayan-abbott-2001,source,Dayan P et al. (2001) Theoretical Neuroscience,,,
+source:deng-2015,source,Deng ZD et al. (2015) Effect of Anatomical Variability on Electric Field Characteristics of Electroconvulsive Therapy and Magnetic Seizure Therapy: A Parametric Modeling Study,,10.1109/TNSRE.2014.2339014,https://doi.org/10.1109/TNSRE.2014.2339014
 source:desai-mitchison-1997,source,Desai A et al. (1997) MICROTUBULE POLYMERIZATION DYNAMICS,,10.1146/annurev.cellbio.13.1.83,https://doi.org/10.1146/annurev.cellbio.13.1.83
 source:ding-van-hoesen-2015,source,Ding SL et al. (2015) Organization and detailed parcellation of human hippocampal head and body regions based on a combined analysis of cyto- and chemoarchitecture,,10.1002/cne.23786,https://doi.org/10.1002/cne.23786
 source:dixit-2008,source,Dixit R et al. (2008) Differential Regulation of Dynein and Kinesin Motor Proteins by Tau,,10.1126/science.1152993,https://doi.org/10.1126/science.1152993
@@ -138,9 +140,11 @@ source:sudhof-2004,source,Südhof TC (2004) The synaptic vesicle cycle,,10.1146/
 source:sun-2002,source,Sun Y et al. (2002) Mechanism of glutamate receptor desensitization,,10.1038/417245a,https://doi.org/10.1038/417245a
 source:svoboda-1993,source,Svoboda K et al. (1993) Direct observation of kinesin stepping by optical trapping interferometry,,10.1038/365721a0,https://doi.org/10.1038/365721a0
 source:thomas-thompson-1977,source,Thomas JO et al. (1977) Variation in chromatin structure in two cell types from the same tissue: a short DNA repeat length in cerebral cortex neurons,,10.1016/0092-8674(77)90096-4,https://doi.org/10.1016/0092-8674(77)90096-4
+source:thulung-2019,source,Thulung S et al. (2019) Morphometric Measurement of Cranial Vault Thickness: A Tertiary Hospital Based Study,,10.31729/jnma.3949,https://doi.org/10.31729/jnma.3949
 source:traynelis-2010,source,"Traynelis SF et al. (2010) Glutamate Receptor Ion Channels: Structure, Regulation, and Function",,10.1124/pr.109.002451,https://doi.org/10.1124/pr.109.002451
 source:turgay-2017,source,Turgay Y et al. (2017) The molecular architecture of lamins in somatic cells,,10.1038/nature21382,https://doi.org/10.1038/nature21382
 source:twomey-2016,source,Twomey EC et al. (2016) Elucidation of AMPA receptor–stargazin complexes by cryo–electron microscopy,,10.1126/science.aaf8411,https://doi.org/10.1126/science.aaf8411
+source:ungar-2018,source,Ungar OJ et al. (2018) Age-dependent variations of scalp thickness in the area designated for a cochlear implant receiver stimulator,,10.1002/lio2.218,https://doi.org/10.1002/lio2.218
 source:uniprot-histones,source,"The UniProt Consortium (2026) UniProt: the human histone entries P68431 (H3.1, 136 residues with the start methionine), P62805 (H4, 103), P0C0S8 (H2A type 1, 130), P62807 (H2B type 1, 126) and P16401 (H1.5, 226)",,,https://rest.uniprot.org/uniprotkb/P68431
 source:urnavicius-2015,source,Urnavicius L et al. (2015) The structure of the dynactin complex and its interaction with dynein,,10.1126/science.aaa4080,https://doi.org/10.1126/science.aaa4080
 source:vale-1985,source,"Vale RD et al. (1985) Identification of a novel force-generating protein, kinesin, involved in microtubule-based motility",,10.1016/s0092-8674(85)80099-4,https://doi.org/10.1016/s0092-8674(85)80099-4
@@ -155,6 +159,7 @@ source:watson-crick-1953,source,Watson JD et al. (1953) Molecular Structure of N
 source:west-1994,source,West MJ et al. (1994) Differences in the pattern of hippocampal neuronal loss in normal ageing and Alzheimer's disease,,10.1016/s0140-6736(94)92338-8,https://doi.org/10.1016/s0140-6736(94)92338-8
 source:winter-2009,source,"Winter DA (2009) Biomechanics and Motor Control of Human Movement, 4th edition",,,
 source:witter-2007,source,Witter MP (2007) The perforant path: projections from the entorhinal cortex to the dentate gyrus,,10.1016/s0079-6123(07)63003-9,https://doi.org/10.1016/s0079-6123(07)63003-9
+source:xiang-2019,source,Xiang L et al. (2019) Cerebral torque is human specific and unrelated to brain size,,10.1007/s00429-018-01818-0,https://doi.org/10.1007/s00429-018-01818-0
 source:yildiz-2004,source,Yildiz A et al. (2004) Kinesin Walks Hand-Over-Hand,,10.1126/science.1093753,https://doi.org/10.1126/science.1093753
 source:yuan-2017,source,Yuan A et al. (2017) Neurofilaments and Neurofilament Proteins in Health and Disease,,10.1101/cshperspect.a018309,https://doi.org/10.1101/cshperspect.a018309
 model:hodgkin-huxley,model,Hodgkin-Huxley model of the action potential,sourced,,

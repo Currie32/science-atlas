@@ -1,14 +1,18 @@
-// The brain level's hemisphere is at its real width (step 6-0): lateral extent within the source's range, the hippocampus tube inside
-// the hemisphere, and the hippocampus package's anchor on the brain's hippocampus.
+// The brain level's hemisphere is at the width of a man's brain (step 6s6): lateral extent, length and height within one standard deviation of the
+// measured men's brain (xiang-2019), the same scale as the body's brain and the view, the hippocampus tube inside the hemisphere, and the
+// hippocampus package's anchor on the brain's hippocampus.
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import * as registry from '../registry.js';
 import { HEMI_CM_PER_UNIT, HIP_CTRL, insideSmooth } from '../kit/brain.js';
+import { VIEWS } from './layout.js';
+import { BRAIN_CM_PER_UNIT } from '../kit/body.js';
 import './brain.js';   // registers the place
 
-// Lancaster et al. 2007 (lancaster-2007), Table I: left-right brain width 136 mm (Talairach 1988 atlas) to 144 mm (ICBM-152 average),
-// so a hemisphere reaches 68 to 72 mm from the midline.
-const LATERAL_CM = [6.8, 7.2];
+// Xiang et al. 2019 (xiang-2019), Table 1, men (n = 52, in vivo MRI, the smooth outer surface of the cerebrum): width 137.1 +- 4.6 mm, length
+// 178.2 +- 7.1 mm, height 119.5 +- 4.7 mm. A hemisphere reaches half the width from the midline.
+const LATERAL_CM = [(13.71 - 0.46) / 2, (13.71 + 0.46) / 2];
+const LENGTH_CM = [17.82 - 0.71, 17.82 + 0.71], HEIGHT_CM = [11.95 - 0.47, 11.95 + 0.47];
 
 describe('brain: proportions', () => {
   const built = registry.get('brain').build();
@@ -27,16 +31,21 @@ describe('brain: proportions', () => {
   });
 
   it('the cortex is at the source length and height (step 6-0c), and the cerebellum does not stick out behind it', () => {
-    // Lancaster et al. 2007, Table I: front-back 172 to 180 mm, top-bottom 118 to 132 mm (cerebrum, so no cerebellum or brainstem)
+    // xiang-2019, Table 1, men: length 178.2 +- 7.1 mm, height 119.5 +- 4.7 mm (cerebrum, so no cerebellum or brainstem)
     const ext = parts => { const lo = [1e9, 1e9], hi = [-1e9, -1e9];
       for (const p of parts) { const a = p.objects[0].geometry.attributes.position; const [ox, oy] = p.objects[0].position.toArray();
         for (let i = 0; i < a.count; i++) { lo[0] = Math.min(lo[0], a.getX(i) + ox); hi[0] = Math.max(hi[0], a.getX(i) + ox); lo[1] = Math.min(lo[1], a.getY(i) + oy); hi[1] = Math.max(hi[1], a.getY(i) + oy); } }
       return { lo, hi }; };
     const c = ext(lobes), cere = ext(built.parts.filter(p => p.id === 'cerebellum'));
     const len = (c.hi[0] - c.lo[0]) * HEMI_CM_PER_UNIT, height = (c.hi[1] - c.lo[1]) * HEMI_CM_PER_UNIT;
-    expect(len).toBeGreaterThanOrEqual(17.2); expect(len).toBeLessThanOrEqual(18.0);
-    expect(height).toBeGreaterThanOrEqual(11.8); expect(height).toBeLessThanOrEqual(13.2);
+    expect(len).toBeGreaterThanOrEqual(LENGTH_CM[0]); expect(len).toBeLessThanOrEqual(LENGTH_CM[1]);
+    expect(height).toBeGreaterThanOrEqual(HEIGHT_CM[0]); expect(height).toBeLessThanOrEqual(HEIGHT_CM[1]);
     expect(cere.hi[0]).toBeLessThanOrEqual(c.hi[0]);   // the occipital lobe overhangs the cerebellum
+  });
+
+  it('the brain is the same size at the brain level, in the view and inside the body: one scale, 1.2196 cm a unit', () => {
+    expect(VIEWS.brain.unit).toBeCloseTo(HEMI_CM_PER_UNIT / 100, 12);
+    expect(BRAIN_CM_PER_UNIT).toBe(HEMI_CM_PER_UNIT);
   });
 
   it('the hippocampus tube lies inside the smooth hemisphere', () => {

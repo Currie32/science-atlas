@@ -5,7 +5,7 @@
 // pkg = { manifest, buffers, geometry(name), texture(name), array(name) }; its typed arrays are shared by every build of the level, so
 // nothing here may change them.
 //
-// 1 unit = 1 cm. The brain is the left hemisphere in the brain level's own units, put at `extra.brain.at` and scaled by 1.25 (one brain unit);
+// 1 unit = 1 cm. The brain is the left hemisphere in the brain level's own units, put at `extra.brain.at` and scaled by 1.2196 (one brain unit, in cm);
 // the right hemisphere is the same meshes mirrored in z, except the brainstem, which is one and lies on the midline (a negative scale: three.js flips the winding of a mirrored mesh by itself).
 // The skin is drawn last (it is translucent), so the brain and the cord inside show through it. Only its nearest surface is blended: a depth
 // pre-pass (the same geometry, no colour) is drawn just before it, and the skin passes the depth test only where it is that nearest surface.

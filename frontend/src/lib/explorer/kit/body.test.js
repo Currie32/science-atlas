@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { bodyFrame, bodySd, headFrame, brainAnchor, FIG, BRAIN_UNITS, BRAIN_CM_PER_UNIT } from './body.js';
-import { brainGeometry, HEMI_CM_PER_UNIT } from './brain.js';
+import { bodyFrame, bodySd, headFrame, brainAnchor, FIG, BRAIN_UNITS, BRAIN_CM_PER_UNIT, coveringAt, headRadius, HEAD_SH, SH_L } from './body.js';
+import { brainGeometry, HEMI_CM_PER_UNIT, CEREBELLUM_AT } from './brain.js';
 import { tubeSd } from './sdf.js';
 import BODY from '../../../knowledge/figures/body.json';
 
@@ -36,6 +36,10 @@ describe('the brain box is the built brain', () => {
   it('BRAIN_UNITS is the extent of the low-detail cortex (to 0.001 unit), and the cerebellum lies inside it', () => {
     for (let k = 0; k < 3; k++) { expect(Math.abs(lo[k] - BRAIN_UNITS.min[k]), 'min ' + k).toBeLessThan(1e-3); expect(Math.abs(hi[k] - BRAIN_UNITS.max[k]), 'max ' + k).toBeLessThan(1e-3); }
     expect(BRAIN_CM_PER_UNIT).toBe(HEMI_CM_PER_UNIT);
+    // the scale is the measured width of a man's brain (xiang-2019, Table 1: 137.1 mm, in vivo MRI of 52 men): the width of the built cortex in cm; the length and the height within one standard deviation of the same table (178.2 +- 7.1 and 119.5 +- 4.7 mm)
+    expect(Math.abs(2 * BRAIN_UNITS.max[2] * BRAIN_CM_PER_UNIT - F.brainWidth)).toBeLessThan(0.005);
+    expect(Math.abs((BRAIN_UNITS.max[0] - BRAIN_UNITS.min[0]) * BRAIN_CM_PER_UNIT - F.brainLength)).toBeLessThan(0.71);
+    expect(Math.abs((BRAIN_UNITS.max[1] - BRAIN_UNITS.min[1]) * BRAIN_CM_PER_UNIT - F.brainHeight)).toBeLessThan(0.47);
     const cl = [1e9, 1e9, 1e9], ch = [-1e9, -1e9, -1e9], at = [4.35 * 1.21 - 1.2, -2.75 * 1.27, 0];   // CEREBELLUM_AT
     for (let i = 0; i < D.cerebellum.position.length; i += 3) for (let k = 0; k < 3; k++) { const v = D.cerebellum.position[i + k] + at[k]; cl[k] = Math.min(cl[k], v); ch[k] = Math.max(ch[k], v); }
     for (let k = 0; k < 3; k++) { expect(cl[k], 'cerebellum min ' + k).toBeGreaterThanOrEqual(BRAIN_UNITS.min[k] - 1e-3); expect(ch[k], 'cerebellum max ' + k).toBeLessThanOrEqual(BRAIN_UNITS.max[k] + 1e-3); }
@@ -48,11 +52,93 @@ describe('the brain box is the built brain', () => {
     expect(a[1] + BRAIN_UNITS.max[1] * c).toBeCloseTo(h.max[1], 9); expect(a[1] + BRAIN_UNITS.min[1] * c).toBeCloseTo(h.min[1], 9);
     expect(a[2] + BRAIN_UNITS.max[2] * c).toBeCloseTo(h.max[2], 9);
   });
-  it('the real gaps between the cortex and the skin (the box is an ellipsoid test; here the cortex itself)', () => {
-    const a = brainAnchor(frame), c = frame.brain.cmPerUnit;
-    let worst = Infinity;
-    for (const l of Object.values(D.lobes)) for (let i = 0; i < l.position.length; i += 9) worst = Math.min(worst, -sd(a[0] + l.position[i] * c, a[1] + l.position[i + 1] * c, a[2] + l.position[i + 2] * c));
-    expect(worst).toBeGreaterThanOrEqual(F.minGap);
+  it('every vertex of the cortex and the cerebellum is inside the skin by at least the sourced covering at its place (scalp + skull + CSF layer, from figures/body.json)', () => {
+    const a = brainAnchor(frame), c = frame.brain.cmPerUnit, ctr = frame.brain.center, half = frame.brain.half, cv = frame.brain.cover;
+    const worst = { all: Infinity, top: Infinity, front: Infinity, back: Infinity, side: Infinity };
+    const take = (pos, off) => {
+      for (let i = 0; i < pos.length; i += 9) {
+        const x = a[0] + (pos[i] + off[0]) * c, y = a[1] + (pos[i + 1] + off[1]) * c, z = a[2] + (pos[i + 2] + off[2]) * c;
+        const need = coveringAt(cv, x - ctr[0], y - ctr[1], z, half), margin = -sd(x, y, z) - need;   // how far the gap is over the covering (the distance field is a first-order distance)
+        worst.all = Math.min(worst.all, margin);
+        const ux = (x - ctr[0]) / half[0], uy = (y - ctr[1]) / half[1], uz = Math.abs(z) / half[2], m = Math.max(Math.abs(ux), Math.abs(uy), uz);
+        const k = m === Math.abs(uy) ? (uy > 0 ? 'top' : null) : m === Math.abs(ux) ? (ux < 0 ? 'front' : 'back') : 'side';
+        if (k) worst[k] = Math.min(worst[k], margin);
+      }
+    };
+    for (const l of Object.values(D.lobes)) take(l.position, [0, 0, 0]);
+    take(D.cerebellum.position, CEREBELLUM_AT);
+    console.log('cortex and cerebellum, gap to the skin minus the sourced covering (cm), least: ' + Object.entries(worst).map(([k, v]) => `${k} ${v.toFixed(3)}`).join(', ') + `; covering top ${cv.top.toFixed(3)}, front ${cv.front.toFixed(3)}, back ${cv.back.toFixed(3)}, side ${cv.sideLow.toFixed(3)} to ${cv.sideUp.toFixed(3)}`);
+    for (const [k, v] of Object.entries(worst)) expect(v, k).toBeGreaterThanOrEqual(-0.1);   // the field is a first-order distance (the true distance to the surface is tested below, to 0.04 cm)
+  });
+});
+
+describe('the head is built round the brain (step 6s6)', () => {
+  const ctr = frame.brain.center, half = frame.brain.half, cv = frame.brain.cover, cmu = frame.brain.cmPerUnit, an = brainAnchor(frame);
+  const D = brainGeometry({ detail: 'low' });
+  const verts = [];   // the cortex of the left hemisphere and the cerebellum, in the body (the right side is the mirror, and the gaps are symmetric)
+  for (const l of Object.values(D.lobes)) for (let i = 0; i < l.position.length; i += 3) verts.push([an[0] + l.position[i] * cmu, an[1] + l.position[i + 1] * cmu, an[2] + l.position[i + 2] * cmu]);
+  for (let i = 0; i < D.cerebellum.position.length; i += 3) verts.push([an[0] + (D.cerebellum.position[i] + CEREBELLUM_AT[0]) * cmu, an[1] + (D.cerebellum.position[i + 1] + CEREBELLUM_AT[1]) * cmu, an[2] + (D.cerebellum.position[i + 2] + CEREBELLUM_AT[2]) * cmu]);
+  // the surface of the skull and scalp: points along 30000 directions (a Fibonacci sphere), both sides
+  const surf = []; const NS = 30000;
+  for (let i = 0; i < NS; i++) { const y = 1 - 2 * (i + 0.5) / NS, r = Math.sqrt(1 - y * y), ph = Math.PI * (1 + Math.sqrt(5)) * i, u = [r * Math.cos(ph), y, r * Math.sin(ph)], R = headRadius(u[0], u[1], u[2]) * frame.scale; surf.push([ctr[0] + u[0] * R, ctr[1] + u[1] * R, ctr[2] + u[2] * R]); }
+  it('the coverings are the sum of the sourced figures: scalp, skull and the layer between skull and brain', () => {
+    expect(cv.top).toBeCloseTo(0.553 + 0.748 + 0.2, 9); expect(cv.front).toBeCloseTo(0.553 + 0.772 + 0.2, 9);
+    expect(cv.back).toBeCloseTo(0.553 + 0.878 + 0.2, 9); expect(cv.sideLow).toBeCloseTo(0.8 + 0.477 + 0.2, 9);
+    expect(coveringAt(cv, 0, half[1], 0, half)).toBeCloseTo(cv.top, 6);   // straight up, straight forward and back, sideways (above the middle)
+    expect(coveringAt(cv, -half[0], 0, 0, half)).toBeCloseTo(cv.front, 6); expect(coveringAt(cv, half[0], 0, 0, half)).toBeCloseTo(cv.back, 6);
+    expect(coveringAt(cv, 0, 0, half[2], half)).toBeCloseTo((cv.sideLow + cv.sideUp) / 2, 6);
+    expect(HEAD_SH.length).toBe((SH_L + 1) * (SH_L + 2) / 2);   // the fit of scripts/fit-head.mjs
+  });
+  it('the true distance from every cortex and cerebellum vertex (every 7th) to the skull and scalp surface is at least the covering there, top, front, back and sides', () => {
+    let worst = Infinity, at = null; const by = { top: Infinity, front: Infinity, back: Infinity, side: Infinity };
+    for (let i = 0; i < verts.length; i += 7) {
+      const v = verts[i]; let best = Infinity;
+      for (const p of surf) { const d = (p[0] - v[0]) ** 2 + (p[1] - v[1]) ** 2 + (p[2] - v[2]) ** 2; if (d < best) best = d; }
+      const gap = Math.sqrt(best), need = coveringAt(cv, v[0] - ctr[0], v[1] - ctr[1], v[2], half), m = gap - need;
+      if (m < worst) { worst = m; at = v; }
+      const ux = (v[0] - ctr[0]) / half[0], uy = (v[1] - ctr[1]) / half[1], uz = v[2] / half[2], mm = Math.max(Math.abs(ux), Math.abs(uy), uz);
+      const k = mm === Math.abs(uy) ? (uy > 0 ? 'top' : null) : mm === Math.abs(ux) ? (ux < 0 ? 'front' : 'back') : 'side';
+      if (k) by[k] = Math.min(by[k], m);
+    }
+    console.log('true distance to the skull surface minus the covering (cm), least: ' + Object.entries(by).map(([k, v]) => `${k} ${v.toFixed(3)}`).join(', ') + `; over all ${worst.toFixed(3)} at (${at.map(x => x.toFixed(1))})`);
+    expect(worst).toBeGreaterThanOrEqual(-0.04);   // the surface is sampled every 0.25 cm
+    for (const v of Object.values(by)) expect(v).toBeGreaterThanOrEqual(-0.04);
+  });
+  it('the head against the survey: its length and breadth are printed; the length is within 1 cm and the breadth 0 to 2 cm over the survey\'s mean (the brain\'s measured width and its coverings), the top is the top of the head', () => {
+    let xa = Infinity, xb = -Infinity, zw = 0, top = -Infinity;
+    for (const p of surf) { xa = Math.min(xa, p[0]); xb = Math.max(xb, p[0]); zw = Math.max(zw, Math.abs(p[2])); top = Math.max(top, p[1]); }
+    // the skull and scalp of the dome (the face and the neck are blended on in bodySd; the length at the brow is in the head test below)
+    console.log(`dome: length ${(xb - xa).toFixed(2)} cm (survey ${F.headLength}), breadth ${(2 * zw).toFixed(2)} cm (survey ${F.headBreadth}), top ${top.toFixed(2)} (stature ${F.stature})`);
+    expect(xb - xa - F.headLength).toBeLessThan(1.1); expect(xb - xa - F.headLength).toBeGreaterThan(-1);
+    expect(2 * zw - F.headBreadth).toBeGreaterThan(0); expect(2 * zw - F.headBreadth).toBeLessThan(2);
+    expect(Math.abs(top - F.stature)).toBeLessThan(0.3);
+    expect(Math.abs(2 * zw - (frame.brain.size[2] + 2 * cv.sideUp))).toBeLessThan(0.5);   // the breadth is the brain's width and the covering at each side
+  });
+  it('the skull is rounded: its radius changes smoothly over the directions (no step, no ridge): the slope to a sphere stays under 1.0 and the radius second difference is under 0.12 cm over 3 degrees', () => {
+    let slope = 0, curv = 0; const e = 0.02;
+    const R = u => { const l = Math.hypot(...u); return headRadius(u[0] / l, u[1] / l, u[2] / l); };
+    for (let i = 0; i < 4000; i++) {
+      const y = 1 - 2 * (i + 0.5) / 4000, r = Math.sqrt(1 - y * y), ph = Math.PI * (1 + Math.sqrt(5)) * i, u = [r * Math.cos(ph), y, r * Math.sin(ph)];
+      const t1 = [u[2], 0, -u[0]], l = Math.hypot(t1[0], t1[2]); if (l < 1e-3) continue; t1[0] /= l; t1[2] /= l;
+      const R0 = R(u), a = R(u.map((v, k) => v + 0.05 * t1[k])), b = R(u.map((v, k) => v - 0.05 * t1[k])), dp = R(u.map((v, k) => v + e * t1[k])), dm = R(u.map((v, k) => v - e * t1[k]));
+      slope = Math.max(slope, Math.abs(dp - dm) / (2 * e) / R0); curv = Math.max(curv, Math.abs(a + b - 2 * R0));
+    }
+    console.log(`skull surface: steepest slope to a sphere ${slope.toFixed(3)}, largest second difference over 3 degrees ${curv.toFixed(3)} cm`);
+    expect(slope).toBeLessThan(1.0); expect(curv).toBeLessThan(0.12);
+  });
+  it('the field of the head and the nape has no step: along lines through it, samples 0.004 to 0.012 cm apart never differ by more than 0.4 (a gate that cut a piece of the face or the nape made a wall 0.9 cm high behind the neck)', () => {
+    let worst = 0, at = null;
+    const look = (a, b, c, axis) => { let prev = null; for (let t = 0; t <= 1; t += 0.0004) { const p = [a, b, c]; p[axis] = axis === 0 ? -14 + 30 * t : axis === 1 ? 152 + 26 * t : 10 * t; const v = sd(...p); if (prev !== null && Math.abs(v - prev) > worst) { worst = Math.abs(v - prev); at = p; } prev = v; } };
+    for (let y = 154; y <= 177; y += 1.5) for (let z = 0; z <= 9; z += 1.5) look(0, y, z, 0);
+    for (let x = -12; x <= 14; x += 2) for (let z = 0; z <= 9; z += 1.5) look(x, 0, z, 1);
+    for (let x = -12; x <= 14; x += 2) for (let y = 154; y <= 177; y += 1.5) look(x, y, 0, 2);
+    console.log(`largest change of the field between neighbouring samples in the head: ${worst.toFixed(2)} at (${at.map(v => v.toFixed(1))})`);
+    expect(worst).toBeLessThan(0.4);
+  });
+  it('the head and its field are deterministic: the same numbers twice', () => {
+    const a = bodyFrame(), b = bodyFrame();
+    for (const p of [[-9, 168, 3], [10, 166, 0], [0, 176, 0], [2, 162, 7.6], [-3, 158, -5]]) expect(bodySd(...p, a)).toBe(bodySd(...p, b));
+    expect(JSON.stringify(a.brain)).toBe(JSON.stringify(b.brain));
   });
 });
 
@@ -211,9 +297,9 @@ describe('body outline', () => {
     expect(sd(0, F.waistHeight, (zArm + F.waistBreadth / 2) / 2)).toBeGreaterThan(0);   // between an arm and the trunk at waist height
     expect(sd(60, 100, 0)).toBeGreaterThan(40); expect(sd(0, -5, 0)).toBeGreaterThan(0);
   });
-  it('the brain box sits inside the head with at least the minimum gap all round', () => {
+  it('the brain box sits inside the head, with at least 0.9 cm all round for its ellipsoid', () => {
     const h = headFrame(frame);
-    expect(h.minGap).toBe(F.minGap);
+    expect(h.cover.top).toBeCloseTo(F.scalpThickness + F.skullThicknessParietal + F.subarachnoidGap, 9);
     // the brain fills its box like an ellipsoid (the corners of a box are empty in life too): every point of that ellipsoid, and the centre of each face of the box
     let worst = Infinity; const N = 3000;
     for (let i = 0; i < N; i++) {
@@ -224,10 +310,11 @@ describe('body outline', () => {
     for (const [i, s] of [[0, 1], [0, -1], [1, 1], [1, -1], [2, 1], [2, -1]]) {
       const p = [...h.center]; p[i] += s * h.size[i] / 2; worst = Math.min(worst, -sd(...p));
     }
-    expect(worst).toBeGreaterThanOrEqual(h.minGap);
-    expect(h.size[0]).toBeGreaterThan(17.5); expect(h.size[0]).toBeLessThan(17.8); expect(h.size[1]).toBeGreaterThan(12.2); expect(h.size[1]).toBeLessThan(12.4);
-    expect(h.size[2]).toBeGreaterThan(14); expect(h.size[2]).toBeLessThan(14.1);
-    expect(F.stature - h.max[1]).toBeCloseTo(F.scalpSkullGap, 6);   // the top of the brain is the scalp-skull gap under the top of the head
+    console.log(`the box's ellipsoid is at least ${worst.toFixed(2)} cm inside the skin (the cortex itself, which does not fill the box's corners, is tested above to the sourced coverings)`);
+    expect(worst, 'the ellipsoid of the box and the middle of its faces').toBeGreaterThanOrEqual(0.9);
+    expect(h.size[0]).toBeGreaterThan(17.1); expect(h.size[0]).toBeLessThan(17.3); expect(h.size[1]).toBeGreaterThan(11.9); expect(h.size[1]).toBeLessThan(12.1);
+    expect(h.size[2]).toBeGreaterThan(13.7); expect(h.size[2]).toBeLessThan(13.72);   // 17.2 x 12.0 x 13.7 cm: the width is the measured one
+    expect(F.stature - h.max[1]).toBeCloseTo(h.cover.top, 6);   // the top of the brain is the covering of the top (scalp, parietal bone, CSF layer) under the top of the head
     expect(h.max[1]).toBeLessThan(F.stature);
   });
   it('is deterministic, and scales with the stature', () => {
@@ -283,14 +370,16 @@ describe('body outline: the skin of step 6s1 (head, neck, trunk) against the sur
     }
     expect(Math.abs(least - F.neckCircumference), `neck ${least}`).toBeLessThan(1);
   });
-  it('the head: length (brow to back) and breadth are the survey\'s within 1 cm; the ear is 5.5 to 7 cm high and its top is above the eye line', () => {
+  it('the head: the length (brow to back) is the survey\'s within 1 cm and the breadth is 0 to 2 cm over it (the head is built round the brain, step 6s6); the ear is 5.5 to 7 cm high and its top is above the eye line', () => {
     let w = 0;
     // the head length is measured at the brow (above the nose): at the eye's height
     let a = Infinity, b = -Infinity; const yb = F.stature - 10.4;
     for (let x = -20; x <= 20; x += 0.05) if (sd(x, yb, 0) < 0) { a = Math.min(a, x); b = Math.max(b, x); }
     expect(Math.abs((b - a) - F.headLength), `head length at the brow ${b - a}`).toBeLessThan(1);
     for (let y = F.stature - 30; y <= F.stature; y += 0.25) for (let z = 0; z < 20; z += 0.05) if (sd(0.5, y, z) < 0 && y > F.stature - 11) w = Math.max(w, z);
-    expect(Math.abs(2 * w - F.headBreadth), `head breadth ${2 * w}`).toBeLessThan(1);
+    console.log(`head length (brow to back, at the brow) ${(b - a).toFixed(2)} cm against the survey's ${F.headLength}; breadth ${(2 * w).toFixed(2)} cm against ${F.headBreadth}`);
+    expect(2 * w - F.headBreadth, `head breadth ${2 * w}`).toBeGreaterThan(0);   // never narrower than the survey's mean: the brain and its coverings are wider
+    expect(2 * w - F.headBreadth, `head breadth ${2 * w}`).toBeLessThan(2);
     // the ear
     const e = frame.pieces.ear, ytop = e.c[1] + e.r[1], ybot = e.c[1] - e.r[1];
     expect(ytop - ybot).toBeGreaterThan(5.5); expect(ytop - ybot).toBeLessThan(7);

@@ -3,7 +3,7 @@
  "id": "body",
  "subject": "One adult man of average size: the means of the 4082 men of the ANSUR II survey (US Army, 2010 to 2012). A woman (the survey also has the means of 1986 women) is a later option.",
  "unit": "cm",
- "note": "The measurements of the body outline (kit/body.js), used by the whole-body level. Every figure is the survey mean of the men, computed from the survey's public data file, with the column name given. Figures with no source say so (noSource). This file is in src/knowledge/figures/, not parts/, because parts/body.json holds the parts of the body level package (skin, brain, spinal cord). It has no place and no parts. The brain's size is not here: it is the extent of the built brain (kit/brain.js, brainGeometry low), measured in kit/body.js (BRAIN_UNITS) and checked by kit/body.test.js. Heights are from the floor; breadths and depths are standing; circumferences are over skin or light clothing. The soldiers are younger, fitter and heavier than the general public, so the trunk and limbs are a little more muscular than the average adult.",
+ "note": "The measurements of the body outline (kit/body.js), used by the whole-body level. Every figure is the survey mean of the men, computed from the survey's public data file, with the column name given. Figures with no source say so (noSource). This file is in src/knowledge/figures/, not parts/, because parts/body.json holds the parts of the body level package (skin, brain, spinal cord). It has no place and no parts. The coverings of the brain (scalp, skull by bone, the layer of dura, arachnoid and CSF under the skull) are the figures from scalpThickness on, from four papers (step 6s6); the head is built round the brain from them (kit/body.js). The brain is the built brain (kit/brain.js, brainGeometry low) at a scale (cm per unit) that makes its width the measured width of the men's brain below (brainWidth, brainLength and brainHeight, from one MRI study); its extent in units is measured in kit/body.js (BRAIN_UNITS) and checked by kit/body.test.js. Heights are from the floor; breadths and depths are standing; circumferences are over skin or light clothing. The soldiers are younger, fitter and heavier than the general public, so the trunk and limbs are a little more muscular than the average adult.",
  "figures": [
   {
    "id": "stature",
@@ -334,23 +334,89 @@
    "source": "gordon-2014",
    "where": "derived: vertexToEye plus mentonSellionLength (the sellion is taken to be at eye level; about 0.5 cm uncertain)",
    "derived": true
+  },
+  {
+   "id": "scalpThickness",
+   "name": "Scalp thickness over the top, front and back of the head",
+   "value": 0.553,
+   "unit": "cm",
+   "source": "deng-2015",
+   "where": "Table I, nominal adult male head model: 5.53 mm (the weighted mean of adult measurements)"
+  },
+  {
+   "id": "scalpThicknessSide",
+   "name": "Scalp thickness over the side of the head (temporo-parietal), young adults",
+   "value": 0.8,
+   "unit": "cm",
+   "source": "ungar-2018",
+   "where": "mean of 8 mm in the third decade of life (needle measurement, both sexes alike)"
+  },
+  {
+   "id": "skullThicknessFrontal",
+   "name": "Skull thickness, frontal bone",
+   "value": 0.772,
+   "unit": "cm",
+   "source": "thulung-2019",
+   "where": "Table 1, men (n = 51), mean: 7.72 mm, on CT"
+  },
+  {
+   "id": "skullThicknessParietal",
+   "name": "Skull thickness, parietal bone (at the parietal eminence)",
+   "value": 0.748,
+   "unit": "cm",
+   "source": "thulung-2019",
+   "where": "Table 1, men (n = 51), mean: 7.48 mm, on CT"
+  },
+  {
+   "id": "skullThicknessTemporal",
+   "name": "Skull thickness, temporal bone (squama, front part)",
+   "value": 0.477,
+   "unit": "cm",
+   "source": "thulung-2019",
+   "where": "Table 1, men (n = 51), mean: 4.77 mm, on CT"
+  },
+  {
+   "id": "skullThicknessOccipital",
+   "name": "Skull thickness, occipital bone",
+   "value": 0.878,
+   "unit": "cm",
+   "source": "thulung-2019",
+   "where": "Table 1, men (n = 51), mean: 8.78 mm, on CT"
+  },
+  {
+   "id": "subarachnoidGap",
+   "name": "Space between the skull and the brain (dura, arachnoid, cerebrospinal fluid)",
+   "value": 0.2,
+   "unit": "cm",
+   "source": "abdi-2024",
+   "where": "Table 1, young male head model built from CT: CSF thickness 2 mm (a model value)"
+  },
+  {
+   "id": "brainWidth",
+   "name": "Brain width (the cerebrum's smooth outer surface, left to right)",
+   "value": 13.71,
+   "unit": "cm",
+   "source": "xiang-2019",
+   "where": "Table 1, men (n = 52), whole cerebral surface: 137.1 +- 4.6 mm, in vivo MRI, native space"
+  },
+  {
+   "id": "brainLength",
+   "name": "Brain length (frontal pole to occipital pole)",
+   "value": 17.82,
+   "unit": "cm",
+   "source": "xiang-2019",
+   "where": "Table 1, men (n = 52): 178.2 +- 7.1 mm"
+  },
+  {
+   "id": "brainHeight",
+   "name": "Brain height (top of the cerebrum to its lowest point)",
+   "value": 11.95,
+   "unit": "cm",
+   "source": "xiang-2019",
+   "where": "Table 1, men (n = 52): 119.5 +- 4.7 mm"
   }
  ],
  "noSource": [
-  {
-   "id": "scalpSkullGap",
-   "value": 1.0,
-   "unit": "cm",
-   "noSource": true,
-   "note": "The gap from the top of the brain to the top of the head (scalp, skull, meninges); the plan says about 0.5 to 1 cm. No source was found (the CT papers found give thicknesses only in their full text, which was not available)."
-  },
-  {
-   "id": "minGap",
-   "value": 0.5,
-   "unit": "cm",
-   "noSource": true,
-   "note": "The smallest gap the test accepts between the brain and the outline anywhere; the plan figure."
-  },
   {
    "id": "armAbduction",
    "value": 15,
@@ -375,6 +441,14 @@
    "source": "winter-2009",
    "where": "as quoted in PMC4014438; the book was not read",
    "note": "Elbow to wrist. The survey figure used here (radiale to stylion) is 0.153 of stature."
+  },
+  {
+   "id": "headCoveringsNominalMale",
+   "value": 1.503,
+   "unit": "cm",
+   "source": "deng-2015",
+   "where": "Table I, nominal adult male head model: scalp 5.53 + skull 6.50 + CSF 3.00 mm",
+   "note": "The whole covering of the brain in a spherical head model, 15.03 mm. The figures here (scalp 5.53, parietal bone 7.48, CSF 2.0) give 15.0 mm over the top of the head: the same."
   }
  ]
 }

@@ -4,6 +4,25 @@
  "note": "Nodes and directed edges. A step's prev is the inverse of next and is not repeated. See src/knowledge/KNOWLEDGE.md.",
  "nodes": [
   {
+   "id": "source:abdi-2024",
+   "kind": "source",
+   "label": "Abdi H et al. (2024) Quantitative assessment of traumatic brain injury risk in diverse age groups of females: Insights from computational biomechanics",
+   "type": "article",
+   "authors": [
+    "Abdi H",
+    "Mirani A",
+    "Jafari R"
+   ],
+   "title": "Quantitative assessment of traumatic brain injury risk in diverse age groups of females: Insights from computational biomechanics",
+   "container": "Heliyon",
+   "year": 2024,
+   "volume": "10",
+   "pages": "e31123",
+   "doi": "10.1016/j.heliyon.2024.e31123",
+   "url": "https://doi.org/10.1016/j.heliyon.2024.e31123",
+   "verified": "2026-12-15"
+  },
+  {
    "id": "source:alberts-2014",
    "kind": "source",
    "label": "Alberts B et al. (2014) Molecular Biology of the Cell, 6th edition",
@@ -783,6 +802,25 @@
    "doi": null,
    "url": null,
    "verified": null
+  },
+  {
+   "id": "source:deng-2015",
+   "kind": "source",
+   "label": "Deng ZD et al. (2015) Effect of Anatomical Variability on Electric Field Characteristics of Electroconvulsive Therapy and Magnetic Seizure Therapy: A Parametric Modeling Study",
+   "type": "article",
+   "authors": [
+    "Deng ZD",
+    "Lisanby SH",
+    "Peterchev AV"
+   ],
+   "title": "Effect of Anatomical Variability on Electric Field Characteristics of Electroconvulsive Therapy and Magnetic Seizure Therapy: A Parametric Modeling Study",
+   "container": "IEEE Transactions on Neural Systems and Rehabilitation Engineering",
+   "year": 2015,
+   "volume": "23",
+   "pages": "22-31",
+   "doi": "10.1109/TNSRE.2014.2339014",
+   "url": "https://doi.org/10.1109/TNSRE.2014.2339014",
+   "verified": "2026-12-15"
   },
   {
    "id": "source:desai-mitchison-1997",
@@ -2867,6 +2905,26 @@
    "verified": "2026-11-29"
   },
   {
+   "id": "source:thulung-2019",
+   "kind": "source",
+   "label": "Thulung S et al. (2019) Morphometric Measurement of Cranial Vault Thickness: A Tertiary Hospital Based Study",
+   "type": "article",
+   "authors": [
+    "Thulung S",
+    "Ranabhat K",
+    "Bishokarma S",
+    "Gongal DN"
+   ],
+   "title": "Morphometric Measurement of Cranial Vault Thickness: A Tertiary Hospital Based Study",
+   "container": "Journal of Nepal Medical Association",
+   "year": 2019,
+   "volume": "57",
+   "pages": "215",
+   "doi": "10.31729/jnma.3949",
+   "url": "https://doi.org/10.31729/jnma.3949",
+   "verified": "2026-12-15"
+  },
+  {
    "id": "source:traynelis-2010",
    "kind": "source",
    "label": "Traynelis SF et al. (2010) Glutamate Receptor Ion Channels: Structure, Regulation, and Function",
@@ -2938,6 +2996,27 @@
    "doi": "10.1126/science.aaf8411",
    "url": "https://doi.org/10.1126/science.aaf8411",
    "verified": "2026-11-11"
+  },
+  {
+   "id": "source:ungar-2018",
+   "kind": "source",
+   "label": "Ungar OJ et al. (2018) Age-dependent variations of scalp thickness in the area designated for a cochlear implant receiver stimulator",
+   "type": "article",
+   "authors": [
+    "Ungar OJ",
+    "Amit U",
+    "Cavel O",
+    "Oron Y",
+    "Handzel O"
+   ],
+   "title": "Age-dependent variations of scalp thickness in the area designated for a cochlear implant receiver stimulator",
+   "container": "Laryngoscope Investigative Otolaryngology",
+   "year": 2018,
+   "volume": "3",
+   "pages": "496-499",
+   "doi": "10.1002/lio2.218",
+   "url": "https://doi.org/10.1002/lio2.218",
+   "verified": "2026-12-15"
   },
   {
    "id": "source:uniprot-histones",
@@ -3238,6 +3317,25 @@
    "doi": "10.1016/s0079-6123(07)63003-9",
    "url": "https://doi.org/10.1016/s0079-6123(07)63003-9",
    "verified": "2026-11-13"
+  },
+  {
+   "id": "source:xiang-2019",
+   "kind": "source",
+   "label": "Xiang L et al. (2019) Cerebral torque is human specific and unrelated to brain size",
+   "type": "article",
+   "authors": [
+    "Xiang L",
+    "Crow TJ",
+    "Roberts N"
+   ],
+   "title": "Cerebral torque is human specific and unrelated to brain size",
+   "container": "Brain Structure and Function",
+   "year": 2019,
+   "volume": "224",
+   "pages": "1141-1150",
+   "doi": "10.1007/s00429-018-01818-0",
+   "url": "https://doi.org/10.1007/s00429-018-01818-0",
+   "verified": "2026-12-15"
   },
   {
    "id": "source:yildiz-2004",

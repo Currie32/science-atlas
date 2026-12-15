@@ -1,7 +1,7 @@
 // Level 1: a stylised left hemisphere, seen from the left (front of the brain on the left of
 // the screen). Everything is generated from code: a deformed sphere with ridged-noise folds,
 // explicit lateral and central sulci, a cerebellum with folia and a brainstem. The hippocampus
-// shows through the translucent temporal lobe. 1 unit is about 1.25 cm.
+// shows through the translucent temporal lobe. 1 unit is 1.2196 cm.
 import * as THREE from 'three';
 import { register } from '../registry.js';
 import { phys } from '../kit/materials.js';
