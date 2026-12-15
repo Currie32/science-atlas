@@ -165,7 +165,7 @@ const FACE_TEMPLE = { P: [-6.2, 163.2, 4.0, -2.5, 163.2, 4.7, 1.0, 163.1, 5.0], 
 const FACE_ARCH = { P: [-5.0, 161.6, 5.0, -3.0, 161.9, 5.7, 0.0, 162.4, 6.1, 1.8, 162.6, 6.2], R: [0.8, 0.65, 0.55, 0.5] };
 // the nose: the dorsum from the root to the tip, the columella under it, the wings and the nostrils carved
 const FACE_NOSE = { P: [-8.7, F_SELL - 0.2, 0, -9.2, 162.4, 0, -9.55, 160.9, 0, -9.8, 160.05, 0], R: [0.55, 0.8, 0.95, 1.1] };
-const FACE_COLUMELLA = { P: [-9.7, 159.75, 0, -8.95, F_SN + 0.1, 0], R: [0.55, 0.5] };
+const FACE_COLUMELLA = { P: [-9.6, 159.8, 0, -8.9, F_SN + 0.5, 0], R: [0.55, 0.45] };
 const FACE_WING = [-9.1, F_SN + 0.75, F_NOSE - 0.62, 1.0, 0.8, 0.65];   // [cx, cy, cz, rx, ry, rz], the ala (wing) of the nose, a little behind the tip
 const FACE_NOSTRIL = [-9.7, F_SN + 0.25, 0.8, 0.5, 0.45, 0.45];
 // the eye: the globe (24 mm: shape) and its cornea sit behind the lids in the socket; the lids are the folds in FACE_RELIEF
@@ -187,7 +187,7 @@ const FACE_RELIEF = [
   ['l', [[158.7, 0], [157.95, 0]], 0.55, -0.2],                                                            // the philtrum
   ['l', [[F_STO + 0.02, 0], [F_STO + 0.05, 0.9], [F_STO - 0.06, 1.7], [F_STO - 0.35, F_MOUTH + 0.3]], 0.28, -0.3],   // the line of the mouth to its corner
   ['l', [[154.35, 0], [154.4, 1.2], [154.6, 2.2]], 0.7, -0.36],                                             // the fold under the lower lip
-  ['e', F_SN - 0.25, 0, 0.7, 1.4, -0.5],                                                                   // the corner under the nose, between the base of the nose and the upper lip
+  ['e', F_SN - 0.25, 0, 0.7, 0.75, -0.42],                                                                   // the corner under the nose, between the base of the nose and the upper lip
 ];
 const bumpE = (y, z, f) => { const t = (y - f[1]) / f[3], u = (z - f[2]) / f[4], q = t * t + u * u; return q < 1 ? f[5] * (1 - q) * (1 - q) : 0; };
 const bumpL = (y, z, f) => {
