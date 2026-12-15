@@ -37,6 +37,8 @@ const V = {
   headback: [[60, 165, 0], [0, 165, 0]], headtop: [[-25, 235, 5], [0, 165, 0]],
   shoulder: [[-60, 142, 70], [0, 138, 18]], shoulderside: [[0, 140, 95], [0, 138, 18]], shoulderback: [[60, 142, 70], [0, 138, 18]],
   armfront: [[-85, 110, 60], [0, 110, 30]], armside: [[0, 110, 115], [0, 110, 30]], armback: [[85, 112, 60], [0, 110, 30]],
+  // 6s8: the left elbow (at about y 111, z 27) from behind, from the inner side in front of the trunk and from behind it, and from the front
+  elbowback: [[60, 113, 30], [0, 111, 27]], elbowinner: [[-45, 113, 6], [0, 111, 27]], elbowinnerb: [[45, 113, 6], [0, 111, 27]], elbowfront: [[-60, 113, 36], [0, 111, 27]],
   thighfront: [[-105, 80, 20], [0, 80, 0]], thighside: [[0, 80, 115], [0, 80, 0]], hips: [[70, 95, 85], [0, 95, 0]],
   kneefront: [[-80, 55, 20], [0, 52, 8]], kneeside: [[0, 55, 90], [0, 52, 8]], kneeback: [[80, 55, 20], [0, 52, 8]],
   calfside: [[0, 30, 85], [0, 30, 8]], calfback: [[80, 32, 20], [0, 30, 8]],

@@ -216,6 +216,124 @@ export function handSd(x, y, az, H) {
   return smin(smin(d, chainSd(a, b, c, H.thumb), 0.5 * s), nailSd(a, b, c, H.thumbNail), 0.12 * s);
 }
 
+// ---- the arm (step 6s8) ----
+// Local axes of the arm, in cm, from the shoulder joint centre P0: t along the arm's axis (down the arm), u across it, outward (away from the
+// trunk), q across it, forward (the body faces -x, so q = -x). The arm is a loft of oval sections along t (half width across u, half depth in front and
+// behind the centre, and the centre's own offset), as the foot's body is a loft, with the bones and the muscles added as ellipsoids united with it (smin)
+// and the hollows carved out (smax). The joint positions and the lengths are the surveyed ones (bodyFrame); the circumferences at the biceps, the
+// forearm's fullest part and the wrist are surveyed (ANSUR II) and body.test.js measures them on the skin. Every other number here is shape: the artist's
+// proportions of a lean adult man's arm in the relaxed hanging pose (the palm toward the thigh, the thumb forward), from the bones and muscles:
+//  - the deltoid: a cap over the shoulder joint, three heads (the collarbone's in front, the acromion's on top, the shoulder blade's spine behind), ending in a
+//    point on the outside about half way down the upper arm (the deltoid tuberosity of the humerus);
+//  - the upper arm is oval, deeper from front to back than across: the biceps a long belly in front, its fullest part about 0.6 of the way to the elbow, the triceps
+//    behind (its long head toward the body, the lateral head outside, and a flat tendon above the elbow), the brachialis at the sides above the elbow;
+//  - the elbow: the olecranon a blunt point behind, the medial epicondyle a small knob on the inner side, the lateral one fainter, the cubital fossa a soft hollow in front;
+//  - the forearm: the flexor mass on the inner side, the brachioradialis and the extensors on the outer side, all full in the upper third; below, the forearm is flat
+//    (wider from front to back than across) and tapers to the wrist, which has the ulna's head as a knob on the little-finger side (behind) and the radial styloid in front.
+// The wrist's end (a little past the wrist joint) has the palm's own breadth and thickness, so the hand joins it flush.
+function armLoft(K) {
+  // cardinal tangents of every channel of the knots K = rows [t, ru, qF, qB, cu, cq] (Hermite interpolation: a smooth taper, no ring at a knot)
+  const n = K.length, M = K.map(() => [0, 0, 0, 0, 0]);
+  for (let i = 0; i < n; i++) {
+    const a = K[Math.max(i - 1, 0)], b = K[Math.min(i + 1, n - 1)], dt = b[0] - a[0];
+    for (let c = 0; c < 5; c++) M[i][c] = (b[c + 1] - a[c + 1]) / dt;
+  }
+  return { K, M };
+}
+const _al = [0, 0, 0, 0, 0];
+function armLoftAt(L, t, out = _al) {
+  const { K, M } = L;
+  let i = 0;
+  while (i < K.length - 2 && t > K[i + 1][0]) i++;
+  const t0 = K[i][0], h = K[i + 1][0] - t0, x = Math.min(Math.max((t - t0) / h, 0), 1), x2 = x * x, x3 = x2 * x;
+  const h00 = 2 * x3 - 3 * x2 + 1, h10 = x3 - 2 * x2 + x, h01 = -2 * x3 + 3 * x2, h11 = x3 - x2;
+  for (let c = 0; c < 5; c++) out[c] = h00 * K[i][c + 1] + h10 * h * M[i][c] + h01 * K[i + 1][c + 1] + h11 * h * M[i + 1][c];
+  return out;
+}
+const armEll = (t, u, q, e) => ellipsoid(t, u, q, e[0], e[1], e[2], e[3], e[4], e[5]);
+
+function armPiece(P0, dir, tE, F, s) {
+  const tW = tE + F.forearmLength, v = (r, k = 1) => r.map(x => x * s * k);
+  // sections [t, half width across, half depth in front, half depth behind, centre across, centre in front], t from the joint centre
+  const rows = [
+    [-3.0, 5.0, 5.0, 5.0, 0, 0], [0.0, 5.2, 5.2, 5.2, 0, 0], [5.0, 5.0, 4.9, 4.9, 0, 0], [10.0, 5.1, 4.0, 4.0, 0, 0], [15.0, 5.3, 3.8, 3.8, 0, 0],
+    [20.0, 5.2, 3.8, 3.9, 0, 0], [25.0, 4.6, 4.0, 4.2, 0, 0],
+  ];
+  const E = tE / s;   // the elbow's distance from the joint, in unscaled cm
+  const fore = [
+    [E, 4.3, 4.1, 4.2, 0, 0], [E + 5, 4.2, 3.9, 3.9, 0, 0], [E + 10, 3.7, 3.7, 3.6, 0, 0], [E + 15, 3.2, 3.5, 3.3, 0, 0], [E + 20, 2.8, 3.4, 3.2, 0, 0],
+    [E + 25, 2.1, 2.9, 2.8, 0, 0], [E + F.forearmLength / s, 1.95, 2.8, 2.75, 0, 0], [E + F.forearmLength / s + 1.5, 2.0, 3.4, 3.4, 0, 0],
+  ];
+  const knots = [...rows, ...fore].map(r => [r[0] * s, ...r.slice(1).map(x => x * s)]);
+  // ellipsoids [t, u, q, half sizes along t, u, q, blend]: united
+  const el = (t, u, q, rt, ru, rq, k) => [t * s, u * s, q * s, rt * s, ru * s, rq * s, k * s];
+  const solids = [
+    el(17.2, 0.4, 2.9, 9.0, 3.0, 3.7, 1.6),       // the biceps: a long belly in front
+    el(14.0, -0.8, -2.8, 10, 3.0, 3.7, 1.6),       // the triceps, long head (toward the body)
+    el(13.0, 2.2, -2.2, 9, 2.4, 2.8, 1.4),         // the triceps, lateral head (outside)
+    el(26.0, 0, -3.2, 4, 2.4, 1.0, 1.0),           // the triceps tendon: a flatter plate above the elbow
+    el(25.0, -2.9, 1.0, 4, 1.4, 1.6, 1.0),         // the brachialis, inner side
+    el(25.0, 3.0, 1.0, 4, 1.3, 1.5, 1.0),          // the brachialis, outer side
+    el(E + 0.8, -0.1, -3.0, 1.5, 1.7, 1.6, 0.8),   // the olecranon: a blunt point behind the elbow
+    el(E - 1.5, -3.3, -0.6, 1.2, 1.0, 1.1, 0.5),   // the medial epicondyle (inner side)
+    el(E - 1.5, 3.2, -0.5, 1.0, 0.7, 0.9, 0.5),    // the lateral epicondyle (fainter)
+    el(E + 7, -1.9, 0.3, 8, 3.0, 3.3, 1.4),        // the flexor mass (inner side)
+    el(E + 6, 2.3, 1.8, 8.5, 2.6, 2.9, 1.2),       // the brachioradialis (outer, in front)
+    el(E + 8, 1.5, -2.0, 8.5, 2.7, 3.0, 1.3),      // the extensor mass (outer, behind)
+    el(E + 25.3, -0.3, -3.0, 1.2, 1.1, 0.9, 0.6),  // the ulna's head (little-finger side, behind)
+    el(E + 26, 0.2, 3.0, 1.0, 0.9, 0.9, 0.5),      // the radial styloid (thumb side, in front)
+  ];
+  // hollows [same]: carved out
+  const carves = [
+    el(E + 0.5, -0.2, 4.3, 2.8, 2.2, 1.4, 1.2),    // the cubital fossa, in front of the elbow
+    el(E + 11, -1.5, -3.6, 9, 0.5, 0.5, 0.8),      // the furrow along the ulna between the flexors and the extensors
+  ];
+  // the deltoid: the three heads [t, u, q, half sizes, blend], united with the shoulder girdle (not with the arm), tapering to a point on the outside
+  const deltoid = [
+    el(4.5, 1.4, 2.6, 10.5, 2.9, 3.3, 1.0),        // the collarbone's head, in front
+    el(4.5, 3.0, 0.0, 11.5, 2.7, 3.6, 1.0),        // the acromion's head, on top and outside
+    el(4.0, 1.6, -2.8, 10.5, 2.9, 3.1, 1.0),       // the shoulder blade's head, behind
+  ];
+  return {
+    o: [...P0], dy: dir[1], dz: dir[2], s, tE, tW, tEnd: tW + 1.5 * s, loft: armLoft(knots), solids, carves, deltoid,
+    // where the circumferences are measured (body.test.js): the biceps level, the forearm's fullest part, the wrist
+    levels: { biceps: 0.6 * tE, forearm: tE + 7 * s, wrist: tW - 1.2 * s },
+  };
+}
+
+// the arm's coordinates of a point: t, u, q (see above)
+function armLocal(x, y, az, A) {
+  const ry = y - A.o[1], rz = az - A.o[2];
+  return [ry * A.dy + rz * A.dz, ry * A.dz - rz * A.dy, -x];
+}
+// the oval section's distance (2D bound of the ellipse), the front and the back half with their own depth
+function ovalSd(u, q, ru, rf, rb, cu, cq) {
+  const du = (u - cu) / ru, dq = q - cq, rq = dq >= 0 ? rf : rb, eq = dq / rq;
+  const k0 = Math.sqrt(du * du + eq * eq), k1 = Math.sqrt(du * du / (ru * ru) + eq * eq / (rq * rq)) || 1e-9;
+  return k0 * (k0 - 1) / k1;
+}
+// the arm (the loft with the bones and the muscles, without the deltoid) from the joint to just past the wrist: negative inside
+export function armSd(x, y, az, A) {
+  const [t, u, q] = armLocal(x, y, az, A), s = A.s;
+  const rad = Math.hypot(u, q);
+  if (t < -8 * s || t > A.tEnd + 6 * s || rad > 16 * s) return Math.max(-8 * s - t, t - A.tEnd - 6 * s, rad - 16 * s);
+  const L = A.loft, t0 = L.K[0][0], t1 = A.tEnd, tc = t < t0 ? t0 : t > t1 ? t1 : t;
+  const o = armLoftAt(L, tc);
+  let d = ovalSd(u, q, o[0], o[1], o[2], o[3], o[4]);
+  const dt = t < t0 ? t0 - t : t > t1 ? t - t1 : 0;
+  if (dt > 0) d = d > 0 ? Math.hypot(d, dt) : Math.max(d, dt);   // past the ends: flat caps
+  for (const e of A.solids) d = smin(d, armEll(t, u, q, e), e[6]);
+  for (const e of A.carves) d = smax(d, -armEll(t, u, q, e), e[6]);
+  return d;
+}
+// the deltoid's distance (the cap over the shoulder)
+export function deltoidSd(x, y, az, A) {
+  const [t, u, q] = armLocal(x, y, az, A);
+  let d = 1e9;
+  for (const e of A.deltoid) { const v = armEll(t, u, q, e); d = d === 1e9 ? v : smin(d, v, e[6]); }
+  return d;
+}
+
 // ---- the foot (steps 6s2, 6s5, 6s5b) ----
 // Local axes: f from the back of the heel toward the toes (forward = -x), y up, g across from the foot's midline (the outer side is +g, the arch side
 // -g). Shape unless said: the heel (a pad over the calcaneus: round in side view and from above), the dorsum (the roof of the tarsus and metatarsals:
@@ -708,14 +826,9 @@ export function bodyFrame(params = {}) {
     // the shoulder girdle: trapezius from the neck to the acromion (its top at acromialHeight), a tube [x, y, z] with radii
     trapezius: { P: [2.4 * s, F.cervicaleHeight - 5.2 * s, 4.2 * s, 1.5 * s, F.acromialHeight + 0.4 * s, 11.5 * s, 0.7 * s, F.acromialHeight - 3.0 * s, acromion[2] - 0.8 * s], R: [3.4 * s, 3.4 * s, 3.0 * s] },
     clavicle: { P: [-5.0 * s, F.suprasternaleHeight - 0.4 * s, 2.6 * s, -5.5 * s, F.suprasternaleHeight - 0.2 * s, 6.5 * s, -4.9 * s, F.acromialHeight - 0.2 * s, 11.0 * s, -3.4 * s, F.acromialHeight - 0.1 * s, 15.5 * s, -1.6 * s, F.acromialHeight - 0.5 * s, acromion[2] - 1.2 * s], R: [0.85 * s, 0.95 * s, 0.95 * s, 0.85 * s, 0.8 * s] },   // S-shaped: convex forward over its inner two thirds, concave over the outer third
-    deltoid: { c: [0.6 * s, P0[1] + 0.4 * s, P0[2] + 1.0 * s], r: [4.9 * s, 4.6 * s, 4.2 * s] },
     sternocleidomastoid: { P: [x0 + 2.6 * s, stature - 19.5 * s, 4.6 * s, 0.4 * s, F.suprasternaleHeight + 2.0 * s, 3.0 * s, -4.6 * s, F.suprasternaleHeight - 0.2 * s, 1.8 * s], R: [1.2 * s, 1.35 * s, 1.1 * s] },
     neck: { P: [2.9 * s, F.cervicaleHeight - 7 * s, 0, 2.2 * s, F.cervicaleHeight, 0, 1.4 * s, F.cervicaleHeight + 6 * s, 0], R: [F.neckCircumference / TAU * 1.02, F.neckCircumference / TAU * 0.94, F.neckCircumference / TAU * 0.9] },
-    arm: {
-      // joint centre, deltoid, biceps, elbow, forearm bulge, wrist
-      P: [...P0, ...along(P0, 7 * s), ...along(P0, 0.5 * tElbow), ...elbow, ...along(elbow, 8 * s), ...wrist],
-      R: [5.0 * s, 4.8 * s, F.bicepsCircumference / TAU * 0.96, 4.3 * s, F.forearmCircumference / TAU * 0.96, F.wristCircumference / TAU],
-    },
+    arm: armPiece(P0, [0, dy, dz], tElbow, F, s),   // the loft with the bones and the muscles (its deltoid is united with the shoulder girdle, in bodySd)
     hand: handPiece(wrist, [0, dy, dz], F, s),
     leg: {
       // buttock fold, mid thigh, above the knee, knee, calf, below the calf, ankle
@@ -773,9 +886,9 @@ export function bodySd(x, y, z, frame) {
   }
   if (y > 125 * s && y < frame.stature - 10 * s) {
     tr = smin(tr, tubeSd(x, y, az, P.trapezius.P, P.trapezius.R), 4.0 * s);
-    const dl = P.deltoid; tr = smin(tr, ellipsoid(x, y, az, dl.c[0], dl.c[1], dl.c[2], dl.r[0], dl.r[1], dl.r[2]), 2.4 * s);
     tr = smin(tr, tubeSd(x, y, az, P.clavicle.P, P.clavicle.R), 2.6 * s);
   }
+  if (y > 112 * s && y < frame.stature - 10 * s) tr = smin(tr, deltoidSd(x, y, az, P.arm), 2.4 * s);   // the deltoid: a cap over the shoulder joint, joined to the girdle and the chest
   d = smin(d, tr, 2.5 * s);
   // the legs, then the feet (heel, arch, ball, toes, ankle bones)
   // the lower leg is oval (deeper across than front to back): the front-back axis is squeezed by up to 15 % toward the ankle
@@ -788,7 +901,7 @@ export function bodySd(x, y, z, frame) {
   }
   d = smin(d, leg, 4.5 * s);
   // the arm, then the hand (palm, thumb, four fingers)
-  let arm = tubeSd(x, y, az, P.arm.P, P.arm.R);
+  let arm = armSd(x, y, az, P.arm);
   if (y < P.hand.yTop) arm = smin(arm, handSd(x, y, az, P.hand), 1.2 * s);
   return smin(d, arm, 1.0 * s);
 }
