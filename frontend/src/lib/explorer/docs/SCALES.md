@@ -62,6 +62,7 @@ Notes:
 - `neuronCell`, `mitochondrion`, `nucleus` and `transport` share one viewing direction, so a zoom keeps the picture's orientation.
 - `neuron` and `neurons` are both viewed down -z from far away; `neuron`'s 826 µm view is wider than the tissue place's neurons, which are drawn shortened.
 - The spans of `hippocampus` and `brain` are close to the "about 1 cm" and "15 cm" in SPEC; `neurons` is 473 µm, not "about 300 µm" as the SPEC paragraph says.
+- Since 6s6 (15 Dec 2026) the brain is scaled to a measured man's (1.2196 cm a brain unit, Xiang 2019), a little smaller than the template it was. The hippocampus level keeps its own fixed scale, so against the brain it is now about 2.4 % larger than before. Nothing looks wrong at either level; if the two are ever drawn together at one scale, size the hippocampus from the brain's unit.
 
 ## Chromatin, and why the nucleosome is detached
 
