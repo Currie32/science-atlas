@@ -163,3 +163,7 @@ Short dated entries, newest first within each group. Each has the decision, why,
 ### 2026-12-14: a real face
 - **Decision.** The owner, with a phone screenshot of the body from the side: "The face also looks weird. Fix that too." The face is rebuilt as a real face (profile, eyes with lids, nose, lips, chin and jaw line, ear, the neck's join under the jaw) on the head of 6s6, with ANSUR's face figures, verified from many directions before it is called done (step 6s7, after 6s6).
 - **Where.** `plans/whole-body/6s7-face.md`; tracker `p6-s7`.
+
+### 2026-12-15: keep making the body realistic
+- **Decision.** The owner: "Update the plan and handoff to continue trying to make the body look realistic." Making `#body` look like a real adult man is standing work before the chest organs (6e): after 6s5b, 6s6 and 6s7, every coordinator run reviews the whole body from every side, logs the faults and turns the worst into small steps until a review finds nothing unrealistic. Merged improvements are not "done"; their remaining faults go in the review log. On question `skin-look` (how far the skin may move toward solid), the owner: "Keep the skin see through". Steps may tune its tone, rim and light, never make it solid.
+- **Where.** `plans/whole-body/realism-loop.md`; tracker `p6-real`.

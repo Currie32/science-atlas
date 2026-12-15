@@ -137,6 +137,14 @@
       "plan": "plans/whole-body/6s7-face.md"
     },
     {
+      "id": "p6-real",
+      "parent": "p6",
+      "area": "explore",
+      "title": "The body realism loop",
+      "summary": "Owner 15 Dec: keep making the body look realistic. After 6s5b, 6s6 and 6s7, each run reviews the whole body from every side, logs the faults and turns the worst into small steps (6s8, 6s9, ...) until nothing looks unrealistic. Before the chest organs.",
+      "plan": "plans/whole-body/realism-loop.md"
+    },
+    {
       "id": "p6-e",
       "parent": "p6",
       "area": "explore",

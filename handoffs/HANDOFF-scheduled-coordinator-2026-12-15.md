@@ -5,6 +5,8 @@ Follows `handoffs/HANDOFF-hosted-coordinator-2026-12-14e.md`. For the next coord
 ## Goal
 A very realistic whole body at `#body`, built step by step (`tracker.json` queue). The owner's words (14 Dec): "The body still isn't very realistic. Look at the torso and fingers. **You should verify work more before calling it done.**" and, in this run's chat, with a phone screenshot of the body from the side: "The face also looks weird. Fix that too." Review rule: the coordinator looks at the shots itself from many directions and sends the worker back while it still looks wrong.
 
+**Update (15 Dec, after this run, owner in the chat): "Update the plan and handoff to continue trying to make the body look realistic."** Body realism is now standing work before the chest organs: `frontend/src/lib/explorer/plans/whole-body/realism-loop.md` (tracker `p6-real`, before `p6-e`). After 6s5b, 6s6 and 6s7, every run reviews the whole body from every side, logs the faults in that plan's "Review log" and turns the worst one to three into small steps (6s8, 6s9, ...). The skin stays see-through (owner, 15 Dec: "Keep the skin see through"); steps may tune its tone, rim and light only.
+
 ## Where things are
 - Integration checkout: the repo root on `main` (deploys on push via `.github/workflows/deploy.yml`).
 - No step worktrees. Step branches kept on origin: `cd-camera-feel`, `cd-torso`, `cd-hands-feet` (all merged).
@@ -32,9 +34,10 @@ Live (each Action run checked green with the REST API):
 - Disease layers and medicines paused.
 
 ## Next steps
-1. Check the last Action run (`gh api "repos/Currie32/science-atlas/actions/runs?per_page=3"`): this handoff's push only changes `tracker.json` and `handoffs/`, and should be green.
-2. **6s5b** feet and ankles (`plans/whole-body/6s5b-feet.md`): first find the ankle ring's cause. Then 6s6 head, then 6s7 face (the owner's latest note). These touch the same skin mesh, so run them one at a time. If the owner wants the face sooner, reorder `tracker.json` (6s7 needs 6s6's cranium).
-3. Use `scripts/new-step.sh <step> 5243` and brief an `explorer-step` worker with the plan path, worktree and port.
+1. Check the last Action run (`gh api "repos/Currie32/science-atlas/actions/runs?per_page=3"`) is green.
+2. **6s5b** feet and ankles (`plans/whole-body/6s5b-feet.md`): first find the ankle ring's cause. Then **6s6** head, then **6s7** face. They touch the same skin mesh, so run them one at a time (`scripts/new-step.sh <step> 5243`, an `explorer-step` worker briefed with the plan path, worktree and port).
+3. Then the **realism loop** (`plans/whole-body/realism-loop.md`): a whole-body review with `frontend/scripts/shoot-body.mjs` (add views so every region is seen from three sides), the dated fault list in its Review log, and the worst one to three faults as new small steps before `p6-e`. Repeat each run until a review finds nothing unrealistic.
+4. Every body step: look at the shots yourself before merging; send it back while it looks wrong (at most twice a run); a merged improvement's remaining faults go in the review log.
 
 ## Loose ends and open questions
 - Camera: at mid-zoom (brain at 0.6 of its distance) a 300 px drag moves the centre 218 px (in view, outside the middle half). A fast flick lags because of the 0.2 rad cap, which drops the excess. Carrying it over instead is a design choice for the owner.
@@ -46,5 +49,5 @@ Live (each Action run checked green with the REST API):
 
 ## Starter prompt
 ```text
-Work in the repo root (/home/user/science-atlas) on main. Read /home/user/science-atlas/handoffs/HANDOFF-scheduled-coordinator-2026-12-15.md completely first, then CLAUDE.md, frontend/src/lib/explorer/docs/CLOUD.md ("The scheduled coordinator") and docs/DECISIONS.md (2026-12-14 entries). First: check the last deploy run is green. Then start step 6s5b (plans/whole-body/6s5b-feet.md) with an explorer-step worker in its own worktree (scripts/new-step.sh 6s5b 5243). Review its shots yourself from many directions and send it back while it looks wrong. Never push unchecked work to main; take and release the coordinator lock. If anything in the handoff no longer matches the repo, trust the repo and tell me what differs.
+Work in the repo root (/home/user/science-atlas) on main. Read /home/user/science-atlas/handoffs/HANDOFF-scheduled-coordinator-2026-12-15.md completely first, then CLAUDE.md, frontend/src/lib/explorer/docs/CLOUD.md ("The scheduled coordinator") and docs/DECISIONS.md (2026-12-14 entries). First: check the last deploy run is green. Then continue the body realism work in queue order: 6s5b feet (plans/whole-body/6s5b-feet.md), 6s6 head, 6s7 face, then the realism loop (plans/whole-body/realism-loop.md: review the whole body from every side, log faults, make the worst into small steps). Use an explorer-step worker per step in its own worktree (scripts/new-step.sh <step> 5243). Review its shots yourself from many directions and send it back while it looks wrong. Never push unchecked work to main; take and release the coordinator lock. If anything in the handoff no longer matches the repo, trust the repo and tell me what differs.
 ```
