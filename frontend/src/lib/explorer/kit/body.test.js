@@ -154,6 +154,48 @@ describe('body outline', () => {
     expect(runs).toBe(5);
     expect(narrow, 'the last cleft where five toes show').toBeGreaterThanOrEqual(0.25);
   });
+  it('the foot stands on its heel, its outer border and the ball; the inner border is lifted 1.5 to 2.5 cm off the floor at mid-foot, and the heel rounds up behind', () => {
+    const Fp = frame.pieces.foot, z0 = Fp.z0, at = (f, g) => bottomAt(Fp.heelX - f, z0 + g, -1, 9);   // the height of the sole at f from the back of the heel, g from the midline (outer side +)
+    // the heel, the outer border and the ball touch the floor
+    expect(at(3.5, 0)).toBeLessThan(0.15); expect(at(11, 2.5)).toBeLessThan(0.15); expect(at(13, 2.0)).toBeLessThan(0.15); expect(at(18.5, -3.0)).toBeLessThan(0.3); expect(at(18.5, 2.5)).toBeLessThan(0.3);
+    // under the arch the inner border is lifted off the floor, most between the heel and the ball
+    for (const f of [9, 11, 13]) { const lift = at(f, -3.3); expect(lift, `lift at f ${f}`).toBeGreaterThan(f === 9 ? 1.0 : 1.5); expect(lift, `lift at f ${f}`).toBeLessThan(2.6); }
+    expect(at(11, -3.3)).toBeGreaterThan(at(6, -2.4)); expect(at(11, -3.3)).toBeGreaterThan(at(17, -3.3));   // the arch peaks between the heel and the ball
+    // the heel: its back is furthest back at about 3 cm up and curves under: the back at 0.4 cm up is at least 0.7 cm in front of it
+    const backAt = y => { for (let f = -2; f < 8; f += 0.02) if (sd(Fp.heelX - f, y, z0) < 0) return f; return Infinity; };
+    expect(backAt(0.4) - backAt(3.2)).toBeGreaterThan(0.7);
+    expect(backAt(3.2)).toBeLessThan(0.5);   // the back of the heel is at the heel point
+  });
+  it('the ankle is smooth: nothing of the foot stops at a height (no ring round the leg, the foot piece that stopped at 13.5 cm left a step of 0.05 to 0.45 cm)', () => {
+    const Fp = frame.pieces.foot;
+    for (const [name, a] of [['front', Math.PI], ['side', Math.PI / 2], ['back', 0], ['inner', -Math.PI / 2], ['front-outer', 3 * Math.PI / 4], ['back-outer', Math.PI / 4]]) {
+      const r = [];
+      for (let y = 9; y <= 31; y += 0.05) {
+        let lo = 0, hi = 12;   // the leg's surface along a ray from the middle of the leg
+        for (let i = 0; i < 34; i++) { const m = (lo + hi) / 2; if (sd(Fp.heelX - 4.9 + Math.cos(a) * m, y, Fp.z0 + Math.sin(a) * m) < 0) lo = m; else hi = m; }
+        r.push(lo);
+      }
+      let worst = 0; for (let i = 1; i < r.length - 1; i++) worst = Math.max(worst, Math.abs(r[i + 1] - 2 * r[i] + r[i - 1]));
+      expect(worst, `the surface along the ${name} of the leg between 9 and 31 cm`).toBeLessThan(0.04);
+    }
+  });
+  it('the toes have joints and nails: the big toe is the thickest, the nail plates stand proud of the toe, the fifth toe is turned in toward the fourth', () => {
+    const Fp = frame.pieces.foot, z0 = Fp.z0, T = Fp.toes;
+    // each nail is a plate lying in the toe: its middle is inside the skin and the skin's top is within 0.3 cm above the plate's top (it is not buried)
+    const L = (f, y, g) => sd(Fp.heelX - f, y, z0 + g);
+    for (let n = 0; n < 5; n++) {
+      const nl = T[n].nail, o = nl.o, top = [o[0] - nl.m[0] * nl.r[2], o[1] - nl.m[1] * nl.r[2], o[2] - nl.m[2] * nl.r[2]];
+      expect(L(...o), `toe ${n + 1} nail middle`).toBeLessThan(0);
+      expect(L(top[0] - nl.m[0] * 0.3, top[1] - nl.m[1] * 0.3, top[2] - nl.m[2] * 0.3), `toe ${n + 1} 0.3 cm over the nail`).toBeGreaterThan(0);
+      expect(nl.r[1], `toe ${n + 1} nail width`).toBeGreaterThan(0.4); expect(nl.m[1], 'the nail faces up').toBeLessThan(-0.6);
+    }
+    // the fifth toe lies against the fourth: its tip is nearer to the fourth toe's tip than its base is to the fourth's base
+    const tip = n => T[n].ch.tip, base = n => T[n].ch.seg[0].A;
+    expect(Math.abs(tip(4)[2] - tip(3)[2])).toBeLessThan(Math.abs(base(4)[2] - base(3)[2]));
+    // the big toe is the broadest, then the second
+    const half = n => T[n].ch.seg[0].r0[0];
+    expect(half(0)).toBeGreaterThan(half(1)); expect(half(1)).toBeGreaterThan(half(4));
+  });
   it('is symmetric in z', () => {
     for (let i = 0; i < 400; i++) {
       const x = ((i * 37) % 61) - 30, y = (i * 53) % 190, z = ((i * 29) % 67) / 2 + 0.3;
