@@ -667,7 +667,7 @@ const _fk = [0, 0, 0, 0, 0, 0];
 // the ankle); the circumferences of the upper thigh (under the buttock fold), the lower thigh, the calf and the ankle are surveyed (ANSUR II) and body.test.js
 // measures them on the skin. Every other number is shape: a lean adult man's leg from the bones and muscles:
 //  - the thigh: the quadriceps in front (the rectus femoris down the middle, the vastus lateralis broad on the outside, the vastus medialis a teardrop above the
-//    inner knee), the adductors filling the inner thigh high up, the sartorius a ridge across it, the iliotibial band a groove down the outside, the
+//    inner knee), the adductors filling the inner thigh high up, the iliotibial band a groove down the outside, the
 //    hamstrings behind (the biceps femoris outside, the semitendinosus and the semimembranosus inside) parting above the knee;
 //  - the knee: the kneecap a rounded plate, the patellar tendon below it down to the tibial tuberosity with a soft hollow on each side, the head of the fibula a
 //    knob on the outer side below the joint, the hollow behind the knee (the popliteal fossa) between the hamstring tendons;
@@ -716,14 +716,14 @@ const legCut = (side, y, at, rx, ry, rz, k, depth, tz = 0, tx = 0) => legOn(side
 const LEG_SOLIDS = [
   // the thigh, in front: the rectus femoris down the middle, the vastus lateralis (broad, outer), the vastus medialis (a teardrop low on the inner side)
   legOn('F', 67, 8.3, 2.6, 13, 3.0, 3.5, 1.4), legOn('F', 62, 11.0, 3.4, 13, 3.4, 3.5, 1.7), legOn('F', 54.5, 4.8, 2.5, 5.5, 2.6, 2.4, 1.5, 14), legOn('F', 53.5, 7.9, 1.6, 5.0, 2.6, 2.0, 0.9),
-  // the adductors fill the inner thigh high up; the sartorius crosses the front from the outer hip to the inner knee
-  legOn('I', 75, -0.5, 6.5, 9.0, 3.0, 2.0, 0.3), legOn('F', 66, 9.0, 1.2, 14, 1.3, 1.0, 0.2, 15),
+  // the adductors fill the inner thigh high up (the sartorius, a diagonal ridge, is left out: its pointed ends left tick marks near the groin)
+  legOn('I', 75, -0.5, 6.5, 9.0, 3.0, 2.0, 0.3),
   // behind: the biceps femoris (outer) and the semitendinosus and semimembranosus (inner)
   legOn('B', 66, 11.4, 3.4, 14, 3.4, 3.5, 1.5), legOn('B', 66, 4.8, 3.6, 14, 3.4, 3.5, 1.5),
   // the hamstring tendons either side of the hollow behind the knee
   legOn('B', 52, 11.0, 0.9, 6.5, 0.9, 1.0, 0.8), legOn('B', 52, 4.6, 0.9, 6.5, 0.9, 1.0, 0.8),
   // the knee: the kneecap, the patellar tendon, the tibial tuberosity, the head of the fibula, the two condyles of the thigh bone
-  legOn('F', 49.6, 7.9, 1.5, 2.9, 2.7, 1.8, 0.8), legOn('F', 45.4, 7.9, 1.2, 3.2, 1.9, 1.6, 0.5), legOn('F', 42.6, 8.0, 1.1, 1.3, 1.3, 0.8, 0.8),
+  legOn('F', 49.6, 7.9, 1.5, 2.9, 2.7, 1.8, 0.8), legOn('F', 45.4, 7.9, 1.2, 3.2, 1.9, 1.6, 0.5), legOn('F', 42.8, 8.0, 1.3, 2.0, 1.6, 1.5, 0.5),
   legOn('O', 44.3, 0.5, 1.4, 1.5, 1.1, 1.0, 0.6), legOn('I', 50.0, 0.2, 3.4, 3.2, 1.5, 2.0, 0.4), legOn('O', 50.0, 0.8, 3.2, 3.2, 1.5, 2.0, 0.4),
   // the calf: the gastrocnemius' inner head (bigger, lower) and outer head, the soleus below showing at both sides
   legOn('B', 37.5, 5.0, 3.4, 8.5, 3.0, 2.5, 1.6), legOn('B', 38.5, 10.3, 3.0, 8.0, 2.8, 2.5, 1.3), legOn('O', 26, 2.0, 3.0, 9.0, 1.7, 1.6, 0.8), legOn('I', 25, 2.2, 3.0, 8.5, 1.7, 1.6, 0.8),
