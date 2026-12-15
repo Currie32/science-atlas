@@ -1002,7 +1002,7 @@ const TORSO_RELIEF = [
   // latissimus dorsi: a broad sheet from the lower back up to the armpit (its edge shows as the flare under the arm)
   { side: 'B', poly: [134.4, 14.0, 130.4, 12.0, 127.0, 8.4, 125.6, 5.4, 114.0, 4.8, 111.4, 6.4, 111.0, 9.6, 112.4, 12.0, 115.0, 13.4, 124.0, 14.2], w: 4.6, h: 1.2, dome: 0.5 },
   // the shoulder blade (the muscles over it), the erector muscles beside the spine
-  { side: 'B', poly: [136.8, 6.0, 138.6, 10.6, 137.2, 13.8, 131.5, 14.0, 127.6, 10.8, 126.0, 8.0, 129.5, 6.2, 133.5, 5.8], w: 5.0, h: 0.6, dome: 1.2 },
+  { side: 'B', poly: [136.8, 6.0, 138.6, 10.6, 137.2, 13.8, 131.5, 14.0, 127.6, 10.8, 126.0, 8.0, 129.5, 6.2, 133.5, 5.8], w: 5.0, h: 0.85, dome: 1.2 },
   { side: 'B', poly: [124.0, 1.4, 125.0, 3.6, 114.0, 4.8, 106.0, 4.8, 102.6, 3.8, 103.0, 1.4, 112.0, 1.2], w: 3.0, h: 1.1, dome: 0.6 },
 ];
 // muscles: an ellipsoid lying on the core's wall at (y, z): thin half size t (out of the wall), a along its fibres, b across them; the fibres run
@@ -1026,8 +1026,8 @@ const TORSO_RIDGES = [
   // latissimus dorsi: a fan from the lower back to the arm
   // erector spinae (each side of the spine)
   // the spine of the scapula
-  { side: 'B', P: [137.6, 5.6, 138.8, 9.0, 140.0, 12.0], r: 1.5, h: [0.55, 0.0], k: 1.5 },
-  { side: 'B', P: [137.0, 5.8, 132.0, 6.2, 127.2, 7.4], r: 1.6, h: 0.3, k: 1.6 },     // medial border of the shoulder blade, to its lower angle
+  { side: 'B', P: [137.6, 5.6, 138.8, 9.0, 140.0, 12.0], r: 1.6, h: [0.85, 0.1], k: 1.5 },
+  { side: 'B', P: [137.0, 5.8, 132.0, 6.2, 127.2, 7.4], r: 1.6, h: 0.5, k: 1.6 },     // medial border of the shoulder blade, to its lower angle
 ];
 // (the groove's centre is moved lift cm out along the wall's normal first, to the surface of a muscle it crosses)
 const TORSO_GROOVES = [
