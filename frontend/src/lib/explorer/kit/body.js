@@ -152,7 +152,7 @@ const FACE_MASS = [
   [-5.3, 158.0, 0, 4.1, 3.0, 3.4, 2.4],                        // the front of the upper jaw: the face's plane round the mouth, narrow and blended so that it makes no edge on the cheeks
   [-4.4, 161.4, 4.9, 2.6, 1.0, 1.35, 1.0],                     // the cheekbone (the malar)
   [-7.9, F_STO + 0.1, 0, 1.6, 2.0, 2.1, 1.0],                // the mouth: the muscle ring of the lips, the body of both lips
-  [-9.0, F_STO + 0.95, 0, 0.9, 0.9, 1.95, 0.7],              // the upper lip
+  [-9.3, F_STO + 0.95, 0, 0.9, 0.9, 1.95, 0.7],              // the upper lip
   [-8.8, F_STO - 1.0, 0, 0.9, 0.95, 1.8, 0.7],               // the lower lip
   [-8.0, F_CHIN + 1.9, 0, 1.4, 1.6, 1.9, 1.4],                // the chin (the soft tissue over the bony chin)
   [-5.6, F_CHIN + 1.3, 0, 2.4, 1.4, 2.0, 1.6],                // the floor of the mouth under the jaw: the skin from the chin back to the neck, not a hollow behind the chin
@@ -164,31 +164,33 @@ const FACE_JAW = { P: [-8.0, F_CHIN + 2.0, 0, -7.2, F_CHIN + 2.0, 1.6, -5.0, F_C
 const FACE_TEMPLE = { P: [-6.2, 163.2, 4.0, -2.5, 163.2, 4.7, 1.0, 163.1, 5.0], R: [1.9, 1.9, 1.9] };
 const FACE_ARCH = { P: [-5.0, 161.6, 5.0, -3.0, 161.9, 5.7, 0.0, 162.4, 6.1, 1.8, 162.6, 6.2], R: [0.8, 0.65, 0.55, 0.5] };
 // the nose: the dorsum from the root to the tip, the columella under it, the wings and the nostrils carved
-const FACE_NOSE = { P: [-8.7, F_SELL - 0.2, 0, -9.2, 162.4, 0, -9.55, 160.9, 0, -9.85, 159.95, 0], R: [0.55, 0.8, 0.95, 1.2] };
-const FACE_COLUMELLA = { P: [-9.7, 159.85, 0, -8.9, F_SN + 0.45, 0], R: [0.7, 0.6] };
+const FACE_NOSE = { P: [-8.7, F_SELL - 0.2, 0, -9.2, 162.4, 0, -9.55, 160.9, 0, -9.85, 159.5, 0], R: [0.55, 0.8, 0.95, 1.2] };
+const FACE_COLUMELLA = { P: [-9.7, 159.6, 0, -8.9, F_SN + 0.45, 0], R: [0.7, 0.6] };
 const FACE_WING = [-9.0, F_SN + 0.7, F_NOSE - 0.7, 1.1, 0.85, 0.7];   // [cx, cy, cz, rx, ry, rz], the ala (wing) of the nose, a little behind the tip
-const FACE_NOSTRIL = [-9.8, F_SN + 0.2, 0.85, 0.5, 0.72, 0.45];   // a vertical oval under the tip: the nostril opens downward
+const FACE_NOSTRIL = [-9.55, 158.55, 0.85, 0.5, 0.5, 0.4];   // a shallow hollow in the underside of the nose, under the tip: it faces down and has no rim
 // the eye: the globe (24 mm: shape) and its cornea sit behind the lids in the socket; the lids are the folds in FACE_RELIEF
 const FACE_GLOBE = [-8.0, 163.95, F_PUPIL, 1.25, 1.3, 1.4], FACE_CORNEA = [-8.4, 163.95, F_PUPIL, 0.9, 0.7, 0.7];
 // the relief: bumps (+) and folds (-) along the skin, as a height over the face [y, z, ...]. 'e': an oval [cy, cz, ry, rz, h]; 'l': a line along points [[y, z], ...] with half width w and height h.
 const FACE_RELIEF = [
   // the eye (left: mirrored), the lids and their folds
-  ['e', 163.95, F_PUPIL, 1.5, 2.0, 0.4],                                                                  // the globe under the lids
+  ['e', 163.95, F_PUPIL, 1.4, 1.9, 0.6],                                                                  // the globe under the lids
   ['l', [[165.35, 1.7], [165.6, 3.0], [165.35, 4.5], [164.6, 5.2]], 1.3, -0.17],                           // the broad shallow fold over the upper lid
-  ['l', [[163.75, 1.65], [164.35, 2.35], [164.65, 3.2], [164.5, 4.1], [164.05, 4.85]], 0.6, -0.34],      // the margin of the upper lid: an arc over the globe
-  ['l', [[163.75, 1.65], [163.4, 2.5], [163.3, 3.3], [163.45, 4.2], [164.05, 4.85]], 0.6, -0.2],       // the margin of the lower lid: flatter, with the corners meeting: the opening is an almond
+  ['l', [[164.5, 1.9], [165.0, 3.0], [164.9, 4.2], [164.4, 4.9]], 0.9, 0.3],                                // the convex upper lid over the globe
+  ['e', 163.6, 3.3, 2.1, 3.0, -0.3],                                                                       // the orbit: a hollow between the brow and the cheek, the globe sits in it
+  ['l', [[163.75, 1.65], [164.35, 2.35], [164.65, 3.2], [164.5, 4.1], [164.05, 4.85]], 0.65, -0.5],      // the margin of the upper lid: an arc over the globe
+  ['l', [[163.75, 1.65], [163.4, 2.5], [163.3, 3.3], [163.45, 4.2], [164.05, 4.85]], 0.6, -0.3],       // the margin of the lower lid: flatter, with the corners meeting: the opening is an almond
   ['l', [[162.8, 2.1], [162.6, 3.2], [162.75, 4.5]], 1.0, -0.12],                                          // the soft hollow under the lower lid
   ['l', [[166.0, 0.9], [166.4, 2.2], [166.5, 3.5], [166.0, 4.9]], 1.5, 0.32],                              // the brow ridge
   ['e', 165.5, 0, 1.0, 1.3, 0.2],                                                                          // the glabella
-  ['e', 164.4, 0, 1.2, 1.3, -0.3],                                                                          // the dip at the root of the nose
+  ['e', 164.4, 0, 1.2, 1.3, -0.47],                                                                          // the dip at the root of the nose
   ['e', 161.3, 5.0, 1.5, 1.8, 0.2],                                                                        // the cheekbone
   // the nose, the mouth and the chin
   ['l', [[160.6, 1.6], [159.7, 2.1], [158.95, 2.0]], 0.7, -0.15],                                           // the groove at the side of the wing
   ['l', [[159.8, 2.3], [158.6, 2.9], [157.4, 3.4], [156.5, 3.6]], 1.2, -0.14],  // the nasolabial fold, softly, from the wing to the mouth's corner (it fades before the jaw)
   ['l', [[158.7, 0], [157.95, 0]], 0.55, -0.2],                                                            // the philtrum
   ['l', [[F_STO + 0.02, 0], [F_STO + 0.05, 0.9], [F_STO - 0.06, 1.7], [F_STO - 0.35, F_MOUTH + 0.3]], 0.5, -0.34],   // the line of the mouth to its corner
-  ['l', [[154.35, 0], [154.4, 1.2], [154.6, 2.2]], 1.3, -0.5],                                             // the fold under the lower lip
-  ['e', F_SN - 0.25, 0, 0.8, 0.9, -0.3],
+  ['l', [[154.35, 0], [154.4, 1.2], [154.6, 2.2]], 1.3, -0.58],                                             // the fold under the lower lip
+  ['e', F_SN - 0.4, 0, 0.8, 0.8, -0.54],
   ['e', F_STO + 0.95, 0.55, 0.55, 0.9, 0.14],                                                              // the cupid's bow: the two peaks of the upper lip                                                                   // the corner under the nose, between the base of the nose and the upper lip
 ];
 const bumpE = (y, z, f) => { const t = (y - f[1]) / f[3], u = (z - f[2]) / f[4], q = t * t + u * u; return q < 1 ? f[5] * (1 - q) * (1 - q) : 0; };

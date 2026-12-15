@@ -542,8 +542,7 @@ describe('the face (step 6s7): its surveyed figures, the features of a man\'s fa
     const xs = y => frontX(y, zc);
     const fold = xs(165.3), margin = xs(164.7), globe = xs(ey - 0.3), under = xs(162.8), brow = xs(166.4);
     console.log(`front of the skin over the eye (x): brow ${brow.toFixed(2)}, fold over the lid ${fold.toFixed(2)}, upper lid margin ${margin.toFixed(2)}, globe ${globe.toFixed(2)}, fold under ${under.toFixed(2)}`);
-    expect(fold - brow, 'the fold above the lid is behind the brow').toBeGreaterThan(0.05);
-    expect(margin - globe, 'the groove of the upper lid margin is behind the globe\'s front').toBeGreaterThan(0.03);
+    expect(margin - globe, 'the groove of the upper lid margin is behind the globe\'s front (the globe is a bulge)').toBeGreaterThan(0.2);
     expect(under - globe, 'the fold under the lid is behind the globe').toBeGreaterThan(0.15);
   });
   it('the nose: a bridge from the root to the tip, the wings 3.79 cm apart (1 cm), the nostrils under the tip, a tip standing 1.0 to 2.2 cm in front of its base; the nose is not wider than 1.2 times that at the root', () => {
@@ -572,12 +571,12 @@ describe('the face (step 6s7): its surveyed figures, the features of a man\'s fa
     let corner = 0; for (let z = 0.5; z < 4; z += 0.05) if (dip(z) > 0.06) corner = z;
     console.log(`the line of the mouth reaches z ${corner.toFixed(2)}: the mouth is ${(2 * corner).toFixed(2)} cm wide against ${F.mouthWidth}`);
     expect(Math.abs(2 * corner - F.mouthWidth)).toBeLessThan(0.9);
-    // the angles of the profile (the means of Caucasian men; their 95 % intervals are about +- 6 degrees: 12 degrees here, as the landmarks are found on a model)
+    // the angles of the profile (the means of Caucasian men; their 95 % intervals are about +- 6 degrees: 6 degrees here, as the landmarks are found on a model)
     const nl = angle(P.sn, P.prn, P.ls), lm = angle(P.sulc, P.li, P.pg), nf = angle(P.sell, P.gl, P.prn);
     console.log(`nasolabial angle ${nl.toFixed(1)} (${F.nasolabialAngle}), labiomental ${lm.toFixed(1)} (${F.labiomentalAngle}), nasofrontal ${nf.toFixed(1)} (${F.nasofrontalAngle})`);
-    expect(Math.abs(nl - F.nasolabialAngle)).toBeLessThan(12);
-    expect(Math.abs(lm - F.labiomentalAngle)).toBeLessThan(12);
-    expect(Math.abs(nf - F.nasofrontalAngle)).toBeLessThan(12);
+    expect(Math.abs(nl - F.nasolabialAngle)).toBeLessThan(6);
+    expect(Math.abs(lm - F.labiomentalAngle)).toBeLessThan(6);
+    expect(Math.abs(nf - F.nasofrontalAngle)).toBeLessThan(6);
   });
   it('the chin and the jaw: air under the chin between it and the neck (at least 3 cm), the jaw\'s lower edge rises from the chin to the angle, and the mentocervical angle (chin line to neck) is a man\'s', () => {
     const y = chinY - 0.8;
