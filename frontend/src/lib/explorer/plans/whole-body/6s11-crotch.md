@@ -23,10 +23,11 @@ From the realism loop (`plans/whole-body/realism-loop.md`, "Known faults", Legs 
 - `npm run heavy -- npx vitest related --run` on the changed files; eslint clean; label checker on `body` at `--sizes=1100x820`.
 - Dropped: other places, build.
 
-## Numbers checked (15 December 2026, on `main` at `54c4a50`, before 6s10; the coordinator re-checks the line numbers after 6s10 merges)
-- `kit/body.js` (1232 lines): `torsoCoreSd` 889 (the bottom end is rounded off below `T.y0`); `torsoSd` 899; `TORSO_RELIEF` rectus abdominis 1012, linea alba and navel 1024 to 1025, the cleft between the buttocks 1030; `torsoPiece` 1039, its `rows` 1040 (first row `[80.0, -7.2, 8.7, 0.3, 10.0, 2.4, 2.4]`: y, front x, back x, x of the widest, half width, exponents), the gluteal `solids` 1066; `LEG_ROWS` 678 (the inner edge z is 0.0 at y 89, 0.4 at 86, 1.2 at 83.5, 1.5 at 80); the legs' blend into the body in `bodySd` (`smin(d, leg, 4.5 * s)`) about line 1174.
+## Numbers checked (15 December 2026, re-checked on `main` after 6s10, merge `33ee067`)
+- `kit/body.js` (1247 lines): `torsoCoreSd` 899 (the bottom end is rounded off below `T.y0`); `torsoSd` 909; `TORSO_RELIEF` rectus abdominis 1025, the navel 1037, the cleft between the buttocks 1042; `torsoPiece` 1051, its `rows` from 1052 (first row `[80.0, -7.2, 8.7, 0.3, 10.0, 2.4, 2.4]`: y, front x, back x, x of the widest, half width, exponents), the gluteal `solids` 1078; `LEG_ROWS` 680 (the inner edge z is 0.0 at y 89, 0.4 at 86, 1.2 at 83.5, 1.5 at 80); the legs' blend into the body in `bodySd`, `smin(d, leg, 4.5 * s)`, line 1188.
 - ANSUR II (`figures/body.json` via `kit/body.js` line 19): `crotchHeight` 84.59, `trochanterionHeight` 90.09, `waistHeight` 105.65 cm.
-- `kit/body.test.js` thigh-circumference levels line 505 (`upperThigh: 78`), buttock depth test 356 (it scans from `crotchHeight` up).
+- `kit/body.test.js` thigh-circumference levels line 527 (`upperThigh: 78`), buttock depth test 356 (it scans from `crotchHeight` up).
+- Body package after 6s10: `body.badde763e6`, data 299 KB (cap 400 KB), skin triangle cap 34,000 in `levels/body/body.test.js`.
 
 ## Rules
 The brief rules (the explorer-step agent type has them). Port 5245. Heavy jobs through the lock; no npm install; nothing in /tmp (TMPDIR=.claude/worktrees/checks/chrome-tmp); stage named paths; `git -c core.hooksPath=/dev/null commit`. Commit after every working part and push the branch (`git push -u origin cd-6s11`) so nothing is lost if the machine is reclaimed. Don't merge into main, push main or deploy; do not move the tracker. Stop every server and Chrome you start, before you report.
