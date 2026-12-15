@@ -71,7 +71,7 @@ describe('Body: the skin', () => {
     expect(Math.abs(top - 175.62)).toBeLessThan(1); expect(Math.abs(bottom)).toBeLessThan(0.5);
     const d = sv.map(v => Math.abs(bodySd(v[0], v[1], v[2], frame))).sort((a, b) => a - b);
     expect(d[Math.floor(d.length * 0.99)]).toBeLessThan(0.05); expect(d[d.length - 1]).toBeLessThan(0.4);
-    expect(skin.geometry.index.count / 3).toBeLessThan(31000);   // 30,000 before the face of step 6s7 (the lids, lips, nostrils and the ear add about 750 triangles); the package stays far under its 400 KB
+    expect(skin.geometry.index.count / 3).toBeLessThan(30000);
   });
   it('is translucent (opacity 0.25 to 0.5), writes no depth, and is drawn after the brain and the cord', () => {
     const m = skin.material;
