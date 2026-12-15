@@ -184,6 +184,14 @@
       "plan": "plans/PLAN-whole-body.md"
     },
     {
+      "id": "p6-s13",
+      "parent": "p6",
+      "area": "explore",
+      "title": "The feet (6s13)",
+      "summary": "Review 15 Dec (2): the foot top a flat plate with pegs for toes, a hard line where the leg meets the foot, a blocky heel. A domed instep, a thick forefoot the toes grow from, a smooth sweep from the shin into the instep, a heel narrow above and round behind.",
+      "plan": "plans/whole-body/6s13-feet.md"
+    },
+    {
       "id": "p6-real",
       "parent": "p6",
       "area": "explore",
