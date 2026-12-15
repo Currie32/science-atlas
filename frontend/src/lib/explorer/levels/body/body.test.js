@@ -9,7 +9,7 @@ import { loadLevelsForNode, levelManifests } from '../node.js';
 import { bakeLevel } from '../bake.js';
 import LEVELS from '../levels.json';
 import { createRng } from '../../rng.js';
-import { bodyFrame, bodySd, headFrame, brainAnchor, BRAIN_UNITS, FIG } from '../../kit/body.js';
+import { bodyFrame, bodySd, headFrame, brainAnchor, coveringAt, BRAIN_UNITS, FIG } from '../../kit/body.js';
 import { brainGeometry, HEMI_CM_PER_UNIT, C0, baseRadiusOf, insideSmooth, CORTEX_COLOUR, CEREBELLUM_COLOUR, BRAINSTEM_COLOUR, GROOVE_COLOUR } from '../../kit/brain.js';
 import { VIEWS } from '../../places/layout.js';
 import { CORD_LENGTH } from './anchor.js';
@@ -112,18 +112,26 @@ describe('Body: the brain', () => {
     // the cortex (the grooves and the hippocampus lie inside it): its extent is the head frame's box (the lobes are 0.001 unit off at most: 16 bit positions)
     for (let k = 0; k < 3; k++) { expect(Math.abs(lo[k] - box.min[k]), 'min ' + k).toBeLessThan(0.01); expect(Math.abs(hi[k] - box.max[k]), 'max ' + k).toBeLessThan(0.01); }
     expect(hi[0] - lo[0]).toBeGreaterThan(17.5); expect(hi[1] - lo[1]).toBeGreaterThan(12.2); expect(hi[2] - lo[2]).toBeGreaterThan(14);
-    expect(175.62 - hi[1]).toBeCloseTo(FIG.scalpSkullGap, 1);   // the top of the brain is 1 cm under the top of the head
+    expect(175.62 - hi[1]).toBeCloseTo(box.cover.top, 1);   // the top of the brain is the covering of the top (scalp, parietal bone, CSF layer: figures/body.json) under the top of the head
   });
-  it('every brain vertex, both hemispheres, is inside the skin with at least 0.5 cm to spare (the real least gap and the top and bottom gaps are printed)', () => {
-    let worst = 1e9, at = null;
-    for (const v of brainVerts) { const g = -bodySd(v[0], v[1], v[2], frame); if (g < worst) { worst = g; at = v; } }
-    console.log(`brain to skin: least gap ${worst.toFixed(2)} cm at (${at.map(x => x.toFixed(1))})`);
-    expect(worst).toBeGreaterThanOrEqual(0.5);
-    // straight up and straight down from the middle of the brain
+  it('every vertex of the cortex and the cerebellum, both hemispheres, is inside the skin by at least the sourced covering at its place; the rest of the brain (the stem, the hippocampus) is inside by at least 1 cm (the least gaps are printed)', () => {
+    let worst = 1e9, at = null, rest = 1e9, restAt = null;
+    for (const m of meshes.filter(isBrain)) {
+      const cortex = /brain:(frontal|parietal|temporal|occipital|cerebellum)$/.test(m.name);
+      for (const v of world(m)) {
+        const g = -bodySd(v[0], v[1], v[2], frame);
+        if (cortex) { const margin = g - coveringAt(box.cover, v[0] - box.center[0], v[1] - box.center[1], v[2], frame.brain.half); if (margin < worst) { worst = margin; at = v; } }
+        else if (g < rest) { rest = g; restAt = v; }
+      }
+    }
+    console.log(`cortex and cerebellum, gap to the skin over the sourced covering: least ${worst.toFixed(3)} cm at (${at.map(x => x.toFixed(1))}); the rest of the brain: least gap ${rest.toFixed(2)} cm at (${restAt.map(x => x.toFixed(1))})`);
+    expect(worst).toBeGreaterThanOrEqual(-0.1);   // the distance field is a first-order distance (kit/body.test.js tests the true distance, to 0.04 cm)
+    expect(rest).toBeGreaterThanOrEqual(1.0);
+    // straight up from the middle of the brain
     const up = frame.stature - Math.max(...brainVerts.map(v => v[1])), x0 = box.center[0];
     let y = box.max[1]; while (bodySd(x0, y, 0, frame) < 0) y += 0.01;
     console.log(`top of the cortex to the top of the head: ${up.toFixed(2)} cm; up from the middle of the box to the skin: ${(y - box.max[1]).toFixed(2)} cm`);
-    expect(up).toBeGreaterThan(0.9);
+    expect(up).toBeGreaterThan(box.cover.top - 0.05);
   });
   it('is the brain level\'s own colours: one cortex colour for all four lobes (kit/brain.js, as vertex colours), the other materials as kit/brain.js and places/brain.js', () => {
     const src = readFileSync(new URL('../../places/brain.js', import.meta.url), 'utf8'), rt = readFileSync(new URL('./runtime.js', import.meta.url), 'utf8');
@@ -152,14 +160,14 @@ describe('Body: the brain coincides with the brain level (the test 6c2 relies on
     for (const lobe of ['frontal', 'parietal', 'temporal', 'occipital']) {
       // the package welds the lobe's vertices, so compare as sets: each vertex of the generator is in the package's mesh
       const m = named(`brain:${lobe}`).find(x => x.matrixWorld.determinant() > 0), W = world(m), src = lo.lobes[lobe].position;
-      const key = v => v.map(x => Math.round(x / 0.02)).join(','), have = new Map(); for (const v of W) have.set(key(v), v);
+      const key = v => v.map(x => Math.round(x / 0.02)).join(','), have = new Map(); for (const v of W) { const k = key(v); if (!have.has(k)) have.set(k, []); have.get(k).push(v); }   // every vertex of a cell (two can share one)
       let missed = 0;
       for (let i = 0; i < src.length; i += 9) {   // a third of the vertices
         const w = toWorld([src[i], src[i + 1], src[i + 2]]);
         let near = false;
         for (let dx = -1; dx <= 1 && !near; dx++) for (let dy = -1; dy <= 1 && !near; dy++) for (let dz = -1; dz <= 1 && !near; dz++) {
-          const v = have.get([Math.round(w[0] / 0.02) + dx, Math.round(w[1] / 0.02) + dy, Math.round(w[2] / 0.02) + dz].join(','));
-          if (v && Math.hypot(v[0] - w[0], v[1] - w[1], v[2] - w[2]) < 0.02) near = true;
+          const cell = have.get([Math.round(w[0] / 0.02) + dx, Math.round(w[1] / 0.02) + dy, Math.round(w[2] / 0.02) + dz].join(','));
+          if (cell && cell.some(v => Math.hypot(v[0] - w[0], v[1] - w[1], v[2] - w[2]) < 0.02)) near = true;
         }
         if (!near) missed++;
       }

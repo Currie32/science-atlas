@@ -7,8 +7,9 @@
 //
 // Figures: FIG below is a copy of knowledge/figures/body.json (the means of 4082 men of the ANSUR II survey,
 // Gordon et al. 2014, source `gordon-2014`); body.test.js checks that the copy is exact. Numbers marked
-// "shape" are the artist's choices (how round a knee is, where the nose ends), not measurements; the gap
-// between the brain and the top of the head has no source yet and says so in figures/body.json.
+// "shape" are the artist's choices (how round a knee is, where the nose ends), not measurements. The head is built round the brain
+// (step 6s6): the skull's outer surface is the brain's outer surface offset by the sourced thickness of the scalp, the skull and the
+// space between skull and brain (figures/body.json), smoothed into a skull's rounded form.
 // The brain is not a figure: its size is the extent of the brain level's own built brain (BRAIN_UNITS, below).
 import { smin, tubeSd } from './sdf.js';
 
@@ -21,9 +22,77 @@ export const FIG = {
   bicepsCircumference: 35.81, forearmCircumference: 31.01, wristCircumference: 17.59,
   upperArmLength: 33.52, forearmLength: 26.79, handLength: 19.33, handBreadth: 8.83, footLength: 27.12, footBreadth: 10.19, bimalleolarBreadth: 7.48,
   mentonSellionLength: 12.26, vertexToEye: 11.38, headHeight: 23.64,
+  // the coverings of the brain (step 6s6): the scalp, the skull by bone, and the dura, arachnoid and CSF between the skull and the brain
+  scalpThickness: 0.553, scalpThicknessSide: 0.8, skullThicknessFrontal: 0.772, skullThicknessParietal: 0.748, skullThicknessTemporal: 0.477,
+  skullThicknessOccipital: 0.878, subarachnoidGap: 0.2,
   // no source (see figures/body.json, noSource)
-  scalpSkullGap: 1.0, minGap: 0.5, armAbduction: 15,
+  armAbduction: 15,
 };
+
+// What covers the brain, in cm, from the figures: the scalp, the skull and the space between the skull and the brain, over the top (parietal bone),
+// the front (frontal bone), the back (occipital bone), and the side above and below the middle of the brain (parietal bone with the thin scalp, and
+// the thin temporal bone under the thicker scalp of the temple). Every term is a surveyed or measured figure (figures/body.json).
+export function headCover(F) {
+  const gap = F.subarachnoidGap;
+  return {
+    top: F.scalpThickness + F.skullThicknessParietal + gap,
+    front: F.scalpThickness + F.skullThicknessFrontal + gap,
+    back: F.scalpThickness + F.skullThicknessOccipital + gap,
+    sideUp: F.scalpThickness + F.skullThicknessParietal + gap,
+    sideLow: F.scalpThicknessSide + F.skullThicknessTemporal + gap,
+  };
+}
+// The covering at a direction from the middle of the brain's box (the point q, in cm, relative to it; half = the brain's half sizes): the figures above,
+// blended smoothly by direction (a step in the covering would show as a step in the skull). Below the brain the temporal figure is used (the base of
+// the skull has no figure of its own, and it is hidden by the face and the neck).
+export function coveringAt(cv, qx, qy, qz, half) {
+  const ux = qx / half[0], uy = qy / half[1], uz = qz / half[2], l = Math.hypot(ux, uy, uz) || 1;
+  const wx = ux / l, wy = uy / l, wz = Math.abs(uz) / l;
+  const p4 = t => (t > 0 ? t * t * t * t : 0);
+  const side = cv.sideLow + (cv.sideUp - cv.sideLow) * sstep((qy / half[1] + 0.3) / 0.6);
+  const w = [p4(wy), p4(-wy), p4(-wx), p4(wx), wz * wz * wz * wz], c = [cv.top, cv.sideLow, cv.front, cv.back, side];
+  let a = 0, b = 0; for (let i = 0; i < 5; i++) { a += w[i] * c[i]; b += w[i]; }
+  return a / b;
+}
+
+// The skull's outer surface (the scalp's) as a radius from the middle of the brain's box: R(direction), in cm, as real spherical harmonics up to
+// degree SH_L, even in z (the head is symmetric). It is the offset of the brain's outer surface by coveringAt (the surface of the union of spheres of
+// that radius round every vertex of the built brain), smoothed by the series into a rounded skull. The coefficients are made from the built brain
+// (kit/brain.js brainGeometry low) by scripts/fit-head.mjs, and kit/body.test.js checks that every vertex of the brain is still covered.
+export const SH_L = 10;
+export const HEAD_SH = [31.46114, 0.14494, 0.27724, -2.04158, -0.17429, 1.8751, -0.07656, -0.04666, -0.23919, 0.39415, -0.19507, 0.31009, -0.02388, -0.47596, 0.09558, 0.29193, -0.4063, 0.07613, 0.38469, -0.01647, -0.00237, 0.05275, 0.19299, -0.20241, -0.18996, -0.05234, -0.04924, -0.07502, -0.09076, 0.01032, 0.20262, 0.03713, 0.03041, -0.01912, 0.09621, -0.02018, 0.01061, -0.11829, -0.05544, -0.01595, -0.02837, 0.05214, -0.09333, 0.02397, -0.03485, 0.0816, 0.03941, -0.00681, 0.06194, -0.02154, -0.02188, 0.08242, -0.0462, 0.00437, -0.03257, -0.04464, 0.03743, -0.00825, -0.02432, 0.05262, -0.04874, -0.02395, 0.02544, -0.01424, -0.00929, 0.024];
+const SH_N = (SH_L + 1) * (SH_L + 2) / 2;
+const shBuf = new Float64Array(SH_N), shCm = new Float64Array(SH_L + 2);
+// the basis at the unit direction (ux, uy, uz): the normalised associated Legendre functions of the angle from the up axis, times cos(m azimuth)
+// (the azimuth is taken in the x-z plane from the front-back axis, and z is used as |z|: the sine terms of an even function vanish)
+export function shBasis(ux, uy, uz, out = shBuf) {
+  const ct = uy, st = Math.sqrt(Math.max(0, 1 - ct * ct)), rho = Math.hypot(ux, uz), c1 = rho > 1e-12 ? ux / rho : 1;
+  shCm[0] = 1; shCm[1] = c1; for (let m = 1; m <= SH_L; m++) shCm[m + 1] = 2 * c1 * shCm[m] - shCm[m - 1];
+  const idx = (l, m) => l * (l + 1) / 2 + m;
+  let pmm = Math.sqrt(1 / (4 * Math.PI));
+  for (let m = 0; m <= SH_L; m++) {
+    if (m > 0) pmm *= Math.sqrt((2 * m + 1) / (2 * m)) * st;
+    let p1 = pmm, p0 = 0;
+    out[idx(m, m)] = pmm * (m === 0 ? 1 : Math.SQRT2) * shCm[m];
+    if (m < SH_L) {
+      const pm1 = Math.sqrt(2 * m + 3) * ct * pmm;
+      out[idx(m + 1, m)] = pm1 * (m === 0 ? 1 : Math.SQRT2) * shCm[m];
+      p0 = pmm; p1 = pm1;
+      for (let l = m + 2; l <= SH_L; l++) {
+        const a = Math.sqrt((4 * l * l - 1) / (l * l - m * m)), b = Math.sqrt(((l - 1) * (l - 1) - m * m) / (4 * (l - 1) * (l - 1) - 1));
+        const pl = a * (ct * p1 - b * p0);
+        out[idx(l, m)] = pl * (m === 0 ? 1 : Math.SQRT2) * shCm[m];
+        p0 = p1; p1 = pl;
+      }
+    }
+  }
+  return out;
+}
+export function headRadius(ux, uy, uz, sh = HEAD_SH) {
+  const B = shBasis(ux, uy, uz); let r = 0;
+  for (let i = 0; i < SH_N; i++) r += sh[i] * B[i];
+  return r;
+}
 
 // The brain level's built brain (kit/brain.js brainGeometry({ detail: 'low' }): the cortex and the cerebellum of the left hemisphere), in
 // brain units: x front-back (front is -x), y up, z from the midline (0) to the left. The right hemisphere is its mirror in z. Measured
@@ -44,10 +113,8 @@ function ellipsoid(x, y, z, cx, cy, cz, rx, ry, rz) {
   return k0 * (k0 - 1) / k1;
 }
 
-// The cranium: an ellipsoid at its middle; above it the exponent of the shape grows from 2 (the ellipsoid) to n (3 is boxier), and below it
-// to nLow (2.6, the occiput stays full over the nape), over the next 40 % of its half height: the same length, breadth and top, but the sides stay near their full width up to the dome, as a skull does (a
-// plain ellipsoid narrows too early and the brain, which is widest 5 cm under the top, would touch the skin: step 6c1).
-// Distance to first order, (f - 1) / |grad f| (the change of the exponent with height is left out of the gradient).
+// A superellipsoid (used for the heel): an ellipsoid at its middle; above it the exponent of the shape grows from 2 (the ellipsoid) to n (3 is boxier), and below it
+// to nLow, over the next 40 % of its half height. Distance to first order, (f - 1) / |grad f| (the change of the exponent with height is left out of the gradient).
 function vault(x, y, z, cx, cy, cz, rx, ry, rz, n, nLow) {
   const ux = Math.abs(x - cx) / rx, uy = Math.abs(y - cy) / ry, uz = Math.abs(z - cz) / rz;
   const e = y > cy ? 2 + (n - 2) * sstep((y - cy) / (0.4 * ry)) : 2 + (nLow - 2) * sstep((cy - y) / (0.4 * ry));
@@ -813,14 +880,17 @@ export function bodyFrame(params = {}) {
   const vertex = [0.45 * s, stature, 0];
   const x0 = vertex[0], T = stature;
   const headTop = stature, chinY = stature - F.headHeight;
-  const crSize = [F.headLength / 2, 8.0 * s, F.headBreadth / 2];   // the cranium's half sizes (the height is shape: a dome 8 cm tall, its top at the top of the head)
-  const crown = [vertex[0], headTop - crSize[1], 0];
 
-  // the brain's box: the built brain's extent (BRAIN_UNITS, both hemispheres), its top F.scalpSkullGap under the top of the head, its middle
-  // above the middle of the cranium's front-back extent. It grows with the stature like the head.
-  const cmu = BRAIN_CM_PER_UNIT * s, bu = BRAIN_UNITS;
+  // the brain's box: the built brain's extent (BRAIN_UNITS, both hemispheres). The head is built round it (step 6s6): its top is the covering over the
+  // top (scalp, parietal bone, CSF layer) under the top of the head, and its front is the covering over the front behind where the ANSUR head length
+  // puts the brow (half the head length in front of the vertex). The back of the head is then where the brain's back and its covering put it: the head
+  // is a little longer than the survey's mean. It grows with the stature like the head.
+  const cmu = BRAIN_CM_PER_UNIT * s, bu = BRAIN_UNITS, cover = headCover(F);
   const brainSize = [(bu.max[0] - bu.min[0]) * cmu, (bu.max[1] - bu.min[1]) * cmu, 2 * bu.max[2] * cmu];
-  const brain = { center: [crown[0], headTop - F.scalpSkullGap - brainSize[1] / 2, 0], size: brainSize, cmPerUnit: cmu };
+  const brain = {
+    center: [x0 - F.headLength / 2 + cover.front + brainSize[0] / 2, headTop - cover.top - brainSize[1] / 2, 0],
+    size: brainSize, cmPerUnit: cmu, cover, half: brainSize.map(v => v / 2),
+  };
 
   // the shin from the calf to the ankle: a smooth taper sampled every 1.5 cm (a few knots would show as a ring round the leg)
   const shinP = [], shinR = [], yA = ankle[1], rA = F.ankleCircumference / TAU, rC = F.calfCircumference / TAU;
@@ -840,7 +910,10 @@ export function bodyFrame(params = {}) {
       R: [F.upperThighCircumference / TAU * 0.97, (F.upperThighCircumference + F.lowerThighCircumference) / 2 / TAU, F.lowerThighCircumference / TAU, 5.3 * s, F.calfCircumference / TAU, ...shinR, F.ankleCircumference / TAU],
     },
     foot: footPiece(ankle, F, s),
-    cranium: { c: crown, r: crSize, n: 2.6, nLow: 2.4, shear: 1.2, taper: 0 },
+    cranium: { c: brain.center },   // the skull and scalp: HEAD_SH (radius by direction) round the middle of the brain's box
+    // the base of the skull (under the brain: the occipital bone with the muscles of the nape, the temporal bone with the mastoid) has no sourced covering, so it keeps the
+    // survey's head length and breadth: an egg of the ANSUR head length and breadth (the 6c1 vault: half sizes, exponents, forehead lean), used only below the brain's middle
+    base: { c: [x0, headTop - 8.0 * s, 0], r: [F.headLength / 2, 8.0 * s, F.headBreadth / 2], n: 2.6, nLow: 2.4, shear: 1.2, yMax: brain.center[1] - 3.0 * s },
     face: { c: [x0 - 5.0 * s, T - 14.6 * s, 0], r: [4.6 * s, 4.8 * s, F.bizygomaticBreadth / 2 * 0.84] },   // the middle of the face (kept as `face` for the landmarks)
     // the face as ellipsoids [cx, cy, cz, rx, ry, rz, blend] for the +z side (shape; the widths are bizygomaticBreadth, the chin is headHeight below the vertex)
     faceParts: [
@@ -862,7 +935,7 @@ export function bodyFrame(params = {}) {
 
   return {
     scale: s, figures: F, stature,
-    vertex, chin: [pieces.face.c[0], chinY, 0], crown,
+    vertex, chin: [pieces.face.c[0], chinY, 0],
     landmarks: {
       acromion, shoulder: P0, elbow, wrist, fingertip, hip, knee, ankle,
       trochanter: [0, F.trochanterionHeight, F.hipBreadth / 2], outerKnee: [knee[0], F.kneeHeight, knee[2] + 5.3 * s], outerAnkle: [ankle[0], F.ankleHeight, ankle[2] + 3.7 * s],
@@ -913,9 +986,21 @@ export function bodySd(x, y, z, frame) {
 // the head: the vault of the skull, the face (jaw, chin, cheekbones, brow, lips, nose), the eye sockets carved, the ear
 function headSd(x, y, az, P, frame, s) {
   const hd = P.cranium;
-  // egg-shaped from above and from the side: the forehead leans back at the top (shear), the back of the head is broader than the front (taper)
-  const hy = (y - hd.c[1]) / hd.r[1], xs = x + hd.shear * s * (hy > 0 ? hy : hy * 0.5), zs = az / (1 + hd.taper * (xs - hd.c[0]) / hd.r[0]);
-  let d = vault(xs, y, zs, hd.c[0], hd.c[1], hd.c[2], hd.r[0], hd.r[1], hd.r[2], hd.n, hd.nLow);
+  // the skull and the scalp: the radius from the middle of the brain's box is HEAD_SH of the direction (cm, scaled with the stature); the field is the
+  // radial gap over sqrt(1 + slope^2), where the slope of the surface to a sphere round the middle is taken from two steps of 0.02 radian (first order, as the ellipsoids' bound)
+  const rx = x - hd.c[0], ry = y - hd.c[1], r0 = Math.hypot(rx, ry, az), rr = r0 || 1e-9, ux = r0 ? rx / rr : 0, uy = r0 ? ry / rr : 1, uz = r0 ? az / rr : 0;   // (at the very middle: up)
+  const R0 = headRadius(ux, uy, uz);
+  let t1x = uz, t1y = 0, t1z = -ux;   // u x up, then u x t1: two tangents
+  { const l = Math.hypot(t1x, t1z); if (l < 1e-6) { t1x = 0; t1y = 0; t1z = 1; } else { t1x /= l; t1z /= l; } }
+  const t2x = uy * t1z - uz * t1y, t2y = uz * t1x - ux * t1z, t2z = ux * t1y - uy * t1x;
+  const E = 0.02, a1 = Math.hypot(ux + E * t1x, uy + E * t1y, uz + E * t1z), a2 = Math.hypot(ux + E * t2x, uy + E * t2y, uz + E * t2z);
+  const g1 = (headRadius((ux + E * t1x) / a1, (uy + E * t1y) / a1, (uz + E * t1z) / a1) - R0) / E, g2 = (headRadius((ux + E * t2x) / a2, (uy + E * t2y) / a2, (uz + E * t2z) / a2) - R0) / E;
+  let d = (rr - R0 * s) / Math.sqrt(1 + (g1 * g1 + g2 * g2) / (R0 * R0));
+  const bs = P.base;
+  if (y < bs.yMax + 3 * s) {   // the base of the skull, joined to the dome and faded out over 3 cm of height, so that it adds nothing round the brain's middle and above
+    const hy = (y - bs.c[1]) / bs.r[1], xs = x + bs.shear * s * (hy > 0 ? hy : hy * 0.5);
+    d = smin(d, vault(xs, y, az, bs.c[0], bs.c[1], bs.c[2], bs.r[0], bs.r[1], bs.r[2], bs.n, bs.nLow) + 8 * sstep((y - bs.yMax) / (2.5 * s)), 1.0 * s);
+  }
   const fc = P.face;
   if (x < hd.c[0] + 5 * s) {
     d = smin(d, ellipsoid(x, y, az, fc.c[0], fc.c[1], fc.c[2], fc.r[0], fc.r[1], fc.r[2]), 2.2 * s);
@@ -942,7 +1027,7 @@ export function headFrame(frame) {
     center: [...center], size: [...size],
     min: [center[0] - size[0] / 2, center[1] - size[1] / 2, center[2] - size[2] / 2],
     max: [center[0] + size[0] / 2, center[1] + size[1] / 2, center[2] + size[2] / 2],
-    minGap: frame.figures.minGap,
+    cover: { ...frame.brain.cover },
   };
 }
 
