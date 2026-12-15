@@ -47,7 +47,7 @@ How each step goes:
   - I sent it back once.
   - Still wrong: listed in `realism-loop.md` under "Feet and ankles".
 - **6s8 arms.**
-  - Merged `44d0ed4`, tracker `eee2cbf`. The deploy run on `eee2cbf` is reported under "Running right now" below.
+  - Merged `44d0ed4`, tracker `eee2cbf`. The Action run on `eee2cbf` was green.
   - The arm is a loft of oval sections with biceps, triceps, olecranon, epicondyles, forearm masses, a flat wrist and a three-headed deltoid.
   - The dark ticks at the wrist are fixed (`handSd` far-field jump).
   - The shoulder-top creases are fixed (`torsoSd` shortcut at 8 cm moved to 12).
@@ -64,8 +64,7 @@ How each step goes:
 **Queue order now** (`tracker.json`): p6-s6 (blocked), p6-s7 (waits for 6s6), p6-s9 legs, p6-s10 shoulder line and shoulder blades, p6-real, p6-e, and so on.
 
 ## Running right now
-- A background wait on the Action run for `eee2cbf` (6s8 deploy). It was checked before this handoff was pushed; see the commit message and the final line of the run's notification.
-- No subagents, dev servers or Chrome.
+- Nothing. The Action run on `eee2cbf` (6s8 deploy) completed green before this handoff was pushed. No subagents, dev servers or Chrome.
 
 ## Rules (from the owner; non-negotiable)
 - Verify from many directions before merging a visible step. Send the worker back while it looks wrong. Say what is still wrong when merging an improvement.
