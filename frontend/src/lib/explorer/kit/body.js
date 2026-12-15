@@ -256,7 +256,7 @@ function armPiece(P0, dir, tE, F, s) {
   const tW = tE + F.forearmLength, v = (r, k = 1) => r.map(x => x * s * k);
   // sections [t, half width across, half depth in front, half depth behind, centre across, centre in front], t from the joint centre
   const rows = [
-    [-4.0, 1.5, 1.5, 1.5, 0, 0], [-3.2, 3.3, 3.3, 3.3, 0, 0], [-1.8, 4.5, 4.5, 4.5, 0, 0], [0.0, 5.0, 5.0, 5.0, 0, 0],   // the first knots round the top into a dome (under the deltoid)
+    [-1.5, 4.6, 4.6, 4.6, 0, 0], [0.0, 5.0, 5.0, 5.0, 0, 0],   // the loft starts inside the deltoid and the shoulder girdle (its flat end is hidden there)
     [5.0, 4.4, 4.6, 4.6, 0, 0], [10.0, 4.8, 3.9, 3.9, 0, 0], [15.0, 5.5, 3.7, 3.7, 0, 0],
     [20.0, 5.5, 3.7, 3.8, 0, 0], [25.0, 4.4, 3.6, 3.8, 0, 0],
   ];
@@ -317,7 +317,7 @@ function ovalSd(u, q, ru, rf, rb, cu, cq) {
 export function armSd(x, y, az, A) {
   const [t, u, q] = armLocal(x, y, az, A), s = A.s;
   const rad = Math.hypot(u, q);
-  if (t < -8 * s || t > A.tEnd + 6 * s || rad > 16 * s) return Math.max(-4 * s - t, t - A.tEnd, rad - 7 * s);   // far away: a lower bound of the distance (the loft starts at t = -4 and its sections and muscles stay within 7 cm of the axis), always over 5 cm here
+  if (t < -8 * s || t > A.tEnd + 6 * s || rad > 16 * s) return Math.max(-1.5 * s - t, t - A.tEnd, rad - 7 * s);   // far away: a lower bound of the distance (the loft starts at t = -1.5 and its sections and muscles stay within 7 cm of the axis), always over 5 cm here
   const L = A.loft, t0 = L.K[0][0], t1 = A.tEnd, tc = t < t0 ? t0 : t > t1 ? t1 : t;
   const o = armLoftAt(L, tc);
   let d = ovalSd(u, q, o[0], o[1], o[2], o[3], o[4]);
