@@ -7,6 +7,8 @@ From the realism-loop review of 15 Dec 2026 (`plans/whole-body/realism-loop.md`,
 - The shoulder blades (`backclose`, `back`, `shoulderback`) are two near-rectangular raised plates with a hard rim, like armour pads. A real shoulder blade shows as a soft triangle: its spine as a ridge from the acromion inward, its inner (medial) border a gentle edge a few cm from the spine furrow, its lower angle a soft point, with the infraspinatus and teres muscles as soft fullness over it.
 - The navel is a raised knob in front (`abdomen`, `thighfront`, `armfront`); it should be a hollow with a soft rim. Fix it here only if it is a small change in the torso's relief list; otherwise list it in the report.
 
+- Update after 6s8 (15 Dec): 6s8 found a 0.3 cm jump in `torsoSd`'s far-field shortcut at the shoulder top (moved from 8 to 12 cm), which removed scratchy creases there; re-shoot `chest`, `shoulder` and `neckbase` first to see whether the shoulder line is gone. Also take on the flipped triangles 6s8 left (tiny dark specks at the shoulder top and below the elbow, about 5 in the upper body; not `ERROR` or grid shift; maybe `orient()` in `levels/body/skin.js`): find the cause and fix it (`skin.js` may change for this).
+
 ## What to build (`kit/body.js`, torso relief and shoulder girdle only)
 1. Remove the shoulder-line seam at its cause (keep the collarbones' S-curve and the sternal notch from 6s4).
 2. Rebuild the shoulder blades as soft triangles with a spine ridge, a medial border and a lower angle, blended into the back (no rim).
