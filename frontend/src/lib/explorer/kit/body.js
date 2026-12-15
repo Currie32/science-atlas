@@ -304,21 +304,15 @@ function plateSd(a, b, c, n) {
   return Math.hypot(q1 > 0 ? q1 : 0, q2 > 0 ? q2 : 0) + Math.min(Math.max(q1, q2), 0) - rw;
 }
 
-// the nail fold: negative in a ring 0.3 cm wide round the plate and above a plane 0.28 cm under the plate's top (so what lies above that plane in the ring is cut away)
+// the nail fold: negative in a ring 0.3 cm wide round the plate and above a plane 0.2 cm under the plate's top (so what lies above that plane in the ring is cut away)
 function nailRing(a, b, c, n, s) {
   const x = a - n.o[0], y = b - n.o[1], z = c - n.o[2];
   const u = x * n.d[0] + y * n.d[1] + z * n.d[2], v = x * n.s[0] + y * n.s[1] + z * n.s[2], h = -(x * n.m[0] + y * n.m[1] + z * n.m[2]);
   const ha = n.r[0], hb = n.r[1], rc = 0.7 * Math.min(ha, hb), w = 0.3 * s;
   const q = (A, B, R) => { const qu = Math.abs(u) - A + R, qv = Math.abs(v) - B + R; return Math.hypot(qu > 0 ? qu : 0, qv > 0 ? qv : 0) + Math.min(Math.max(qu, qv), 0) - R; };
   const outer = q(ha + w, hb + w, rc + w), inner = q(ha, hb, rc);
-  const plane = (n.r[2] - 0.28 * s) - h;   // negative above the plane
+  const plane = (n.r[2] - 0.2 * s) - h;   // negative above the plane
   return Math.max(outer, -inner, plane);
-}
-
-// the distance to an ellipse in a plane (axes u, v, centre at 0): k0 (k0 - 1) / k1, the bound of ellipsoid() above
-function ellipse2(u, v, ru, rv) {
-  const pu = u / ru, pv = v / rv, k0 = Math.sqrt(pu * pu + pv * pv), k1 = Math.sqrt(pu * pu / (ru * ru) + pv * pv / (rv * rv)) || 1e-9;
-  return k0 * (k0 - 1) / k1;
 }
 
 // the distance to a superellipse (exponent n; n = 2 is the ellipse, larger is squarer) in a plane: (F - 1) / |grad F|, F = (|u/ru|^n + |v/rv|^n)^(1/n)
@@ -363,7 +357,7 @@ export function footSd(x, y, az, Fp, s) {
     d = smin(smin(d, chainSd(f, y, g, tj.ch), 0.35 * s), plateSd(f, y, g, tj.nail), 0.2 * s);
     // the nail folds: the skin is cut away in a narrow ring round the plate, down to a plane a little below the plate's top (the nail stands out of a groove at its root and sides)
     const nl = tj.nail, rg = nailRing(f, y, g, nl, s);
-    if (rg < 0.3 * s) d = smax(d, -rg, 0.06 * s);
+    if (rg < 0.3 * s) d = smax(d, -rg, 0.1 * s);
   }
   for (const e2 of Fp.ankleBones) d = smin(d, ellipsoid(f, y, g, e2[0], e2[1], e2[2], e2[3], e2[4], e2[5]), 0.45 * s);
   return Math.max(d, -y);   // the sole is flat on the floor
