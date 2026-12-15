@@ -96,6 +96,15 @@
       "step": "live",
       "activity": "Second pass merged: lower-leg ring fixed (foot bound step at 13.5 cm); foot from oval sections with domed arch, low rolled outer border, round heel, thick curled toes, smooth nails. Still plain: lateral wall and instep relief, faint nails, subtle Achilles",
       "updated": "15 Dec 2026"
+    },
+    {
+      "id": "p6-s8",
+      "title": "Real arms (6s8)",
+      "plan": "plans/whole-body/6s8-arms.md",
+      "summary": "Review 15 Dec: the arms are round pipes from shoulder to wrist. Deltoid cap, biceps and triceps, elbow (olecranon, epicondyles), forearm bulk tapering to a flat wrist; fix the dark ticks at the wrist.",
+      "step": "live",
+      "activity": "Arms merged: oval loft with biceps, triceps, elbow, forearm masses, flat wrist, three-headed deltoid; wrist ticks and shoulder-top creases fixed. Still: upper arm plain from the side, deltoid heads not visible, a few flipped-triangle specks (6s10)",
+      "updated": "15 Dec 2026"
     }
   ],
   "queue": [
@@ -135,14 +144,6 @@
       "title": "A real face (6s7)",
       "summary": "Owner 14 Dec: \"The face also looks weird. Fix that too.\" A real profile (brow, nose root, nose, lips, chin, jaw line), eyes with lids, a real ear, the neck's join under the jaw; ANSUR face figures. After 6s6.",
       "plan": "plans/whole-body/6s7-face.md"
-    },
-    {
-      "id": "p6-s8",
-      "parent": "p6",
-      "area": "explore",
-      "title": "Real arms (6s8)",
-      "summary": "Review 15 Dec: the arms are round pipes from shoulder to wrist. Deltoid cap, biceps and triceps, elbow (olecranon, epicondyles), forearm bulk tapering to a flat wrist; fix the dark ticks at the wrist.",
-      "plan": "plans/whole-body/6s8-arms.md"
     },
     {
       "id": "p6-s9",
