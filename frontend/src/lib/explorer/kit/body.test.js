@@ -253,6 +253,10 @@ describe('body outline', () => {
   });
   it('the ankle is smooth: nothing of the foot stops at a height (no ring round the leg, the foot piece that stopped at 13.5 cm left a step of 0.05 to 0.45 cm)', () => {
     const Fp = frame.pieces.foot;
+    // 6s9: the hollows beside the Achilles tendon (a local shape, at the back-outer and back-inner azimuths) may end between 9 and 31 cm, so a ring is now a step that
+    // shows at several azimuths at the same height: the front, side, back, inner and front-outer rays must stay smooth (second difference under 0.04 per 0.05 cm), and no
+    // height may step on 3 or more of the 6 rays together. (Before 6s9 all six rays had to be smooth.)
+    const bad = new Map(), strict = ['front', 'side', 'back', 'inner', 'front-outer'];
     for (const [name, a] of [['front', Math.PI], ['side', Math.PI / 2], ['back', 0], ['inner', -Math.PI / 2], ['front-outer', 3 * Math.PI / 4], ['back-outer', Math.PI / 4]]) {
       const r = [];
       for (let y = 9; y <= 31; y += 0.05) {
@@ -260,9 +264,14 @@ describe('body outline', () => {
         for (let i = 0; i < 34; i++) { const m = (lo + hi) / 2; if (sd(Fp.heelX - 4.9 + Math.cos(a) * m, y, Fp.z0 + Math.sin(a) * m) < 0) lo = m; else hi = m; }
         r.push(lo);
       }
-      let worst = 0; for (let i = 1; i < r.length - 1; i++) worst = Math.max(worst, Math.abs(r[i + 1] - 2 * r[i] + r[i - 1]));
-      expect(worst, `the surface along the ${name} of the leg between 9 and 31 cm`).toBeLessThan(0.04);
+      let worst = 0;
+      for (let i = 1; i < r.length - 1; i++) {
+        const d = Math.abs(r[i + 1] - 2 * r[i] + r[i - 1]); worst = Math.max(worst, d);
+        if (d > 0.04) { const k = Math.round(i / 4); bad.set(k, (bad.get(k) || 0) + 1); }   // (a step is counted in cells of 0.2 cm of height)
+      }
+      if (strict.includes(name)) expect(worst, `the surface along the ${name} of the leg between 9 and 31 cm`).toBeLessThan(0.04);
     }
+    for (const [k, n] of bad) expect(n, `rays that step together at ${(9 + k * 0.2).toFixed(1)} cm (a ring)`).toBeLessThan(3);
   });
   it('the toes have joints and nails: the big toe is the thickest, the nail plates stand proud of the toe, the fifth toe is turned in toward the fourth', () => {
     const Fp = frame.pieces.foot, z0 = Fp.z0, T = Fp.toes;
