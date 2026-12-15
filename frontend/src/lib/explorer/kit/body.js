@@ -672,16 +672,16 @@ const _fk = [0, 0, 0, 0, 0, 0];
 //  - the knee: the kneecap a rounded plate, the patellar tendon below it down to the tibial tuberosity with a soft hollow on each side, the head of the fibula a
 //    knob on the outer side below the joint, the hollow behind the knee (the popliteal fossa) between the hamstring tendons;
 //  - the calf: the two heads of the gastrocnemius (the inner lower and bigger), the soleus showing at the sides below them, the belly narrowing into the Achilles
-//    tendon (a cord with a hollow each side above the heel); in front the shin's sharp edge (the tibial crest) with the tibialis anterior on its outer side.
+//    tendon (a cord; its hollows each side, behind the ankle bones, are the foot's: a hollow beside the calf's bulge higher up makes a surface that a ray from the leg's axis crosses twice, which the ankle test of body.test.js reads as a ring); in front the shin's sharp edge (the tibial crest) with the tibialis anterior on its outer side.
 // A section: [height, inner edge z, z of the apex (the deepest front to back), outer edge z, front x, back x, exponent]. z is across (the leg at +z), x front-back
 // (the front is -x). The legs' axis runs from the hip (z 8.0) through the knee (z 7.6) to the ankle (z 7.2).
 const LEG_ROWS = [
   [93, 3.5, 9.0, 15.0, -8.0, 10.5, 2.2],
-  [89, 0.0, 8.8, 16.6, -9.6, 12.4, 2.3], [86, 0.0, 8.7, 16.6, -9.8, 12.3, 2.3], [83.5, 0.0, 8.6, 16.5, -10.0, 11.6, 2.3], [80, 0.8, 8.5, 16.5, -10.3, 11.4, 2.3], [76, 1.3, 8.4, 16.0, -9.8, 10.7, 2.3],
+  [89, 0.0, 8.8, 16.6, -9.6, 12.4, 2.3], [86, 0.4, 8.7, 16.6, -9.8, 12.3, 2.3], [83.5, 1.2, 8.7, 16.5, -10.0, 11.6, 2.3], [80, 1.5, 8.6, 16.5, -10.3, 11.4, 2.3], [76, 1.6, 8.4, 16.0, -9.8, 10.7, 2.3],
   [72, 1.8, 8.3, 15.4, -9.0, 9.9, 2.3], [66, 2.3, 8.1, 14.2, -7.7, 8.2, 2.3], [60, 2.7, 7.9, 13.3, -6.9, 7.2, 2.25],
   [55, 2.9, 7.8, 12.8, -6.2, 6.4, 2.2], [51, 2.8, 7.7, 12.4, -5.7, 5.8, 2.2],
   [48, 2.5, 7.6, 12.5, -5.3, 5.5, 2.2], [45, 2.6, 7.6, 12.4, -5.0, 5.6, 2.2],
-  [41, 3.0, 7.6, 12.1, -4.8, 6.0, 2.2], [36, 3.0, 7.6, 12.2, -4.9, 6.3, 2.2], [32, 3.1, 7.5, 12.0, -4.6, 6.1, 2.2], [27, 3.3, 7.45, 11.8, -4.3, 5.9, 2.2],
+  [41, 3.0, 7.6, 12.1, -4.8, 6.0, 2.2], [36, 3.6, 7.6, 11.6, -4.9, 7.4, 2.2], [32, 3.6, 7.5, 11.6, -4.6, 7.0, 2.2], [27, 3.3, 7.45, 11.8, -4.3, 5.9, 2.2],
   [22, 3.7, 7.4, 11.3, -4.0, 4.9, 2.2], [17, 3.9, 7.3, 10.9, -3.7, 3.2, 2.2], [14, 3.7, 7.2, 10.8, -3.5, 3.0, 2.2],
   [11, 3.6, 7.15, 10.7, -3.5, 3.2, 2.2], [8, 3.4, 7.1, 10.9, -3.4, 3.4, 2.2], [5, 3.4, 7.1, 10.9, -3.6, 3.6, 2.2], [2, 3.5, 7.1, 10.7, -3.0, 3.0, 2.2],
 ];
@@ -732,15 +732,13 @@ const LEG_SOLIDS = [
 ];
 const LEG_CARVES = [
   // the hollows beside the patellar tendon, the hollow and the crease behind the knee, the groove of the iliotibial band down the outside
-  legCut('F', 45.6, 5.0, 1.2, 2.2, 1.6, 1.4, 0.5), legCut('F', 45.6, 10.8, 1.2, 2.2, 1.6, 1.4, 0.5), legCut('B', 48.6, 7.6, 1.6, 4.0, 2.0, 1.8, 1.0), legCut('B', 47.6, 7.6, 1.2, 0.8, 5.5, 1.0, 0.7),
+  legCut('F', 45.6, 5.0, 1.2, 2.2, 1.6, 1.4, 0.5), legCut('F', 45.6, 10.8, 1.2, 2.2, 1.6, 1.4, 0.5), legCut('B', 48.6, 7.6, 1.6, 4.0, 2.0, 1.8, 1.0),
   legEl(1.5, 66, 18.6, 2.4, 16, 2.4, 2.0),
-  // the fold under the buttock (back, 83 cm), the furrow between the biceps femoris and the semitendinosus down the back of the thigh, the furrow between the gastrocnemius' heads
-  legCut('B', 83.0, 8.5, 1.6, 0.9, 7.0, 1.0, 0.9), legCut('B', 64, 8.0, 1.0, 12, 1.3, 1.8, 0.6), legCut('B', 37, 7.4, 1.0, 7, 1.2, 1.6, 0.5),
-  // beside the Achilles tendon above the heel (the hollows below, behind the ankle bones, are the foot's); they close above, toward the tendon
-  legEl(3.9, 17.0, 5.2, 1.2, 4.8, 1.2, 2.0, 12), legEl(3.9, 17.0, 9.4, 1.2, 4.8, 1.2, 2.0, -12),
+  // the fold under the buttock (back, 83 cm), the furrow between the gastrocnemius' heads
+  legCut('B', 83.0, 8.5, 2.0, 1.8, 7.0, 2.2, 0.8), legCut('B', 37, 7.4, 1.0, 7, 1.2, 1.6, 0.5),
 ];
 // the Achilles tendon: a cord from the gastrocnemius' end down to the heel's (the foot's own starts at y 17)
-const LEG_ACHILLES = { P: [3.6, 27.0, 7.4, 3.0, 21.0, 7.3, 2.4, 17.0, 7.2], R: [1.2, 1.1, 0.95] };
+const LEG_ACHILLES = { P: [3.6, 27.0, 7.4, 3.0, 21.0, 7.3, 2.4, 17.0, 7.2, 3.0, 12.0, 7.2, 3.4, 8.0, 7.2], R: [1.2, 1.1, 0.95, 1.05, 1.15] };
 // the leg and the foot's meeting: the loft, the muscles and hollows, the tendon, in the mean man's frame; the point is (x, y, az) in the body's scale s
 export function legSd(x, y, az, s) {
   const X = x / s, Y = y / s, Z = az / s;
