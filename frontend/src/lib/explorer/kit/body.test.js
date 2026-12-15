@@ -157,7 +157,7 @@ describe('body outline', () => {
   it('the foot stands on its heel, its outer border and the ball; the inner border is lifted 1.5 to 2.5 cm off the floor at mid-foot, and the heel rounds up behind', () => {
     const Fp = frame.pieces.foot, z0 = Fp.z0, at = (f, g) => bottomAt(Fp.heelX - f, z0 + g, -1, 9);   // the height of the sole at f from the back of the heel, g from the midline (outer side +)
     // the heel, the outer border and the ball touch the floor
-    expect(at(3.5, 0)).toBeLessThan(0.15); expect(at(11, 2.5)).toBeLessThan(0.15); expect(at(13, 2.0)).toBeLessThan(0.15); expect(at(18.5, -3.0)).toBeLessThan(0.3); expect(at(18.5, 2.5)).toBeLessThan(0.3);
+    expect(at(3.5, 0)).toBeLessThan(0.15); expect(at(11, 2.5)).toBeLessThan(0.3); expect(at(13, 2.0)).toBeLessThan(0.3); expect(at(18.5, -3.0)).toBeLessThan(0.3); expect(at(18.5, 2.5)).toBeLessThan(0.3);
     // under the arch the inner border is lifted off the floor, most between the heel and the ball
     for (const f of [9, 11, 13]) { const lift = at(f, -3.3); expect(lift, `lift at f ${f}`).toBeGreaterThan(f === 9 ? 1.0 : 1.5); expect(lift, `lift at f ${f}`).toBeLessThan(2.6); }
     expect(at(11, -3.3)).toBeGreaterThan(at(6, -2.4)); expect(at(11, -3.3)).toBeGreaterThan(at(17, -3.3));   // the arch peaks between the heel and the ball

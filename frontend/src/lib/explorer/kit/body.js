@@ -236,25 +236,25 @@ function footPiece(ankle, F, s) {
   const hb = FB / s / 2;
   const body = curveRows([
     [2.6, 0.0, 2.2, 2.3, 5.0, 1.9, 2.5], [4.0, -0.1, 3.0, 3.15, 7.0, 2.4, 2.6], [6.5, -0.2, 3.4, 3.7, 8.1, 2.8, 2.7],
-    [8.8, -0.3, 3.55, 3.85, 8.0, 2.8, 2.8], [11.0, -0.4, 3.75, 4.1, 7.5, 2.7, 3.0], [13.2, -0.45, 3.95, 4.3, 6.9, 2.5, 3.1],
-    [15.2, -0.5, 4.3, 4.5, 6.0, 2.2, 3.3], [17.0, -0.5, hb - 0.3, hb - 0.45, 4.9, 1.9, 3.5], [18.6, -0.5, hb - 0.05, hb - 0.1, 4.0, 1.6, 3.6],
-    [20.3, -0.55, hb - 0.4, hb - 0.9, 2.9, 1.2, 3.2], [22.0, -0.65, hb - 1.2, hb - 2.0, 2.0, 0.9, 2.8],
+    [8.8, -0.3, 3.55, 4.0, 8.0, 2.8, 2.8], [11.0, -0.4, 3.75, 4.6, 7.5, 2.7, 3.0], [13.2, -0.45, 3.95, 4.65, 6.9, 2.5, 3.1],
+    [15.2, -0.5, 4.3, 4.7, 6.0, 2.2, 3.2], [17.0, -0.6, hb - 0.3, hb - 0.45, 5.0, 1.9, 3.0], [18.6, -0.7, hb - 0.05, hb - 0.1, 4.4, 1.6, 2.9],
+    [20.3, -0.7, hb - 0.4, hb - 0.9, 3.6, 1.4, 2.9], [22.0, -0.75, hb - 1.2, hb - 2.0, 2.7, 1.1, 2.8],
   ].map(k => [k[0] * s, k[1] * s, k[2] * s, k[3] * s, k[4] * s, k[5] * s, k[6]]));
   // toes, from the big toe: [f of the first joint, g, f of the tip, size, the lift of the middle joints above the straight line, the turn of the tip toward the big toe, half width at the base]
   // The first joints lie on an oblique line (the second toe's furthest forward, the fifth's furthest back); the toes lie side by side with a cleft of 0.25 cm (the skin grid's cell) between them.
   const spec = [
     [21.2, -3.85, FL / s, 1.00, 0.10, 0, 1.30],
-    [20.9, -1.48, FL / s - 0.5, 1.00, 0.30, 0, 0.82],
-    [20.4, 0.35, FL / s - 1.9, 1.00, 0.28, 0, 0.76],
-    [19.7, 2.10, FL / s - 3.2, 1.00, 0.25, 0, 0.70],
-    [18.9, 3.95, FL / s - 4.4, 1.00, 0.18, -0.4, 0.62],
+    [20.9, -1.48, FL / s - 0.9, 1.00, 0.45, 0, 0.82],
+    [20.4, 0.35, FL / s - 2.3, 1.00, 0.42, 0, 0.76],
+    [19.7, 2.10, FL / s - 3.4, 1.00, 0.38, 0, 0.70],
+    [18.9, 3.95, FL / s - 4.4, 1.00, 0.30, -0.4, 0.62],
   ];
   const toes = spec.map(([f0, g0, f1, sz, lift, curl, hw], n) => {
     const big = n === 0;
     // sections along the toe [position 0..1, half width, depth on the sole side, depth on top], in cm: the knuckle (the middle joint) stands up on top, the shaft is thinner, the tip has the full pulp
-    const rowsBig = [[0, 1.30, 1.16, 1.22], [0.28, 1.27, 1.12, 1.15], [0.52, 1.28, 1.12, 1.10], [0.70, 1.20, 1.06, 0.92], [0.86, 1.22, 1.05, 0.78], [1.0, 1.02, 0.98, 0.66]];
+    const rowsBig = [[0, 1.30, 1.30, 1.40], [0.28, 1.27, 1.26, 1.32], [0.52, 1.28, 1.26, 1.26], [0.70, 1.20, 1.20, 1.08], [0.86, 1.22, 1.18, 0.92], [1.0, 1.02, 1.10, 0.78]];
     const rowsLes = [[0, 1.0, 1.0, 1.06], [0.3, 0.92, 0.92, 0.90], [0.55, 0.96, 0.90, 0.98], [0.72, 0.90, 0.84, 0.80], [0.88, 0.94, 0.86, 0.66], [1.0, 0.74, 0.82, 0.50]];
-    const rows = big ? rowsBig : rowsLes.map(r => [r[0], r[1] * hw, r[2] * hw * 1.02, r[3] * hw * 1.02]);
+    const rows = big ? rowsBig : rowsLes.map(r => [r[0], r[1] * hw, r[2] * hw * 1.3, r[3] * hw * 1.22]);
     const last = rows[rows.length - 1];
     const ft = f1 - (0.85 * last[1] + 0.2 * last[2]) * sz;   // the end of the last segment; the cap adds the rest to the tip
     const P = [], R = [];
@@ -275,14 +275,16 @@ function footPiece(ankle, F, s) {
   });
   // the skin between neighbouring toes at their bases (the web): [f, y, g, rf, ry, rg, blend]
   const webs = [0, 1, 2, 3].map(i => { const A = spec[i], B = spec[i + 1]; return [(Math.max(A[0], B[0]) + 0.3) * s, 0.7 * s, (A[1] + B[1]) / 2 * s, 0.8 * s, 0.55 * s, 0.9 * s, 0.4 * s]; });
-  // the tendons that show on the back of a lean foot (they lie on the section's crest): [f where it starts, g there, f where it ends, g there, radius, height above the skin]
-  const ridges = [[8.4, -1.6, 21.0, -3.7, 0.7, 0.26], [9.0, 0.4, 20.2, -1.6, 0.6, 0.16], [9.2, 1.4, 19.8, 0.0, 0.55, 0.13], [9.4, 2.4, 19.4, 1.5, 0.55, 0.10]]
+  // the tendon of the big toe's extensor, which shows on the back of a lean foot (they lie on the section's crest): [f where it starts, g there, f where it ends, g there, radius, height above the skin]
+  const ridges = [[8.8, -1.4, 21.0, -3.7, 0.8, 0.14]]
     .map(r => ({ f0: r[0] * s, g0: r[1] * s, f1: r[2] * s, g1: r[3] * s, r: r[4] * s, h: r[5] * s }));
-  // bones that show under the skin: the tuberosity of the navicular on the inner border, the base of the fifth metatarsal on the outer, [f, y, g, rf, ry, rg, blend]
-  const knobs = [];
+  // soft masses that show under the skin [f, y, g, rf, ry, rg, blend]: the base of the fifth metatarsal on the outer border (a small bump) and the ball pad, the fat and the heads of the metatarsals
+  // under the roots of the toes (so the toes start from a thick forefoot)
+  // the ball pad: the fat and the heads of the metatarsals under the roots of the toes, so the toes start from a thick forefoot [f, y, g, rf, ry, rg, blend]
+  const knobs = [[14.3 * s, 2.0 * s, 3.55 * s, 1.5 * s, 1.0 * s, 0.85 * s, 0.9 * s], [20.5 * s, 1.25 * s, -2.4 * s, 1.7 * s, 1.25 * s, 2.0 * s, 0.8 * s], [19.8 * s, 1.0 * s, 2.0 * s, 1.6 * s, 1.0 * s, 2.5 * s, 0.8 * s]];
   return {
     heelX, z0: ankle[2], FL, body, toes, webs, ridges, knobs, s,
-    heel: [3.7 * s, 3.9 * s, 0.1 * s, 3.65 * s, 3.1 * s, 2.95 * s],      // the heel: the calcaneus under its fat pad (round from the side and from above); centre f, y, g and half sizes
+    heel: [4.0 * s, 4.5 * s, 0.1 * s, 3.8 * s, 4.2 * s, 2.95 * s],      // the heel: the calcaneus under its fat pad (round from the side and from above); centre f, y, g and half sizes
     // the Achilles tendon: a cord down the back of the ankle into the heel bone; it fades into the calf above (a thin end inside the leg, so the foot's reach stops at FOOT_TOP)
     achilles: { P: [2.9 * s, 17 * s, 0, 2.3 * s, 12 * s, 0, 1.9 * s, 8 * s, 0, 2.1 * s, 5.0 * s, 0], R: [0.15 * s, 1.0 * s, 1.15 * s, 1.4 * s] },
     // the shallow hollows beside the Achilles tendon behind the ankle bones (carved from the leg, see bodySd): [f, y, g, rf, ry, rg]
@@ -304,17 +306,6 @@ function plateSd(a, b, c, n) {
   return Math.hypot(q1 > 0 ? q1 : 0, q2 > 0 ? q2 : 0) + Math.min(Math.max(q1, q2), 0) - rw;
 }
 
-// the nail fold: negative in a ring 0.3 cm wide round the plate and above a plane 0.2 cm under the plate's top (so what lies above that plane in the ring is cut away)
-function nailRing(a, b, c, n, s) {
-  const x = a - n.o[0], y = b - n.o[1], z = c - n.o[2];
-  const u = x * n.d[0] + y * n.d[1] + z * n.d[2], v = x * n.s[0] + y * n.s[1] + z * n.s[2], h = -(x * n.m[0] + y * n.m[1] + z * n.m[2]);
-  const ha = n.r[0], hb = n.r[1], rc = 0.7 * Math.min(ha, hb), w = 0.3 * s;
-  const q = (A, B, R) => { const qu = Math.abs(u) - A + R, qv = Math.abs(v) - B + R; return Math.hypot(qu > 0 ? qu : 0, qv > 0 ? qv : 0) + Math.min(Math.max(qu, qv), 0) - R; };
-  const outer = q(ha + w, hb + w, rc + w), inner = q(ha, hb, rc);
-  const plane = (n.r[2] - 0.2 * s) - h;   // negative above the plane
-  return Math.max(outer, -inner, plane);
-}
-
 // the distance to a superellipse (exponent n; n = 2 is the ellipse, larger is squarer) in a plane: (F - 1) / |grad F|, F = (|u/ru|^n + |v/rv|^n)^(1/n)
 function superEllipse2(u, v, ru, rv, n) {
   const pu = Math.abs(u) / ru, pv = Math.abs(v) / rv, F = Math.pow(Math.pow(pu, n) + Math.pow(pv, n), 1 / n) || 1e-9, k = Math.pow(F, 1 - n);
@@ -327,18 +318,18 @@ export function footSd(x, y, az, Fp, s) {
   const e = Math.max(-4 * s - f, f - Fp.FL - 3 * s, Math.abs(g) - 9 * s, y - (FOOT_TOP + FOOT_FADE) * s);
   if (e > 2.0 * s) return e;   // the foot cannot reach farther than this (the blend with the leg is 1.6 cm), so the bound ends the foot's effect without a step
   const hl = Fp.heel;
-  let d = vault(f, y, g, hl[0], hl[1], hl[2], hl[3], hl[4], hl[5], 2.1, 2.1);   // nearly an ellipsoid: the back of the heel is a round arc from the sole up to the Achilles
+  let d = vault(f, y, g, hl[0], hl[1], hl[2], hl[3], hl[4], hl[5], 2.0, 2.0);   // nearly an ellipsoid: the back of the heel is a round arc from the sole up to the Achilles
   if (f < 9 * s) d = smin(d, tubeSd(f, y, g, Fp.achilles.P, Fp.achilles.R), 1.2 * s);
   // the loft: the section at f (clamped to the first and last row, the ends are rounded off below)
   const f0 = 2.6 * s, f1 = 22.0 * s, fc = f < f0 ? f0 : f > f1 ? f1 : f, kv = Fp.body(fc, _fk), gc = kv[0], nn = kv[5], la = (f - 12.0 * s) / (6.8 * s), lift = la > -1 && la < 1 ? 1.95 * s * (1 - la * la) : 0;   // the arch: a dome of 1.95 cm over the inner border, from f 5.2 to 18.8, highest at 12
   // behind the ankle the loft is made narrower and lower (by up to 40 % of its width at the heel) so that the heel's own round shape, not the loft's squarer section, is the back of the foot; the sole stays flat
   const wh = 1 - sstep((f - 1.0 * s) / (8.0 * s)), aI = kv[1] * (1 - 0.4 * wh), aO = kv[2] * (1 - 0.4 * wh), T = kv[3] * (1 - 0.12 * wh), yc = kv[4] * (1 - 0.12 * wh);
   // the outer half of the section is lower: the outer border is a rounded wall, the inner side slopes up to the crest; the two halves change over into each other within 1.2 cm of the crest
-  const u = g - gc, bI = T - yc, bO = bI * 0.78, wO = sstep(u / (2.4 * s) + 0.5);
+  const pl = 0.05 * s * sstep((f - 4.5 * s) / (3 * s)) * sstep((17.5 * s - f) / (4 * s)), u = g - gc, bI = T - yc, bO = bI * 0.62, wO = sstep(u / (2.4 * s) + 0.5);
   const dEl = superEllipse2(u, y - yc, aI + (aO - aI) * wO, bI + (bO - bI) * wO, nn);
   // the sole: flat on the floor, the inner border lifted by the arch (the lift grows toward the inner border)
-  const sole = lift * sstep((gc + 0.35 * aI - g) / (1.1 * aI)) - y;
-  let sec = smax(dEl, sole, 0.6 * s);
+  const sole = Math.max(lift * sstep((gc + 0.35 * aI - g) / (1.1 * aI)), pl) - y;   // pl: the plantar surface lies a little off the floor between the heel pad and the ball, so the sole outline is not a straight line
+  let sec = smax(dEl, sole, 0.55 * s);
   // the tendons on the back of the foot lie on the crest of the section
   for (const rd of Fp.ridges) {
     const t = (f - rd.f0) / (rd.f1 - rd.f0), env = sstep(t * 2.5) * sstep((1 - t) * 3);
@@ -353,14 +344,9 @@ export function footSd(x, y, az, Fp, s) {
   d = smin(d, Math.min(Math.max(q1, q2), 0) + Math.hypot(q1 > 0 ? q1 : 0, q2 > 0 ? q2 : 0) - rE, 2.0 * s);
   for (const e2 of Fp.webs) d = smin(d, ellipsoid(f, y, g, e2[0], e2[1], e2[2], e2[3], e2[4], e2[5]), e2[6]);
   for (const e2 of Fp.knobs) d = smin(d, ellipsoid(f, y, g, e2[0], e2[1], e2[2], e2[3], e2[4], e2[5]), e2[6]);
-  if (f > 16 * s) for (const tj of Fp.toes) {
-    d = smin(smin(d, chainSd(f, y, g, tj.ch), 0.35 * s), plateSd(f, y, g, tj.nail), 0.2 * s);
-    // the nail folds: the skin is cut away in a narrow ring round the plate, down to a plane a little below the plate's top (the nail stands out of a groove at its root and sides)
-    const nl = tj.nail, rg = nailRing(f, y, g, nl, s);
-    if (rg < 0.3 * s) d = smax(d, -rg, 0.1 * s);
-  }
+  if (f > 16 * s) for (const tj of Fp.toes) d = smin(smin(d, chainSd(f, y, g, tj.ch), 0.35 * s), plateSd(f, y, g, tj.nail), 0.25 * s);   // (the nail is a smooth raised plate: a groove narrower than the skin grid's 0.25 cm cell prints as a cut)
   for (const e2 of Fp.ankleBones) d = smin(d, ellipsoid(f, y, g, e2[0], e2[1], e2[2], e2[3], e2[4], e2[5]), 0.45 * s);
-  return Math.max(d, -y);   // the sole is flat on the floor
+  return smax(d, -y, 0.1 * s);   // the sole is on the floor (a soft contact: the rim of the sole rolls into it)
 }
 const _fk = [0, 0, 0, 0, 0, 0];
 
