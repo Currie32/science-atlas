@@ -1,6 +1,6 @@
 # Step 6s9: real legs (thigh, knee, calf)
 
-From the realism-loop review of 15 Dec 2026 (`plans/whole-body/realism-loop.md`, Review log; shots `.claude/worktrees/checks/shots/review-1215/r-*.png`, git-ignored, may be gone). Seen at the default view. One subagent turn. **Visible** at `#body`. After 6s8 (one skin mesh).
+From the realism-loop review of 15 Dec 2026 (`plans/whole-body/realism-loop.md`, Review log; shots `.claude/worktrees/checks/shots/review-1215/r-*.png`, git-ignored, may be gone). Seen at the default view. One subagent turn. **Visible** at `#body`. After 6s8 and 6s7 (one skin mesh).
 
 ## What is wrong now
 - `kit/body.js` `pieces.leg` (line ~720) is one round tube through knots (buttock fold, mid thigh, above the knee, knee, calf, the sampled shin, ankle). From the front (`thighfront`, `kneefront`), the side (`thighside`, `kneeside`, `calfside`) and the back (`kneeback`, `calfback`) the thigh is a cone, the knee a hard kink between two tubes with no kneecap, and the lower leg a near-straight pipe (no calf belly, no taper into the Achilles; 6s5b left the back of the ankle a smooth column).
@@ -24,10 +24,10 @@ From the realism-loop review of 15 Dec 2026 (`plans/whole-body/realism-loop.md`,
 - `npm run heavy -- npx vitest related --run` on the changed files; eslint clean; label checker on `body` at `--sizes=1100x820`.
 - Dropped: other places, build.
 
-## Numbers checked (15 December 2026)
-- `kit/body.js`: `hip`, `knee`, `ankle` line 688; the shin samples 703 to 705; `pieces.leg` 720 to 724; the leg's tube in `bodySd` line 783.
+## Numbers checked (15 December 2026, re-checked on `main` after 6s7, merge `06e3eec`)
+- `kit/body.js` (1143 lines): `hip`, `knee`, `ankle` line 998; the shin samples 1017 to 1019; `pieces.leg` from line 1029; `FOOT_TOP` 539 and `footSd` 625 (6s5b's foot: change only where it meets the ankle); the leg's tube in `bodySd` line 1078 (the oval squeeze `kx` line 1077, the foot blend and the Achilles hollows 1079 to 1083).
 - ANSUR II: `upperThighCircumference` 62.51, `lowerThighCircumference` 40.93, `calfCircumference` 39.23, `ankleCircumference` 22.93, `kneeHeight` 49.17 cm.
-- Re-check line numbers and the triangle count after 6s8 merges.
+- Skin after 6s7: 29,750 triangles, `levels/body/body.test.js` cap 30,000 (raise up to 34,000 if needed, package under 400 KB; say so). 6s7 met closed-mesh failures from features thinner than about 2 cells (0.5 cm): keep relief at least that thick.
 
 ## Rules
 The brief rules (the explorer-step agent type has them). Port 5243. Heavy jobs through the lock; no npm install; nothing in /tmp (TMPDIR=.claude/worktrees/checks/chrome-tmp); stage named paths; `git -c core.hooksPath=/dev/null commit`. Don't merge, push or deploy; do not move the tracker. Stop every server and Chrome you start, before you report.
