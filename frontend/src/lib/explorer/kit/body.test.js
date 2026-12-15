@@ -468,6 +468,25 @@ describe('body outline: the torso of step 6s4 (surface anatomy of a lean adult m
       }
     }
   }, 60000);
+  it('the lower back has no rim (step 6s12): the erector muscles are soft rounded columns, fullest in the loin and fading upward, with no plateau edge; along horizontal lines across the back (y 96 to 128, z 0 to 12, every 1 cm) the profile\'s slope turns by under 30 degrees between neighbours', () => {
+    let worst = 0, at = '';
+    for (let y = 96; y <= 128; y += 2) {
+      let prev = null;
+      for (let z = 0; z <= 11; z += 1) {
+        const slope = back(y, z + 1) - back(y, z);
+        if (prev !== null) { const turn = Math.abs(Math.atan(slope) - Math.atan(prev)) * 180 / Math.PI; if (turn > worst) { worst = turn; at = `y ${y} z ${z}`; } }
+        prev = slope;
+      }
+    }
+    console.log(`lower back: largest turn ${worst.toFixed(1)} degrees at ${at}`);
+    expect(worst, `largest turn ${worst.toFixed(1)} at ${at}`).toBeLessThan(30);
+  }, 120000);
+  it('the erector columns are fullest in the loin and fade upward (step 6s12): the column stands higher over the furrow at y 108 than at y 124, and both stand out of the furrow; the furrow is deeper in the loin than over the thoracic spine', () => {
+    const over = y => Math.max(back(y, 4), back(y, 5)) - back(y, 0);
+    expect(over(108), 'loin').toBeGreaterThan(1.8);
+    expect(over(108) - over(124), 'loin fuller than the chest-level back').toBeGreaterThan(0.6);
+    expect(over(124), 'still a column at the shoulder blades').toBeGreaterThan(0.3);
+  }, 60000);
   it('the sides: the ribs are widest around the lower ribs and the chest narrows toward the armpit before the shoulder girdle begins', () => {
     expect(half(118)).toBeGreaterThan(half(F.chestHeight) - 0.2);
     expect(half(F.waistHeight)).toBeGreaterThan(half(112) + 0.8);

@@ -1000,10 +1000,10 @@ const TORSO_RELIEF = [
   { side: 'F', poly: [115.4, 0.8, 115.6, 5.6, 114.0, 6.0, 112.6, 5.7, 112.5, 0.8], w: 1.6, h: 0.25, dome: 0.4 },
   { side: 'F', poly: [111.6, 0.8, 111.8, 6.0, 110.2, 6.3, 108.7, 5.8, 108.5, 0.8], w: 1.6, h: 0.25, dome: 0.4 },
   // latissimus dorsi: a broad sheet from the lower back up to the armpit (its edge shows as the flare under the arm)
-  { side: 'B', poly: [134.4, 14.0, 130.4, 12.0, 127.0, 8.4, 125.6, 5.4, 114.0, 4.8, 111.4, 6.4, 111.0, 9.6, 112.4, 12.0, 115.0, 13.4, 124.0, 14.2], w: 4.6, h: 1.2, dome: 0.5 },
+  { side: 'B', poly: [134.4, 14.0, 130.4, 12.0, 127.0, 8.4, 125.0, 8.0, 116.0, 8.0, 109.0, 9.4, 107.6, 11.6, 110.0, 13.2, 116.0, 14.0, 124.0, 14.4], w: 5.0, h: 1.2, dome: 0.5 },
   // the shoulder blade (the muscles over it), the erector muscles beside the spine
   { side: 'B', poly: [136.8, 6.0, 138.6, 10.6, 137.2, 13.8, 131.5, 14.0, 127.6, 10.8, 126.0, 8.0, 129.5, 6.2, 133.5, 5.8], w: 5.0, h: 0.85, dome: 1.2 },
-  { side: 'B', poly: [124.0, 1.4, 125.0, 3.6, 114.0, 4.8, 106.0, 4.8, 102.6, 3.8, 103.0, 1.4, 112.0, 1.2], w: 3.0, h: 1.1, dome: 0.6 },
+  { side: 'B', poly: [128.0, 1.8, 128.4, 3.6, 124.0, 5.6, 116.0, 7.0, 108.0, 7.6, 102.0, 6.6, 99.6, 4.6, 100.4, 2.2, 108.0, 1.4, 120.0, 1.4], w: 7.0, h: 0.72, dome: 0.9 },
 ];
 // muscles: an ellipsoid lying on the core's wall at (y, z): thin half size t (out of the wall), a along its fibres, b across them; the fibres run
 // ang degrees from lateral toward up; it sits bury cm into the wall; k = the blend with what it meets
@@ -1024,7 +1024,9 @@ const TORSO_RIDGES = [
   { side: 'F', P: [118.8, 14.2, 115.8, 13.2], r: 1.3, h: 0.06, k: 0.9 },
   // rectus abdominis (each side of the midline)
   // latissimus dorsi: a fan from the lower back to the arm
-  // erector spinae (each side of the spine)
+  // erector spinae (each side of the spine): a round column, fullest in the loin and fading upward under the shoulder blade (step 6s12)
+  { side: 'B', P: [98.6, 4.6, 103.0, 5.4, 109.0, 5.8], r: 7.0, h: [0.2, 0.4], k: 3.5 },
+  { side: 'B', P: [109.0, 5.8, 117.0, 6.0, 127.0, 6.0], r: 7.0, h: [0.4, 0.05], k: 3.5 },
   // the spine of the scapula
   { side: 'B', P: [137.6, 5.6, 138.8, 9.0, 140.0, 12.0], r: 1.6, h: [0.85, 0.1], k: 1.5 },
   { side: 'B', P: [137.0, 5.8, 132.0, 6.2, 127.2, 7.4], r: 1.6, h: 0.5, k: 1.6 },     // medial border of the shoulder blade, to its lower angle
@@ -1037,7 +1039,9 @@ const TORSO_GROOVES = [
   { side: 'F', P: [105.65, 0, 105.7, 0], r: 1.2, h: 0.62, lift: 0.4, k: 0.7 },              // navel
   { side: 'F', P: [144.6, 0, 143.4, 0], r: 1.5, h: 0.6, lift: 1.0, k: 1.2 },                // notch of the breastbone
   { side: 'F', P: [120.6, 1.2, 119.6, 4.8, 116.8, 9.3, 112.4, 13.0, 108.6, 15.2], r: 2.6, h: 0.18, k: 2.2 },   // under the costal margin
-  { side: 'B', P: [146, 0, 105, 0], r: 1.8, h: 0.22, lift: 0.3, k: 1.4 },                    // spine furrow (a soft groove between the erector muscles)
+  // spine furrow (a soft groove between the erector muscles): shallow over the thoracic spine, deepest in the loin, fading into the sacral triangle (step 6s12)
+  { side: 'B', P: [146, 0, 108, 0], r: 2.6, h: [0.08, 0.22], lift: 0.3, k: 2.4 },
+  { side: 'B', P: [108, 0, 97, 0], r: 2.6, h: [0.22, 0.04], lift: 0.3, k: 2.4 },
   { side: 'B', P: [98.6, 4.4, 98.65, 4.4], r: 1.4, h: 0.3, lift: 0.8, k: 1.2 },            // dimples of Venus (over the back of the pelvis)
   { side: 'B', P: [93.0, 0, 90.0, 0, 86.0, 0], r: 2.0, h: [0.0, 2.0], k: 1.6 },            // cleft between the buttocks
 ];
