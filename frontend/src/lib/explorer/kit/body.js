@@ -925,7 +925,7 @@ export function bodyFrame(params = {}) {
       [x0 - 8.7 * s, T - 10.2 * s, 2.6 * s, 1.1 * s, 0.9 * s, 3.2 * s, 1.0 * s],                               // brow ridge
       [x0 - 7.7 * s, T - 18.7 * s, 0, 1.4 * s, 1.5 * s, 2.6 * s, 0.7 * s],                                      // lips
       [x0 - 9.3 * s, T - 16.0 * s, 0, 1.2 * s, 0.9 * s, 1.9 * s, 0.5 * s],                                      // wings of the nose
-      [x0 + 4.6 * s, T - 17.5 * s, 0, 3.6 * s, 3.4 * s, 4.2 * s, 3.0 * s],                                      // the base of the skull and the muscles of the nape
+      [x0 + 2.8 * s, T - 17.5 * s, 0, 3.2 * s, 3.4 * s, 4.2 * s, 2.0 * s],                                      // the muscles of the nape (reach x0 + 6, behind the neck's axis, and no farther than the blend with the neck)
     ],
     nose: { P: [x0 - 8.6 * s, T - 11.3 * s, 0, x0 - 10.2 * s, T - 14.5 * s, 0, x0 - 10.9 * s, T - 16.0 * s, 0], R: [1.0 * s, 1.3 * s, 1.35 * s] },
     orbit: [x0 - 9.0 * s, T - F.vertexToEye, 3.3 * s, 0.9 * s, 0.8 * s, 1.4 * s],                              // the hollow of the eye socket, carved
@@ -985,6 +985,7 @@ export function bodySd(x, y, z, frame) {
 
 // the head: the vault of the skull, the face (jaw, chin, cheekbones, brow, lips, nose), the eye sockets carved, the ear
 function headSd(x, y, az, P, frame, s) {
+  const x0g = frame.vertex[0];
   const hd = P.cranium;
   // the skull and the scalp: the radius from the middle of the brain's box is HEAD_SH of the direction (cm, scaled with the stature); the field is the
   // radial gap over sqrt(1 + slope^2), where the slope of the surface to a sphere round the middle is taken from two steps of 0.02 radian (first order, as the ellipsoids' bound)
@@ -1002,7 +1003,7 @@ function headSd(x, y, az, P, frame, s) {
     d = smin(d, vault(xs, y, az, bs.c[0], bs.c[1], bs.c[2], bs.r[0], bs.r[1], bs.r[2], bs.n, bs.nLow) + 8 * sstep((y - bs.yMax) / (2.5 * s)), 1.0 * s);
   }
   const fc = P.face;
-  if (x < hd.c[0] + 5 * s) {
+  if (x < x0g + 12 * s) {   // the face pieces and the nape (the farthest, the nape's ellipsoid and its blend, reach x0 + 9: a gate any nearer would cut the field in a wall)
     d = smin(d, ellipsoid(x, y, az, fc.c[0], fc.c[1], fc.c[2], fc.r[0], fc.r[1], fc.r[2]), 2.2 * s);
     for (const e of P.faceParts) d = smin(d, ellipsoid(x, y, az, e[0], e[1], e[2], e[3], e[4], e[5]), e[6]);
     d = smin(d, tubeSd(x, y, az, P.nose.P, P.nose.R), 0.7 * s);

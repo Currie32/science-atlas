@@ -122,6 +122,15 @@ describe('the head is built round the brain (step 6s6)', () => {
     console.log(`skull surface: steepest slope to a sphere ${slope.toFixed(3)}, largest second difference over 3 degrees ${curv.toFixed(3)} cm`);
     expect(slope).toBeLessThan(1.0); expect(curv).toBeLessThan(0.12);
   });
+  it('the field of the head and the nape has no step: along lines through it, samples 0.004 to 0.012 cm apart never differ by more than 0.4 (a gate that cut a piece of the face or the nape made a wall 0.9 cm high behind the neck)', () => {
+    let worst = 0, at = null;
+    const look = (a, b, c, axis) => { let prev = null; for (let t = 0; t <= 1; t += 0.0004) { const p = [a, b, c]; p[axis] = axis === 0 ? -14 + 30 * t : axis === 1 ? 152 + 26 * t : 10 * t; const v = sd(...p); if (prev !== null && Math.abs(v - prev) > worst) { worst = Math.abs(v - prev); at = p; } prev = v; } };
+    for (let y = 154; y <= 177; y += 1.5) for (let z = 0; z <= 9; z += 1.5) look(0, y, z, 0);
+    for (let x = -12; x <= 14; x += 2) for (let z = 0; z <= 9; z += 1.5) look(x, 0, z, 1);
+    for (let x = -12; x <= 14; x += 2) for (let y = 154; y <= 177; y += 1.5) look(x, y, 0, 2);
+    console.log(`largest change of the field between neighbouring samples in the head: ${worst.toFixed(2)} at (${at.map(v => v.toFixed(1))})`);
+    expect(worst).toBeLessThan(0.4);
+  });
   it('the head and its field are deterministic: the same numbers twice', () => {
     const a = bodyFrame(), b = bodyFrame();
     for (const p of [[-9, 168, 3], [10, 166, 0], [0, 176, 0], [2, 162, 7.6], [-3, 158, -5]]) expect(bodySd(...p, a)).toBe(bodySd(...p, b));
