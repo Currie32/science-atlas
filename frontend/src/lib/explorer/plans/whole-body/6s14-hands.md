@@ -28,7 +28,7 @@ From the realism-loop review of 15 Dec 2026 (scheduled run 2, fault 3; `plans/wh
 - Dropped: other places, build.
 
 ## Numbers checked (15 December 2026, on `main` after 6s13 was planned (`30d07aa`); re-check the lines after 6s13 merges, it changes the foot and leg code below line 530 only)
-- `kit/body.js`: hand comment 256 to 263; `chain` 264, `chainSd` 277; `nailOf` 294; `creasesOf` 300; `finger` 308; `handPiece` 324: `sec` 328, finger `spec` 331 to 336 (MCP a 8.4 to 9.7, b -3.30 to 3.15, lean -0.03 to 0.05, bends 9 to 15, 26 to 28, 14 to 15 degrees), thumb nodes `tn` 350 (tip at a 11.5) and sections `tr` 351, `palm` knots 356, `bulges` 359, `hollow` 367, `tendons` 369, `webs` 371; `handSd` 381 (far bound 2.0 cm).
+- `kit/body.js`: hand comment 256 to 263; `chain` 265, `chainSd` 277; `nailOf` 294; `creasesOf` 300; `finger` 308; `handPiece` 324: `sec` 328, finger `spec` 331 to 336 (MCP a 8.4 to 9.7, b -3.30 to 3.15, lean -0.03 to 0.05, bends 9 to 15, 26 to 28, 14 to 15 degrees), thumb nodes `tn` 350 (tip at a 11.5) and sections `tr` 351, `palm` knots 356, `bulges` 359, `hollow` 367, `tendons` 369, `webs` 371; `handSd` 381 (far bound 2.0 cm).
 - Tests: `kit/body.test.js` 165 (segment lengths), 174 to 200 (hand length, breadth at the knuckles, four fingers apart at 12 cm with clefts at least 0.25 cm, thumb in front), 202 (hand clear of the thigh); `levels/body/skin.test.js` 28 to 49 (no cracks, handles, fingertips reach handLength); `levels/body/body.test.js` 74 (skin triangles under 34,000).
 
 ## Rules
