@@ -511,8 +511,10 @@ export function armSd(x, y, az, A) {
   const L = A.loft, t0 = L.K[0][0], t1 = A.tEnd, tc = t < t0 ? t0 : t > t1 ? t1 : t;
   const o = armLoftAt(L, tc);
   let d = ovalSd(u, q, o[0], o[1], o[2], o[3], o[4]);
-  const dt = t < t0 ? t0 - t : t > t1 ? t - t1 : 0;
-  if (dt > 0) d = d > 0 ? Math.hypot(d, dt) : Math.max(d, dt);   // past the ends: flat caps
+  // flat caps at both ends. (6s10: the cap was applied only past the end, so the field stepped from -d to about 0 across the cap plane, by 0.2 cm at the shoulder: a ledge
+  // and a few flipped triangles where the arm's surface crosses it; now the cap is a max on both sides of the plane: the same zero set, no step)
+  const dt = t0 - t > t - t1 ? t0 - t : t - t1;
+  d = d > 0 || dt > 0 ? Math.hypot(d > 0 ? d : 0, dt > 0 ? dt : 0) : Math.max(d, dt);
   for (const e of A.solids) d = smin(d, armEll(t, u, q, e), e[6]);
   for (const e of A.carves) d = smax(d, -armEll(t, u, q, e), e[6]);
   return d;
@@ -829,18 +831,26 @@ function makeMask(P, sigma, c) {
   const M = P.map((v, i) => i % 2 ? -v : v), a = new Float32Array(ny * nz);
   for (let y = 0; y < ny; y++) for (let z = 0; z < nz; z++) { const yy = y0 + y * c, zz = z0 + z * c; a[y * nz + z] = insideLoop(P, yy, zz) || insideLoop(M, yy, zz) ? 1 : 0; }
   const m1 = blur2(a, ny, nz, Math.ceil(3 * sigma / c), sigma / c), m2 = blur2(a, ny, nz, Math.ceil(9 * sigma / c), 3 * sigma / c);
-  return { y0, z0, c, ny, nz, m1, m2, yEnd: y0 + (ny - 1) * c, zEnd: z0 + (nz - 1) * c };
+  // the gradients at the grid nodes (central differences), interpolated bilinearly in sampleMask: the gradient of the bilinear mask itself is constant in a cell and steps
+  // at every cell border (a faint line every 0.25 cm across the relief: the hairlines over the chest; step 6s10)
+  const grad = A => {
+    const gy = new Float32Array(A.length), gz = new Float32Array(A.length);
+    for (let y = 0; y < ny; y++) for (let z = 0; z < nz; z++) {
+      const y1 = Math.min(ny - 1, y + 1), y2 = Math.max(0, y - 1), z1 = Math.min(nz - 1, z + 1), z2 = Math.max(0, z - 1);
+      gy[y * nz + z] = (A[y1 * nz + z] - A[y2 * nz + z]) / ((y1 - y2) * c); gz[y * nz + z] = (A[y * nz + z1] - A[y * nz + z2]) / ((z1 - z2) * c);
+    }
+    return [gy, gz];
+  };
+  const [g1y, g1z] = grad(m1), [g2y, g2z] = grad(m2);
+  return { y0, z0, c, ny, nz, m1, m2, g1y, g1z, g2y, g2z, yEnd: y0 + (ny - 1) * c, zEnd: z0 + (nz - 1) * c };
 }
 const _sm = { m: 0, my: 0, mz: 0, d: 0, dy: 0, dz: 0 };
 function sampleMask(K, y, z) {
   const fy = (y - K.y0) / K.c, fz = (z - K.z0) / K.c;
   if (fy < 0 || fz < 0 || fy >= K.ny - 1 || fz >= K.nz - 1) return false;
   const iy = Math.floor(fy), iz = Math.floor(fz), ty = fy - iy, tz = fz - iz, n = K.nz, o = iy * n + iz;
-  for (const [A, key] of [[K.m1, 'm'], [K.m2, 'd']]) {
-    const a = A[o], b = A[o + 1], c = A[o + n], d = A[o + n + 1];
-    _sm[key] = (a * (1 - tz) + b * tz) * (1 - ty) + (c * (1 - tz) + d * tz) * ty;
-    _sm[key + 'y'] = ((c - a) * (1 - tz) + (d - b) * tz) / K.c; _sm[key + 'z'] = ((b - a) * (1 - ty) + (d - c) * ty) / K.c;
-  }
+  const bil = A => (A[o] * (1 - tz) + A[o + 1] * tz) * (1 - ty) + (A[o + n] * (1 - tz) + A[o + n + 1] * tz) * ty;
+  _sm.m = bil(K.m1); _sm.d = bil(K.m2); _sm.my = bil(K.g1y); _sm.mz = bil(K.g1z); _sm.dy = bil(K.g2y); _sm.dz = bil(K.g2z);
   return true;
 }
 function addRelief(R, y, az, mF, mB) {
@@ -905,7 +915,10 @@ function torsoSd(x, y, az, T) {
     const xW = T.core(y, _tp)[2], u = x - xW, mF = sstep(0.5 - u / 9), mB = 1 - mF;
     _rl.h = 0; _rl.s = 0;
     for (const R of T.relief) addRelief(R, y, az, mF, mB);
-    d = (d0 - _rl.h) / (1 + _rl.s);
+    // (6s10: the reliefs fade out between 4 and 6 cm from the core, and in between -4 and -2 inside: the hard gate at 6 cm made the field step by up to 2 cm along a slanted line
+    // over the shoulder top, a ledge in the skin where the girdle's surface crosses that shell)
+    const gw = sstep((6 - d0) / 2) * sstep((d0 + 4) / 2);
+    d = (d0 - _rl.h * gw) / (1 + _rl.s * gw);
   }
   for (const M of T.muscles) {
     const dx = x - M.c[0], dy = y - M.c[1], dz = az - M.c[2];

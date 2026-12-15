@@ -446,6 +446,28 @@ describe('body outline: the torso of step 6s4 (surface anatomy of a lean adult m
     expect(back(90, 8) - back(106, 8), 'the buttock stands behind the loin').toBeGreaterThan(1.0);
     expect(back(98.6, 4.4) - back(98.6, 7.4), 'dimples of Venus are not bumps').toBeLessThan(0.1);
   });
+  it('the shoulder line has no step (step 6s10): along vertical lines over the collarbones, the shoulder top and the back of the girdle, samples 0.02 cm apart near the skin never differ by more than 0.05 (the arm\'s flat cap and a relief gate left a 0.1 to 2 cm step along a slanted line over the shoulder top)', () => {
+    const h = 0.02; let worst = 0, at = '';
+    for (let z = 0; z <= 22; z += 2) for (let x = -14; x <= 14; x += 1.5) {
+      let prev = sd(x, 128, z);
+      for (let y = 128 + h; y <= 152; y += h) {
+        const v = sd(x, y, z);
+        if (Math.min(Math.abs(v), Math.abs(prev)) < 1.5 && Math.abs(v - prev) > worst) { worst = Math.abs(v - prev); at = `x ${x} y ${y.toFixed(2)} z ${z}`; }
+        prev = v;
+      }
+    }
+    expect(worst, `largest step ${worst.toFixed(3)} at ${at}`).toBeLessThan(0.05);
+  }, 120000);
+  it('the shoulder blades are soft (step 6s10): no rim, the surface over a blade has no step or crease: the back\'s profile across the blade (z 3 to 12, every 0.5 cm, at four heights) turns by under 30 degrees between neighbours', () => {
+    for (const y of [128, 131, 134, 137]) {
+      let prevSlope = null;
+      for (let z = 3; z <= 12; z += 0.5) {
+        const slope = (back(y, z + 0.25) - back(y, z)) / 0.25;
+        if (prevSlope !== null) expect(Math.abs(Math.atan(slope) - Math.atan(prevSlope)) * 180 / Math.PI, `turn at y ${y} z ${z}`).toBeLessThan(30);
+        prevSlope = slope;
+      }
+    }
+  }, 60000);
   it('the sides: the ribs are widest around the lower ribs and the chest narrows toward the armpit before the shoulder girdle begins', () => {
     expect(half(118)).toBeGreaterThan(half(F.chestHeight) - 0.2);
     expect(half(F.waistHeight)).toBeGreaterThan(half(112) + 0.8);
