@@ -167,3 +167,7 @@ Short dated entries, newest first within each group. Each has the decision, why,
 ### 2026-12-15: keep making the body realistic
 - **Decision.** The owner: "Update the plan and handoff to continue trying to make the body look realistic." Making `#body` look like a real adult man is standing work before the chest organs (6e): after 6s5b, 6s6 and 6s7, every coordinator run reviews the whole body from every side, logs the faults and turns the worst into small steps until a review finds nothing unrealistic. Merged improvements are not "done"; their remaining faults go in the review log. On question `skin-look` (how far the skin may move toward solid), the owner: "Keep the skin see through". Steps may tune its tone, rim and light, never make it solid.
 - **Where.** `plans/whole-body/realism-loop.md`; tracker `p6-real`.
+
+### 2026-12-15: head sources, open the paper sites
+- **Decision.** On question `head-sources` (6s6 stopped because the cloud proxy blocks the papers), the owner: "allow those sites in the cloud environment's network setting". The owner adds the paper hosts to the Default environment's **Allowed domains** (Network access **Limited**, **Allow package managers** kept on); 6s6 then reads the full texts (e.g. Van Hoornweder 2023, GetTissueThickness) and Crossref-checks each source as planned. No unsourced thickness is used.
+- **Where.** `plans/whole-body/6s6-head.md` (Status); the question is removed from `tracker.json`.
