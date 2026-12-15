@@ -123,6 +123,15 @@
       "step": "live",
       "activity": "Face merged: a man's profile (brow, nose root, nose, lips, chin, round jaw line, space under the chin), lids over globes, downward nostrils, modelled ear, Adam's apple. Still: eyes soft and low contrast, ear faceted, neck long from the side",
       "updated": "15 Dec 2026"
+    },
+    {
+      "id": "p6-s9",
+      "title": "Real legs (6s9)",
+      "plan": "plans/whole-body/6s9-legs.md",
+      "summary": "Review 15 Dec: the legs are tubes with a hard kink at the knee. Quadriceps and inner thigh, kneecap and its hollows, calf belly into the Achilles; find the faint band on the lower legs.",
+      "step": "live",
+      "activity": "Legs merged: oval loft with quadriceps, vastus medialis teardrop, hamstrings; kneecap on its tendons with hollows; both calf heads, soleus, shin crest; Achilles between hollows; circumferences within 1 cm. Still: thigh relief soft, the legs part at 79 cm (torso step), heel faceted",
+      "updated": "15 Dec 2026"
     }
   ],
   "queue": [
@@ -146,14 +155,6 @@
       "title": "Whole-body top level (phase 6)",
       "summary": "The body's outline with the brain hung inside the head at true size, and a simple outer shape for every organ where it belongs, replaced as each slice is built (v1 phase 1).",
       "plan": "plans/PLAN-whole-body.md"
-    },
-    {
-      "id": "p6-s9",
-      "parent": "p6",
-      "area": "explore",
-      "title": "Real legs (6s9)",
-      "summary": "Review 15 Dec: the legs are tubes with a hard kink at the knee. Quadriceps and inner thigh, kneecap and its hollows, calf belly into the Achilles; find the faint band on the lower legs.",
-      "plan": "plans/whole-body/6s9-legs.md"
     },
     {
       "id": "p6-s10",
