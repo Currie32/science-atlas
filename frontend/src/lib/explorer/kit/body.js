@@ -256,27 +256,28 @@ function armPiece(P0, dir, tE, F, s) {
   const tW = tE + F.forearmLength, v = (r, k = 1) => r.map(x => x * s * k);
   // sections [t, half width across, half depth in front, half depth behind, centre across, centre in front], t from the joint centre
   const rows = [
-    [-3.0, 5.0, 5.0, 5.0, 0, 0], [0.0, 5.2, 5.2, 5.2, 0, 0], [5.0, 5.0, 4.9, 4.9, 0, 0], [10.0, 5.1, 4.0, 4.0, 0, 0], [15.0, 5.3, 3.8, 3.8, 0, 0],
-    [20.0, 5.2, 3.8, 3.9, 0, 0], [25.0, 4.6, 4.0, 4.2, 0, 0],
+    [-4.0, 1.5, 1.5, 1.5, 0, 0], [-3.2, 3.3, 3.3, 3.3, 0, 0], [-1.8, 4.5, 4.5, 4.5, 0, 0], [0.0, 5.0, 5.0, 5.0, 0, 0],   // the first knots round the top into a dome (under the deltoid)
+    [5.0, 4.4, 4.6, 4.6, 0, 0], [10.0, 4.8, 3.9, 3.9, 0, 0], [15.0, 5.5, 3.7, 3.7, 0, 0],
+    [20.0, 5.5, 3.7, 3.8, 0, 0], [25.0, 4.4, 3.6, 3.8, 0, 0],
   ];
   const E = tE / s;   // the elbow's distance from the joint, in unscaled cm
   const fore = [
-    [E, 4.3, 4.1, 4.2, 0, 0], [E + 5, 4.2, 3.9, 3.9, 0, 0], [E + 10, 3.7, 3.7, 3.6, 0, 0], [E + 15, 3.2, 3.5, 3.3, 0, 0], [E + 20, 2.8, 3.4, 3.2, 0, 0],
-    [E + 25, 2.1, 2.9, 2.8, 0, 0], [E + F.forearmLength / s, 1.95, 2.8, 2.75, 0, 0], [E + F.forearmLength / s + 1.5, 2.0, 3.4, 3.4, 0, 0],
+    [E, 3.9, 3.7, 3.8, 0, 0], [E + 5, 4.2, 3.8, 3.8, 0, 0], [E + 10, 3.8, 3.6, 3.5, 0, 0], [E + 15, 3.2, 3.4, 3.2, 0, 0], [E + 20, 2.9, 3.4, 3.2, 0, 0],
+    [E + 25, 2.3, 3.0, 2.9, 0, 0], [E + F.forearmLength / s, 2.0, 2.85, 2.8, 0, 0], [E + F.forearmLength / s + 1.5, 2.0, 3.4, 3.4, 0, 0],
   ];
   const knots = [...rows, ...fore].map(r => [r[0] * s, ...r.slice(1).map(x => x * s)]);
   // ellipsoids [t, u, q, half sizes along t, u, q, blend]: united
   const el = (t, u, q, rt, ru, rq, k) => [t * s, u * s, q * s, rt * s, ru * s, rq * s, k * s];
   const solids = [
-    el(17.2, 0.4, 2.9, 9.0, 3.0, 3.7, 1.6),       // the biceps: a long belly in front
-    el(14.0, -0.8, -2.8, 10, 3.0, 3.7, 1.6),       // the triceps, long head (toward the body)
-    el(13.0, 2.2, -2.2, 9, 2.4, 2.8, 1.4),         // the triceps, lateral head (outside)
+    el(17.2, 0.4, 2.8, 9.0, 3.0, 3.5, 1.6),       // the biceps: a long belly in front
+    el(14.0, -0.8, -2.7, 10, 3.0, 3.5, 1.6),       // the triceps, long head (toward the body)
+    el(13.0, 2.4, -2.2, 9, 2.4, 2.8, 1.4),         // the triceps, lateral head (outside)
     el(26.0, 0, -3.2, 4, 2.4, 1.0, 1.0),           // the triceps tendon: a flatter plate above the elbow
     el(25.0, -2.9, 1.0, 4, 1.4, 1.6, 1.0),         // the brachialis, inner side
     el(25.0, 3.0, 1.0, 4, 1.3, 1.5, 1.0),          // the brachialis, outer side
-    el(E + 0.8, -0.1, -3.0, 1.5, 1.7, 1.6, 0.8),   // the olecranon: a blunt point behind the elbow
-    el(E - 1.5, -3.3, -0.6, 1.2, 1.0, 1.1, 0.5),   // the medial epicondyle (inner side)
-    el(E - 1.5, 3.2, -0.5, 1.0, 0.7, 0.9, 0.5),    // the lateral epicondyle (fainter)
+    el(E + 0.8, -0.1, -3.2, 1.6, 1.8, 1.9, 0.7),   // the olecranon: a blunt point behind the elbow
+    el(E - 1.6, -3.5, -0.6, 1.6, 1.3, 1.5, 0.9),   // the medial epicondyle (inner side)
+    el(E - 1.6, 3.2, -0.5, 1.3, 0.8, 1.1, 0.8),    // the lateral epicondyle (fainter)
     el(E + 7, -1.9, 0.3, 8, 3.0, 3.3, 1.4),        // the flexor mass (inner side)
     el(E + 6, 2.3, 1.8, 8.5, 2.6, 2.9, 1.2),       // the brachioradialis (outer, in front)
     el(E + 8, 1.5, -2.0, 8.5, 2.7, 3.0, 1.3),      // the extensor mass (outer, behind)
@@ -285,19 +286,19 @@ function armPiece(P0, dir, tE, F, s) {
   ];
   // hollows [same]: carved out
   const carves = [
-    el(E + 0.5, -0.2, 4.3, 2.8, 2.2, 1.4, 1.2),    // the cubital fossa, in front of the elbow
+    el(E + 0.5, -0.2, 4.6, 3.0, 2.4, 1.7, 1.2),    // the cubital fossa, in front of the elbow
     el(E + 11, -1.5, -3.6, 9, 0.5, 0.5, 0.8),      // the furrow along the ulna between the flexors and the extensors
   ];
   // the deltoid: the three heads [t, u, q, half sizes, blend], united with the shoulder girdle (not with the arm), tapering to a point on the outside
   const deltoid = [
-    el(4.5, 1.4, 2.6, 10.5, 2.9, 3.3, 1.0),        // the collarbone's head, in front
-    el(4.5, 3.0, 0.0, 11.5, 2.7, 3.6, 1.0),        // the acromion's head, on top and outside
-    el(4.0, 1.6, -2.8, 10.5, 2.9, 3.1, 1.0),       // the shoulder blade's head, behind
+    el(6.5, 1.6, 2.9, 9.5, 3.2, 3.4, 0.8),        // the collarbone's head, in front
+    el(6.0, 2.3, 0.0, 9.5, 2.7, 3.7, 0.8),        // the acromion's head, on top and outside
+    el(6.5, 1.8, -3.0, 9.5, 3.2, 3.3, 0.8),       // the shoulder blade's head, behind
   ];
   return {
     o: [...P0], dy: dir[1], dz: dir[2], s, tE, tW, tEnd: tW + 1.5 * s, loft: armLoft(knots), solids, carves, deltoid,
-    // where the circumferences are measured (body.test.js): the biceps level, the forearm's fullest part, the wrist
-    levels: { biceps: 0.6 * tE, forearm: tE + 7 * s, wrist: tW - 1.2 * s },
+    // where the circumferences are measured (body.test.js): the biceps level, the forearm's fullest part, the wrist (just above the styloid processes, the narrowest part)
+    levels: { biceps: 0.6 * tE, forearm: tE + 7 * s, wrist: tW - 3.0 * s },
   };
 }
 
@@ -316,7 +317,7 @@ function ovalSd(u, q, ru, rf, rb, cu, cq) {
 export function armSd(x, y, az, A) {
   const [t, u, q] = armLocal(x, y, az, A), s = A.s;
   const rad = Math.hypot(u, q);
-  if (t < -8 * s || t > A.tEnd + 6 * s || rad > 16 * s) return Math.max(-8 * s - t, t - A.tEnd - 6 * s, rad - 16 * s);
+  if (t < -8 * s || t > A.tEnd + 6 * s || rad > 16 * s) return Math.max(-4 * s - t, t - A.tEnd, rad - 7 * s);   // far away: a lower bound of the distance (the loft starts at t = -4 and its sections and muscles stay within 7 cm of the axis), always over 5 cm here
   const L = A.loft, t0 = L.K[0][0], t1 = A.tEnd, tc = t < t0 ? t0 : t > t1 ? t1 : t;
   const o = armLoftAt(L, tc);
   let d = ovalSd(u, q, o[0], o[1], o[2], o[3], o[4]);
