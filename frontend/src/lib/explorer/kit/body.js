@@ -163,7 +163,7 @@ function handPiece(wrist, u, F, s) {
   const tr = [[1.3, 1.2, 1.1], [1.3, 1.15, 1.05], [1.25, 1.1, 1.0], [1.1, 1.0, 0.9], [1.14, 1.0, 0.94], [1.08, 1.04, 0.62], [0.92, 0.98, 0.52]].map(r => r.map(v => v * s));
   const thumbCh = chain(tn, tr, [0, 0.92, 0.38]);
   return {
-    o: [...wrist], u: [...u], w, HL, HB, s, yTop: wrist[1] + 3.5 * s,
+    o: [...wrist], u: [...u], w, HL, HB, s, yTop: wrist[1] + 5.0 * s,   // 6s8: above this height the hand is left out (it is more than 2 cm from the palm there, so the forearm's blend does not see it)
     // the palm: knots [a, half breadth, half thickness]; it is widest (handBreadth) at the knuckles
     palm: [[-0.8 * s, 2.9 * s, 2.05 * s], [1.5 * s, 3.4 * s, 1.95 * s], [4.5 * s, 3.95 * s, 1.75 * s], [7.4 * s, HB / 2, 1.5 * s], [9.2 * s, HB / 2 - 0.03 * s, 1.4 * s]],
     palmEnd: 10.5 * s,
@@ -193,7 +193,9 @@ function nailSd(a, b, c, n) {
 export function handSd(x, y, az, H) {
   const dy = y - H.o[1], dz = az - H.o[2], a = dy * H.u[1] + dz * H.u[2], b = x - H.o[0], c = dy * H.w[1] + dz * H.w[2], s = H.s;
   const e = Math.max(-3 * s - a, a - H.HL - 2 * s, -9 * s - b, b - 9 * s, -7 * s - c, c - 8 * s);
-  if (e > 0.5) return e;   // far from the hand: the nearest point of the hand is at least this far (the hand lies inside this box)
+  // far from the hand: the nearest point of the hand is at least this far (the hand lies inside this box). 6s8: only beyond 2 cm, so the pop between this bound and the
+  // true distance (a jump of up to a centimetre) lies where the forearm's blend (1.6 cm) cannot see it: with the limit at 0.5 cm it made a dark ring round the wrist.
+  if (e > 2.0 * s) return e;
   // the palm: a rounded box whose breadth and thickness follow the knots, ended round at the knuckles
   const K = H.palm; let i = 0;
   const ac = a < K[0][0] ? K[0][0] : a > K[K.length - 1][0] ? K[K.length - 1][0] : a;
@@ -262,7 +264,7 @@ function armPiece(P0, dir, tE, F, s) {
   ];
   const E = tE / s;   // the elbow's distance from the joint, in unscaled cm
   const fore = [
-    [E, 3.9, 3.7, 3.8, 0, 0], [E + 5, 4.2, 3.8, 3.8, 0, 0], [E + 10, 3.8, 3.6, 3.5, 0, 0], [E + 15, 3.2, 3.4, 3.2, 0, 0], [E + 20, 2.9, 3.4, 3.2, 0, 0],
+    [E, 3.9, 3.7, 3.8, 0, 0], [E + 5, 4.0, 3.7, 3.7, 0, 0], [E + 10, 3.8, 3.6, 3.5, 0, 0], [E + 15, 3.2, 3.4, 3.2, 0, 0], [E + 20, 2.9, 3.4, 3.2, 0, 0],
     [E + 25, 2.3, 3.0, 2.9, 0, 0], [E + F.forearmLength / s, 2.0, 2.85, 2.8, 0, 0], [E + F.forearmLength / s + 1.5, 2.0, 3.4, 3.4, 0, 0],
   ];
   const knots = [...rows, ...fore].map(r => [r[0] * s, ...r.slice(1).map(x => x * s)]);
@@ -276,18 +278,18 @@ function armPiece(P0, dir, tE, F, s) {
     el(25.0, -2.9, 1.0, 4, 1.4, 1.6, 1.0),         // the brachialis, inner side
     el(25.0, 3.0, 1.0, 4, 1.3, 1.5, 1.0),          // the brachialis, outer side
     el(E + 0.8, -0.1, -3.2, 1.6, 1.8, 1.9, 0.7),   // the olecranon: a blunt point behind the elbow
-    el(E - 1.6, -3.5, -0.6, 1.6, 1.3, 1.5, 0.9),   // the medial epicondyle (inner side)
+    el(E - 1.6, -3.5, -0.6, 1.6, 1.2, 1.3, 1.0),   // the medial epicondyle (inner side)
     el(E - 1.6, 3.2, -0.5, 1.3, 0.8, 1.1, 0.8),    // the lateral epicondyle (fainter)
-    el(E + 7, -1.9, 0.3, 8, 3.0, 3.3, 1.4),        // the flexor mass (inner side)
-    el(E + 6, 2.3, 1.8, 8.5, 2.6, 2.9, 1.2),       // the brachioradialis (outer, in front)
-    el(E + 8, 1.5, -2.0, 8.5, 2.7, 3.0, 1.3),      // the extensor mass (outer, behind)
-    el(E + 25.3, -0.3, -3.0, 1.2, 1.1, 0.9, 0.6),  // the ulna's head (little-finger side, behind)
-    el(E + 26, 0.2, 3.0, 1.0, 0.9, 0.9, 0.5),      // the radial styloid (thumb side, in front)
+    el(E + 7, -1.9, 0.3, 8, 2.9, 3.2, 1.8),        // the flexor mass (inner side)
+    el(E + 6, 2.3, 1.8, 8.5, 2.6, 2.9, 1.8),       // the brachioradialis (outer, in front)
+    el(E + 8, 1.5, -2.0, 8.5, 2.7, 3.0, 1.8),      // the extensor mass (outer, behind)
+    el(E + 25.0, -0.3, -2.9, 1.2, 1.0, 0.8, 0.9),  // the ulna's head (little-finger side, behind)
+    el(E + 25.8, 0.2, 2.95, 0.9, 0.7, 0.6, 0.9),      // the radial styloid (thumb side, in front)
   ];
   // hollows [same]: carved out
   const carves = [
     el(E + 0.5, -0.2, 4.6, 3.0, 2.4, 1.7, 1.2),    // the cubital fossa, in front of the elbow
-    el(E + 11, -1.5, -3.6, 9, 0.5, 0.5, 0.8),      // the furrow along the ulna between the flexors and the extensors
+    el(E + 11, -1.5, -3.6, 9, 0.5, 0.5, 1.2),      // the furrow along the ulna between the flexors and the extensors
   ];
   // the deltoid: the three heads [t, u, q, half sizes, blend], united with the shoulder girdle (not with the arm), tapering to a point on the outside
   const deltoid = [
@@ -903,7 +905,7 @@ export function bodySd(x, y, z, frame) {
   d = smin(d, leg, 4.5 * s);
   // the arm, then the hand (palm, thumb, four fingers)
   let arm = armSd(x, y, az, P.arm);
-  if (y < P.hand.yTop) arm = smin(arm, handSd(x, y, az, P.hand), 1.2 * s);
+  if (y < P.hand.yTop) arm = smin(arm, handSd(x, y, az, P.hand), 1.6 * s);
   return smin(d, arm, 1.0 * s);
 }
 
