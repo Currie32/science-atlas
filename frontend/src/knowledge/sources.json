@@ -3177,5 +3177,25 @@
     "url": "https://doi.org/10.1007/s00429-018-01818-0",
     "verified": "2026-12-15",
     "note": "Crossref title checked 2026-12-15. Full text read (PubMed Central PMC6499874). In vivo MRI (3 T and 1.5 T, 1 mm voxels) of 91 healthy adults (52 men, 39 women, mean age 33.5 years); the length, height and width of the smallest box round the smooth outer surface of the cerebrum (the sulci closed), in native space (the scaling of the registration undone). Table 1, whole cerebral surface, men: length 178.2 +- 7.1 mm, height 119.5 +- 4.7 mm, width 137.1 +- 4.6 mm (women 170.5, 115.3, 129.9; all 174.9, 117.7, 134.0). Used for the size of the brain at both levels."
+  },
+  "wen-2015": {
+    "id": "wen-2015",
+    "type": "article",
+    "authors": [
+      "Wen YF",
+      "Wong HM",
+      "Lin R",
+      "Yin G",
+      "McGrath C"
+    ],
+    "title": "Inter-Ethnic/Racial Facial Variations: A Systematic Review and Bayesian Meta-Analysis of Photogrammetric Studies",
+    "container": "PLOS ONE",
+    "year": 2015,
+    "volume": "10",
+    "pages": "e0134525",
+    "doi": "10.1371/journal.pone.0134525",
+    "url": "https://doi.org/10.1371/journal.pone.0134525",
+    "verified": "2026-12-15",
+    "note": "Crossref title, authors, journal and date (6 August 2015) checked 2026-12-15. Full text read through Europe PMC (PMC4527668). A Bayesian meta-analysis of 38 photogrammetric studies (6686 subjects); Table 2 gives the posterior mean of each facial measurement for men by ethnic group. Used: the Caucasian men (642 men over all the studies; each measurement rests on fewer): nasofrontal angle 137.9, nasolabial angle 100.1, labiomental angle 128.6, mentocervical angle 94.3 (degrees); width of the nose 37.9, width of the mouth 48.2, height of the nose 51.1, height of the upper lip 21.6, height of the lower face 69.4 and nasal tip protrusion 12.6 mm (95 % credible interval 7.0 to 18.1 mm, two studies, 102 men). The means come from photographs of different men than the survey of gordon-2014, so they are used for proportion, not for size."
   }
 }

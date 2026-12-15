@@ -30,11 +30,11 @@ const V = {
   footarch: [[-6.5, 1.2, -2.8], [-6.5, 2.2, 7.2]], footarchb: [[-1, 1.5, -2.8], [-9, 2.5, 7.2]], footarchc: [[-14, 1.5, -2.8], [-5, 2.5, 7.2]],
   toeclose: [[-34, 11, 2], [-24, 1.2, 5.5]], heelclose: [[20, 9, 20], [3, 5, 7.2]], ankleouter: [[-6, 11, 30], [0, 8, 7.2]], footside3q: [[-30, 14, 30], [-10, 3.5, 7.2]],
   // the face (6s6, 6s7): the eyes are near y 164, the chin near y 152
-  face: [[-60, 162, 0], [0, 162, 0]], profile: [[0, 162, 60], [0, 162, 0]], face3q: [[-45, 163, 40], [0, 162, 0]],
+  face: [[-52, 160.5, 0], [0, 160.5, 0]], profile: [[0, 160.5, 52], [0, 160.5, 0]], face3q: [[-38, 161, 38], [0, 160.5, 0]],
   ownerside: [[0, 98, 330], [0, 90, 0]],   // the body's left side (+z)
   // 6s7: the face from the other three-quarter side, from below the chin, the left ear close, the face straight on and from the side, close
-  face3qr: [[-45, 163, -40], [0, 162, 0]], facebelow: [[-38, 138, 14], [-2, 158, 0]], earclose: [[2, 163, 34], [1.5, 163, 6.5]],
-  faceclose: [[-34, 162, 0], [0, 162, 0]], profileclose: [[-2, 162, 38], [-4, 162, 0]], faceside3q: [[-30, 164, 38], [0, 161, 0]],
+  face3qr: [[-38, 161, -38], [0, 160.5, 0]], facebelow: [[-38, 138, 14], [-2, 158, 0]], earclose: [[2, 163, 34], [1.5, 162.5, 6.5]],
+  faceclose: [[-34, 160.5, 0], [0, 160.5, 0]], profileclose: [[-2, 160.5, 38], [-4, 160.5, 0]], faceside3q: [[-30, 162, 38], [0, 160.5, 0]],
   // the realism-loop review (plans/whole-body/realism-loop.md): every region from at least three sides, the whole body from all eight sides
   sider: [[0, 110, -260], [0, 110, 0]], front3qr: [[-150, 115, -150], [0, 110, 0]], back3ql: [[150, 125, 150], [0, 115, 0]],
   headback: [[60, 165, 0], [0, 165, 0]], headtop: [[-25, 235, 5], [0, 165, 0]],
