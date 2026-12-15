@@ -255,7 +255,7 @@ function armLoftAt(L, t, out = _al) {
 const armEll = (t, u, q, e) => ellipsoid(t, u, q, e[0], e[1], e[2], e[3], e[4], e[5]);
 
 function armPiece(P0, dir, tE, F, s) {
-  const tW = tE + F.forearmLength, v = (r, k = 1) => r.map(x => x * s * k);
+  const tW = tE + F.forearmLength;
   // sections [t, half width across, half depth in front, half depth behind, centre across, centre in front], t from the joint centre
   const rows = [
     [-1.5, 4.6, 4.6, 4.6, 0, 0], [0.0, 5.0, 5.0, 5.0, 0, 0],   // the loft starts inside the deltoid and the shoulder girdle (its flat end is hidden there)
