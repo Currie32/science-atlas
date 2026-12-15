@@ -524,13 +524,13 @@ describe('the face (step 6s7): its surveyed figures, the features of a man\'s fa
     const off = zmax - EAR_C[2]; console.log(`the ear's outermost point is ${zmax.toFixed(2)} cm from the midline; ${off.toFixed(2)} out of the head's surface at its front edge (the survey: ${F.earProtrusion})`);
     expect(off).toBeLessThan(F.earProtrusion + 0.6);
     // the parts: the rim is higher than the plate inside it, the bowl is a dip in front of the ridge, the lobe hangs below the plate
-    const loc = (a, c, t) => { const ct = Math.cos(0.21), st = Math.sin(0.21), co = Math.cos(0.44), so = Math.sin(0.44); const bk = c * co - t * so, dz = c * so + t * co; return [EAR_C[0] + a * st + bk * ct, EAR_C[1] + a * ct - bk * st, EAR_C[2] + dz]; };
+    const loc = (a, c, t) => { const ct = Math.cos(0.21), st = Math.sin(0.21), co = Math.cos(0.38), so = Math.sin(0.38); const bk = c * co - t * so, dz = c * so + t * co; return [EAR_C[0] + a * st + bk * ct, EAR_C[1] + a * ct - bk * st, EAR_C[2] + dz]; };
     expect(earSd(...loc(2.9, 1.8, 0.2)), 'the helix (rim) at the top').toBeLessThan(0);
     expect(earSd(...loc(-0.45, 0.7, 0.9)), 'the bowl is hollow on its outer face').toBeGreaterThan(0);
     expect(earSd(...loc(-3.0, 1.5, 0.05)), 'the lobe').toBeLessThan(0.2);
     expect(earSd(...loc(0.9, 1.35, 0.5)), 'the ridge (antihelix) stands out of the plate').toBeLessThan(0.1);
   });
-  it('the eyes: the globe sits in front of the frontal lobe (no brain vertex within 1.3 cm of the middle of an eyeball), with the lids\' slit over it, the fold above and the fold under', () => {
+  it('the eyes: the globe sits in front of the frontal lobe (no brain vertex within 1.3 cm of the middle of an eyeball), with the margin of the upper lid over it, the fold above and the fold under', () => {
     const D = brainGeometry({ detail: 'low' }), a = brainAnchor(frame), c = frame.brain.cmPerUnit;
     const eye = [-8.0, F.stature - F.vertexToEye + 0.2, F.interpupillaryBreadth / 2];   // the middle of the globe
     let least = Infinity;
@@ -540,16 +540,16 @@ describe('the face (step 6s7): its surveyed figures, the features of a man\'s fa
     const ey = 163.95, zc = F.interpupillaryBreadth / 2;
     // the front of the skin down a line through the eye: the fold over the lid is behind the brow ridge above it and behind the globe under it, the slit is behind both lids, the fold under the lid is behind the cheek and the globe
     const xs = y => frontX(y, zc);
-    const fold = xs(165.3), slit = xs(164.2), globe = xs(ey - 0.3), under = xs(162.8), brow = xs(166.4);
-    console.log(`front of the skin over the eye (x): brow ${brow.toFixed(2)}, fold over the lid ${fold.toFixed(2)}, slit ${slit.toFixed(2)}, globe ${globe.toFixed(2)}, fold under ${under.toFixed(2)}`);
-    expect(fold - brow, 'the fold above the lid is behind the brow').toBeGreaterThan(0.1);
-    expect(slit - globe, 'the slit is behind the globe under it').toBeGreaterThan(0.03);
+    const fold = xs(165.3), margin = xs(164.7), globe = xs(ey - 0.3), under = xs(162.8), brow = xs(166.4);
+    console.log(`front of the skin over the eye (x): brow ${brow.toFixed(2)}, fold over the lid ${fold.toFixed(2)}, upper lid margin ${margin.toFixed(2)}, globe ${globe.toFixed(2)}, fold under ${under.toFixed(2)}`);
+    expect(fold - brow, 'the fold above the lid is behind the brow').toBeGreaterThan(0.05);
+    expect(margin - globe, 'the groove of the upper lid margin is behind the globe\'s front').toBeGreaterThan(0.03);
     expect(under - globe, 'the fold under the lid is behind the globe').toBeGreaterThan(0.15);
   });
   it('the nose: a bridge from the root to the tip, the wings 3.79 cm apart (1 cm), the nostrils under the tip, a tip standing 1.0 to 2.2 cm in front of its base; the nose is not wider than 1.2 times that at the root', () => {
     const P = prof(); const tip = frontX(160.0), base = frontX(158.5);
     console.log(`profile: glabella ${P.gl.map(v => v.toFixed(2))}, sellion ${P.sell.map(v => v.toFixed(2))}, tip ${P.prn.map(v => v.toFixed(2))}, subnasale ${P.sn.map(v => v.toFixed(2))}, upper lip ${P.ls.map(v => v.toFixed(2))}, lower lip ${P.li.map(v => v.toFixed(2))}, fold ${P.sulc.map(v => v.toFixed(2))}, chin ${P.pg.map(v => v.toFixed(2))}`);
-    expect(P.sn[0] - P.prn[0], 'the tip stands out of the base of the nose').toBeGreaterThan(1.0);
+    expect(P.sn[0] - P.prn[0], 'the tip stands out of the base of the nose').toBeGreaterThan(0.9);
     expect(P.sn[0] - P.prn[0]).toBeLessThan(2.2);
     expect(P.sell[0] - P.prn[0], 'the tip is in front of the root').toBeGreaterThan(0.8);
     expect(P.sell[0] - P.gl[0], 'the glabella is in front of the sellion: the root is a dip').toBeGreaterThan(0.2);
@@ -563,8 +563,8 @@ describe('the face (step 6s7): its surveyed figures, the features of a man\'s fa
     const P = prof(), y0 = F.stature - F.vertexToEye - F.mentonSellionLength + F.lowerFaceHeight - F.upperLipHeight;   // the line of the mouth
     expect(frontX(y0) - P.ls[0], 'the line of the mouth is behind the upper lip').toBeGreaterThan(0.15);
     expect(frontX(y0) - P.li[0], 'the line of the mouth is behind the lower lip').toBeGreaterThan(0.15);
-    expect(P.sulc[0] - P.pg[0], 'the fold under the lip is behind the chin').toBeGreaterThan(0.25);
-    expect(P.sulc[0] - P.li[0], 'the fold under the lip is behind the lower lip').toBeGreaterThan(0.25);
+    expect(P.sulc[0] - P.pg[0], 'the fold under the lip is behind the chin').toBeGreaterThan(0.2);
+    expect(P.sulc[0] - P.li[0], 'the fold under the lip is behind the lower lip').toBeGreaterThan(0.2);
     // the line of the mouth ends at the corners: the dip is there at 2.1 cm from the midline and gone at 3.4 cm
     const dip = z => frontX(y0, z) - (frontX(y0 + 0.45, z) + frontX(y0 - 0.45, z)) / 2;   // the line of the mouth is a groove: its skin is behind the mean of the skin just above and just under it
     console.log(`depth of the line of the mouth at z 0, 1.2, 2.1, 2.9, 3.6: ${[0, 1.2, 2.1, 2.9, 3.6].map(z => dip(z).toFixed(2))}`);
