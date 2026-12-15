@@ -26,8 +26,10 @@ From the realism-loop review of 15 Dec 2026 (`plans/whole-body/realism-loop.md`,
 - `npm run heavy -- npx vitest related --run` on the changed files; eslint clean; label checker on `body` at `--sizes=1100x820`.
 - Dropped: other places, build.
 
-## Numbers checked (15 December 2026)
-- `kit/body.js`: relief helpers `makeMask` 417, `addRelief` 439, `prepRelief` 456; `torsoSd` 492; muscles 571 to 605; `torsoPiece` 631; `pieces.trapezius`, `clavicle`, `deltoid` about 709 to 713; their unions in `bodySd` 775 to 777. Re-check after 6s8 and 6s9.
+## Numbers checked (15 December 2026, re-checked on `main` after 6s7 and 6s9, merge `40b0894`)
+- `kit/body.js` (1232 lines): relief helpers `makeMask` 824, `addRelief` 846, `prepRelief` 863; `torsoSd` 899 (its far-field shortcut and the 6s8 note at 901; the muscles loop 910); building the torso's muscles from 929; `torsoPiece` 1039; `pieces.trapezius` 1117, `clavicle` 1118; their unions in `bodySd` 1161 and 1162, the deltoid 1164. `levels/body/skin.js` `orient()` line 40.
+- Skin after 6s9: about 31,700 triangles, `levels/body/body.test.js` cap 34,000 (package about 300 KB, cap 400 KB). 6s7 and 6s9 met closed-mesh failures and pinpricks from features thinner than about 2 cells (0.5 cm) and from pointed ellipsoid ends: keep relief broad, ends rounded.
+- The legs (6s9) part at about 79 cm because the torso rows start at y 80 with a full-width bottom (crotch height 84.59). Not this step: noted for a later torso step.
 
 ## Rules
 The brief rules (the explorer-step agent type has them). Port 5243. Heavy jobs through the lock; no npm install; nothing in /tmp (TMPDIR=.claude/worktrees/checks/chrome-tmp); stage named paths; `git -c core.hooksPath=/dev/null commit`. Don't merge, push or deploy; do not move the tracker. Stop every server and Chrome you start, before you report.
