@@ -232,14 +232,14 @@ const FOOT_FADE = 2.2;   // cm above FOOT_TOP, outside which the far bound is re
 function footPiece(ankle, F, s) {
   const FL = F.footLength, FB = F.footBreadth, heelX = ankle[0] + 4.9 * s;
   // the sections of the body of the foot: rows [f, centre of the ellipses across, half width on the inner side, on the outer side, height of the crest, height of the ellipses'
-  // centre, the lift of the sole at the inner border (the arch)]; a smooth curve through them (no steps). The foot is widest (footBreadth) at the ball, f 17.8 to 19.
+  // centre, the exponent of the section (2 an ellipse, larger squarer)]; a smooth curve through them (no steps). The foot is widest (footBreadth) at the ball, f 17.8 to 19.
   const hb = FB / s / 2;
   const body = curveRows([
-    [2.6, 0.0, 2.2, 2.3, 5.0, 1.9, 0, 2.5], [4.0, -0.1, 3.0, 3.15, 7.0, 2.4, 0, 2.6], [6.5, -0.2, 3.4, 3.7, 8.1, 2.8, 0.2, 2.7],
-    [8.8, -0.3, 3.55, 3.85, 8.0, 2.8, 1.0, 2.8], [11.0, -0.4, 3.75, 4.1, 7.5, 2.7, 1.8, 3.0], [13.2, -0.45, 3.95, 4.3, 6.9, 2.5, 1.9, 3.1],
-    [15.2, -0.5, 4.3, 4.5, 6.0, 2.2, 1.4, 3.3], [17.0, -0.5, hb - 0.3, hb - 0.45, 4.9, 1.9, 0.7, 3.5], [18.6, -0.5, hb - 0.05, hb - 0.1, 4.0, 1.6, 0.05, 3.6],
-    [20.3, -0.55, hb - 0.4, hb - 0.9, 2.9, 1.2, 0, 3.2], [22.0, -0.65, hb - 1.2, hb - 2.0, 2.0, 0.9, 0, 2.8],
-  ].map(k => [k[0] * s, k[1] * s, k[2] * s, k[3] * s, k[4] * s, k[5] * s, k[6] * s, k[7]]));
+    [2.6, 0.0, 2.2, 2.3, 5.0, 1.9, 2.5], [4.0, -0.1, 3.0, 3.15, 7.0, 2.4, 2.6], [6.5, -0.2, 3.4, 3.7, 8.1, 2.8, 2.7],
+    [8.8, -0.3, 3.55, 3.85, 8.0, 2.8, 2.8], [11.0, -0.4, 3.75, 4.1, 7.5, 2.7, 3.0], [13.2, -0.45, 3.95, 4.3, 6.9, 2.5, 3.1],
+    [15.2, -0.5, 4.3, 4.5, 6.0, 2.2, 3.3], [17.0, -0.5, hb - 0.3, hb - 0.45, 4.9, 1.9, 3.5], [18.6, -0.5, hb - 0.05, hb - 0.1, 4.0, 1.6, 3.6],
+    [20.3, -0.55, hb - 0.4, hb - 0.9, 2.9, 1.2, 3.2], [22.0, -0.65, hb - 1.2, hb - 2.0, 2.0, 0.9, 2.8],
+  ].map(k => [k[0] * s, k[1] * s, k[2] * s, k[3] * s, k[4] * s, k[5] * s, k[6]]));
   // toes, from the big toe: [f of the first joint, g, f of the tip, size, the lift of the middle joints above the straight line, the turn of the tip toward the big toe, half width at the base]
   // The first joints lie on an oblique line (the second toe's furthest forward, the fifth's furthest back); the toes lie side by side with a cleft of 0.25 cm (the skin grid's cell) between them.
   const spec = [
@@ -330,7 +330,7 @@ export function footSd(x, y, az, Fp, s) {
   let d = vault(f, y, g, hl[0], hl[1], hl[2], hl[3], hl[4], hl[5], 2.1, 2.1);   // nearly an ellipsoid: the back of the heel is a round arc from the sole up to the Achilles
   if (f < 9 * s) d = smin(d, tubeSd(f, y, g, Fp.achilles.P, Fp.achilles.R), 1.2 * s);
   // the loft: the section at f (clamped to the first and last row, the ends are rounded off below)
-  const f0 = 2.6 * s, f1 = 22.0 * s, fc = f < f0 ? f0 : f > f1 ? f1 : f, kv = Fp.body(fc, _fk), gc = kv[0], lift = kv[5], nn = kv[6];
+  const f0 = 2.6 * s, f1 = 22.0 * s, fc = f < f0 ? f0 : f > f1 ? f1 : f, kv = Fp.body(fc, _fk), gc = kv[0], nn = kv[5], la = (f - 12.0 * s) / (6.8 * s), lift = la > -1 && la < 1 ? 1.95 * s * (1 - la * la) : 0;   // the arch: a dome of 1.95 cm over the inner border, from f 5.2 to 18.8, highest at 12
   // behind the ankle the loft is made narrower and lower (by up to 40 % of its width at the heel) so that the heel's own round shape, not the loft's squarer section, is the back of the foot; the sole stays flat
   const wh = 1 - sstep((f - 1.0 * s) / (8.0 * s)), aI = kv[1] * (1 - 0.4 * wh), aO = kv[2] * (1 - 0.4 * wh), T = kv[3] * (1 - 0.12 * wh), yc = kv[4] * (1 - 0.12 * wh);
   // the outer half of the section is lower: the outer border is a rounded wall, the inner side slopes up to the crest; the two halves change over into each other within 1.2 cm of the crest
@@ -362,7 +362,7 @@ export function footSd(x, y, az, Fp, s) {
   for (const e2 of Fp.ankleBones) d = smin(d, ellipsoid(f, y, g, e2[0], e2[1], e2[2], e2[3], e2[4], e2[5]), 0.45 * s);
   return Math.max(d, -y);   // the sole is flat on the floor
 }
-const _fk = [0, 0, 0, 0, 0, 0, 0];
+const _fk = [0, 0, 0, 0, 0, 0];
 
 // ---- the torso (step 6s4) ----
 // The torso is a core (a stack of squared ellipses: the ribcage, the abdomen, the pelvis) with the surface anatomy of a lean adult man put on
