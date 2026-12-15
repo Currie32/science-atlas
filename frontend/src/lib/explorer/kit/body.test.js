@@ -524,7 +524,7 @@ describe('the leg: sections, circumferences and surface anatomy', () => {
   const perim = (y, n = 180) => { let P = 0, prev = null; for (let i = 0; i <= n; i++) { const a = i / n * 2 * Math.PI, r = ext(y, a), p = [Math.cos(a) * r, Math.sin(a) * r]; if (prev) P += Math.hypot(p[0] - prev[0], p[1] - prev[1]); prev = p; } return P; };
   const back = (y, dz = 0) => { const cz = axisZ(y) + dz; let x = 0.2; while (sd(x, y, cz) < 0 && x < 20) x += 0.02; return x; };            // the skin behind the axis, at the side offset dz
   const front = (y, dz = 0) => { const cz = axisZ(y) + dz; let x = 0.2; while (sd(x, y, cz) < 0 && x > -20) x -= 0.02; return x; };         // the skin in front
-  const levels = { upperThigh: 78, lowerThigh: 52.5 };   // shape: the level of the survey's thigh circumferences, 6.6 cm under the crotch (the legs part at 79 cm: the torso's rows begin at 80) and 3.3 cm over the middle of the kneecap
+  const levels = { upperThigh: 78, lowerThigh: 52.5 };   // shape: the level of the survey's thigh circumferences, 6.6 cm under the crotch (the legs part at the crotch, about 84.4 cm: step 6s11) and 3.3 cm over the middle of the kneecap. ANSUR II measures the upper thigh at the lowest point of the gluteal furrow, which is here about 83 cm (the bottom of the gluteal mass), so 78 cm is under it, on the thigh alone
   it('the circumferences of the upper thigh, the lower thigh, the calf (its fullest part) and the ankle (its narrowest part) are the surveyed ones (ANSUR II, 1 cm), measured on the skin', () => {
     expect(Math.abs(perim(levels.upperThigh) - F.upperThighCircumference), `upper thigh ${perim(levels.upperThigh)}`).toBeLessThan(1);
     expect(Math.abs(perim(levels.lowerThigh) - F.lowerThighCircumference), `lower thigh ${perim(levels.lowerThigh)}`).toBeLessThan(1);
@@ -533,9 +533,19 @@ describe('the leg: sections, circumferences and surface anatomy', () => {
     let ankle = 1e9, ankleY = 0; for (let y = 10; y <= 20; y += 1) { const p = perim(y, 90); if (p < ankle) { ankle = p; ankleY = y; } }
     expect(Math.abs(ankle - F.ankleCircumference), `ankle ${ankle} at ${ankleY}`).toBeLessThan(1);
   });
-  it('the legs do not touch below 77 cm (the torso starts at 80): there is a gap on the midline at every height from the ankle up, and the inner thigh at 77 cm is off the midline', () => {
-    for (let y = 10; y <= 77; y += 1) expect(sd(0.1, y, 0), `a gap between the legs at ${y}`).toBeGreaterThan(0);
+  it('the legs do not touch below 83 cm: there is a gap on the midline at every height from the ankle up, and the inner thigh at 77 cm is off the midline', () => {
+    for (let y = 10; y <= 83; y += 1) expect(sd(0.1, y, 0), `a gap between the legs at ${y}`).toBeGreaterThan(0);
     let gap = 0; for (let z = 0; z < 6; z += 0.02) { if (sd(0.2, 77, z) < 0) { gap = z; break; } } expect(gap, 'the inner thigh at 77 cm is off the midline').toBeGreaterThan(0.4);
+  });
+  it('the gap between the legs closes at the surveyed crotch height (ANSUR II crotchHeight 84.59 cm, 0.5 cm), step 6s11: the lowest point of the skin on the midline between the thighs, and no torso slab hangs lower', () => {
+    let low = Infinity;
+    for (let x = -12; x <= 12; x += 0.1) { const y = bottomAt(x, 0, 70, 100); if (y < low) low = y; }
+    expect(Math.abs(low - F.crotchHeight), `the legs part at ${low}`).toBeLessThan(0.5);
+    // the closure is a small arch, not a ledge: the inner thighs leave the midline smoothly, 2 cm and 4 cm under it
+    let g2 = 0, g4 = 0;
+    for (let z = 0; z < 6; z += 0.02) { if (!g2 && sd(0.2, low - 2, z) < 0) g2 = z; if (!g4 && sd(0.2, low - 4, z) < 0) g4 = z; }
+    expect(g2, 'the gap 2 cm under the crotch').toBeGreaterThan(0.3);
+    expect(g4, 'the gap 4 cm under the crotch').toBeGreaterThan(0.5);
   });
   it('the thigh is oval, deeper from front to back than across, and flatter on the inside than the outside', () => {
     const y = 68, cz = axisZ(y);
