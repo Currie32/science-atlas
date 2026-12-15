@@ -267,11 +267,11 @@ describe('body outline', () => {
       let worst = 0;
       for (let i = 1; i < r.length - 1; i++) {
         const d = Math.abs(r[i + 1] - 2 * r[i] + r[i - 1]); worst = Math.max(worst, d);
-        if (d > 0.04) { const k = Math.round(i / 4); bad.set(k, (bad.get(k) || 0) + 1); }   // (a step is counted in cells of 0.2 cm of height)
+        if (d > 0.04) { const k = Math.round(i / 4); if (!bad.has(k)) bad.set(k, new Set()); bad.get(k).add(name); }   // (a step is counted in cells of 0.2 cm of height, once per ray: 6s13 counted the samples of one ray, so one ray's four steps in a row failed the test)
       }
       if (strict.includes(name)) expect(worst, `the surface along the ${name} of the leg between 9 and 31 cm`).toBeLessThan(0.04);
     }
-    for (const [k, n] of bad) expect(n, `rays that step together at ${(9 + k * 0.2).toFixed(1)} cm (a ring)`).toBeLessThan(3);
+    for (const [k, rays] of bad) expect(rays.size, `rays that step together at ${(9 + k * 0.2).toFixed(1)} cm (a ring)`).toBeLessThan(3);
   });
   it('the toes have joints and nails: the big toe is the thickest, the nail plates stand proud of the toe, the fifth toe is turned in toward the fourth', () => {
     const Fp = frame.pieces.foot, z0 = Fp.z0, T = Fp.toes;
