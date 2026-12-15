@@ -910,5 +910,20 @@
       "blurb": "Moving the whole working pattern (Opus coordinator, Sonnet workers, deploys, tracker, handoffs) to claude.ai/code sessions."
     }
   ],
-  "questions": []
+  "questions": [
+    {
+      "id": "head-sources",
+      "asked": "15 Dec 2026",
+      "question": "Step 6s6 (a real head) needs sourced thicknesses of scalp, skull and the gap round the brain, but this cloud machine cannot open the papers (PubMed Central, Springer, MDPI, bioRxiv and Europe PMC are blocked; only Crossref works). How should it go on?",
+      "context": "Crossref abstracts give only skull thickness (Calisan 2021, 10.3390/app112110483: men, frontal 7.8, parietal 9.6, occipital 10.1, temporal 6 mm; 150 CT patients aged 0 to 72). No checked figure for scalp or for the meninges and fluid. The best full-text source found is Van Hoornweder 2023 (GetTissueThickness, 10.1101/2023.04.18.537177; 250 adults, by region). The face step 6s7 waits for 6s6.",
+      "plan": "plans/whole-body/6s6-head.md",
+      "item": "p6-s6",
+      "options": [
+        "I will allow those sites in the cloud environment's network settings (pmc.ncbi.nlm.nih.gov, pubmed.ncbi.nlm.nih.gov, link.springer.com, www.mdpi.com, www.biorxiv.org, www.ebi.ac.uk)",
+        "Use the Calisan skull figures now; keep scalp and gap marked noSource and flagged",
+        "Build the head shape now with today's noSource gaps (1.0 cm, 0.5 cm); add sources later",
+        "I will send the sources myself"
+      ]
+    }
+  ]
 }

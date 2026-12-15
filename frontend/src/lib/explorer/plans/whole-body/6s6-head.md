@@ -27,3 +27,6 @@ The owner (14 Dec 2026, chat), answering the question `head-shape`: "the questio
 
 ## Rules
 The brief rules (the explorer-step agent type has them). Port 5243. Heavy jobs through the lock; no npm install; nothing in /tmp (TMPDIR=.claude/worktrees/checks/chrome-tmp); stage named paths; `git -c core.hooksPath=/dev/null commit`. Don't merge, push or deploy; do not move the tracker. Stop every server and Chrome you start, before you report.
+
+## Status (15 Dec 2026, scheduled run)
+Stopped at step 1 (sources): the cloud proxy blocks PubMed Central, PubMed, Springer, MDPI, bioRxiv, OpenAlex and Europe PMC; only Crossref and search snippets work. Checked on Crossref: Calisan 2021 (10.3390/app112110483, abstract has men's skull thickness by region, but ages 0 to 72); Lillie 2016 (10.1002/jbmr.2613, no figures in the abstract); Van Hoornweder 2023 (10.1101/2023.04.18.537177, scalp, skull and CSF by region in the full text only). No code changed (branch `cd-6s6` at `889fbf0`). Question `head-sources` in `tracker.json`. Worker notes for the next attempt: `scalpSkullGap` and `minGap` are also read by `kit/body.test.js` (lines about 55, 216, 227, 230), `levels/body/body.test.js` (about 115), `bodyFrame`, `headFrame` and `brain.js`; `levels/body/bake.js` reads `headFrame` and `brainAnchor` and is not in "Files it may touch" (add it if the head frame changes).
