@@ -1127,7 +1127,7 @@ export function bodyFrame(params = {}) {
     torso: torsoPiece(F, s),
     // the shoulder girdle: trapezius from the neck to the acromion (its top at acromialHeight), a tube [x, y, z] with radii
     trapezius: { P: [2.4 * s, F.cervicaleHeight - 5.2 * s, 4.2 * s, 1.5 * s, F.acromialHeight + 0.4 * s, 11.5 * s, 0.7 * s, F.acromialHeight - 3.0 * s, acromion[2] - 0.8 * s], R: [3.4 * s, 3.4 * s, 3.0 * s] },
-    clavicle: { P: [-5.0 * s, F.suprasternaleHeight - 0.4 * s, 2.6 * s, -4.8 * s, F.suprasternaleHeight - 0.2 * s, 6.5 * s, -3.4 * s, F.acromialHeight - 0.2 * s, 11.0 * s, -2.3 * s, F.acromialHeight - 0.1 * s, 15.5 * s, -1.2 * s, F.acromialHeight - 0.5 * s, acromion[2] - 1.2 * s], R: [0.9 * s, 1.0 * s, 1.0 * s, 0.9 * s, 0.8 * s] },   // S-shaped: convex forward over its inner two thirds, concave over the outer third
+    clavicle: { P: [-5.4 * s, F.suprasternaleHeight - 0.4 * s, 2.6 * s, -5.0 * s, F.suprasternaleHeight - 0.2 * s, 6.5 * s, -3.4 * s, F.acromialHeight - 0.2 * s, 11.0 * s, -2.3 * s, F.acromialHeight - 0.1 * s, 15.5 * s, -1.2 * s, F.acromialHeight - 0.5 * s, acromion[2] - 1.2 * s], R: [0.9 * s, 1.0 * s, 1.0 * s, 0.9 * s, 0.8 * s] },   // S-shaped: convex forward over its inner two thirds, concave over the outer third
     // the soft slope from the collarbone's top up to the trapezius (the border of the muscle): the collarbone's path moved up and back, thinner; without it the collarbone's top and the trapezius left a flat ledge between them (6s10)
     clavSlope: { P: [-3.8 * s, F.suprasternaleHeight + 0.5 * s, 2.6 * s, -3.6 * s, F.suprasternaleHeight + 0.8 * s, 6.5 * s, -2.1 * s, F.acromialHeight + 0.9 * s, 11.0 * s, -1.0 * s, F.acromialHeight + 0.7 * s, 15.5 * s, 0.0 * s, F.acromialHeight + 0.1 * s, acromion[2] - 1.2 * s], R: [1.0 * s, 1.0 * s, 1.0 * s, 1.0 * s, 0.9 * s] },
     sternocleidomastoid: { P: [x0 + 2.9 * s, stature - 16.6 * s, 5.0 * s, 0.4 * s, F.suprasternaleHeight + 2.0 * s, 3.0 * s, -4.6 * s, F.suprasternaleHeight - 0.2 * s, 1.8 * s], R: [1.2 * s, 1.35 * s, 1.1 * s] },
@@ -1176,7 +1176,7 @@ export function bodySd(x, y, z, frame) {
     tr = smin(tr, tubeSd(x, y, az, P.clavSlope.P, P.clavSlope.R), 1.6 * s);
     tr = smin(tr, tubeSd(x, y, az, P.clavicle.P, P.clavicle.R), 2.2 * s);
   }
-  if (y > 112 * s && y < frame.stature - 10 * s) tr = smin(tr, deltoidSd(x, y, az, P.arm), 4.0 * s);   // the deltoid: a cap over the shoulder joint, joined to the girdle and the chest
+  if (y > 112 * s && y < frame.stature - 10 * s) tr = smin(tr, deltoidSd(x, y, az, P.arm), 2.8 * s);   // the deltoid: a cap over the shoulder joint, joined to the girdle and the chest
   d = smin(d, tr, 2.5 * s);
   // the legs, then the feet (heel, arch, ball, toes, ankle bones)
   let leg = legSd(x, y, az, s);
@@ -1189,7 +1189,7 @@ export function bodySd(x, y, z, frame) {
   // the arm, then the hand (palm, thumb, four fingers)
   let arm = armSd(x, y, az, P.arm);
   if (y < P.hand.yTop) arm = smin(arm, handSd(x, y, az, P.hand), 1.6 * s);
-  return smin(d, arm, 1.8 * s);
+  return smin(d, arm, 1.4 * s);
 }
 
 // the head: the vault of the skull, the face (jaw, chin, cheekbones, brow, lips, nose), the eye sockets carved, the ear
