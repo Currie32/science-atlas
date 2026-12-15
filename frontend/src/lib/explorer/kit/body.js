@@ -677,11 +677,11 @@ const _fk = [0, 0, 0, 0, 0, 0];
 // (the front is -x). The legs' axis runs from the hip (z 8.0) through the knee (z 7.6) to the ankle (z 7.2).
 const LEG_ROWS = [
   [93, 3.5, 9.0, 15.0, -8.0, 10.5, 2.2],
-  [89, 0.0, 8.8, 16.6, -9.6, 11.8, 2.3], [84, 0.0, 8.6, 16.5, -9.8, 11.2, 2.3], [80, 0.8, 8.5, 16.5, -10.3, 11.3, 2.3], [76, 1.3, 8.4, 16.0, -9.8, 10.7, 2.3],
+  [89, 0.0, 8.8, 16.6, -9.6, 12.4, 2.3], [86, 0.0, 8.7, 16.6, -9.8, 12.3, 2.3], [83.5, 0.0, 8.6, 16.5, -10.0, 11.6, 2.3], [80, 0.8, 8.5, 16.5, -10.3, 11.4, 2.3], [76, 1.3, 8.4, 16.0, -9.8, 10.7, 2.3],
   [72, 1.8, 8.3, 15.4, -9.0, 9.9, 2.3], [66, 2.3, 8.1, 14.2, -7.7, 8.2, 2.3], [60, 2.7, 7.9, 13.3, -6.9, 7.2, 2.25],
   [55, 2.9, 7.8, 12.8, -6.2, 6.4, 2.2], [51, 2.8, 7.7, 12.4, -5.7, 5.8, 2.2],
   [48, 2.5, 7.6, 12.5, -5.3, 5.5, 2.2], [45, 2.6, 7.6, 12.4, -5.0, 5.6, 2.2],
-  [41, 3.0, 7.6, 12.1, -4.8, 6.0, 2.2], [36, 2.8, 7.6, 12.6, -4.9, 6.8, 2.2], [32, 3.0, 7.5, 12.3, -4.6, 6.6, 2.2], [27, 3.3, 7.45, 11.8, -4.3, 5.9, 2.2],
+  [41, 3.0, 7.6, 12.1, -4.8, 6.0, 2.2], [36, 3.0, 7.6, 12.2, -4.9, 6.3, 2.2], [32, 3.1, 7.5, 12.0, -4.6, 6.1, 2.2], [27, 3.3, 7.45, 11.8, -4.3, 5.9, 2.2],
   [22, 3.7, 7.4, 11.3, -4.0, 4.9, 2.2], [17, 3.9, 7.3, 10.9, -3.7, 3.2, 2.2], [14, 3.7, 7.2, 10.8, -3.5, 3.0, 2.2],
   [11, 3.6, 7.15, 10.7, -3.5, 3.2, 2.2], [8, 3.4, 7.1, 10.9, -3.4, 3.4, 2.2], [5, 3.4, 7.1, 10.9, -3.6, 3.6, 2.2], [2, 3.5, 7.1, 10.7, -3.0, 3.0, 2.2],
 ];
@@ -711,29 +711,33 @@ function legOn(side, y, at, rx, ry, rz, k, prot, tz = 0, tx = 0) {
   else { const dq = (at - xm) / rq, zs = side === 'O' ? o[1] + (o[2] - o[1]) * q(dq, n) : o[1] - (o[1] - o[0]) * q(dq, n); c = [at, y, side === 'O' ? zs + prot - rz : zs - prot + rz]; }
   return legEl(c[0], c[1], c[2], rx, ry, rz, k, tz, tx);
 }
+// a hollow cut into the loft's surface (a groove or a crease), `depth` cm deep at its middle: the same placement, from outside
+const legCut = (side, y, at, rx, ry, rz, k, depth, tz = 0, tx = 0) => legOn(side, y, at, rx, ry, rz, k, 2 * (side === 'F' || side === 'B' ? rx : rz) - depth, tz, tx);
 const LEG_SOLIDS = [
   // the thigh, in front: the rectus femoris down the middle, the vastus lateralis (broad, outer), the vastus medialis (a teardrop low on the inner side)
-  legOn('F', 68, 8.3, 2.0, 12.5, 2.4, 2.5, 0.7), legOn('F', 63, 11.2, 3.0, 13, 3.0, 3.0, 0.8, 0), legOn('F', 54.5, 4.8, 2.5, 5.5, 2.6, 2.0, 1.2, 14),
+  legOn('F', 68, 8.3, 2.0, 12.5, 2.4, 2.5, 1.1), legOn('F', 63, 11.2, 3.0, 13, 3.0, 3.0, 1.3, 0), legOn('F', 54.5, 4.8, 2.5, 5.5, 2.6, 2.0, 1.7, 14),
   // the adductors fill the inner thigh high up; the sartorius crosses the front from the outer hip to the inner knee
-  legOn('I', 75, -0.5, 6.5, 9.0, 3.0, 2.0, 0.1), legOn('F', 66, 9.0, 1.2, 14, 1.3, 1.0, 0.0, 15),
+  legOn('I', 75, -0.5, 6.5, 9.0, 3.0, 2.0, 0.3), legOn('F', 66, 9.0, 1.2, 14, 1.3, 1.0, 0.2, 15),
   // behind: the biceps femoris (outer) and the semitendinosus and semimembranosus (inner)
-  legOn('B', 67, 11.4, 3.0, 14, 3.0, 3.0, 0.8), legOn('B', 67, 4.8, 3.2, 14, 3.0, 3.0, 0.8),
+  legOn('B', 67, 11.4, 3.0, 14, 3.0, 3.0, 1.2), legOn('B', 67, 4.8, 3.2, 14, 3.0, 3.0, 1.2),
   // the hamstring tendons either side of the hollow behind the knee
-  legOn('B', 52, 11.0, 0.9, 6.5, 0.9, 1.0, 0.5), legOn('B', 52, 4.6, 0.9, 6.5, 0.9, 1.0, 0.5),
+  legOn('B', 52, 11.0, 0.9, 6.5, 0.9, 1.0, 0.8), legOn('B', 52, 4.6, 0.9, 6.5, 0.9, 1.0, 0.8),
   // the knee: the kneecap, the patellar tendon, the tibial tuberosity, the head of the fibula, the two condyles of the thigh bone
-  legOn('F', 49.6, 7.9, 1.5, 2.9, 2.7, 1.4, 1.0), legOn('F', 45.4, 7.9, 0.9, 3.0, 1.5, 1.2, 0.4), legOn('F', 42.6, 8.0, 1.1, 1.3, 1.3, 0.8, 0.6),
-  legOn('O', 44.3, 0.5, 1.4, 1.5, 1.1, 1.0, 0.4), legOn('I', 50.0, 0.2, 3.4, 3.2, 1.5, 1.6, 0.4), legOn('O', 50.0, 0.8, 3.2, 3.2, 1.5, 1.6, 0.4),
+  legOn('F', 49.6, 7.9, 1.5, 2.9, 2.7, 1.4, 1.3), legOn('F', 45.4, 7.9, 0.9, 3.0, 1.5, 1.2, 0.6), legOn('F', 42.6, 8.0, 1.1, 1.3, 1.3, 0.8, 0.8),
+  legOn('O', 44.3, 0.5, 1.4, 1.5, 1.1, 1.0, 0.6), legOn('I', 50.0, 0.2, 3.4, 3.2, 1.5, 1.6, 0.6), legOn('O', 50.0, 0.8, 3.2, 3.2, 1.5, 1.6, 0.6),
   // the calf: the gastrocnemius' inner head (bigger, lower) and outer head, the soleus below showing at both sides
-  legOn('B', 37.5, 5.0, 3.4, 8.5, 3.0, 2.5, 1.0), legOn('B', 38.5, 10.3, 3.0, 8.0, 2.8, 2.5, 0.8), legOn('O', 26, 2.0, 3.0, 9.0, 1.7, 1.6, 0.5), legOn('I', 25, 2.2, 3.0, 8.5, 1.7, 1.6, 0.5),
+  legOn('B', 37.5, 5.0, 3.4, 8.5, 3.0, 2.5, 1.6), legOn('B', 38.5, 10.3, 3.0, 8.0, 2.8, 2.5, 1.3), legOn('O', 26, 2.0, 3.0, 9.0, 1.7, 1.6, 0.8), legOn('I', 25, 2.2, 3.0, 8.5, 1.7, 1.6, 0.8),
   // the shin: the tibialis anterior on the outer side of the crest, the tibial crest (the front edge, on the inner side of the front)
-  legOn('F', 30, 10.0, 1.8, 10, 1.9, 1.4, 0.4), legOn('F', 27, 6.6, 0.8, 15, 0.9, 1.0, 0.3, 5),
+  legOn('F', 30, 10.0, 1.8, 10, 1.9, 1.4, 0.7), legOn('F', 27, 6.6, 1.0, 15, 1.2, 1.4, 0.4, 5),
 ];
 const LEG_CARVES = [
-  // the hollows beside the patellar tendon, the hollow behind the knee, the groove of the iliotibial band down the outside
-  legEl(-5.9, 45.4, 5.4, 1.2, 1.8, 1.4, 0.9), legEl(-5.9, 45.4, 10.4, 1.2, 1.8, 1.4, 0.9), legEl(6.7, 48.6, 7.6, 1.6, 4.0, 2.0, 1.8),
+  // the hollows beside the patellar tendon, the hollow and the crease behind the knee, the groove of the iliotibial band down the outside
+  legCut('F', 45.6, 5.0, 1.2, 2.2, 1.6, 1.4, 0.5), legCut('F', 45.6, 10.8, 1.2, 2.2, 1.6, 1.4, 0.5), legCut('B', 48.6, 7.6, 1.6, 4.0, 2.0, 1.8, 1.0), legCut('B', 47.6, 7.6, 1.2, 0.8, 5.5, 1.0, 0.7),
   legEl(1.5, 66, 18.6, 2.4, 16, 2.4, 2.0),
-  // beside the Achilles tendon above the heel (the hollows below, behind the ankle bones, are the foot's)
-  legEl(3.9, 17.0, 5.2, 1.2, 4.8, 1.2, 1.6), legEl(3.9, 17.0, 9.4, 1.2, 4.8, 1.2, 1.6),
+  // the fold under the buttock (back, 83 cm), the furrow between the biceps femoris and the semitendinosus down the back of the thigh, the furrow between the gastrocnemius' heads
+  legCut('B', 83.0, 8.5, 1.6, 0.9, 7.0, 1.0, 0.9), legCut('B', 64, 8.0, 1.0, 12, 1.3, 1.8, 0.6), legCut('B', 37, 7.4, 1.0, 7, 1.2, 1.6, 0.5),
+  // beside the Achilles tendon above the heel (the hollows below, behind the ankle bones, are the foot's); they close above, toward the tendon
+  legEl(3.9, 17.0, 5.2, 1.2, 4.8, 1.2, 2.0, 12), legEl(3.9, 17.0, 9.4, 1.2, 4.8, 1.2, 2.0, -12),
 ];
 // the Achilles tendon: a cord from the gastrocnemius' end down to the heel's (the foot's own starts at y 17)
 const LEG_ACHILLES = { P: [3.6, 27.0, 7.4, 3.0, 21.0, 7.3, 2.4, 17.0, 7.2], R: [1.2, 1.1, 0.95] };
