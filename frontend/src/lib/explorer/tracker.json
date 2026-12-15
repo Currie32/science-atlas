@@ -78,6 +78,15 @@
       "step": "live",
       "activity": "Live: one turn rule for mouse and finger at every level; body, brain and cell stay centred while you turn",
       "updated": "14 Dec 2026"
+    },
+    {
+      "id": "p6-s5",
+      "title": "Real hands and feet (6s5)",
+      "plan": "plans/whole-body/6s5-hands-feet.md",
+      "summary": "Owner 14 Dec: look at the fingers. Today parallel tubes of one thickness and a sausage thumb; toes fused. Tapered fingers of real lengths with knuckles, nails, a relaxed curl and spread, a thumb with its thenar pad; separate toes. After 6s4 (same skin mesh).",
+      "step": "merged",
+      "activity": "Merged (first pass): fingers with pads, nails, creases and a relaxed curl; thumb on the thenar pad; five separate toes; rounder heel. Feet still wedge-like: second pass 6s5b",
+      "updated": "15 Dec 2026"
     }
   ],
   "queue": [
@@ -103,12 +112,12 @@
       "plan": "plans/PLAN-whole-body.md"
     },
     {
-      "id": "p6-s5",
+      "id": "p6-s5b",
       "parent": "p6",
       "area": "explore",
-      "title": "Real hands and feet (6s5)",
-      "summary": "Owner 14 Dec: look at the fingers. Today parallel tubes of one thickness and a sausage thumb; toes fused. Tapered fingers of real lengths with knuckles, nails, a relaxed curl and spread, a thumb with its thenar pad; separate toes. After 6s4 (same skin mesh).",
-      "plan": "plans/whole-body/6s5-hands-feet.md"
+      "title": "Feet and ankles, second pass (6s5b)",
+      "summary": "After 6s5's first pass the feet still read as wedges with a squared heel and peg toes, and a thin ring circles each lower leg. Find the ring's cause; build the foot from its bones out (heel, arch, ball, malleoli, Achilles); real toes. Before 6s6.",
+      "plan": "plans/whole-body/6s5b-feet.md"
     },
     {
       "id": "p6-s6",
