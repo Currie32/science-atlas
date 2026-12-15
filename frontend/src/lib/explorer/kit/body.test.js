@@ -90,16 +90,26 @@ describe('body outline', () => {
     const H = frame.pieces.hand, u = H.u, w = H.w;
     const at = (a, b, c) => [H.o[0] + b, H.o[1] + a * u[1] + c * w[1], H.o[2] + a * u[2] + c * w[2]];
     let aMax = -Infinity;
-    for (let a = 14; a < 24; a += 0.05) for (let b = -3; b < 3; b += 0.1) for (let c = -3; c < 4; c += 0.1) if (sd(...at(a, b, c)) < 0) aMax = Math.max(aMax, a);
+    for (let a = 15; a < 24; a += 0.1) for (let b = -5; b < 5; b += 0.2) for (let c = -3; c < 9; c += 0.2) if (sd(...at(a, b, c)) < 0) aMax = Math.max(aMax, a);   // (the fingers curl toward the palm: c grows to 8)
     expect(Math.abs(aMax - F.handLength), `hand length ${aMax}`).toBeLessThan(0.5);
     // the breadth across the palm at the knuckles (the back of the hand, away from the thumb, which is on the palm side)
     let lo = Infinity, hi = -Infinity;
-    for (let a = 6.8; a < 8.0; a += 0.1) for (let b = -7; b < 7; b += 0.05) for (let c = -1.2; c <= 0.4; c += 0.2) if (sd(...at(a, b, c)) < 0) { lo = Math.min(lo, b); hi = Math.max(hi, b); }
+    for (let a = 6.8; a < 8.0; a += 0.1) for (let b = -7; b < 7; b += 0.05) for (let c = -1.2; c <= 0.0; c += 0.2) if (sd(...at(a, b, c)) < 0) { lo = Math.min(lo, b); hi = Math.max(hi, b); }
     expect(Math.abs(hi - lo - F.handBreadth), `hand breadth ${hi - lo}`).toBeLessThan(0.5);
-    // the four fingers are apart 4 cm past the knuckles: 4 separate runs across the hand
-    let runs = 0;
-    for (let c = -1; c <= 5; c += 0.5) { let n = 0, inside = false; for (let b = -6; b < 6; b += 0.05) { const i = sd(...at(12, b, c)) < 0; if (i && !inside) n++; inside = i; } runs = Math.max(runs, n); }
+    // the four fingers are apart 3 cm past the knuckles: 4 separate runs across the hand (along a line of constant depth), and each cleft is wider than the skin grid's cell (0.25 cm)
+    let runs = 0, narrow = Infinity;
+    for (let c = -1; c <= 8; c += 0.5) {
+      let n = 0, inside = false, gapStart = null;
+      for (let b = -9; b < 9; b += 0.05) {
+        const i = sd(...at(12, b, c)) < 0;
+        if (i && !inside) { n++; if (gapStart !== null && n > 1) narrow = Math.min(narrow, b - gapStart); }
+        if (!i && inside) gapStart = b;
+        inside = i;
+      }
+      runs = Math.max(runs, n);
+    }
     expect(runs).toBe(4);
+    expect(narrow, 'the narrowest cleft between two fingers at 12 cm from the wrist').toBeGreaterThanOrEqual(0.25);
     // the thumb is on the front side (-x), pointing forward and in: its tip is 3 cm or more in front of the hand's middle line, inside the outline
     const tp = H.thumb.tip; expect(tp[1]).toBeLessThan(-3);
     expect(sd(...at(tp[0], tp[1], tp[2]))).toBeLessThan(0);
@@ -134,10 +144,15 @@ describe('body outline', () => {
     // the arch: the sole is off the floor on the inner side of the midfoot and on the floor along the outer border
     expect(bottomAt(Fp.heelX - 10.8, z0 - 2.4, 0, 8)).toBeGreaterThan(1.0);
     expect(Math.abs(bottomAt(L.sole[0], L.sole[2], -1, 8))).toBeLessThan(0.3);
-    // five toes: five separate runs across the foot, 4.5 cm behind the tip of the big toe
-    let runs = 0;
-    for (let fx = 20.5; fx < 25; fx += 0.25) for (let y = 0.3; y < 1.2; y += 0.1) { let n = 0, inside = false; for (let z = z0 - 7; z < z0 + 7; z += 0.05) { const i = sd(Fp.heelX - fx, y, z) < 0; if (i && !inside) n++; inside = i; } runs = Math.max(runs, n); }
+    // five toes: five separate runs across the foot (they are joined at their bases and the fifth is the shortest: 4.4 cm behind the big toe), the clefts wider than the skin grid's cell (0.25 cm)
+    let runs = 0, narrow = Infinity;
+    for (let fx = 20.5; fx < 25; fx += 0.25) for (let y = 0.3; y < 1.2; y += 0.1) {
+      let n = 0, inside = false, gapStart = null;
+      for (let z = z0 - 7; z < z0 + 7; z += 0.05) { const i = sd(Fp.heelX - fx, y, z) < 0; if (i && !inside) { n++; if (n === 5 && gapStart !== null) narrow = Math.min(narrow, z - gapStart); } if (!i && inside) gapStart = z; inside = i; }
+      runs = Math.max(runs, n);
+    }
     expect(runs).toBe(5);
+    expect(narrow, 'the last cleft where five toes show').toBeGreaterThanOrEqual(0.25);
   });
   it('is symmetric in z', () => {
     for (let i = 0; i < 400; i++) {
