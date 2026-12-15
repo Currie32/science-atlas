@@ -32,6 +32,14 @@ const V = {
   // the face (6s6, 6s7): the eyes are near y 164, the chin near y 152
   face: [[-60, 162, 0], [0, 162, 0]], profile: [[0, 162, 60], [0, 162, 0]], face3q: [[-45, 163, 40], [0, 162, 0]],
   ownerside: [[0, 98, 330], [0, 90, 0]],   // the body's left side (+z)
+  // the realism-loop review (plans/whole-body/realism-loop.md): every region from at least three sides, the whole body from all eight sides
+  sider: [[0, 110, -260], [0, 110, 0]], front3qr: [[-150, 115, -150], [0, 110, 0]], back3ql: [[150, 125, 150], [0, 115, 0]],
+  headback: [[60, 165, 0], [0, 165, 0]], headtop: [[-25, 235, 5], [0, 165, 0]],
+  shoulder: [[-60, 142, 70], [0, 138, 18]], shoulderside: [[0, 140, 95], [0, 138, 18]], shoulderback: [[60, 142, 70], [0, 138, 18]],
+  armfront: [[-85, 110, 60], [0, 110, 30]], armside: [[0, 110, 115], [0, 110, 30]], armback: [[85, 112, 60], [0, 110, 30]],
+  thighfront: [[-105, 80, 20], [0, 80, 0]], thighside: [[0, 80, 115], [0, 80, 0]], hips: [[70, 95, 85], [0, 95, 0]],
+  kneefront: [[-80, 55, 20], [0, 52, 8]], kneeside: [[0, 55, 90], [0, 52, 8]], kneeback: [[80, 55, 20], [0, 52, 8]],
+  calfside: [[0, 30, 85], [0, 30, 8]], calfback: [[80, 32, 20], [0, 30, 8]],
 };
 const names = (process.env.VIEWS || Object.keys(V).join(',')).split(',');
 const W = 1100, H = 820;

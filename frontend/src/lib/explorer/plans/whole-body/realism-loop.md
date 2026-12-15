@@ -29,3 +29,17 @@ The owner (15 Dec 2026, chat): "Update the plan and handoff to continue trying t
 
 ## Review log
 (Newest first. Each entry: date, run, the shots folder, the ranked faults, the steps made from them.)
+
+### 15 Dec 2026, scheduled run (body `body.96b9e6dc8b`, after 6s5b)
+Shots: `.claude/worktrees/checks/shots/review-1215/r-<view>.png` (56 views, 1100x820, `detail: low`; git-ignored). New review views in `shoot-body.mjs`: `sider`, `front3qr`, `back3ql`, `headback`, `headtop`, `shoulder*`, `arm*`, `thigh*`, `hips`, `knee*`, `calf*`. Ranked faults (D = seen at the default view, C = up close, X = only in a close-up):
+1. D. **Arms are round pipes** from shoulder to wrist: no deltoid cap, biceps, triceps, elbow or forearm shape (`front`, `back`, `armfront`, `armside`, `armback`). → **6s8**.
+2. D. **Legs are tubes**: conical thigh, a hard kink at the knee with no kneecap, a straight-pipe lower leg with no calf belly (`thighfront`, `kneefront`, `kneeside`, `kneeback`, `calfside`, `calfback`). → **6s9**.
+3. D. **Head and face** (loaf cranium, blob face): 6s6 and 6s7, waiting on question `head-sources`.
+4. D. **A hard line across the shoulders** over the collarbones and round the top of the back, like a seam (`front`, `chest`, `shoulder`, `neckbase`, `axilla`). → **6s10**.
+5. C. **Shoulder blades are rectangular raised plates** with a rim (`backclose`, `back`, `shoulderback`). → **6s10**.
+6. C. **The navel is a raised knob**, not a hollow (`abdomen`, `thighfront`). → 6s10 if small.
+7. C. A faint mottled band across the lower legs (`kneefront`, `calfside`, `calfback`). → 6s9 investigates.
+8. X. Small dark tick marks at the wrists (`backlow`, `thighfront`, `armback`). → 6s8.
+9. C. In profile the abdomen's rectus pads stand out as stacked steps (`sideclose`). Not yet a step.
+10. C. Thumb short and stubby from the back; finger creases dark; fingertips faceted (`handback`, `handpalm`, `handtips`). Not yet a step.
+11. C. The spinal cord shows as a dark line through the chest from the front (inside the see-through skin; `front`, `chest`). The owner keeps the skin see-through; a deeper or softer cord colour could be tuned. Not yet a step.

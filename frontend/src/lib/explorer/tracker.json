@@ -137,6 +137,30 @@
       "plan": "plans/whole-body/6s7-face.md"
     },
     {
+      "id": "p6-s8",
+      "parent": "p6",
+      "area": "explore",
+      "title": "Real arms (6s8)",
+      "summary": "Review 15 Dec: the arms are round pipes from shoulder to wrist. Deltoid cap, biceps and triceps, elbow (olecranon, epicondyles), forearm bulk tapering to a flat wrist; fix the dark ticks at the wrist.",
+      "plan": "plans/whole-body/6s8-arms.md"
+    },
+    {
+      "id": "p6-s9",
+      "parent": "p6",
+      "area": "explore",
+      "title": "Real legs (6s9)",
+      "summary": "Review 15 Dec: the legs are tubes with a hard kink at the knee. Quadriceps and inner thigh, kneecap and its hollows, calf belly into the Achilles; find the faint band on the lower legs.",
+      "plan": "plans/whole-body/6s9-legs.md"
+    },
+    {
+      "id": "p6-s10",
+      "parent": "p6",
+      "area": "explore",
+      "title": "Shoulder line and shoulder blades (6s10)",
+      "summary": "Review 15 Dec: a hard seam-like line across the shoulders, shoulder blades like raised plates, the navel a knob. Remove the seam at its cause; soft shoulder blades; navel as a hollow.",
+      "plan": "plans/whole-body/6s10-shoulders-back.md"
+    },
+    {
       "id": "p6-real",
       "parent": "p6",
       "area": "explore",
