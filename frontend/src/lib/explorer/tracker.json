@@ -177,6 +177,15 @@
       "step": "live",
       "activity": "Live 17 Dec: fingers close together and tapering, curving through the joints, the back of the hand a plate, the thumb along the index with a soft web. Still: mesh facets on the back of the hand, a flat thenar ball.",
       "updated": "17 Dec 2026"
+    },
+    {
+      "id": "p6-s15",
+      "title": "The band across the hips (6s15)",
+      "plan": "plans/whole-body/6s15-hip-band.md",
+      "summary": "Review 15 Dec (2) and 6s12's notes: a horizontal band across the buttocks and the side of the hips near 95 cm, as if the leg were a separate piece pushed into the trunk. Find its cause in the shape (likely the leg's flat top at 93 cm) and make hip and buttock one round mass.",
+      "step": "live",
+      "activity": "Live 17 Dec: the band across the buttocks and hips is gone (the leg's flat top at 93 cm stood out of the trunk; it now ends in a smooth dome inside it). Still: the sides of the hip a little boxy, the buttocks soft in form.",
+      "updated": "17 Dec 2026"
     }
   ],
   "queue": [
@@ -200,14 +209,6 @@
       "title": "Whole-body top level (phase 6)",
       "summary": "The body's outline with the brain hung inside the head at true size, and a simple outer shape for every organ where it belongs, replaced as each slice is built (v1 phase 1).",
       "plan": "plans/PLAN-whole-body.md"
-    },
-    {
-      "id": "p6-s15",
-      "parent": "p6",
-      "area": "explore",
-      "title": "The band across the hips (6s15)",
-      "summary": "Review 15 Dec (2) and 6s12's notes: a horizontal band across the buttocks and the side of the hips near 95 cm, as if the leg were a separate piece pushed into the trunk. Find its cause in the shape (likely the leg's flat top at 93 cm) and make hip and buttock one round mass.",
-      "plan": "plans/whole-body/6s15-hip-band.md"
     },
     {
       "id": "p6-real",
