@@ -715,6 +715,8 @@ const _fk = [0, 0, 0, 0, 0, 0];
 // A section: [height, inner edge z, z of the apex (the deepest front to back), outer edge z, front x, back x, exponent]. z is across (the leg at +z), x front-back
 // (the front is -x). The legs' axis runs from the hip (z 8.0) through the knee (z 7.6) to the ankle (z 7.2).
 const LEG_ROWS = [
+  // 6s15: the leg runs on above the buttock's fold inside the trunk and thins to y 101 (the section shrinks in every direction), so its top is never on the skin: a flat top at y 93 left a ledge across the buttocks and the hips
+  [101, 6.0, 9.0, 11.5, -4.0, 5.5, 2.2], [97, 4.5, 9.0, 13.0, -6.0, 8.5, 2.2],
   [93, 3.5, 9.0, 15.0, -8.0, 10.5, 2.2],
   [89, 0.0, 8.8, 16.6, -9.6, 12.4, 2.3], [86, 0.4, 8.7, 16.6, -9.8, 12.3, 2.3], [83.5, 1.2, 8.7, 16.5, -10.0, 11.6, 2.3], [80, 1.5, 8.6, 16.5, -10.3, 11.4, 2.3], [76, 1.6, 8.4, 16.0, -10.0, 10.7, 2.3],
   [72, 1.8, 8.3, 15.4, -9.4, 9.9, 2.3], [66, 2.3, 8.1, 14.2, -8.2, 8.2, 2.3], [60, 2.7, 7.9, 13.3, -7.0, 7.2, 2.25],
@@ -726,7 +728,7 @@ const LEG_ROWS = [
   [22, 3.7, 7.4, 11.3, -4.0, 4.9, 2.2], [17, 3.7, 7.3, 11.1, -3.8, 3.4, 2.2], [14, 3.5, 7.2, 11.0, -3.7, 3.0, 2.2],
   [11, 3.6, 7.15, 10.8, -3.9, 2.9, 2.2], [8.5, 3.6, 7.1, 10.8, -5.0, 3.1, 2.2], [6.5, 3.4, 7.1, 10.9, -6.4, 3.4, 2.2], [5, 3.4, 7.1, 10.9, -7.0, 3.6, 2.2], [2, 3.5, 7.1, 10.7, -7.0, 3.0, 2.2],
 ];
-const LEG_Y_TOP = 93, LEG_Y_END = 2;
+const LEG_Y_TOP = 101, LEG_Y_END = 2;
 // ellipsoids [x, y, z, half sizes x, y, z, blend, tilt]: the tilt turns the long axis in the z-y plane (a positive angle moves its top toward +z, the outside) and in the
 // x-y plane (tx positive: its top toward +x, the back)
 const legEl = (x, y, z, rx, ry, rz, k, tz = 0, tx = 0) => ({ c: [x, y, z], r: [rx, ry, rz], k, tz: tz * Math.PI / 180, tx: tx * Math.PI / 180, ct: [Math.cos(tz * Math.PI / 180), Math.sin(tz * Math.PI / 180), Math.cos(tx * Math.PI / 180), Math.sin(tx * Math.PI / 180)] });
