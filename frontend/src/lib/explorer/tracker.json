@@ -201,6 +201,14 @@
       "plan": "plans/whole-body/6s14-hands.md"
     },
     {
+      "id": "p6-s15",
+      "parent": "p6",
+      "area": "explore",
+      "title": "The band across the hips (6s15)",
+      "summary": "Review 15 Dec (2) and 6s12's notes: a horizontal band across the buttocks and the side of the hips near 95 cm, as if the leg were a separate piece pushed into the trunk. Find its cause in the shape (likely the leg's flat top at 93 cm) and make hip and buttock one round mass.",
+      "plan": "plans/whole-body/6s15-hip-band.md"
+    },
+    {
       "id": "p6-real",
       "parent": "p6",
       "area": "explore",

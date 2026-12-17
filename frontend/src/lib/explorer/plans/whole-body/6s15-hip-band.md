@@ -1,0 +1,32 @@
+# Step 6s15: the band across the hips (where the leg's top meets the trunk)
+
+From the realism loop's "Known faults" (Lower back, after 6s12) and review 2 of 15 Dec (`plans/whole-body/realism-loop.md`): **a horizontal band across the buttocks and hips near y 95** (`backlow`, `hips`, `back3ql`; seen before 6s12 too, perhaps the old "hip step"). **Visible** at the default distance from behind and the three-quarter back views. After 6s14 (one skin mesh).
+
+## What is wrong now
+- From behind and the side-back a soft horizontal band or ledge runs across the buttocks and the side of the hips at about y 93 to 96, as if the leg were a separate piece pushed up into the trunk. A real man's hip and buttock are one round mass from the iliac crest (about y 106) down to the fold under the buttock (about y 83): no line across them anywhere.
+- Likely cause (to be checked, not assumed): the leg (`legSd`) ends at `LEG_Y_TOP` 93 with a **flat cap** (`Math.hypot(d, dy)` past the end), and its top row (`[93, 3.5, 9.0, 15.0, -8.0, 10.5, 2.2]`) is narrower than the row below it (`89`: 0.0 to 16.6 across, -9.6 to 12.4 front to back), so the leg narrows and then stops just under the trochanter (90.09). It is joined to the trunk by `smin(d, leg, 4.5 * s)` in `bodySd`. Where the trunk's own surface (the torso rows and the gluteal `solids` at trochanter + 1.5 and at y 99) lies a little inside the leg's, the leg's narrowing top and cap edge print a band. Other suspects: the gluteal solid at `[3.5, 99.0, 12.6, ...]`, the dimples at y 98.6, the buttock cleft groove's top at 93.
+
+## What to build (`kit/body.js`; pure)
+1. **Find the cause first**: scan the field along vertical lines over the back, the back-side and the side of the hip (for example z 4, 8, 12, 15 and the outer side, from y 80 to 110, samples 0.1 cm apart near the skin), as 6s10 and 6s13 did: a step in the field, or a near-crease (the slope's turn, or a spike in the curvature). Also try the scan with the leg's top moved or the cap made round, to see which part makes the band. Record the finding in the report.
+2. **Fix it at the cause**: for example run the leg on above the trochanter inside the trunk (raise `LEG_Y_TOP` with rows that stay inside the trunk's surface, so the leg's top is never on the skin), or a round cap instead of a flat one, or retune the gluteal solid or the join's blend. Keep the buttock's roundness and the fold under the buttock (`LEG_CARVES`, 83 cm), the cleft between the buttocks, the dimples, the crotch at 84.4 (6s11's carve) and the lower back of 6s12.
+3. **Sizes**: `hipBreadth` (at the trochanter), `buttockDepth`, the upper thigh circumference and the crotch height stay within their tests. Every new number is "shape". Never invent a figure or a source.
+4. **Meshing**: closed mesh, same bytes twice; skin triangles under the test's cap (34,000; 6s14 left about 30,300); body data under 400 KB.
+5. **New test**: along a few vertical lines over the buttock and the side of the hip (from y 84 to 106), the surface's slope turns by less than about 30 degrees between samples 1 cm apart and there is no curvature spike above about 1.5 per cm (as 6s13's heel test), so the band cannot come back.
+6. The skin stays see-through (owner, 15 Dec). Both sides are built from the same piece (mirror): check both.
+
+## Files it may touch
+`src/lib/explorer/kit/body.js` (`LEG_ROWS` above y 80, `LEG_Y_TOP`, `legSd`'s cap, `LEG_SOLIDS`/`LEG_CARVES` near the buttock, `torsoPiece` `solids`/`carves` for the gluteal mass, `TORSO_RELIEF` rows of the buttocks and dimples, the leg's `smin` in `bodySd`), `kit/body.test.js`, `src/lib/explorer/levels/body/skin.js` (grid shift or error only), `skin.test.js`, `levels/body/body.test.js`, `levels/levels.json` (the bake writes it), `scripts/shoot-body.mjs` (views). If anything else must change, stop and say why.
+
+## Acceptance
+- All body, kit and skin tests pass, plus the new test.
+- Shots at 1100x820, UI hidden, `frontend/scripts/shoot-body.mjs` with an **absolute** out dir (`/home/user/science-atlas/.claude/worktrees/checks/shots/6s15/`), before and after, see-through and solid (`SOLID=1 HIDEBRAIN=1` for the solid set): `backlow`, `hips`, `back3ql`, `back3q`, `back`, `backclose`, `side`, `sider`, `thighside`, `crotchup`, `ownerside`, `front`. Add a raking-light or low view of the buttock from the side-back if none shows the band clearly. One line each of what still looks wrong compared with photos of a lean adult man.
+- `npm run heavy -- npx vitest related --run` on the changed files; eslint clean; label checker on `body` at `--sizes=1100x820`.
+- Dropped: other places, build.
+
+## Numbers checked (17 December 2026, on `main` after the 6s14 merge)
+- `kit/body.js` (about 1,280 lines): leg comment 700 to 716; `LEG_ROWS` 717 (top row y 93 at 718, row 89 at 719); `LEG_Y_TOP` 729 (93); `LEG_CURVE` 740; `LEG_SOLIDS` 757; `LEG_CARVES` 774 (the fold under the buttock, 83 cm, 778); `legSd` 786 (flat caps past the ends 792 to 793); torso relief: dimples 1084 (y 98.6), the cleft between the buttocks 1085 (y 93 to 86); `torsoPiece` 1094, gluteal `solids` 1121 (`[7.4, trochanterionHeight + 1.5, 7.4, 5.6, 8.6, 6.6, 3.6]` and `[3.5, 99.0, 12.6, 4.5, 5.5, 4.0, 3.0]`), the crotch `carves` 1122; hip joint 1151; `bodySd` 1204, the leg join `smin(d, leg, 4.5 * s)` about 1232. Lines may shift by a few after 6s14; find them by name.
+- Figures (`figures/body.json` via `FIG`, body.js 19 to 21): `trochanterionHeight` 90.09, `crotchHeight` 84.59, `iliocristaleHeight` 106.16, `hipBreadth` 34.57, `buttockDepth` 24.58.
+- Tests: `kit/body.test.js` 160 (hip breadth at the trochanter), 432 (hip breadth on the skin within 1 cm), 437 to 443 (buttock depth within 1 cm), 522 to 527 (the back: cleft between the buttocks over 1.5 cm deep, the buttock stands over 1 cm behind the loin), 627 (thigh circumference levels).
+
+## Rules
+The brief rules (the explorer-step agent type has them). Port 5247. Heavy jobs through the lock; no npm install; nothing in /tmp (TMPDIR=/home/user/science-atlas/.claude/worktrees/checks/chrome-tmp, `CHROME=/usr/bin/google-chrome`); stage named paths; `git -c core.hooksPath=/dev/null commit`. Commit after every working part and push the branch (`git push -u origin cd-6s15`). Don't merge into main, push main or deploy; do not move the tracker. Stop every server and Chrome you start (by its own PID: the vite node process, not only the `npx` wrapper), before you report. Keep the step to about an hour.
