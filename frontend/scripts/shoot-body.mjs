@@ -59,6 +59,8 @@ const V = {
   // 6s11: looking up between the thighs from the front and from behind, at the crotch; and the crotch from the side, close
   // 6s12: the lower back raked from low behind (looking up the spine) and from behind and the side, close (the profile of the erector columns)
   backrakeup: [[130, 70, 0], [0, 108, 0]], backrake3q: [[70, 104, -70], [0, 104, 0]],
+  // 6s15: the buttock and the hip close, from behind and from the side-back, and raked from low behind the side (the band across the hips)
+  buttockclose: [[48, 92, 9], [0, 92, 9]], buttockrake: [[45, 72, 55], [0, 92, 8]], hipsclose: [[30, 94, 52], [0, 93, 12]],
   crotchup: [[-70, 66, 0], [0, 86, 0]], crotchupb: [[70, 66, 0], [0, 86, 0]], crotchside: [[0, 86, 60], [0, 86, 0]], crotchlow: [[-90, 50, 3], [0, 86, 0]],
 };
 const names = (process.env.VIEWS || Object.keys(V).join(',')).split(',');
