@@ -159,6 +159,15 @@
       "step": "live",
       "activity": "Lower back: soft erector columns fullest in the loin, no slot or rim; a soft latissimus",
       "updated": "15 Dec 2026"
+    },
+    {
+      "id": "p6-s13",
+      "title": "The feet (6s13)",
+      "plan": "plans/whole-body/6s13-feet.md",
+      "summary": "Review 15 Dec (2): the foot top a flat plate with pegs for toes, a hard line where the leg meets the foot, a blocky heel. A domed instep, a thick forefoot the toes grow from, a smooth sweep from the shin into the instep, a heel narrow above and round behind.",
+      "step": "live",
+      "activity": "Live 17 Dec: the shin runs into a domed instep in one sweep, the top of the foot a dome, the heel narrow above and round behind, the Achilles a smooth cord. Still: faint facets on the heel's back, toe bases a little pegged.",
+      "updated": "17 Dec 2026"
     }
   ],
   "queue": [
@@ -182,14 +191,6 @@
       "title": "Whole-body top level (phase 6)",
       "summary": "The body's outline with the brain hung inside the head at true size, and a simple outer shape for every organ where it belongs, replaced as each slice is built (v1 phase 1).",
       "plan": "plans/PLAN-whole-body.md"
-    },
-    {
-      "id": "p6-s13",
-      "parent": "p6",
-      "area": "explore",
-      "title": "The feet (6s13)",
-      "summary": "Review 15 Dec (2): the foot top a flat plate with pegs for toes, a hard line where the leg meets the foot, a blocky heel. A domed instep, a thick forefoot the toes grow from, a smooth sweep from the shin into the instep, a heel narrow above and round behind.",
-      "plan": "plans/whole-body/6s13-feet.md"
     },
     {
       "id": "p6-s14",
