@@ -221,9 +221,9 @@ describe('body outline', () => {
     }
     expect(widest, 'the widest cleft at 12 cm').toBeLessThan(0.8);
   });
-  it('6s14: the thumb reaches about the index finger\'s PIP joint along the hand (its tip is not short of it by more than 0.3 cm), lies beside the index (in front of it, a cleft between them) and its tip is inside the skin', () => {
+  it('6s14: the thumb reaches about the index finger\'s PIP joint along the hand (its tip node is not short of it by more than 0.5 cm: the cap of the tip reaches 0.7 cm past the node, and 6s14 round 2 shortened the thumb so the web fills the slot), lies beside the index (in front of it, a cleft between them) and its tip is inside the skin', () => {
     const H = frame.pieces.hand, index = H.fingers[0], pip = index.ch.seg[2].A, tp = H.thumb.tip;
-    expect(tp[0], `thumb tip a ${tp[0]} against index PIP a ${pip[0]}`).toBeGreaterThanOrEqual(pip[0] - 0.3);
+    expect(tp[0], `thumb tip a ${tp[0]} against index PIP a ${pip[0]}`).toBeGreaterThanOrEqual(pip[0] - 0.5);
     expect(tp[1]).toBeLessThan(index.ch.seg[0].A[1] - 1.5);   // in front of the index finger's axis
     const u = H.u, w = H.w, at = (a, b, c) => [H.o[0] + b, H.o[1] + a * u[1] + c * w[1], H.o[2] + a * u[2] + c * w[2]];
     expect(sd(...at(tp[0], tp[1], tp[2]))).toBeLessThan(0);

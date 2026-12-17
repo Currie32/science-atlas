@@ -353,13 +353,13 @@ function handPiece(wrist, u, F, s) {
   // the thumb: its metacarpal inside the thenar pad, rising at the side of the palm, then two visible segments; it points forward (-b) and down the hand, its pad toward the
   // fingers (+b), its nail facing sideways (-b): a quarter turn from the fingers' nails
   const tn = [[1.7, -1.3, 0.9], [3.5, -2.2, 1.4], [5.5, -3.9, 1.7], [7.4, -4.8, 1.9], [9.5, -5.35, 1.6], [11.6, -5.4, 1.6], [13.6, -5.4, 1.5]].map(p => p.map(v => v * s));
-  const tr = [[1.3, 1.2, 1.1], [1.3, 1.15, 1.05], [1.25, 1.1, 1.0], [1.12, 1.0, 0.9], [1.06, 0.98, 0.9], [1.0, 0.98, 0.72], [0.84, 0.92, 0.5]].map(r => r.map(v => v * s));
+  const tr = [[1.3, 1.2, 1.1], [1.3, 1.15, 1.05], [1.25, 1.1, 1.0], [1.12, 1.0, 0.9], [1.06, 0.98, 0.9], [1.0, 0.98, 0.72], [0.74, 0.84, 0.46]].map(r => r.map(v => v * s));
   const thumbCh = chain(tn, tr, [0, 0.92, 0.38]);
   return {
     o: [...wrist], u: [...u], w, HL, HB, s, yTop: wrist[1] + 5.0 * s,   // 6s8: above this height the hand is left out (it is more than 2 cm from the palm there, so the forearm's blend does not see it)
     // the palm: knots [a, half breadth, half thickness]; it is widest (handBreadth) at the knuckles
-    palm: [[-0.8 * s, 2.9 * s, 2.05 * s], [1.5 * s, 3.4 * s, 1.95 * s], [4.5 * s, 3.95 * s, 1.75 * s], [7.4 * s, HB / 2, 1.5 * s], [9.2 * s, HB / 2 - 0.03 * s, 1.4 * s]],
-    palmEnd: 10.5 * s,
+    palm: [[-0.8 * s, 2.9 * s, 2.05 * s], [1.5 * s, 3.4 * s, 1.95 * s], [4.5 * s, 3.95 * s, 1.75 * s], [7.4 * s, HB / 2, 1.45 * s], [9.2 * s, HB / 2 - 0.03 * s, 1.25 * s]],
+    palmEnd: 10.6 * s,
     // the thumb ball (thenar) and the little-finger ball (hypothenar) on the palm side, the pads under the knuckles, the muscle of the thumb's web on the back [cx(a), cy(b), cz(c), rx, ry, rz, blend]
     bulges: [
       [3.8 * s, -2.5 * s, 1.5 * s, 3.4 * s, 2.2 * s, 1.5 * s, 1.2 * s],
@@ -373,7 +373,9 @@ function handPiece(wrist, u, F, s) {
     // the extensor tendons on the back of the hand: from the wrist to each knuckle (tubes [a, b, c, ...] and radii)
     tendons: spec.map(([, a, b]) => ({ P: [1.5 * s, b * 0.62 * s, -1.5 * s, (a - 1.2) * s, b * s, -1.15 * s], R: [0.3 * s, 0.3 * s] })),
     // the webs between the fingers (skin joining their bases)
-    webs: [0, 1, 2].map(i => { const A = spec[i], B = spec[i + 1]; return [(Math.min(A[1], B[1]) + 1.0) * s, (A[2] + B[2]) / 2 * s, 0.05 * s, 1.8 * s, 1.0 * s, 0.85 * s, 0.6 * s]; }),
+    webs: [...[0, 1, 2].map(i => { const A = spec[i], B = spec[i + 1]; return [(Math.min(A[1], B[1]) + 1.0) * s, (A[2] + B[2]) / 2 * s, 0.05 * s, 1.8 * s, 1.0 * s, 0.85 * s, 0.6 * s]; }),
+      // 6s14: the web between the thumb and the index (the first dorsal interosseous and the adductor): it fills the space beside the index up to about the thumb's MCP joint, so the free thumb starts level with the index knuckle and the cleft is short and rounded
+      [9.5 * s, -4.55 * s, 0.95 * s, 1.5 * s, 1.2 * s, 1.35 * s, 0.9 * s]],
     fingers, thumb: thumbCh, thumbNail: nailOf(thumbCh, s * 1.15),
   };
 }
@@ -393,12 +395,14 @@ export function handSd(x, y, az, H) {
   const K = H.palm; let i = 0;
   const ac = a < K[0][0] ? K[0][0] : a > K[K.length - 1][0] ? K[K.length - 1][0] : a;
   while (i < K.length - 2 && ac > K[i + 1][0]) i++;
-  const t = sstep((ac - K[i][0]) / (K[i + 1][0] - K[i][0])), hb = K[i][1] + (K[i + 1][1] - K[i][1]) * t, ht = K[i][2] + (K[i + 1][2] - K[i][2]) * t, rr = ht * 0.85;
-  const qb = Math.abs(b) - hb + rr, qc = Math.abs(c) - ht + rr;
+  const t = sstep((ac - K[i][0]) / (K[i + 1][0] - K[i][0])), hb = K[i][1] + (K[i + 1][1] - K[i][1]) * t, ht = K[i][2] + (K[i + 1][2] - K[i][2]) * t, rr = ht * 0.95;
+  // 6s14: the plate is domed across the hand (its middle line 0.3 cm toward the back, the palm hollowed by as much) and its sides are fully rounded, so the back has no flat top with an edge
+  const rb0 = Math.min(Math.abs(b) / hb, 1), cs = -0.3 * s * (1 - rb0 * rb0);
+  const qb = Math.abs(b) - hb + rr, qc = Math.abs(c - cs) - ht + rr;
   const d2 = Math.hypot(qb > 0 ? qb : 0, qc > 0 ? qc : 0) + Math.min(Math.max(qb, qc), 0) - rr;
   // the far end is an arc (the knuckle line: the middle finger's base is the furthest, the index and the little finger's are nearer the wrist)
   const rb = Math.min(Math.abs(b) / (H.HB / 2), 1), da = Math.max(-0.8 * s - a, a - H.palmEnd + 3.2 * s * rb * rb);
-  const r1 = 1.1 * s, u1 = d2 + r1, u2 = da + r1;   // the corners of the palm are rounded
+  const r1 = 1.8 * s, u1 = d2 + r1, u2 = da + r1;   // the corners of the palm are rounded
   let d = Math.hypot(u1 > 0 ? u1 : 0, u2 > 0 ? u2 : 0) + Math.min(Math.max(u1, u2), 0) - r1;
   for (const e2 of H.bulges) d = smin(d, ellipsoid(a, b, c, e2[0], e2[1], e2[2], e2[3], e2[4], e2[5]), e2[6]);
   for (const e2 of H.webs) d = smin(d, ellipsoid(a, b, c, e2[0], e2[1], e2[2], e2[3], e2[4], e2[5]), e2[6]);
@@ -411,7 +415,7 @@ export function handSd(x, y, az, H) {
     for (const cr of f.creases) g = smax(g, -nailSd(a, b, c, cr), 0.2 * s);
     df = smin(df, g, 0.2 * s);
   }
-  d = smin(d, df, 0.45 * s);
+  d = smin(d, df, 0.5 * s);
   return smin(smin(d, chainSd(a, b, c, H.thumb), 0.5 * s), nailSd(a, b, c, H.thumbNail), 0.35 * s);
 }
 
