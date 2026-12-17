@@ -540,6 +540,28 @@ export function deltoidSd(x, y, az, A) {
 // stops short at a height leaves a step in the skin, a ring round the ankle: the cause of the ring the first foot had at about 13.5 cm).
 export const FOOT_TOP = 17;
 const FOOT_FADE = 2.2;   // cm above FOOT_TOP, outside which the far bound is returned (the leg joins the foot with a blend of 1 cm: farther than this the foot cannot reach it)
+// the Achilles tendon as one smooth cord: its middle line f(y) and its radius r(y) are natural cubic splines through the key points (a polyline tube has a joint at every key point, a line of sudden curvature across the heel).
+// cordSpline: the keys y[] (ascending) and the values v[]; the second derivatives m[] from the tridiagonal system
+function cordSpline(Y, V) {
+  const n = Y.length, m = new Array(n).fill(0), c = new Array(n).fill(0), d = new Array(n).fill(0);
+  for (let i = 1; i < n - 1; i++) {
+    const h0 = Y[i] - Y[i - 1], h1 = Y[i + 1] - Y[i], r = 2 * (h0 + h1) - h0 * (i > 1 ? c[i - 1] : 0);
+    c[i] = h1 / r; d[i] = (6 * ((V[i + 1] - V[i]) / h1 - (V[i] - V[i - 1]) / h0) - h0 * (i > 1 ? d[i - 1] : 0)) / r;
+  }
+  for (let i = n - 2; i >= 1; i--) m[i] = d[i] - c[i] * m[i + 1];
+  return { Y, V, m };
+}
+function cordAt(S, y) {
+  const { Y, V, m } = S, n = Y.length;
+  let i = 0; while (i < n - 2 && y > Y[i + 1]) i++;
+  const h = Y[i + 1] - Y[i], a = (Y[i + 1] - y) / h, b = (y - Y[i]) / h;
+  return a * V[i] + b * V[i + 1] + ((a * a * a - a) * m[i] + (b * b * b - b) * m[i + 1]) * h * h / 6;
+}
+// the distance to the cord: the point's own height clamped to the cord's ends (the ends are inside the heel and the calf)
+function cordSd(f, y, g, A) {
+  const yc = y < A.fS.Y[0] ? A.fS.Y[0] : y > A.fS.Y[A.fS.Y.length - 1] ? A.fS.Y[A.fS.Y.length - 1] : y;
+  return Math.hypot(f - cordAt(A.fS, yc), g, y - yc) - cordAt(A.rS, yc);
+}
 function footPiece(ankle, F, s) {
   const FL = F.footLength, FB = F.footBreadth, heelX = ankle[0] + 4.9 * s;
   // the sections of the body of the foot: rows [f, centre of the ellipses across, half width on the inner side, on the outer side, height of the crest, height of the ellipses'
@@ -595,11 +617,11 @@ function footPiece(ankle, F, s) {
   const knobs = [[14.3 * s, 2.0 * s, 3.55 * s, 1.5 * s, 1.0 * s, 0.85 * s, 0.9 * s], [20.5 * s, 1.25 * s, -2.4 * s, 1.7 * s, 1.25 * s, 2.0 * s, 0.8 * s], [19.8 * s, 1.0 * s, 2.0 * s, 1.6 * s, 1.0 * s, 2.5 * s, 0.8 * s]];
   return {
     heelX, z0: ankle[2], FL, body, toes, webs, ridges, knobs, s,
-    heel: [4.1 * s, 3.4 * s, 0.1 * s, 3.9 * s, 3.7 * s, 3.1 * s],      // the heel: the calcaneus under its fat pad (round from the side and from above); centre f, y, g and half sizes
+    heel: [4.1 * s, 3.2 * s, 0.1 * s, 3.9 * s, 3.2 * s, 3.1 * s],      // the heel: the calcaneus under its fat pad (round from the side and from above); centre f, y, g and half sizes
     // the Achilles tendon: a cord down the back of the ankle into the heel bone; it fades into the calf above (a thin end inside the leg, so the foot's reach stops at FOOT_TOP)
-    achilles: { P: [3.2 * s, 17 * s, 0, 3.2 * s, 12 * s, 0, 3.0 * s, 9 * s, 0, 2.3 * s, 6.5 * s, 0, 1.9 * s, 4.5 * s, 0], R: [0.15 * s, 1.0 * s, 1.1 * s, 1.5 * s, 1.7 * s] },
+    achilles: { fS: cordSpline([2.0 * s, 4.2 * s, 6.5 * s, 9 * s, 12 * s, 17 * s], [3.0 * s, 2.5 * s, 2.4 * s, 3.0 * s, 3.2 * s, 3.2 * s]), rS: cordSpline([2.0 * s, 4.2 * s, 6.5 * s, 9 * s, 12 * s, 17 * s], [0.9 * s, 1.5 * s, 1.5 * s, 1.1 * s, 1.0 * s, 0.15 * s]) },   // (see cordSd)
     // the shallow hollows beside the Achilles tendon behind the ankle bones (carved from the leg, see bodySd): [f, y, g, rf, ry, rg]
-    hollows: [[0.8 * s, 9.2 * s, 2.7 * s, 1.5 * s, 3.2 * s, 1.35 * s], [0.8 * s, 9.2 * s, -2.7 * s, 1.5 * s, 3.2 * s, 1.35 * s]],
+    hollows: [[1.3 * s, 9.2 * s, 2.7 * s, 1.2 * s, 3.2 * s, 1.35 * s], [1.3 * s, 9.2 * s, -2.7 * s, 1.2 * s, 3.2 * s, 1.35 * s]],
     groove: [2.4 * s, 6.3 * s, 3.9 * s, 1.5 * s, 1.0 * s, 1.0 * s],
     ankleBones: [
       [4.5 * s, F.ankleHeight + 1.3 * s, (F.bimalleolarBreadth / 2 - 0.75 * s), 1.05 * s, 1.7 * s, 0.75 * s],   // outer (lateral malleolus): its outside is half the bimalleolar breadth from the midline
@@ -630,8 +652,8 @@ export function footSd(x, y, az, Fp, s) {
   const e = Math.max(-4 * s - f, f - Fp.FL - 3 * s, Math.abs(g) - 9 * s, y - (FOOT_TOP + FOOT_FADE) * s);
   if (e > 2.0 * s) return e;   // the foot cannot reach farther than this (the blend with the leg is 1.6 cm), so the bound ends the foot's effect without a step
   const hl = Fp.heel;
-  let d = vault(f, y, g, hl[0], hl[1], hl[2], hl[3], hl[4], hl[5], 2.0, 2.7);   // nearly an ellipsoid: the back of the heel is a round arc from the sole up to the Achilles
-  if (f < 9 * s) d = smin(d, tubeSd(f, y, g, Fp.achilles.P, Fp.achilles.R), 1.2 * s);
+  let d = vault(f, y, g, hl[0], hl[1], hl[2], hl[3], hl[4], hl[5], 2.0, 2.1);   // nearly an ellipsoid: the back of the heel is a round arc from the sole up to the Achilles
+  if (f < 9 * s) d = smin(d, cordSd(f, y, g, Fp.achilles), 1.2 * s);
   // the loft: the section at f (clamped to the first and last row, the ends are rounded off below)
   const f0 = 2.6 * s, f1 = 22.0 * s, fc = f < f0 ? f0 : f > f1 ? f1 : f, kv = Fp.body(fc, _fk), gc = kv[0], nn = kv[5], la = (f - 12.0 * s) / (6.8 * s), lift = la > -1 && la < 1 ? 1.95 * s * (1 - la * la) : 0;   // the arch: a dome of 1.95 cm over the inner border, from f 5.2 to 18.8, highest at 12
   // behind the ankle the loft is made narrower and lower (by up to 40 % of its width at the heel) so that the heel's own round shape, not the loft's squarer section, is the back of the foot; the sole stays flat

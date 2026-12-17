@@ -309,6 +309,18 @@ describe('body outline', () => {
     expect(bulge, `the heel bulges ${bulge.toFixed(2)} cm behind the Achilles`).toBeGreaterThan(1.5); expect(bulge).toBeLessThan(2.6);
     expect(backAt(14) + 0.3, 'the back of the ankle is hollow: the back at 14 cm is not further back than at 18 cm').toBeGreaterThan(backAt(18) - 1.0);
   });
+  it('6s13: the back of the heel and the Achilles tendon have no crease: along lines up the back from 3 to 14 cm the line turns by under 30 degrees between samples 1 cm apart, and the curvature has no spike (a polyline tendon and a tight carve made lines of sudden curvature across the heel)', () => {
+    const Fp = frame.pieces.foot, z0 = Fp.z0, hx = Fp.heelX;
+    const back = (y, g) => { let b = -4; while (sd(hx - b, y, z0 + g) >= 0 && b < 14) b += 0.25; let a = b - 0.25; for (let k = 0; k < 20; k++) { const m = (a + b) / 2; if (sd(hx - m, y, z0 + g) >= 0) a = m; else b = m; } return b; };   // the rearmost point of the surface (f from the heel's back line) at height y and offset g
+    for (const g of [-2, -1.2, 0, 1.2, 2]) {
+      const f = []; for (let y = 3; y <= 14.001; y += 0.1) f.push(back(y, g));
+      let worst = 0, spike = 0;
+      for (let i = 5; i < f.length - 5; i++) worst = Math.max(worst, Math.abs(Math.atan2(f[i + 5] - f[i], 0.5) - Math.atan2(f[i] - f[i - 5], 0.5)) * 180 / Math.PI);
+      for (let i = 20; i < f.length - 1; i++) spike = Math.max(spike, Math.abs(f[i + 1] - 2 * f[i] + f[i - 1]) / 0.01);   // from 5 cm up (the heel's own round back is below)
+      expect(worst, `the turn of the back at ${g} cm from the middle`).toBeLessThan(30);
+      expect(spike, `the curvature spike (1 per cm) of the back at ${g} cm from the middle`).toBeLessThan(1.5);
+    }
+  });
   it('the toes have joints and nails: the big toe is the thickest, the nail plates stand proud of the toe, the fifth toe is turned in toward the fourth', () => {
     const Fp = frame.pieces.foot, z0 = Fp.z0, T = Fp.toes;
     // each nail is a plate lying in the toe: its middle is inside the skin and the skin's top is within 0.3 cm above the plate's top (it is not buried)
