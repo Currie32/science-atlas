@@ -192,6 +192,14 @@
       "plan": "plans/whole-body/6s13-feet.md"
     },
     {
+      "id": "p6-s14",
+      "parent": "p6",
+      "area": "explore",
+      "title": "The hands (6s14)",
+      "summary": "Review 15 Dec (2): splayed sausage fingers hooked like a claw, the fingers plugged in below a puffy back of the hand, a stub thumb with a dark speck. Fingers close together and tapering, a flat back of the hand running into them, a longer thumb along the index.",
+      "plan": "plans/whole-body/6s14-hands.md"
+    },
+    {
       "id": "p6-real",
       "parent": "p6",
       "area": "explore",
