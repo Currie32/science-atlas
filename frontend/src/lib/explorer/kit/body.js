@@ -653,7 +653,7 @@ export function footSd(x, y, az, Fp, s) {
   if (e > 2.0 * s) return e;   // the foot cannot reach farther than this (the blend with the leg is 1.6 cm), so the bound ends the foot's effect without a step
   const hl = Fp.heel;
   let d = vault(f, y, g, hl[0], hl[1], hl[2], hl[3], hl[4], hl[5], 2.0, 2.1);   // nearly an ellipsoid: the back of the heel is a round arc from the sole up to the Achilles
-  if (f < 9 * s) d = smin(d, cordSd(f, y, g, Fp.achilles), 1.2 * s);
+  if (f < 9 * s) d = smin(d, cordSd(f, y, g, Fp.achilles), 0.4 * s);
   // the loft: the section at f (clamped to the first and last row, the ends are rounded off below)
   const f0 = 2.6 * s, f1 = 22.0 * s, fc = f < f0 ? f0 : f > f1 ? f1 : f, kv = Fp.body(fc, _fk), gc = kv[0], nn = kv[5], la = (f - 12.0 * s) / (6.8 * s), lift = la > -1 && la < 1 ? 1.95 * s * (1 - la * la) : 0;   // the arch: a dome of 1.95 cm over the inner border, from f 5.2 to 18.8, highest at 12
   // behind the ankle the loft is made narrower and lower (by up to 40 % of its width at the heel) so that the heel's own round shape, not the loft's squarer section, is the back of the foot; the sole stays flat
