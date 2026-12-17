@@ -10,7 +10,7 @@ Keep making `#body` look like a real adult man before the chest organs (standing
 - This run (lock taken 17 Dec 18:01 UTC) did three steps. For each: a worker built it, the coordinator reviewed its shots and sent it back for one round, then merged it, ran the full `check:explorer` (all 6 steps pass), pushed, checked the Action run and moved the tracker.
   1. **6s13 the feet**: merge `f05d139`, body `44b7d7b508`. The shin runs into a domed instep in one sweep. The old ankle line was a 44-degree corner where the lowest leg rows, a straight pipe, met the foot's ramp. The top of the foot is a dome. The heel is narrow above and round behind. The Achilles is one spline cord (its old polyline joints printed lines across the heel). New tests: ankle front and instep turn under 30 degrees per cm, the dome has no crease, the heel shape, the back of the heel has no crease. Action run green.
   2. **6s14 the hands**: merge `fc846c1`, body `8c78b4ecae`. The fingers lie close and taper, curving through the joints. The back of the hand is a plate. The thumb lies along the index with a soft web. The thumb's dark speck was the thin nail plate at a grazing angle. New tests: the fingers taper, the thumb reaches about the index PIP. Action run green.
-  3. **6s15 the band across the hips** (plan written this run, `plans/whole-body/6s15-hip-band.md`): merge `d6df996`, body `a4625b5472`. The cause was the leg's flat top at 93 cm, which stood 0.4 to 0.8 cm out of the trunk, plus a curvature knot at the leg's row 89. The leg now ends in a smooth dome inside the trunk (rows to 103 cm, `LEG_Y_TOP` 103). New test: no band (fails on the old code). The Action run for `0a7d54f` was started; see "Current state".
+  3. **6s15 the band across the hips** (plan written this run, `plans/whole-body/6s15-hip-band.md`): merge `d6df996`, body `a4625b5472`. The cause was the leg's flat top at 93 cm, which stood 0.4 to 0.8 cm out of the trunk, plus a curvature knot at the leg's row 89. The leg now ends in a smooth dome inside the trunk (rows to 103 cm, `LEG_Y_TOP` 103). New test: no band (fails on the old code). Action run green.
 - **Test timeouts** (`20cc92d`): two tests in `kit/body.test.js` failed `check:explorer` by timeout only: "the field of the head and the nape has no step" (about 5.3 s even alone) and "is deterministic, and scales with the stature" (under load). Each now has a 60 s timeout. The final full check passed with no reruns: 57 files, 976 tests.
 - `realism-loop.md` "Known faults" has new entries for the feet, the hands, and the hips and buttocks (after 6s13, 6s14 and 6s15), each saying what still looks wrong.
 
@@ -21,7 +21,7 @@ Keep making `#body` look like a real adult man before the chest organs (standing
 - No open questions in `tracker.json`.
 
 ## Current state
-- Live (Action runs green, checked this session): 6s13 (run for `209b5ae`) and 6s14 (run for `092d5b0`). 6s15 (`0a7d54f`): its run was being watched when this handoff was written. The next run checks it first (`gh api repos/Currie32/science-atlas/actions/runs?per_page=3`).
+- Live (Action runs green, checked this session): 6s13 (run for `209b5ae`) and 6s14 (run for `092d5b0`). 6s15 (run for `0a7d54f`): green too, checked this session. All three steps are live.
 - Body package `body.a4625b5472`: data 289 KB (cap 400 KB), skin 30,208 triangles (cap 34,000).
 - Final `check:explorer` on `20cc92d`: all 6 steps pass. vitest 57 files, 976 tests; eslint 0; build pass (BodyExplorer chunk gzip 571.78 kB).
 
@@ -36,7 +36,7 @@ As in CLAUDE.md and `docs/CLOUD.md` ("The scheduled coordinator", run rules 1 to
 - Owner decisions go into `tracker.json` `questions`; never guess them.
 
 ## Next steps
-1. Take the lock. Check the Action run for `0a7d54f` (6s15) is green; if it failed, read its log and fix that first.
+1. Take the lock. Check the last Action run is green.
 2. Queue now: `p6-real` (the realism loop), then `p6-e` (chest organs), then `remove-disease`. No body step is planned. Do a **whole-body review 3** (as review 2: every view of `shoot-body.mjs`, see-through, from `main`), log it at the top of the realism loop's Review log, and turn the worst faults into steps 6s16 and on. Candidates already known:
    - the sides of the hip a little boxy from behind, the buttocks soft in form (after 6s15);
    - mesh facets on the back of the hand and a flat thenar ball (after 6s14); the facets come from the skin simplifier (error 0.043 cm), not the field: a skin step (`levels/body/skin.js`) with care for the triangle cap;
@@ -52,5 +52,5 @@ As in CLAUDE.md and `docs/CLOUD.md` ("The scheduled coordinator", run rules 1 to
 
 ## Starter prompt
 ```text
-Work in the repo root (/home/user/science-atlas) on main. Read handoffs/HANDOFF-scheduled-coordinator-2026-12-17.md completely first, then CLAUDE.md, frontend/src/lib/explorer/docs/CLOUD.md ("The scheduled coordinator") and frontend/src/lib/explorer/plans/whole-body/realism-loop.md. Take the coordinator lock and check the last deploy run (6s15) is green. Then do whole-body review 3 from main, log it in the realism loop, plan the worst fault as 6s16 (the same form as plans/whole-body/6s15-hip-band.md) and run it with an explorer-step worker in its own worktree. Review its shots yourself and send it back while it looks wrong. Never push unchecked work to main; release the lock at the end. If anything in the handoff no longer matches the repo, trust the repo and say what differs.
+Work in the repo root (/home/user/science-atlas) on main. Read handoffs/HANDOFF-scheduled-coordinator-2026-12-17.md completely first, then CLAUDE.md, frontend/src/lib/explorer/docs/CLOUD.md ("The scheduled coordinator") and frontend/src/lib/explorer/plans/whole-body/realism-loop.md. Take the coordinator lock and check the last deploy run is green. Then do whole-body review 3 from main, log it in the realism loop, plan the worst fault as 6s16 (the same form as plans/whole-body/6s15-hip-band.md) and run it with an explorer-step worker in its own worktree. Review its shots yourself and send it back while it looks wrong. Never push unchecked work to main; release the lock at the end. If anything in the handoff no longer matches the repo, trust the repo and say what differs.
 ```
