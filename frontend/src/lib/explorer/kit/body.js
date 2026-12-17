@@ -291,16 +291,16 @@ function chainSd(a, b, c, ch) {
   return best;
 }
 // the nail plate of a digit: a flat ellipsoid lying on the back of its last segment, [centre a, b, c, d, s, m (the frame), half sizes along d, s, m]
-function nailOf(ch, s, sink = 0.95) {
-  const g = ch.seg[ch.seg.length - 1], q = 0.5, rb = g.r0[0] + (g.r1[0] - g.r0[0]) * q, rk = g.r0[2] + (g.r1[2] - g.r0[2]) * q;
+function nailOf(ch, s, sink = 0.96) {
+  const g = ch.seg[ch.seg.length - 1], q = 0.46, rb = g.r0[0] + (g.r1[0] - g.r0[0]) * q, rk = g.r0[2] + (g.r1[2] - g.r0[2]) * q;
   const o = [0, 1, 2].map(k => g.A[k] + g.d[k] * g.L * q - g.m[k] * (rk * sink));
-  return { o, d: g.d, s: g.s, m: g.m, r: [Math.min(0.9 * s, g.L * 0.32), rb * 0.8, 0.17 * s] };
+  return { o, d: g.d, s: g.s, m: g.m, r: [Math.min(0.9 * s, g.L * 0.3), rb * 0.78, 0.12 * s] };
 }
 // the creases across the pad side of a digit at its joints (nodes 2 and 4 of a finger): thin ellipsoids [centre, frame d, s, m, half sizes] carved out
 function creasesOf(ch, nodes) {
   return nodes.map(i => {
     const g = ch.seg[i - 1], rb = g.r1[0], rp = g.r1[1];
-    return { o: [0, 1, 2].map(k => g.A[k] + g.d[k] * g.L + g.m[k] * rp * 1.03), d: g.d, s: g.s, m: g.m, r: [0.16, rb * 0.78, 0.17] };
+    return { o: [0, 1, 2].map(k => g.A[k] + g.d[k] * g.L + g.m[k] * rp * 1.06), d: g.d, s: g.s, m: g.m, r: [0.3, rb * 0.78, 0.15] };
   });
 }
 // a finger: its MCP joint at (a0, b0, c0), segments lens, each segment turned from the one before by bends (degrees, toward the palm), the whole drifting sideways
@@ -309,14 +309,19 @@ function finger(p0, lens, bendsDeg, lean, sec) {
   const nodes = [p0], rows = [sec[0]];
   let cur = [...p0], ang = 0;
   for (let k = 0; k < lens.length; k++) {
-    ang += bendsDeg[k] * Math.PI / 180;
-    const d = [Math.cos(ang), lean, Math.sin(ang)], l = Math.hypot(d[0], d[1], d[2]);
-    const nx = [cur[0] + d[0] / l * lens[k], cur[1] + d[1] / l * lens[k], cur[2] + d[2] / l * lens[k]];
+    // 6s14: the turn at a joint is spread over the half segment before it and the one after it (half of the bend each side of the joint), so a finger curves through its
+    // joints and does not bend in a sharp step between straight pieces
+    const a0 = ang, a1 = ang + bendsDeg[k] * Math.PI / 180, ends = [(a0 + a1) / 2, a1];
     const a = sec[k], b = sec[k + 1];
-    // the middle of the shaft: narrower than both joints (the proximal phalanx's pad is full on the palm side), the middle phalanx the thinnest
-    nodes.push([(cur[0] + nx[0]) / 2, (cur[1] + nx[1]) / 2, (cur[2] + nx[2]) / 2]); rows.push([(a[0] + b[0]) / 2 * 0.93, Math.max(a[1], b[1]) * 1.06, (a[2] + b[2]) / 2 * 0.88]);
-    nodes.push(nx); rows.push(b);
-    cur = nx;
+    for (let h = 0; h < 2; h++) {
+      const d = [Math.cos(ends[h]), lean, Math.sin(ends[h])], l = Math.hypot(d[0], d[1], d[2]), len = lens[k] / 2;
+      const nx = [cur[0] + d[0] / l * len, cur[1] + d[1] / l * len, cur[2] + d[2] / l * len];
+      nodes.push(nx);
+      // the middle of the shaft: a little narrower than the mean of its two joints (the joints show as knuckles), the proximal phalanx's pad full on the palm side
+      rows.push(h === 0 ? [(a[0] + b[0]) / 2 * 0.97, Math.max(a[1], b[1]) * 1.04, (a[2] + b[2]) / 2 * 0.92] : b);
+      cur = nx;
+    }
+    ang = a1;
   }
   return { nodes, rows, ang };
 }
@@ -325,14 +330,14 @@ function handPiece(wrist, u, F, s) {
   const HL = F.handLength, HB = F.handBreadth, w = [0, -u[2], u[1]];
   const k = (r, f) => r.map(v => v * f * s);
   // sections per joint [half width, half depth on the pad side, half depth on the back] (shape): the joint PIP and DIP knuckles are wider than the shaft; the tip's pad is full and its back is thin (the nail)
-  const sec = [[1.0, 1.02, 1.02], [1.06, 0.86, 1.12], [0.94, 0.80, 0.90], [0.72, 0.90, 0.50]];
+  const sec = [[1.0, 1.0, 0.95], [0.93, 0.84, 0.90], [0.80, 0.76, 0.78], [0.66, 0.84, 0.46]];
   // fingers: [name, MCP a, MCP b, length relative to the middle finger, sideways drift per unit length, bend of each segment from the one before (deg), size of the finger, MCP c] (all shape):
   // a relaxed hand: the curl grows from the index to the little finger
   const spec = [
-    ['index', 9.30, -3.30, 0.90, -0.03, [9, 26, 14], 0.97, 0.05],
-    ['middle', 9.70, -1.12, 1.00, -0.005, [11, 28, 15], 1.00, 0.10],
-    ['ring', 9.25, 1.06, 0.93, 0.025, [13, 28, 15], 0.93, 0.12],
-    ['little', 8.40, 3.15, 0.75, 0.05, [15, 28, 15], 0.80, 0.15],
+    ['index', 9.30, -3.30, 0.90, -0.01, [9, 28, 15], 0.97, -0.30],
+    ['middle', 9.70, -1.12, 1.00, 0.0, [11, 30, 16], 1.00, -0.30],
+    ['ring', 9.25, 1.06, 0.93, 0.01, [13, 30, 16], 0.93, -0.25],
+    ['little', 8.40, 3.15, 0.75, 0.02, [15, 30, 16], 0.80, -0.15],
   ];
   const prop = [0.47, 0.30, 0.23];
   // the middle finger's length: its tip (the end of the last section, with the extent of its cap along the arm) is handLength from the wrist along the arm
@@ -347,8 +352,8 @@ function handPiece(wrist, u, F, s) {
   });
   // the thumb: its metacarpal inside the thenar pad, rising at the side of the palm, then two visible segments; it points forward (-b) and down the hand, its pad toward the
   // fingers (+b), its nail facing sideways (-b): a quarter turn from the fingers' nails
-  const tn = [[1.7, -1.3, 0.9], [3.5, -2.2, 1.4], [5.5, -3.9, 1.7], [7.2, -4.8, 2.0], [8.9, -5.3, 2.2], [10.2, -5.5, 2.2], [11.5, -5.6, 2.05]].map(p => p.map(v => v * s));
-  const tr = [[1.3, 1.2, 1.1], [1.3, 1.15, 1.05], [1.25, 1.1, 1.0], [1.1, 1.0, 0.9], [1.14, 1.0, 0.94], [1.08, 1.04, 0.62], [0.92, 0.98, 0.52]].map(r => r.map(v => v * s));
+  const tn = [[1.7, -1.3, 0.9], [3.5, -2.2, 1.4], [5.5, -3.9, 1.7], [7.4, -4.8, 1.9], [9.5, -5.2, 1.5], [11.6, -5.3, 1.5], [13.6, -5.25, 1.3]].map(p => p.map(v => v * s));
+  const tr = [[1.3, 1.2, 1.1], [1.3, 1.15, 1.05], [1.25, 1.1, 1.0], [1.12, 1.0, 0.9], [1.06, 0.98, 0.9], [1.0, 0.98, 0.72], [0.84, 0.92, 0.5]].map(r => r.map(v => v * s));
   const thumbCh = chain(tn, tr, [0, 0.92, 0.38]);
   return {
     o: [...wrist], u: [...u], w, HL, HB, s, yTop: wrist[1] + 5.0 * s,   // 6s8: above this height the hand is left out (it is more than 2 cm from the palm there, so the forearm's blend does not see it)
@@ -366,7 +371,7 @@ function handPiece(wrist, u, F, s) {
     // the hollow of the palm (carved) between the two balls
     hollow: [5.2 * s, 0.2 * s, 3.1 * s, 2.7 * s, 1.9 * s, 1.5 * s],
     // the extensor tendons on the back of the hand: from the wrist to each knuckle (tubes [a, b, c, ...] and radii)
-    tendons: spec.map(([, a, b]) => ({ P: [1.5 * s, b * 0.62 * s, -1.72 * s, (a - 1.2) * s, b * s, -1.24 * s], R: [0.2 * s, 0.22 * s] })),
+    tendons: spec.map(([, a, b]) => ({ P: [1.5 * s, b * 0.62 * s, -1.55 * s, (a - 1.2) * s, b * s, -1.30 * s], R: [0.25 * s, 0.25 * s] })),
     // the webs between the fingers (skin joining their bases)
     webs: [0, 1, 2].map(i => { const A = spec[i], B = spec[i + 1]; return [(Math.min(A[1], B[1]) + 1.0) * s, (A[2] + B[2]) / 2 * s, 0.05 * s, 1.8 * s, 1.0 * s, 0.85 * s, 0.6 * s]; }),
     fingers, thumb: thumbCh, thumbNail: nailOf(thumbCh, s * 1.15),
@@ -397,13 +402,17 @@ export function handSd(x, y, az, H) {
   let d = Math.hypot(u1 > 0 ? u1 : 0, u2 > 0 ? u2 : 0) + Math.min(Math.max(u1, u2), 0) - r1;
   for (const e2 of H.bulges) d = smin(d, ellipsoid(a, b, c, e2[0], e2[1], e2[2], e2[3], e2[4], e2[5]), e2[6]);
   for (const e2 of H.webs) d = smin(d, ellipsoid(a, b, c, e2[0], e2[1], e2[2], e2[3], e2[4], e2[5]), e2[6]);
-  for (const tn of H.tendons) d = smin(d, tubeSd(a, b, c, tn.P, tn.R), 1.4 * s);
+  for (const tn of H.tendons) d = smin(d, tubeSd(a, b, c, tn.P, tn.R), 0.45 * s);
   const hl = H.hollow; d = smax(d, -ellipsoid(a, b, c, hl[0], hl[1], hl[2], hl[3], hl[4], hl[5]), 1.0 * s);
+  // 6s14: the fingers are joined to each other with a small blend (their clefts stay open) and then to the palm with a wide one (soft roots, no sharp grooves)
+  let df = 1e9;
   for (const f of H.fingers) {
-    d = smin(smin(d, chainSd(a, b, c, f.ch), 0.25 * s), nailSd(a, b, c, f.nail), 0.12 * s);
-    for (const cr of f.creases) d = smax(d, -nailSd(a, b, c, cr), 0.1 * s);
+    let g = smin(chainSd(a, b, c, f.ch), nailSd(a, b, c, f.nail), 0.2 * s);
+    for (const cr of f.creases) g = smax(g, -nailSd(a, b, c, cr), 0.2 * s);
+    df = smin(df, g, 0.2 * s);
   }
-  return smin(smin(d, chainSd(a, b, c, H.thumb), 0.5 * s), nailSd(a, b, c, H.thumbNail), 0.12 * s);
+  d = smin(d, df, 0.45 * s);
+  return smin(smin(d, chainSd(a, b, c, H.thumb), 0.5 * s), nailSd(a, b, c, H.thumbNail), 0.2 * s);
 }
 
 // ---- the arm (step 6s8) ----
