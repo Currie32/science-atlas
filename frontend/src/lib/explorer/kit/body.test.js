@@ -133,7 +133,7 @@ describe('the head is built round the brain (step 6s6)', () => {
     for (let x = -12; x <= 14; x += 2) for (let y = 154; y <= 177; y += 1.5) look(x, y, 0, 2);
     console.log(`largest change of the field between neighbouring samples in the head: ${worst.toFixed(2)} at (${at.map(v => v.toFixed(1))})`);
     expect(worst).toBeLessThan(0.4);
-  });
+  }, 60000);   // (about 5.3 s alone on a cloud machine: over the 5 s default)
   it('the head and its field are deterministic: the same numbers twice', () => {
     const a = bodyFrame(), b = bodyFrame();
     for (const p of [[-9, 168, 3], [10, 166, 0], [0, 176, 0], [2, 162, 7.6], [-3, 158, -5]]) expect(bodySd(...p, a)).toBe(bodySd(...p, b));
@@ -414,7 +414,7 @@ describe('body outline', () => {
     expect(big.stature).toBeCloseTo(190, 6);
     let top = -Infinity; for (let y = 150; y < 200; y += 0.05) if (bodySd(big.vertex[0], y, 0, big) < 0) top = y;
     expect(Math.abs(top - 190)).toBeLessThan(1);
-  });
+  }, 60000);   // (builds three frames: slow under load)
 });
 
 describe('body outline: the skin of step 6s1 (head, neck, trunk) against the surveyed breadths', () => {
