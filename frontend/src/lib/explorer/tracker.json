@@ -168,6 +168,15 @@
       "step": "live",
       "activity": "Live 17 Dec: the shin runs into a domed instep in one sweep, the top of the foot a dome, the heel narrow above and round behind, the Achilles a smooth cord. Still: faint facets on the heel's back, toe bases a little pegged.",
       "updated": "17 Dec 2026"
+    },
+    {
+      "id": "p6-s14",
+      "title": "The hands (6s14)",
+      "plan": "plans/whole-body/6s14-hands.md",
+      "summary": "Review 15 Dec (2): splayed sausage fingers hooked like a claw, the fingers plugged in below a puffy back of the hand, a stub thumb with a dark speck. Fingers close together and tapering, a flat back of the hand running into them, a longer thumb along the index.",
+      "step": "live",
+      "activity": "Live 17 Dec: fingers close together and tapering, curving through the joints, the back of the hand a plate, the thumb along the index with a soft web. Still: mesh facets on the back of the hand, a flat thenar ball.",
+      "updated": "17 Dec 2026"
     }
   ],
   "queue": [
@@ -191,14 +200,6 @@
       "title": "Whole-body top level (phase 6)",
       "summary": "The body's outline with the brain hung inside the head at true size, and a simple outer shape for every organ where it belongs, replaced as each slice is built (v1 phase 1).",
       "plan": "plans/PLAN-whole-body.md"
-    },
-    {
-      "id": "p6-s14",
-      "parent": "p6",
-      "area": "explore",
-      "title": "The hands (6s14)",
-      "summary": "Review 15 Dec (2): splayed sausage fingers hooked like a claw, the fingers plugged in below a puffy back of the hand, a stub thumb with a dark speck. Fingers close together and tapering, a flat back of the hand running into them, a longer thumb along the index.",
-      "plan": "plans/whole-body/6s14-hands.md"
     },
     {
       "id": "p6-s15",
