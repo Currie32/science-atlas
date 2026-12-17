@@ -199,6 +199,39 @@ describe('body outline', () => {
     const tp = H.thumb.tip; expect(tp[1]).toBeLessThan(-3);
     expect(sd(...at(tp[0], tp[1], tp[2]))).toBeLessThan(0);
   });
+  it('6s14: each finger tapers (the half width at its tip node is less than at its base, and the distal phalanx is slimmer than the proximal one) and the fingers lie close (the clefts at 12 cm are under 0.8 cm)', () => {
+    const H = frame.pieces.hand;
+    expect(H.fingers.length).toBe(4);
+    for (const f of H.fingers) {
+      const S = f.ch.seg, base = S[0].r0[0], tip = S[S.length - 1].r1[0], prox = S[1].r1[0], dist = S[S.length - 1].r0[0];
+      expect(tip, `${f.name} tip ${tip} against base ${base}`).toBeLessThan(base);
+      expect(dist, `${f.name} distal shaft ${dist} against proximal shaft ${prox}`).toBeLessThan(prox);
+    }
+    // measured on the skin: the clefts between neighbours at 12 cm from the wrist are open but narrow (fingers side by side, not splayed)
+    const u = H.u, w = H.w, at = (a, b, c) => [H.o[0] + b, H.o[1] + a * u[1] + c * w[1], H.o[2] + a * u[2] + c * w[2]];
+    let widest = 0;
+    for (let c = -0.5; c <= 0.01; c += 0.25) {   // on the fingers' backs (the thumb lies on the palm side of them)
+      let gapStart = null, inside = false, n = 0;
+      for (let b = -9; b < 9; b += 0.05) {
+        const i = sd(...at(12, b, c)) < 0;
+        if (i && !inside) { n++; if (gapStart !== null && n > 1) widest = Math.max(widest, b - gapStart); }
+        if (!i && inside) gapStart = b;
+        inside = i;
+      }
+    }
+    expect(widest, 'the widest cleft at 12 cm').toBeLessThan(0.8);
+  });
+  it('6s14: the thumb reaches about the index finger\'s PIP joint along the hand (its tip node is not short of it by more than 0.5 cm: the cap of the tip reaches 0.7 cm past the node, and 6s14 round 2 shortened the thumb so the web fills the slot), lies beside the index (in front of it, a cleft between them) and its tip is inside the skin', () => {
+    const H = frame.pieces.hand, index = H.fingers[0], pip = index.ch.seg[2].A, tp = H.thumb.tip;
+    expect(tp[0], `thumb tip a ${tp[0]} against index PIP a ${pip[0]}`).toBeGreaterThanOrEqual(pip[0] - 0.5);
+    expect(tp[1]).toBeLessThan(index.ch.seg[0].A[1] - 1.5);   // in front of the index finger's axis
+    const u = H.u, w = H.w, at = (a, b, c) => [H.o[0] + b, H.o[1] + a * u[1] + c * w[1], H.o[2] + a * u[2] + c * w[2]];
+    expect(sd(...at(tp[0], tp[1], tp[2]))).toBeLessThan(0);
+    // the thumb and the index are two bodies along 3 cm below the thumb's base: the field is positive somewhere between their axes at the thumb's tip level
+    let open = false;
+    for (let t = 0.1; t < 0.9; t += 0.05) { const p = at(tp[0], tp[1] + (index.ch.seg[0].A[1] - tp[1]) * t, tp[2] + (index.ch.seg[0].A[2] - tp[2]) * t); if (sd(...p) > 0.05) open = true; }
+    expect(open, 'a cleft between the thumb and the index at the thumb tip level').toBe(true);
+  });
   it('the hand does not touch the thigh (at least 0.5 cm), and is not inside the trunk', () => {
     const H = frame.pieces.hand, u = H.u, w = H.w;
     let least = Infinity;
