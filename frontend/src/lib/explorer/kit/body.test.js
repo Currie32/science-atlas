@@ -267,11 +267,59 @@ describe('body outline', () => {
       let worst = 0;
       for (let i = 1; i < r.length - 1; i++) {
         const d = Math.abs(r[i + 1] - 2 * r[i] + r[i - 1]); worst = Math.max(worst, d);
-        if (d > 0.04) { const k = Math.round(i / 4); bad.set(k, (bad.get(k) || 0) + 1); }   // (a step is counted in cells of 0.2 cm of height)
+        if (d > 0.04) { const k = Math.round(i / 4); if (!bad.has(k)) bad.set(k, new Set()); bad.get(k).add(name); }   // (a step is counted in cells of 0.2 cm of height, once per ray: 6s13 counted the samples of one ray, so one ray's four steps in a row failed the test)
       }
       if (strict.includes(name)) expect(worst, `the surface along the ${name} of the leg between 9 and 31 cm`).toBeLessThan(0.04);
     }
-    for (const [k, n] of bad) expect(n, `rays that step together at ${(9 + k * 0.2).toFixed(1)} cm (a ring)`).toBeLessThan(3);
+    for (const [k, rays] of bad) expect(rays.size, `rays that step together at ${(9 + k * 0.2).toFixed(1)} cm (a ring)`).toBeLessThan(3);
+  });
+  it('6s13: the front of the ankle is one long sweep from the shin into the instep and the top of the foot is a dome: the line turns by under 30 degrees between samples 1 cm apart (it was a corner of about 60 degrees where the leg\'s straight wall met the foot\'s ramp)', () => {
+    const Fp = frame.pieces.foot, z0 = Fp.z0, hx = Fp.heelX;
+    const turnsAt = dz => {
+      const at = (f, y) => sd(hx - f, y, z0 + dz), pts = [];
+      let f = 0;
+      for (let y = 16; y >= 10.6; y -= 0.2) { f = 6; while (at(f, y) < 0 && f < 30) f += 0.02; pts.push([f, y]); }   // the wall: the front-most point inside at each height
+      for (let ff = f + 0.1; ff <= 19.5; ff += 0.1) { let y = 14; while (at(ff, y) >= 0 && y > 0) y -= 0.02; pts.push([ff, y]); }   // the top of the foot at each f
+      const rs = [pts[0]]; let acc = 0, last = pts[0];   // the line in steps of 1 cm of its length
+      for (let i = 1; i < pts.length; i++) { const p = pts[i]; let d = Math.hypot(p[0] - last[0], p[1] - last[1]); while (acc + d >= 1) { const t = (1 - acc) / d; last = [last[0] + (p[0] - last[0]) * t, last[1] + (p[1] - last[1]) * t]; rs.push(last); d = Math.hypot(p[0] - last[0], p[1] - last[1]); acc = 0; } acc += d; last = p; }
+      let worst = 0;
+      for (let i = 1; i < rs.length - 1; i++) { const a = Math.atan2(rs[i][1] - rs[i - 1][1], rs[i][0] - rs[i - 1][0]), b = Math.atan2(rs[i + 1][1] - rs[i][1], rs[i + 1][0] - rs[i][0]); worst = Math.max(worst, Math.abs(((b - a) * 180 / Math.PI + 540) % 360 - 180)); }
+      return worst;
+    };
+    for (const dz of [-2, -1, 0, 1, 2]) expect(turnsAt(dz), `the turn of the line over the ankle front and the instep, ${dz} cm from the middle of the foot`).toBeLessThan(30);
+    // across the dome (no crease along the crest, no rim): at 11, 13 and 15 cm from the heel the top turns by under 32 degrees between samples 1 cm apart from 3 cm inside the middle of the foot to 3 cm outside it (before: 47, 42 and 26 degrees: a crease along the crest), and the inner half is the higher
+    const topAcross = (f, g) => { let y = 14; while (sd(hx - f, y, z0 + g) >= 0 && y > 0) y -= 0.02; return y; };
+    for (const f of [11, 13, 15]) {
+      let worst = 0; const t = [];
+      for (let g = -3; g <= 3.01; g += 1) t.push(topAcross(f, g));
+      for (let i = 1; i < t.length - 1; i++) worst = Math.max(worst, Math.abs((Math.atan2(t[i + 1] - t[i], 1) - Math.atan2(t[i] - t[i - 1], 1)) * 180 / Math.PI));
+      expect(worst, `the turn of the top across the foot at ${f} cm`).toBeLessThan(32);
+      expect(topAcross(f, -1.5), `the instep (inner) is higher than the outer side at ${f} cm`).toBeGreaterThan(topAcross(f, 3) + 0.4);
+    }
+  });
+  it('6s13: the heel seen from behind is narrow at the top and widest low down (6 to 7 cm at 2 cm up, narrower at 6 cm up), and from the side it bulges 1.5 to 2.5 cm behind the Achilles with the back of the ankle hollow above it', () => {
+    const Fp = frame.pieces.foot, z0 = Fp.z0, hx = Fp.heelX;
+    const widthAt = (f, y) => { let lo = Infinity, hi = -Infinity; for (let z = z0 - 7; z <= z0 + 7; z += 0.05) if (sd(hx - f, y, z) < 0) { lo = Math.min(lo, z); hi = Math.max(hi, z); } return hi - lo; };
+    const silhouette = y => { let lo = Infinity, hi = -Infinity; for (let f = 0; f < 5; f += 0.25) for (let z = z0 - 7; z <= z0 + 7; z += 0.1) if (sd(hx - f, y, z) < 0) { lo = Math.min(lo, z); hi = Math.max(hi, z); } return hi - lo; };   // the heel's own width (behind the ankle bones)
+    expect(silhouette(2.5)).toBeGreaterThan(6); expect(silhouette(2.5)).toBeLessThan(7.2);
+    expect(widthAt(2.5, 6) + 0.5, 'narrower at 6 cm up than at 2 cm up (2.5 cm in from the back)').toBeLessThan(widthAt(2.5, 2));
+    expect(silhouette(8) + 0.5, 'the heel at 8 cm is narrower than at 2.5 cm').toBeLessThan(silhouette(2.5) + 1.5);
+    const backAt = y => { for (let f = -2; f < 8; f += 0.02) if (sd(hx - f, y, z0) < 0) return f; return Infinity; };
+    const bulge = backAt(12) - backAt(4);   // the heel's back behind the Achilles' at 12 cm
+    expect(bulge, `the heel bulges ${bulge.toFixed(2)} cm behind the Achilles`).toBeGreaterThan(1.5); expect(bulge).toBeLessThan(2.6);
+    expect(backAt(14) + 0.3, 'the back of the ankle is hollow: the back at 14 cm is not further back than at 18 cm').toBeGreaterThan(backAt(18) - 1.0);
+  });
+  it('6s13: the back of the heel and the Achilles tendon have no crease: along lines up the back from 3 to 14 cm the line turns by under 30 degrees between samples 1 cm apart, and the curvature has no spike (a polyline tendon and a tight carve made lines of sudden curvature across the heel)', () => {
+    const Fp = frame.pieces.foot, z0 = Fp.z0, hx = Fp.heelX;
+    const back = (y, g) => { let b = -4; while (sd(hx - b, y, z0 + g) >= 0 && b < 14) b += 0.25; let a = b - 0.25; for (let k = 0; k < 20; k++) { const m = (a + b) / 2; if (sd(hx - m, y, z0 + g) >= 0) a = m; else b = m; } return b; };   // the rearmost point of the surface (f from the heel's back line) at height y and offset g
+    for (const g of [-2, -1.2, 0, 1.2, 2]) {
+      const f = []; for (let y = 3; y <= 14.001; y += 0.1) f.push(back(y, g));
+      let worst = 0, spike = 0;
+      for (let i = 5; i < f.length - 5; i++) worst = Math.max(worst, Math.abs(Math.atan2(f[i + 5] - f[i], 0.5) - Math.atan2(f[i] - f[i - 5], 0.5)) * 180 / Math.PI);
+      for (let i = 20; i < f.length - 1; i++) spike = Math.max(spike, Math.abs(f[i + 1] - 2 * f[i] + f[i - 1]) / 0.01);   // from 5 cm up (the heel's own round back is below)
+      expect(worst, `the turn of the back at ${g} cm from the middle`).toBeLessThan(30);
+      expect(spike, `the curvature spike (1 per cm) of the back at ${g} cm from the middle`).toBeLessThan(1.5);
+    }
   });
   it('the toes have joints and nails: the big toe is the thickest, the nail plates stand proud of the toe, the fifth toe is turned in toward the fourth', () => {
     const Fp = frame.pieces.foot, z0 = Fp.z0, T = Fp.toes;

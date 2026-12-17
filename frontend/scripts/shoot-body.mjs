@@ -28,6 +28,8 @@ const V = {
   foottop: [[-26, 52, 12], [-9, 2, 7.2]], footinner: [[-60, 3.2, 0.2], [-6, 3.4, 4.5]], footouter: [[-9, 7, 52], [-9, 4, 7.2]], footfront: [[-52, 12, 8], [-14, 3, 7.2]], footback: [[40, 10, 14], [2, 4, 7.2]],
   // 6s5b: the arch seen from the gap between the feet (the camera is low, level with the sole, in the 6.6 cm gap between the inner borders; footarchb from behind, footarchc from in front), a close view of the toes, the heel and the outer ankle
   footarch: [[-6.5, 1.2, -2.8], [-6.5, 2.2, 7.2]], footarchb: [[-1, 1.5, -2.8], [-9, 2.5, 7.2]], footarchc: [[-14, 1.5, -2.8], [-5, 2.5, 7.2]],
+  // 6s13: the instep's dome from the inner side and above (from the gap between the feet, looking out and down at the left foot)
+  instep: [[-12, 22, -2], [-10, 5, 7.2]],
   toeclose: [[-34, 11, 2], [-24, 1.2, 5.5]], heelclose: [[20, 9, 20], [3, 5, 7.2]], ankleouter: [[-6, 11, 30], [0, 8, 7.2]], footside3q: [[-30, 14, 30], [-10, 3.5, 7.2]],
   // the face (6s6, 6s7): the eyes are near y 164, the chin near y 152
   face: [[-52, 160.5, 0], [0, 160.5, 0]], profile: [[0, 160.5, 52], [0, 160.5, 0]], face3q: [[-38, 161, 38], [0, 160.5, 0]],
