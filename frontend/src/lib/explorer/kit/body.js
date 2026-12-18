@@ -1084,7 +1084,8 @@ const TORSO_RELIEF = [
   // the armpit's front fold; and its thicker lower-outer part (the fibres twist there); a shallow furrow lies between the two muscles over the breastbone
   // (6s20: the sheet's own height is small and most of its thickness is the broad dome (the blurred mask, sigma 4.5 cm), and its edge is blurred wider (w 3.6): with h 0.85 and dome 0.55 its lower border
   // fell 0.78 cm in 1 cm at y 124 to 123, a shelf overhanging the upper belly; now the turn under the pectoral is 0.37 cm in 1 cm at most, and the fullest point is 0.13 cm lower)
-  { side: 'F', poly: [140.2, -2.0, 140.4, 5.0, 139.8, 10.0, 138.0, 13.8, 134.4, 15.0, 130.4, 15.0, 127.2, 13.8, 124.8, 11.6, 123.4, 8.0, 123.0, 4.5, 123.2, -2.0], w: 5.0, h: 0.45, dome: 2.0 },
+  { side: 'F', poly: [140.2, -2.0, 140.4, 5.0, 139.8, 10.0, 138.0, 13.8, 134.4, 15.0, 130.4, 15.0, 127.2, 13.8, 124.8, 11.6, 123.4, 8.0, 123.0, 4.5, 123.2, -2.0], w: 4.4, h: 0.45, dome: 2.0 },
+  // (6s25: the sheet's edge is spread wider, w 4.4 (was 3.6): its lower border is a soft fold, the dip under it 0.36 cm at most (was 0.84), and the core's chest row is 0.25 cm wider each side so the chest breadth stays (28.30, was 28.10))
   // (6s25: the shallow dent under the sheet's lower border of 6s20 is gone: an average man's pectoral ends in a soft fold, with no hollow under it)
   { side: 'F', poly: [133.0, 6.0, 134.0, 11.0, 131.6, 15.8, 127.0, 13.6, 124.4, 10.6, 124.0, 6.5], w: 5.0, h: 0.7, dome: 0.5 },   // (6s20: h 0.7 and its outer end 0.8 cm out (was 0.5 and 15.0): the thinner main sheet had taken 0.2 cm off the chest's breadth, 28.10 again and the fullest point 14.74 as before)
   // the belly (6s25: an average man's: no rectus panel, no intersections; 6s22's panel with its soft outer border and its three grooves are gone). One broad, soft swell from under the
