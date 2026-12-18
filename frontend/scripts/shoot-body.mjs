@@ -61,6 +61,8 @@ const V = {
   backrakeup: [[130, 70, 0], [0, 108, 0]], backrake3q: [[70, 104, -70], [0, 104, 0]],
   // 6s15: the buttock and the hip close, from behind and from the side-back, and raked from low behind the side (the band across the hips)
   buttockclose: [[48, 92, 9], [0, 92, 9]], buttockrake: [[45, 72, 55], [0, 92, 8]], hipsclose: [[30, 94, 52], [0, 93, 12]],
+  // 6s17: the toes from in front, a little above toe height, close (the clefts between the toes and the line of their tops), and from the outer side at floor level
+  toefront: [[-46, 6.5, 6.5], [-24, 1.4, 6.5]], toeouter: [[-26, 3.5, 24], [-24, 1.3, 6.5]],
   // 6s16: the left flank from straight outside at waist height (the arm is out of the way only a little: the view looks along z), and from the side-back, close
   flank: [[0, 108, 150], [0, 108, 0]], flankb: [[60, 108, 125], [0, 108, 14]], flankf: [[-60, 108, 125], [0, 108, 14]],
   crotchup: [[-70, 66, 0], [0, 86, 0]], crotchupb: [[70, 66, 0], [0, 86, 0]], crotchside: [[0, 86, 60], [0, 86, 0]], crotchlow: [[-90, 50, 3], [0, 86, 0]],
