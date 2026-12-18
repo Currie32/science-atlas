@@ -228,8 +228,8 @@
       "title": "The front of the trunk in profile (6s20)",
       "plan": "plans/whole-body/6s20-front-profile.md",
       "summary": "From the side the pectoral ends in a shelf over the upper belly and the belly shows stacked bumps with notches between them. Find the cause and make the front one smooth line in profile, with the rectus grooves still showing from the front.",
-      "step": "building",
-      "activity": "A worker builds it in cd-6s20; sent back once to keep the front's definition",
+      "step": "full",
+      "activity": "Merged: the front of the trunk is one smooth line in profile (no pectoral shelf, no stacked rectus steps), the grooves still show from the front; full check passed",
       "updated": "18 Dec 2026"
     }
   ],
