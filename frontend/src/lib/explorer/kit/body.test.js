@@ -988,4 +988,41 @@ describe('the face (step 6s7): its surveyed figures, the features of a man\'s fa
     console.log(`chin to the notch of the breastbone ${len.toFixed(2)} cm (the surveyed chin height ${chinY.toFixed(2)}, the notch ${notch})`);
     expect(len).toBeGreaterThan(6); expect(len).toBeLessThan(10);
   });
+  it('6s23: the face has no crease and the eye opening no fold: over the eye (outside its opening), the chin and the cheek the front surface\'s normal turns by under 260 degrees per cm (measured at 0.1 cm steps: now 178 at the corner of the lids and 158 in the fold under the lip, the sharpest real features; the old cut of the relief at y 153.5 made a crease of 894 across the chin, the polygonal lids 478), and every ray along x through the opening of the eye meets the skin once', () => {
+    const STEP = 0.1, H = 0.03;
+    const surf = (y, z) => { let prev = sd(-12, y, z), first = null, n = 0; for (let x = -12 + 0.05; x < 4; x += 0.05) { const v = sd(x, y, z); if (prev >= 0 && v < 0) { let a = x - 0.05, b = x; for (let i = 0; i < 20; i++) { const m = (a + b) / 2; if (sd(m, y, z) < 0) b = m; else a = m; } if (first === null) first = b; n++; } prev = v; } return [first, n]; };
+    const normal = (x, y, z) => { const a = sd(x + H, y, z) - sd(x - H, y, z), b = sd(x, y + H, z) - sd(x, y - H, z), c = sd(x, y, z + H) - sd(x, y, z - H), l = Math.hypot(a, b, c); return [a / l, b / l, c / l]; };
+    // [y0, y1, z0, z1]; the opening of the eye (the lid margins, the globe and its cornea, where a real fold is) is left out of its area
+    const areas = { eye: [162.5, 166, 1, 5.5], chin: [151.5, 155.5, 0, 3], cheek: [158, 162, 3, 6] };
+    const opening = (y, z) => y > 163.2 && y < 164.9 && z > 1.5 && z < 5.0;
+    const worst = {}, report = [];
+    for (const [name, [y0, y1, z0, z1]] of Object.entries(areas)) {
+      const ny = Math.round((y1 - y0) / STEP) + 1, nz = Math.round((z1 - z0) / STEP) + 1, X = [], N = [];
+      for (let j = 0; j < ny; j++) { X.push([]); N.push([]); for (let k = 0; k < nz; k++) { const y = y0 + j * STEP, z = z0 + k * STEP, [x] = surf(y, z); X[j].push(x); N[j].push(x === null ? null : normal(x, y, z)); } }
+      let w = 0, at = null;
+      for (let j = 0; j < ny; j++) for (let k = 0; k < nz; k++) {
+        if (!N[j][k] || (name === 'eye' && opening(y0 + j * STEP, z0 + k * STEP))) continue;
+        for (const [dj, dk] of [[1, 0], [0, 1]]) {
+          const m = j + dj < ny && k + dk < nz ? N[j + dj][k + dk] : null; if (!m || Math.abs(X[j + dj][k + dk] - X[j][k]) > 1) continue;
+          const t = Math.acos(Math.min(1, N[j][k][0] * m[0] + N[j][k][1] * m[1] + N[j][k][2] * m[2])) * 180 / Math.PI / STEP;
+          if (t > w) { w = t; at = [y0 + j * STEP, z0 + k * STEP]; }
+        }
+      }
+      worst[name] = w; report.push(`${name} ${w.toFixed(0)} at y ${at[0].toFixed(2)}, z ${at[1].toFixed(2)}`);
+    }
+    // the opening: one hit along every ray along x (a fold would show as the skin met twice)
+    let folded = 0, rays = 0; for (let y = 162.9; y <= 165.5; y += 0.1) for (let z = 1.2; z <= 5.2; z += 0.1) { rays++; if (surf(y, z)[1] > 1) folded++; }
+    console.log(`the largest turn of the face's surface normal, degrees per cm: ${report.join('; ')}; rays through the eye opening meeting the skin twice: ${folded} of ${rays}`);
+    for (const [name, w] of Object.entries(worst)) expect(w, `the crease in the ${name}`).toBeLessThan(260);
+    expect(folded, 'a fold in the eye opening').toBe(0);
+  }, 60000);
+  it('6s23: the Adam\'s apple is a small rounded bump, about as tall as wide: the part of the front of the neck it moves by more than 1 mm is under 3.2 cm tall, not more than 1.4 times taller than wide (it was 4.0 by 1.8: a cord), and it stands out under 1 cm', () => {
+    const none = bodyFrame(); none.pieces = { ...none.pieces, adam: [0, -100, 0, 0.01, 0.01, 0.01] };   // the same body without it
+    const front = (f, y, z) => { for (let x = -12; x < 6; x += 0.02) if (bodySd(x, y, z, f) < 0) return x; return null; };
+    const yA = F.stature - 27.1; let y0 = Infinity, y1 = -Infinity, z1 = 0, peak = 0;
+    for (let y = yA - 4; y <= yA + 3; y += 0.1) for (let z = 0; z <= 3; z += 0.1) { const d = front(none, y, z) - front(frame, y, z); peak = Math.max(peak, d); if (d > 0.1) { y0 = Math.min(y0, y); y1 = Math.max(y1, y); z1 = Math.max(z1, z); } }
+    const tall = y1 - y0, wide = 2 * z1;
+    console.log(`the Adam's apple's footprint: ${tall.toFixed(2)} cm tall, ${wide.toFixed(2)} wide, standing ${peak.toFixed(2)} out`);
+    expect(tall).toBeLessThan(3.2); expect(tall / wide).toBeLessThan(1.4); expect(peak).toBeLessThan(1.0); expect(peak).toBeGreaterThan(0.3);
+  }, 60000);
 });
