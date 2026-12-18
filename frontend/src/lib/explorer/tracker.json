@@ -255,8 +255,8 @@
       "title": "The face's surface (6s23)",
       "plan": "plans/whole-body/6s23-face-surface.md",
       "summary": "Up close the eyes are jagged hollows and the chin and cheeks show flat facets; the Adam's apple is a long ridge. Find the cause (the reliefs, the grid or the simplifier) and make the face smooth with almond eyes between soft lids.",
-      "step": "full",
-      "activity": "Full check passed 18 Dec (988 tests); deploying",
+      "step": "live",
+      "activity": "Live 18 Dec: the face smooth up close (no torn eyes, no facets on the chin), a round Adam's apple. Still: the lower lip and chin pad a little lozenge-like, the nostrils tiny",
       "updated": "18 Dec 2026"
     }
   ],
