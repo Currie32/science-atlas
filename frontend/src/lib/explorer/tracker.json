@@ -282,6 +282,14 @@
       "plan": "plans/whole-body/realism-loop.md"
     },
     {
+      "id": "p6-s23",
+      "parent": "p6",
+      "area": "explore",
+      "title": "The face's surface (6s23)",
+      "plan": "plans/whole-body/6s23-face-surface.md",
+      "summary": "Up close the eyes are jagged hollows and the chin and cheeks show flat facets; the Adam's apple is a long ridge. Find the cause (the reliefs, the grid or the simplifier) and make the face smooth with almond eyes between soft lids."
+    },
+    {
       "id": "p6-e",
       "parent": "p6",
       "area": "explore",
