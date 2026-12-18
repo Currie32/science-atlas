@@ -1045,14 +1045,20 @@ const TORSO_RELIEF = [
   // (6s20: the sheet's own height is small and most of its thickness is the broad dome (the blurred mask, sigma 4.5 cm), and its edge is blurred wider (w 3.6): with h 0.85 and dome 0.55 its lower border
   // fell 0.78 cm in 1 cm at y 124 to 123, a shelf overhanging the upper belly; now the turn under the pectoral is 0.37 cm in 1 cm at most, and the fullest point is 0.13 cm lower)
   { side: 'F', poly: [140.2, -2.0, 140.4, 5.0, 139.8, 10.0, 138.0, 13.8, 134.4, 15.0, 130.4, 15.0, 127.2, 13.8, 124.8, 11.6, 123.4, 8.0, 123.0, 4.5, 123.2, -2.0], w: 3.6, h: 0.45, dome: 2.0 },
+  // (6s20: a shallow dent just under the sheet's lower border from z 4.2 outward, the fold and its shadow: with the sheet's edge spread (w 3.6) the border had lost its line from the front. Its place is
+  // outside the frontmost line of the side view (z 3), so the profile keeps its round turn)
+  { side: 'F', poly: [123.3, 4.2, 123.6, 8.0, 125.0, 11.6, 126.4, 14.0, 125.2, 14.4, 124.0, 12.0, 122.6, 8.6, 122.3, 4.2], w: 1.4, h: -0.4, dome: 0 },
   { side: 'F', poly: [133.0, 6.0, 134.0, 11.0, 131.6, 15.8, 127.0, 13.6, 124.4, 10.6, 124.0, 6.5], w: 5.0, h: 0.7, dome: 0.5 },   // (6s20: h 0.7 and its outer end 0.8 cm out (was 0.5 and 15.0): the thinner main sheet had taken 0.2 cm off the chest's breadth, 28.10 again and the fullest point 14.74 as before)
   // rectus abdominis: two panels each side of the linea alba, from the costal margin to the pubis
   { side: 'F', poly: [120.4, 1.0, 120.0, 5.2, 112.0, 6.4, 102.0, 6.0, 94.0, 5.2, 91.6, 3.6, 91.0, 1.0], w: 2.4, h: 0.5, dome: 0.5 },
   // the muscle bellies between the tendinous intersections (the top pair under the pectorals is smaller; the bands differ a little)
-  // (6s20: h 0.06 and w 0.8 (was 0.22 to 0.25 and 1.6): the intersections were notches of 0.19 cm in the profile at y 112; now under 0.1 cm: a narrower, lower belly keeps the groove's edge sharp from the front)
-  { side: 'F', poly: [119.6, 0.8, 119.8, 4.6, 118.4, 5.4, 116.4, 5.2, 116.2, 0.8], w: 0.8, h: 0.06, dome: 0.4 },
-  { side: 'F', poly: [115.4, 0.8, 115.6, 5.6, 114.0, 6.0, 112.6, 5.7, 112.5, 0.8], w: 0.8, h: 0.06, dome: 0.4 },
-  { side: 'F', poly: [111.6, 0.8, 111.8, 6.0, 110.2, 6.3, 108.7, 5.8, 108.5, 0.8], w: 0.8, h: 0.06, dome: 0.4 },
+  // (6s20: the intersections were notches of 0.19 cm in the profile at y 112. Now the blocks are only the inner part of each rectus (z 0.8 to 3.2, w 1.6, h 0.35) and a continuous outer strip (the next one, z 2.8 to 6,
+  // w 3.6, h 0.7, running down to y 98 with its end spread out) stands as high as their crests: the profile, the frontmost point over z, follows the strip (notch 0.10 cm), and from the front the
+  // grooves cross the inner part of each rectus, deepest by the linea alba, 0.16 to 0.21 cm, as before)
+  { side: 'F', poly: [119.6, 0.8, 119.7, 3.2, 116.4, 3.2, 116.2, 0.8], w: 1.6, h: 0.35, dome: 0.4 },
+  { side: 'F', poly: [115.4, 0.8, 115.5, 3.2, 112.6, 3.2, 112.5, 0.8], w: 1.6, h: 0.35, dome: 0.4 },
+  { side: 'F', poly: [111.6, 0.8, 111.7, 3.2, 108.7, 3.2, 108.5, 0.8], w: 1.6, h: 0.35, dome: 0.4 },
+  { side: 'F', poly: [119.8, 2.8, 119.8, 4.6, 118.4, 5.4, 114.0, 6.0, 110.2, 6.3, 98.0, 5.8, 98.0, 2.8], w: 3.6, h: 0.7, dome: 0.4 },
   // latissimus dorsi: a broad sheet from the lower back up to the armpit (its edge shows as the flare under the arm)
   { side: 'B', poly: [134.4, 14.0, 130.4, 12.0, 127.0, 8.4, 125.0, 8.0, 116.0, 8.0, 109.0, 9.0, 106.4, 11.0, 106.8, 13.2, 116.0, 14.0, 124.0, 14.4], w: 5.0, h: 1.2, dome: 0.5 },
   // the shoulder blade (the muscles over it), the erector muscles beside the spine
