@@ -195,6 +195,15 @@
       "step": "merged",
       "activity": "Merged: the flank is one smooth line from the armpit to the hip; full check passed",
       "updated": "18 Dec 2026"
+    },
+    {
+      "id": "p6-s17",
+      "title": "The toes (6s17)",
+      "plan": "plans/whole-body/6s17-toes.md",
+      "summary": "Review 3 (18 Dec): the toes are separate short pegs with gaps down to their roots, coming out from under the forefoot's front wall; the big toe a blunt stub. Toes that lie pressed together with a web at their bases, run on from the ball with no step, a broad big toe.",
+      "step": "building",
+      "activity": "A worker is making the toes lie together and run on from the ball of the foot",
+      "updated": "18 Dec 2026"
     }
   ],
   "queue": [
