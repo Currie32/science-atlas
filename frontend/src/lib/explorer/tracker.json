@@ -219,8 +219,17 @@
       "title": "The front of the shoulder (6s19)",
       "plan": "plans/whole-body/6s19-deltoid-front.md",
       "summary": "Review 3 (18 Dec): the front of each shoulder is a round ball over the chest (a groove 1.3 cm deep inside a knob at the deltoid's front head). Find its cause and make the front of the shoulder one broad surface with a shallow deltopectoral groove.",
-      "step": "full",
-      "activity": "Merged: the front of the shoulder is one smooth surface (the knob and its groove are gone); full check passed",
+      "step": "live",
+      "activity": "Live 18 Dec: the front of the shoulder is one smooth surface from the chest onto the deltoid (no knob, no groove). Still: the deltopectoral groove a broad soft band, a pinch at the collarbone's end",
+      "updated": "18 Dec 2026"
+    },
+    {
+      "id": "p6-s20",
+      "title": "The front of the trunk in profile (6s20)",
+      "plan": "plans/whole-body/6s20-front-profile.md",
+      "summary": "From the side the pectoral ends in a shelf over the upper belly and the belly shows stacked bumps with notches between them. Find the cause and make the front one smooth line in profile, with the rectus grooves still showing from the front.",
+      "step": "building",
+      "activity": "A worker builds it in cd-6s20; sent back once to keep the front's definition",
       "updated": "18 Dec 2026"
     }
   ],
@@ -255,10 +264,10 @@
       "plan": "plans/whole-body/realism-loop.md"
     },
     {
-      "id": "p6-s20",
-      "title": "The front of the trunk in profile (6s20)",
-      "summary": "From the side the pectoral ends in a shelf over the upper belly and the belly shows stacked bumps with notches between them. Find the cause and make the front one smooth line in profile, with the rectus grooves still showing from the front.",
-      "plan": "plans/whole-body/6s20-front-profile.md"
+      "id": "p6-s21",
+      "title": "The inner thigh and knee (6s21)",
+      "summary": "Under the crotch the thighs are two parallel walls 1.5 cm apart with a peak at the top of the gap, and the inner knee has a sharp curved notch. Make the gap a smooth narrow V that widens to the knees, and the inner knee one soft bulge.",
+      "plan": "plans/whole-body/6s21-inner-thigh.md"
     },
     {
       "id": "p6-e",
