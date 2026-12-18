@@ -420,6 +420,7 @@ function nailSd(a, b, c, n) {
   return ellipsoid(x * n.d[0] + y * n.d[1] + z * n.d[2], x * n.s[0] + y * n.s[1] + z * n.s[2], x * n.m[0] + y * n.m[1] + z * n.m[2], 0, 0, 0, n.r[0], n.r[1], n.r[2]);
 }
 
+const HAND_DOME = 0.45, HAND_EDGE_K = 1.5;   // cm of the plate's dome; how much wider than thick the plate's rounded edges are
 export function handSd(x, y, az, H) {
   const dy = y - H.o[1], dz = az - H.o[2], a = dy * H.u[1] + dz * H.u[2], b = x - H.o[0], c = dy * H.w[1] + dz * H.w[2], s = H.s;
   const e = Math.max(-3 * s - a, a - H.HL - 2 * s, -9 * s - b, b - 9 * s, -7 * s - c, c - 8 * s);
@@ -432,8 +433,10 @@ export function handSd(x, y, az, H) {
   while (i < K.length - 2 && ac > K[i + 1][0]) i++;
   const t = sstep((ac - K[i][0]) / (K[i + 1][0] - K[i][0])), hb = K[i][1] + (K[i + 1][1] - K[i][1]) * t, ht = K[i][2] + (K[i + 1][2] - K[i][2]) * t, rr = ht * 0.95;
   // 6s14: the plate is domed across the hand (its middle line 0.3 cm toward the back, the palm hollowed by as much) and its sides are fully rounded, so the back has no flat top with an edge
-  const rb0 = Math.min(Math.abs(b) / hb, 1), cs = -0.3 * s * (1 - rb0 * rb0);
-  const qb = Math.abs(b) - hb + rr, qc = Math.abs(c - cs) - ht + rr;
+  // 6s24: the corners of the plate are quarter ellipses, rr thick and RB_K times as wide (b is compressed by 1/RB_K for the corner), so the plate has no flat top with an abrupt turn at its
+  // edges (the back's normal was within 5 degrees over 5 cm of the width, then turned 11 to 25 degrees in each 0.4 cm: a lighter flat patch with a hard edge, in any mesh), and it is domed 0.45 cm
+  const rb0 = Math.min(Math.abs(b) / hb, 1), cs = -HAND_DOME * s * (1 - rb0 * rb0), kb = 1 / HAND_EDGE_K;
+  const qb = (Math.abs(b) - hb) * kb + rr, qc = Math.abs(c - cs) - ht + rr;
   const d2 = Math.hypot(qb > 0 ? qb : 0, qc > 0 ? qc : 0) + Math.min(Math.max(qb, qc), 0) - rr;
   // the far end is an arc (the knuckle line: the middle finger's base is the furthest, the index and the little finger's are nearer the wrist)
   const rb = Math.min(Math.abs(b) / (H.HB / 2), 1), da = Math.max(-0.8 * s - a, a - H.palmEnd + 3.2 * s * rb * rb);
