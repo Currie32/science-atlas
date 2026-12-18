@@ -285,6 +285,15 @@
       "step": "building",
       "activity": "Building: measuring the turn frame by frame, one continuous pivot rule",
       "updated": "18 Dec 2026"
+    },
+    {
+      "id": "p6-s26",
+      "title": "A face that looks human (6s26)",
+      "plan": "plans/whole-body/6s26-face-human.md",
+      "summary": "Owner 18 Dec: the face could look more human; this is the first level people see. Real eyes (white, iris, pupil) between the lids, colour on the lips and brows, an average man's face proportions.",
+      "step": "building",
+      "activity": "Building: real eyes, lip and brow colour, an average man's face",
+      "updated": "18 Dec 2026"
     }
   ],
   "queue": [
@@ -316,14 +325,6 @@
       "title": "The body realism loop",
       "summary": "Owner 15 Dec: keep making the body look realistic. After 6s5b, 6s6 and 6s7, each run reviews the whole body from every side, logs the faults and turns the worst into small steps (6s8, 6s9, ...) until nothing looks unrealistic. Before the chest organs.",
       "plan": "plans/whole-body/realism-loop.md"
-    },
-    {
-      "id": "p6-s26",
-      "parent": "p6",
-      "area": "explore",
-      "title": "A face that looks human (6s26)",
-      "plan": "plans/whole-body/6s26-face-human.md",
-      "summary": "Owner 18 Dec: the face could look more human; this is the first level people see. Real eyes (white, iris, pupil) between the lids, colour on the lips and brows, an average man's face proportions."
     },
     {
       "id": "p6-e",
