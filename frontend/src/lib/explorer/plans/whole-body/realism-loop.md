@@ -41,6 +41,13 @@ The owner (15 Dec 2026, chat): "Update the plan and handoff to continue trying t
 ## Review log
 (Newest first. Each entry: date, run, the shots folder, the ranked faults, the steps made from them.)
 
+### 18 Dec 2026, short check, second scheduled run (body `body.d54c781d77`, after 6s16, 6s17 and 6s18)
+Shots: `.claude/worktrees/checks/shots/r4/r-<view>.png` (10 views: `front`, `back`, `backrakeup`, `chest`, `chest3q`, `shoulder`, `sideclose`, `crotchup`, `kneeinner`, `handback`; git-ignored). Review 3's list still stands, re-ranked:
+1. D. **No V from the armpits to the waist from behind** (`back`, `backrakeup`): the trunk reads as a box, as wide at the waist as under the arms. The cause is the figures: the ANSUR II mean waist (32.64 at the navel) is wider than the mean chest (28.94 at the nipples). An owner decision: question `body-build` in `tracker.json`.
+2. C. **The front of the shoulder** a round ball over the chest (`chest`, `chest3q`, `shoulder`): a groove 1.3 cm deep at z 17 inside a knob at z 21 (y 138). → **6s19**.
+3. C. **The front in profile** (`sideclose`): the pectoral's lower edge a shelf (the front drops 0.8 cm between y 124 and 123), and the belly at y 109 to 116 stands as far forward as the chest (14.5 against 14.7) with notches at the tendinous intersections (0.3 cm at y 112, 0.2 at y 108). Next profile step.
+4. C. The thigh gap a slit (`crotchup`), a notch on the inner knee (`kneeinner`), facets on the back of the hand (`handback`): as in review 3.
+
 ### 18 Dec 2026, review 3, scheduled run (body `body.a4625b5472`, after 6s13, 6s14 and 6s15)
 Shots: `.claude/worktrees/checks/shots/review-1218/r-<view>.png` (94 views, 1100x820, see-through; git-ignored), looked at in region montages (`m/`). Ranked faults (D = default view, C = up close, X = close-up):
 1. D. **The flanks are lumpy**: from behind the trunk's outline runs straight down from the armpit, bulges over the lower ribs (y 113 to 120), has a sharp notch at y 108 to 110 and bulges again at the navel's height before the hip, like soft love handles with a kink (`back`, `backrakeup`, `backclose`); from the side-back the notch is a hard kink in the silhouette with a bump under it (`elbowback`, `elbowinnerb`, `armback`, `hips`); from the front a corner where the flank meets the crest (`abdomen`). No V from the armpit to the waist. → **6s16**.
