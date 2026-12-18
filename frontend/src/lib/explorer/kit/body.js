@@ -1042,14 +1042,17 @@ const TORSO_RELIEF = [
   { side: 'F', h: 0.2, c: [100.8, 12.4], r: [3.0, 3.0], rot: 0, p: 2 },          // anterior superior iliac spine
   // pectoralis major: a flat sheet from the collarbone and the breastbone to the arm; its lower border runs from the breastbone at the sixth rib up and out to
   // the armpit's front fold; and its thicker lower-outer part (the fibres twist there); a shallow furrow lies between the two muscles over the breastbone
-  { side: 'F', poly: [140.2, -2.0, 140.4, 5.0, 139.8, 10.0, 138.0, 13.8, 134.4, 15.0, 130.4, 15.0, 127.2, 13.8, 124.8, 11.6, 123.4, 8.0, 123.0, 4.5, 123.2, -2.0], w: 3.0, h: 0.85, dome: 0.55 },
-  { side: 'F', poly: [133.0, 6.0, 134.0, 11.0, 131.6, 15.0, 127.0, 13.6, 124.4, 10.6, 124.0, 6.5], w: 5.0, h: 0.5, dome: 0.5 },
+  // (6s20: the sheet's own height is small and most of its thickness is the broad dome (the blurred mask, sigma 4.5 cm), and its edge is blurred wider (w 3.6): with h 0.85 and dome 0.55 its lower border
+  // fell 0.78 cm in 1 cm at y 124 to 123, a shelf overhanging the upper belly; now the turn under the pectoral is 0.37 cm in 1 cm at most, and the fullest point is 0.13 cm lower)
+  { side: 'F', poly: [140.2, -2.0, 140.4, 5.0, 139.8, 10.0, 138.0, 13.8, 134.4, 15.0, 130.4, 15.0, 127.2, 13.8, 124.8, 11.6, 123.4, 8.0, 123.0, 4.5, 123.2, -2.0], w: 3.6, h: 0.45, dome: 2.0 },
+  { side: 'F', poly: [133.0, 6.0, 134.0, 11.0, 131.6, 15.8, 127.0, 13.6, 124.4, 10.6, 124.0, 6.5], w: 5.0, h: 0.7, dome: 0.5 },   // (6s20: h 0.7 and its outer end 0.8 cm out (was 0.5 and 15.0): the thinner main sheet had taken 0.2 cm off the chest's breadth, 28.10 again and the fullest point 14.74 as before)
   // rectus abdominis: two panels each side of the linea alba, from the costal margin to the pubis
   { side: 'F', poly: [120.4, 1.0, 120.0, 5.2, 112.0, 6.4, 102.0, 6.0, 94.0, 5.2, 91.6, 3.6, 91.0, 1.0], w: 2.4, h: 0.5, dome: 0.5 },
   // the muscle bellies between the tendinous intersections (the top pair under the pectorals is smaller; the bands differ a little)
-  { side: 'F', poly: [119.6, 0.8, 119.8, 4.6, 118.4, 5.4, 116.4, 5.2, 116.2, 0.8], w: 1.6, h: 0.22, dome: 0.4 },
-  { side: 'F', poly: [115.4, 0.8, 115.6, 5.6, 114.0, 6.0, 112.6, 5.7, 112.5, 0.8], w: 1.6, h: 0.25, dome: 0.4 },
-  { side: 'F', poly: [111.6, 0.8, 111.8, 6.0, 110.2, 6.3, 108.7, 5.8, 108.5, 0.8], w: 1.6, h: 0.25, dome: 0.4 },
+  // (6s20: w 2.4 and h 0.18 to 0.2 (was 1.6 and 0.22 to 0.25): the intersections were notches of 0.19 cm in the profile at y 112 and 108; now 0.07 cm, and still grooves from the front)
+  { side: 'F', poly: [119.6, 0.8, 119.8, 4.6, 118.4, 5.4, 116.4, 5.2, 116.2, 0.8], w: 2.4, h: 0.18, dome: 0.4 },
+  { side: 'F', poly: [115.4, 0.8, 115.6, 5.6, 114.0, 6.0, 112.6, 5.7, 112.5, 0.8], w: 2.4, h: 0.2, dome: 0.4 },
+  { side: 'F', poly: [111.6, 0.8, 111.8, 6.0, 110.2, 6.3, 108.7, 5.8, 108.5, 0.8], w: 2.4, h: 0.2, dome: 0.4 },
   // latissimus dorsi: a broad sheet from the lower back up to the armpit (its edge shows as the flare under the arm)
   { side: 'B', poly: [134.4, 14.0, 130.4, 12.0, 127.0, 8.4, 125.0, 8.0, 116.0, 8.0, 109.0, 9.0, 106.4, 11.0, 106.8, 13.2, 116.0, 14.0, 124.0, 14.4], w: 5.0, h: 1.2, dome: 0.5 },
   // the shoulder blade (the muscles over it), the erector muscles beside the spine
@@ -1089,7 +1092,7 @@ const TORSO_GROOVES = [
   { side: 'F', P: [118.5, 0, 109.5, 0], r: 2.0, h: 0.07, lift: 0.6, k: 1.6 },                    // linea alba (two pieces, the navel between them)
   { side: 'F', P: [105.65, 0, 105.7, 0], r: 1.2, h: 0.62, lift: 0.4, k: 0.7 },              // navel
   { side: 'F', P: [144.6, 0, 143.4, 0], r: 1.5, h: 0.6, lift: 1.0, k: 1.2 },                // notch of the breastbone
-  { side: 'F', P: [120.6, 1.2, 119.6, 4.8, 116.8, 9.3, 113.2, 12.6, 110.8, 14.4], r: 2.6, h: [0.18, -1.6], k: 2.2 },   // under the costal margin (6s16: it ends on the side of the ribs and fades out: it ran on to y 108.6 at the flank's edge, below the ribs, and its end cut a step of 0.4 to 0.7 cm out of the front of the flank at y 106 to 109)
+  { side: 'F', P: [120.6, 1.2, 119.6, 4.8, 116.8, 9.3, 113.2, 12.6, 110.8, 14.4], r: 2.6, h: [0.18, -1.6], lift: 0.7, k: 2.2 },   // under the costal margin (6s20: lifted 0.7 cm, so it no longer cuts the top of the rectus panel down to the core's wall: the front under the pectoral (y 121) was 12.35 cm forward of the centre plane, now 13.0; 6s16: it ends on the side of the ribs and fades out: it ran on to y 108.6 at the flank's edge, below the ribs, and its end cut a step of 0.4 to 0.7 cm out of the front of the flank at y 106 to 109)
   // spine furrow (a soft groove between the erector muscles): shallow over the thoracic spine, deepest in the loin, fading into the sacral triangle (step 6s12)
   { side: 'B', P: [146, 0, 108, 0], r: 2.6, h: [0.08, 0.22], lift: 0.3, k: 2.4 },
   { side: 'B', P: [108, 0, 97, 0], r: 2.6, h: [0.22, 0.04], lift: 0.3, k: 2.4 },
