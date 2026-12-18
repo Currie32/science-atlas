@@ -18,6 +18,17 @@ export const SHIFT = [0.0671, 0.0211, 0.0759];   // 6s17: x was 0.0659; with the
 export const BOX = { min: [-24, -1, -46], max: [20, 179, 46] };   // the grid; the outline must stay inside (checked below)
 export const ERROR = 0.043;                  // cm (0.43 mm): the simplifier's largest distance from the meshed surface (6s5b: 0.04 gave 30,300 triangles with the nails and toe joints, over the 30,000 of body.test.js; 6s8: 0.042 left a sliver pair at the back of the neck that was taken out as a hole, 0.043 does not and gives 29,318 triangles)
 
+// The face is simplified finer (6s23). At ERROR the simplifier takes the face's triangles to about 0.3 cm2 each, which leaves flat patches with hard edges on the
+// cheeks and chin, ragged lids and a faceted ring round the nostrils (the vertex normals of a big triangle differ by 20 degrees or more, and the corners of a lid are cut).
+// The triangles whose centre is in a box of FACE_TIERS (the first that holds it) are simplified on their own to that box's error; the rest of the body to ERROR as before.
+// The meshes are cut along rings of the original vertices, which the simplifier leaves in place (LockBorder), so the joins are closed. The boxes are in cm, the body's axes:
+// the features (chin to brow, between the cheekbones), then the cheeks, the jaw and the forehead round them. 0.012 on the first box alone gave 34,500 triangles (over the 34,000
+// of body.test.js): the errors are what the budget allows.
+export const FACE_TIERS = [
+  { box: { min: [-14, 151.2, -5.6], max: [-3, 166.8, 5.6] }, error: 0.02 },
+  { box: { min: [-14, 150.3, -8.2], max: [2.0, 168.7, 8.2] }, error: 0.03 },
+];
+
 // The field with its far part left out: in a block of BLOCK cm the field is evaluated once at the block's centre, and when that is farther
 // than BAND from the skin the whole block is taken as that one value (it can only matter for its sign: no skin passes through the block).
 // Near the skin the field is the true one, so the mesh is the same as from the full field, with one grid for the whole body.
@@ -78,7 +89,7 @@ function orient(tri, P, sd) {
 }
 
 // -> { position: Float32Array, normal: Float32Array, index: Uint16Array | Uint32Array, stats }
-export function skinMesh(frame, { cell = CELL, slab = SLAB, box = BOX, error = ERROR, shift = SHIFT } = {}) {
+export function skinMesh(frame, { cell = CELL, slab = SLAB, box = BOX, error = ERROR, shift = SHIFT, tiers = FACE_TIERS } = {}) {
   const SHIFT = shift;
   const sd0 = (x, y, z) => bodySd(x, y, z, frame), sd = (x, y, z) => bodySd(x + SHIFT[0], y + SHIFT[1], z + SHIFT[2], frame);
   const field = banded(sd, box);
@@ -105,8 +116,16 @@ export function skinMesh(frame, { cell = CELL, slab = SLAB, box = BOX, error = E
   for (let i = 0; i < P.length; i += 3) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], P[i + k]); hi[k] = Math.max(hi[k], P[i + k]); }
   for (let k = 0; k < 3; k++) if (lo[k] <= box.min[k] + cell || hi[k] >= box.max[k] - cell) throw new Error(`skin: the outline reaches the wall of the grid on axis ${k} (${lo[k]} .. ${hi[k]})`);
   const turned = orient(I, P, sd);
-  // simplify (a closed surface; the error is a distance in cm)
-  const [simple, err] = MeshoptSimplifier.simplify(I, P, 3, 0, error, ['ErrorAbsolute']);
+  // simplify (a closed surface; the error is a distance in cm): the face finer than the rest
+  const tierOf = t => {
+    const a = I[3 * t] * 3, b = I[3 * t + 1] * 3, c = I[3 * t + 2] * 3, m = [0, 1, 2].map(k => (P[a + k] + P[b + k] + P[c + k]) / 3 + SHIFT[k]);
+    return tiers.findIndex(({ box: B }) => m.every((v, k) => v >= B.min[k] && v <= B.max[k]));
+  };
+  const parts = tiers.map(() => []), restI = [];
+  for (let t = 0; t < I.length / 3; t++) (parts[tierOf(t)] || restI).push(I[3 * t], I[3 * t + 1], I[3 * t + 2]);
+  const [restS, err] = MeshoptSimplifier.simplify(Uint32Array.from(restI), P, 3, 0, error, ['ErrorAbsolute', 'LockBorder']);
+  const outS = [restS, ...parts.map((idx, i) => idx.length ? MeshoptSimplifier.simplify(Uint32Array.from(idx), P, 3, 0, Math.min(error, tiers[i].error), ['ErrorAbsolute', 'LockBorder'])[0] : new Uint32Array(0))];
+  const simple = new Uint32Array(outS.reduce((n, a) => n + a.length, 0)); let at = 0; for (const a of outS) { simple.set(a, at); at += a.length; }
   // The simplifier can leave two triangles on the same three vertices facing opposite ways (a sliver of zero volume folded onto itself, where a thin
   // part of the skin is thinner than the error): the edges of the pair are then used twice in each direction. Both are taken out (they enclose nothing).
   const seen = new Map(), dropT = new Set();
