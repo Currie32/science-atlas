@@ -48,6 +48,8 @@ const V = {
   armfront: [[-85, 110, 60], [0, 110, 30]], armside: [[0, 110, 115], [0, 110, 30]], armback: [[85, 112, 60], [0, 110, 30]],
   // 6s8: the left elbow (at about y 111, z 27) from behind, from the inner side in front of the trunk and from behind it, and from the front
   elbowback: [[60, 113, 30], [0, 111, 27]], elbowinner: [[-45, 113, 6], [0, 111, 27]], elbowinnerb: [[45, 113, 6], [0, 111, 27]], elbowfront: [[-60, 113, 36], [0, 111, 27]],
+  // 6s18: straight at the back of the left elbow and the forearm below it, close (the scratch below the olecranon)
+  elbowclose: [[30, 108, 27], [0, 106, 27]], elbowclosel: [[26, 106, 40], [0, 106, 27]],
   wristfront: [[-28, 92, 46], [0, 86, 34]], wristback: [[28, 92, 46], [0, 86, 34]], wristinner: [[-22, 92, 14], [0, 86, 34]],
   nape: [[35, 150, 12], [9.5, 144, 4.6]],
   thighfront: [[-105, 80, 20], [0, 80, 0]], thighside: [[0, 80, 115], [0, 80, 0]], hips: [[70, 95, 85], [0, 95, 0]],
