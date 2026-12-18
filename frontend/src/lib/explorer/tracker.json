@@ -267,6 +267,24 @@
       "step": "live",
       "activity": "Live 18 Dec: the back of the hand and the toes smooth up close, the hand's back with no outline or wrist ridge. Still: the knuckles a soft arc, the fifth toe's outline angular",
       "updated": "18 Dec 2026"
+    },
+    {
+      "id": "p6-s25",
+      "title": "An average man's torso, no six-pack (6s25)",
+      "plan": "plans/whole-body/6s25-average-torso.md",
+      "summary": "Owner 18 Dec: keep the average man's measurements and remove the six pack. Soften the trunk's relief to an average man's: a smooth soft belly, soft pectorals with no hard border, no serratus, a soft back.",
+      "step": "building",
+      "activity": "Building: an average man's torso, no six-pack",
+      "updated": "18 Dec 2026"
+    },
+    {
+      "id": "turn-jumps",
+      "title": "Turning never jumps, wherever you press",
+      "plan": "plans/free-exploration/turn-jumps.md",
+      "summary": "Owner 18 Dec: the rotation can be jumpy if you don't press exactly on the person. Measure the turn frame by frame for presses on, beside and off the body; one continuous pivot rule for every level.",
+      "step": "building",
+      "activity": "Building: measuring the turn frame by frame, one continuous pivot rule",
+      "updated": "18 Dec 2026"
     }
   ],
   "queue": [
@@ -300,27 +318,12 @@
       "plan": "plans/whole-body/realism-loop.md"
     },
     {
-      "id": "p6-s25",
-      "parent": "p6",
-      "area": "explore",
-      "title": "An average man's torso, no six-pack (6s25)",
-      "plan": "plans/whole-body/6s25-average-torso.md",
-      "summary": "Owner 18 Dec: keep the average man's measurements and remove the six pack. Soften the trunk's relief to an average man's: a smooth soft belly, soft pectorals with no hard border, no serratus, a soft back."
-    },
-    {
       "id": "p6-s26",
       "parent": "p6",
       "area": "explore",
       "title": "A face that looks human (6s26)",
       "plan": "plans/whole-body/6s26-face-human.md",
       "summary": "Owner 18 Dec: the face could look more human; this is the first level people see. Real eyes (white, iris, pupil) between the lids, colour on the lips and brows, an average man's face proportions."
-    },
-    {
-      "id": "turn-jumps",
-      "area": "explore",
-      "title": "Turning never jumps, wherever you press",
-      "plan": "plans/free-exploration/turn-jumps.md",
-      "summary": "Owner 18 Dec: the rotation can be jumpy if you don't press exactly on the person. Measure the turn frame by frame for presses on, beside and off the body; one continuous pivot rule for every level."
     },
     {
       "id": "p6-e",
