@@ -690,6 +690,24 @@ describe('the arm: sections, circumferences and surface anatomy', () => {
     expect(front(6) + back(6) - (front(26) + back(26)), 'deltoid depth against the arm above the elbow').toBeGreaterThan(2);
     for (let z = 20; z <= 27; z += 1) expect(topAt(0, z, 135, 160), `shoulder top at z ${z}`).toBeLessThan(L.acromion[1] + 1.5);
   });
+  it('6s19: the front of the shoulder is one broad surface from the pectoral onto the deltoid: along horizontal lines at y 136, 138 and 140 (z 12 to 23, 0.5 cm apart) the front surface never climbs more than 0.5 cm out of a hollow, and the deltoid is not proud of the pectoral by more than 0.5 cm', () => {
+    // the front surface: the smallest x inside the body on a line along x (the body faces -x); where the line meets no body (the gap between the arm and the trunk) the surface is taken
+    // as 2 cm behind the middle plane, so a slit counts as a deep hollow. Before 6s19: at y 138 the front ran 6.7 (z 14), 6.1, 5.2, 4.7 (z 17), 5.0, 5.3, 5.7, 6.0 (z 21): a groove
+    // 1.3 cm deep and a knob (the deltoid's front head) on its outer side; at y 140 it climbed 0.2 cm; at y 136 a slit ran through the body at z 15 (the armpit's gap began 2 cm too high)
+    const frontX = (y, z) => { for (let x = -20; x < 12; x += 0.05) if (sd(x, y, z) < 0) return -x; return -2; };
+    const report = [];
+    for (const y of [136, 138, 140]) {
+      const zs = [], f = []; for (let z = 12; z <= 23.0001; z += 0.5) { zs.push(z); f.push(frontX(y, z)); }
+      let floor = Infinity, floorZ = 0, rise = 0, riseZ = 0;
+      for (let i = 0; i < zs.length; i++) { if (f[i] < floor) { floor = f[i]; floorZ = zs[i]; } if (f[i] - floor > rise) { rise = f[i] - floor; riseZ = floorZ; } }
+      const pec = f[zs.indexOf(14)];
+      let crest = -Infinity; for (let i = 0; i < zs.length; i++) if (zs[i] >= 17) crest = Math.max(crest, f[i]);
+      report.push(`y ${y}: climbs ${rise.toFixed(2)} from z ${riseZ}, deltoid ${(crest - pec).toFixed(2)} in front of the pectoral at z 14`);
+      expect(rise, `y ${y}: the front surface climbs ${rise.toFixed(2)} cm out of the hollow at z ${riseZ}`).toBeLessThan(0.5);
+      expect(crest - pec, `y ${y}: the deltoid's front is ${(crest - pec).toFixed(2)} cm in front of the pectoral`).toBeLessThan(0.5);
+    }
+    console.log('front of the shoulder: ' + report.join('; '));
+  }, 60000);
 });
 
 // Step 6s9: the leg is a loft of oval sections with the muscles and the bones, not a tube. The sections are measured on the skin (bodySd) in a horizontal plane, from
