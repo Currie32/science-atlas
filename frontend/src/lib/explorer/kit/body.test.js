@@ -523,7 +523,7 @@ describe('body outline: the skin of step 6s1 (head, neck, trunk) against the sur
   });
 });
 
-describe('body outline: the torso of step 6s4 (surface anatomy of a lean adult man)', () => {
+describe('body outline: the torso of step 6s4 (surface anatomy; 6s25: of an average adult man, no six-pack)', () => {
   // x of the skin on the front (first inside, scanning from in front) or the back (scanning from behind) at height y and distance z from the midline
   const front = (y, z) => { for (let x = -22; x < 0; x += 0.02) if (sd(x, y, z) < 0) return x; return NaN; };
   const back = (y, z) => { for (let x = 22; x > 0; x -= 0.02) if (sd(x, y, z) < 0) return x; return NaN; };
@@ -544,9 +544,7 @@ describe('body outline: the torso of step 6s4 (surface anatomy of a lean adult m
     expect(over).toBeGreaterThan(143.0);
     expect(front(140.0, 7)).toBeLessThan(front(143.6, 7) + 0.6);   // the chest just below the collarbone is in front of it (the infraclavicular slope forward), not behind it
   });
-  it('the abdomen: a rectus panel with a midline groove and a navel, a waist narrower than the ribs and the hips, the groin lines to the pubis', () => {
-    const lineAlba = front(110, 0), panel = front(110, 2.6);
-    expect(lineAlba - panel, `linea alba ${(lineAlba - panel).toFixed(2)}`).toBeGreaterThan(0.1);   // the midline is behind the muscle (a groove; the front is toward -x)
+  it('the abdomen (6s25: no rectus panel any more, the belly is one soft swell): a navel, a waist narrower than the ribs and the hips, the groin lines to the pubis, and the lower ribs do not stand out (the costal margin differs from the belly under it by under 0.3 cm: 0.08 now, 0.26 before)', () => {
     const navel = front(F.waistHeight, 0), around = (front(F.waistHeight + 2.5, 0) + front(F.waistHeight - 2.5, 0)) / 2;
     expect(navel - around, `navel ${(navel - around).toFixed(2)}`).toBeGreaterThan(0.3);   // the navel is a pit
     const waist = Math.min(...[108, 110, 112, 114].map(y => half(y))), ribs = half(118), hips = half(F.iliocristaleHeight - 6);
@@ -556,7 +554,7 @@ describe('body outline: the torso of step 6s4 (surface anatomy of a lean adult m
     const fold = front(94, 7.6), muscle = front(94, 3.0), thigh = front(94, 10.4);
     expect(fold - Math.min(thigh, muscle), `inguinal fold ${(fold - Math.min(thigh, muscle)).toFixed(2)}`).toBeGreaterThan(0.1);
     // the costal margin: the ribs at the xiphoid stand in front of the soft belly just under them at the side
-    expect(front(111.5, 11.8) - front(121.0, 11.8), `rib edge ${(front(111.5, 11.8) - front(121.0, 11.8)).toFixed(2)}`).toBeGreaterThan(0.2);
+    expect(Math.abs(front(111.5, 11.8) - front(121.0, 11.8)), `rib edge ${(front(111.5, 11.8) - front(121.0, 11.8)).toFixed(2)}`).toBeLessThan(0.3);
   });
   it('the iliac crest shows at the side of the belly: the flank above it is narrower', () => {
     expect(half(F.iliocristaleHeight + 0.3, 0.0) - half(F.iliocristaleHeight + 4.5, 0.0), 'the flank above the crest is narrower than the crest').toBeGreaterThan(0.3);
@@ -638,7 +636,7 @@ describe('body outline: the torso of step 6s4 (surface anatomy of a lean adult m
     }
     console.log('flank: ' + report.join('; '));
   }, 120000);
-  it('6s20: the front of the trunk in profile is one smooth line: the silhouette from the side (the frontmost point over z 0 to 12, every 0.5 cm in y from 100 to 128) never drops more than 0.4 cm in 1 cm under the pectoral, has no notch over 0.12 cm between y 101 and 119 (a dip below the line between its neighbours 1 cm above and below), and the front is not hollow under the pectoral by more than 2 cm (before: it dropped 0.78 cm in 1 cm at y 124 to 123, the notch at y 112 was 0.19 cm, the front at y 121 was 12.35 cm forward against 14.7 at the nipples, a hollow of 2.4 cm)', () => {
+  it('6s20: the front of the trunk in profile is one smooth line: the silhouette from the side (the frontmost point over z 0 to 12, every 0.5 cm in y from 100 to 128) never drops more than 0.4 cm in 1 cm under the pectoral, has no notch over 0.12 cm between y 101 and 119 (a dip below the line between its neighbours 1 cm above and below), and the front is not hollow under the pectoral by more than 2 cm (before 6s20: it dropped 0.78 cm in 1 cm at y 124 to 123, the notch at y 112 was 0.19 cm, the front at y 121 was 12.35 cm forward against 14.7 at the nipples, a hollow of 2.4 cm; 6s25: now a drop of 0.35, a notch of 0.05, a hollow of 1.7 and no intersections)', () => {
     const front = (y, z) => {
       let x = -25; while (x < 0 && sd(x, y, z) > 0) x += 0.25;
       if (x >= 0) return -Infinity;
@@ -656,10 +654,7 @@ describe('body outline: the torso of step 6s4 (surface anatomy of a lean adult m
     expect(drop, `the front drops ${drop.toFixed(2)} cm in 1 cm at y ${dropAt}`).toBeLessThan(0.4);
     expect(notch, `a notch of ${notch.toFixed(2)} cm at y ${notchAt}`).toBeLessThan(0.12);   // (now 0.10; the grooves across the inner part of each rectus are kept at 0.16 to 0.21 cm as before, so the limit is 0.12, not 0.1)
     expect(hollow, `the front is ${hollow.toFixed(2)} cm behind the pectoral's fullest point under it`).toBeLessThan(2.0);
-    // the rectus' bellies and their intersections still show from the front: along z 2 and 4 the front has a dip of at least 0.03 cm at one of the intersections (y 116, 112 or 108.6)
-    let groove = 0;
-    for (const z of [1.5, 2, 3]) for (const y of [116, 112, 108.6]) groove = Math.max(groove, (front(y - 1, z) + front(y + 1, z)) / 2 - front(y, z));
-    expect(groove, 'a groove at an intersection, seen from the front').toBeGreaterThan(0.14);
+    // (6s25: the check that the rectus' intersections show from the front is gone: an average man's belly has none; the belly's own tests are below)
   }, 120000);
   // Step 6s22: the front of the abdomen. The depth of the front of the skin (cm in front of the centre plane) at height y and distance z from the midline, found to 0.0001 cm
   const depthAt = (y, z) => {
@@ -668,32 +663,48 @@ describe('body outline: the torso of step 6s4 (surface anatomy of a lean adult m
     let a = x - 0.25, b = x; for (let k = 0; k < 22; k++) { const m = (a + b) / 2; if (sd(m, y, z) > 0) a = m; else b = m; }
     return -(a + b) / 2;
   };
-  it('6s22: each rectus is a broad panel: along z at y 110 and 114 the front turns down (the steepest fall of the front over z 2 to 11, in 0.5 cm) at z 7 or more (before: z 6.5 at y 110 and z 6.25 at y 114, a strip a third of the belly wide)', () => {
-    const border = y => { let best = 0, at = 0; for (let z = 2; z <= 11; z += 0.25) { const s = (depthAt(y, z) - depthAt(y, z + 0.5)) / 0.5; if (s > best) { best = s; at = z + 0.25; } } return at; };
-    for (const y of [110, 114]) { const z = border(y); expect(z, `the outer border at y ${y} is at z ${z.toFixed(2)}`).toBeGreaterThanOrEqual(7); }
+  // 6s25: an average man's belly (the owner, 18 December 2026: no six-pack): a smooth swell, no rectus panel, no intersections. These tests replace 6s22's three (a broad panel with its outer border at z 7 or
+  // more; one soft edge under 20 degrees; three intersections at least 0.12 cm deep), which asked for a six-pack.
+  it('6s25: no groove across the belly: over y 104 to 118 and z 0 to 8 (the navel and the line above it apart: z under 2.6 at y 103 to 108.5) the front never dips below the line between its neighbours 2 cm above and below by more than 0.2 cm (before: 0.30 at y 109, the intersection; now 0.15 at y 109.5 on the midline, the faint linea alba above the navel)', () => {
+    let worst = 0, at = '';
+    for (let y = 104; y <= 118.0001; y += 0.5) for (let z = 0; z <= 8.0001; z += 1) {
+      if (z < 2.6 && y > 103 && y < 108.5) continue;
+      const dip = (depthAt(y - 2, z) + depthAt(y + 2, z)) / 2 - depthAt(y, z);
+      if (dip > worst) { worst = dip; at = `y ${y} z ${z}`; }
+    }
+    console.log(`belly: deepest groove ${worst.toFixed(3)} at ${at}`);
+    expect(worst, `a groove of ${worst.toFixed(2)} cm at ${at}`).toBeLessThan(0.2);
   }, 60000);
-  it('6s22: the rectus has one soft edge and no seam: along the horizontal sections at y 110, 106, 102 and 98, outside the linea alba (z 0 to 1; to 2.5 at y 106, the navel) the front turns by under 20 degrees between neighbouring centimetres (the mean angle of the 1 cm before against the 1 cm after, every 0.25 cm; before: 43.8 at y 110 (z 3, the strip\'s edge, with the panel\'s edge 4 cm further out as a second turn of 20), 29.9 at y 106, 31.2 at y 102 and 30.8 at y 98)', () => {
-    const report = [];
+  it('6s25: the belly is smooth: along the horizontal sections at y 110, 106, 102 and 98 (outside the linea alba: z 0 to 1, to 2.5 at y 106) and the vertical lines at z 2, 4, 6 and 8 (y 98 to 118, the navel apart) the front turns by under 14 degrees between neighbouring centimetres (the mean angle of the 1 cm before against the 1 cm after, every 0.25 cm; before 6s22: 43.8 at y 110; 6s22 to now: 17.4 at y 110, 16.6 at y 106, 12.5 at y 102, 11.4 at y 98 and 23.1 along z 2; now at most 11.4 and 11.1)', () => {
+    const report = [], turnOf = d => { const r = []; for (let i = 0; i + 1 < d.length; i++) r.push(Math.atan2(d[i + 1] - d[i], 0.25) * 180 / Math.PI); return r; };
+    const turnAt = (r, i) => Math.abs((r[i] + r[i + 1] + r[i + 2] + r[i + 3]) / 4 - (r[i - 1] + r[i - 2] + r[i - 3] + r[i - 4]) / 4);
     for (const y of [110, 106, 102, 98]) {
       const d = []; for (let z = 0; z <= 14.0001; z += 0.25) d.push(depthAt(y, z));
-      const r = []; for (let i = 0; i + 1 < d.length; i++) r.push(Math.atan2(d[i + 1] - d[i], 0.25) * 180 / Math.PI);
-      let worst = 0, at = 0;
-      for (let i = 4; i + 4 < r.length; i++) {
-        const z = i * 0.25; if (z < (y === 106 ? 2.5 : 1)) continue;
-        const turn = Math.abs((r[i] + r[i + 1] + r[i + 2] + r[i + 3]) / 4 - (r[i - 1] + r[i - 2] + r[i - 3] + r[i - 4]) / 4);
-        if (turn > worst) { worst = turn; at = z; }
-      }
+      const r = turnOf(d); let worst = 0, at = 0;
+      for (let i = 4; i + 4 < r.length; i++) { const z = i * 0.25; if (z < (y === 106 ? 2.5 : 1)) continue; const t = turnAt(r, i); if (t > worst) { worst = t; at = z; } }
       report.push(`y ${y}: ${worst.toFixed(1)} at z ${at}`);
-      expect(worst, `the front turns ${worst.toFixed(1)} degrees in 1 cm at y ${y}, z ${at}`).toBeLessThan(20);
+      expect(worst, `the front turns ${worst.toFixed(1)} degrees in 1 cm at y ${y}, z ${at}`).toBeLessThan(14);
     }
-    console.log('abdomen sections, largest turn: ' + report.join('; '));
+    for (const z of [2, 4, 6, 8]) {
+      const d = []; for (let y = 94; y <= 124.0001; y += 0.25) d.push(depthAt(y, z));
+      const r = turnOf(d); let worst = 0, at = 0;
+      for (let i = 4; i + 4 < r.length; i++) { const y = 94 + i * 0.25; if (y < 98 || y > 118 || (z < 2.6 && y > 103 && y < 109)) continue; const t = turnAt(r, i); if (t > worst) { worst = t; at = y; } }
+      report.push(`z ${z}: ${worst.toFixed(1)} at y ${at}`);
+      expect(worst, `the front turns ${worst.toFixed(1)} degrees in 1 cm along z ${z}, y ${at}`).toBeLessThan(14);
+    }
+    console.log('belly, largest turn per cm: ' + report.join('; '));
   }, 60000);
-  it('6s22: the tendinous intersections still show, deepest by the linea alba and shallower outward: at y 112 the front at z 1, 2 and 3 is at least 0.12 cm behind the mean of the front 1.2 cm above and below, and at z 5 it is 0.1 cm shallower than at z 2 (now 0.17, 0.22, 0.22 and 0.01)', () => {
-    const dip = z => (depthAt(112.05 - 1.2, z) + depthAt(112.05 + 1.2, z)) / 2 - depthAt(112.05, z);
-    for (const z of [1, 2, 3]) expect(dip(z), `groove depth at z ${z}: ${dip(z).toFixed(2)}`).toBeGreaterThan(0.12);
-    expect(dip(2) - dip(5), 'fades outward').toBeGreaterThan(0.1);
+  it('6s25: the navel is still a clear hollow (0.5 to 1.5 cm behind the mean of the front 2.5 cm above and below it; 0.87 before, 0.88 now) and there is no ledge under it: the front 4 cm below the navel is not more than 1.5 cm in front of it', () => {
+    const navel = depthAt(F.waistHeight, 0), around = (depthAt(F.waistHeight + 2.5, 0) + depthAt(F.waistHeight - 2.5, 0)) / 2;
+    expect(around - navel, `navel ${(around - navel).toFixed(2)}`).toBeGreaterThan(0.5); expect(around - navel).toBeLessThan(1.5);
+    expect(depthAt(F.waistHeight - 4, 0) - navel, 'the lower belly').toBeLessThan(1.5);
   }, 60000);
-  it('the erector columns are fullest in the loin and fade upward (step 6s12): the column stands higher over the furrow at y 108 than at y 124, and both stand out of the furrow; the furrow is deeper in the loin than over the thoracic spine', () => {
+  it('6s25: the pectoral ends in a soft fold, with no dent under its lower border and no slips of the serratus on the ribs beside it: along z 5, 7, 9, 11 and 13 the front never dips below the line between its neighbours 1.5 cm above and below by more than 0.45 cm between y 118 and 130 (before: 0.53, 0.74, 0.77, 0.84 and 0.83; now 0.14, 0.26, 0.32, 0.36 and 0.35), and the same along z 11 to 13 from y 113 to 123 (the serratus: before 0.25 to 0.43, now 0.32 at most)', () => {
+    const dip = (y, z) => (depthAt(y - 1.5, z) + depthAt(y + 1.5, z)) / 2 - depthAt(y, z);
+    for (const z of [5, 7, 9, 11, 13]) { let m = 0, at = 0; for (let y = 118; y <= 130.0001; y += 0.5) { const d = dip(y, z); if (d > m) { m = d; at = y; } } expect(m, `a dent of ${m.toFixed(2)} cm at z ${z}, y ${at}`).toBeLessThan(0.45); }
+    for (const z of [11, 12, 13]) { let m = 0, at = 0; for (let y = 113; y <= 123.0001; y += 0.5) { const d = dip(y, z); if (d > m) { m = d; at = y; } } expect(m, `a slip of ${m.toFixed(2)} cm at z ${z}, y ${at}`).toBeLessThan(0.45); }
+  }, 60000);
+  it('the erector columns are fullest in the loin and fade upward (step 6s12): the column stands higher over the furrow at y 108 than at y 124, and both stand out of the furrow; the furrow is deeper in the loin than over the thoracic spine (6s25: softer, the columns stand 2.00 cm over the furrow at y 108 and 0.97 at y 124, were 2.45 and 1.11)', () => {
     const over = y => Math.max(back(y, 4), back(y, 5)) - back(y, 0);
     expect(over(108), 'loin').toBeGreaterThan(1.8);
     expect(over(108) - over(124), 'loin fuller than the chest-level back').toBeGreaterThan(0.6);
