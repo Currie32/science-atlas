@@ -29,6 +29,16 @@ export const FACE_TIERS = [
   { box: { min: [-14, 150.3, -8.2], max: [2.0, 168.7, 8.2] }, error: 0.03 },
 ];
 
+// The back of the hand and the toes (6s24). Position error alone (ERROR) leaves large triangles over a gently curved skin, and a large triangle's corner normals (from the field)
+// turn across it: the back of the hand shows flat patches with hard edges, the toes' knuckles and tops are blocky (on the hand's back the normal the pixels get was 5.7 degrees off the
+// field's at the median and 11.6 at the ninth tenth; on the toes' tops 12.5 and 23.6). So the simplifier is told the field's vertex normals as well (`normals`: the weight, in cm per unit
+// vector, of the turn of the normal in its error): it keeps small triangles where the normal turns and takes the flat parts as large ones. `mirror` takes the box on |z| (both hands, both feet).
+// The back of the hand: z of the hand's back half (the palm and its fingers stay as before); the toes: the front of the foot from the first joints.
+export const LIMB_TIERS = [
+  { box: { min: [-8, 73.5, 35.3], max: [8, 88.5, 46] }, mirror: true, error: 0.043, normals: 0.7 },
+  { box: { min: [-24, -1, 0], max: [-11, 6.5, 17] }, mirror: true, error: 0.043, normals: 0.8 },
+];
+
 // The field with its far part left out: in a block of BLOCK cm the field is evaluated once at the block's centre, and when that is farther
 // than BAND from the skin the whole block is taken as that one value (it can only matter for its sign: no skin passes through the block).
 // Near the skin the field is the true one, so the mesh is the same as from the full field, with one grid for the whole body.
@@ -89,7 +99,7 @@ function orient(tri, P, sd) {
 }
 
 // -> { position: Float32Array, normal: Float32Array, index: Uint16Array | Uint32Array, stats }
-export function skinMesh(frame, { cell = CELL, slab = SLAB, box = BOX, error = ERROR, shift = SHIFT, tiers = FACE_TIERS } = {}) {
+export function skinMesh(frame, { cell = CELL, slab = SLAB, box = BOX, error = ERROR, shift = SHIFT, tiers = [...FACE_TIERS, ...LIMB_TIERS] } = {}) {
   const SHIFT = shift;
   const sd0 = (x, y, z) => bodySd(x, y, z, frame), sd = (x, y, z) => bodySd(x + SHIFT[0], y + SHIFT[1], z + SHIFT[2], frame);
   const field = banded(sd, box);
@@ -118,13 +128,28 @@ export function skinMesh(frame, { cell = CELL, slab = SLAB, box = BOX, error = E
   const turned = orient(I, P, sd);
   // simplify (a closed surface; the error is a distance in cm): the face finer than the rest
   const tierOf = t => {
-    const a = I[3 * t] * 3, b = I[3 * t + 1] * 3, c = I[3 * t + 2] * 3, m = [0, 1, 2].map(k => (P[a + k] + P[b + k] + P[c + k]) / 3 + SHIFT[k]);
-    return tiers.findIndex(({ box: B }) => m.every((v, k) => v >= B.min[k] && v <= B.max[k]));
+    const a = I[3 * t] * 3, b = I[3 * t + 1] * 3, c = I[3 * t + 2] * 3, m = [0, 1, 2].map(k => (P[a + k] + P[b + k] + P[c + k]) / 3 + SHIFT[k]), mz = Math.abs(m[2]);
+    return tiers.findIndex(({ box: B, mirror }) => m.every((v, k) => { if (k === 2 && mirror) v = mz; return v >= B.min[k] && v <= B.max[k]; }));
   };
   const parts = tiers.map(() => []), restI = [];
   for (let t = 0; t < I.length / 3; t++) (parts[tierOf(t)] || restI).push(I[3 * t], I[3 * t + 1], I[3 * t + 2]);
   const [restS, err] = MeshoptSimplifier.simplify(Uint32Array.from(restI), P, 3, 0, error, ['ErrorAbsolute', 'LockBorder']);
-  const outS = [restS, ...parts.map((idx, i) => idx.length ? MeshoptSimplifier.simplify(Uint32Array.from(idx), P, 3, 0, Math.min(error, tiers[i].error), ['ErrorAbsolute', 'LockBorder'])[0] : new Uint32Array(0))];
+  // a tier with `normals` (a weight) also keeps the field's vertex normals: the simplifier counts the turn of the normal (times the weight, in cm per unit vector) as error, so a
+  // large triangle is not left where the normals turn across it (the flat patches with hard edges that a position error alone leaves on a gently curved skin)
+  const fieldNormal = (v, out) => {
+    const x = P[v * 3] + SHIFT[0], y = P[v * 3 + 1] + SHIFT[1], z = P[v * 3 + 2] + SHIFT[2], h = 0.03;
+    const nx = sd0(x + h, y, z) - sd0(x - h, y, z), ny = sd0(x, y + h, z) - sd0(x, y - h, z), nz = sd0(x, y, z + h) - sd0(x, y, z - h), l = Math.hypot(nx, ny, nz) || 1;
+    out[v * 3] = nx / l; out[v * 3 + 1] = ny / l; out[v * 3 + 2] = nz / l;
+  };
+  const simplifyTier = (idx, tier) => {
+    const ix = Uint32Array.from(idx), e = Math.min(error, tier.error);
+    if (!tier.normals) return MeshoptSimplifier.simplify(ix, P, 3, 0, e, ['ErrorAbsolute', 'LockBorder'])[0];
+    const NA = new Float32Array(P.length), done = new Uint8Array(P.length / 3);
+    for (const v of ix) if (!done[v]) { done[v] = 1; fieldNormal(v, NA); }
+    const w = tier.normals;
+    return MeshoptSimplifier.simplifyWithAttributes(ix, P, 3, NA, 3, [w, w, w], null, 0, e, ['ErrorAbsolute', 'LockBorder'])[0];
+  };
+  const outS = [restS, ...parts.map((idx, i) => idx.length ? simplifyTier(idx, tiers[i]) : new Uint32Array(0))];
   const simple = new Uint32Array(outS.reduce((n, a) => n + a.length, 0)); let at = 0; for (const a of outS) { simple.set(a, at); at += a.length; }
   // The simplifier can leave two triangles on the same three vertices facing opposite ways (a sliver of zero volume folded onto itself, where a thin
   // part of the skin is thinner than the error): the edges of the pair are then used twice in each direction. Both are taken out (they enclose nothing).

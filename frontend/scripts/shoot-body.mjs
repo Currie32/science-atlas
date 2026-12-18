@@ -25,6 +25,8 @@ const V = {
   // the hand and foot review (6s5): the left hand hangs at z 34-39 with its palm toward the thigh (-z), the thumb forward (-x); the left foot is at z 7.2, toes toward -x
   handback: [[0, 82, 76], [0, 75, 36.5]], handpalm: [[-20, 66, 17], [0, 74, 37]], handthumb: [[-42, 77, 36.5], [0, 75, 36.5]], handpinky: [[42, 77, 36.5], [0, 75, 36.5]], handtips: [[-8, 47, 38], [0, 68, 36.5]],
   handclose: [[-28, 70, 54], [0, 70, 36.5]],
+  // 6s24: the back of the hand straight on, close, and the top of the foot straight above the toes
+  handbackc: [[0, 80, 54], [0, 80, 36.5]], toetopc: [[-20, 18, 7.2], [-19, 1.6, 7.2]],
   // 6s14: the thumb's tip and nail from the front and a little outside, close
   thumbtip: [[-17, 73.5, 40], [-5, 72, 36]],
   foottop: [[-26, 52, 12], [-9, 2, 7.2]], footinner: [[-60, 3.2, 0.2], [-6, 3.4, 4.5]], footouter: [[-9, 7, 52], [-9, 4, 7.2]], footfront: [[-52, 12, 8], [-14, 3, 7.2]], footback: [[40, 10, 14], [2, 4, 7.2]],
