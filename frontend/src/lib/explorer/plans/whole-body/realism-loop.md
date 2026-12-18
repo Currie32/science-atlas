@@ -44,6 +44,16 @@ The owner (15 Dec 2026, chat): "Update the plan and handoff to continue trying t
 ## Review log
 (Newest first. Each entry: date, run, the shots folder, the ranked faults, the steps made from them.)
 
+### 18 Dec 2026, review 4, third scheduled run (body `body.d241f914c1`, after 6s16 to 6s21)
+Shots: `.claude/worktrees/checks/shots/r5/r-<view>.png` (all 105 views of `shoot-body.mjs`, see-through) and `s-<view>.png` (37 views, solid with the brain hidden), looked at in region montages (`m/`; git-ignored). `r-chest3q` came out blank (a shot flake: the same view was fine in the short check; take it again). Ranked faults:
+1. D. **No V from the armpits to the waist from behind** (`back`, `backclose`, `backrakeup`): as before; the owner question `body-build`.
+2. D. **The front of the abdomen** (`front`, `abdomen`, `chest`, `side3q`, solid views): the rectus a narrow column of small lumps (the pads only z 0.8 to 3.2) with two hard, near-straight lines down to the groin (the panel's outer edge and 6s20's outer strip side by side, running to the pubis); a lump at the front of each hip above the groin. → **6s22**.
+3. C. **The face in the solid view** (`s-face`): the eyes torn, jagged hollows, the mouth and cheeks faceted; soft and acceptable through the see-through skin (`face`, `face3q`, `profile`).
+4. C. The slot under the crotch still a slit over its top 8 cm (`crotchup`, `s-crotchup`; known after 6s21).
+5. C. Facets on the back of the hand (`handback`, `s-handback`) and the toes blocky (`s-toeclose`, `s-footside3q`): known.
+6. C. The olecranon a soft knob (`elbowback`, `bellyprofile`) and the knee's soft lines (`kneefront`): known.
+Not worse than before: the shoulders after 6s19, the profile after 6s20, the legs and the inner knee after 6s21, the back, the head through the skin.
+
 ### 18 Dec 2026, short check, second scheduled run (body `body.d54c781d77`, after 6s16, 6s17 and 6s18)
 Shots: `.claude/worktrees/checks/shots/r4/r-<view>.png` (10 views: `front`, `back`, `backrakeup`, `chest`, `chest3q`, `shoulder`, `sideclose`, `crotchup`, `kneeinner`, `handback`; git-ignored). Review 3's list still stands, re-ranked:
 1. D. **No V from the armpits to the waist from behind** (`back`, `backrakeup`): the trunk reads as a box, as wide at the waist as under the arms. The cause is the figures: the ANSUR II mean waist (32.64 at the navel) is wider than the mean chest (28.94 at the nipples). An owner decision: question `body-build` in `tracker.json`.
