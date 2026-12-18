@@ -618,6 +618,29 @@ describe('body outline: the torso of step 6s4 (surface anatomy of a lean adult m
     }
     console.log('flank: ' + report.join('; '));
   }, 120000);
+  it('6s20: the front of the trunk in profile is one smooth line: the silhouette from the side (the frontmost point over z 0 to 12, every 0.5 cm in y from 100 to 128) never drops more than 0.4 cm in 1 cm under the pectoral, has no notch over 0.12 cm between y 101 and 119 (a dip below the line between its neighbours 1 cm above and below), and the front is not hollow under the pectoral by more than 2 cm (before: it dropped 0.78 cm in 1 cm at y 124 to 123, the notch at y 112 was 0.19 cm, the front at y 121 was 12.35 cm forward against 14.7 at the nipples, a hollow of 2.4 cm)', () => {
+    const front = (y, z) => {
+      let x = -25; while (x < 0 && sd(x, y, z) > 0) x += 0.25;
+      if (x >= 0) return -Infinity;
+      let a = x - 0.25, b = x; for (let k = 0; k < 20; k++) { const m = (a + b) / 2; if (sd(m, y, z) > 0) a = m; else b = m; }
+      return -(a + b) / 2;
+    };
+    const sil = new Map();
+    for (let y = 99.5; y <= 132.0001; y += 0.5) { let m = -Infinity; for (let z = 0; z <= 12; z++) m = Math.max(m, front(y, z)); sil.set(Math.round(y * 2) / 2, m); }
+    let drop = 0, dropAt = 0, notch = 0, notchAt = 0;
+    for (let y = 100.5; y <= 128.0001; y += 0.5) { const d = sil.get(y) - sil.get(y - 1); if (d > drop) { drop = d; dropAt = y; } }
+    for (let y = 101; y <= 119.0001; y += 0.5) { const n = (sil.get(y - 1) + sil.get(y + 1)) / 2 - sil.get(y); if (n > notch) { notch = n; notchAt = y; } }
+    let pec = 0; for (let y = 126; y <= 132; y += 0.5) pec = Math.max(pec, sil.get(y));
+    let hollow = 0; for (let y = 117; y <= 125; y += 0.5) hollow = Math.max(hollow, pec - sil.get(y));
+    console.log(`front in profile: largest drop in 1 cm ${drop.toFixed(3)} at y ${dropAt}, deepest notch ${notch.toFixed(3)} at y ${notchAt}, pectoral ${pec.toFixed(2)}, hollow under it ${hollow.toFixed(2)}`);
+    expect(drop, `the front drops ${drop.toFixed(2)} cm in 1 cm at y ${dropAt}`).toBeLessThan(0.4);
+    expect(notch, `a notch of ${notch.toFixed(2)} cm at y ${notchAt}`).toBeLessThan(0.12);   // (now 0.10; the grooves across the inner part of each rectus are kept at 0.16 to 0.21 cm as before, so the limit is 0.12, not 0.1)
+    expect(hollow, `the front is ${hollow.toFixed(2)} cm behind the pectoral's fullest point under it`).toBeLessThan(2.0);
+    // the rectus' bellies and their intersections still show from the front: along z 2 and 4 the front has a dip of at least 0.03 cm at one of the intersections (y 116, 112 or 108.6)
+    let groove = 0;
+    for (const z of [1.5, 2, 3]) for (const y of [116, 112, 108.6]) groove = Math.max(groove, (front(y - 1, z) + front(y + 1, z)) / 2 - front(y, z));
+    expect(groove, 'a groove at an intersection, seen from the front').toBeGreaterThan(0.14);
+  }, 120000);
   it('the erector columns are fullest in the loin and fade upward (step 6s12): the column stands higher over the furrow at y 108 than at y 124, and both stand out of the furrow; the furrow is deeper in the loin than over the thoracic spine', () => {
     const over = y => Math.max(back(y, 4), back(y, 5)) - back(y, 0);
     expect(over(108), 'loin').toBeGreaterThan(1.8);

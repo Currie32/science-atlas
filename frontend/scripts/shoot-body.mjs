@@ -69,6 +69,8 @@ const V = {
   toefront: [[-46, 6.5, 6.5], [-24, 1.4, 6.5]], toeouter: [[-26, 3.5, 24], [-24, 1.3, 6.5]],
   // 6s16: the left flank from straight outside at waist height (the arm is out of the way only a little: the view looks along z), and from the side-back, close
   flank: [[0, 108, 150], [0, 108, 0]], flankb: [[60, 108, 125], [0, 108, 14]], flankf: [[-60, 108, 125], [0, 108, 14]],
+  // 6s20: the front of the trunk in profile: the left side of the belly at y 115 from the side and a little in front, close (the pectoral's lower border and the rectus' notches)
+  bellyside: [[-30, 116, 70], [-12, 114, 8]], bellyprofile: [[0, 116, 70], [-10, 114, 8]],
   crotchup: [[-70, 66, 0], [0, 86, 0]], crotchupb: [[70, 66, 0], [0, 86, 0]], crotchside: [[0, 86, 60], [0, 86, 0]], crotchlow: [[-90, 50, 3], [0, 86, 0]],
 };
 const names = (process.env.VIEWS || Object.keys(V).join(',')).split(',');
