@@ -5,10 +5,46 @@
 import { describe, it, expect } from 'vitest';
 import { Buffer } from 'node:buffer';
 import { bodyFrame, bodySd } from '../../kit/body.js';
-import { skinMesh, banded, BAND, BOX, SLAB } from './skin.js';
+import { skinMesh, banded, BAND, BOX, SLAB, FACE_TIERS, LIMB_TIERS } from './skin.js';
 
 const frame = bodyFrame();
 const skin = skinMesh(frame);
+
+// 6s24: how true the shading is. A triangle's pixels get the corners' normals blended, so the picture is right when the blend is near the field's own normal. For each triangle of a
+// region the blend is taken at the middle and at the three edge middles and the worst angle to the field's normal there is kept. Returns { n, share10 (of the triangles, the share
+// with that worst angle over 10 degrees), median }. The hand's back: the triangles whose own normal points to the back (the hand's local c < 0) over the palm (0.3 to 9.8 cm from the
+// wrist along the hand, within the breadth); the tops of the toes: from 18 cm in front of the heel, 1 cm and more above the floor, facing up.
+function shading(mesh, region) {
+  const P = mesh.position, N = mesh.normal, I = mesh.index, H = frame.pieces.hand, Fp = frame.pieces.foot, errs = [];
+  const fieldN = (x, y, z) => {
+    const h = 0.03, a = [bodySd(x + h, y, z, frame) - bodySd(x - h, y, z, frame), bodySd(x, y + h, z, frame) - bodySd(x, y - h, z, frame), bodySd(x, y, z + h, frame) - bodySd(x, y, z - h, frame)], l = Math.hypot(...a);
+    return a.map(v => v / l);
+  };
+  for (let t = 0; t < I.length; t += 3) {
+    const v = [I[t] * 3, I[t + 1] * 3, I[t + 2] * 3];
+    const c = [0, 1, 2].map(k => (P[v[0] + k] + P[v[1] + k] + P[v[2] + k]) / 3);
+    const nf = [0, 1, 2].map(k => N[v[0] + k] + N[v[1] + k] + N[v[2] + k]);
+    let inside = false;
+    if (region === 'handBack') {
+      const az = Math.abs(c[2]), dy = c[1] - H.o[1], dz = az - H.o[2], A = dy * H.u[1] + dz * H.u[2], B = c[0] - H.o[0], C = dy * H.w[1] + dz * H.w[2];
+      const nc = (nf[1] * H.w[1] + (c[2] >= 0 ? 1 : -1) * nf[2] * H.w[2]) / Math.hypot(...nf);
+      inside = A > 0.3 * H.s && A < 9.8 * H.s && Math.abs(B) < H.HB / 2 + 0.2 && C < 0 && nc < -0.3 && c[1] > 40;
+    } else {
+      const f = Fp.heelX - c[0];
+      inside = c[1] > 1.0 && c[1] < 12 && f > 18 * Fp.s && f < Fp.FL + 3 && Math.abs(Math.abs(c[2]) - Fp.z0) < 9 * Fp.s && nf[1] / Math.hypot(...nf) > 0.3;
+    }
+    if (!inside) continue;
+    let worst = 0;
+    for (const w of [[1 / 3, 1 / 3, 1 / 3], [0.5, 0.5, 0], [0, 0.5, 0.5], [0.5, 0, 0.5]]) {
+      const p = [0, 1, 2].map(k => w[0] * P[v[0] + k] + w[1] * P[v[1] + k] + w[2] * P[v[2] + k]);
+      const n = [0, 1, 2].map(k => w[0] * N[v[0] + k] + w[1] * N[v[1] + k] + w[2] * N[v[2] + k]), q = fieldN(...p);
+      worst = Math.max(worst, Math.acos(Math.min(1, (n[0] * q[0] + n[1] * q[1] + n[2] * q[2]) / Math.hypot(...n))) * 180 / Math.PI);
+    }
+    errs.push(worst);
+  }
+  errs.sort((a, b) => a - b);
+  return { n: errs.length, share10: errs.filter(e => e > 10).length / errs.length, median: errs[Math.floor(errs.length / 2)] };
+}
 
 describe('Body skin mesh', () => {
   it('is closed: every edge is in exactly two triangles, once in each direction (no crack, no double skin)', () => {
@@ -65,6 +101,13 @@ describe('Body skin mesh', () => {
     }
     expect(near).toBeGreaterThan(50);
     expect(n).toBe(60000); expect(SLAB % 0.25).toBe(0);
+  });
+  it('6s24: the back of the hand and the tops of the toes are shaded true: the corners\' normals blended over a triangle stay within 10 degrees of the field\'s own normal for all but a few of the triangles (before: 17.7 % on the hand\'s back, 61.4 % on the toes\' tops, median 5.7 and 12.6 degrees; the simplifier counted position only, so large triangles lay where the normal turns), and the tiers are there', () => {
+    expect(LIMB_TIERS.length).toBeGreaterThan(0); expect(FACE_TIERS.length).toBeGreaterThan(0);
+    const hand = shading(skin, 'handBack'), toes = shading(skin, 'toeTops');
+    expect(hand.n).toBeGreaterThan(500); expect(toes.n).toBeGreaterThan(1500);   // (before: 389 and 872 triangles)
+    expect(hand.share10, 'the hand\'s back').toBeLessThan(0.04); expect(hand.median).toBeLessThan(3.5);
+    expect(toes.share10, 'the toes\' tops').toBeLessThan(0.2); expect(toes.median).toBeLessThan(5);
   });
   it('the same input gives the same bytes', () => {
     const again = skinMesh(frame);

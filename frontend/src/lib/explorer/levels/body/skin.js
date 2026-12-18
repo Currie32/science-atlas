@@ -35,8 +35,8 @@ export const FACE_TIERS = [
 // vector, of the turn of the normal in its error): it keeps small triangles where the normal turns and takes the flat parts as large ones. `mirror` takes the box on |z| (both hands, both feet).
 // The back of the hand: z of the hand's back half (the palm and its fingers stay as before); the toes: the front of the foot from the first joints.
 export const LIMB_TIERS = [
-  { box: { min: [-8, 73.5, 35.3], max: [8, 88.5, 46] }, mirror: true, error: 0.043, normals: 1.0 },
-  { box: { min: [-24, -1, 0], max: [-11, 6.5, 17] }, mirror: true, error: 0.03, normals: 0.5 },
+  { box: { min: [-8, 73.5, 35.3], max: [8, 88.5, 46] }, mirror: true, error: 0.043, normals: 0.7 },
+  { box: { min: [-24, -1, 0], max: [-11, 6.5, 17] }, mirror: true, error: 0.043, normals: 0.8 },
 ];
 
 // The field with its far part left out: in a block of BLOCK cm the field is evaluated once at the block's centre, and when that is farther
