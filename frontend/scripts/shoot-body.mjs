@@ -44,6 +44,8 @@ const V = {
   headback: [[60, 165, 0], [0, 165, 0]], headtop: [[-25, 235, 5], [0, 165, 0]],
   // 6s6: the head from the body's right side, from behind and to the left, from in front and above, from behind and above, and the whole head from a little farther
   headsider: [[0, 165, -60], [0, 165, 0]], headback3q: [[45, 172, 45], [0, 165, 0]], headfront3q: [[-45, 190, 40], [0, 166, 0]], headfront3qr: [[-45, 168, -40], [0, 166, 0]], headback3qr: [[45, 168, -45], [0, 166, 0]], headbackhigh: [[50, 195, 0], [0, 166, 0]],
+  // 6s19: straight at the front of the left shoulder, close (the deltoid's front and the pectoral's outer end), and from in front and a little outside
+  shoulderfront: [[-45, 138, 19], [0, 138, 19]], shoulderfront3q: [[-40, 139, 38], [0, 137, 17]],
   shoulder: [[-60, 142, 70], [0, 138, 18]], shoulderside: [[0, 140, 95], [0, 138, 18]], shoulderback: [[60, 142, 70], [0, 138, 18]],
   armfront: [[-85, 110, 60], [0, 110, 30]], armside: [[0, 110, 115], [0, 110, 30]], armback: [[85, 112, 60], [0, 110, 30]],
   // 6s8: the left elbow (at about y 111, z 27) from behind, from the inner side in front of the trunk and from behind it, and from the front
