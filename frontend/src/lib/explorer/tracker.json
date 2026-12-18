@@ -249,6 +249,15 @@
       "step": "live",
       "activity": "Live 18 Dec: one broad rectus each side with one soft edge, intersections across it, a smooth lower belly. Still: the pads faint, a faint shading at the hip front",
       "updated": "18 Dec 2026"
+    },
+    {
+      "id": "p6-s23",
+      "title": "The face's surface (6s23)",
+      "plan": "plans/whole-body/6s23-face-surface.md",
+      "summary": "Up close the eyes are jagged hollows and the chin and cheeks show flat facets; the Adam's apple is a long ridge. Find the cause (the reliefs, the grid or the simplifier) and make the face smooth with almond eyes between soft lids.",
+      "step": "building",
+      "activity": "Building: the face smooth up close (almond eyes between soft lids, no facets on the chin and cheeks)",
+      "updated": "18 Dec 2026"
     }
   ],
   "queue": [
@@ -280,14 +289,6 @@
       "title": "The body realism loop",
       "summary": "Owner 15 Dec: keep making the body look realistic. After 6s5b, 6s6 and 6s7, each run reviews the whole body from every side, logs the faults and turns the worst into small steps (6s8, 6s9, ...) until nothing looks unrealistic. Before the chest organs.",
       "plan": "plans/whole-body/realism-loop.md"
-    },
-    {
-      "id": "p6-s23",
-      "parent": "p6",
-      "area": "explore",
-      "title": "The face's surface (6s23)",
-      "plan": "plans/whole-body/6s23-face-surface.md",
-      "summary": "Up close the eyes are jagged hollows and the chin and cheeks show flat facets; the Adam's apple is a long ridge. Find the cause (the reliefs, the grid or the simplifier) and make the face smooth with almond eyes between soft lids."
     },
     {
       "id": "p6-e",
