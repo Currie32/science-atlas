@@ -1051,16 +1051,15 @@ const TORSO_RELIEF = [
   // outside the frontmost line of the side view (z 3), so the profile keeps its round turn)
   { side: 'F', poly: [123.3, 4.2, 123.6, 8.0, 125.0, 11.6, 126.4, 14.0, 125.2, 14.4, 124.0, 12.0, 122.6, 8.6, 122.3, 4.2], w: 1.4, h: -0.4, dome: 0 },
   { side: 'F', poly: [133.0, 6.0, 134.0, 11.0, 131.6, 15.8, 127.0, 13.6, 124.4, 10.6, 124.0, 6.5], w: 5.0, h: 0.7, dome: 0.5 },   // (6s20: h 0.7 and its outer end 0.8 cm out (was 0.5 and 15.0): the thinner main sheet had taken 0.2 cm off the chest's breadth, 28.10 again and the fullest point 14.74 as before)
-  // rectus abdominis: two panels each side of the linea alba, from the costal margin to the pubis
-  { side: 'F', poly: [120.4, 1.0, 120.0, 5.2, 112.0, 6.4, 102.0, 6.0, 94.0, 5.2, 91.6, 3.6, 91.0, 1.0], w: 2.4, h: 0.5, dome: 0.5 },
-  // the muscle bellies between the tendinous intersections (the top pair under the pectorals is smaller; the bands differ a little)
-  // (6s20: the intersections were notches of 0.19 cm in the profile at y 112. Now the blocks are only the inner part of each rectus (z 0.8 to 3.2, w 1.6, h 0.35) and a continuous outer strip (the next one, z 2.8 to 6,
-  // w 3.6, h 0.7, running down to y 98 with its end spread out) stands as high as their crests: the profile, the frontmost point over z, follows the strip (notch 0.10 cm), and from the front the
-  // grooves cross the inner part of each rectus, deepest by the linea alba, 0.16 to 0.21 cm, as before)
-  { side: 'F', poly: [119.6, 0.8, 119.7, 3.2, 116.4, 3.2, 116.2, 0.8], w: 1.6, h: 0.35, dome: 0.4 },
-  { side: 'F', poly: [115.4, 0.8, 115.5, 3.2, 112.6, 3.2, 112.5, 0.8], w: 1.6, h: 0.35, dome: 0.4 },
-  { side: 'F', poly: [111.6, 0.8, 111.7, 3.2, 108.7, 3.2, 108.5, 0.8], w: 1.6, h: 0.35, dome: 0.4 },
-  { side: 'F', poly: [119.8, 2.8, 119.8, 4.6, 118.4, 5.4, 114.0, 6.0, 110.2, 6.3, 98.0, 5.8, 98.0, 2.8], w: 3.6, h: 0.7, dome: 0.4 },
+  // rectus abdominis (6s22): one broad, gently domed panel each side of the linea alba, with ONE soft outer border (the linea semilunaris), from the costal margin to the pubis
+  { side: 'F', poly: [121.8, 0.8, 121.6, 5.0, 119.6, 8.0, 116.0, 8.6, 112.0, 8.3, 108.0, 7.8, 105.7, 7.4, 103.0, 6.4, 102.6, 4.6, 102.6, 0.8], w: 3.0, h: 0.5, dome: 0.3 },
+  { side: 'F', poly: [120.8, 3.0, 120.4, 8.0, 112.0, 8.6, 105.7, 8.0, 103.0, 6.6, 102.6, 3.0], w: 5.0, h: 0.16, dome: 0 },
+  // the lower belly under the navel: a low, soft swell with no edge of its own (the panel's border fades out above it)
+  { side: 'F', poly: [102.8, 0.8, 102.4, 5.6, 99.0, 5.4, 95.0, 4.2, 93.4, 2.8, 93.2, 0.8], w: 4.0, h: 0.5, dome: 0.3 },
+  // the tendinous intersections: three soft grooves across the panel, deepest by the linea alba and fading outward (a wedge: the dent's tip is at its outer end)
+  { side: 'F', poly: [116.55, 0.8, 115.9, 4.8, 115.25, 0.8], w: 1.0, h: -0.2, dome: 0 },
+  { side: 'F', poly: [112.7, 0.8, 112.05, 4.8, 111.4, 0.8], w: 1.0, h: -0.2, dome: 0 },
+  { side: 'F', poly: [109.25, 0.8, 108.6, 4.8, 107.95, 0.8], w: 1.0, h: -0.2, dome: 0 },
   // latissimus dorsi: a broad sheet from the lower back up to the armpit (its edge shows as the flare under the arm)
   { side: 'B', poly: [134.4, 14.0, 130.4, 12.0, 127.0, 8.4, 125.0, 8.0, 116.0, 8.0, 109.0, 9.0, 106.4, 11.0, 106.8, 13.2, 116.0, 14.0, 124.0, 14.4], w: 5.0, h: 1.2, dome: 0.5 },
   // the shoulder blade (the muscles over it), the erector muscles beside the spine
@@ -1078,7 +1077,7 @@ const TORSO_MUSCLES = [
 const PEC = [134.0, 13.0], LAT = [135.0, 13.0];
 const TORSO_RIDGES = [
   // pectoralis major: a fan of fibres from the collarbone and the breastbone to the arm
-  { side: 'F', P: [101.0, 12.4, 104.0, 14.4, 106.2, 15.0], r: 2.6, h: 0.1, k: 2.2 },   // iliac crest (front part)
+  { side: 'F', P: [101.0, 12.4, 104.0, 14.4, 106.2, 15.0], r: 2.6, h: [-0.3, 0.12], k: 1.8 },   // iliac crest (front part)
   { side: 'B', P: [106.2, 15.0, 105.4, 12.0, 103.0, 8.0, 100.4, 5.2], r: 2.6, h: 0.08, k: 2.2 },   // (back part, to the back of the pelvis)
   // serratus anterior: three finger-like slips on the side of the ribs, under the lower border of the pectoral muscle
   { side: 'F', P: [124.8, 13.4, 121.8, 12.4], r: 1.3, h: 0.06, k: 0.9 },

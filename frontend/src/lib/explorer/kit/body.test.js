@@ -641,6 +641,38 @@ describe('body outline: the torso of step 6s4 (surface anatomy of a lean adult m
     for (const z of [1.5, 2, 3]) for (const y of [116, 112, 108.6]) groove = Math.max(groove, (front(y - 1, z) + front(y + 1, z)) / 2 - front(y, z));
     expect(groove, 'a groove at an intersection, seen from the front').toBeGreaterThan(0.14);
   }, 120000);
+  // Step 6s22: the front of the abdomen. The depth of the front of the skin (cm in front of the centre plane) at height y and distance z from the midline, found to 0.0001 cm
+  const depthAt = (y, z) => {
+    let x = -25; while (x < 0 && sd(x, y, z) > 0) x += 0.25;
+    if (x >= 0) return NaN;
+    let a = x - 0.25, b = x; for (let k = 0; k < 22; k++) { const m = (a + b) / 2; if (sd(m, y, z) > 0) a = m; else b = m; }
+    return -(a + b) / 2;
+  };
+  it('6s22: each rectus is a broad panel: along z at y 110 and 114 the front turns down (the steepest fall of the front over z 2 to 11, in 0.5 cm) at z 7 or more (before: z 6.5 at y 110 and z 6.25 at y 114, a strip a third of the belly wide)', () => {
+    const border = y => { let best = 0, at = 0; for (let z = 2; z <= 11; z += 0.25) { const s = (depthAt(y, z) - depthAt(y, z + 0.5)) / 0.5; if (s > best) { best = s; at = z + 0.25; } } return at; };
+    for (const y of [110, 114]) { const z = border(y); expect(z, `the outer border at y ${y} is at z ${z.toFixed(2)}`).toBeGreaterThanOrEqual(7); }
+  }, 60000);
+  it('6s22: the rectus has one soft edge and no seam: along the horizontal sections at y 110, 106, 102 and 98, outside the linea alba (z 0 to 1; to 2.5 at y 106, the navel) the front turns by under 20 degrees between neighbouring centimetres (the mean angle of the 1 cm before against the 1 cm after, every 0.25 cm; before: 43.8 at y 110 (z 3, the strip\'s edge, with the panel\'s edge 4 cm further out as a second turn of 20), 29.9 at y 106, 31.2 at y 102 and 30.8 at y 98)', () => {
+    const report = [];
+    for (const y of [110, 106, 102, 98]) {
+      const d = []; for (let z = 0; z <= 14.0001; z += 0.25) d.push(depthAt(y, z));
+      const r = []; for (let i = 0; i + 1 < d.length; i++) r.push(Math.atan2(d[i + 1] - d[i], 0.25) * 180 / Math.PI);
+      let worst = 0, at = 0;
+      for (let i = 4; i + 4 < r.length; i++) {
+        const z = i * 0.25; if (z < (y === 106 ? 2.5 : 1)) continue;
+        const turn = Math.abs((r[i] + r[i + 1] + r[i + 2] + r[i + 3]) / 4 - (r[i - 1] + r[i - 2] + r[i - 3] + r[i - 4]) / 4);
+        if (turn > worst) { worst = turn; at = z; }
+      }
+      report.push(`y ${y}: ${worst.toFixed(1)} at z ${at}`);
+      expect(worst, `the front turns ${worst.toFixed(1)} degrees in 1 cm at y ${y}, z ${at}`).toBeLessThan(20);
+    }
+    console.log('abdomen sections, largest turn: ' + report.join('; '));
+  }, 60000);
+  it('6s22: the tendinous intersections still show, deepest by the linea alba and shallower outward: at y 112 the front at z 1, 2 and 3 is at least 0.12 cm behind the mean of the front 1.2 cm above and below, and at z 5 it is 0.1 cm shallower than at z 2 (now 0.17, 0.22, 0.22 and 0.01)', () => {
+    const dip = z => (depthAt(112.05 - 1.2, z) + depthAt(112.05 + 1.2, z)) / 2 - depthAt(112.05, z);
+    for (const z of [1, 2, 3]) expect(dip(z), `groove depth at z ${z}: ${dip(z).toFixed(2)}`).toBeGreaterThan(0.12);
+    expect(dip(2) - dip(5), 'fades outward').toBeGreaterThan(0.1);
+  }, 60000);
   it('the erector columns are fullest in the loin and fade upward (step 6s12): the column stands higher over the furrow at y 108 than at y 124, and both stand out of the furrow; the furrow is deeper in the loin than over the thoracic spine', () => {
     const over = y => Math.max(back(y, 4), back(y, 5)) - back(y, 0);
     expect(over(108), 'loin').toBeGreaterThan(1.8);
