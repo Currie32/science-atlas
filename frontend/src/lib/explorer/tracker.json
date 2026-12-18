@@ -273,8 +273,8 @@
       "title": "An average man's torso, no six-pack (6s25)",
       "plan": "plans/whole-body/6s25-average-torso.md",
       "summary": "Owner 18 Dec: keep the average man's measurements and remove the six pack. Soften the trunk's relief to an average man's: a smooth soft belly, soft pectorals with no hard border, no serratus, a soft back.",
-      "step": "building",
-      "activity": "Building: an average man's torso, no six-pack",
+      "step": "merged",
+      "activity": "Merged 18 Dec: an average man's torso, no six-pack; full check running",
       "updated": "18 Dec 2026"
     },
     {
