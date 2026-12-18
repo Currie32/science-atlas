@@ -731,9 +731,7 @@ const LEG_ROWS = [
   // 6s21: the inner thighs part in an inverted V that opens steadily from the crotch (the narrowest gap across the midline: 1.6 cm at y 82, 2.8 at 74, 3.5 at 66, 4.0 at 60; it was two walls 1.4 to 1.6 cm apart from y 83 to 77
   // and 2.1 to 2.4 from y 74 to 62). The inner edge (2nd number) is the loft's own; the torso's blend (to y 77), the adductors and the inner hamstring bulk also pull the surface in, so the rows are fitted
   // against the gap measured on the skin (kit/body.test.js, 6s21). The outer edge is a little wider from y 81 to 72 to keep the upper thigh's girth (the inner wall moved out).
-  [89, 0.0, 8.8, 16.6, -9.6, 12.4, 2.3], [86, 0.4, 8.7, 16.6, -9.8, 12.3, 2.3], [83.5, 0.935, 8.70, 16.50, -10.00, 11.60, 2.3], [81, 1.294, 8.63, 16.80, -10.21, 11.46, 2.3], [78, 1.515, 8.50, 16.55, -10.15, 11.05, 2.3],
-  [75, 1.412, 8.38, 16.15, -9.85, 10.50, 2.3], [72, 1.623, 8.30, 15.70, -9.40, 9.90, 2.3], [68, 2.284, 8.17, 14.60, -8.60, 8.77, 2.3],
-  [64, 2.818, 8.03, 13.90, -7.80, 7.87, 2.3], [60, 2.796, 7.90, 13.30, -7.00, 7.20, 2.25], [57, 2.540, 7.84, 12.76, -6.28, 6.48, 2.25],
+  [89, 0.0, 8.8, 16.6, -9.6, 12.4, 2.3], [86, 0.4, 8.7, 16.6, -9.8, 12.3, 2.3], /*FITROWS*/[83.5, 0.900, 8.70, 16.50, -10.00, 11.60, 2.3], [81, 0.930, 8.63, 16.90, -10.21, 11.46, 2.3], [78, 0.930, 8.50, 16.70, -10.15, 11.05, 2.3], [75, 1.190, 8.38, 16.30, -9.85, 10.50, 2.3], [72, 1.732, 8.30, 15.85, -9.40, 9.90, 2.3], [68, 2.461, 8.17, 14.60, -8.60, 8.77, 2.3], [64, 2.916, 8.03, 13.90, -7.80, 7.87, 2.3], [60, 2.818, 7.90, 13.30, -7.00, 7.20, 2.25], [57, 2.515, 7.84, 12.76, -6.28, 6.48, 2.25]/*ENDFIT*/,
   [55, 2.5, 7.8, 12.4, -5.8, 6.0, 2.2], [51, 2.9, 7.7, 12.1, -5.4, 5.5, 2.2],
   [48, 2.5, 7.6, 12.5, -5.3, 5.5, 2.2], [45, 2.6, 7.6, 12.4, -5.0, 5.6, 2.2],
   [41, 3.0, 7.6, 12.1, -4.8, 6.0, 2.2], [36, 3.6, 7.6, 11.6, -4.9, 7.4, 2.2], [32, 3.6, 7.5, 11.6, -4.6, 7.0, 2.2], [27, 3.3, 7.45, 11.8, -4.3, 5.9, 2.2],
@@ -1231,6 +1229,7 @@ export function bodyFrame(params = {}) {
 }
 
 // The signed distance (negative inside) from (x, y, z) to the body outline, in cm. frame = bodyFrame(...). Symmetric in z.
+const CROTCH_SLOT = [1.0, 76.5, 20.0, 8.2, 1.42, 0.8];   /*SLOTPARAMS*/
 export function bodySd(x, y, z, frame) {
   const P = frame.pieces, s = frame.scale, az = z < 0 ? -z : z;
   // the head and the neck (above the chin's reach)
@@ -1259,6 +1258,7 @@ export function bodySd(x, y, z, frame) {
     if (y < 15 * s) for (const h of P.foot.hollows) leg = smax(leg, -ellipsoid(P.foot.heelX - x, y, Math.abs(az - P.foot.z0), h[0], h[1], h[2], h[3], h[4], h[5]), 2.4 * s);
   }
   d = smin(d, leg, 4.5 * s);
+  if (y < 88 * s) d = smax(d, -ellipsoid(x, y, az, CROTCH_SLOT[0] * s, CROTCH_SLOT[1] * s, 0, CROTCH_SLOT[2] * s, CROTCH_SLOT[3] * s, CROTCH_SLOT[4] * s), CROTCH_SLOT[5] * s);   /*SLOT*/
   // the arm, then the hand (palm, thumb, four fingers)
   let arm = armSd(x, y, az, P.arm);
   if (y < P.hand.yTop) arm = smin(arm, handSd(x, y, az, P.hand), 1.6 * s);
