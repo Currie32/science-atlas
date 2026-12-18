@@ -728,9 +728,10 @@ const LEG_ROWS = [
   // at y 89 printed a line of sudden curvature there (the surface turned 13 degrees per cm after running straight for 2 cm)
   [103, 7.0, 8.26, 8.8, 0.74, 2.06, 2.3], [101, 6.2, 9.0, 10.5, -1.52, 4.32, 2.3], [99, 5.1, 9.0, 12.37, -3.99, 6.79, 2.3], [97, 4.4, 9.0, 13.89, -6.01, 8.81, 2.3],
   [95, 3.7, 9.0, 15.08, -7.58, 10.38, 2.3], [93, 2.8, 9.0, 15.92, -8.7, 11.5, 2.3], [91, 1.4, 9.0, 16.43, -9.38, 12.18, 2.3],
-  [89, 0.0, 8.8, 16.6, -9.6, 12.4, 2.3], [86, 0.4, 8.7, 16.6, -9.8, 12.3, 2.3], [83.5, 1.2, 8.7, 16.5, -10.0, 11.6, 2.3], [80, 1.5, 8.6, 16.5, -10.3, 11.4, 2.3], [76, 1.6, 8.4, 16.0, -10.0, 10.7, 2.3],
-  [72, 1.8, 8.3, 15.4, -9.4, 9.9, 2.3], [66, 2.3, 8.1, 14.2, -8.2, 8.2, 2.3], [60, 2.7, 7.9, 13.3, -7.0, 7.2, 2.25],
-  [55, 3.0, 7.8, 12.4, -5.8, 6.0, 2.2], [51, 2.9, 7.7, 12.1, -5.4, 5.5, 2.2],
+  [89, 0.0, 8.8, 16.6, -9.6, 12.4, 2.3], [86, 0.4, 8.7, 16.6, -9.8, 12.3, 2.3], [83.5, 0.935, 8.70, 16.50, -10.00, 11.60, 2.3], [81, 1.294, 8.63, 16.80, -10.21, 11.46, 2.3], [78, 1.515, 8.50, 16.55, -10.15, 11.05, 2.3],
+  [75, 1.412, 8.38, 16.15, -9.85, 10.50, 2.3], [72, 1.623, 8.30, 15.70, -9.40, 9.90, 2.3], [68, 2.284, 8.17, 14.60, -8.60, 8.77, 2.3],
+  [64, 2.818, 8.03, 13.90, -7.80, 7.87, 2.3], [60, 2.796, 7.90, 13.30, -7.00, 7.20, 2.25], [57, 2.540, 7.84, 12.76, -6.28, 6.48, 2.25],
+  [55, 2.5, 7.8, 12.4, -5.8, 6.0, 2.2], [51, 2.9, 7.7, 12.1, -5.4, 5.5, 2.2],
   [48, 2.5, 7.6, 12.5, -5.3, 5.5, 2.2], [45, 2.6, 7.6, 12.4, -5.0, 5.6, 2.2],
   [41, 3.0, 7.6, 12.1, -4.8, 6.0, 2.2], [36, 3.6, 7.6, 11.6, -4.9, 7.4, 2.2], [32, 3.6, 7.5, 11.6, -4.6, 7.0, 2.2], [27, 3.3, 7.45, 11.8, -4.3, 5.9, 2.2],
   // 6s13: the leg's lowest rows are not a pipe that runs on to y 2 inside the foot: the back stays in line with the Achilles, and from y 11 down the front runs forward and down (the front of the shin
@@ -770,11 +771,11 @@ const LEG_SOLIDS = [
   // the thigh, in front: the rectus femoris down the middle, the vastus lateralis (broad, outer), the vastus medialis (a teardrop low on the inner side)
   legOn('F', 67, 8.3, 2.6, 13, 3.0, 3.5, 1.4), legOn('F', 62, 11.0, 3.4, 13, 3.4, 3.5, 1.7), legOn('F', 54.5, 4.8, 2.5, 5.5, 2.6, 2.4, 1.5, 14), legOn('F', 53.5, 7.9, 1.6, 5.0, 2.6, 2.0, 0.9),
   // the adductors fill the inner thigh high up (the sartorius, a diagonal ridge, is left out: its pointed ends left tick marks near the groin)
-  legOn('I', 75, -0.5, 6.5, 9.0, 3.0, 2.0, 0.3),
+  legOn('I', 75, -0.5, 6.5, 9.0, 3.0, 2.0, -1.2),
   // behind: the biceps femoris (outer) and the semitendinosus and semimembranosus (inner)
-  legOn('B', 66, 11.4, 3.4, 14, 3.4, 3.5, 1.5), legOn('B', 66, 4.8, 3.6, 14, 3.4, 3.5, 1.5),
+  legOn('B', 66, 11.4, 3.4, 14, 3.4, 3.5, 1.5), legOn('B', 66, 7.0, 4.2, 15, 5.0, 3.0, 0.9),
   // the hamstring tendons either side of the hollow behind the knee
-  legOn('B', 52, 11.0, 0.9, 6.5, 0.9, 1.0, 0.8), legOn('B', 52, 4.6, 0.9, 6.5, 0.9, 1.0, 0.8),
+  legOn('B', 52, 11.0, 1.6, 6.5, 2.0, 1.6, 0.3), legOn('B', 52, 4.8, 1.6, 6.5, 2.0, 1.6, 0.3),
   // the knee: the kneecap, the patellar tendon, the tibial tuberosity, the head of the fibula, the two condyles of the thigh bone
   legOn('F', 49.6, 7.9, 1.5, 2.9, 2.7, 1.8, 0.8), legOn('F', 45.4, 7.9, 1.2, 3.2, 1.9, 1.6, 0.5), legOn('F', 42.8, 8.0, 1.3, 2.0, 1.6, 1.5, 0.5),
   legOn('O', 44.3, 0.5, 1.4, 1.5, 1.1, 1.0, 0.6), legOn('I', 50.0, 0.2, 3.4, 3.2, 1.5, 2.0, 0.4), legOn('O', 50.0, 0.8, 3.2, 3.2, 1.5, 2.0, 0.4),
@@ -785,7 +786,7 @@ const LEG_SOLIDS = [
 ];
 const LEG_CARVES = [
   // the hollows beside the patellar tendon, the hollow and the crease behind the knee, the groove of the iliotibial band down the outside
-  legCut('F', 45.8, 4.6, 1.6, 2.6, 2.2, 2.2, 0.35), legCut('F', 45.8, 11.2, 1.6, 2.6, 2.2, 2.2, 0.35), legCut('B', 48.6, 7.6, 1.6, 4.0, 2.0, 1.8, 1.0),
+  legCut('F', 45.8, 4.6, 1.6, 3.2, 3.0, 3.4, 0.2), legCut('F', 45.8, 11.2, 1.6, 2.6, 2.2, 2.2, 0.35), legCut('B', 48.6, 7.6, 1.6, 4.0, 1.6, 3.0, 0.4),
   legEl(1.5, 66, 18.6, 2.4, 16, 2.4, 2.0),
   // the fold under the buttock (back, 83 cm), the furrow between the gastrocnemius' heads
   legCut('B', 83.0, 8.5, 2.5, 2.4, 8.0, 2.6, 1.0), legCut('B', 60, 8.0, 2.0, 9, 2.4, 2.6, 0.5), legCut('B', 37, 7.4, 1.0, 7, 1.2, 1.6, 0.5),
