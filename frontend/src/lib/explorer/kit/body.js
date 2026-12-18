@@ -177,10 +177,10 @@ const FACE_RELIEF = [
   ['l', [[165.35, 1.7], [165.6, 3.0], [165.35, 4.5], [164.6, 5.2]], 1.3, -0.17],                           // the broad shallow fold over the upper lid
   ['l', [[164.5, 1.9], [165.0, 3.0], [164.9, 4.2], [164.4, 4.9]], 0.9, 0.3],                                // the convex upper lid over the globe
   ['e', 163.6, 3.3, 2.1, 3.0, -0.3],                                                                       // the orbit: a hollow between the brow and the cheek, the globe sits in it
-  ['l', [[163.75, 1.65], [164.35, 2.35], [164.65, 3.2], [164.5, 4.1], [164.05, 4.85]], 0.8, -0.32],      // the margin of the upper lid: an arc over the globe
-  ['l', [[163.75, 1.65], [163.4, 2.5], [163.3, 3.3], [163.45, 4.2], [164.05, 4.85]], 0.7, -0.2],       // the margin of the lower lid: flatter, with the corners meeting: the opening is an almond
+  ['l', [[163.75, 1.65], [164.35, 2.35], [164.65, 3.2], [164.5, 4.1], [164.05, 4.85]], 0.8, -0.32, 0],      // the margin of the upper lid: an arc over the globe
+  ['l', [[163.75, 1.65], [163.4, 2.5], [163.3, 3.3], [163.45, 4.2], [164.05, 4.85]], 0.7, -0.2, 0],       // the margin of the lower lid: flatter, with the corners meeting: the opening is an almond
   ['l', [[162.8, 2.1], [162.6, 3.2], [162.75, 4.5]], 1.0, -0.12],                                          // the soft hollow under the lower lid
-  ['l', [[166.0, 0.9], [166.4, 2.2], [166.5, 3.5], [166.0, 4.9]], 1.5, 0.32],                              // the brow ridge
+  ['l', [[166.0, 0.9], [166.4, 2.2], [166.5, 3.5], [166.0, 4.9]], 1.5, 0.32, 0],                              // the brow ridge
   ['e', 165.5, 0, 1.0, 1.3, 0.2],                                                                          // the glabella
   ['e', 164.4, 0, 1.2, 1.3, -0.47],                                                                          // the dip at the root of the nose
   ['e', 161.3, 5.0, 1.5, 1.8, 0.2],                                                                        // the cheekbone
@@ -189,7 +189,7 @@ const FACE_RELIEF = [
   ['l', [[159.8, 2.3], [158.6, 2.9], [157.4, 3.4], [156.5, 3.6]], 1.2, -0.14],  // the nasolabial fold, softly, from the wing to the mouth's corner (it fades before the jaw)
   ['l', [[158.7, 0], [157.95, 0]], 0.55, -0.2],                                                            // the philtrum
   ['l', [[F_STO + 0.02, 0], [F_STO + 0.05, 0.9], [F_STO - 0.06, 1.7], [F_STO - 0.35, F_MOUTH + 0.3]], 0.5, -0.34],   // the line of the mouth to its corner
-  ['l', [[154.35, 0], [154.4, 1.2], [154.6, 2.2]], 1.3, -0.58],                                             // the fold under the lower lip
+  ['l', [[154.5, 0], [154.55, 1.2], [154.75, 2.2]], 1.05, -0.58],                                             // the fold under the lower lip
   ['e', F_SN - 0.4, 0, 0.8, 0.8, -0.54],
   ['e', F_STO + 0.95, 0.55, 0.55, 0.9, 0.14],                                                              // the cupid's bow: the two peaks of the upper lip                                                                   // the corner under the nose, between the base of the nose and the upper lip
 ];
@@ -199,7 +199,13 @@ const FACE_RELIEF = [
 // The amplitude of each bump is set so that the ridge or groove along the line has the stated height h: the integral of (1 - t^2 / w^2)^2 over the line is 16 w / 15.
 const reliefBumps = f => {
   if (f[0] === 'e') return { c: [f[1], f[2]], r: [f[3], f[4]], h: f[5], oval: true, box: [f[1] - f[3], f[1] + f[3], f[2] - f[4], f[2] + f[4]] };
-  const P = f[1], w = f[2], sp = w / 5, dense = [];
+  const w = f[2], sp = w / 5, dense = [];
+  // the curve goes on past its two end points by ext (f[4], in widths; 0.4 if not given) along the end's direction: a sum of bumps falls to half at the last bump, a distance to a line (before) did not
+  const P = f[1].map(q => q.slice()), ext = (f[4] === undefined ? 0.4 : f[4]) * w;
+  if (ext > 0) {
+    const out = (a, b) => { const l = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1; return [a[0] + (a[0] - b[0]) / l * ext, a[1] + (a[1] - b[1]) / l * ext]; };
+    const n = P.length, head = out(P[0], P[1]), tail = out(P[n - 1], P[n - 2]); P.unshift(head); P.push(tail);
+  }
   const at = (i) => P[Math.max(0, Math.min(P.length - 1, i))];
   for (let i = 0; i < P.length - 1; i++) for (let k = 0; k < 16; k++) {
     const t = k / 16, p0 = at(i - 1), p1 = at(i), p2 = at(i + 1), p3 = at(i + 2);
@@ -213,6 +219,7 @@ const reliefBumps = f => {
     run += seg;
   }
   c.push(dense[dense.length - 1]);
+  for (let i = c.length - 1; i >= 0; i--) if (c[i][1] < 0) c.splice(i, 1);   // (the part of an end that goes over the midline is the mirror's)
   for (const q of c.slice()) if (q[1] > 1e-9 && q[1] < w) c.push([q[0], -q[1]]);   // the other side of the face (z < 0) reaches over the midline: its bumps count there too (a line that starts at z = 0 goes on)
   const ys = c.map(q => q[0]), zs = c.map(q => q[1]);
   return { c, w, a: f[3] * 15 * sp / (16 * w), box: [Math.min(...ys) - w, Math.max(...ys) + w, Math.min(...zs) - w, Math.max(...zs) + w] };
