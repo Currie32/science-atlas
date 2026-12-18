@@ -765,6 +765,41 @@ describe('the leg: sections, circumferences and surface anatomy', () => {
     expect(g2, 'the gap 2 cm under the crotch').toBeGreaterThan(0.3);
     expect(g4, 'the gap 4 cm under the crotch').toBeGreaterThan(0.5);
   });
+  it('6s21: the gap between the thighs opens steadily downward from the crotch: its narrowest width (over x, across the midline) grows with every cm from y 82 to y 60, no stretch of 4 cm stays near one width, and at y 74 it is at least 2.5 cm', () => {
+    // the inner surface at (x, y): the first z from the midline outward with the skin inside; the gap's width there is twice that. Before 6s21 the gap was 1.56 (y 82), 1.56, 1.44 (y 80), 1.40, 1.44 (y 78), 1.60, 1.88 (y 76), 2.00,
+    // 2.08 (y 74), 2.24, 2.20 (y 72), 2.12 (y 70), 2.16 (y 68), 2.24, 2.36 (y 64), 2.56 (y 62), 2.84 (y 60): two parallel walls from y 83 to y 77 (narrowing from y 82 to y 79) and a stretch of 12 cm between y 74 and y 62 that opened by 0.3 cm
+    const inner = (x, y) => { for (let z = 0; z < 12; z += 0.02) if (sd(x, y, z) < 0) return z; return 12; };
+    const gap = y => { let g = Infinity; for (let x = -12; x <= 12; x += 0.25) g = Math.min(g, 2 * inner(x, y)); return g; };
+    const g = {}; for (let y = 60; y <= 82; y += 1) g[y] = gap(y);
+    const list = Object.keys(g).map(Number).sort((a, b) => b - a).map(y => `${y}: ${g[y].toFixed(2)}`).join(', ');
+    console.log('6s21 the gap between the thighs (cm), by height: ' + list);
+    for (let y = 61; y <= 82; y++) expect(g[y] - g[y - 1], `the gap narrows going down from y ${y} (${g[y].toFixed(2)}) to y ${y - 1} (${g[y - 1].toFixed(2)}): ${list}`).toBeLessThan(0.05);
+    for (let y = 64; y <= 82; y++) expect(g[y - 4] - g[y], `the gap opens by only ${(g[y - 4] - g[y]).toFixed(2)} cm in the 4 cm from y ${y} to y ${y - 4}: ${list}`).toBeGreaterThan(0.15);
+    expect(g[74], `the gap at y 74 is ${g[74].toFixed(2)}: ${list}`).toBeGreaterThan(2.5);
+    expect(g[82], `the gap at y 82 is ${g[82].toFixed(2)}`).toBeLessThan(1.9);   // (a narrow inverted V at its top, not a wide one)
+  });
+  it('6s21: the knee has no crease or cut: round it (y 44 to 56) the surface\'s normal turns by under 36 degrees per cm on the inner and back side (from 30 degrees round from the front to the back), and under 62 anywhere (the kneecap\'s and the patellar tendon\'s own edges)', () => {
+    // the surface's normal (from the gradient of the skin's field) at points on rays from the leg's axis, every 3 degrees round and 0.5 cm up; the turn is the angle between the normals of two neighbours over the distance between them.
+    // a is measured round the axis from the back (0) through the inner side (-90) to the front (+-180). Before 6s21: on the inner back (a -33, y 51.5) 59 degrees per cm: the inner hamstring tendon was a rod 1.8 cm across standing 0.8 cm out
+    // and the hollow behind the knee cut into its flank; at the front (a 174, y 46) 103: the strip of the patellar tendon between its two hollows was a ridge 2 cm across with a sharp foot. The inner side alone is the first number.
+    const cz = y => y > F.kneeHeight ? 7.6 + 0.4 * (y - F.kneeHeight) / (F.trochanterionHeight - F.kneeHeight) : 7.2 + 0.4 * (y - 8.49) / (F.kneeHeight - 8.49);
+    const rad = (y, a) => { const c = cz(y); let lo = 0, hi = 0; while (sd(0.2 + Math.cos(a) * hi, y, c + Math.sin(a) * hi) < 0 && hi < 20) { lo = hi; hi += 0.1; } for (let k = 0; k < 22; k++) { const m = (lo + hi) / 2; if (sd(0.2 + Math.cos(a) * m, y, c + Math.sin(a) * m) < 0) lo = m; else hi = m; } return lo; };
+    const pt = (y, a) => { const r = rad(y, a), c = cz(y); return [0.2 + Math.cos(a) * r, y, c + Math.sin(a) * r]; };
+    const nrm = p => { const e = 0.02, v = [sd(p[0] + e, p[1], p[2]) - sd(p[0] - e, p[1], p[2]), sd(p[0], p[1] + e, p[2]) - sd(p[0], p[1] - e, p[2]), sd(p[0], p[1], p[2] + e) - sd(p[0], p[1], p[2] - e)], l = Math.hypot(...v); return v.map(c => c / l); };
+    const ang = (u, v) => Math.acos(Math.max(-1, Math.min(1, u[0] * v[0] + u[1] * v[1] + u[2] * v[2]))) * 180 / Math.PI;
+    const deg = Math.PI / 180, da = 3 * deg, dy = 0.5;
+    let inner = 0, innerAt = '', all = 0, allAt = '';
+    for (let y = 44; y <= 56; y += dy) for (let k = 0; k < 120; k++) {
+      const a = -Math.PI + k * da, p = pt(y, a), n = nrm(p), pa = pt(y, a + da), py = pt(y + dy, a);
+      const t = Math.max(ang(n, nrm(pa)) / Math.hypot(pa[0] - p[0], pa[2] - p[2]), ang(n, nrm(py)) / Math.hypot(py[0] - p[0], py[1] - p[1], py[2] - p[2]));
+      const at = `y ${y}, a ${Math.round(a / deg)}`;
+      if (t > all) { all = t; allAt = at; }
+      if (a >= -150 * deg && a <= -10 * deg && t > inner) { inner = t; innerAt = at; }
+    }
+    console.log(`6s21 the knee: the normal turns at most ${inner.toFixed(1)} degrees per cm on the inner and back side (${innerAt}), ${all.toFixed(1)} anywhere (${allAt})`);
+    expect(inner, `the normal turns ${inner.toFixed(1)} degrees per cm on the inner side at ${innerAt}`).toBeLessThan(36);
+    expect(all, `the normal turns ${all.toFixed(1)} degrees per cm at ${allAt}`).toBeLessThan(62);
+  }, 60000);
   it('the thigh is oval, deeper from front to back than across, and flatter on the inside than the outside', () => {
     const y = 68, cz = axisZ(y);
     expect(front(y) < -8 && back(y) > 7.5, 'depth of the thigh at 68 cm').toBe(true);
