@@ -291,6 +291,14 @@
       "plan": "plans/whole-body/realism-loop.md"
     },
     {
+      "id": "p6-s24",
+      "parent": "p6",
+      "area": "explore",
+      "title": "The hands and feet meshed smooth (6s24)",
+      "plan": "plans/whole-body/6s24-hands-feet-mesh.md",
+      "summary": "Up close the back of the hand shows large flat facets and the toes are faceted and blocky. Find the cause (the skin simplifier, as on the face in 6s23, or the grid) and mesh the hands and feet smooth within the package budget."
+    },
+    {
       "id": "p6-e",
       "parent": "p6",
       "area": "explore",
