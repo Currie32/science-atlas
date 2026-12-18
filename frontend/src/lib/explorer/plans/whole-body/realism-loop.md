@@ -38,6 +38,17 @@ The owner (15 Dec 2026, chat): "Update the plan and handoff to continue trying t
 ## Review log
 (Newest first. Each entry: date, run, the shots folder, the ranked faults, the steps made from them.)
 
+### 18 Dec 2026, review 3, scheduled run (body `body.a4625b5472`, after 6s13, 6s14 and 6s15)
+Shots: `.claude/worktrees/checks/shots/review-1218/r-<view>.png` (94 views, 1100x820, see-through; git-ignored), looked at in region montages (`m/`). Ranked faults (D = default view, C = up close, X = close-up):
+1. D. **The flanks are lumpy**: from behind the trunk's outline runs straight down from the armpit, bulges over the lower ribs (y 113 to 120), has a sharp notch at y 108 to 110 and bulges again at the navel's height before the hip, like soft love handles with a kink (`back`, `backrakeup`, `backclose`); from the side-back the notch is a hard kink in the silhouette with a bump under it (`elbowback`, `elbowinnerb`, `armback`, `hips`); from the front a corner where the flank meets the crest (`abdomen`). No V from the armpit to the waist. → **6s16**.
+2. C. **The toes** are separate short pegs with gaps between them from the front and above, the big toe a blunt stub (`footfront`, `foottop`, `toeclose`); worse than "a little pegged". Next foot step.
+3. C. **A V-shaped scratch on the back of each elbow** (`elbowback`, `elbowinner`, `backclose`): the ulnar furrow's end, more visible than "faint".
+4. C. **Front of the deltoid** still a proud round knob over the chest (`chest`, `chest3q`, `shoulder`).
+5. C. **The back of the hand** faceted (`handback`; known, the skin simplifier).
+6. C. **Rectus pads** stacked in profile (`sideclose`; known); the thigh gap a narrow slit (`crotchup`; known).
+7. C. A small notch on the inner side of the knee (`kneeinner`).
+Not worse than before: the head and face (known faults), the legs, the hips after 6s15.
+
 ### 15 Dec 2026, scheduled run 2 (body `body.9697109538`, after 6s10 and 6s11)
 Shots: `.claude/worktrees/checks/shots/review-1215b/r-<view>.png` (87 views, 1100x820, see-through; git-ignored). Looked at in six montages (whole, head, trunk, arms, legs, feet). Ranked faults (D = default view, C = up close, X = close-up):
 1. D. **The lower back has a slot**: the erector muscles are two flat raised bars with hard edges that start and stop abruptly, a U-shaped rim either side of the spine (`back`, `backclose`, `backlow`, `back3q`); the latissimus a plateau with a rim (`back3ql`). → **6s12**.
