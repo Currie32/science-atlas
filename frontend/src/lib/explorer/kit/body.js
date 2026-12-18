@@ -167,7 +167,7 @@ const FACE_ARCH = { P: [-5.0, 161.6, 5.0, -3.0, 161.9, 5.7, 0.0, 162.4, 6.1, 1.8
 const FACE_NOSE = { P: [-8.7, F_SELL - 0.2, 0, -9.2, 162.4, 0, -9.55, 160.9, 0, -9.85, 159.5, 0], R: [0.55, 0.8, 0.95, 1.2] };
 const FACE_COLUMELLA = { P: [-9.7, 159.6, 0, -8.9, F_SN + 0.45, 0], R: [0.7, 0.6] };
 const FACE_WING = [-9.0, F_SN + 0.7, F_NOSE - 0.7, 1.1, 0.85, 0.7];   // [cx, cy, cz, rx, ry, rz], the ala (wing) of the nose, a little behind the tip
-const FACE_NOSTRIL = [-9.55, 158.55, 0.85, 0.5, 0.5, 0.4];   // a shallow hollow in the underside of the nose, under the tip: it faces down and has no rim
+const FACE_NOSTRIL = [-9.55, 158.55, 0.85, 0.6, 0.55, 0.5];   // a shallow hollow in the underside of the nose, under the tip: it faces down and has no rim
 // the eye: the globe (24 mm: shape) and its cornea sit behind the lids in the socket; the lids are the folds in FACE_RELIEF
 const FACE_GLOBE = [-8.0, 163.95, F_PUPIL, 1.25, 1.3, 1.4], FACE_CORNEA = [-8.4, 163.95, F_PUPIL, 0.9, 0.7, 0.7];
 // the relief: bumps (+) and folds (-) along the skin, as a height over the face [y, z, ...]. 'e': an oval [cy, cz, ry, rz, h]; 'l': a line along points [[y, z], ...] with half width w and height h.
@@ -272,8 +272,8 @@ function faceMass(x, y, z, d) {
   d = smin(d, tubeSd(x, y, z, FACE_COLUMELLA.P, FACE_COLUMELLA.R), 0.3);
   d = smin(d, ellipsoid(x, y, z, FACE_WING[0], FACE_WING[1], FACE_WING[2], FACE_WING[3], FACE_WING[4], FACE_WING[5]), 0.4);
   d = smin(d, ellipsoid(x, y, z, FACE_GLOBE[0], FACE_GLOBE[1], FACE_GLOBE[2], FACE_GLOBE[3], FACE_GLOBE[4], FACE_GLOBE[5]), 0.4);
-  d = smin(d, ellipsoid(x, y, z, FACE_CORNEA[0], FACE_CORNEA[1], FACE_CORNEA[2], FACE_CORNEA[3], FACE_CORNEA[4], FACE_CORNEA[5]), 0.2);
-  return smax(d, -ellipsoid(x, y, z, FACE_NOSTRIL[0], FACE_NOSTRIL[1], FACE_NOSTRIL[2], FACE_NOSTRIL[3], FACE_NOSTRIL[4], FACE_NOSTRIL[5]), 0.2);
+  d = smin(d, ellipsoid(x, y, z, FACE_CORNEA[0], FACE_CORNEA[1], FACE_CORNEA[2], FACE_CORNEA[3], FACE_CORNEA[4], FACE_CORNEA[5]), 0.35);
+  return smax(d, -ellipsoid(x, y, z, FACE_NOSTRIL[0], FACE_NOSTRIL[1], FACE_NOSTRIL[2], FACE_NOSTRIL[3], FACE_NOSTRIL[4], FACE_NOSTRIL[5]), 0.4);
 }
 // How far the relief moves the skin forward at (y, z) in front of x (negative: a fold). It is applied as a shift of the point along x (the field is read at x + h), so a
 // side of the head that faces sideways is not moved by it.
