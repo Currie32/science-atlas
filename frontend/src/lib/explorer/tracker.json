@@ -255,6 +255,12 @@
       "plan": "plans/whole-body/realism-loop.md"
     },
     {
+      "id": "p6-s20",
+      "title": "The front of the trunk in profile (6s20)",
+      "summary": "From the side the pectoral ends in a shelf over the upper belly and the belly shows stacked bumps with notches between them. Find the cause and make the front one smooth line in profile, with the rectus grooves still showing from the front.",
+      "plan": "plans/whole-body/6s20-front-profile.md"
+    },
+    {
       "id": "p6-e",
       "parent": "p6",
       "area": "explore",
