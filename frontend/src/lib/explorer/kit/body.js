@@ -420,10 +420,11 @@ function nailSd(a, b, c, n) {
   return ellipsoid(x * n.d[0] + y * n.d[1] + z * n.d[2], x * n.s[0] + y * n.s[1] + z * n.s[2], x * n.m[0] + y * n.m[1] + z * n.m[2], 0, 0, 0, n.r[0], n.r[1], n.r[2]);
 }
 
-const HAND_DOME = 0.45, HAND_EDGE_K = 1.5;   // cm of the plate's dome; how much wider than thick the plate's rounded edges are
+const ARM_FADE = 3, ARM_FADE_A0 = -4, ARM_FADE_LEN = 6;   // 6s24: cm of penalty, cm of its length
+const HAND_DOME = 0.45, HAND_N = 2.8, HAND_DOME_A0 = -3, HAND_DOME_RAMP = 7, HAND_START = 3.5, HAND_END_R = 2.6, HAND_WRIST_W = 0.8;   // HAND_WRIST_W: the plate is this much wider at the wrist (the forearm's breadth, with the ulna's head) and the same from 1.5 cm along the hand   // HAND_START: cm before the wrist (was 0.8) where the plate ends, so it runs into the forearm   // cm of the plate's dome; how much wider than thick the plate's rounded edges are
 export function handSd(x, y, az, H) {
   const dy = y - H.o[1], dz = az - H.o[2], a = dy * H.u[1] + dz * H.u[2], b = x - H.o[0], c = dy * H.w[1] + dz * H.w[2], s = H.s;
-  const e = Math.max(-3 * s - a, a - H.HL - 2 * s, -9 * s - b, b - 9 * s, -7 * s - c, c - 8 * s);
+  const e = Math.max(-(HAND_START + 0.5) * s - a, a - H.HL - 2 * s, -9 * s - b, b - 9 * s, -7 * s - c, c - 8 * s);
   // far from the hand: the nearest point of the hand is at least this far (the hand lies inside this box). 6s8: only beyond 2 cm, so the pop between this bound and the
   // true distance (a jump of up to a centimetre) lies where the forearm's blend (1.6 cm) cannot see it: with the limit at 0.5 cm it made a dark ring round the wrist.
   if (e > 2.0 * s) return e;
@@ -431,16 +432,16 @@ export function handSd(x, y, az, H) {
   const K = H.palm; let i = 0;
   const ac = a < K[0][0] ? K[0][0] : a > K[K.length - 1][0] ? K[K.length - 1][0] : a;
   while (i < K.length - 2 && ac > K[i + 1][0]) i++;
-  const t = sstep((ac - K[i][0]) / (K[i + 1][0] - K[i][0])), hb = K[i][1] + (K[i + 1][1] - K[i][1]) * t, ht = K[i][2] + (K[i + 1][2] - K[i][2]) * t, rr = ht * 0.95;
+  const t = sstep((ac - K[i][0]) / (K[i + 1][0] - K[i][0])), hb = K[i][1] + (K[i + 1][1] - K[i][1]) * t + HAND_WRIST_W * s * sstep((1.5 * s - a) / (3 * s)), ht = K[i][2] + (K[i + 1][2] - K[i][2]) * t;
   // 6s14: the plate is domed across the hand (its middle line 0.3 cm toward the back, the palm hollowed by as much) and its sides are fully rounded, so the back has no flat top with an edge
-  // 6s24: the corners of the plate are quarter ellipses, rr thick and RB_K times as wide (b is compressed by 1/RB_K for the corner), so the plate has no flat top with an abrupt turn at its
-  // edges (the back's normal was within 5 degrees over 5 cm of the width, then turned 11 to 25 degrees in each 0.4 cm: a lighter flat patch with a hard edge, in any mesh), and it is domed 0.45 cm
-  const rb0 = Math.min(Math.abs(b) / hb, 1), cs = -HAND_DOME * s * (1 - rb0 * rb0), kb = 1 / HAND_EDGE_K;
-  const qb = (Math.abs(b) - hb) * kb + rr, qc = Math.abs(c - cs) - ht + rr;
-  const d2 = Math.hypot(qb > 0 ? qb : 0, qc > 0 ? qc : 0) + Math.min(Math.max(qb, qc), 0) - rr;
+  // 6s24: the plate's section is a superellipse (HAND_N, the foot's kind of section: its curvature starts at nothing at the top and grows to the sides, with no flat top and no edge where
+  // the turning suddenly starts: the rounded box's quarter circles started at 0.7 per cm, a rim round the back of the hand), domed HAND_DOME cm toward the back from 3 cm before the wrist
+  // on (a dome that ended at the wrist's end cap stood 0.4 cm above the forearm: a ridge across the wrist)
+  const rb0 = Math.min(Math.abs(b) / hb, 1), cs = -HAND_DOME * s * (1 - rb0 * rb0) * sstep((a - HAND_DOME_A0 * s) / (HAND_DOME_RAMP * s));
+  const d2 = superEllipse2(b, c - cs, hb, ht, HAND_N);
   // the far end is an arc (the knuckle line: the middle finger's base is the furthest, the index and the little finger's are nearer the wrist)
-  const rb = Math.min(Math.abs(b) / (H.HB / 2), 1), da = Math.max(-0.8 * s - a, a - H.palmEnd + 3.2 * s * rb * rb);
-  const r1 = 1.8 * s, u1 = d2 + r1, u2 = da + r1;   // the corners of the palm are rounded
+  const rb = Math.min(Math.abs(b) / (H.HB / 2), 1), da = Math.max(-HAND_START * s - a, a - H.palmEnd - (HAND_END_R - 1.8) * s + 3.2 * s * rb * rb);
+  const r1 = HAND_END_R * s, u1 = d2 + r1, u2 = da + r1;   // the corners of the palm are rounded
   let d = Math.hypot(u1 > 0 ? u1 : 0, u2 > 0 ? u2 : 0) + Math.min(Math.max(u1, u2), 0) - r1;
   for (const e2 of H.bulges) d = smin(d, ellipsoid(a, b, c, e2[0], e2[1], e2[2], e2[3], e2[4], e2[5]), e2[6]);
   for (const e2 of H.webs) d = smin(d, ellipsoid(a, b, c, e2[0], e2[1], e2[2], e2[3], e2[4], e2[5]), e2[6]);
@@ -1301,7 +1302,12 @@ export function bodySd(x, y, z, frame) {
   if (y < 88 * s) d = smax(d, -ellipsoid(x, y - CROTCH_SLOT[6] * (x / s - CROTCH_SLOT[0]) ** 2 * s, az, CROTCH_SLOT[0] * s, CROTCH_SLOT[1] * s, 0, CROTCH_SLOT[2] * s, CROTCH_SLOT[3] * s, CROTCH_SLOT[4] * s), CROTCH_SLOT[5] * s);
   // the arm, then the hand (palm, thumb, four fingers)
   let arm = armSd(x, y, az, P.arm);
-  if (y < P.hand.yTop) arm = smin(arm, handSd(x, y, az, P.hand), 1.6 * s);
+  if (y < P.hand.yTop) {
+    // 6s24: the arm's field beyond the wrist (its end cap, in the hand) is faded out from 4 cm before the wrist over 6 cm: the union of two surfaces that nearly coincide stands out by a quarter of the
+    // blend (0.4 cm), which was a ridge across the back of the wrist above the plate
+    const H = P.hand, aw = ((y - H.o[1]) * H.u[1] + (az - H.o[2]) * H.u[2]) / s;
+    arm = smin(arm + ARM_FADE * s * sstep((aw - ARM_FADE_A0) / ARM_FADE_LEN), handSd(x, y, az, H), 1.6 * s);
+  }
   return smin(d, arm, 1.4 * s);
 }
 

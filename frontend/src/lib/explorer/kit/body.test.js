@@ -232,6 +232,26 @@ describe('body outline', () => {
     for (let t = 0.1; t < 0.9; t += 0.05) { const p = at(tp[0], tp[1] + (index.ch.seg[0].A[1] - tp[1]) * t, tp[2] + (index.ch.seg[0].A[2] - tp[2]) * t); if (sd(...p) > 0.05) open = true; }
     expect(open, 'a cleft between the thumb and the index at the thumb tip level').toBe(true);
   });
+  it('6s24: the back of the hand has no outline and no ridge across the wrist: the forearm flows into it and the surface turns evenly (along lines at 1.5 cm either side of the middle and at the middle, from 4 cm before the wrist to 7 cm along the hand, the back\'s normal turns by under 25 degrees per cm and the rate of turning changes by under 19 between steps 0.3 cm apart; across the back at 1 to 6 cm, within 2.1 cm of the middle, the rate changes by under 12 between steps)', () => {
+    // (the old plate\'s end cap and the arm\'s end cap, two surfaces that nearly coincide, stood up 0.4 cm as a ridge across the wrist, and its rounded-box edge started turning at once: a rim.
+    // Measured with this definition: before 6s24 31.3, 29.7 and 20.6; 6s24 round 1 26.3, 22.6 and 14.2; now 23.5, 16.1 and 10.3)
+    const H = frame.pieces.hand, at = (a, b, c) => [H.o[0] + b, H.o[1] + a * H.u[1] + c * H.w[1], H.o[2] + a * H.u[2] + c * H.w[2]];
+    const back = (a, b) => { let lo = 0, hi = -5; for (let k = 0; k < 36; k++) { const m = (lo + hi) / 2; if (sd(...at(a, b, m)) < 0) lo = m; else hi = m; } return at(a, b, lo); };
+    const nrm = p => { const h = 0.03, g = [sd(p[0] + h, p[1], p[2]) - sd(p[0] - h, p[1], p[2]), sd(p[0], p[1] + h, p[2]) - sd(p[0], p[1] - h, p[2]), sd(p[0], p[1], p[2] + h) - sd(p[0], p[1], p[2] - h)], l = Math.hypot(...g); return g.map(v => v / l); };
+    const rates = pts => { const n = pts.map(nrm), r = []; for (let i = 1; i < pts.length; i++) r.push(Math.acos(Math.min(1, n[i][0] * n[i - 1][0] + n[i][1] * n[i - 1][1] + n[i][2] * n[i - 1][2])) * 180 / Math.PI / dist(pts[i], pts[i - 1])); return r; };
+    let alongMax = 0, alongJump = 0, acrossJump = 0;
+    for (const b of [-1.5, 0, 1.5]) {
+      const pts = []; for (let a = -4; a <= 7.001; a += 0.3) pts.push(back(a, b));
+      const r = rates(pts); for (let i = 0; i < r.length; i++) { alongMax = Math.max(alongMax, r[i]); if (i) alongJump = Math.max(alongJump, Math.abs(r[i] - r[i - 1])); }
+    }
+    for (let a = 1; a <= 6; a++) {
+      const pts = []; for (let b = -2.1; b <= 2.101; b += 0.3) pts.push(back(a, b));
+      const r = rates(pts); for (let i = 1; i < r.length; i++) acrossJump = Math.max(acrossJump, Math.abs(r[i] - r[i - 1]));
+    }
+    expect(alongMax, 'turn per cm along the back').toBeLessThan(25);
+    expect(alongJump, 'change of the rate along the back').toBeLessThan(19);
+    expect(acrossJump, 'change of the rate across the back').toBeLessThan(12);
+  });
   it('the hand does not touch the thigh (at least 0.5 cm), and is not inside the trunk', () => {
     const H = frame.pieces.hand, u = H.u, w = H.w;
     let least = Infinity;
