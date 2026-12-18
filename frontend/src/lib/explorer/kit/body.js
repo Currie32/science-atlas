@@ -491,7 +491,11 @@ function armPiece(P0, dir, tE, F, s) {
   // hollows [same]: carved out
   const carves = [
     el(E + 0.8, -0.2, 4.9, 3.2, 2.6, 1.7, 2.0),    // the cubital fossa, in front of the elbow
-    el(E + 16, -1.5, -3.9, 8, 0.7, 0.7, 2.4),    // the furrow along the ulna between the flexors and the extensors (it starts well below the olecranon and fades in)
+    // the furrow along the ulna between the flexors and the extensors: a soft hollow about 2 mm deep and 3 cm wide that fades in from about 5 cm below the olecranon and out toward the
+    // wrist. (6s18: it was 0.7 cm across with a blend of 2.4 cm, and a smooth maximum with a blend that wide takes up to a quarter of the blend off the skin wherever the two surfaces
+    // are within the blend: a terrace 0.8 cm deep with a wall of 64 degrees, and, where the carve's tip grazed the skin, a field flat to 0.01 cm over 0.4 cm of depth, so the skin
+    // jumped 0.22 cm between two samples: the dark V "scratch". Now the carve lies just outside the skin, so the blend alone makes the hollow, and the blend is 1 cm)
+    el(E + 16, -1.2, -4.8, 10, 1.1, 0.6, 1.0),
   ];
   // the deltoid: the three heads [t, u, q, half sizes, blend], united with the shoulder girdle (not with the arm), tapering to a point on the outside
   const deltoid = [

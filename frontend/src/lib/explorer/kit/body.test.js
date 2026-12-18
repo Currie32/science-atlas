@@ -658,6 +658,27 @@ describe('the arm: sections, circumferences and surface anatomy', () => {
     expect(back(tE + 0.8) - back(tE + 6), 'olecranon behind the forearm').toBeGreaterThan(0.4);
     expect(inner(tE - 1.6) - outer(tE - 1.6), 'medial minus lateral epicondyle').toBeGreaterThan(0.1);
   });
+  it('the back of the forearm below the olecranon is smooth: no step, no crease, no sudden turn of the surface along it or across it (6s18: the ulnar furrow was a terrace 0.8 cm deep with a wall of 64 degrees and a 0.22 cm jump in the skin, a dark scratch)', () => {
+    // the skin's distance behind the axis (the arm's back is +x, q = -x) at t along the arm and u across it, by bisection from inside
+    const backQ = (t, u) => { const c = axisAt(t), px = (m) => [m, c[1] + ey * u, c[2] + ez * u]; let lo = 0, hi = 8; for (let k = 0; k < 26; k++) { const m = (lo + hi) / 2; if (sd(...px(m)) < 0) lo = m; else hi = m; } return lo; };
+    const step = 0.1, n = 5, N = 0.5, turn = (a, b, c) => Math.abs(Math.atan2(c - b, N) - Math.atan2(b - a, N)) * 180 / Math.PI;
+    let alongTurn = 0, alongCurv = 0, acrossTurn = 0, acrossCurv = 0, where = '';
+    // down the back, from the lower flank of the olecranon (3 cm below its point) to 12 cm below the elbow's centre, at every 0.5 cm across
+    for (let u = -3.5; u <= 3.501; u += 0.5) {
+      const p = []; for (let t = 3; t <= 12.001; t += step) p.push(backQ(tE + t, u));
+      for (let i = n; i + n < p.length; i++) { const tn = turn(p[i - n], p[i], p[i + n]), cv = Math.abs(p[i + 1] - 2 * p[i] + p[i - 1]) / (step * step); if (tn > alongTurn) { alongTurn = tn; where = `along u ${u} t ${3 + i * step}`; } alongCurv = Math.max(alongCurv, cv); }
+    }
+    // across the back, at every 0.5 cm down
+    for (let t = 3; t <= 12.001; t += 0.5) {
+      const p = []; for (let u = -3.5; u <= 3.001; u += step) p.push(backQ(tE + t, u));
+      for (let i = n; i + n < p.length; i++) { acrossTurn = Math.max(acrossTurn, turn(p[i - n], p[i], p[i + n])); acrossCurv = Math.max(acrossCurv, Math.abs(p[i + 1] - 2 * p[i] + p[i - 1]) / (step * step)); }
+    }
+    // (the old code: along 32.5 degrees and a curvature of 19.4 per cm at u -1.5, 3.6 cm below; across 63.8 degrees and 55 per cm at 4 cm below; the new: 4, 0.2, 20 and 1.2)
+    expect(alongTurn, `along ${where}`).toBeLessThan(20);
+    expect(alongCurv, 'along: curvature').toBeLessThan(1);
+    expect(acrossTurn, 'across').toBeLessThan(25);
+    expect(acrossCurv, 'across: curvature').toBeLessThan(2.5);
+  }, 60000);
   it('the forearm is full in its upper third and tapers to a wrist that is wider from front to back than across (the palm hangs facing the thigh: its breadth is front to back)', () => {
     expect(perim(A.levels.forearm) - perim(A.levels.wrist), 'forearm against wrist').toBeGreaterThan(10);
     const w = A.levels.wrist;
