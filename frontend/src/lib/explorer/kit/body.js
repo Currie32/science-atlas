@@ -1049,10 +1049,10 @@ const TORSO_RELIEF = [
   // rectus abdominis: two panels each side of the linea alba, from the costal margin to the pubis
   { side: 'F', poly: [120.4, 1.0, 120.0, 5.2, 112.0, 6.4, 102.0, 6.0, 94.0, 5.2, 91.6, 3.6, 91.0, 1.0], w: 2.4, h: 0.5, dome: 0.5 },
   // the muscle bellies between the tendinous intersections (the top pair under the pectorals is smaller; the bands differ a little)
-  // (6s20: w 2.4 and h 0.18 to 0.2 (was 1.6 and 0.22 to 0.25): the intersections were notches of 0.19 cm in the profile at y 112 and 108; now 0.07 cm, and still grooves from the front)
-  { side: 'F', poly: [119.6, 0.8, 119.8, 4.6, 118.4, 5.4, 116.4, 5.2, 116.2, 0.8], w: 2.4, h: 0.18, dome: 0.4 },
-  { side: 'F', poly: [115.4, 0.8, 115.6, 5.6, 114.0, 6.0, 112.6, 5.7, 112.5, 0.8], w: 2.4, h: 0.2, dome: 0.4 },
-  { side: 'F', poly: [111.6, 0.8, 111.8, 6.0, 110.2, 6.3, 108.7, 5.8, 108.5, 0.8], w: 2.4, h: 0.2, dome: 0.4 },
+  // (6s20: h 0.06 and w 0.8 (was 0.22 to 0.25 and 1.6): the intersections were notches of 0.19 cm in the profile at y 112; now under 0.1 cm: a narrower, lower belly keeps the groove's edge sharp from the front)
+  { side: 'F', poly: [119.6, 0.8, 119.8, 4.6, 118.4, 5.4, 116.4, 5.2, 116.2, 0.8], w: 0.8, h: 0.06, dome: 0.4 },
+  { side: 'F', poly: [115.4, 0.8, 115.6, 5.6, 114.0, 6.0, 112.6, 5.7, 112.5, 0.8], w: 0.8, h: 0.06, dome: 0.4 },
+  { side: 'F', poly: [111.6, 0.8, 111.8, 6.0, 110.2, 6.3, 108.7, 5.8, 108.5, 0.8], w: 0.8, h: 0.06, dome: 0.4 },
   // latissimus dorsi: a broad sheet from the lower back up to the armpit (its edge shows as the flare under the arm)
   { side: 'B', poly: [134.4, 14.0, 130.4, 12.0, 127.0, 8.4, 125.0, 8.0, 116.0, 8.0, 109.0, 9.0, 106.4, 11.0, 106.8, 13.2, 116.0, 14.0, 124.0, 14.4], w: 5.0, h: 1.2, dome: 0.5 },
   // the shoulder blade (the muscles over it), the erector muscles beside the spine
