@@ -36,7 +36,7 @@ const V = {
   // the face (6s6, 6s7): the eyes are near y 164, the chin near y 152
   face: [[-52, 160.5, 0], [0, 160.5, 0]], profile: [[0, 160.5, 52], [0, 160.5, 0]], face3q: [[-38, 161, 38], [0, 160.5, 0]],
   // 6s23: the nostrils from below and in front, close, and from the side below
-  nostril: [[-17, 150.5, 2], [-9.6, 158.6, 0.5]], nostrilside: [[-12, 152, 12], [-9.6, 158.6, 0.5]],
+  nostril: [[-17, 150.5, 2], [-9.6, 158.6, 0.5]], nostrilside: [[-12, 152, 12], [-9.6, 158.6, 0.5]], mouthclose: [[-22, 157, 0], [-9, 156.6, 0]], jaw3q: [[-30, 154, 40], [-6, 154, 2]],
   ownerside: [[0, 98, 330], [0, 90, 0]],   // the body's left side (+z)
   // 6s7: the face from the other three-quarter side, from below the chin, the left ear close, the face straight on and from the side, close
   face3qr: [[-38, 161, -38], [0, 160.5, 0]], facebelow: [[-38, 138, 14], [-2, 158, 0]], earclose: [[2, 163, 34], [1.5, 162.5, 6.5]],

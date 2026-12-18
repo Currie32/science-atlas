@@ -167,7 +167,7 @@ const FACE_ARCH = { P: [-5.0, 161.6, 5.0, -3.0, 161.9, 5.7, 0.0, 162.4, 6.1, 1.8
 const FACE_NOSE = { P: [-8.7, F_SELL - 0.2, 0, -9.2, 162.4, 0, -9.55, 160.9, 0, -9.85, 159.5, 0], R: [0.55, 0.8, 0.95, 1.2] };
 const FACE_COLUMELLA = { P: [-9.7, 159.6, 0, -8.9, F_SN + 0.45, 0], R: [0.7, 0.6] };
 const FACE_WING = [-9.0, F_SN + 0.7, F_NOSE - 0.7, 1.1, 0.85, 0.7];   // [cx, cy, cz, rx, ry, rz], the ala (wing) of the nose, a little behind the tip
-const FACE_NOSTRIL = [-9.55, 158.55, 0.85, 0.6, 0.55, 0.5];   // a shallow hollow in the underside of the nose, under the tip: it faces down and has no rim
+const FACE_NOSTRIL = [-9.6, 158.7, 0.8, 0.45, 0.35, 0.3];   // a shallow hollow in the underside of the nose, under the tip: it faces down and has no rim
 // the eye: the globe (24 mm: shape) and its cornea sit behind the lids in the socket; the lids are the folds in FACE_RELIEF
 const FACE_GLOBE = [-8.0, 163.95, F_PUPIL, 1.25, 1.3, 1.4], FACE_CORNEA = [-8.4, 163.95, F_PUPIL, 0.9, 0.7, 0.7];
 // the relief: bumps (+) and folds (-) along the skin, as a height over the face [y, z, ...]. 'e': an oval [cy, cz, ry, rz, h]; 'l': a line along points [[y, z], ...] with half width w and height h.
@@ -177,8 +177,8 @@ const FACE_RELIEF = [
   ['l', [[165.35, 1.7], [165.6, 3.0], [165.35, 4.5], [164.6, 5.2]], 1.3, -0.17],                           // the broad shallow fold over the upper lid
   ['l', [[164.5, 1.9], [165.0, 3.0], [164.9, 4.2], [164.4, 4.9]], 0.9, 0.3],                                // the convex upper lid over the globe
   ['e', 163.6, 3.3, 2.1, 3.0, -0.3],                                                                       // the orbit: a hollow between the brow and the cheek, the globe sits in it
-  ['l', [[163.75, 1.65], [164.35, 2.35], [164.65, 3.2], [164.5, 4.1], [164.05, 4.85]], 0.8, -0.32, 0],      // the margin of the upper lid: an arc over the globe
-  ['l', [[163.75, 1.65], [163.4, 2.5], [163.3, 3.3], [163.45, 4.2], [164.05, 4.85]], 0.7, -0.2, 0],       // the margin of the lower lid: flatter, with the corners meeting: the opening is an almond
+  ['l', [[163.8, 1.95], [164.35, 2.5], [164.65, 3.2], [164.5, 4.1], [164.05, 4.85]], 0.8, -0.32, 0],      // the margin of the upper lid: an arc over the globe
+  ['l', [[163.8, 1.95], [163.4, 2.6], [163.3, 3.3], [163.45, 4.2], [164.05, 4.85]], 0.7, -0.2, 0],       // the margin of the lower lid: flatter, with the corners meeting: the opening is an almond
   ['l', [[162.8, 2.1], [162.6, 3.2], [162.75, 4.5]], 1.0, -0.12],                                          // the soft hollow under the lower lid
   ['l', [[166.0, 0.9], [166.4, 2.2], [166.5, 3.5], [166.0, 4.9]], 1.5, 0.32, 0],                              // the brow ridge
   ['e', 165.5, 0, 1.0, 1.3, 0.2],                                                                          // the glabella
@@ -188,10 +188,10 @@ const FACE_RELIEF = [
   ['l', [[160.6, 1.6], [159.7, 2.1], [158.95, 2.0]], 0.7, -0.15],                                           // the groove at the side of the wing
   ['l', [[159.8, 2.3], [158.6, 2.9], [157.4, 3.4], [156.5, 3.6]], 1.2, -0.14],  // the nasolabial fold, softly, from the wing to the mouth's corner (it fades before the jaw)
   ['l', [[158.7, 0], [157.95, 0]], 0.55, -0.2],                                                            // the philtrum
-  ['l', [[F_STO + 0.02, 0], [F_STO + 0.05, 0.9], [F_STO - 0.06, 1.7], [F_STO - 0.35, F_MOUTH + 0.3]], 0.5, -0.34],   // the line of the mouth to its corner
-  ['l', [[154.5, 0], [154.55, 1.2], [154.75, 2.2]], 1.05, -0.58],                                             // the fold under the lower lip
+  ['l', [[F_STO + 0.02, 0], [F_STO + 0.05, 0.9], [F_STO - 0.06, 1.7], [F_STO - 0.35, F_MOUTH + 0.3]], 0.7, -0.36],   // the line of the mouth to its corner
+  ['e', 154.55, 0, 1.05, 2.3, -0.58],
   ['e', F_SN - 0.4, 0, 0.8, 0.8, -0.54],
-  ['e', F_STO + 0.95, 0.55, 0.55, 0.9, 0.14],                                                              // the cupid's bow: the two peaks of the upper lip                                                                   // the corner under the nose, between the base of the nose and the upper lip
+  ['e', F_STO + 0.95, 0.55, 0.55, 0.9, 0.07],                                                              // the cupid's bow: the two peaks of the upper lip                                                                   // the corner under the nose, between the base of the nose and the upper lip
 ];
 // Each relief is turned once into a smooth bump field (6s23). An oval is one round bump. A line is a SUM of round bumps spaced along a smooth curve through its points
 // (a Catmull-Rom spline, the bumps w / 5 apart): a sum of round bumps has no crease anywhere, where the distance to a polyline (used before) has a crease along the
@@ -204,7 +204,7 @@ const reliefBumps = f => {
   const P = f[1].map(q => q.slice()), ext = (f[4] === undefined ? 0.4 : f[4]) * w;
   if (ext > 0) {
     const out = (a, b) => { const l = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1; return [a[0] + (a[0] - b[0]) / l * ext, a[1] + (a[1] - b[1]) / l * ext]; };
-    const n = P.length, head = out(P[0], P[1]), tail = out(P[n - 1], P[n - 2]); P.unshift(head); P.push(tail);
+    const n = P.length, head = out(P[0], P[1]), tail = out(P[n - 1], P[n - 2]); if (head[1] >= 0) P.unshift(head); if (tail[1] >= 0) P.push(tail);   // (an end that would go over the midline goes on as its mirror)
   }
   const at = (i) => P[Math.max(0, Math.min(P.length - 1, i))];
   for (let i = 0; i < P.length - 1; i++) for (let k = 0; k < 16; k++) {
@@ -229,7 +229,10 @@ const FACE_BUMPS = FACE_RELIEF.map(reliefBumps);
 const FACE_BOX = FACE_BUMPS.reduce((b, r) => [Math.min(b[0], r.box[0]), Math.max(b[1], r.box[1]), Math.min(b[2], r.box[2]), Math.max(b[3], r.box[3])], [1e9, -1e9, 1e9, -1e9]);
 const bumpAt = (y, z, r) => {
   if (y < r.box[0] || y > r.box[1] || z < r.box[2] || z > r.box[3]) return 0;
-  if (r.oval) { const t = (y - r.c[0]) / r.r[0], u = (z - r.c[1]) / r.r[1], q = t * t + u * u; return q < 1 ? r.h * (1 - q) * (1 - q) : 0; }
+  if (r.oval) {
+    const t = (y - r.c[0]) / r.r[0], u = (z - r.c[1]) / r.r[1], q = t * t + u * u, u2 = (z + r.c[1]) / r.r[1], q2 = t * t + u2 * u2;   // (and its mirror over the midline: a bump off the midline that reaches it, the cupid's bow, would crease it)
+    return (q < 1 ? r.h * (1 - q) * (1 - q) : 0) + (r.c[1] > 1e-9 && q2 < 1 ? r.h * (1 - q2) * (1 - q2) : 0);
+  }
   const w2 = r.w * r.w; let sum = 0;
   for (const p of r.c) { const dy = y - p[0], dz = z - p[1], q = (dy * dy + dz * dz) / w2; if (q < 1) sum += (1 - q) * (1 - q); }
   return sum * r.a;
@@ -273,7 +276,7 @@ function faceMass(x, y, z, d) {
   d = smin(d, ellipsoid(x, y, z, FACE_WING[0], FACE_WING[1], FACE_WING[2], FACE_WING[3], FACE_WING[4], FACE_WING[5]), 0.4);
   d = smin(d, ellipsoid(x, y, z, FACE_GLOBE[0], FACE_GLOBE[1], FACE_GLOBE[2], FACE_GLOBE[3], FACE_GLOBE[4], FACE_GLOBE[5]), 0.4);
   d = smin(d, ellipsoid(x, y, z, FACE_CORNEA[0], FACE_CORNEA[1], FACE_CORNEA[2], FACE_CORNEA[3], FACE_CORNEA[4], FACE_CORNEA[5]), 0.35);
-  return smax(d, -ellipsoid(x, y, z, FACE_NOSTRIL[0], FACE_NOSTRIL[1], FACE_NOSTRIL[2], FACE_NOSTRIL[3], FACE_NOSTRIL[4], FACE_NOSTRIL[5]), 0.4);
+  return smax(d, -ellipsoid(x, y, z, FACE_NOSTRIL[0], FACE_NOSTRIL[1], FACE_NOSTRIL[2], FACE_NOSTRIL[3], FACE_NOSTRIL[4], FACE_NOSTRIL[5]), 0.25);
 }
 // How far the relief moves the skin forward at (y, z) in front of x (negative: a fold). It is applied as a shift of the point along x (the field is read at x + h), so a
 // side of the head that faces sideways is not moved by it.
