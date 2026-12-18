@@ -1229,7 +1229,11 @@ export function bodyFrame(params = {}) {
 }
 
 // The signed distance (negative inside) from (x, y, z) to the body outline, in cm. frame = bodyFrame(...). Symmetric in z.
-const CROTCH_SLOT = [1.0, 76.5, 20.0, 8.2, 1.42, 0.8];   /*SLOTPARAMS*/
+// 6s21: the slot between the thighs under the crotch, carved on the finished body (below y 88, so the hips and buttocks are untouched): an ellipsoid [x, y, rx, ry, rz, blend, bend] about the midline, 1.42 cm
+// half width at its widest (y 76.5) and its top at y 84.8, so the gap's top is a round arch (0.7 cm half width 1 cm under the roof, 1.0 at 2 cm) and its sides open as a narrow inverted V; `bend` lifts the roof
+// toward the front and the back (0.016 cm per cm squared: 85.2 at x -8) so the tunnel is an arch along x, not a flat ceiling. The torso's own carve under the pelvis is the first (it was alone before: its dome made
+// the roof a ridge along x, 84.2 at the middle, and the cusp)
+const CROTCH_SLOT = [1.0, 76.5, 20.0, 8.2, 1.42, 0.8, 0.016];
 export function bodySd(x, y, z, frame) {
   const P = frame.pieces, s = frame.scale, az = z < 0 ? -z : z;
   // the head and the neck (above the chin's reach)
@@ -1258,7 +1262,7 @@ export function bodySd(x, y, z, frame) {
     if (y < 15 * s) for (const h of P.foot.hollows) leg = smax(leg, -ellipsoid(P.foot.heelX - x, y, Math.abs(az - P.foot.z0), h[0], h[1], h[2], h[3], h[4], h[5]), 2.4 * s);
   }
   d = smin(d, leg, 4.5 * s);
-  if (y < 88 * s) d = smax(d, -ellipsoid(x, y, az, CROTCH_SLOT[0] * s, CROTCH_SLOT[1] * s, 0, CROTCH_SLOT[2] * s, CROTCH_SLOT[3] * s, CROTCH_SLOT[4] * s), CROTCH_SLOT[5] * s);   /*SLOT*/
+  if (y < 88 * s) d = smax(d, -ellipsoid(x, y - CROTCH_SLOT[6] * (x / s - CROTCH_SLOT[0]) ** 2 * s, az, CROTCH_SLOT[0] * s, CROTCH_SLOT[1] * s, 0, CROTCH_SLOT[2] * s, CROTCH_SLOT[3] * s, CROTCH_SLOT[4] * s), CROTCH_SLOT[5] * s);
   // the arm, then the hand (palm, thumb, four fingers)
   let arm = armSd(x, y, az, P.arm);
   if (y < P.hand.yTop) arm = smin(arm, handSd(x, y, az, P.hand), 1.6 * s);

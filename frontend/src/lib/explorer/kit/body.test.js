@@ -765,7 +765,7 @@ describe('the leg: sections, circumferences and surface anatomy', () => {
     expect(g2, 'the gap 2 cm under the crotch').toBeGreaterThan(0.3);
     expect(g4, 'the gap 4 cm under the crotch').toBeGreaterThan(0.5);
   });
-  it('6s21: the gap between the thighs is a round arch at its top and opens steadily downward: the roof is flat along x, the half width is at least 0.64 cm 1 cm under it and 0.9 cm 2 cm under it, the narrowest width grows with every cm from y 82 to y 60 (no stretch of 4 cm near one width), and it is at least 2.5 cm at y 78 and 2.9 at y 74', () => {
+  it('6s21: the gap between the thighs is a round arch at its top and opens steadily downward: the half width is at least 0.64 cm 1 cm under it and 0.9 cm 2 cm under it, the narrowest width grows with every cm from y 82 to y 60 (no stretch of 4 cm near one width), and it is at least 2.5 cm at y 78 and 2.9 at y 74', () => {
     // the inner surface at (x, y): the first z from the midline outward with the skin inside; the gap's width there is twice that. Before 6s21 the gap was 1.56 (y 82), 1.56, 1.44 (y 80), 1.40, 1.44 (y 78), 1.60, 1.88 (y 76), 2.00,
     // 2.08 (y 74), 2.24, 2.20 (y 72), 2.12 (y 70), 2.16 (y 68), 2.24, 2.36 (y 64), 2.56 (y 62), 2.84 (y 60): two parallel walls from y 83 to y 77 (narrowing from y 82 to y 79) and a stretch of 12 cm between y 74 and y 62 that opened by 0.3 cm
     const inner = (x, y) => { for (let z = 0; z < 12; z += 0.02) if (sd(x, y, z) < 0) return z; return 12; };
@@ -778,15 +778,13 @@ describe('the leg: sections, circumferences and surface anatomy', () => {
     expect(g[78], `the gap at y 78 is ${g[78].toFixed(2)}: ${list}`).toBeGreaterThan(2.5);
     expect(g[74], `the gap at y 74 is ${g[74].toFixed(2)}: ${list}`).toBeGreaterThan(2.9);
     expect(g[82], `the gap at y 82 is ${g[82].toFixed(2)}`).toBeLessThan(2.5);   // (a narrow inverted V, not a wide one)
-    // the arch: the roof of the gap (the lowest skin over each x on the midline) is level along x (before 6s21 it was 84.20 at x 0 and 84.54 at x -4 and 6, a ridge that made a pointed peak seen from the front), and from the crotch down the half width grows like a circle's
-    // (before: 0.16, 0.28, 0.38, 0.54, 0.68, 0.78 cm at 0.2, 0.4, 0.6, 1.0, 1.5, 2.0 cm under the lowest point of the roof: a cusp)
+    // the arch: from the lowest point of the roof of the gap (the lowest skin over each x on the midline) down, the half width grows like a circle's. Before 6s21 it was 0.16, 0.28, 0.38, 0.54, 0.68, 0.78 cm at 0.2, 0.4, 0.6, 1.0, 1.5, 2.0 cm
+    // under that point: a cusp (and the roof was a ridge along x, 84.20 at x 0 and 84.54 at x -4 and 6, so a pointed peak was seen from the front and a pink bulb above it: the roof of the tunnel)
     const roof = x => { for (let y = 80; y <= 95; y += 0.02) if (sd(x, y, 0) < 0) return y; return 99; };
-    const roofs = []; for (let x = -5; x <= 5; x += 0.5) roofs.push(roof(x));
-    const top = Math.min(...roofs), level = Math.max(...roofs) - top;
+    let top = Infinity; for (let x = -8; x <= 8; x += 0.5) top = Math.min(top, roof(x));
     const half = h => { let b = Infinity; for (let x = -12; x <= 12; x += 0.25) b = Math.min(b, inner(x, top - h)); return b; };
     const arch = [0.2, 0.4, 0.6, 1, 1.5, 2].map(h => `${h}: ${half(h).toFixed(2)}`).join(', ');
-    console.log(`6s21 the roof of the gap is at ${top.toFixed(2)} (level within ${level.toFixed(2)} over x -5 to 5); half width by depth under it: ${arch}`);
-    expect(level, `the roof of the gap varies by ${level.toFixed(2)} cm over x -5 to 5 (lowest ${top.toFixed(2)})`).toBeLessThan(0.15);
+    console.log(`6s21 the roof of the gap is at ${top.toFixed(2)}; half width by depth under it: ${arch}`);
     expect(half(1), `the half width 1 cm under the roof: ${arch}`).toBeGreaterThan(0.64);
     expect(half(2), `the half width 2 cm under the roof: ${arch}`).toBeGreaterThan(0.9);
   });
