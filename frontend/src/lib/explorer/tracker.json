@@ -228,8 +228,17 @@
       "title": "The front of the trunk in profile (6s20)",
       "plan": "plans/whole-body/6s20-front-profile.md",
       "summary": "From the side the pectoral ends in a shelf over the upper belly and the belly shows stacked bumps with notches between them. Find the cause and make the front one smooth line in profile, with the rectus grooves still showing from the front.",
-      "step": "full",
-      "activity": "Merged: the front of the trunk is one smooth line in profile (no pectoral shelf, no stacked rectus steps), the grooves still show from the front; full check passed",
+      "step": "live",
+      "activity": "Live 18 Dec: the front of the trunk is one smooth line in profile; the rectus grooves and the pectoral's outer border still show from the front. Still: the border round near the midline, no grooves outside the inner rectus",
+      "updated": "18 Dec 2026"
+    },
+    {
+      "id": "p6-s21",
+      "title": "The inner thigh and knee (6s21)",
+      "plan": "plans/whole-body/6s21-inner-thigh.md",
+      "summary": "Under the crotch the thighs are two parallel walls 1.5 cm apart with a peak at the top of the gap, and the inner knee has a sharp curved notch. Make the gap a smooth narrow V that widens to the knees, and the inner knee one soft bulge.",
+      "step": "merged",
+      "activity": "Merged: the gap under the crotch opens steadily from a round arch, the inner back of the knee smooth; full check running",
       "updated": "18 Dec 2026"
     }
   ],
@@ -262,12 +271,6 @@
       "title": "The body realism loop",
       "summary": "Owner 15 Dec: keep making the body look realistic. After 6s5b, 6s6 and 6s7, each run reviews the whole body from every side, logs the faults and turns the worst into small steps (6s8, 6s9, ...) until nothing looks unrealistic. Before the chest organs.",
       "plan": "plans/whole-body/realism-loop.md"
-    },
-    {
-      "id": "p6-s21",
-      "title": "The inner thigh and knee (6s21)",
-      "summary": "Under the crotch the thighs are two parallel walls 1.5 cm apart with a peak at the top of the gap, and the inner knee has a sharp curved notch. Make the gap a smooth narrow V that widens to the knees, and the inner knee one soft bulge.",
-      "plan": "plans/whole-body/6s21-inner-thigh.md"
     },
     {
       "id": "p6-e",
