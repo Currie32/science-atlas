@@ -577,6 +577,25 @@ describe('body outline: the torso of step 6s4 (surface anatomy of a lean adult m
     expect(worstTurn, 'largest turn').toBeLessThan(30);
     expect(worstSpike, `curvature spike at ${at}`).toBeLessThan(1.0);
   }, 120000);
+  it('6s16: the flank is one smooth line from the armpit to the hip with the waist the one narrowest place: the trunk\'s outer line from y 100 to 121 (the arm touches the ribs above that), and the lines at x -8, -4, 0 and 4 (sampled 0.1 cm apart, found to 0.0001 cm), have one minimum, turn by under 10 degrees (the outer line) or 20 degrees (the lines) between samples 1 cm apart, and have no curvature spike (before: the lower ribs stood out by 0.9 cm in 3 cm at y 115 to 118 with a turn of 15.8 degrees and a curvature of 0.46 per cm on the outer line, and the costal groove\'s end cut a step at the front, 23.8 to 25.7 degrees and 0.70 to 0.71 per cm at x -4 and -8)', () => {
+    const bis = (g, a, b) => { for (let k = 0; k < 24; k++) { const m = (a + b) / 2; if (g(m) < 0) a = m; else b = m; } return (a + b) / 2; };
+    const outerAt = (y, x) => { if (sd(x, y, 0) >= 0) return 0; let z = 0; while (sd(x, y, z) < 0 && z < 30) z += 0.1; return bis(t => sd(x, y, t), z - 0.1, z); };   // from the middle outward: the first skin (stops at the arm if it touches)
+    const outer = y => { let m = 0; for (let x = -9; x <= 9; x += 1) m = Math.max(m, outerAt(y, x)); return m; };
+    const lines = [['outer line', outer, 10, 0.3], ...[-8, -4, 0, 4].map(x => ['x ' + x, y => outerAt(y, x), 20, 0.55])];
+    const report = [];
+    for (const [name, f, maxTurn, maxSpike] of lines) {
+      const v = []; for (let y = 100; y <= 121.0001; y += 0.1) v.push(f(y));
+      let turn = 0, spike = 0, atT = 0, atS = 0;
+      for (let i = 10; i + 10 < v.length; i++) { const t = Math.abs(Math.atan2(v[i + 10] - v[i], 1) - Math.atan2(v[i] - v[i - 10], 1)) * 180 / Math.PI; if (t > turn) { turn = t; atT = 100 + i * 0.1; } }
+      for (let i = 1; i + 1 < v.length; i++) { const c = Math.abs(v[i + 1] - 2 * v[i] + v[i - 1]) / 0.01; if (c > spike) { spike = c; atS = 100 + i * 0.1; } }
+      let mins = 0; for (let i = 5; i + 5 < v.length; i += 5) if (v[i] < v[i - 5] && v[i] <= v[i + 5]) mins++;   // on a 0.5 cm grid
+      report.push(`${name}: turn ${turn.toFixed(1)} at ${atT.toFixed(1)}, curvature ${spike.toFixed(2)} at ${atS.toFixed(1)}, minima ${mins}`);
+      expect(mins, `${name}: minima`).toBeLessThanOrEqual(1);
+      expect(turn, `${name}: largest turn ${turn.toFixed(1)} at y ${atT.toFixed(1)}`).toBeLessThan(maxTurn);
+      expect(spike, `${name}: curvature spike ${spike.toFixed(2)} at y ${atS.toFixed(1)}`).toBeLessThan(maxSpike);
+    }
+    console.log('flank: ' + report.join('; '));
+  }, 120000);
   it('the erector columns are fullest in the loin and fade upward (step 6s12): the column stands higher over the furrow at y 108 than at y 124, and both stand out of the furrow; the furrow is deeper in the loin than over the thoracic spine', () => {
     const over = y => Math.max(back(y, 4), back(y, 5)) - back(y, 0);
     expect(over(108), 'loin').toBeGreaterThan(1.8);
