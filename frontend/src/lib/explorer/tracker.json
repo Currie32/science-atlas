@@ -264,8 +264,8 @@
       "title": "The hands and feet meshed smooth (6s24)",
       "plan": "plans/whole-body/6s24-hands-feet-mesh.md",
       "summary": "Up close the back of the hand shows large flat facets and the toes are faceted and blocky. Find the cause (the skin simplifier, as on the face in 6s23, or the grid) and mesh the hands and feet smooth within the package budget.",
-      "step": "full",
-      "activity": "Full check passed 18 Dec (990 tests); deploying",
+      "step": "live",
+      "activity": "Live 18 Dec: the back of the hand and the toes smooth up close, the hand's back with no outline or wrist ridge. Still: the knuckles a soft arc, the fifth toe's outline angular",
       "updated": "18 Dec 2026"
     }
   ],
