@@ -14,7 +14,7 @@ const BLOCK = 1;                             // cm: the field is evaluated in fu
 export const BAND = 1.5;
 // The grid is laid over the body shifted by this much (cm), and the vertices are shifted back: so no grid node lies exactly on a feature of the body
 // (a toe resting on the floor, a round finger at a grid plane), where marching cubes makes zero-area triangles that are not closed.
-export const SHIFT = [0.0659, 0.0211, 0.0759];
+export const SHIFT = [0.0671, 0.0211, 0.0759];   // 6s17: x was 0.0659; with the toes lying together that gave two non-closed edges (a touch of two toes at one grid cell, then one at the face), 0.0671 gives none
 export const BOX = { min: [-24, -1, -46], max: [20, 179, 46] };   // the grid; the outline must stay inside (checked below)
 export const ERROR = 0.043;                  // cm (0.43 mm): the simplifier's largest distance from the meshed surface (6s5b: 0.04 gave 30,300 triangles with the nails and toe joints, over the 30,000 of body.test.js; 6s8: 0.042 left a sliver pair at the back of the neck that was taken out as a hole, 0.043 does not and gives 29,318 triangles)
 

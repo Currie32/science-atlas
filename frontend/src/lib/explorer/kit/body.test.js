@@ -371,6 +371,28 @@ describe('body outline', () => {
     const half = n => T[n].ch.seg[0].r0[0];
     expect(half(0)).toBeGreaterThan(half(1)); expect(half(1)).toBeGreaterThan(half(4));
   });
+  it('6s17: the toes lie together: the cleft between neighbours is at most 0.45 cm at the middle of their front halves and closed (the web) 0.4 cm in front of the later toe\'s root; the big toe is wider at its tip pad than at its neck; both feet alike (old code: a cleft of 0.47 cm at the middle between the big toe and the second, 0.34 cm open at the second toe\'s root, the big toe wider at its neck by 0.08 cm)', () => {
+    const Fp = frame.pieces.foot, z0 = Fp.z0, T = Fp.toes;
+    // the runs of the skin across the foot at distance f from the heel (toward the toes) and height y: [z of the first inside, z of the first outside] along z0 + g, for the left foot (sign 1) or the right (sign -1)
+    const runs = (f, y, sg = 1) => { const r = []; let ins = false, a = 0; for (let g = -8; g < 8; g += 0.01) { const i = sd(Fp.heelX - f, y, sg * (z0 + g)) < 0; if (i && !ins) a = g; if (!i && ins) r.push([a, g]); ins = i; } return r; };
+    const axisG = (n, f) => { const t = T[n].ch; let g = t.seg[0].A[2]; for (const sg of t.seg) { const f1 = sg.A[0] + sg.d[0] * sg.L, g1 = sg.A[2] + sg.d[2] * sg.L; if (f >= sg.A[0] && f <= f1) g = sg.A[2] + (g1 - sg.A[2]) * (f - sg.A[0]) / (f1 - sg.A[0]); } return g; };
+    const runOf = (r, g) => r.findIndex(q => g >= q[0] && g <= q[1]);
+    const gapBetween = (n, f, y, sg = 1) => { const r = runs(f, y, sg), a = runOf(r, axisG(n, f)), b = runOf(r, axisG(n + 1, f)); expect(a, `toe ${n + 1} at f ${f.toFixed(2)}, y ${y}`).toBeGreaterThanOrEqual(0); expect(b, `toe ${n + 2} at f ${f.toFixed(2)}, y ${y}`).toBeGreaterThanOrEqual(0); return a === b ? 0 : r[b][0] - r[a][1]; };
+    const tipF = n => T[n].ch.tip[0], baseF = n => T[n].ch.seg[0].A[0];
+    for (let n = 0; n < 4; n++) {
+      const f0 = Math.max(baseF(n), baseF(n + 1)), f1 = Math.min(tipF(n), tipF(n + 1)), fm = f0 + 0.75 * (f1 - f0);
+      for (const y of [1.0, 1.2]) {
+        for (let f = fm - 0.5; f <= fm + 0.51; f += 0.25) expect(gapBetween(n, f, y), `cleft between toes ${n + 1} and ${n + 2} at f ${f.toFixed(2)}, y ${y}`).toBeLessThanOrEqual(0.45);
+        expect(gapBetween(n, f0 + 0.4, y), `web between toes ${n + 1} and ${n + 2}, y ${y}`).toBe(0);
+      }
+      // the left and the right foot are the same piece
+      expect(gapBetween(n, fm, 1.0, -1)).toBeCloseTo(gapBetween(n, fm, 1.0, 1), 6);
+    }
+    // the big toe's half width (from its axis to its inner edge, at the toe's height 1.0): its tip pad (86 % along the toe) against its neck (40 %)
+    const half = (f, sg) => { const g0 = axisG(0, f); for (let g = g0; g > g0 - 3; g -= 0.01) if (sd(Fp.heelX - f, 1.0, sg * (z0 + g)) >= 0) return g0 - g; return 3; };
+    const fa = baseF(0) + 0.40 * (tipF(0) - baseF(0)), fb = baseF(0) + 0.86 * (tipF(0) - baseF(0));
+    for (const sg of [1, -1]) expect(half(fb, sg), `big toe at the pad ${half(fb, sg).toFixed(2)} and at the neck ${half(fa, sg).toFixed(2)}`).toBeGreaterThan(half(fa, sg) + 0.1);
+  });
   it('is symmetric in z', () => {
     for (let i = 0; i < 400; i++) {
       const x = ((i * 37) % 61) - 30, y = (i * 53) % 190, z = ((i * 29) % 67) / 2 + 0.3;

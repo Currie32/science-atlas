@@ -274,7 +274,8 @@ function chain(nodes, sec, pad) {
   return { seg, tip: nodes[nodes.length - 1] };
 }
 // the distance to a chain (elliptic sections; the ends are ellipsoids): d = k0 (k0 - 1) / k1, the bound of ellipsoid() above
-function chainSd(a, b, c, ch) {
+// blend > 0 joins the segments with a smooth minimum (the toes: no crease where two segments' sections cross); 0 is the plain minimum (the fingers)
+function chainSd(a, b, c, ch, blend = 0) {
   let best = 1e9;
   const S = ch.seg;
   for (let i = 0; i < S.length; i++) {
@@ -286,7 +287,7 @@ function chainSd(a, b, c, ch) {
     const rm = vm >= 0 ? rp : rk, ra = ((t === 0 && i > 0) || (t === 1 && i < S.length - 1)) ? rb : 0.85 * rb + 0.2 * rm;   // the cap at the end of the last segment (and the first) is an ellipsoid; between segments the neighbour covers
     const ux = vs / rb, uy = vm / rm, uz = va / ra, k0 = Math.sqrt(ux * ux + uy * uy + uz * uz), k1 = Math.sqrt(ux * ux / (rb * rb) + uy * uy / (rm * rm) + uz * uz / (ra * ra)) || 1e-9;
     const d = k0 * (k0 - 1) / k1;
-    if (d < best) best = d;
+    best = blend > 0 && best < 1e8 ? smin(best, d, blend) : d < best ? d : best;
   }
   return best;
 }
@@ -583,44 +584,47 @@ function footPiece(ankle, F, s) {
   const body = curveRows([
     [2.6, 0.0, 2.2, 2.3, 5.0, 1.9, 2.4], [4.0, -0.1, 3.0, 3.15, 7.0, 2.4, 2.4], [6.5, -0.3, 3.4, 3.7, 8.1, 2.8, 2.4],
     [8.8, -0.6, 3.3, 4.2, 8.0, 2.8, 2.45], [11.0, -0.9, 3.25, 5.0, 7.5, 2.7, 2.5], [13.2, -1.0, 3.35, 5.1, 6.9, 2.5, 2.55],
-    [15.2, -0.9, 3.7, 5.2, 6.1, 2.3, 2.6], [17.0, -0.8, hb - 0.2, hb - 0.4, 5.2, 1.9, 2.6], [18.6, -0.75, hb - 0.05, hb - 0.1, 4.7, 1.6, 2.6],
-    [20.3, -0.7, hb - 0.4, hb - 0.9, 3.9, 1.4, 2.6], [22.0, -0.75, hb - 1.2, hb - 2.0, 2.9, 1.1, 2.6],
+    [15.2, -0.9, 3.7, 5.2, 6.1, 2.3, 2.6], [17.0, -0.8, hb - 0.2, hb - 0.4, 5.2, 1.9, 2.6], [18.6, -0.75, hb - 0.05, hb - 0.1, 4.5, 1.55, 2.6],
+    [20.3, -0.7, hb - 0.4, hb - 0.9, 3.4, 1.3, 2.6], [22.0, -0.75, hb - 1.2, hb - 2.0, 2.4, 1.0, 2.6],
   ].map(k => [k[0] * s, k[1] * s, k[2] * s, k[3] * s, k[4] * s, k[5] * s, k[6]]));
-  // toes, from the big toe: [f of the first joint, g, f of the tip, size, the lift of the middle joints above the straight line, the turn of the tip toward the big toe, half width at the base]
-  // The first joints lie on an oblique line (the second toe's furthest forward, the fifth's furthest back); the toes lie side by side with a cleft of 0.25 cm (the skin grid's cell) between them.
+  // toes, from the big toe: [f of the first joint, g, f of the tip, size, the lift of the middle joints above the straight line, the turn of the tip toward the big toe, half width at the base, the height of the
+  // sections (1 = the second toe's), the roll about the toe's own axis (the nail turns toward the outer side)]
+  // The first joints lie on an oblique line (the second toe's furthest forward, the fifth's furthest back); the toes lie side by side, touching over their first halves and with a cleft of 0.2 to 0.45 cm
+  // over their front halves (6s17: it was 0.5 to 1 cm); each is shorter, narrower and lower than the one inside it, and the fifth is low, turned in and rolled.
   const spec = [
-    [21.2, -3.85, FL / s, 1.00, 0.10, 0, 1.30],
-    [20.9, -1.48, FL / s - 0.9, 1.00, 0.45, 0, 0.82],
-    [20.4, 0.35, FL / s - 2.3, 1.00, 0.42, 0, 0.76],
-    [19.7, 2.10, FL / s - 3.4, 1.00, 0.38, 0, 0.70],
-    [18.9, 3.95, FL / s - 4.4, 1.00, 0.30, -0.4, 0.62],
+    [21.2, -3.85, FL / s, 1.00, 0.08, 0, 1.30, 1, 0],
+    [20.9, -1.42, FL / s - 1.2, 1.00, 0.35, 0, 0.93, 1.0, 0],
+    [20.4, 0.66, FL / s - 2.6, 1.00, 0.33, -0.15, 0.84, 0.94, 0.06],
+    [19.7, 2.52, FL / s - 3.7, 1.00, 0.30, -0.25, 0.76, 0.88, 0.14],
+    [18.9, 4.2, FL / s - 4.5, 1.00, 0.25, -0.5, 0.66, 0.78, 0.25],
   ];
-  const toes = spec.map(([f0, g0, f1, sz, lift, curl, hw], n) => {
+  const toes = spec.map(([f0, g0, f1, sz, lift, curl, hw, dz, roll], n) => {
     const big = n === 0;
     // sections along the toe [position 0..1, half width, depth on the sole side, depth on top], in cm: the knuckle (the middle joint) stands up on top, the shaft is thinner, the tip has the full pulp
-    const rowsBig = [[0, 1.30, 1.30, 1.40], [0.28, 1.27, 1.26, 1.32], [0.52, 1.28, 1.26, 1.26], [0.70, 1.20, 1.20, 1.08], [0.86, 1.22, 1.18, 0.92], [1.0, 1.02, 1.10, 0.78]];
-    const rowsLes = [[0, 1.0, 1.0, 1.06], [0.3, 0.92, 0.92, 0.90], [0.55, 0.96, 0.90, 0.98], [0.72, 0.90, 0.84, 0.80], [0.88, 0.94, 0.86, 0.66], [1.0, 0.74, 0.82, 0.50]];
-    const rows = big ? rowsBig : rowsLes.map(r => [r[0], r[1] * hw, r[2] * hw * 1.3, r[3] * hw * 1.22]);
+    const rowsBig = [[0, 1.22, 1.30, 1.25], [0.28, 1.14, 1.26, 1.18], [0.52, 1.15, 1.26, 1.12], [0.70, 1.22, 1.20, 1.04], [0.86, 1.24, 1.18, 0.92], [1.0, 1.15, 1.10, 0.80]];
+    const rowsLes = [[0, 1.0, 1.0, 1.06], [0.3, 0.95, 0.92, 0.92], [0.55, 0.97, 0.90, 1.26], [0.72, 0.93, 0.84, 0.78], [0.88, 0.96, 0.84, 0.62], [1.0, 0.84, 0.80, 0.46]];
+    const rows = big ? rowsBig : rowsLes.map(r => [r[0], r[1] * hw, r[2] * hw * 1.3 * dz, r[3] * hw * 1.22 * dz]);
     const last = rows[rows.length - 1];
     const ft = f1 - (0.85 * last[1] + 0.2 * last[2]) * sz;   // the end of the last segment; the cap adds the rest to the tip
     const P = [], R = [];
     for (const r of rows) {
       const q = r[0];
       // the centre line: the sole of the toe is on the floor; the big toe's tip turns up a little, the others arch at their middle joints; the fifth curls in toward the fourth
-      const y = r[2] + (big ? 0.2 * q * q * q : lift * 1.3 * Math.sin(q * Math.PI));
+      const y = r[2] + (big ? 0.2 * q * q * q : lift * 0.45 * Math.sin(Math.PI * Math.pow(q, 1.3)));   // the arch: the toe rises a little at the middle joint (q 0.6; the underside stays within 0.2 cm of the floor, so each toe is one run on the floor) and the knuckle stands up on top (the section depths), down to the pad on the floor at the tip
       P.push([(f0 + (ft - f0) * q) * s, y * s * sz, (g0 + curl * q * q) * s]); R.push([r[1] * sz * s, r[2] * sz * s, r[3] * sz * s]);
     }
-    const ch = chain(P, R, [0, -1, 0]);
+    const pad = [0, -Math.cos(roll), -Math.sin(roll)], ch = chain(P, R, pad);   // roll: the pad side turns toward the inner side, so the nail faces a little outward
     // the nail plate: a flat oval lying on the back of the last two segments, standing 0.1 cm proud of the skin; [centre, frame d (along the toe), s (across), m (toward the sole), half sizes]
     const i0 = P.length - 3, A = P[i0], B = P[P.length - 1], dd = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], dl = Math.hypot(dd[0], dd[1], dd[2]);
-    const dv = dd.map(v => v / dl), mv0 = [0, -1, 0], kk = dv[1] * mv0[1], mv = [mv0[0] - kk * dv[0], mv0[1] - kk * dv[1], mv0[2] - kk * dv[2]], ml = Math.hypot(mv[0], mv[1], mv[2]), mvn = mv.map(v => v / ml);
+    const dv = dd.map(v => v / dl), mv0 = pad, kk = dv[0] * mv0[0] + dv[1] * mv0[1] + dv[2] * mv0[2], mv = [mv0[0] - kk * dv[0], mv0[1] - kk * dv[1], mv0[2] - kk * dv[2]], ml = Math.hypot(mv[0], mv[1], mv[2]), mvn = mv.map(v => v / ml);
     const sv = [dv[1] * mvn[2] - dv[2] * mvn[1], dv[2] * mvn[0] - dv[0] * mvn[2], dv[0] * mvn[1] - dv[1] * mvn[0]];
-    const nr = big ? [0.9, 0.86, 0.2] : [0.44 + 0.1 * hw, 0.74 * hw, 0.17], tN = big ? 0.5 : 0.55, topD = R[i0][2] * (1 - tN) + R[P.length - 1][2] * tN;
-    const cN = [0, 1, 2].map(k => A[k] + dd[k] * tN - mvn[k] * (topD - (nr[2] - 0.09) * s * sz));
-    return { ch, nail: { o: cN, d: dv, s: sv, m: mvn, r: nr.map(v => v * s * sz) } };
+    const nr = big ? [0.95, 0.9, 0.2] : [0.36 + 0.1 * hw, 0.74 * hw, 0.15], tN = big ? 0.5 : 0.5, topD = R[i0][2] * (1 - tN) + R[P.length - 1][2] * tN;
+    const cN = [0, 1, 2].map(k => A[k] + dd[k] * tN - mvn[k] * (topD - (nr[2] - (big ? 0.09 : 0.05)) * s * sz));
+    return { ch, nail: { o: cN, d: dv, s: sv, m: mvn, r: nr.map(v => v * s * sz), k: (big ? 0.32 : 0.45) * s } };
   });
   // the skin between neighbouring toes at their bases (the web): [f, y, g, rf, ry, rg, blend]
-  const webs = [0, 1, 2, 3].map(i => { const A = spec[i], B = spec[i + 1]; return [(Math.max(A[0], B[0]) + 0.3) * s, 0.95 * s, (A[1] + B[1]) / 2 * s, 0.85 * s, 0.85 * s, 0.9 * s, 0.5 * s]; });
+  const he = [1.27, 0.90, 0.82, 0.74, 0.64];   // the toes' half widths over their first segments (the big toe at its neck and pad, the others from hw)
+  const webs = [0, 1, 2, 3].map(i => { const A = spec[i], B = spec[i + 1]; return [(Math.max(A[0], B[0]) + 1.0) * s, 1.05 * s, (A[1] + he[i] + B[1] - he[i + 1]) / 2 * s, 1.5 * s, 0.72 * s, 0.6 * s, 0.5 * s]; });
   // the tendon of the big toe's extensor, which shows on the back of a lean foot (they lie on the section's crest): [f where it starts, g there, f where it ends, g there, radius, height above the skin]
   const ridges = [[8.8, -1.4, 21.0, -3.7, 0.8, 0.14]]
     .map(r => ({ f0: r[0] * s, g0: r[1] * s, f1: r[2] * s, g1: r[3] * s, r: r[4] * s, h: r[5] * s }));
@@ -691,7 +695,7 @@ export function footSd(x, y, az, Fp, s) {
   d = smin(d, Math.min(Math.max(q1, q2), 0) + Math.hypot(q1 > 0 ? q1 : 0, q2 > 0 ? q2 : 0) - rE, 2.0 * s);
   for (const e2 of Fp.webs) d = smin(d, ellipsoid(f, y, g, e2[0], e2[1], e2[2], e2[3], e2[4], e2[5]), e2[6]);
   for (const e2 of Fp.knobs) d = smin(d, ellipsoid(f, y, g, e2[0], e2[1], e2[2], e2[3], e2[4], e2[5]), e2[6]);
-  if (f > 16 * s) for (const tj of Fp.toes) d = smin(smin(d, chainSd(f, y, g, tj.ch), 0.35 * s), plateSd(f, y, g, tj.nail), 0.25 * s);   // (the nail is a smooth raised plate: a groove narrower than the skin grid's 0.25 cm cell prints as a cut)
+  if (f > 16 * s) for (const tj of Fp.toes) d = smin(smin(d, chainSd(f, y, g, tj.ch, 0.18 * s), 0.35 * s), plateSd(f, y, g, tj.nail), tj.nail.k);   // (the nail is a smooth raised plate joined with 0.32 cm: a groove narrower than the skin grid's 0.25 cm cell prints as a cut, and a sharper rim read as a dark diagonal mark at the big toe's tip)
   for (const e2 of Fp.ankleBones) d = smin(d, ellipsoid(f, y, g, e2[0], e2[1], e2[2], e2[3], e2[4], e2[5]), 0.45 * s);
   const pg = Fp.groove; d = smax(d, -ellipsoid(f, y, g, pg[0], pg[1], pg[2], pg[3], pg[4], pg[5]), 0.7 * s);   // the soft groove behind and below the outer ankle bone (the peroneal tendons run in it)
   return smax(d, -y, 0.1 * s);   // the sole is on the floor (a soft contact: the rim of the sole rolls into it)
