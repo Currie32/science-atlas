@@ -21,8 +21,8 @@ Keep making `#body` look like a real adult man before the chest organs (standing
 ## Current state
 - Body package `body.d241f914c1`: data 287 KB (cap 400 KB); skin under the 34,000 cap (6s19 reported 29,818).
 - Full `check:explorer` on the 6s21 merge (18 Dec): all 6 steps pass; vitest 57 files, 983 tests; eslint 0; build passed (BodyExplorer chunk gzip 572.02 kB).
-- 6s19 and 6s20 are live (checked). 6s21: the Action run for `328ed4e` is checked before this file is pushed; the lock-release commit says the result.
-- Tracker: `p6-s19`, `p6-s20` live; `p6-s21` at `full` (move it to `live` once its run is green, if this run has not). One open question: `body-build`.
+- 6s19, 6s20 and 6s21 are live: the Action runs for `b2bb147`, `c59fde9` and `328ed4e` are green (checked this run).
+- Tracker: `p6-s19`, `p6-s20`, `p6-s21` live. One open question: `body-build`.
 
 ## Running right now
 Nothing: no subagent, dev server or Chrome (the main dev server on 5231 was stopped). The lock file is set to `free` in the same push as this handoff.
