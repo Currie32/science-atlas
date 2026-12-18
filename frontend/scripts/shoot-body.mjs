@@ -35,6 +35,8 @@ const V = {
   toeclose: [[-34, 11, 2], [-24, 1.2, 5.5]], heelclose: [[20, 9, 20], [3, 5, 7.2]], ankleouter: [[-6, 11, 30], [0, 8, 7.2]], footside3q: [[-30, 14, 30], [-10, 3.5, 7.2]],
   // the face (6s6, 6s7): the eyes are near y 164, the chin near y 152
   face: [[-52, 160.5, 0], [0, 160.5, 0]], profile: [[0, 160.5, 52], [0, 160.5, 0]], face3q: [[-38, 161, 38], [0, 160.5, 0]],
+  // 6s23: the nostrils from below and in front, close, and from the side below
+  nostril: [[-17, 150.5, 2], [-9.6, 158.6, 0.5]], nostrilside: [[-12, 152, 12], [-9.6, 158.6, 0.5]],
   ownerside: [[0, 98, 330], [0, 90, 0]],   // the body's left side (+z)
   // 6s7: the face from the other three-quarter side, from below the chin, the left ear close, the face straight on and from the side, close
   face3qr: [[-38, 161, -38], [0, 160.5, 0]], facebelow: [[-38, 138, 14], [-2, 158, 0]], earclose: [[2, 163, 34], [1.5, 162.5, 6.5]],
