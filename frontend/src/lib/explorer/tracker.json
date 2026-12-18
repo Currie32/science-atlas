@@ -300,6 +300,29 @@
       "plan": "plans/whole-body/realism-loop.md"
     },
     {
+      "id": "p6-s25",
+      "parent": "p6",
+      "area": "explore",
+      "title": "An average man's torso, no six-pack (6s25)",
+      "plan": "plans/whole-body/6s25-average-torso.md",
+      "summary": "Owner 18 Dec: keep the average man's measurements and remove the six pack. Soften the trunk's relief to an average man's: a smooth soft belly, soft pectorals with no hard border, no serratus, a soft back."
+    },
+    {
+      "id": "p6-s26",
+      "parent": "p6",
+      "area": "explore",
+      "title": "A face that looks human (6s26)",
+      "plan": "plans/whole-body/6s26-face-human.md",
+      "summary": "Owner 18 Dec: the face could look more human; this is the first level people see. Real eyes (white, iris, pupil) between the lids, colour on the lips and brows, an average man's face proportions."
+    },
+    {
+      "id": "turn-jumps",
+      "area": "explore",
+      "title": "Turning never jumps, wherever you press",
+      "plan": "plans/free-exploration/turn-jumps.md",
+      "summary": "Owner 18 Dec: the rotation can be jumpy if you don't press exactly on the person. Measure the turn frame by frame for presses on, beside and off the body; one continuous pivot rule for every level."
+    },
+    {
       "id": "p6-e",
       "parent": "p6",
       "area": "explore",
@@ -1065,19 +1088,5 @@
       "blurb": "Moving the whole working pattern (Opus coordinator, Sonnet workers, deploys, tracker, handoffs) to claude.ai/code sessions."
     }
   ],
-  "questions": [
-    {
-      "id": "body-build",
-      "asked": "18 Dec 2026",
-      "question": "From behind, the body has no V shape from the armpits to the waist: it looks boxy. That is because it uses the average soldier's measurements (ANSUR II men), whose waist (32.6 cm across at the navel) is wider than the chest (28.9 cm across at the nipples). Should the body keep the average man's measurements, or be made leaner?",
-      "context": "The realism reviews compare the body with a lean adult man, but every size comes from the ANSUR II survey means (src/knowledge/figures/body.json). A leaner build would need narrower waist and hip figures, either from a sourced leaner group (for example a lower BMI band of the same survey) or marked as shape.",
-      "item": "p6-real",
-      "plan": "plans/whole-body/realism-loop.md",
-      "options": [
-        "Keep the average man (the V stays mild)",
-        "A leaner man from a sourced lower-BMI group of ANSUR II",
-        "A leaner man, waist and hips marked as shape (no source)"
-      ]
-    }
-  ]
+  "questions": []
 }
