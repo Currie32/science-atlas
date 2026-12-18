@@ -246,8 +246,8 @@
       "title": "The front of the abdomen (6s22)",
       "plan": "plans/whole-body/6s22-abdomen.md",
       "summary": "From the front the rectus is a narrow column of small lumps with two hard lines running down to the groin, and the front of each hip has a lump. Make each rectus a broad panel with one soft outer border, intersections across it and a smooth lower belly, keeping the smooth profile from 6s20.",
-      "step": "full",
-      "activity": "Full check passed 18 Dec (986 tests); deploying",
+      "step": "live",
+      "activity": "Live 18 Dec: one broad rectus each side with one soft edge, intersections across it, a smooth lower belly. Still: the pads faint, a faint shading at the hip front",
       "updated": "18 Dec 2026"
     }
   ],
