@@ -213,7 +213,8 @@ const FACE_RELIEF = [
   ['l', [[160.6, 1.6], [159.7, 2.1], [158.95, 2.0]], 0.7, -0.15],                                           // the groove at the side of the wing
   ['l', [[159.8, 2.3], [158.6, 2.9], [157.4, 3.4], [156.5, 3.6]], 1.2, -0.14],  // the nasolabial fold, softly, from the wing to the mouth's corner (it fades before the jaw)
   ['l', [[158.7, 0], [157.95, 0]], 0.55, -0.2],                                                            // the philtrum
-  ['l', [[F_STO + 0.02, 0], [F_STO + 0.05, 0.9], [F_STO - 0.06, 1.7], [F_STO - 0.35, F_MOUTH + 0.3]], 0.7, -0.36],   // the line of the mouth to its corner
+  ['l', [[F_STO + 0.02, 0], [F_STO + 0.07, 0.9], [F_STO + 0.01, 1.7], [F_STO - 0.14, F_MOUTH - 0.1]], 0.62, -0.34, 0.25],   // the line of the mouth, a soft curve to its corner (6s27: the corner a little lower than the middle, not a bar that ends 0.35 down)
+  ['e', F_STO - 0.1, F_MOUTH + 0.4, 1.0, 0.8, -0.14],                                                  // the small hollow at the corner of the mouth (6s27)
   ['l', [[154.6, 0], [154.6, 0.7], [154.64, 1.3]], 1.05, -0.52, 0.6],                            // the mentolabial fold under the lower lip: a soft curved groove (6s27; it was an oval 2.3 wide, a ring round the chin pad)
   ['e', F_SN - 0.4, 0, 0.8, 0.8, -0.54],
   ['e', F_STO + 0.95, 0.55, 0.55, 0.9, 0.07],                                                              // the cupid's bow: the two peaks of the upper lip                                                                   // the corner under the nose, between the base of the nose and the upper lip

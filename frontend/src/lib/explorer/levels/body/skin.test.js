@@ -29,6 +29,9 @@ function shading(mesh, region) {
       const az = Math.abs(c[2]), dy = c[1] - H.o[1], dz = az - H.o[2], A = dy * H.u[1] + dz * H.u[2], B = c[0] - H.o[0], C = dy * H.w[1] + dz * H.w[2];
       const nc = (nf[1] * H.w[1] + (c[2] >= 0 ? 1 : -1) * nf[2] * H.w[2]) / Math.hypot(...nf);
       inside = A > 0.3 * H.s && A < 9.8 * H.s && Math.abs(B) < H.HB / 2 + 0.2 && C < 0 && nc < -0.3 && c[1] > 40;
+    } else if (region === 'chin') {
+      // 6s27: the front of the chin pad and the lower lip: in front of x -6.5, from the fold under the lip's level down to the chin's underside, within 2.6 cm of the midline, facing forward
+      inside = c[0] < -6.5 && c[1] > 152.2 && c[1] < 156.4 && Math.abs(c[2]) < 2.6 && nf[0] / Math.hypot(...nf) < -0.3;
     } else {
       const f = Fp.heelX - c[0];
       inside = c[1] > 1.0 && c[1] < 12 && f > 18 * Fp.s && f < Fp.FL + 3 && Math.abs(Math.abs(c[2]) - Fp.z0) < 9 * Fp.s && nf[1] / Math.hypot(...nf) > 0.3;
@@ -108,6 +111,12 @@ describe('Body skin mesh', () => {
     expect(hand.n).toBeGreaterThan(500); expect(toes.n).toBeGreaterThan(1500);   // (before: 389 and 872 triangles)
     expect(hand.share10, 'the hand\'s back').toBeLessThan(0.04); expect(hand.median).toBeLessThan(3.5);
     expect(toes.share10, 'the toes\' tops').toBeLessThan(0.2); expect(toes.median).toBeLessThan(5);
+  });
+  it('6s27: the front of the lower lip and the chin is shaded true, with no flat facet: the corners\' normals blended over a triangle stay within 10 degrees of the field\'s own (666 triangles; without the finer tier over the lips and chin: 464 triangles, 6.5 % over 10 degrees, the facets seen in the solid view)', () => {
+    expect(FACE_TIERS[0].normals, 'the first tier (lips and chin) counts the normals').toBeGreaterThan(0);
+    const chin = shading(skin, 'chin');
+    expect(chin.n).toBeGreaterThan(500);
+    expect(chin.share10, 'the chin and the lower lip').toBeLessThan(0.02); expect(chin.median).toBeLessThan(3);
   });
   it('the same input gives the same bytes', () => {
     const again = skinMesh(frame);
