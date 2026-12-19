@@ -1266,7 +1266,7 @@ export function bodyFrame(params = {}) {
     sternocleidomastoid: { P: [x0 + 2.9 * s, stature - 16.6 * s, 5.0 * s, 0.4 * s, F.suprasternaleHeight + 2.0 * s, 3.0 * s, -4.6 * s, F.suprasternaleHeight - 0.2 * s, 1.8 * s], R: [1.2 * s, 1.35 * s, 1.1 * s] },
     // the laryngeal prominence (6s28; shape, no source gives its size): the two plates of the thyroid cartilage meet in a V that points forward, so from the front it is a soft ridge, wider at the
     // top (the notch between the plates) and running down to a point in the midline; in profile only a slight angle at the top that fades into the neck's line below. Two tubes (the plates' ridges), mirrored in z.
-    adam: { P: [x0 - 3.8, stature - 25.9 * s, 1.1 * s, x0 - 4.15, stature - 26.5 * s, 0, x0 - 4.5, stature - 27.9 * s, 0], R: [0.4 * s, 0.8 * s, 0.22 * s] },
+    adam: { P: [x0 - 3.45, stature - 25.8 * s, 1.3 * s, x0 - 3.7, stature - 26.5 * s, 0, x0 - 4.0, stature - 27.9 * s, 0], R: [0.75 * s, 1.0 * s, 0.5 * s] },
     neck: { P: [2.9 * s, F.cervicaleHeight - 7 * s, 0, 2.2 * s, F.cervicaleHeight, 0, 1.4 * s, F.cervicaleHeight + 6 * s, 0], R: [F.neckCircumference / TAU * 1.055, F.neckCircumference / TAU * 0.975, F.neckCircumference / TAU * 0.93] },
     arm: armPiece(P0, [0, dy, dz], tElbow, F, s),   // the loft with the bones and the muscles (its deltoid is united with the shoulder girdle, in bodySd)
     hand: handPiece(wrist, [0, dy, dz], F, s),
@@ -1304,7 +1304,7 @@ export function bodySd(x, y, z, frame) {
   let d = y > frame.stature - 30 * s ? headSd(x, y, az, P, frame, s) : 1e9;
   d = smin(d, tubeSd(x, y, az, P.neck.P, P.neck.R), 0.9 * s);   // (a narrow blend: the line under the jaw stays)
   if (y < frame.stature - 14 * s) d = smin(d, neckMuscleSd(x, y, az, P), 1.4 * s);
-  if (y < frame.stature - 22 * s && y > frame.stature - 32 * s) d = smin(d, tubeSd(x, y, az, P.adam.P, P.adam.R), 1.0 * s);
+  if (y < frame.stature - 22 * s && y > frame.stature - 32 * s) d = smin(d, tubeSd(x, y, az, P.adam.P, P.adam.R), 1.2 * s);
   // the torso (core and surface anatomy), the buttocks, then the shoulder girdle
   let tr = y < frame.figures.cervicaleHeight + 10 * s ? torsoSd(x, y, az, P.torso) : 1e9;
   if (y < frame.figures.cervicaleHeight + 10 * s) {
