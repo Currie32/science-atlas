@@ -157,6 +157,8 @@ const FACE_MASS = [
   [-8.55, F_STO - 0.8, 1.2, 0.8, 0.72, 0.7, 0.9],           // the lower lip, its sides: less full, turning back toward the corner of the mouth
   [-8.25, F_CHIN + 1.95, 0, 1.4, 1.65, 1.55, 1.2],             // the chin (the soft tissue over the bony chin): a rounded pad narrower than the jaw (6s27)
   [-5.6, F_CHIN + 1.3, 0, 2.4, 1.4, 2.0, 1.6],                // the floor of the mouth under the jaw: the skin from the chin back to the neck, not a hollow behind the chin
+  [-2.3, 166.1, 3.0, 4.2, 3.5, 4.3, 2.0],                      // the temporalis (6s28, shape: no source gives its thickness)
+  [-2.4, 157.4, 4.2, 2.6, 2.4, 1.5, 1.6],                      // the cheek (6s28, shape)
   [3.65, 158.12, 0, 3.6, 3.4, 4.2, 3.0],                       // the muscles of the nape (reach x0 + 6.8: it was x0 + 8.2 but cut at x0 + 5 by a gate, which made a wall; the gate is now x0 + 12)
 ];
 // tubes [points..., radii...]: the body of the lower jaw from the chin to the angle and up the ramus, and the zygomatic arch from the cheekbone back to the ear
@@ -1262,7 +1264,9 @@ export function bodyFrame(params = {}) {
     // the soft slope from the collarbone's top up to the trapezius (the border of the muscle): the collarbone's path moved up and back, thinner; without it the collarbone's top and the trapezius left a flat ledge between them (6s10)
     clavSlope: { P: [-3.8 * s, F.suprasternaleHeight + 0.5 * s, 2.6 * s, -3.6 * s, F.suprasternaleHeight + 0.8 * s, 6.5 * s, -2.1 * s, F.acromialHeight + 0.9 * s, 11.0 * s, -1.0 * s, F.acromialHeight + 0.7 * s, 15.5 * s, 0.0 * s, F.acromialHeight + 0.1 * s, acromion[2] - 1.2 * s], R: [1.0 * s, 1.0 * s, 1.0 * s, 1.0 * s, 0.9 * s] },
     sternocleidomastoid: { P: [x0 + 2.9 * s, stature - 16.6 * s, 5.0 * s, 0.4 * s, F.suprasternaleHeight + 2.0 * s, 3.0 * s, -4.6 * s, F.suprasternaleHeight - 0.2 * s, 1.8 * s], R: [1.2 * s, 1.35 * s, 1.1 * s] },
-    adam: [x0 - 4.5 * s, stature - 27.1 * s, 0, 0.75 * s, 1.0 * s, 0.85 * s],   // the Adam's apple (the thyroid cartilage): a small round bump at the front of the neck, a little under the chin, about as tall as wide (6s23: it was 3 cm tall and 1.2 wide, a cord)
+    // the laryngeal prominence (6s28; shape, no source gives its size): the two plates of the thyroid cartilage meet in a V that points forward, so from the front it is a soft ridge, wider at the
+    // top (the notch between the plates) and running down to a point in the midline; in profile only a slight angle at the top that fades into the neck's line below. Two tubes (the plates' ridges), mirrored in z.
+    adam: { P: [x0 - 3.85, stature - 25.6 * s, 1.6 * s, x0 - 4.18, stature - 26.4 * s, 0, x0 - 4.5, stature - 28.0 * s, 0], R: [0.45 * s, 0.85 * s, 0.25 * s] },
     neck: { P: [2.9 * s, F.cervicaleHeight - 7 * s, 0, 2.2 * s, F.cervicaleHeight, 0, 1.4 * s, F.cervicaleHeight + 6 * s, 0], R: [F.neckCircumference / TAU * 1.055, F.neckCircumference / TAU * 0.975, F.neckCircumference / TAU * 0.93] },
     arm: armPiece(P0, [0, dy, dz], tElbow, F, s),   // the loft with the bones and the muscles (its deltoid is united with the shoulder girdle, in bodySd)
     hand: handPiece(wrist, [0, dy, dz], F, s),
@@ -1300,7 +1304,7 @@ export function bodySd(x, y, z, frame) {
   let d = y > frame.stature - 30 * s ? headSd(x, y, az, P, frame, s) : 1e9;
   d = smin(d, tubeSd(x, y, az, P.neck.P, P.neck.R), 0.9 * s);   // (a narrow blend: the line under the jaw stays)
   if (y < frame.stature - 14 * s) d = smin(d, neckMuscleSd(x, y, az, P), 1.4 * s);
-  if (y < frame.stature - 22 * s && y > frame.stature - 32 * s) { const a = P.adam; d = smin(d, ellipsoid(x, y, az, a[0], a[1], a[2], a[3], a[4], a[5]), 0.8 * s); }
+  if (y < frame.stature - 22 * s && y > frame.stature - 32 * s) d = smin(d, tubeSd(x, y, az, P.adam.P, P.adam.R), 1.0 * s);
   // the torso (core and surface anatomy), the buttocks, then the shoulder girdle
   let tr = y < frame.figures.cervicaleHeight + 10 * s ? torsoSd(x, y, az, P.torso) : 1e9;
   if (y < frame.figures.cervicaleHeight + 10 * s) {

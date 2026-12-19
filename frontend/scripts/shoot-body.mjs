@@ -41,6 +41,8 @@ const V = {
   nostril: [[-17, 150.5, 2], [-9.6, 158.6, 0.5]], nostrilside: [[-12, 152, 12], [-9.6, 158.6, 0.5]], mouthclose: [[-22, 157, 0], [-9, 156.6, 0]], jaw3q: [[-30, 154, 40], [-6, 154, 2]],
   // 6s26: the left eye straight on and from the side, very close
   eyeclose: [[-17, 164, 3.2], [-8, 164, 3.2]], eyeclose3q: [[-15, 165, 11], [-8, 164, 3.2]],
+  // 6s28: the temple and the cheek from in front and a little to the side, the neck's front (the laryngeal prominence) from in front and from the side, close
+  temple: [[-26, 167, 24], [0, 165, 5]], cheek: [[-18, 158, 24], [-4, 157, 3]], neckclose: [[-30, 148.5, 8], [-4, 148, 0]], neckside: [[-6, 148.5, 34], [-4, 148, 0]],
   ownerside: [[0, 98, 330], [0, 90, 0]],   // the body's left side (+z)
   // 6s7: the face from the other three-quarter side, from below the chin, the left ear close, the face straight on and from the side, close
   face3qr: [[-38, 161, -38], [0, 160.5, 0]], facebelow: [[-38, 138, 14], [-2, 158, 0]], earclose: [[2, 163, 34], [1.5, 162.5, 6.5]],
