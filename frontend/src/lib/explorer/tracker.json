@@ -291,8 +291,8 @@
       "title": "A face that looks human (6s26)",
       "plan": "plans/whole-body/6s26-face-human.md",
       "summary": "Owner 18 Dec: the face could look more human; this is the first level people see. Real eyes (white, iris, pupil) between the lids, colour on the lips and brows, an average man's face proportions.",
-      "step": "merged",
-      "activity": "Merged 19 Dec: real eyes (sclera, iris, pupil, cornea) in an almond opening, lip/brow/cheek colour; full check running",
+      "step": "full",
+      "activity": "Full check passed 19 Dec (1005 tests); deploying",
       "updated": "19 Dec 2026"
     }
   ],
