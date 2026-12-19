@@ -22,7 +22,8 @@ In `frontend/src/lib/explorer/`:
 - Run independent steps in parallel (2 to 3 agents); the heavy-job lock queues the heavy jobs.
 - Small steps: one step plan per agent, `plans/<topic>/<step>.md` with goal, files it may touch, acceptance, "Numbers checked" and rules (about an hour, a few hundred lines). The brief is just the plan path, worktree and port. See WORKFLOW.md "Small steps".
 - Steps the owner must do themselves (web settings, accounts, consoles): one numbered checklist with the exact URL, the exact button and field labels (checked against official docs first, never guessed; say if a step is unchecked), copy-paste blocks for anything typed, and how to tell it worked. Check first what is already set up. No status news mixed in.
-- Owner decisions are never guessed: ask in the chat (or, in a scheduled run, add a question to `tracker.json` `questions`) and work on something else.
+- Owner decisions are never guessed: ask in the chat (or, in a scheduled run, add a question to `tracker.json` `questions`) and work on something else. But realism is not an owner decision (owner, 19 Dec 2026): when sources disagree or a choice is about looking real, decide from real data yourself (the direct measurement of what is seen wins; reconcile the rest within their sources), record why in the plan, and go on. Ask the owner only about scope, priorities, accounts and things that are not about realism (`docs/DECISIONS.md`, 2026-12-19).
+- The next session finds everything itself: the owner never pastes a prompt. Handoffs carry no starter prompt; anything the next session needs is in the newest `handoffs/` file or the docs it points to.
 
 ## Layout and ports
 - The coordinator's clone, on `main`, is the integration checkout; its dev server is port 5231. Merges and pushes happen here. A cloud clone starts on a `claude/...` branch: `git checkout main && git pull` first.

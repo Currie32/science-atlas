@@ -1,0 +1,36 @@
+# Step 6s30: the head's breadth from the data
+
+The owner, 19 December 2026 (`docs/DECISIONS.md`): "Remember that the goal is to be realistic, grounded in real data. You shouldn't have to ask me questions about being more realistic or not because the body should be created at all levels to be realistic." This step replaces the withdrawn question `head-breadth`. It runs before 6s29 (the fingers): the head is seen at the first view. One body step at a time (one skin mesh). Re-check every line number below on `main` first.
+
+## What is wrong now (coordinator, from review 5 and the 6s27 and 6s28 shots, 19 Dec)
+From the front the head is a broad dome over a narrower face, a bulb (`face`, `faceclose`, `see-face`, the default view). The dome is 16.7 cm wide (half width 8.38 cm, 6s28's measure); the survey that sets every other body size says the average man's head is **15.43 cm** wide (`headBreadth`, ANSUR II men's mean, `gordon-2014`: the maximum breadth above the ears, measured on living men). The dome is wide because the head is built outward from the brain: `brainWidth` 13.71 cm (`xiang-2019`, Table 1, men, in vivo MRI) plus the sourced coverings at the side, about 1.5 cm each (scalp 0.553 or 0.8 at the side, `deng-2015`, `ungar-2018`; parietal 0.748 and temporal 0.477 cm bone, `thulung-2019`; CSF 0.2 cm, `abdi-2024`). 13.71 + 2 x 1.5 = 16.7.
+
+## The rule settled from the data (coordinator, 19 Dec)
+- **The skin's head breadth follows the survey**: 15.43 cm, within 0.3 cm. It is the direct measurement of the thing people see, on the same men as every other body figure; the inside is built to fit it.
+- **The inside is reconciled within its sources**, not by guessing. Two sources disagree by 1.3 cm; find out why from the papers themselves (read in full; the cloud environment allows the paper hosts, `docs/DECISIONS.md` 2026-12-15). Things to check, in this order:
+  1. **The levels**: at what height is the brain widest (`xiang-2019`'s definition of width, and the brain model's own widest section) and at what height is the head's breadth measured (ANSUR's definition: above the ears)? If they are not the same level, compare at the same level, with the coverings at that level.
+  2. **The coverings at the side at that level**: the squamous temporal bone and the parietal near the euryon, the temporalis and scalp there. Use a source measured at that place if one exists (a CT or MRI study of skull and soft-tissue thickness by region); the present side figures may be from other places (`ungar-2018` is at a cochlear-implant site behind the ear).
+  3. **The brain's width in the population**: `xiang-2019`'s men are 137.1 +- 4.6 mm. If a source on men like ANSUR's (or a study that measured brain, skull and head on the same people) gives a narrower mean, that is the better match; the brain then changes size **at both levels** (the 6s6 decision: the same brain in the body and at the brain level, so zooming stays continuous).
+  4. Whatever is left after 1 to 3 is reported with numbers (the residual in cm and which figure would have to move). The skin still goes to 15.43 cm and nothing pokes through: the brain stays inside the skull with at least the CSF gap.
+- Every new figure goes into `src/knowledge/figures/body.json` with its source in `src/knowledge/sources.json` (Crossref-checked; never invent a source or an id).
+
+## What to build
+**Part 1 (research, about 30 minutes; stop and report if the brain must change size):** the numbers from 1 to 4 above with their sources, and the chosen fit (which figures, at which level, giving which head breadth). If the fit changes the brain's size, stop after part 1, commit the findings to this plan ("Findings" at the end) and report: the coordinator plans the brain change as its own step (it touches the brain level and its tests).
+**Part 2 (build, about an hour):** the dome narrowed to the survey's breadth by the reconciled coverings (`headCover`, `coveringAt` in `kit/body.js`), keeping the head's length (`headLength` 19.95 cm) and height, the eyes, the ears, the face tiers and every face test. With a narrower dome the temples can come in toward the face: check the 6s28 temple-outline test and the two bizygomatic tests (14.26 cm survey; the face is 14.72 now: keep it within the tests).
+
+## Files it may touch
+`src/lib/explorer/kit/body.js` (`FIG` about lines 18 to 31, `headCover` about 42, `coveringAt` about 55, the dome and the face masses), `kit/body.test.js` (the head breadth tests near lines 111 to 114 and 512 to 514: tighten them to the survey), `src/knowledge/figures/body.json`, `src/knowledge/sources.json` (new, checked sources only), `levels/levels.json` (the bake writes it), `scripts/shoot-body.mjs` (views). Not `kit/brain.js`, the brain level or its tests (if they must change, stop after part 1). If the engine or another place must change, stop and say why.
+
+## Acceptance
+- The skin's head breadth 15.43 cm within 0.3 (a test reads `headBreadth` from `figures/body.json`); the brain inside the skull everywhere with at least the CSF gap (the existing inside tests); all body, kit, eye and skin tests pass.
+- Shots at 1100x820, UI hidden, `frontend/scripts/shoot-body.mjs` with an **absolute** out dir (`/home/user/science-atlas/.claude/worktrees/checks/shots/6s30/`), before and after, see-through and solid (`SOLID=1 HIDEBRAIN=1`; the brain's glow lights the dome in the solid look): `face`, `faceclose`, `face3q`, `face3qr`, `profile`, `headback`, `headtop`, `temple`, `front`, and the default view (`shoot-steps.mjs` body step 1). Side-by-side compares, both looks; look at every one yourself; one line each of what still looks wrong against photos of an average adult man.
+- `npm run heavy -- npx vitest related --run` on the changed files; eslint clean; bake body twice (the second "up to date"); skin under 40,000 triangles (39,126 now); package under 400 KB.
+- Dropped: other places, build, label checker (no label change).
+
+## Numbers checked (19 December 2026, on `main`, body `body.c14e497c1a`)
+- `figures/body.json`: `headBreadth` 15.43, `headLength` 19.95, `bizygomaticBreadth` 14.26 (`gordon-2014`); `brainWidth` 13.71, `brainLength` 17.82, `brainHeight` 11.95 (`xiang-2019`); `scalpThickness` 0.553 (`deng-2015`), `scalpThicknessSide` 0.8 (`ungar-2018`), `skullThicknessParietal` 0.748, `skullThicknessTemporal` 0.477 (`thulung-2019`), `subarachnoidGap` 0.2 (`abdi-2024`, a model value).
+- `kit/body.js`: `headCover` line 42, `coveringAt` 55; head breadth tests in `kit/body.test.js` lines 113 and 513 to 514 (now: wider than the survey by 0 to 2 cm).
+- 6s28 report: dome half width 8.38 cm, cheekbones' 7.2; bizygomatic 14.72 cm.
+
+## Rules
+The brief rules (the explorer-step agent type has them). Port 5241. Heavy jobs through the lock; no npm install; nothing in /tmp (TMPDIR=/home/user/science-atlas/.claude/worktrees/checks/chrome-tmp, `CHROME=/usr/bin/google-chrome`); stage named paths; `git -c core.hooksPath=/dev/null commit`. Take the before shots before the first bake. Commit after every working part and push the branch (`git push -u origin cd-6s30`). Don't merge into main, push main or deploy; do not move the tracker. Stop every server and Chrome you start (by its own PID) before you report.

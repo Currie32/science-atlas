@@ -85,21 +85,19 @@ they were solved (so the next session does not rediscover them).>
 - Write people's pronouns as they/them unless stated.
 - No secrets, tokens or credentials; no private personal details beyond what the project files already hold.
 
-## 5. The starter prompt for the new session
+## 5. How the next session finds it (no starter prompt)
 
-Write a short message the user can copy and paste as the first message of the fresh session, so it starts work the way they want.
-Put it at the end of the handoff file under `## Starter prompt` and give it again in your final reply, in a fenced code block (```text),
-nothing else inside the block. It must work for a session that has none of this conversation:
-- The working directory to start from (if it matters) and the full absolute path of the handoff file, with "Read it completely first, then
-  read <the 1-3 files it says to read first>".
-- The first task, concretely (from Next steps step 1): what to do and how to check it, and what to report back.
-- The guard rails that matter most for that first task, in a few words each: what needs the user's approval first (e.g. deploys), where
-  not to work, the workflow the user wants (e.g. plan first, then a subagent writes the code; commit after every fix).
-- "If anything in the handoff no longer matches the repo, trust the repo and tell me what differs."
-- Plain, imperative, under about 150 words. No secrets. Do not ask the new session to repeat work that is already done.
+The owner does not copy or paste anything into a new session (owner, 19 Dec 2026: "I won't copy and paste anything into the next
+session. You need to update docs or artifacts so that the next session can read and find them"). Every coordinator, scheduled or started
+by hand, already reads `CLAUDE.md`, `docs/CLOUD.md` and the newest file in `handoffs/` by itself. So:
+- Do not write a "Starter prompt" section and do not give one in the reply.
+- Put everything the next session needs in the handoff (its "Next steps" must be startable from the file alone) or in the docs it points
+  to (plans, `tracker.json` queue order, `docs/DECISIONS.md`, the realism loop). A rule that should outlive this handoff goes into
+  `CLAUDE.md`, `docs/CLOUD.md` or `docs/DECISIONS.md`, not only into the handoff.
+- Make sure the new file is the newest one in `handoffs/` (by its name: topic and date, a letter suffix for a second one on the same day).
 
 ## 6. Finish
 
 - Re-read the file as a cold reader: could you start the first next step from it alone? Fix anything missing.
-- Reply to the user with: the full absolute path, a two-line summary of what it covers, anything still running that the next session must
-  check, and the starter prompt in its own code block, introduced with one line such as "Paste this into the new session:".
+- Reply to the user with: the path, a two-line summary of what it covers, and anything still running that the next session must check.
+  No starter prompt.

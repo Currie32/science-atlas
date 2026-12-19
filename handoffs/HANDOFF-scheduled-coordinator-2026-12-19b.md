@@ -9,7 +9,7 @@ Keep making `#body` look like a real **average** adult man (owner, 18 Dec: keep 
 1. **Review 5** of the whole body on `main` (`body.1e53dc6abc`): 115 see-through and 39 solid shots, region montages, looked at by the coordinator. Logged at the top of the realism loop's "Review log": the jaw ledge, the Adam's apple a round knob, the fingers equal tubes, the toes beads, plus a caution: in solid shots `HIDEBRAIN` leaves the brain's glow, which lights the dome orange and makes the face look darker by contrast (not a skin colour fault).
 2. **6s27 the face, part 2** (plan `plans/whole-body/6s27-face-lower.md`): merge `5cab677`, body `body.194a918d57`. The lower lip a full curve narrower than the mouth, a soft fold under it, a rounded chin into a smoothly curving jaw tube, the mouth's corners, a finer face tier over the lips and chin. Breadth measured 14.68 cm (ANSUR 14.26): not narrow, not widened. Sent back once (the chin's pale side lines and box from below). Full check passed (1009 tests). Live (Action run for `c94a004` green).
 3. **6s28 the face, part 3** (plan `plans/whole-body/6s28-face-sides.md`): merge `8056d83`, body `body.c14e497c1a`. A temporalis mass (shape) fills the temples (the crease in `face3q` gone), a low cheek fullness behind the nasolabial line, the Adam's apple a broad low V-shaped rise (0.51 cm; was a 0.92 cm round knob), a rounder under-chin. Sent back once (the apple read as a carved dark V). Full check passed (58 files, 1012 tests; eslint 0; build, BodyExplorer chunk gzip 573.51 kB). Live (Action run for `48f1e2a` green).
-4. **Owner question `head-breadth`** added to `tracker.json` `questions`: the dome is 16.7 cm wide against ANSUR's `headBreadth` 15.43 (the head is built round the measured brain plus sourced coverings, `docs/DECISIONS.md` 6s6 entry); keep it, or narrow it (marked shape)? Options in the tracker. Not answered.
+4. **Question `head-breadth` withdrawn** (the owner, in the chat after this run: realism is decided from real data, never asked; and nothing is pasted into a new session: `docs/DECISIONS.md` 2026-12-19, now also in `CLAUDE.md`, `docs/CLOUD.md` run rule 2 and the handoff skill). Settled from the data instead: the skin's head breadth follows the survey (15.43 cm; the dome is 16.7), the brain, skull and scalp reconciled with it from sources: step **6s30** (`plans/whole-body/6s30-head-breadth.md`, queue item `p6-s30`, before `p6-s29`).
 5. **6s29 the fingers and knuckles planned** (`plans/whole-body/6s29-fingers.md`, queue item `p6-s29` before `p6-real`). Not started (a third body step this late would have run past the run's end).
 6. Realism loop "Known faults": new entries "Lips and chin" (after 6s27) and "Temples, cheeks, the Adam's apple" (after 6s28).
 
@@ -20,7 +20,7 @@ Keep making `#body` look like a real **average** adult man (owner, 18 Dec: keep 
 
 ## Current state
 - Body package `body.c14e497c1a` (data 363,899 bytes, cap 400 KB); skin 39,126 triangles (cap 40,000: little room left; 6s29 must pay for any extra).
-- Tracker: `p6-s27` and `p6-s28` live (Action runs for `c94a004` and `48f1e2a` green); `p6-s29` queued; one open question, `head-breadth`.
+- Tracker: `p6-s27` and `p6-s28` live (Action runs for `c94a004` and `48f1e2a` green); `p6-s30` then `p6-s29` queued; no open questions.
 
 ## Running right now
 Nothing of this run's work: no subagent, dev server or Chrome. The lock file is set to `free` in the last push.
@@ -35,19 +35,15 @@ As in CLAUDE.md and `docs/CLOUD.md` ("The scheduled coordinator", run rules 1 to
 
 ## Next steps
 1. Take the lock; check the last deploy run is green (`gh api 'repos/Currie32/science-atlas/actions/runs?per_page=3'`).
-2. If the owner answered `head-breadth` in a session chat, record it in `docs/DECISIONS.md`, remove the question, and plan the head step from it. Otherwise do not guess.
-3. Run **6s29** (`plans/whole-body/6s29-fingers.md`, port 5243) with an explorer-step worker; review its compares yourself.
+2. Run **6s30** (`plans/whole-body/6s30-head-breadth.md`, port 5241) with an explorer-step worker. Part 1 is research from the papers; if it finds the brain must change size, the worker stops and the coordinator plans the brain change as its own step (both levels, zoom continuity). Review its compares yourself.
+3. Then **6s29** (`plans/whole-body/6s29-fingers.md`, port 5243), if the run has three hours left.
 4. Faces still to do (realism loop): the cheeks lean and no visible nasolabial fold, the jaw's under edge undefined, the cupid's bow invisible at the grid, the eye opening narrower than a real fissure, no caruncle, the brows smooth bands. Toes (beads from the front) and the upper arm's lumpy outline from the side after that.
 
 ## Loose ends
 - **Shallow clone**: `git fetch --unshallow origin` on a fresh cloud clone before merging (needed again this run).
 - **Logs folder**: `mkdir -p .claude/worktrees/checks/logs` (the start hook does not make it).
 - **`HIDEBRAIN` keeps the glow** in solid shots (`shoot-body.mjs`); a small fix for a later docs or tooling step.
-- **Two bizygomatic tests** with different limits (0.5 cm older, 1.0 cm from 6s27); 6s28 measured 14.72 cm. Wider temples would need the older limit relaxed: decide with `head-breadth`.
+- **Two bizygomatic tests** with different limits (0.5 cm older, 1.0 cm from 6s27); 6s28 measured 14.72 cm. 6s30 must keep within them.
+- **Never ask the owner about realism**; settle it from data and write why into the plan. Handoffs carry no starter prompt (the owner pastes nothing).
 - 6s28 raised the Adam's apple footprint test's height limit from 3.8 to 4.5 cm (a broad low rise has long flanks) and moved the height the tests use to the ridge's peak (about stature - 26.5).
 - A 6s27 round 1 shot (`after/see-mouthclose.png`) was blank (a load race); the round 2 shot was fine. Blank shots about 1 in 100 still stand.
-
-## Starter prompt
-```text
-Work in the repo root (/home/user/science-atlas) on main. Read handoffs/HANDOFF-scheduled-coordinator-2026-12-19b.md completely first, then CLAUDE.md, frontend/src/lib/explorer/docs/CLOUD.md ("The scheduled coordinator") and frontend/src/lib/explorer/plans/whole-body/realism-loop.md. Take the coordinator lock, check the last deploy run is green. Run 6s29 (plans/whole-body/6s29-fingers.md) with an explorer-step worker in its own worktree, review its compare images yourself and send it back while it looks wrong. Do not guess the open owner question head-breadth. Never push unchecked work to main; release the lock at the end. If anything in the handoff no longer matches the repo, trust the repo and say what differs.
-```
