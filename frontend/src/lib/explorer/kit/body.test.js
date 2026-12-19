@@ -1113,14 +1113,14 @@ describe('the face (step 6s7): its surveyed figures, the features of a man\'s fa
     for (const [name, w] of Object.entries(worst)) expect(w, `the crease in the ${name}`).toBeLessThan(260);
     expect(folded, 'a fold in the eye opening').toBe(0);
   }, 60000);
-  it('6s23, 6s28: the Adam\'s apple is a small soft ridge, not a cord: the part of the front of the neck it moves by more than 1 mm is under 3.8 cm tall (6s28: 3.4; the sphere of 6s23: 2.7) and not more than 1.4 times taller than wide, and it stands out between 0.3 and 1.0 cm', () => {
+  it('6s23, 6s28: the Adam\'s apple is a broad low rise, not a cord: the part of the front of the neck it moves by more than 1 mm is under 4.5 cm tall (6s28 round 2: 4.2, a soft rise has long gentle flanks; round 1, a narrow ridge that read as a dark carved V: 3.4; the sphere of 6s23: 2.7) and not more than 1.4 times taller than wide, and it stands out between 0.3 and 1.0 cm', () => {
     const none = bodyFrame(); none.pieces = { ...none.pieces, adam: NO_ADAM };   // the same body without it
     const front = (f, y, z) => { for (let x = -12; x < 6; x += 0.02) if (bodySd(x, y, z, f) < 0) return x; return null; };
     const yA = F.stature - 26.5; let y0 = Infinity, y1 = -Infinity, z1 = 0, peak = 0;
     for (let y = yA - 4; y <= yA + 3; y += 0.1) for (let z = 0; z <= 3.5; z += 0.1) { const d = front(none, y, z) - front(frame, y, z); peak = Math.max(peak, d); if (d > 0.1) { y0 = Math.min(y0, y); y1 = Math.max(y1, y); z1 = Math.max(z1, z); } }
     const tall = y1 - y0, wide = 2 * z1;
     console.log(`the Adam's apple's footprint: ${tall.toFixed(2)} cm tall, ${wide.toFixed(2)} wide, standing ${peak.toFixed(2)} out`);
-    expect(tall).toBeLessThan(3.8); expect(tall / wide).toBeLessThan(1.4); expect(peak).toBeLessThan(1.0); expect(peak).toBeGreaterThan(0.3);
+    expect(tall).toBeLessThan(4.5); expect(tall / wide).toBeLessThan(1.4); expect(peak).toBeLessThan(1.0); expect(peak).toBeGreaterThan(0.3);
   }, 60000);
   it('6s28: the Adam\'s apple is V-shaped from the front (the two plates of the cartilage meet in a ridge: wider at the top than lower down) and has no rim in profile: the front line of the neck at the middle (y 145 to 150.9) turns by under 30 degrees between chords 0.5 cm long (the neck alone: 10; the sphere of 6s23: 35.7; now 27)', () => {
     const none = bodyFrame(); none.pieces = { ...none.pieces, adam: NO_ADAM };
