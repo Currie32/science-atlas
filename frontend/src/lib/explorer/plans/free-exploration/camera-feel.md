@@ -34,3 +34,6 @@ The owner (14 Dec 2026, chat): "fix the camera movement on the body level. The r
 
 ## Rules
 The brief rules (the explorer-step agent type has them). Port 5247. Heavy jobs through the lock; no npm install; nothing in /tmp (TMPDIR=.claude/worktrees/checks/chrome-tmp); stage named paths; `git -c core.hooksPath=/dev/null commit`. Don't merge, push or deploy; do not move the tracker. Stop every server and Chrome you start, before you report.
+
+## Later change (step turn-jumps, 19 December 2026)
+The pivot no longer uses the surface under the press (the first version here did: the target moved toward the hit point, 0 for a press on the background). That point jumped by up to `PIVOT_REACH` x the camera's distance between a press on the edge of the head and one a pixel beside it, and the object then turned about a different point. `NAV.orbitPivot(pos, target, nx, ny, centre, aspect)` now moves the target toward the press in the target's own depth plane, so the pivot is a smooth function of the press position and the view. Plan: `plans/free-exploration/turn-jumps.md`; measuring script: `scripts/measure-turn-jumps.mjs`.
