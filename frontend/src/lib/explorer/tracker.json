@@ -303,6 +303,15 @@
       "step": "merged",
       "activity": "Merged 19 Dec (5cab677, body.194a918d57): the lower lip a full curve, a soft fold under it, a rounded chin into a smooth jaw line, the mouth's corners; breadth 14.68 cm (ANSUR 14.26); full check running",
       "updated": "19 Dec 2026"
+    },
+    {
+      "id": "p6-s28",
+      "title": "The face, part 3: temples, cheeks and the Adam’s apple (6s28)",
+      "plan": "plans/whole-body/6s28-face-sides.md",
+      "summary": "Owner 18 Dec: the face could look more human. After 6s27: the temples fill so the head no longer steps in over the face, a soft cheek fullness and nasolabial fold for an average man, and the Adam’s apple a soft ridge instead of a round knob (review 5, 19 Dec).",
+      "step": "building",
+      "activity": "6s28 building (scheduled run 19 Dec evening)",
+      "updated": "19 Dec 2026"
     }
   ],
   "queue": [
@@ -326,13 +335,6 @@
       "title": "Whole-body top level (phase 6)",
       "summary": "The body's outline with the brain hung inside the head at true size, and a simple outer shape for every organ where it belongs, replaced as each slice is built (v1 phase 1).",
       "plan": "plans/PLAN-whole-body.md"
-    },
-    {
-      "id": "p6-s28",
-      "parent": "p6",
-      "title": "The face, part 3: temples, cheeks and the Adam’s apple (6s28)",
-      "plan": "plans/whole-body/6s28-face-sides.md",
-      "summary": "Owner 18 Dec: the face could look more human. After 6s27: the temples fill so the head no longer steps in over the face, a soft cheek fullness and nasolabial fold for an average man, and the Adam’s apple a soft ridge instead of a round knob (review 5, 19 Dec)."
     },
     {
       "id": "p6-real",
