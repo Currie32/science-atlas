@@ -309,8 +309,8 @@
       "title": "The face, part 3: temples, cheeks and the Adam’s apple (6s28)",
       "plan": "plans/whole-body/6s28-face-sides.md",
       "summary": "Owner 18 Dec: the face could look more human. After 6s27: the temples fill so the head no longer steps in over the face, a soft cheek fullness and nasolabial fold for an average man, and the Adam’s apple a soft ridge instead of a round knob (review 5, 19 Dec).",
-      "step": "merged",
-      "activity": "Merged 19 Dec (8056d83, body.c14e497c1a): the temples filled, a low cheek fullness, the Adam's apple a soft low rise, a rounder under-chin. Full check passed (1012 tests)",
+      "step": "live",
+      "activity": "Live 19 Dec (Action run for 48f1e2a green): the temples filled, a low cheek fullness, the Adam's apple a soft low rise, a rounder under-chin",
       "updated": "19 Dec 2026"
     }
   ],
