@@ -181,7 +181,7 @@ export const EYE_OPEN = { y: 163.85, z: EYE.c[2], a: 1.55, hu: 0.56, hl: 0.52, t
 const EYE_OPEN_RU = (EYE_OPEN.a ** 2 + EYE_OPEN.hu ** 2) / (2 * EYE_OPEN.hu), EYE_OPEN_RL = (EYE_OPEN.a ** 2 + EYE_OPEN.hl ** 2) / (2 * EYE_OPEN.hl);
 // the skin's field with the opening cut: dd is the field (cm, the mean man's frame), z >= 0
 function eyeOpening(x, y, z, dd) {
-  if (x > EYE.c[0] || x < -11.5 || y < 162.4 || y > 165.6 || z < 0.6 || z > 5.9) return dd;
+  if (x > EYE.c[0] + 1.3 || x < -13 || y < 161.4 || y > 166.4 || z > 6.6) return dd;   // (far enough that the cut is out of reach of the blend below: the field has no step at the gate)
   const dy = y - EYE_OPEN.y, dz = z - EYE_OPEN.z, ct = Math.cos(EYE_OPEN.tilt), st = Math.sin(EYE_OPEN.tilt);
   const u = dz * ct + dy * st, v = -dz * st + dy * ct;
   const lens = smax(Math.hypot(u, v - EYE_OPEN.hu + EYE_OPEN_RU) - EYE_OPEN_RU, Math.hypot(u, v + EYE_OPEN.hl - EYE_OPEN_RL) - EYE_OPEN_RL, 0.3);
@@ -191,7 +191,10 @@ function eyeOpening(x, y, z, dd) {
   const limbus = Math.hypot(y - EYE.c[1], z - EYE.c[2]) - (EYE.corneaDiameter / 2 + 0.03), irisPlane = x - (EYE.c[0] - 0.93);
   const anterior = max2(limbus, irisPlane);
   const cut = smax(smax(lens, smin(-globe, anterior, 0.05), 0.05), x - (EYE.c[0] - 0.4), 0.05);   // in the lens, outside the globe (or in front of the iris within the cornea's ring), in front of the plane 0.4 cm before its middle
-  return smax(dd, -cut, 0.2);
+  // the cut changes the field only near itself (a carve, max(dd, -cut), would also cap the depth inside the head at the cut's distance, a step where the gate ends): the weight goes from 1 within 0.6 cm
+  // of the cut to 0 at 1.4 cm; the surface is the same (both fields have one sign wherever the weight is between)
+  const w = 1 - sstep((cut - 0.6) / 0.8);
+  return w <= 0 ? dd : dd + (smax(dd, -cut, 0.2) - dd) * w;
 }
 // the relief: bumps (+) and folds (-) along the skin, as a height over the face [y, z, ...]. 'e': an oval [cy, cz, ry, rz, h]; 'l': a line along points [[y, z], ...] with half width w and height h.
 const FACE_RELIEF = [

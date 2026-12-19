@@ -102,16 +102,18 @@ export function build(ctx, pkg) {
 
   // ----- the eyes (6s26): the left eyeball and its mirror, at the middle of the globe. The globe is opaque (the skin is cut open over it, so it shows in the opening and, through the
   // translucent lids, behind them); the cornea is a clear, glossy dome in front of the iris. -----
-  const { eye } = pkg.manifest.extra;
-  const eyeRoot = new THREE.Group(); eyeRoot.position.set(...eye.at); root.add(eyeRoot);
-  const globeMat = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.42, metalness: 0 });
-  const corneaMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.04, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.03, transparent: true, opacity: 0.07, depthWrite: false, side: THREE.FrontSide });
-  const lidMat = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.6, metalness: 0 });
-  const globe = mesh('eye:globe', globeMat, 1), cornea = mesh('eye:cornea', corneaMat, 5), lids = mesh('eye:lids', lidMat, 1);
-  eyeRoot.add(globe, cornea, lids);
-  const eyeMirror = new THREE.Group(); eyeMirror.scale.set(1, 1, -1); root.add(eyeMirror);   // the right eye: the mirror in z about the midline (a negative scale: three.js flips the winding itself)
-  const eyeOther = new THREE.Group(); eyeOther.position.set(...eye.at); eyeMirror.add(eyeOther);
-  const mirroredEye = ['eye:globe', 'eye:cornea', 'eye:lids'].map(n => { const m = byName.get(n), c = new THREE.Mesh(m.geometry, m.material); c.name = n; c.renderOrder = m.renderOrder; eyeOther.add(c); return c; });
+  const { eye } = pkg.manifest.extra, mirroredEye = [];   // (a package of before 6s26 has no eyes: the level is then drawn without them)
+  if (eye) {
+    const eyeRoot = new THREE.Group(); eyeRoot.position.set(...eye.at); root.add(eyeRoot);
+    const globeMat = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.42, metalness: 0 });
+    const corneaMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.04, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.03, transparent: true, opacity: 0.07, depthWrite: false, side: THREE.FrontSide });
+    const lidMat = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.6, metalness: 0 });
+    const globe = mesh('eye:globe', globeMat, 1), cornea = mesh('eye:cornea', corneaMat, 5), lids = mesh('eye:lids', lidMat, 1);
+    eyeRoot.add(globe, cornea, lids);
+    const eyeMirror = new THREE.Group(); eyeMirror.scale.set(1, 1, -1); root.add(eyeMirror);   // the right eye: the mirror in z about the midline (a negative scale: three.js flips the winding itself)
+    const eyeOther = new THREE.Group(); eyeOther.position.set(...eye.at); eyeMirror.add(eyeOther);
+    mirroredEye.push(...['eye:globe', 'eye:cornea', 'eye:lids'].map(n => { const m = byName.get(n), c = new THREE.Mesh(m.geometry, m.material); c.name = n; c.renderOrder = m.renderOrder; eyeOther.add(c); return c; }));
+  }
 
   // ----- the spinal cord -----
   const cord = mesh('cord', phys(CORD_COLOUR, { r: 0.55, cc: 0, sh: 0 }));

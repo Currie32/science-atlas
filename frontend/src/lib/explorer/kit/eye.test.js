@@ -1,5 +1,6 @@
 // The eyeball (6s26): kit/eye.js. Sizes against bekerman-2014 and rufer-2005 (through EYE in kit/body.js), the iris faces forward, the pupil is black, the colours are a brown iris and a white sclera, the same bytes twice.
 import { describe, it, expect } from 'vitest';
+import { Buffer } from 'node:buffer';
 import { eyeGeometry, EYE_COLOURS } from './eye.js';
 import { EYE } from './body.js';
 

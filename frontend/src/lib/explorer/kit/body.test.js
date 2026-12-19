@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { bodyFrame, bodySd, legSd, headFrame, brainAnchor, FIG, BRAIN_UNITS, BRAIN_CM_PER_UNIT, coveringAt, headRadius, HEAD_SH, SH_L, EAR_C, earLocal, earSd, EYE } from './body.js';
+import { eyeGeometry } from './eye.js';
 import { brainGeometry, HEMI_CM_PER_UNIT, CEREBELLUM_AT } from './brain.js';
 import BODY from '../../../knowledge/figures/body.json';
 
@@ -920,10 +921,12 @@ describe('the face (step 6s7): its surveyed figures, the features of a man\'s fa
     console.log(`sellion at y ${P.sell[1].toFixed(2)}, menton at y ${menton.toFixed(2)}: face length ${(P.sell[1] - menton).toFixed(2)} cm against ${F.mentonSellionLength}`);
     expect(Math.abs(P.sell[1] - menton - F.mentonSellionLength)).toBeLessThan(0.5);
     expect(Math.abs(menton - chinY)).toBeLessThan(0.5);
-    // the corneas: the most forward points of the skin over each eye, between the folds
-    let best = [0, 0]; for (let z = 1.5; z <= 5; z += 0.05) { const x = frontX(163.95, z); if (x < best[0] || best[1] === 0) best = [x, z]; }
-    console.log(`the most forward point of the left eye at z ${best[1].toFixed(2)}: the pupils are ${(2 * best[1]).toFixed(2)} cm apart against ${F.interpupillaryBreadth}`);
-    expect(Math.abs(2 * best[1] - F.interpupillaryBreadth)).toBeLessThan(0.6);
+    // the pupils: the middle of the visible part of each eyeball (6s26: the eye is its own object: the vertices of its sclera and iris that are in the open, not inside the skin)
+    const E = eyeGeometry(EYE), zs = []; for (let i = 0; i < E.globe.position.length; i += 3) { const p = [EYE.c[0] + E.globe.position[i], EYE.c[1] + E.globe.position[i + 1], EYE.c[2] + E.globe.position[i + 2]]; if (p[0] < EYE.c[0] - 0.5 && sd(...p) > 0) zs.push(p[2]); }
+    const mid = (Math.min(...zs) + Math.max(...zs)) / 2;
+    console.log(`the visible part of the left eyeball is centred at z ${mid.toFixed(2)}: the pupils are ${(2 * EYE.c[2]).toFixed(2)} cm apart against ${F.interpupillaryBreadth}, and the opening is centred within ${(mid - EYE.c[2]).toFixed(2)} cm of them`);
+    expect(Math.abs(2 * EYE.c[2] - F.interpupillaryBreadth)).toBeLessThan(1e-9);
+    expect(Math.abs(mid - EYE.c[2])).toBeLessThan(0.45);
   });
   it('the ear is the surveyed length and breadth (6.42 by 3.61 cm, 0.5 cm), stands up to 2.3 cm off the head, and its parts are there: the rim, the ridge inside it, the bowl, the lobe', () => {
     // sample the ear's own field in its axes
@@ -955,22 +958,24 @@ describe('the face (step 6s7): its surveyed figures, the features of a man\'s fa
     expect(EYE.r[0] + EYE.r[0] + 0.12).toBeGreaterThan(2.2); expect(EYE.r[0] + 1.27).toBeLessThan(2.48 + 1e-9);
     expect(EYE.corneaDiameter).toBeCloseTo(1.177, 3);
     expect(Math.abs(2 * EYE.c[2] - F.interpupillaryBreadth), 'the pupils are the surveyed distance apart').toBeLessThan(1e-9);
-    // the opening: where the skin is not at x just in front of the globe's front (the air in front of the eye), along z at the height of the middle and up and down its middle
-    const xAir = EYE.c[0] - EYE.r[0] - 0.08;   // 0.8 mm in front of the sclera's front
-    const open = (y, z) => sd(xAir, y, z) > 0;
-    let z0 = null, z1 = null; for (let z = 0.8; z < 6; z += 0.02) if (open(163.95, z)) { if (z0 === null) z0 = z; z1 = z; }
-    let y0 = null, y1 = null; for (let y = 162.5; y < 165.5; y += 0.02) if (open(y, EYE.c[2])) { if (y0 === null) y0 = y; y1 = y; }
-    console.log(`the opening between the lids: ${((z1 - z0)).toFixed(2)} cm wide (z ${z0.toFixed(2)} to ${z1.toFixed(2)}), ${(y1 - y0).toFixed(2)} cm high at the middle (y ${y0.toFixed(2)} to ${y1.toFixed(2)})`);
-    expect(z1 - z0, 'the palpebral fissure is about 3 cm wide').toBeGreaterThan(2.3); expect(z1 - z0).toBeLessThan(3.4);
+    // the opening: the part of the eyeball that shows is the part of its surface outside the skin (the sclera and the cornea's ring and the iris of kit/eye.js, in the open)
+    const E = eyeGeometry(EYE); let z0 = 1e9, z1 = -1e9, y0 = 1e9, y1 = -1e9, shown = 0, hidden = 0;
+    for (let i = 0; i < E.globe.position.length; i += 3) {
+      const p = [EYE.c[0] + E.globe.position[i], EYE.c[1] + E.globe.position[i + 1], EYE.c[2] + E.globe.position[i + 2]]; if (p[0] > EYE.c[0] - 0.5) continue;
+      if (sd(...p) > 0) { shown++; z0 = Math.min(z0, p[2]); z1 = Math.max(z1, p[2]); if (Math.abs(p[2] - EYE.c[2]) < 0.3) { y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); } } else hidden++;
+    }
+    console.log(`the part of the eyeball in the open: ${(z1 - z0).toFixed(2)} cm wide (z ${z0.toFixed(2)} to ${z1.toFixed(2)}), ${(y1 - y0).toFixed(2)} cm high at the middle (y ${y0.toFixed(2)} to ${y1.toFixed(2)}); ${shown} of the front's vertices show, ${hidden} are under the lids`);
+    expect(z1 - z0, 'the palpebral fissure is about 3 cm wide (2.4 here: the corners are rounded)').toBeGreaterThan(2.0); expect(z1 - z0).toBeLessThan(3.4);
     expect(y1 - y0, 'and about 1 cm high').toBeGreaterThan(0.7); expect(y1 - y0).toBeLessThan(1.3);
     expect(y0, 'the eyeball is covered by the lower lid under the opening').toBeGreaterThan(EYE.c[1] - EYE.r[1]); expect(y1, 'and by the upper lid over it').toBeLessThan(EYE.c[1] + EYE.r[1]);
+    expect(hidden, 'the lids cover part of the front of the globe').toBeGreaterThan(0);
     // the eyeball is not buried: points of its sclera's surface inside the opening are outside the skin (so they show), points behind the lids (above and below the opening) are inside it (so the lids cover them)
     const onGlobe = (th, ph) => [EYE.c[0] - EYE.r[0] * Math.cos(th), EYE.c[1] + EYE.r[1] * Math.sin(th) * Math.cos(ph), EYE.c[2] + EYE.r[2] * Math.sin(th) * Math.sin(ph)];
     for (const [th, ph] of [[0.3, 0.5], [0.3, 2.5], [0.3, 4.0], [0.38, 5.5], [0.2, 0]]) { const p = onGlobe(th, ph); expect(sd(...p), `globe point ${th} ${ph} in the opening`).toBeGreaterThan(-0.03); }
     for (const p of [onGlobe(0.9, 0), onGlobe(0.9, Math.PI)]) expect(sd(...p), 'the globe above and below the opening is under the lids').toBeLessThan(0);
-    // no skin vertex of the bake lies inside the eyeball's sclera: its surface 0.04 cm inside the globe is the floor of the opening and nothing of the skin is inside that
-    let inside = 0; for (let th = 0.05; th < 1.0; th += 0.05) for (let ph = 0; ph < 6.28; ph += 0.3) { const p = onGlobe(th, ph); const q = [EYE.c[0] + (p[0] - EYE.c[0]) * 0.9, EYE.c[1] + (p[1] - EYE.c[1]) * 0.9, EYE.c[2] + (p[2] - EYE.c[2]) * 0.9]; if (sd(...q) > 0) inside++; }
-    expect(inside, 'the volume of the eyeball is all inside the skin: the pit holds the globe').toBe(0);
+    // the eyeball's volume is inside the skin behind the iris plane (in front of it, within the ring of the cornea, the skin is cut away: that is where the eye looks out)
+    let air = 0; for (let th = 0.05; th < 1.0; th += 0.05) for (let ph = 0; ph < 6.28; ph += 0.3) { const p = onGlobe(th, ph); const q = [EYE.c[0] + (p[0] - EYE.c[0]) * 0.85, EYE.c[1] + (p[1] - EYE.c[1]) * 0.85, EYE.c[2] + (p[2] - EYE.c[2]) * 0.85]; if (q[0] > EYE.c[0] - 0.9 && sd(...q) > 0) air++; }
+    expect(air, 'points of the eyeball behind its iris that lie in the air').toBe(0);
     // the front of the eye does not stand out of the lids: the cornea's apex is no further forward than the lids' margins by more than 0.4 cm
     const lidTop = frontX(EYE.c[1] + 0.7, EYE.c[2]), lidBottom = frontX(EYE.c[1] - 0.7, EYE.c[2]), apex = EYE.c[0] - EYE.r[0] - 0.12;
     console.log(`the cornea's front x ${apex.toFixed(2)}; the lids' fronts: upper (0.7 cm over the middle) ${lidTop.toFixed(2)}, lower ${lidBottom.toFixed(2)}`);
@@ -1044,7 +1049,7 @@ describe('the face (step 6s7): its surveyed figures, the features of a man\'s fa
     const normal = (x, y, z) => { const a = sd(x + H, y, z) - sd(x - H, y, z), b = sd(x, y + H, z) - sd(x, y - H, z), c = sd(x, y, z + H) - sd(x, y, z - H), l = Math.hypot(a, b, c); return [a / l, b / l, c / l]; };
     // [y0, y1, z0, z1]; the opening of the eye (the lid margins, the globe and its cornea, where a real fold is) is left out of its area
     const areas = { eye: [162.5, 166, 1, 5.5], chin: [151.5, 155.5, 0, 3], cheek: [158, 162, 3, 6] };
-    const opening = (y, z) => y > 163.2 && y < 164.9 && z > 1.5 && z < 5.0;
+    const opening = (y, z) => y > 162.95 && y < 164.9 && z > 1.4 && z < 5.0;   // (6s26: the margins of the lids and their cut edge are the opening's: a wall 1.5 mm high)
     const worst = {}, report = [];
     for (const [name, [y0, y1, z0, z1]] of Object.entries(areas)) {
       const ny = Math.round((y1 - y0) / STEP) + 1, nz = Math.round((z1 - z0) / STEP) + 1, X = [], N = [];

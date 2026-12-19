@@ -24,7 +24,7 @@ const sstep = t => { t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t); 
 // a surface of revolution from a profile of [a, rho, colourFn(phi) -> [r, g, b]] nodes (outward normals computed from the profile, then squeezed by the ellipsoid)
 function revolve(profile, R, segments) {
   const rows = profile.length, position = new Float32Array(rows * (segments + 1) * 3), normal = new Float32Array(position.length), color = new Float32Array(position.length), index = [];
-  const [rx, ry, rz] = R, mean = (ry + rz) / 2;   // the profile is in a circle of radius `mean` for rho; a is in the x semi-axis' units already
+  const [, ry, rz] = R, mean = (ry + rz) / 2;   // the profile is in a circle of radius `mean` for rho; a is in the x semi-axis' units already
   for (let i = 0; i < rows; i++) {
     const prev = profile[Math.max(0, i - 1)], next = profile[Math.min(rows - 1, i + 1)];
     let ta = next[0] - prev[0], tr = next[1] - prev[1]; const tl = Math.hypot(ta, tr) || 1; ta /= tl; tr /= tl;
