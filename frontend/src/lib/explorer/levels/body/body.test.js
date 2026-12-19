@@ -9,7 +9,8 @@ import { loadLevelsForNode, levelManifests } from '../node.js';
 import { bakeLevel } from '../bake.js';
 import LEVELS from '../levels.json';
 import { createRng } from '../../rng.js';
-import { bodyFrame, bodySd, headFrame, brainAnchor, coveringAt, BRAIN_UNITS, FIG } from '../../kit/body.js';
+import { bodyFrame, bodySd, headFrame, brainAnchor, coveringAt, BRAIN_UNITS, FIG, EYE, FACE_COLOUR } from '../../kit/body.js';
+import { eyeGeometry } from '../../kit/eye.js';
 import { brainGeometry, HEMI_CM_PER_UNIT, C0, baseRadiusOf, insideSmooth, CORTEX_COLOUR, CEREBELLUM_COLOUR, BRAINSTEM_COLOUR, GROOVE_COLOUR } from '../../kit/brain.js';
 import { VIEWS } from '../../places/layout.js';
 import { CORD_LENGTH } from './anchor.js';
@@ -244,6 +245,56 @@ describe('Body: the spinal cord', () => {
       const nrm = [N.getX(idx[t]), N.getY(idx[t]), N.getZ(idx[t])]; all++; if (f[0] * nrm[0] + f[1] * nrm[1] + f[2] * nrm[2] > 0) ok++;
     }
     expect(ok / all).toBeGreaterThan(0.99);
+  });
+});
+
+describe('Body: the eyes (6s26)', () => {
+  const globes = meshes.filter(m => m.name === 'eye:globe'), corneas = meshes.filter(m => m.name === 'eye:cornea');
+  const left = globes.find(m => m.matrixWorld.determinant() > 0), right = globes.find(m => m.matrixWorld.determinant() < 0);
+  const box3 = m => { const b = new THREE.Box3(); for (const v of world(m)) b.expandByPoint(new THREE.Vector3(...v)); return b; };
+  it('there are two eyeballs (a globe, a cornea and a rim of the lids each), the left at the middle of the globe of kit/body.js EYE and the right its mirror in z, both in the part "eyes" (listed before the skin, which covers them)', () => {
+    expect(globes.length).toBe(2); expect(corneas.length).toBe(2); expect(left && right).toBeTruthy();
+    expect(manifest.extra.eye.at).toEqual(EYE.c);
+    const eyes = built.parts.find(p => p.id === 'eyes'); expect(eyes.objects.length).toBe(6);
+    for (const m of [...globes, ...corneas, ...meshes.filter(q => q.name === 'eye:lids')]) expect(eyes.objects, m.name).toContain(m);
+    const a = world(left), b = world(right);
+    for (let i = 0; i < a.length; i += 17) { expect(b[i][0]).toBeCloseTo(a[i][0], 9); expect(b[i][1]).toBeCloseTo(a[i][1], 9); expect(b[i][2]).toBeCloseTo(-a[i][2], 9); }
+    expect(left.geometry).toBe(right.geometry);   // the same geometry, mirrored
+    const c = new THREE.Vector3(); box3(left).getCenter(c);
+    expect(Math.abs(c.x - (EYE.c[0] + 0.1))).toBeLessThan(0.3); expect(Math.abs(c.y - EYE.c[1])).toBeLessThan(0.05); expect(Math.abs(c.z - EYE.c[2])).toBeLessThan(0.05);
+    expect(Math.abs(2 * c.z - FIG.interpupillaryBreadth), 'the pupils are the surveyed distance apart').toBeLessThan(0.05);
+  });
+  it('the eyeball is in its socket: its whole globe is inside the skin except in the opening (the vertices on the sclera behind the lids are inside the skin, the iris and the pupil are not), and the eyeball is not past the brain', () => {
+    const wl = world(left); let behind = 0, covered = 0, front = 0, shown = 0;
+    for (const v of wl) {
+      const d = bodySd(v[0], v[1], v[2], frame);
+      if (v[0] > EYE.c[0] + 0.3) { behind++; if (d < 0) covered++; }                  // the back half of the globe
+      if (v[0] < EYE.c[0] - EYE.r[0] + 0.15 && Math.hypot(v[1] - EYE.c[1], v[2] - EYE.c[2]) < EYE.pupilRadius * 1.5) { front++; if (d > -0.01) shown++; }   // the pupil and the middle of the iris
+    }
+    expect(covered / behind, 'the back of the globe is inside the head').toBe(1);
+    expect(shown / front, 'the pupil and the middle of the iris are in the open (not inside the skin)').toBeGreaterThan(0.95);
+    // no brain vertex inside the eyeball
+    const b = box3(left); b.expandByScalar(0.1); let inside = 0; for (const v of brainVerts) if (b.containsPoint(new THREE.Vector3(...v))) inside++;
+    expect(inside, 'brain vertices in the eyeball\'s box').toBe(0);
+  });
+  it('the eyeball is the sourced size and its geometry is the kit\'s: the globe is 24.2 mm across (bekerman-2014), the cornea 11.77 mm (rufer-2005); the parts file names the sources; the package, eyes included, is under 400 KB', () => {
+    const b = box3(left); expect(Math.abs((b.max.z - b.min.z) - 2.42)).toBeLessThan(0.03); expect(Math.abs((b.max.y - b.min.y) - 2.37)).toBeLessThan(0.03);
+    const k = eyeGeometry(EYE, { scale: frame.scale });
+    expect(manifest.extra.eye.axialLength).toBeCloseTo(k.stats.axialLength, 9);
+    const p = PARTS.parts.find(q => q.id === 'eyes'); expect(p.sources).toEqual(expect.arrayContaining(['bekerman-2014', 'rufer-2005', 'gordon-2014']));
+    expect(p.xrefs[0][0]).toBe('UBERON:0010230');
+    for (const id of ['bekerman-2014', 'rufer-2005']) { expect(SOURCES[id].doi).toMatch(/^10\./); expect(SOURCES[id].verified).toMatch(/^2026-/); }
+    expect(LEVELS.levels.body.bytes.manifest + LEVELS.levels.body.bytes.data).toBeLessThanOrEqual(400 * 1024);
+  });
+  it('the face colours are in the package (the lips, the brows, the cheeks) and the skin paints them: the shader is the same twice (a deterministic colour by position)', () => {
+    expect(manifest.extra.faceColour).toEqual(JSON.parse(JSON.stringify(FACE_COLOUR)));
+    expect(FACE_COLOUR.mouth.half).toBeCloseTo(FIG.mouthWidth / 2, 6);
+    expect(FACE_COLOUR.brow.P.length).toBe(4); for (let i = 1; i < 4; i++) expect(FACE_COLOUR.brow.P[i][1], 'the brow runs outward').toBeGreaterThan(FACE_COLOUR.brow.P[i - 1][1]);
+    const sh = { uniforms: {}, vertexShader: 'void main() {\n#include <begin_vertex>', fragmentShader: 'void main() {\n#include <color_fragment>\n#include <opaque_fragment>' };
+    const sh2 = JSON.parse(JSON.stringify(sh)); const skin = named('skin')[0];
+    skin.material.onBeforeCompile(sh); skin.material.onBeforeCompile(sh2);
+    expect(sh.fragmentShader).toBe(sh2.fragmentShader); expect(sh.fragmentShader).toContain('uLip'); expect(sh.fragmentShader).toContain('uBrowCol');
+    expect(sh.uniforms.uMouth.value.x).toBeCloseTo(FACE_COLOUR.mouth.y, 6);
   });
 });
 

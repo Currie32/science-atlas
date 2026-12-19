@@ -171,29 +171,34 @@ const FACE_NOSTRIL = [-9.6, 158.7, 0.8, 0.45, 0.35, 0.3];   // a shallow hollow 
 // the eye (6s26): the eyeball is its own object (kit/eye.js draws it: sclera, iris, pupil and cornea) in the socket, and the skin is cut open over it: the lids' margins sit on the globe.
 // Its size: bekerman-2014 (CT of 250 adults: 24.2 mm across, 23.7 mm high, 22.0 to 24.8 mm axial), so the sclera's semi-axes are 12.1 (z), 11.85 (y) and 11.5 mm (x, the front is -x) and the
 // cornea stands 1.1 mm in front of that sphere (axial length 24.1 mm); the cornea is 11.77 mm across (rufer-2005, men). What no source has is "shape": where the eye sits (the centre).
-export const EYE = { c: [-8.25, 163.95, F_PUPIL], r: [1.15, 1.185, 1.21], corneaDiameter: 1.177, corneaRadius: 0.78, irisDepth: 0.03, pupilRadius: 0.2 };
+export const EYE = { c: [-7.65, 163.95, F_PUPIL], r: [1.15, 1.185, 1.21], corneaDiameter: 1.177, corneaRadius: 0.78, irisDepth: 0.03, pupilRadius: 0.2 };
 // the lids over it (a mass of the skin): the globe and the lid's thickness (about 2 mm over the sclera)
-const FACE_LIDS = [EYE.c[0], EYE.c[1], EYE.c[2], EYE.r[0] + 0.2, EYE.r[1] + 0.22, EYE.r[2] + 0.2];
+const FACE_LIDS = [EYE.c[0], EYE.c[1], EYE.c[2], EYE.r[0] + 0.14, EYE.r[1] + 0.17, EYE.r[2] + 0.15];
+const max2 = (a, b) => (a > b ? a : b);
 // the opening between the lids (the palpebral fissure): the front view of an almond, 3.0 cm from corner to corner and 1.0 cm high at the middle, its outer corner 0.2 cm higher than the inner
 // (the lateral canthus). It is the meeting of two circles through the corners (the upper lid more curved than the lower); the lens is cut out of the skin from the front down to the globe.
-const EYE_OPEN = { y: 163.9, z: EYE.c[2], a: 1.5, hu: 0.5, hl: 0.48, tilt: 0.07 };
+export const EYE_OPEN = { y: 163.85, z: EYE.c[2], a: 1.55, hu: 0.56, hl: 0.52, tilt: 0.07 };
 const EYE_OPEN_RU = (EYE_OPEN.a ** 2 + EYE_OPEN.hu ** 2) / (2 * EYE_OPEN.hu), EYE_OPEN_RL = (EYE_OPEN.a ** 2 + EYE_OPEN.hl ** 2) / (2 * EYE_OPEN.hl);
 // the skin's field with the opening cut: dd is the field (cm, the mean man's frame), z >= 0
 function eyeOpening(x, y, z, dd) {
   if (x > EYE.c[0] || x < -11.5 || y < 162.4 || y > 165.6 || z < 0.6 || z > 5.9) return dd;
   const dy = y - EYE_OPEN.y, dz = z - EYE_OPEN.z, ct = Math.cos(EYE_OPEN.tilt), st = Math.sin(EYE_OPEN.tilt);
   const u = dz * ct + dy * st, v = -dz * st + dy * ct;
-  const lens = smax(Math.hypot(u, v - EYE_OPEN.hu + EYE_OPEN_RU) - EYE_OPEN_RU, Math.hypot(u, v + EYE_OPEN.hl - EYE_OPEN_RL) - EYE_OPEN_RL, 0.25);
+  const lens = smax(Math.hypot(u, v - EYE_OPEN.hu + EYE_OPEN_RU) - EYE_OPEN_RU, Math.hypot(u, v + EYE_OPEN.hl - EYE_OPEN_RL) - EYE_OPEN_RL, 0.3);
   const globe = ellipsoid(x, y, z, EYE.c[0], EYE.c[1], EYE.c[2], EYE.r[0] - 0.04, EYE.r[1] - 0.04, EYE.r[2] - 0.04);
-  const cut = smax(smax(lens, -globe, 0.05), x - (EYE.c[0] - 0.45), 0.05);   // in the lens, outside the globe, in front of the plane 0.45 cm before its middle
-  return smax(dd, -cut, 0.12);
+  // the front of the eye is not the sclera's sphere: inside the ring of the limbus the eye is the cornea's dome and the iris behind it (the iris plane is 1.0 cm in front of the middle), so the skin is
+  // also cut away in a cylinder the width of the cornea, from the iris plane forward (else it would fill the space between the iris and the cornea and hide the iris)
+  const limbus = Math.hypot(y - EYE.c[1], z - EYE.c[2]) - (EYE.corneaDiameter / 2 + 0.03), irisPlane = x - (EYE.c[0] - 0.93);
+  const anterior = max2(limbus, irisPlane);
+  const cut = smax(smax(lens, smin(-globe, anterior, 0.05), 0.05), x - (EYE.c[0] - 0.4), 0.05);   // in the lens, outside the globe (or in front of the iris within the cornea's ring), in front of the plane 0.4 cm before its middle
+  return smax(dd, -cut, 0.2);
 }
 // the relief: bumps (+) and folds (-) along the skin, as a height over the face [y, z, ...]. 'e': an oval [cy, cz, ry, rz, h]; 'l': a line along points [[y, z], ...] with half width w and height h.
 const FACE_RELIEF = [
   // the eye (left: mirrored), the lids and their folds
-  ['e', 163.95, F_PUPIL, 1.4, 1.9, 0.6],                                                                  // the globe under the lids
+  ['e', 163.95, F_PUPIL, 1.4, 1.9, 0.12],                                                                  // the globe under the lids
   ['l', [[165.35, 1.7], [165.6, 3.0], [165.35, 4.5], [164.6, 5.2]], 1.3, -0.17],                           // the broad shallow fold over the upper lid
-  ['l', [[164.5, 1.9], [165.0, 3.0], [164.9, 4.2], [164.4, 4.9]], 0.9, 0.3],                                // the convex upper lid over the globe
+  ['l', [[164.5, 1.9], [165.0, 3.0], [164.9, 4.2], [164.4, 4.9]], 0.9, 0.16],                                // the convex upper lid over the globe
   ['e', 163.6, 3.3, 2.1, 3.0, -0.3],                                                                       // the orbit: a hollow between the brow and the cheek, the globe sits in it
   ['l', [[162.8, 2.1], [162.6, 3.2], [162.75, 4.5]], 1.0, -0.12],                                          // the soft hollow under the lower lid
   ['l', [[166.0, 0.9], [166.4, 2.2], [166.5, 3.5], [166.0, 4.9]], 1.5, 0.32, 0],                              // the brow ridge
@@ -209,6 +214,14 @@ const FACE_RELIEF = [
   ['e', F_SN - 0.4, 0, 0.8, 0.8, -0.54],
   ['e', F_STO + 0.95, 0.55, 0.55, 0.9, 0.07],                                                              // the cupid's bow: the two peaks of the upper lip                                                                   // the corner under the nose, between the base of the nose and the upper lip
 ];
+// Where the skin has its own colour (6s26): the vermilion of the lips round the line of the mouth, the band of the brows, a little more colour on the cheeks. The shape of each is
+// in the mean man's frame, in cm (the runtime's shader paints them on the skin by position: no bytes in the package). The mouth: the line of the mouth at y, the half width, the height of the
+// vermilion of the upper and of the lower lip; the brow: the centre line [y, z] from the inner end to the tail and its half height; the cheek: [y, z, ry, rz].
+export const FACE_COLOUR = {
+  mouth: { y: F_STO, half: F_MOUTH, up: 0.85, down: 1.1 },
+  brow: { P: [[166.1, 1.3], [166.5, 2.5], [166.5, 3.8], [165.95, 5.2]], half: 0.5 },
+  cheek: [161.0, 4.2, 2.6, 2.6],
+};
 // Each relief is turned once into a smooth bump field (6s23). An oval is one round bump. A line is a SUM of round bumps spaced along a smooth curve through its points
 // (a Catmull-Rom spline, the bumps w / 5 apart): a sum of round bumps has no crease anywhere, where the distance to a polyline (used before) has a crease along the
 // middle of every bend (the polygonal lids) and its cut at the edge of the field was not matched (the old gate at y 153.5 cut the fold under the lip in a straight line).

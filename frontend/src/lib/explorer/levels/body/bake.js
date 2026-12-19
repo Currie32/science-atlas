@@ -18,8 +18,8 @@
 // is (the bake joins the two).
 import * as THREE from 'three';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { bodyFrame, headFrame, BRAIN_UNITS, brainAnchor, EYE } from '../../kit/body.js';
-import { eyeGeometry } from '../../kit/eye.js';
+import { bodyFrame, headFrame, BRAIN_UNITS, brainAnchor, EYE, EYE_OPEN, FACE_COLOUR } from '../../kit/body.js';
+import { eyeGeometry, lidGeometry } from '../../kit/eye.js';
 import { brainGeometry, CEREBELLUM_AT, ENTORHINAL_SCALE, ENTORHINAL_AT } from '../../kit/brain.js';
 import { VIEWS } from '../../places/layout.js';
 import { CM_PER_UNIT, CORD_LENGTH, cordLine, cordMesh } from './anchor.js';
@@ -94,6 +94,8 @@ export function generate() {
   const eye = eyeGeometry(EYE, { scale: frame.scale });
   meshes.push({ name: 'eye:globe', position: eye.globe.position, normal: eye.globe.normal, color: eye.globe.color, index: eye.globe.index });
   meshes.push({ name: 'eye:cornea', position: eye.cornea.position, normal: eye.cornea.normal, index: eye.cornea.index });
+  const lids = lidGeometry(EYE, EYE_OPEN, { scale: frame.scale });
+  meshes.push({ name: 'eye:lids', position: lids.position, normal: lids.normal, color: lids.color, index: lids.index });
 
   // ----- the brain: the left hemisphere, in the brain level's own units and origin -----
   const names = [];
@@ -118,12 +120,13 @@ export function generate() {
   const parts = [
     { id: 'brain', objects: names },
     { id: 'spinal-cord', objects: ['cord'] },
-    { id: 'eyes', objects: ['eye:globe', 'eye:cornea'] },   // (the skin's hollows over them are the skin's own)
+    { id: 'eyes', objects: ['eye:globe', 'eye:cornea', 'eye:lids'] },   // (the skin's hollows over them are the skin's own)
     { id: 'skin', objects: ['skin'] },   // last: it covers the others, and a click tries the parts in this order
   ];
 
   const extra = {
     brain: { at, cmPerUnit: CM_PER_UNIT, box: { center: box.center, size: box.size, min: box.min, max: box.max }, units: BRAIN_BOX, stemEnd: e, hemisphere: 'left (+z); the right one is its mirror in z' },
+    faceColour: FACE_COLOUR,   // where the skin has its own colour (the lips, the brows, the cheeks): the runtime paints them by position
     eye: { at: EYE.c.map(v => v * frame.scale), mirrored: 'right (-z): the same meshes mirrored in z', ...eye.stats },
     cord: { top, tip: line.tip, length: CORD_LENGTH, points: line.points.length },
     skin: { ...skin.stats, stature: frame.stature },
