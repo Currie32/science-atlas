@@ -25,6 +25,7 @@ export const ERROR = 0.043;                  // cm (0.43 mm): the simplifier's l
 // the features (chin to brow, between the cheekbones), then the cheeks, the jaw and the forehead round them. 0.012 on the first box alone gave 34,500 triangles (over the 34,000
 // of body.test.js): the errors are what the budget allows.
 export const FACE_TIERS = [
+  { box: { min: [-14, 151.2, -4.2], max: [-3, 158.6, 4.2] }, error: 0.02, normals: 0.6 },   // 6s27: the lips and the chin: the field's normals count too, so the pad has no flat facets
   { box: { min: [-14, 151.2, -5.6], max: [-3, 166.8, 5.6] }, error: 0.02 },
   { box: { min: [-14, 150.3, -8.2], max: [2.0, 168.7, 8.2] }, error: 0.03 },
 ];

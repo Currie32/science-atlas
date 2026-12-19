@@ -1015,6 +1015,46 @@ describe('the face (step 6s7): its surveyed figures, the features of a man\'s fa
     expect(Math.abs(lm - F.labiomentalAngle)).toBeLessThan(6);
     expect(Math.abs(nf - F.nasofrontalAngle)).toBeLessThan(6);
   });
+  it('6s27: the face is as broad across the cheekbones as the survey (within 1 cm of bizygomaticBreadth, read from figures/body.json: the widest of the skin between the eyes\' level and the base of the nose, in front of the ear), and the lower face tapers from there to a chin narrower than the jaw', () => {
+    const fig = BODY.figures.find(g => g.id === 'bizygomaticBreadth');
+    expect(fig.source).toBe('gordon-2014');
+    let w = 0; for (let y = 160; y <= 163.2; y += 0.1) for (let x = -5; x <= 0.3; x += 0.1) for (let z = 5; z < 9; z += 0.02) if (sd(x, y, z) < 0) w = Math.max(w, z);
+    console.log(`6s27: bizygomatic breadth ${(2 * w).toFixed(2)} cm against ${fig.value}`);
+    expect(Math.abs(2 * w - fig.value)).toBeLessThan(1.0);
+    // the face does not get broader below the cheekbones, and the jaw (the widest of the skin at y 154, in front of the ear) is narrower than the cheekbones but not by more than a quarter
+    const half = y => { let m = 0; for (let x = -7; x <= -1; x += 0.1) for (let z = 3; z < 9; z += 0.05) if (sd(x, y, z) < 0) m = Math.max(m, z); return m; };
+    const jaw = half(154);
+    console.log(`the jaw's half breadth at y 154: ${jaw.toFixed(2)} cm; at y 158 ${half(158).toFixed(2)}, y 162 ${half(162).toFixed(2)}`);
+    expect(half(158)).toBeLessThan(half(162) + 0.05); expect(jaw).toBeLessThan(half(158) + 0.05);
+    expect(2 * jaw, 'the jaw is not narrower than three quarters of the cheekbones').toBeGreaterThan(0.75 * fig.value);
+  });
+  it('6s27: the lower lip is a full curve narrower than the mouth, fullest at the middle (it recedes steadily toward the corner); the line of the mouth is a soft curve whose corner is no more than 0.12 cm under its middle (before: 0.25, a bar that bent down) and the surface turns back at the corner', () => {
+    const y0 = F.stature - F.vertexToEye - F.mentonSellionLength + F.lowerFaceHeight - F.upperLipHeight;   // the line of the mouth
+    const yLip = y0 - 0.9, x0 = frontX(yLip, 0);
+    let half = 0, prev = x0, steady = true;
+    for (let z = 0; z <= 3.5; z += 0.05) { const x = frontX(yLip, z); if (x - x0 < 0.6) half = z; if (z <= 2.4) { if (x < prev - 0.01) steady = false; prev = x; } }
+    const dip = z => { let best = [y0, -1]; for (let y = y0 - 0.8; y <= y0 + 0.8; y += 0.05) { const d = frontX(y, z) - (frontX(y + 0.45, z) + frontX(y - 0.45, z)) / 2; if (d > best[1]) best = [y, d]; } return best; };
+    const mid = dip(0), at = dip(2.1);
+    console.log(`the lower lip (0.9 cm under the line of the mouth) stands within 0.6 cm of its middle to z ${half.toFixed(2)}: ${(2 * half).toFixed(2)} cm wide against the mouth's ${F.mouthWidth}; the line of the mouth at z 2.1 is ${(mid[0] - at[0]).toFixed(2)} cm under its middle; the surface at z 2.6 is ${(frontX(y0, 2.6) - frontX(y0, 0)).toFixed(2)} cm behind the middle`);
+    expect(2 * half, 'the lower lip is narrower than the mouth').toBeLessThan(F.mouthWidth - 0.8);
+    expect(2 * half, 'but a lip, not a thread').toBeGreaterThan(2.4);
+    expect(steady, 'the lip is fullest at its middle').toBe(true);
+    expect(mid[0] - at[0], 'the corner of the mouth is level with its middle, to 0.12 cm').toBeLessThan(0.12);
+    expect(frontX(y0, 2.6) - frontX(y0, 0), 'the corner turns back from the lips').toBeGreaterThan(1.0);
+  });
+  it('6s27: the chin is a rounded pad narrower than the jaw, with no flat facet and no edge: across the pad (y 153.0, 153.4, 153.8, from the middle to 2.5 cm out) the surface\'s normal turns by 8 to 60 degrees per cm, and the pad (where it stands within 1 cm of its front) is under half the width of the jaw', () => {
+    const surf = (y, z) => frontX(y, z);
+    const H = 0.03, normal = (x, y, z) => { const a = sd(x + H, y, z) - sd(x - H, y, z), b = sd(x, y + H, z) - sd(x, y - H, z), c = sd(x, y, z + H) - sd(x, y, z - H), l = Math.hypot(a, b, c); return [a / l, b / l, c / l]; };
+    const turn = (y, z, dz) => { const x1 = surf(y, z), x2 = surf(y, z + dz), n1 = normal(x1, y, z), n2 = normal(x2, y, z + dz); return Math.acos(Math.min(1, n1[0] * n2[0] + n1[1] * n2[1] + n1[2] * n2[2])) * 180 / Math.PI / dz; };
+    const rates = [];
+    for (const y of [153.0, 153.4, 153.8]) for (let z = 0; z < 2.5; z += 0.25) rates.push(turn(y, z, 0.25));
+    console.log(`the chin pad's normal turns by ${Math.min(...rates).toFixed(0)} to ${Math.max(...rates).toFixed(0)} degrees per cm across it`);
+    expect(Math.min(...rates), 'no flat facet').toBeGreaterThan(8); expect(Math.max(...rates), 'no edge').toBeLessThan(60);
+    const yPad = 153.5, xf = surf(yPad, 0); let padHalf = 0; for (let z = 0; z < 4; z += 0.05) if (surf(yPad, z) - xf < 1.0) padHalf = z;
+    let jawHalf = 0; for (let x = -7; x <= -1; x += 0.1) for (let z = 3; z < 9; z += 0.05) if (sd(x, 154, z) < 0) jawHalf = Math.max(jawHalf, z);
+    console.log(`the chin pad is ${(2 * padHalf).toFixed(2)} cm wide within 1 cm of its front, the jaw ${(2 * jawHalf).toFixed(2)} cm`);
+    expect(padHalf).toBeLessThan(0.5 * jawHalf); expect(padHalf).toBeGreaterThan(1.2);
+  });
   it('the chin and the jaw: air under the chin between it and the neck (at least 3 cm), the jaw\'s lower edge rises from the chin to the angle, and the mentocervical angle (chin line to neck) is a man\'s', () => {
     const y = chinY - 0.8;
     let xAir = null; for (let x = -9; x < 0; x += 0.02) if (sd(x, y, 0) < 0) { xAir = x; break; }   // the first skin from the front, 0.8 cm under the chin: the neck
