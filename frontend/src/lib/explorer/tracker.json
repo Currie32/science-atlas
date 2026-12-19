@@ -301,7 +301,7 @@
       "plan": "plans/whole-body/6s27-face-lower.md",
       "summary": "Owner 18 Dec: the face could look more human. After 6s26's eyes: the lower lip a full curve with a soft hollow under it, a rounded chin, the mouth's corners, and the face's breadth across the cheekbones checked against ANSUR II (14.26 cm).",
       "step": "merged",
-      "activity": "Merged 19 Dec (5cab677, body.194a918d57): the lower lip a full curve, a soft fold under it, a rounded chin into a smooth jaw line, the mouth's corners; breadth 14.68 cm (ANSUR 14.26); full check running",
+      "activity": "Merged 19 Dec (5cab677, body.194a918d57): the lower lip a full curve, a soft fold under it, a rounded chin into a smooth jaw line, the mouth's corners; breadth 14.68 cm (ANSUR 14.26). Full check passed (1009 tests)",
       "updated": "19 Dec 2026"
     },
     {
