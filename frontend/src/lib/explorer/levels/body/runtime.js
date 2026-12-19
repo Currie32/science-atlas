@@ -106,6 +106,25 @@ export function build(ctx, pkg) {
   if (eye) {
     const eyeRoot = new THREE.Group(); eyeRoot.position.set(...eye.at); root.add(eyeRoot);
     const globeMat = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.42, metalness: 0 });
+    // the part of the globe behind the lids is tinted and muted (as the brain is by the skin): only what shows in the opening (the almond of kit/body.js EYE_OPEN, tested here by the same two
+    // circles) keeps the white of the sclera. The skin is translucent over the rest, which would otherwise read as a bright white ball.
+    const o = eye.open;
+    globeMat.onBeforeCompile = sh => {
+      sh.uniforms.uOpenA = { value: new THREE.Vector4(o.y, o.z, o.a, o.tilt) };
+      sh.uniforms.uOpenB = { value: new THREE.Vector3(o.hu, o.hl, o.scale) };
+      sh.vertexShader = sh.vertexShader.replace('void main() {', 'varying vec3 vLoc;\nvoid main() {').replace('#include <begin_vertex>', '#include <begin_vertex>\n      vLoc = position;');
+      sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'uniform vec4 uOpenA; uniform vec3 uOpenB;\nvarying vec3 vLoc;\nvoid main() {').replace('#include <color_fragment>', `#include <color_fragment>
+      {
+        vec3 q = vLoc / uOpenB.z;
+        float dy = q.y - uOpenA.x, dz = q.z - uOpenA.y, ct = cos(uOpenA.w), st = sin(uOpenA.w);
+        float u = dz * ct + dy * st, v = -dz * st + dy * ct;
+        float Ru = (uOpenA.z * uOpenA.z + uOpenB.x * uOpenB.x) / (2.0 * uOpenB.x), Rl = (uOpenA.z * uOpenA.z + uOpenB.y * uOpenB.y) / (2.0 * uOpenB.y);
+        float d = max(length(vec2(u, v - uOpenB.x + Ru)) - Ru, length(vec2(u, v + uOpenB.y - Rl)) - Rl);
+        float seen = (1.0 - smoothstep(-0.15, 0.1, d)) * smoothstep(-0.2, -0.6, q.x);
+        diffuseColor.rgb = mix(diffuseColor.rgb * vec3(0.5, 0.34, 0.3), diffuseColor.rgb, seen);
+      }`);
+    };
+    globeMat.customProgramCacheKey = () => 'body-eye-globe';
     const corneaMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.04, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.03, transparent: true, opacity: 0.07, depthWrite: false, side: THREE.FrontSide });
     const lidMat = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.6, metalness: 0 });
     const globe = mesh('eye:globe', globeMat, 1), cornea = mesh('eye:cornea', corneaMat, 5), lids = mesh('eye:lids', lidMat, 1);

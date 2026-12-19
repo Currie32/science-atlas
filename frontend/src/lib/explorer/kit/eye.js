@@ -109,7 +109,7 @@ export function eyeGeometry(EYE, { scale = 1, segments = 64 } = {}) {
 export const LID_COLOURS = { lash: [0.025, 0.017, 0.013], margin: [0.34, 0.13, 0.095] };
 export function lidGeometry(EYE, open, { scale = 1, segments = 96, around = 8, radius = 0.075 } = {}) {
   const [X, Y, Z] = EYE.r, ct = Math.cos(open.tilt), st = Math.sin(open.tilt);
-  const Ru = (open.a ** 2 + open.hu ** 2) / (2 * open.hu), Rl = (open.a ** 2 + open.hl ** 2) / (2 * open.hl), ua = open.a - 0.14;
+  const Ru = (open.a ** 2 + open.hu ** 2) / (2 * open.hu), Rl = (open.a ** 2 + open.hl ** 2) / (2 * open.hl), ua = open.a - 0.07;
   const path = [];   // the closed loop: the upper margin from the inner corner to the outer, then the lower margin back
   const point = (u, v) => {
     const dz = u * ct - v * st, dy = u * st + v * ct, y = open.y + dy - EYE.c[1], z = open.z + dz - EYE.c[2];
@@ -129,7 +129,7 @@ export function lidGeometry(EYE, open, { scale = 1, segments = 96, around = 8, r
     const bx = ty * nz - tz * ny, by = tz * nx - tx * nz, bz = tx * ny - ty * nx;
     // the lash line: the upper margin is dark between its ends (fading toward the corners); the lower is the pink of the lid's edge
     const w = path[i].up ? 1 - Math.pow(path[i].t, 6) : 0, col = [0, 1, 2].map(k => LID_COLOURS.margin[k] + (LID_COLOURS.lash[k] - LID_COLOURS.margin[k]) * w);
-    const taper = 1 - 0.6 * Math.pow(path[i].t, 4);   // thinner toward the corners
+    const taper = 1 - 0.2 * Math.pow(path[i].t, 4);   // a little thinner toward the corners, where the two margins meet and close them
     for (let k = 0; k < around; k++) {
       const th = TAU * k / around, ca = Math.cos(th), sa = Math.sin(th), o = (i * around + k) * 3, r = radius * taper;
       const qx = nx * ca + bx * sa, qy = ny * ca + by * sa, qz = nz * ca + bz * sa;

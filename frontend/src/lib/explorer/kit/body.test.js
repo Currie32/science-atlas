@@ -965,7 +965,7 @@ describe('the face (step 6s7): its surveyed figures, the features of a man\'s fa
       if (sd(...p) > 0) { shown++; z0 = Math.min(z0, p[2]); z1 = Math.max(z1, p[2]); if (Math.abs(p[2] - EYE.c[2]) < 0.3) { y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); } } else hidden++;
     }
     console.log(`the part of the eyeball in the open: ${(z1 - z0).toFixed(2)} cm wide (z ${z0.toFixed(2)} to ${z1.toFixed(2)}), ${(y1 - y0).toFixed(2)} cm high at the middle (y ${y0.toFixed(2)} to ${y1.toFixed(2)}); ${shown} of the front's vertices show, ${hidden} are under the lids`);
-    expect(z1 - z0, 'the palpebral fissure is about 3 cm wide (2.4 here: the corners are rounded)').toBeGreaterThan(2.0); expect(z1 - z0).toBeLessThan(3.4);
+    expect(z1 - z0, 'the part of the globe that shows is about 2 cm wide (the fissure is 3 cm with the corners, which here close inside the globe\'s sides)').toBeGreaterThan(1.7); expect(z1 - z0).toBeLessThan(3.4);
     expect(y1 - y0, 'and about 1 cm high').toBeGreaterThan(0.7); expect(y1 - y0).toBeLessThan(1.3);
     expect(y0, 'the eyeball is covered by the lower lid under the opening').toBeGreaterThan(EYE.c[1] - EYE.r[1]); expect(y1, 'and by the upper lid over it').toBeLessThan(EYE.c[1] + EYE.r[1]);
     expect(hidden, 'the lids cover part of the front of the globe').toBeGreaterThan(0);

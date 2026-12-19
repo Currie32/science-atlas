@@ -127,7 +127,7 @@ export function generate() {
   const extra = {
     brain: { at, cmPerUnit: CM_PER_UNIT, box: { center: box.center, size: box.size, min: box.min, max: box.max }, units: BRAIN_BOX, stemEnd: e, hemisphere: 'left (+z); the right one is its mirror in z' },
     faceColour: FACE_COLOUR,   // where the skin has its own colour (the lips, the brows, the cheeks): the runtime paints them by position
-    eye: { at: EYE.c.map(v => v * frame.scale), mirrored: 'right (-z): the same meshes mirrored in z', ...eye.stats },
+    eye: { at: EYE.c.map(v => v * frame.scale), open: { y: EYE_OPEN.y - EYE.c[1], z: EYE_OPEN.z - EYE.c[2], a: EYE_OPEN.a, hu: EYE_OPEN.hu, hl: EYE_OPEN.hl, tilt: EYE_OPEN.tilt, scale: frame.scale }, mirrored: 'right (-z): the same meshes mirrored in z', ...eye.stats },
     cord: { top, tip: line.tip, length: CORD_LENGTH, points: line.points.length },
     skin: { ...skin.stats, stature: frame.stature },
     cmPerUnit: 1,

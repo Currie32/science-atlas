@@ -175,9 +175,9 @@ export const EYE = { c: [-7.65, 163.95, F_PUPIL], r: [1.15, 1.185, 1.21], cornea
 // the lids over it (a mass of the skin): the globe and the lid's thickness (about 2 mm over the sclera)
 const FACE_LIDS = [EYE.c[0], EYE.c[1], EYE.c[2], EYE.r[0] + 0.14, EYE.r[1] + 0.17, EYE.r[2] + 0.15];
 const max2 = (a, b) => (a > b ? a : b);
-// the opening between the lids (the palpebral fissure): the front view of an almond, 3.0 cm from corner to corner and 1.0 cm high at the middle, its outer corner 0.2 cm higher than the inner
+// the opening between the lids (the palpebral fissure): the front view of an almond, 2.4 cm from corner to corner (the corners are inside the globe's sides, 2.2 cm after the blend: round the corners and no flat floor shows there; 6s26 round 2) and 1.0 cm high at the middle, its outer corner 0.2 cm higher than the inner
 // (the lateral canthus). It is the meeting of two circles through the corners (the upper lid more curved than the lower); the lens is cut out of the skin from the front down to the globe.
-export const EYE_OPEN = { y: 163.85, z: EYE.c[2], a: 1.55, hu: 0.56, hl: 0.52, tilt: 0.07 };
+export const EYE_OPEN = { y: 163.85, z: EYE.c[2], a: 1.2, hu: 0.56, hl: 0.52, tilt: 0.07 };
 const EYE_OPEN_RU = (EYE_OPEN.a ** 2 + EYE_OPEN.hu ** 2) / (2 * EYE_OPEN.hu), EYE_OPEN_RL = (EYE_OPEN.a ** 2 + EYE_OPEN.hl ** 2) / (2 * EYE_OPEN.hl);
 // the skin's field with the opening cut: dd is the field (cm, the mean man's frame), z >= 0
 function eyeOpening(x, y, z, dd) {
