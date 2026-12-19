@@ -319,6 +319,13 @@
       "plan": "plans/PLAN-whole-body.md"
     },
     {
+      "id": "p6-s27",
+      "parent": "p6",
+      "title": "The face, part 2: breadth, lips and chin (6s27)",
+      "plan": "plans/whole-body/6s27-face-lower.md",
+      "summary": "Owner 18 Dec: the face could look more human. After 6s26's eyes: the lower lip a full curve with a soft hollow under it, a rounded chin, the mouth's corners, and the face's breadth across the cheekbones checked against ANSUR II (14.26 cm)."
+    },
+    {
       "id": "p6-real",
       "parent": "p6",
       "area": "explore",
