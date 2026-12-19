@@ -294,6 +294,15 @@
       "step": "live",
       "activity": "Live 19 Dec: real eyes (sclera, iris, pupil, cornea) in an almond opening, lip, brow and cheek colour (Action run for 1ed1cf7 green)",
       "updated": "19 Dec 2026"
+    },
+    {
+      "id": "p6-s27",
+      "title": "The face, part 2: breadth, lips and chin (6s27)",
+      "plan": "plans/whole-body/6s27-face-lower.md",
+      "summary": "Owner 18 Dec: the face could look more human. After 6s26's eyes: the lower lip a full curve with a soft hollow under it, a rounded chin, the mouth's corners, and the face's breadth across the cheekbones checked against ANSUR II (14.26 cm).",
+      "step": "building",
+      "activity": "6s27 building (scheduled run 19 Dec evening)",
+      "updated": "19 Dec 2026"
     }
   ],
   "queue": [
@@ -317,13 +326,6 @@
       "title": "Whole-body top level (phase 6)",
       "summary": "The body's outline with the brain hung inside the head at true size, and a simple outer shape for every organ where it belongs, replaced as each slice is built (v1 phase 1).",
       "plan": "plans/PLAN-whole-body.md"
-    },
-    {
-      "id": "p6-s27",
-      "parent": "p6",
-      "title": "The face, part 2: breadth, lips and chin (6s27)",
-      "plan": "plans/whole-body/6s27-face-lower.md",
-      "summary": "Owner 18 Dec: the face could look more human. After 6s26's eyes: the lower lip a full curve with a soft hollow under it, a rounded chin, the mouth's corners, and the face's breadth across the cheekbones checked against ANSUR II (14.26 cm)."
     },
     {
       "id": "p6-real",
