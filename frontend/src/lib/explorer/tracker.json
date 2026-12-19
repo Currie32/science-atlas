@@ -310,7 +310,7 @@
       "plan": "plans/whole-body/6s28-face-sides.md",
       "summary": "Owner 18 Dec: the face could look more human. After 6s27: the temples fill so the head no longer steps in over the face, a soft cheek fullness and nasolabial fold for an average man, and the Adam’s apple a soft ridge instead of a round knob (review 5, 19 Dec).",
       "step": "merged",
-      "activity": "Merged 19 Dec (8056d83, body.c14e497c1a): the temples filled, a low cheek fullness, the Adam's apple a soft low rise, a rounder under-chin; full check running",
+      "activity": "Merged 19 Dec (8056d83, body.c14e497c1a): the temples filled, a low cheek fullness, the Adam's apple a soft low rise, a rounder under-chin. Full check passed (1012 tests)",
       "updated": "19 Dec 2026"
     }
   ],
@@ -1110,5 +1110,19 @@
       "blurb": "Moving the whole working pattern (Opus coordinator, Sonnet workers, deploys, tracker, handoffs) to claude.ai/code sessions."
     }
   ],
-  "questions": []
+  "questions": [
+    {
+      "id": "head-breadth",
+      "asked": "19 Dec 2026",
+      "question": "From the front the head is a broad dome over a narrower face. It is 16.7 cm wide, while the average man in the survey (ANSUR II) has a head 15.4 cm wide. Should the head keep its width, or be narrowed to the survey’s 15.4 cm?",
+      "context": "Since 6s6 the head is built outward from a measured average man’s brain (13.7 cm wide, xiang-2019) plus sourced thicknesses of scalp, skull and the space round the brain (about 1.5 cm a side), so it comes out 1.3 cm wider than the ANSUR II mean head breadth (src/knowledge/figures/body.json, gordon-2014). 6s28 filled the temples, but the dome is still the widest part. Narrowing it to 15.4 cm leaves about 0.85 cm a side for the coverings at the widest point, thinner than the sourced figures there.",
+      "item": "p6-real",
+      "plan": "plans/whole-body/realism-loop.md",
+      "options": [
+        "Keep the head as built (the measured brain and sourced coverings win)",
+        "Narrow the dome to ANSUR’s 15.4 cm; the coverings at the sides thinner than the sources, marked as shape",
+        "Narrow it part of the way (for example 16 cm), marked as shape"
+      ]
+    }
+  ]
 }
