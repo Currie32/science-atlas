@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { bodyFrame, bodySd, legSd, headFrame, brainAnchor, FIG, BRAIN_UNITS, BRAIN_CM_PER_UNIT, coveringAt, headRadius, HEAD_SH, SH_L, EAR_C, earLocal, earSd } from './body.js';
+import { bodyFrame, bodySd, legSd, headFrame, brainAnchor, FIG, BRAIN_UNITS, BRAIN_CM_PER_UNIT, coveringAt, headRadius, HEAD_SH, SH_L, EAR_C, earLocal, earSd, EYE } from './body.js';
 import { brainGeometry, HEMI_CM_PER_UNIT, CEREBELLUM_AT } from './brain.js';
 import BODY from '../../../knowledge/figures/body.json';
 
@@ -943,20 +943,39 @@ describe('the face (step 6s7): its surveyed figures, the features of a man\'s fa
     expect(earSd(...loc(-3.0, 1.5, 0.05)), 'the lobe').toBeLessThan(0.2);
     expect(earSd(...loc(0.9, 1.35, 0.5)), 'the ridge (antihelix) stands out of the plate').toBeLessThan(0.1);
   });
-  it('the eyes: the globe sits in front of the frontal lobe (no brain vertex within 1.3 cm of the middle of an eyeball), with the margin of the upper lid over it, the fold above and the fold under', () => {
+  it('the eyes: the eyeball sits in front of the frontal lobe (no brain vertex within 1.3 cm of its middle), the lids cover it above and below, the opening between them is an almond 3 cm wide and about 1 cm high, and the eyeball shows in it (6s26)', () => {
     const D = brainGeometry({ detail: 'low' }), a = brainAnchor(frame), c = frame.brain.cmPerUnit;
-    const eye = [-8.0, F.stature - F.vertexToEye + 0.2, F.interpupillaryBreadth / 2];   // the middle of the globe
+    const eye = EYE.c;   // the middle of the globe
     let least = Infinity;
     for (const l of Object.values(D.lobes)) for (let i = 0; i < l.position.length; i += 3) { const x = a[0] + l.position[i] * c, y = a[1] + l.position[i + 1] * c, z = a[2] + l.position[i + 2] * c; least = Math.min(least, Math.hypot(x - eye[0], y - eye[1], Math.abs(z) - eye[2])); }
-    console.log(`the least distance from the middle of an eyeball to the brain: ${least.toFixed(2)} cm (the globe's radius is 1.2)`);
+    console.log(`the least distance from the middle of an eyeball to the brain: ${least.toFixed(2)} cm (the eyeball's radius is 1.2)`);
     expect(least).toBeGreaterThan(1.3);
-    const ey = 163.95, zc = F.interpupillaryBreadth / 2;
-    // the front of the skin down a line through the eye: the fold over the lid is behind the brow ridge above it and behind the globe under it, the slit is behind both lids, the fold under the lid is behind the cheek and the globe
-    const xs = y => frontX(y, zc);
-    const fold = xs(165.3), margin = xs(164.7), globe = xs(ey - 0.3), under = xs(162.8), brow = xs(166.4);
-    console.log(`front of the skin over the eye (x): brow ${brow.toFixed(2)}, fold over the lid ${fold.toFixed(2)}, upper lid margin ${margin.toFixed(2)}, globe ${globe.toFixed(2)}, fold under ${under.toFixed(2)}`);
-    expect(margin - globe, 'the groove of the upper lid margin is behind the globe\'s front (the globe is a bulge)').toBeGreaterThan(0.2);
-    expect(under - globe, 'the fold under the lid is behind the globe').toBeGreaterThan(0.15);
+    // the eyeball's size: 24.2 mm across, 23.7 mm high (bekerman-2014), 22.0 to 24.8 mm along the axis with the cornea; the cornea is 11.77 mm across (rufer-2005)
+    expect(Math.abs(2 * EYE.r[2] - 2.42)).toBeLessThan(0.02); expect(Math.abs(2 * EYE.r[1] - 2.37)).toBeLessThan(0.02);
+    expect(EYE.r[0] + EYE.r[0] + 0.12).toBeGreaterThan(2.2); expect(EYE.r[0] + 1.27).toBeLessThan(2.48 + 1e-9);
+    expect(EYE.corneaDiameter).toBeCloseTo(1.177, 3);
+    expect(Math.abs(2 * EYE.c[2] - F.interpupillaryBreadth), 'the pupils are the surveyed distance apart').toBeLessThan(1e-9);
+    // the opening: where the skin is not at x just in front of the globe's front (the air in front of the eye), along z at the height of the middle and up and down its middle
+    const xAir = EYE.c[0] - EYE.r[0] - 0.08;   // 0.8 mm in front of the sclera's front
+    const open = (y, z) => sd(xAir, y, z) > 0;
+    let z0 = null, z1 = null; for (let z = 0.8; z < 6; z += 0.02) if (open(163.95, z)) { if (z0 === null) z0 = z; z1 = z; }
+    let y0 = null, y1 = null; for (let y = 162.5; y < 165.5; y += 0.02) if (open(y, EYE.c[2])) { if (y0 === null) y0 = y; y1 = y; }
+    console.log(`the opening between the lids: ${((z1 - z0)).toFixed(2)} cm wide (z ${z0.toFixed(2)} to ${z1.toFixed(2)}), ${(y1 - y0).toFixed(2)} cm high at the middle (y ${y0.toFixed(2)} to ${y1.toFixed(2)})`);
+    expect(z1 - z0, 'the palpebral fissure is about 3 cm wide').toBeGreaterThan(2.3); expect(z1 - z0).toBeLessThan(3.4);
+    expect(y1 - y0, 'and about 1 cm high').toBeGreaterThan(0.7); expect(y1 - y0).toBeLessThan(1.3);
+    expect(y0, 'the eyeball is covered by the lower lid under the opening').toBeGreaterThan(EYE.c[1] - EYE.r[1]); expect(y1, 'and by the upper lid over it').toBeLessThan(EYE.c[1] + EYE.r[1]);
+    // the eyeball is not buried: points of its sclera's surface inside the opening are outside the skin (so they show), points behind the lids (above and below the opening) are inside it (so the lids cover them)
+    const onGlobe = (th, ph) => [EYE.c[0] - EYE.r[0] * Math.cos(th), EYE.c[1] + EYE.r[1] * Math.sin(th) * Math.cos(ph), EYE.c[2] + EYE.r[2] * Math.sin(th) * Math.sin(ph)];
+    for (const [th, ph] of [[0.3, 0.5], [0.3, 2.5], [0.3, 4.0], [0.38, 5.5], [0.2, 0]]) { const p = onGlobe(th, ph); expect(sd(...p), `globe point ${th} ${ph} in the opening`).toBeGreaterThan(-0.03); }
+    for (const p of [onGlobe(0.9, 0), onGlobe(0.9, Math.PI)]) expect(sd(...p), 'the globe above and below the opening is under the lids').toBeLessThan(0);
+    // no skin vertex of the bake lies inside the eyeball's sclera: its surface 0.04 cm inside the globe is the floor of the opening and nothing of the skin is inside that
+    let inside = 0; for (let th = 0.05; th < 1.0; th += 0.05) for (let ph = 0; ph < 6.28; ph += 0.3) { const p = onGlobe(th, ph); const q = [EYE.c[0] + (p[0] - EYE.c[0]) * 0.9, EYE.c[1] + (p[1] - EYE.c[1]) * 0.9, EYE.c[2] + (p[2] - EYE.c[2]) * 0.9]; if (sd(...q) > 0) inside++; }
+    expect(inside, 'the volume of the eyeball is all inside the skin: the pit holds the globe').toBe(0);
+    // the front of the eye does not stand out of the lids: the cornea's apex is no further forward than the lids' margins by more than 0.4 cm
+    const lidTop = frontX(EYE.c[1] + 0.7, EYE.c[2]), lidBottom = frontX(EYE.c[1] - 0.7, EYE.c[2]), apex = EYE.c[0] - EYE.r[0] - 0.12;
+    console.log(`the cornea's front x ${apex.toFixed(2)}; the lids' fronts: upper (0.7 cm over the middle) ${lidTop.toFixed(2)}, lower ${lidBottom.toFixed(2)}`);
+    expect(apex - Math.min(lidTop, lidBottom), 'the cornea is not in front of the lids by much').toBeGreaterThan(-0.4);
+    expect(lidTop - apex, 'nor are the lids a wall in front of it').toBeLessThan(0.6);
   });
   it('the nose: a bridge from the root to the tip, the wings 3.79 cm apart (1 cm), the nostrils under the tip, a tip standing 1.0 to 2.2 cm in front of its base; the nose is not wider than 1.2 times that at the root', () => {
     const P = prof(); const tip = frontX(160.0), base = frontX(158.5);

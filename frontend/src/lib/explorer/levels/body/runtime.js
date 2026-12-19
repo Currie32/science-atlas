@@ -69,6 +69,18 @@ export function build(ctx, pkg) {
     other.add(c); mirrored.push(c);
   });
 
+  // ----- the eyes (6s26): the left eyeball and its mirror, at the middle of the globe. The globe is opaque (the skin is cut open over it, so it shows in the opening and, through the
+  // translucent lids, behind them); the cornea is a clear, glossy dome in front of the iris. -----
+  const { eye } = pkg.manifest.extra;
+  const eyeRoot = new THREE.Group(); eyeRoot.position.set(...eye.at); root.add(eyeRoot);
+  const globeMat = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.42, metalness: 0 });
+  const corneaMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.04, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.03, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.FrontSide });
+  const globe = mesh('eye:globe', globeMat, 1), cornea = mesh('eye:cornea', corneaMat, 5);
+  eyeRoot.add(globe, cornea);
+  const eyeMirror = new THREE.Group(); eyeMirror.scale.set(1, 1, -1); root.add(eyeMirror);   // the right eye: the mirror in z about the midline (a negative scale: three.js flips the winding itself)
+  const eyeOther = new THREE.Group(); eyeOther.position.set(...eye.at); eyeMirror.add(eyeOther);
+  const mirroredEye = ['eye:globe', 'eye:cornea'].map(n => { const m = byName.get(n), c = new THREE.Mesh(m.geometry, m.material); c.name = n; c.renderOrder = m.renderOrder; eyeOther.add(c); return c; });
+
   // ----- the spinal cord -----
   const cord = mesh('cord', phys(CORD_COLOUR, { r: 0.55, cc: 0, sh: 0 }));
   root.add(cord);
@@ -90,6 +102,7 @@ export function build(ctx, pkg) {
     part.sources = p.sources; part.text = p.text;
     part.objects = p.objects.map(n => { const o = byName.get(n); if (!o) throw new Error(`level ${pkg.manifest.id}: part ${p.id} names an object ${n} that is not in the package`); return o; });
     if (p.id === 'brain') part.objects.push(...mirrored);   // the other half is part of the brain too
+    if (p.id === 'eyes') part.objects.push(...mirroredEye);   // and the other eye
     if (p.noFade) part.noFade = true;
     return part;
   });

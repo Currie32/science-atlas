@@ -44,8 +44,8 @@ describe('Body: registration and package', () => {
     // the whole body is in the default view: 176 cm of the view's height
     expect(VIEWS.body.vh).toBeGreaterThan(FIG.stature * 1.1); expect(VIEWS.body.vh).toBeLessThan(FIG.stature * 1.3);
   });
-  it('the parts are skin, brain and spinal cord, each named, short, sourced and with an id from the ontology; every source exists', () => {
-    expect(built.parts.map(p => p.id)).toEqual(['brain', 'spinal-cord', 'skin']);   // a click tries them in this order: the skin covers the others, so it is last
+  it('the parts are skin, eyes, brain and spinal cord, each named, short, sourced and with an id from the ontology; every source exists', () => {
+    expect(built.parts.map(p => p.id)).toEqual(['brain', 'spinal-cord', 'eyes', 'skin']);   // a click tries them in this order: the skin covers the others, so it is last
     for (const p of PARTS.parts) {
       expect(p.name.length).toBeGreaterThan(2); expect(p.text.length).toBeGreaterThan(60); expect(p.text.length).toBeLessThan(600);
       expect(p.sources.length).toBeGreaterThan(0); for (const s of p.sources) expect(SOURCES[s], s).toBeTruthy();

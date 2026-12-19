@@ -168,8 +168,26 @@ const FACE_NOSE = { P: [-8.7, F_SELL - 0.2, 0, -9.2, 162.4, 0, -9.55, 160.9, 0, 
 const FACE_COLUMELLA = { P: [-9.7, 159.6, 0, -8.9, F_SN + 0.45, 0], R: [0.7, 0.6] };
 const FACE_WING = [-9.0, F_SN + 0.7, F_NOSE - 0.7, 1.1, 0.85, 0.7];   // [cx, cy, cz, rx, ry, rz], the ala (wing) of the nose, a little behind the tip
 const FACE_NOSTRIL = [-9.6, 158.7, 0.8, 0.45, 0.35, 0.3];   // a shallow hollow in the underside of the nose, under the tip: it faces down and has no rim
-// the eye: the globe (24 mm: shape) and its cornea sit behind the lids in the socket; the lids are the folds in FACE_RELIEF
-const FACE_GLOBE = [-8.0, 163.95, F_PUPIL, 1.25, 1.3, 1.4], FACE_CORNEA = [-8.4, 163.95, F_PUPIL, 0.9, 0.7, 0.7];
+// the eye (6s26): the eyeball is its own object (kit/eye.js draws it: sclera, iris, pupil and cornea) in the socket, and the skin is cut open over it: the lids' margins sit on the globe.
+// Its size: bekerman-2014 (CT of 250 adults: 24.2 mm across, 23.7 mm high, 22.0 to 24.8 mm axial), so the sclera's semi-axes are 12.1 (z), 11.85 (y) and 11.5 mm (x, the front is -x) and the
+// cornea stands 1.1 mm in front of that sphere (axial length 24.1 mm); the cornea is 11.77 mm across (rufer-2005, men). What no source has is "shape": where the eye sits (the centre).
+export const EYE = { c: [-8.25, 163.95, F_PUPIL], r: [1.15, 1.185, 1.21], corneaDiameter: 1.177, corneaRadius: 0.78, irisDepth: 0.03, pupilRadius: 0.2 };
+// the lids over it (a mass of the skin): the globe and the lid's thickness (about 2 mm over the sclera)
+const FACE_LIDS = [EYE.c[0], EYE.c[1], EYE.c[2], EYE.r[0] + 0.2, EYE.r[1] + 0.22, EYE.r[2] + 0.2];
+// the opening between the lids (the palpebral fissure): the front view of an almond, 3.0 cm from corner to corner and 1.0 cm high at the middle, its outer corner 0.2 cm higher than the inner
+// (the lateral canthus). It is the meeting of two circles through the corners (the upper lid more curved than the lower); the lens is cut out of the skin from the front down to the globe.
+const EYE_OPEN = { y: 163.9, z: EYE.c[2], a: 1.5, hu: 0.5, hl: 0.48, tilt: 0.07 };
+const EYE_OPEN_RU = (EYE_OPEN.a ** 2 + EYE_OPEN.hu ** 2) / (2 * EYE_OPEN.hu), EYE_OPEN_RL = (EYE_OPEN.a ** 2 + EYE_OPEN.hl ** 2) / (2 * EYE_OPEN.hl);
+// the skin's field with the opening cut: dd is the field (cm, the mean man's frame), z >= 0
+function eyeOpening(x, y, z, dd) {
+  if (x > EYE.c[0] || x < -11.5 || y < 162.4 || y > 165.6 || z < 0.6 || z > 5.9) return dd;
+  const dy = y - EYE_OPEN.y, dz = z - EYE_OPEN.z, ct = Math.cos(EYE_OPEN.tilt), st = Math.sin(EYE_OPEN.tilt);
+  const u = dz * ct + dy * st, v = -dz * st + dy * ct;
+  const lens = smax(Math.hypot(u, v - EYE_OPEN.hu + EYE_OPEN_RU) - EYE_OPEN_RU, Math.hypot(u, v + EYE_OPEN.hl - EYE_OPEN_RL) - EYE_OPEN_RL, 0.25);
+  const globe = ellipsoid(x, y, z, EYE.c[0], EYE.c[1], EYE.c[2], EYE.r[0] - 0.04, EYE.r[1] - 0.04, EYE.r[2] - 0.04);
+  const cut = smax(smax(lens, -globe, 0.05), x - (EYE.c[0] - 0.45), 0.05);   // in the lens, outside the globe, in front of the plane 0.45 cm before its middle
+  return smax(dd, -cut, 0.12);
+}
 // the relief: bumps (+) and folds (-) along the skin, as a height over the face [y, z, ...]. 'e': an oval [cy, cz, ry, rz, h]; 'l': a line along points [[y, z], ...] with half width w and height h.
 const FACE_RELIEF = [
   // the eye (left: mirrored), the lids and their folds
@@ -177,8 +195,6 @@ const FACE_RELIEF = [
   ['l', [[165.35, 1.7], [165.6, 3.0], [165.35, 4.5], [164.6, 5.2]], 1.3, -0.17],                           // the broad shallow fold over the upper lid
   ['l', [[164.5, 1.9], [165.0, 3.0], [164.9, 4.2], [164.4, 4.9]], 0.9, 0.3],                                // the convex upper lid over the globe
   ['e', 163.6, 3.3, 2.1, 3.0, -0.3],                                                                       // the orbit: a hollow between the brow and the cheek, the globe sits in it
-  ['l', [[163.8, 1.95], [164.35, 2.5], [164.65, 3.2], [164.5, 4.1], [164.05, 4.85]], 0.8, -0.32, 0],      // the margin of the upper lid: an arc over the globe
-  ['l', [[163.8, 1.95], [163.4, 2.6], [163.3, 3.3], [163.45, 4.2], [164.05, 4.85]], 0.7, -0.2, 0],       // the margin of the lower lid: flatter, with the corners meeting: the opening is an almond
   ['l', [[162.8, 2.1], [162.6, 3.2], [162.75, 4.5]], 1.0, -0.12],                                          // the soft hollow under the lower lid
   ['l', [[166.0, 0.9], [166.4, 2.2], [166.5, 3.5], [166.0, 4.9]], 1.5, 0.32, 0],                              // the brow ridge
   ['e', 165.5, 0, 1.0, 1.3, 0.2],                                                                          // the glabella
@@ -274,8 +290,7 @@ function faceMass(x, y, z, d) {
   d = smin(d, tubeSd(x, y, z, FACE_NOSE.P, FACE_NOSE.R), 0.6);
   d = smin(d, tubeSd(x, y, z, FACE_COLUMELLA.P, FACE_COLUMELLA.R), 0.3);
   d = smin(d, ellipsoid(x, y, z, FACE_WING[0], FACE_WING[1], FACE_WING[2], FACE_WING[3], FACE_WING[4], FACE_WING[5]), 0.4);
-  d = smin(d, ellipsoid(x, y, z, FACE_GLOBE[0], FACE_GLOBE[1], FACE_GLOBE[2], FACE_GLOBE[3], FACE_GLOBE[4], FACE_GLOBE[5]), 0.4);
-  d = smin(d, ellipsoid(x, y, z, FACE_CORNEA[0], FACE_CORNEA[1], FACE_CORNEA[2], FACE_CORNEA[3], FACE_CORNEA[4], FACE_CORNEA[5]), 0.35);
+  d = smin(d, ellipsoid(x, y, z, FACE_LIDS[0], FACE_LIDS[1], FACE_LIDS[2], FACE_LIDS[3], FACE_LIDS[4], FACE_LIDS[5]), 0.4);
   return smax(d, -ellipsoid(x, y, z, FACE_NOSTRIL[0], FACE_NOSTRIL[1], FACE_NOSTRIL[2], FACE_NOSTRIL[3], FACE_NOSTRIL[4], FACE_NOSTRIL[5]), 0.25);
 }
 // How far the relief moves the skin forward at (y, z) in front of x (negative: a fold). It is applied as a shift of the point along x (the field is read at x + h), so a
@@ -1326,7 +1341,7 @@ function headSd(x, y, az, P, frame, s) {
       // (the slope term of the dome is kept from the unshifted point: the shift is small)
       dd = faceMass(xs, ym, zm, (r2 - B * s) / Math.sqrt(1 + (g1 * g1 + g2 * g2) / (B * B)) * k);
     }
-    d = dd * s;
+    d = eyeOpening(xm, ym, zm, dd) * s;
     if (xm > -3 && zm > 3.5) d = smin(d, earSd(xm, ym, zm) * s, 0.5 * s);
   }
   return d;
