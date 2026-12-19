@@ -153,13 +153,14 @@ const FACE_MASS = [
   [-4.4, 161.4, 4.9, 2.6, 1.0, 1.35, 1.0],                     // the cheekbone (the malar)
   [-7.9, F_STO + 0.1, 0, 1.6, 2.0, 2.1, 1.0],                // the mouth: the muscle ring of the lips, the body of both lips
   [-9.3, F_STO + 0.95, 0, 0.9, 0.9, 1.95, 0.7],              // the upper lip
-  [-8.8, F_STO - 1.0, 0, 0.9, 0.95, 1.8, 0.7],               // the lower lip
-  [-8.0, F_CHIN + 1.9, 0, 1.4, 1.6, 1.9, 1.4],                // the chin (the soft tissue over the bony chin)
+  [-8.9, F_STO - 0.95, 0, 0.9, 0.9, 1.25, 0.6],               // the lower lip, its middle: the fullest part (6s27: three overlapping masses, a full curve narrower than the mouth, not a plate with square ends)
+  [-8.55, F_STO - 0.8, 1.2, 0.8, 0.72, 0.7, 0.9],           // the lower lip, its sides: less full, turning back toward the corner of the mouth
+  [-8.25, F_CHIN + 1.95, 0, 1.4, 1.65, 1.55, 1.2],             // the chin (the soft tissue over the bony chin): a rounded pad narrower than the jaw (6s27)
   [-5.6, F_CHIN + 1.3, 0, 2.4, 1.4, 2.0, 1.6],                // the floor of the mouth under the jaw: the skin from the chin back to the neck, not a hollow behind the chin
   [3.65, 158.12, 0, 3.6, 3.4, 4.2, 3.0],                       // the muscles of the nape (reach x0 + 6.8: it was x0 + 8.2 but cut at x0 + 5 by a gate, which made a wall; the gate is now x0 + 12)
 ];
 // tubes [points..., radii...]: the body of the lower jaw from the chin to the angle and up the ramus, and the zygomatic arch from the cheekbone back to the ear
-const FACE_JAW = { P: [-8.0, F_CHIN + 2.0, 0, -7.2, F_CHIN + 2.0, 1.6, -5.0, F_CHIN + 1.9, 3.0, -1.5, F_CHIN + 2.4, 3.9, 1.6, F_CHIN + 3.0, 4.3, 2.3, F_CHIN + 6.3, 4.6, 2.0, F_CHIN + 9.3, 4.8, 1.6, F_CHIN + 11.3, 4.9], R: [1.65, 1.6, 1.5, 1.45, 1.4, 1.3, 1.15, 1.0] };
+const FACE_JAW = { P: [-7.9, F_CHIN + 2.15, 0, -7.1, F_CHIN + 2.3, 1.6, -5.0, F_CHIN + 2.3, 3.0, -1.5, F_CHIN + 2.6, 3.9, 1.6, F_CHIN + 3.0, 4.3, 2.3, F_CHIN + 6.3, 4.6, 2.0, F_CHIN + 9.3, 4.8, 1.6, F_CHIN + 11.3, 4.9], R: [1.5, 1.5, 1.45, 1.4, 1.4, 1.3, 1.15, 1.0] };
 // the side of the brow and the top of the cheek: joins the skull's lower rim to the zygomatic arch (a tube along x, so that no ellipsoid centre lies in the head)
 const FACE_TEMPLE = { P: [-6.2, 163.2, 4.0, -2.5, 163.2, 4.7, 1.0, 163.1, 5.0], R: [1.9, 1.9, 1.9] };
 const FACE_ARCH = { P: [-5.0, 161.6, 5.0, -3.0, 161.9, 5.7, 0.0, 162.4, 6.1, 1.8, 162.6, 6.2], R: [0.8, 0.65, 0.55, 0.5] };
@@ -213,7 +214,7 @@ const FACE_RELIEF = [
   ['l', [[159.8, 2.3], [158.6, 2.9], [157.4, 3.4], [156.5, 3.6]], 1.2, -0.14],  // the nasolabial fold, softly, from the wing to the mouth's corner (it fades before the jaw)
   ['l', [[158.7, 0], [157.95, 0]], 0.55, -0.2],                                                            // the philtrum
   ['l', [[F_STO + 0.02, 0], [F_STO + 0.05, 0.9], [F_STO - 0.06, 1.7], [F_STO - 0.35, F_MOUTH + 0.3]], 0.7, -0.36],   // the line of the mouth to its corner
-  ['e', 154.55, 0, 1.05, 2.3, -0.58],
+  ['l', [[154.6, 0], [154.6, 0.7], [154.64, 1.3]], 1.05, -0.52, 0.6],                            // the mentolabial fold under the lower lip: a soft curved groove (6s27; it was an oval 2.3 wide, a ring round the chin pad)
   ['e', F_SN - 0.4, 0, 0.8, 0.8, -0.54],
   ['e', F_STO + 0.95, 0.55, 0.55, 0.9, 0.07],                                                              // the cupid's bow: the two peaks of the upper lip                                                                   // the corner under the nose, between the base of the nose and the upper lip
 ];
