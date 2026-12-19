@@ -5,18 +5,21 @@
 // 1 unit = 1 cm (VIEWS.body unit 0.01), the body's axes (y up, the front toward -x, the body's left toward +z, feet at y = 0, the
 // midline at z = 0; kit/body.js). It is the root of the tree (step 6c2); the brain level hangs under it.
 //
-// Three things are drawn:
+// Four things are drawn:
 //  - the skin: the outline of kit/body.js (the means of 4082 men, ANSUR II, `gordon-2014`), meshed (skin.js), translucent;
 //  - the brain: the brain level's own generator (kit/brain.js brainGeometry, detail 'low': the cortex within 1 mm of the smooth
 //    surface the high detail has), the left hemisphere once; the runtime draws the right one as a mirror. The brain level's origin is at
 //    BRAIN_AT, one brain unit is 1.2196 cm (anchor.js);
+//  - the eyes (kit/eye.js, step 6s26): the left eyeball once (sclera, iris, pupil and a clear cornea), at EYE.c; the runtime draws the right one as a mirror. The skin is cut open over them;
+//  - the eyes (kit/eye.js, step 6s26): the left eyeball once (sclera, iris, pupil and a clear cornea) at EYE.c, with the skin cut open over it; the runtime draws the right one as a mirror;
 //  - the spinal cord (anchor.js): from the lower end of the brainstem to the tip of the conus medullaris, 42.3 cm along the curve.
 //
 // Names, texts, sources and standard ids of the parts are in src/knowledge/parts/body.json; this file only says which objects each part
 // is (the bake joins the two).
 import * as THREE from 'three';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { bodyFrame, headFrame, BRAIN_UNITS, brainAnchor } from '../../kit/body.js';
+import { bodyFrame, headFrame, BRAIN_UNITS, brainAnchor, EYE, EYE_OPEN, FACE_COLOUR } from '../../kit/body.js';
+import { eyeGeometry, lidGeometry } from '../../kit/eye.js';
 import { brainGeometry, CEREBELLUM_AT, ENTORHINAL_SCALE, ENTORHINAL_AT } from '../../kit/brain.js';
 import { VIEWS } from '../../places/layout.js';
 import { CM_PER_UNIT, CORD_LENGTH, cordLine, cordMesh } from './anchor.js';
@@ -87,6 +90,13 @@ export function generate() {
   const skin = skinMesh(frame);
   meshes.push({ name: 'skin', position: skin.position, normal: skin.normal, index: skin.index });
 
+  // ----- the eyes: the left eyeball, in cm about the middle of the globe (the runtime puts it at extra.eye.at and mirrors it for the right eye) -----
+  const eye = eyeGeometry(EYE, { scale: frame.scale });
+  meshes.push({ name: 'eye:globe', position: eye.globe.position, normal: eye.globe.normal, color: eye.globe.color, index: eye.globe.index });
+  meshes.push({ name: 'eye:cornea', position: eye.cornea.position, normal: eye.cornea.normal, index: eye.cornea.index });
+  const lids = lidGeometry(EYE, EYE_OPEN, { scale: frame.scale });
+  meshes.push({ name: 'eye:lids', position: lids.position, normal: lids.normal, color: lids.color, index: lids.index });
+
   // ----- the brain: the left hemisphere, in the brain level's own units and origin -----
   const names = [];
   const add = (name, a) => { meshes.push(meshOf(`brain:${name}`, a)); names.push(`brain:${name}`); };
@@ -110,11 +120,14 @@ export function generate() {
   const parts = [
     { id: 'brain', objects: names },
     { id: 'spinal-cord', objects: ['cord'] },
+    { id: 'eyes', objects: ['eye:globe', 'eye:cornea', 'eye:lids'] },   // (the skin's hollows over them are the skin's own)
     { id: 'skin', objects: ['skin'] },   // last: it covers the others, and a click tries the parts in this order
   ];
 
   const extra = {
     brain: { at, cmPerUnit: CM_PER_UNIT, box: { center: box.center, size: box.size, min: box.min, max: box.max }, units: BRAIN_BOX, stemEnd: e, hemisphere: 'left (+z); the right one is its mirror in z' },
+    faceColour: FACE_COLOUR,   // where the skin has its own colour (the lips, the brows, the cheeks): the runtime paints them by position
+    eye: { at: EYE.c.map(v => v * frame.scale), open: { y: EYE_OPEN.y - EYE.c[1], z: EYE_OPEN.z - EYE.c[2], a: EYE_OPEN.a, hu: EYE_OPEN.hu, hl: EYE_OPEN.hl, tilt: EYE_OPEN.tilt, scale: frame.scale }, mirrored: 'right (-z): the same meshes mirrored in z', ...eye.stats },
     cord: { top, tip: line.tip, length: CORD_LENGTH, points: line.points.length },
     skin: { ...skin.stats, stature: frame.stature },
     cmPerUnit: 1,

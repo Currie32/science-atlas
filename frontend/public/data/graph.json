@@ -360,6 +360,25 @@
    "verified": "2026-11-29"
   },
   {
+   "id": "source:bekerman-2014",
+   "kind": "source",
+   "label": "Bekerman I et al. (2014) Variations in eyeball diameters of the healthy adults",
+   "type": "article",
+   "authors": [
+    "Bekerman I",
+    "Gottlieb P",
+    "Vaiman M"
+   ],
+   "title": "Variations in eyeball diameters of the healthy adults",
+   "container": "Journal of Ophthalmology",
+   "year": 2014,
+   "volume": "2014",
+   "pages": "1-5",
+   "doi": "10.1155/2014/503645",
+   "url": "https://doi.org/10.1155/2014/503645",
+   "verified": "2026-12-19"
+  },
+  {
    "id": "source:berridge-2002",
    "kind": "source",
    "label": "Berridge MJ (2002) The endoplasmic reticulum: a multifunctional signaling organelle",
@@ -2506,6 +2525,25 @@
    "verified": "2026-11-29"
   },
   {
+   "id": "source:rufer-2005",
+   "kind": "source",
+   "label": "Rüfer F et al. (2005) White-to-white corneal diameter: normal values in healthy humans obtained with the Orbscan II topography system",
+   "type": "article",
+   "authors": [
+    "Rüfer F",
+    "Schröder A",
+    "Erb C"
+   ],
+   "title": "White-to-white corneal diameter: normal values in healthy humans obtained with the Orbscan II topography system",
+   "container": "Cornea",
+   "year": 2005,
+   "volume": "24",
+   "pages": "259-261",
+   "doi": "10.1097/01.ico.0000148312.01805.53",
+   "url": "https://doi.org/10.1097/01.ico.0000148312.01805.53",
+   "verified": "2026-12-19"
+  },
+  {
    "id": "source:saifuddin-1998",
    "kind": "source",
    "label": "Saifuddin A et al. (1998) The variation of position of the conus medullaris in an adult population: a magnetic resonance imaging study",
@@ -4004,6 +4042,18 @@
    "kind": "xref",
    "label": "spinal cord",
    "url": "http://purl.obolibrary.org/obo/UBERON_0002240"
+  },
+  {
+   "id": "part:body/eyes",
+   "kind": "part",
+   "label": "Eyes",
+   "body": null
+  },
+  {
+   "id": "xref:UBERON:0010230",
+   "kind": "xref",
+   "label": "eyeball of camera-type eye",
+   "url": "http://purl.obolibrary.org/obo/UBERON_0010230"
   },
   {
    "id": "part:body/skin",
@@ -8038,6 +8088,16 @@
   {
    "source": "part:body/spinal-cord",
    "target": "xref:UBERON:0002240",
+   "kind": "xref"
+  },
+  {
+   "source": "part:body/eyes",
+   "target": "place:body",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:body/eyes",
+   "target": "xref:UBERON:0010230",
    "kind": "xref"
   },
   {

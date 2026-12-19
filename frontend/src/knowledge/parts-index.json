@@ -343,6 +343,18 @@
   },
   {
    "place": "body",
+   "id": "eyes",
+   "name": "Eyes",
+   "body": null,
+   "xrefs": [
+    [
+     "UBERON:0010230",
+     "eyeball of camera-type eye"
+    ]
+   ]
+  },
+  {
+   "place": "body",
    "id": "skin",
    "name": "Skin",
    "body": null,

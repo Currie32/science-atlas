@@ -3197,5 +3197,41 @@
     "url": "https://doi.org/10.1371/journal.pone.0134525",
     "verified": "2026-12-15",
     "note": "Crossref title, authors, journal and date (6 August 2015) checked 2026-12-15. Full text read through Europe PMC (PMC4527668). A Bayesian meta-analysis of 38 photogrammetric studies (6686 subjects); Table 2 gives the posterior mean of each facial measurement for men by ethnic group. Used: the Caucasian men (642 men over all the studies; each measurement rests on fewer): nasofrontal angle 137.9, nasolabial angle 100.1, labiomental angle 128.6, mentocervical angle 94.3 (degrees); width of the nose 37.9, width of the mouth 48.2, height of the nose 51.1, height of the upper lip 21.6, height of the lower face 69.4 and nasal tip protrusion 12.6 mm (95 % credible interval 7.0 to 18.1 mm, two studies, 102 men). The means come from photographs of different men than the survey of gordon-2014, so they are used for proportion, not for size."
+  },
+  "bekerman-2014": {
+    "id": "bekerman-2014",
+    "type": "article",
+    "authors": [
+      "Bekerman I",
+      "Gottlieb P",
+      "Vaiman M"
+    ],
+    "title": "Variations in eyeball diameters of the healthy adults",
+    "container": "Journal of Ophthalmology",
+    "year": 2014,
+    "volume": "2014",
+    "pages": "1-5",
+    "doi": "10.1155/2014/503645",
+    "url": "https://doi.org/10.1155/2014/503645",
+    "verified": "2026-12-19",
+    "note": "Used: the size of the adult eyeball on CT in 250 adults with healthy eyes, about 24.2 mm (transverse) by 23.7 mm (sagittal) by 22.0 to 24.8 mm (axial), no difference between the sexes (the abstract; Crossref-checked 19 December 2026)."
+  },
+  "rufer-2005": {
+    "id": "rufer-2005",
+    "type": "article",
+    "authors": [
+      "Rüfer F",
+      "Schröder A",
+      "Erb C"
+    ],
+    "title": "White-to-white corneal diameter: normal values in healthy humans obtained with the Orbscan II topography system",
+    "container": "Cornea",
+    "year": 2005,
+    "volume": "24",
+    "pages": "259-261",
+    "doi": "10.1097/01.ico.0000148312.01805.53",
+    "url": "https://doi.org/10.1097/01.ico.0000148312.01805.53",
+    "verified": "2026-12-19",
+    "note": "Used: the horizontal diameter of the cornea (white to white), 11.77 mm in 242 men (11.71 mm in all 390 healthy subjects), from the abstract (PubMed 15778595; Crossref-checked 19 December 2026)."
   }
 }

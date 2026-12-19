@@ -17,6 +17,7 @@ source:baloyannis-2006,source,Baloyannis SJ (2006) Mitochondrial alterations in 
 source:bannister-larkman-1995,source,Bannister NJ et al. (1995) Dendritic morphology of CA1 pyramidal neurones from the rat hippocampus: I. Branching patterns,,10.1002/cne.903600111,https://doi.org/10.1002/cne.903600111
 source:beck-2017,source,Beck M et al. (2017) The nuclear pore complex: understanding its function through structural insight,,10.1038/nrm.2016.147,https://doi.org/10.1038/nrm.2016.147
 source:bednar-2017,source,Bednar J et al. (2017) Structure and Dynamics of a 197 bp Nucleosome in Complex with Linker Histone H1,,10.1016/j.molcel.2017.04.012,https://doi.org/10.1016/j.molcel.2017.04.012
+source:bekerman-2014,source,Bekerman I et al. (2014) Variations in eyeball diameters of the healthy adults,,10.1155/2014/503645,https://doi.org/10.1155/2014/503645
 source:berridge-2002,source,Berridge MJ (2002) The endoplasmic reticulum: a multifunctional signaling organelle,,10.1016/s0143416002001823,https://doi.org/10.1016/s0143416002001823
 source:boisvert-2007,source,Boisvert FM et al. (2007) The multifunctional nucleolus,,10.1038/nrm2184,https://doi.org/10.1038/nrm2184
 source:bolzer-2005,source,Bolzer A et al. (2005) Three-Dimensional Maps of All Chromosomes in Human Male Fibroblast Nuclei and Prometaphase Rosettes,,10.1371/journal.pbio.0030157,https://doi.org/10.1371/journal.pbio.0030157
@@ -122,6 +123,7 @@ source:reck-peterson-2006,source,Reck-Peterson SL et al. (2006) Single-Molecule 
 source:rhodes-klug-1980,source,Rhodes D et al. (1980) Helical periodicity of DNA determined by enzyme digestion,,10.1038/286573a0,https://doi.org/10.1038/286573a0
 source:ricci-2015,source,Ricci MA et al. (2015) Chromatin Fibers Are Formed by Heterogeneous Groups of Nucleosomes In Vivo,,10.1016/j.cell.2015.01.054,https://doi.org/10.1016/j.cell.2015.01.054
 source:richmond-davey-2003,source,Richmond TJ et al. (2003) The structure of DNA in the nucleosome core,,10.1038/nature01595,https://doi.org/10.1038/nature01595
+source:rufer-2005,source,Rüfer F et al. (2005) White-to-white corneal diameter: normal values in healthy humans obtained with the Orbscan II topography system,,10.1097/01.ico.0000148312.01805.53,https://doi.org/10.1097/01.ico.0000148312.01805.53
 source:saifuddin-1998,source,Saifuddin A et al. (1998) The variation of position of the conus medullaris in an adult population: a magnetic resonance imaging study,,10.1097/00007632-199807010-00005,https://doi.org/10.1097/00007632-199807010-00005
 source:schneider-2017,source,Schneider VA et al. (2017) Evaluation of GRCh38 and de novo haploid genome assemblies demonstrates the enduring quality of the reference assembly,,10.1101/gr.213611.116,https://doi.org/10.1101/gr.213611.116
 source:schnitzer-block-1997,source,Schnitzer MJ et al. (1997) Kinesin hydrolyses one ATP per 8-nm step,,10.1038/41111,https://doi.org/10.1038/41111
@@ -219,6 +221,8 @@ part:brain/central-sulcus,part,Central sulcus,,,
 part:body/brain,part,Brain,,,
 part:body/spinal-cord,part,Spinal cord,,,
 xref:UBERON:0002240,xref,spinal cord,,,http://purl.obolibrary.org/obo/UBERON_0002240
+part:body/eyes,part,Eyes,,,
+xref:UBERON:0010230,xref,eyeball of camera-type eye,,,http://purl.obolibrary.org/obo/UBERON_0010230
 part:body/skin,part,Skin,,,
 xref:UBERON:0002097,xref,skin of body,,,http://purl.obolibrary.org/obo/UBERON_0002097
 part:chromatin/nucleosomes,part,Nucleosomes,,,

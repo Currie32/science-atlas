@@ -71,6 +71,8 @@ part:body/brain,xref:UBERON:0000955,xref
 part:body/brain,body-page:brain,described-by
 part:body/spinal-cord,place:body,located-in
 part:body/spinal-cord,xref:UBERON:0002240,xref
+part:body/eyes,place:body,located-in
+part:body/eyes,xref:UBERON:0010230,xref
 part:body/skin,place:body,located-in
 part:body/skin,xref:UBERON:0002097,xref
 part:chromatin/nucleosomes,place:chromatin,located-in
