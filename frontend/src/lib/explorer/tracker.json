@@ -282,8 +282,8 @@
       "title": "Turning never jumps, wherever you press",
       "plan": "plans/free-exploration/turn-jumps.md",
       "summary": "Owner 18 Dec: the rotation can be jumpy if you don't press exactly on the person. Measure the turn frame by frame for presses on, beside and off the body; one continuous pivot rule for every level.",
-      "step": "merged",
-      "activity": "Merged 19 Dec: the turn's pivot no longer depends on what the press ray hits; full check running",
+      "step": "full",
+      "activity": "Full check passed 19 Dec (997 tests); deploying",
       "updated": "19 Dec 2026"
     },
     {
