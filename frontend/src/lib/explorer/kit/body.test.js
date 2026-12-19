@@ -900,6 +900,7 @@ describe('the leg: sections, circumferences and surface anatomy', () => {
 });
 
 describe('the face (step 6s7): its surveyed figures, the features of a man\'s face and the profile', () => {
+  const NO_ADAM = { P: [0, -100, 0, 0, -101, 0], R: [0.01, 0.01] };   // the same body without the laryngeal prominence (6s28: a tube far from the neck)
   const frontX = (y, z = 0) => { for (let x = -14; x < 8; x += 0.02) if (sd(x, y, z) < 0) return x; return null; };   // the skin's first point from the front
   const chinY = F.stature - F.headHeight;
   const underChin = () => { let y = 156; while (sd(-7.8, y, 0) < 0 && y > 140) y -= 0.02; return y; };   // the lowest point of the chin (menton): a line down through the chin
@@ -1070,11 +1071,12 @@ describe('the face (step 6s7): its surveyed figures, the features of a man\'s fa
     const mc = angle(C, M, N); console.log(`mentocervical angle ${mc.toFixed(1)} (${F.mentocervicalAngle}); the chin meets the neck at y ${meet.toFixed(2)}`);
     expect(Math.abs(mc - F.mentocervicalAngle)).toBeLessThan(15);
   });
-  it('the neck: an Adam\'s apple (a small bump at the front, 0.2 to 0.8 cm), the sternocleidomastoid runs from behind the ear down to the notch of the breastbone, and the neck is not longer than the chin to the notch plus 2 cm', () => {
-    const yA = F.stature - 27.1, front = y => frontX(y);
-    const bump = (front(yA + 3) + front(yA - 3)) / 2 - front(yA);
+  it('the neck: an Adam\'s apple (6s28: a soft ridge standing 0.3 to 0.8 cm out of the neck\'s line), the sternocleidomastoid runs from behind the ear down to the notch of the breastbone, and the neck is not longer than the chin to the notch plus 2 cm', () => {
+    const yA = F.stature - 26.5, front = (fr, y) => { for (let x = -12; x < 6; x += 0.02) if (bodySd(x, y, 0, fr) < 0) return x; return null; };
+    const none = bodyFrame(); none.pieces = { ...none.pieces, adam: NO_ADAM };
+    const bump = front(none, yA) - front(frame, yA);
     console.log(`the Adam's apple stands ${bump.toFixed(2)} cm out of the line of the neck`);
-    expect(bump).toBeGreaterThan(0.2); expect(bump).toBeLessThan(0.8);
+    expect(bump).toBeGreaterThan(0.3); expect(bump).toBeLessThan(0.8);
     // the muscle: at the side of the neck its skin stands out of the neck's tube (the least z over a horizontal line along it)
     const side = y => { let zz = 0; for (let z = 0; z < 12; z += 0.05) if (sd(2, y, z) < 0) zz = z; return zz; };
     expect(side(155.5), 'the neck at the angle of the jaw, behind the ear').toBeGreaterThan(5.5);
@@ -1111,13 +1113,47 @@ describe('the face (step 6s7): its surveyed figures, the features of a man\'s fa
     for (const [name, w] of Object.entries(worst)) expect(w, `the crease in the ${name}`).toBeLessThan(260);
     expect(folded, 'a fold in the eye opening').toBe(0);
   }, 60000);
-  it('6s23: the Adam\'s apple is a small rounded bump, about as tall as wide: the part of the front of the neck it moves by more than 1 mm is under 3.2 cm tall, not more than 1.4 times taller than wide (it was 4.0 by 1.8: a cord), and it stands out under 1 cm', () => {
-    const none = bodyFrame(); none.pieces = { ...none.pieces, adam: [0, -100, 0, 0.01, 0.01, 0.01] };   // the same body without it
+  it('6s23, 6s28: the Adam\'s apple is a small soft ridge, not a cord: the part of the front of the neck it moves by more than 1 mm is under 3.8 cm tall (6s28: 3.4; the sphere of 6s23: 2.7) and not more than 1.4 times taller than wide, and it stands out between 0.3 and 1.0 cm', () => {
+    const none = bodyFrame(); none.pieces = { ...none.pieces, adam: NO_ADAM };   // the same body without it
     const front = (f, y, z) => { for (let x = -12; x < 6; x += 0.02) if (bodySd(x, y, z, f) < 0) return x; return null; };
-    const yA = F.stature - 27.1; let y0 = Infinity, y1 = -Infinity, z1 = 0, peak = 0;
-    for (let y = yA - 4; y <= yA + 3; y += 0.1) for (let z = 0; z <= 3; z += 0.1) { const d = front(none, y, z) - front(frame, y, z); peak = Math.max(peak, d); if (d > 0.1) { y0 = Math.min(y0, y); y1 = Math.max(y1, y); z1 = Math.max(z1, z); } }
+    const yA = F.stature - 26.5; let y0 = Infinity, y1 = -Infinity, z1 = 0, peak = 0;
+    for (let y = yA - 4; y <= yA + 3; y += 0.1) for (let z = 0; z <= 3.5; z += 0.1) { const d = front(none, y, z) - front(frame, y, z); peak = Math.max(peak, d); if (d > 0.1) { y0 = Math.min(y0, y); y1 = Math.max(y1, y); z1 = Math.max(z1, z); } }
     const tall = y1 - y0, wide = 2 * z1;
     console.log(`the Adam's apple's footprint: ${tall.toFixed(2)} cm tall, ${wide.toFixed(2)} wide, standing ${peak.toFixed(2)} out`);
-    expect(tall).toBeLessThan(3.2); expect(tall / wide).toBeLessThan(1.4); expect(peak).toBeLessThan(1.0); expect(peak).toBeGreaterThan(0.3);
+    expect(tall).toBeLessThan(3.8); expect(tall / wide).toBeLessThan(1.4); expect(peak).toBeLessThan(1.0); expect(peak).toBeGreaterThan(0.3);
+  }, 60000);
+  it('6s28: the Adam\'s apple is V-shaped from the front (the two plates of the cartilage meet in a ridge: wider at the top than lower down) and has no rim in profile: the front line of the neck at the middle (y 145 to 150.9) turns by under 30 degrees between chords 0.5 cm long (the neck alone: 10; the sphere of 6s23: 35.7; now 27)', () => {
+    const none = bodyFrame(); none.pieces = { ...none.pieces, adam: NO_ADAM };
+    const front = (f, y, z = 0) => { for (let x = -12; x < 6; x += 0.02) if (bodySd(x, y, z, f) < 0) return x; return null; };
+    const widthAt = y => { let z1 = 0; for (let z = 0; z <= 3.5; z += 0.1) if (front(none, y, z) - front(frame, y, z) > 0.1) z1 = z; return 2 * z1; };
+    const top = widthAt(F.stature - 26.3), low = widthAt(F.stature - 28.3);
+    console.log(`the Adam's apple is ${top.toFixed(1)} cm wide at 26.3 cm under the top of the head and ${low.toFixed(1)} cm wide at 28.3`);
+    expect(top, 'wider at the top than lower down').toBeGreaterThan(1.6 * low);
+    const ys = [], xs = []; for (let y = 145; y <= 150.9; y += 0.1) { ys.push(y); xs.push(front(frame, y)); }
+    let worst = 0, at = 0; const h = 5;
+    for (let i = h; i < ys.length - h; i++) { const t1 = Math.atan2(xs[i] - xs[i - h], ys[i] - ys[i - h]), t2 = Math.atan2(xs[i + h] - xs[i], ys[i + h] - ys[i]), d = Math.abs(t2 - t1) * 180 / Math.PI; if (d > worst) { worst = d; at = ys[i]; } }
+    console.log(`the neck's front line turns by at most ${worst.toFixed(1)} degrees between 0.5 cm chords (at y ${at.toFixed(1)})`);
+    expect(worst).toBeLessThan(30);
+  }, 60000);
+  it('6s28: the temple is one curve from the cheekbone to the dome: the half width of the head from the front (x from the face back to 1 cm in front of the ear, y 162 to 169, every 0.5 cm) never falls going up by more than 0.3 cm (an inward step: 6s27 0.04, now 0), and its slope (over 1 cm) never changes by more than 0.23 cm per cm between neighbours (6s27: 0.26, a plateau and a shoulder; now 0.20)', () => {
+    const half = y => { let m = 0; for (let x = -12; x <= -1; x += 0.1) for (let z = 9.5; z > m; z -= 0.02) if (sd(x, y, z) < 0) { m = z; break; } return m; };
+    const ys = [], w = []; for (let y = 162; y <= 169.01; y += 0.5) { ys.push(y); w.push(half(y)); }
+    let top = 0, dip = 0; for (const v of w) { top = Math.max(top, v); dip = Math.max(dip, top - v); }
+    const sl = []; for (let i = 1; i < ys.length - 1; i++) sl.push(w[i + 1] - w[i - 1]);
+    let kink = 0; for (let i = 0; i + 2 < sl.length; i++) kink = Math.max(kink, Math.abs(sl[i + 2] - sl[i]));
+    console.log(`half width by height ${w.map(v => v.toFixed(2)).join(' ')}; the largest inward step ${dip.toFixed(2)} cm; the largest change of slope over 1 cm ${kink.toFixed(3)}`);
+    expect(dip).toBeLessThan(0.3); expect(kink).toBeLessThan(0.23);
+    expect(w[ys.length - 1], 'the dome is as wide as before (head breadth kept)').toBeGreaterThan(8.2);
+  }, 60000);
+  it('6s28: the cheek\'s fullness is behind the nasolabial fold: in front of the line from the wing of the nose to the corner of the mouth the surface is where it was in 6s27 (within 0.1 cm; the values are 6s27\'s), and below and behind the cheekbone the head is 0.05 to 0.45 cm wider than in 6s27 (5.80, 6.10 and 6.55 half widths at y 156, 157 and 158)', () => {
+    const frontX = (y, z) => { for (let x = -14; x < 8; x += 0.01) if (sd(x, y, z) < 0) return x; return NaN; };
+    // [y, z, front x in 6s27]: all nearer the midline than the fold (the fold runs through z 2.3 at y 159.8 and z 3.6 at y 156.5)
+    const before = [[159.5, 1.0, -10.51], [159.5, 1.8, -9.64], [158.5, 1.5, -9.86], [158.5, 2.2, -9.42], [157.5, 2.0, -9.62], [157.5, 2.7, -8.89], [156.5, 2.2, -8.66], [156.5, 3.0, -8.02], [155.5, 2.0, -9.07], [155.5, 3.0, -7.83]];
+    let moved = 0; for (const [y, z, x0] of before) moved = Math.max(moved, Math.abs(frontX(y, z) - x0));
+    const half = y => { let m = 0; for (let x = -12; x <= -1; x += 0.1) for (let z = 9.5; z > m; z -= 0.02) if (sd(x, y, z) < 0) { m = z; break; } return m; };
+    const wider = [[156, 5.80], [157, 6.10], [158, 6.55]].map(([y, h0]) => half(y) - h0);
+    console.log(`in front of the fold the surface moved by at most ${moved.toFixed(3)} cm; the head is wider by ${wider.map(v => v.toFixed(2)).join(', ')} cm at y 156, 157 and 158`);
+    expect(moved).toBeLessThan(0.1);
+    for (const v of wider) { expect(v).toBeGreaterThan(0.05); expect(v).toBeLessThan(0.45); }
   }, 60000);
 });

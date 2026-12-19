@@ -157,8 +157,8 @@ const FACE_MASS = [
   [-8.55, F_STO - 0.8, 1.2, 0.8, 0.72, 0.7, 0.9],           // the lower lip, its sides: less full, turning back toward the corner of the mouth
   [-8.25, F_CHIN + 1.95, 0, 1.4, 1.65, 1.55, 1.2],             // the chin (the soft tissue over the bony chin): a rounded pad narrower than the jaw (6s27)
   [-5.6, F_CHIN + 1.3, 0, 2.4, 1.4, 2.0, 1.6],                // the floor of the mouth under the jaw: the skin from the chin back to the neck, not a hollow behind the chin
-  [-2.3, 166.1, 3.0, 4.2, 3.5, 4.3, 2.0],                      // the temporalis (6s28, shape: no source gives its thickness)
-  [-2.4, 157.4, 4.2, 2.6, 2.4, 1.5, 1.6],                      // the cheek (6s28, shape)
+  [-2.3, 166.1, 3.0, 4.2, 3.5, 4.3, 2.0],                      // the temporalis (6s28, shape: no source gives its thickness): a broad flat lobe in the temple, behind the orbit and above the arch (it stays under y 163 in the cheekbone's breadth), so that the head's outline runs from the arch up to the dome in one curve, not a plateau and a shoulder
+  [-2.4, 157.4, 4.2, 2.6, 2.4, 1.5, 1.6],                      // the cheek (6s28, shape): the soft fullness over the buccal fat and the masseter, under the cheekbone and behind the nasolabial fold (z 4.2 and more at the middle: never near the nose)
   [3.65, 158.12, 0, 3.6, 3.4, 4.2, 3.0],                       // the muscles of the nape (reach x0 + 6.8: it was x0 + 8.2 but cut at x0 + 5 by a gate, which made a wall; the gate is now x0 + 12)
 ];
 // tubes [points..., radii...]: the body of the lower jaw from the chin to the angle and up the ramus, and the zygomatic arch from the cheekbone back to the ear
@@ -1266,7 +1266,7 @@ export function bodyFrame(params = {}) {
     sternocleidomastoid: { P: [x0 + 2.9 * s, stature - 16.6 * s, 5.0 * s, 0.4 * s, F.suprasternaleHeight + 2.0 * s, 3.0 * s, -4.6 * s, F.suprasternaleHeight - 0.2 * s, 1.8 * s], R: [1.2 * s, 1.35 * s, 1.1 * s] },
     // the laryngeal prominence (6s28; shape, no source gives its size): the two plates of the thyroid cartilage meet in a V that points forward, so from the front it is a soft ridge, wider at the
     // top (the notch between the plates) and running down to a point in the midline; in profile only a slight angle at the top that fades into the neck's line below. Two tubes (the plates' ridges), mirrored in z.
-    adam: { P: [x0 - 3.85, stature - 25.6 * s, 1.6 * s, x0 - 4.18, stature - 26.4 * s, 0, x0 - 4.5, stature - 28.0 * s, 0], R: [0.45 * s, 0.85 * s, 0.25 * s] },
+    adam: { P: [x0 - 3.8, stature - 25.9 * s, 1.1 * s, x0 - 4.15, stature - 26.5 * s, 0, x0 - 4.5, stature - 27.9 * s, 0], R: [0.4 * s, 0.8 * s, 0.22 * s] },
     neck: { P: [2.9 * s, F.cervicaleHeight - 7 * s, 0, 2.2 * s, F.cervicaleHeight, 0, 1.4 * s, F.cervicaleHeight + 6 * s, 0], R: [F.neckCircumference / TAU * 1.055, F.neckCircumference / TAU * 0.975, F.neckCircumference / TAU * 0.93] },
     arm: armPiece(P0, [0, dy, dz], tElbow, F, s),   // the loft with the bones and the muscles (its deltoid is united with the shoulder girdle, in bodySd)
     hand: handPiece(wrist, [0, dy, dz], F, s),
