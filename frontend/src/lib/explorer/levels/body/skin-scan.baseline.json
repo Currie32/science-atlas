@@ -1,0 +1,1736 @@
+{
+ "vertices": 19565,
+ "triangles": 39126,
+ "limits": {
+  "facet": {
+   "low": 14,
+   "high": 25,
+   "unit": "deg"
+  },
+  "crease": {
+   "low": 250,
+   "high": 400,
+   "unit": "deg/cm"
+  },
+  "edge": {
+   "low": 80,
+   "high": 95,
+   "unit": "deg"
+  },
+  "flipped": {
+   "low": 1.5,
+   "high": 3,
+   "unit": "mm2"
+  },
+  "layer": {
+   "low": 0.15,
+   "high": 0.3,
+   "unit": "cm"
+  }
+ },
+ "regions": {
+  "ankle_L": {
+   "triangles": 327,
+   "vertices": 157,
+   "facet": {
+    "overLow": 7,
+    "overHigh": 0,
+    "worst": 17.32
+   },
+   "crease": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 82.79
+   },
+   "edge": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 33.86
+   },
+   "flipped": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 0
+   },
+   "layer": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 0
+   }
+  },
+  "ankle_R": {
+   "triangles": 318,
+   "vertices": 159,
+   "facet": {
+    "overLow": 8,
+    "overHigh": 0,
+    "worst": 18.28
+   },
+   "crease": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 82.33
+   },
+   "edge": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 57.02
+   },
+   "flipped": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 0
+   },
+   "layer": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 0
+   }
+  },
+  "back_L": {
+   "triangles": 719,
+   "vertices": 359,
+   "facet": {
+    "overLow": 2,
+    "overHigh": 0,
+    "worst": 14.25
+   },
+   "crease": {
+    "overLow": 1,
+    "overHigh": 0,
+    "worst": 318.78
+   },
+   "edge": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 74.32
+   },
+   "flipped": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 0
+   },
+   "layer": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 0
+   }
+  },
+  "back_R": {
+   "triangles": 729,
+   "vertices": 365,
+   "facet": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 13.16
+   },
+   "crease": {
+    "overLow": 1,
+    "overHigh": 1,
+    "worst": 407.13
+   },
+   "edge": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 61.69
+   },
+   "flipped": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 0
+   },
+   "layer": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 0
+   }
+  },
+  "belly_L": {
+   "triangles": 347,
+   "vertices": 173,
+   "facet": {
+    "overLow": 4,
+    "overHigh": 0,
+    "worst": 16.97
+   },
+   "crease": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 104.16
+   },
+   "edge": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 40.85
+   },
+   "flipped": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 0
+   },
+   "layer": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 0
+   }
+  },
+  "belly_R": {
+   "triangles": 330,
+   "vertices": 155,
+   "facet": {
+    "overLow": 6,
+    "overHigh": 0,
+    "worst": 18.49
+   },
+   "crease": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 88.95
+   },
+   "edge": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 39.43
+   },
+   "flipped": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 0
+   },
+   "layer": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 0
+   }
+  },
+  "calf_L": {
+   "triangles": 1136,
+   "vertices": 566,
+   "facet": {
+    "overLow": 11,
+    "overHigh": 1,
+    "worst": 26.33
+   },
+   "crease": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 152.43
+   },
+   "edge": {
+    "overLow": 8,
+    "overHigh": 5,
+    "worst": 135.59
+   },
+   "flipped": {
+    "overLow": 1,
+    "overHigh": 1,
+    "worst": 3.54
+   },
+   "layer": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 0
+   }
+  },
+  "calf_R": {
+   "triangles": 1093,
+   "vertices": 543,
+   "facet": {
+    "overLow": 8,
+    "overHigh": 0,
+    "worst": 17.94
+   },
+   "crease": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 233.77
+   },
+   "edge": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 68.78
+   },
+   "flipped": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 0
+   },
+   "layer": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 0
+   }
+  },
+  "chest_L": {
+   "triangles": 506,
+   "vertices": 257,
+   "facet": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 10.48
+   },
+   "crease": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 109.1
+   },
+   "edge": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 52.58
+   },
+   "flipped": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 0
+   },
+   "layer": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 0
+   }
+  },
+  "chest_R": {
+   "triangles": 507,
+   "vertices": 255,
+   "facet": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 10.71
+   },
+   "crease": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 82.22
+   },
+   "edge": {
+    "overLow": 3,
+    "overHigh": 0,
+    "worst": 88.15
+   },
+   "flipped": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 0
+   },
+   "layer": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 0
+   }
+  },
+  "elbow_L": {
+   "triangles": 360,
+   "vertices": 177,
+   "facet": {
+    "overLow": 8,
+    "overHigh": 0,
+    "worst": 19.23
+   },
+   "crease": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 70.03
+   },
+   "edge": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 54.53
+   },
+   "flipped": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 0
+   },
+   "layer": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 0
+   }
+  },
+  "elbow_R": {
+   "triangles": 373,
+   "vertices": 195,
+   "facet": {
+    "overLow": 4,
+    "overHigh": 0,
+    "worst": 16.5
+   },
+   "crease": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 62.93
+   },
+   "edge": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 74.34
+   },
+   "flipped": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 0
+   },
+   "layer": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 0
+   }
+  },
+  "fingers_L": {
+   "triangles": 1897,
+   "vertices": 941,
+   "facet": {
+    "overLow": 240,
+    "overHigh": 88,
+    "worst": 87.66
+   },
+   "crease": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 1685.84
+   },
+   "edge": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 93.58
+   },
+   "flipped": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 0.04
+   },
+   "layer": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 0
+   }
+  },
+  "fingers_R": {
+   "triangles": 1776,
+   "vertices": 878,
+   "facet": {
+    "overLow": 242,
+    "overHigh": 124,
+    "worst": 117.1
+   },
+   "crease": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 1173.27
+   },
+   "edge": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 88.45
+   },
+   "flipped": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 0.79
+   },
+   "layer": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 0
+   }
+  },
+  "foot_L": {
+   "triangles": 706,
+   "vertices": 311,
+   "facet": {
+    "overLow": 9,
+    "overHigh": 0,
+    "worst": 19.4
+   },
+   "crease": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 166.69
+   },
+   "edge": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 49.2
+   },
+   "flipped": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 0
+   },
+   "layer": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 0
+   }
+  },
+  "foot_R": {
+   "triangles": 710,
+   "vertices": 307,
+   "facet": {
+    "overLow": 13,
+    "overHigh": 0,
+    "worst": 20.46
+   },
+   "crease": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 146.31
+   },
+   "edge": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 55.44
+   },
+   "flipped": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 0
+   },
+   "layer": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 0
+   }
+  },
+  "forearm_L": {
+   "triangles": 840,
+   "vertices": 424,
+   "facet": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 13.42
+   },
+   "crease": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 57.43
+   },
+   "edge": {
+    "overLow": 3,
+    "overHigh": 3,
+    "worst": 156.51
+   },
+   "flipped": {
+    "overLow": 1,
+    "overHigh": 1,
+    "worst": 8.51
+   },
+   "layer": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 0
+   }
+  },
+  "forearm_R": {
+   "triangles": 847,
+   "vertices": 420,
+   "facet": {
+    "overLow": 2,
+    "overHigh": 0,
+    "worst": 14.19
+   },
+   "crease": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 53.52
+   },
+   "edge": {
+    "overLow": 3,
+    "overHigh": 3,
+    "worst": 160.67
+   },
+   "flipped": {
+    "overLow": 1,
+    "overHigh": 1,
+    "worst": 20.87
+   },
+   "layer": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 0
+   }
+  },
+  "hand_L": {
+   "triangles": 1104,
+   "vertices": 559,
+   "facet": {
+    "overLow": 21,
+    "overHigh": 0,
+    "worst": 24.37
+   },
+   "crease": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 126.59
+   },
+   "edge": {
+    "overLow": 2,
+    "overHigh": 0,
+    "worst": 81.45
+   },
+   "flipped": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 0.34
+   },
+   "layer": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 0
+   }
+  },
+  "hand_R": {
+   "triangles": 1152,
+   "vertices": 590,
+   "facet": {
+    "overLow": 13,
+    "overHigh": 0,
+    "worst": 22.95
+   },
+   "crease": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 122.42
+   },
+   "edge": {
+    "overLow": 3,
+    "overHigh": 3,
+    "worst": 101.61
+   },
+   "flipped": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 0
+   },
+   "layer": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 0
+   }
+  },
+  "head": {
+   "triangles": 8375,
+   "vertices": 4177,
+   "facet": {
+    "overLow": 10,
+    "overHigh": 0,
+    "worst": 112.05
+   },
+   "crease": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 1558.83
+   },
+   "edge": {
+    "overLow": 13,
+    "overHigh": 7,
+    "worst": 179.25
+   },
+   "flipped": {
+    "overLow": 1,
+    "overHigh": 1,
+    "worst": 30.01
+   },
+   "layer": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 0.6
+   }
+  },
+  "hips_L": {
+   "triangles": 653,
+   "vertices": 339,
+   "facet": {
+    "overLow": 2,
+    "overHigh": 0,
+    "worst": 17.2
+   },
+   "crease": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 609.49
+   },
+   "edge": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 70.19
+   },
+   "flipped": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 0
+   },
+   "layer": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 0
+   }
+  },
+  "hips_R": {
+   "triangles": 676,
+   "vertices": 331,
+   "facet": {
+    "overLow": 2,
+    "overHigh": 0,
+    "worst": 48.33
+   },
+   "crease": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 338.16
+   },
+   "edge": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 66.7
+   },
+   "flipped": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 0
+   },
+   "layer": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 0
+   }
+  },
+  "knee_L": {
+   "triangles": 629,
+   "vertices": 320,
+   "facet": {
+    "overLow": 5,
+    "overHigh": 0,
+    "worst": 16.74
+   },
+   "crease": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 116.71
+   },
+   "edge": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 51.17
+   },
+   "flipped": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 0
+   },
+   "layer": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 0
+   }
+  },
+  "knee_R": {
+   "triangles": 630,
+   "vertices": 314,
+   "facet": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 12.79
+   },
+   "crease": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 130.46
+   },
+   "edge": {
+    "overLow": 3,
+    "overHigh": 0,
+    "worst": 88.63
+   },
+   "flipped": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 0
+   },
+   "layer": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 0
+   }
+  },
+  "neck": {
+   "triangles": 1374,
+   "vertices": 699,
+   "facet": {
+    "overLow": 10,
+    "overHigh": 0,
+    "worst": 21.23
+   },
+   "crease": {
+    "overLow": 1,
+    "overHigh": 1,
+    "worst": 436.62
+   },
+   "edge": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 70.16
+   },
+   "flipped": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 0
+   },
+   "layer": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 0
+   }
+  },
+  "shoulder_L": {
+   "triangles": 1365,
+   "vertices": 684,
+   "facet": {
+    "overLow": 15,
+    "overHigh": 4,
+    "worst": 34.34
+   },
+   "crease": {
+    "overLow": 2,
+    "overHigh": 0,
+    "worst": 351.28
+   },
+   "edge": {
+    "overLow": 15,
+    "overHigh": 2,
+    "worst": 97.12
+   },
+   "flipped": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 0.19
+   },
+   "layer": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 0
+   }
+  },
+  "shoulder_R": {
+   "triangles": 1170,
+   "vertices": 579,
+   "facet": {
+    "overLow": 13,
+    "overHigh": 6,
+    "worst": 29.18
+   },
+   "crease": {
+    "overLow": 3,
+    "overHigh": 0,
+    "worst": 342.61
+   },
+   "edge": {
+    "overLow": 6,
+    "overHigh": 3,
+    "worst": 117.7
+   },
+   "flipped": {
+    "overLow": 1,
+    "overHigh": 0,
+    "worst": 1.75
+   },
+   "layer": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 0
+   }
+  },
+  "thigh_L": {
+   "triangles": 898,
+   "vertices": 443,
+   "facet": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 12.71
+   },
+   "crease": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 129.39
+   },
+   "edge": {
+    "overLow": 3,
+    "overHigh": 0,
+    "worst": 87.86
+   },
+   "flipped": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 0
+   },
+   "layer": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 0
+   }
+  },
+  "thigh_R": {
+   "triangles": 919,
+   "vertices": 458,
+   "facet": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 10.77
+   },
+   "crease": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 131.95
+   },
+   "edge": {
+    "overLow": 3,
+    "overHigh": 0,
+    "worst": 80.39
+   },
+   "flipped": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 0
+   },
+   "layer": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 0
+   }
+  },
+  "toes_L": {
+   "triangles": 2668,
+   "vertices": 1383,
+   "facet": {
+    "overLow": 143,
+    "overHigh": 54,
+    "worst": 120.26
+   },
+   "crease": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 1286.53
+   },
+   "edge": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 104.42
+   },
+   "flipped": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 0
+   },
+   "layer": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 0.6
+   }
+  },
+  "toes_R": {
+   "triangles": 2724,
+   "vertices": 1413,
+   "facet": {
+    "overLow": 151,
+    "overHigh": 50,
+    "worst": 53.92
+   },
+   "crease": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 1081.81
+   },
+   "edge": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 119.61
+   },
+   "flipped": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 0
+   },
+   "layer": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 0.6
+   }
+  },
+  "upperArm_L": {
+   "triangles": 651,
+   "vertices": 329,
+   "facet": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 12.35
+   },
+   "crease": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 43.99
+   },
+   "edge": {
+    "overLow": 3,
+    "overHigh": 0,
+    "worst": 88.6
+   },
+   "flipped": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 0
+   },
+   "layer": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 0
+   }
+  },
+  "upperArm_R": {
+   "triangles": 617,
+   "vertices": 305,
+   "facet": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 11.78
+   },
+   "crease": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 37.81
+   },
+   "edge": {
+    "overLow": 3,
+    "overHigh": 0,
+    "worst": 92.71
+   },
+   "flipped": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 0
+   },
+   "layer": {
+    "overLow": 0,
+    "overHigh": 0,
+    "worst": 0
+   }
+  }
+ },
+ "highSpots": [
+  {
+   "measure": "facet",
+   "region": "toes_L",
+   "pos": [
+    -19.27,
+    1.1,
+    4.71
+   ],
+   "value": 120.26,
+   "view": "footarch"
+  },
+  {
+   "measure": "facet",
+   "region": "fingers_R",
+   "pos": [
+    3.64,
+    69.95,
+    -34.84
+   ],
+   "value": 117.1,
+   "view": "handtips"
+  },
+  {
+   "measure": "facet",
+   "region": "fingers_R",
+   "pos": [
+    -1.52,
+    66.28,
+    -35.55
+   ],
+   "value": 111.69,
+   "view": "handtips"
+  },
+  {
+   "measure": "facet",
+   "region": "fingers_L",
+   "pos": [
+    2.9,
+    69.87,
+    34.67
+   ],
+   "value": 87.66,
+   "view": "handtips"
+  },
+  {
+   "measure": "facet",
+   "region": "fingers_L",
+   "pos": [
+    2.98,
+    70.21,
+    35.16
+   ],
+   "value": 87.66,
+   "view": "handtips"
+  },
+  {
+   "measure": "facet",
+   "region": "fingers_R",
+   "pos": [
+    -3.8,
+    67.32,
+    -35.76
+   ],
+   "value": 80.67,
+   "view": "handtips"
+  },
+  {
+   "measure": "facet",
+   "region": "fingers_L",
+   "pos": [
+    0.76,
+    67.44,
+    35.2
+   ],
+   "value": 80.47,
+   "view": "handtips"
+  },
+  {
+   "measure": "facet",
+   "region": "fingers_R",
+   "pos": [
+    1.53,
+    67.33,
+    -35.11
+   ],
+   "value": 76.85,
+   "view": "handtips"
+  },
+  {
+   "measure": "facet",
+   "region": "fingers_R",
+   "pos": [
+    -1.48,
+    65.97,
+    -35.26
+   ],
+   "value": 64.37,
+   "view": "handtips"
+  },
+  {
+   "measure": "facet",
+   "region": "toes_R",
+   "pos": [
+    -19.12,
+    0.6,
+    -7.84
+   ],
+   "value": 53.92,
+   "view": "toeouter"
+  },
+  {
+   "measure": "facet",
+   "region": "toes_L",
+   "pos": [
+    -19.13,
+    0.6,
+    7.66
+   ],
+   "value": 53.3,
+   "view": "toefront"
+  },
+  {
+   "measure": "facet",
+   "region": "fingers_L",
+   "pos": [
+    -0.98,
+    65.53,
+    34.16
+   ],
+   "value": 52.12,
+   "view": "handtips"
+  },
+  {
+   "measure": "facet",
+   "region": "fingers_L",
+   "pos": [
+    3.4,
+    69.48,
+    33.75
+   ],
+   "value": 50.66,
+   "view": "handtips"
+  },
+  {
+   "measure": "facet",
+   "region": "fingers_L",
+   "pos": [
+    -3.35,
+    66.72,
+    34.75
+   ],
+   "value": 50.06,
+   "view": "handtips"
+  },
+  {
+   "measure": "facet",
+   "region": "toes_R",
+   "pos": [
+    -17.89,
+    0.6,
+    -9.09
+   ],
+   "value": 48.06,
+   "view": "toefront"
+  },
+  {
+   "measure": "facet",
+   "region": "fingers_R",
+   "pos": [
+    3.39,
+    69.45,
+    -33.84
+   ],
+   "value": 47.99,
+   "view": "handtips"
+  },
+  {
+   "measure": "facet",
+   "region": "toes_R",
+   "pos": [
+    -19.05,
+    0.69,
+    -8.01
+   ],
+   "value": 46.99,
+   "view": "toeouter"
+  },
+  {
+   "measure": "facet",
+   "region": "fingers_R",
+   "pos": [
+    -1.18,
+    70.5,
+    -36.25
+   ],
+   "value": 46.71,
+   "view": "handpalm"
+  },
+  {
+   "measure": "facet",
+   "region": "fingers_L",
+   "pos": [
+    -5.5,
+    70.96,
+    35.74
+   ],
+   "value": 46.36,
+   "view": "handtips"
+  },
+  {
+   "measure": "facet",
+   "region": "fingers_L",
+   "pos": [
+    -5.27,
+    71.14,
+    36.29
+   ],
+   "value": 45.14,
+   "view": "handtips"
+  },
+  {
+   "measure": "facet",
+   "region": "fingers_L",
+   "pos": [
+    -1.62,
+    66.27,
+    35.49
+   ],
+   "value": 43.95,
+   "view": "handtips"
+  },
+  {
+   "measure": "facet",
+   "region": "fingers_R",
+   "pos": [
+    -5.79,
+    72.44,
+    -36.21
+   ],
+   "value": 42.11,
+   "view": "handback"
+  },
+  {
+   "measure": "facet",
+   "region": "fingers_L",
+   "pos": [
+    -6.08,
+    72.2,
+    35.59
+   ],
+   "value": 41.2,
+   "view": "handpalm"
+  },
+  {
+   "measure": "facet",
+   "region": "fingers_L",
+   "pos": [
+    -5.99,
+    72.19,
+    35.84
+   ],
+   "value": 41.2,
+   "view": "handpalm"
+  },
+  {
+   "measure": "facet",
+   "region": "fingers_R",
+   "pos": [
+    -6.19,
+    73.1,
+    -35.09
+   ],
+   "value": 39.46,
+   "view": "handpalm"
+  },
+  {
+   "measure": "facet",
+   "region": "toes_L",
+   "pos": [
+    -18.02,
+    0.44,
+    9.49
+   ],
+   "value": 38.81,
+   "view": "toeouter"
+  },
+  {
+   "measure": "facet",
+   "region": "fingers_R",
+   "pos": [
+    -3.76,
+    67.53,
+    -36.01
+   ],
+   "value": 38.64,
+   "view": "handtips"
+  },
+  {
+   "measure": "facet",
+   "region": "fingers_R",
+   "pos": [
+    1.09,
+    66.85,
+    -33.83
+   ],
+   "value": 38.51,
+   "view": "handtips"
+  },
+  {
+   "measure": "facet",
+   "region": "fingers_R",
+   "pos": [
+    1.09,
+    71.35,
+    -35.99
+   ],
+   "value": 38.09,
+   "view": "handpalm"
+  },
+  {
+   "measure": "facet",
+   "region": "fingers_L",
+   "pos": [
+    -0.93,
+    70.35,
+    36.23
+   ],
+   "value": 37.62,
+   "view": "handpalm"
+  },
+  {
+   "measure": "facet",
+   "region": "fingers_R",
+   "pos": [
+    3.14,
+    71.02,
+    -34.51
+   ],
+   "value": 36.56,
+   "view": "handpalm"
+  },
+  {
+   "measure": "facet",
+   "region": "toes_L",
+   "pos": [
+    -17.22,
+    0.44,
+    10.74
+   ],
+   "value": 36.45,
+   "view": "toeouter"
+  },
+  {
+   "measure": "facet",
+   "region": "toes_L",
+   "pos": [
+    -20.53,
+    0.69,
+    5.74
+   ],
+   "value": 36.15,
+   "view": "toefront"
+  },
+  {
+   "measure": "facet",
+   "region": "fingers_L",
+   "pos": [
+    -3.01,
+    67.6,
+    36.04
+   ],
+   "value": 35.53,
+   "view": "handpinky"
+  },
+  {
+   "measure": "facet",
+   "region": "toes_R",
+   "pos": [
+    -20.35,
+    0.83,
+    -5.29
+   ],
+   "value": 34.41,
+   "view": "toefront"
+  },
+  {
+   "measure": "facet",
+   "region": "shoulder_L",
+   "pos": [
+    4.5,
+    140.27,
+    17.22
+   ],
+   "value": 34.34,
+   "view": "shoulderback"
+  },
+  {
+   "measure": "facet",
+   "region": "fingers_R",
+   "pos": [
+    -5.49,
+    70.95,
+    -35.76
+   ],
+   "value": 33.94,
+   "view": "handtips"
+  },
+  {
+   "measure": "facet",
+   "region": "toes_R",
+   "pos": [
+    -20.48,
+    0.85,
+    -6.05
+   ],
+   "value": 33.92,
+   "view": "toeouter"
+  },
+  {
+   "measure": "facet",
+   "region": "toes_R",
+   "pos": [
+    -17.2,
+    0.44,
+    -10.72
+   ],
+   "value": 33.89,
+   "view": "toefront"
+  },
+  {
+   "measure": "facet",
+   "region": "fingers_R",
+   "pos": [
+    0.92,
+    71.35,
+    -36
+   ],
+   "value": 33.09,
+   "view": "handpalm"
+  },
+  {
+   "measure": "facet",
+   "region": "toes_L",
+   "pos": [
+    -17.83,
+    0.68,
+    8.98
+   ],
+   "value": 32.76,
+   "view": "toefront"
+  },
+  {
+   "measure": "facet",
+   "region": "fingers_R",
+   "pos": [
+    -5.27,
+    71.19,
+    -36.32
+   ],
+   "value": 32.33,
+   "view": "handtips"
+  },
+  {
+   "measure": "facet",
+   "region": "toes_L",
+   "pos": [
+    -20.46,
+    0.85,
+    6.12
+   ],
+   "value": 31.04,
+   "view": "toeouter"
+  },
+  {
+   "measure": "facet",
+   "region": "toes_R",
+   "pos": [
+    -21.78,
+    1.19,
+    -3.42
+   ],
+   "value": 30.82,
+   "view": "toefront"
+  },
+  {
+   "measure": "facet",
+   "region": "fingers_R",
+   "pos": [
+    -3.35,
+    71.35,
+    -36.24
+   ],
+   "value": 29.74,
+   "view": "handpalm"
+  },
+  {
+   "measure": "facet",
+   "region": "fingers_L",
+   "pos": [
+    -3.18,
+    71.12,
+    36.22
+   ],
+   "value": 29.63,
+   "view": "handpalm"
+  },
+  {
+   "measure": "facet",
+   "region": "toes_L",
+   "pos": [
+    -21.75,
+    1.19,
+    3.59
+   ],
+   "value": 29.61,
+   "view": "toeouter"
+  },
+  {
+   "measure": "facet",
+   "region": "shoulder_R",
+   "pos": [
+    4.35,
+    139.95,
+    -16.67
+   ],
+   "value": 29.18,
+   "view": "backclose"
+  },
+  {
+   "measure": "facet",
+   "region": "fingers_R",
+   "pos": [
+    -3.43,
+    72.1,
+    -36.27
+   ],
+   "value": 28.97,
+   "view": "handpalm"
+  },
+  {
+   "measure": "facet",
+   "region": "shoulder_R",
+   "pos": [
+    4.65,
+    140.46,
+    -17.61
+   ],
+   "value": 28.3,
+   "view": "backclose"
+  },
+  {
+   "measure": "facet",
+   "region": "fingers_L",
+   "pos": [
+    -5.42,
+    72.02,
+    36.42
+   ],
+   "value": 27.75,
+   "view": "handback"
+  },
+  {
+   "measure": "facet",
+   "region": "toes_R",
+   "pos": [
+    -20.27,
+    2.14,
+    -2.47
+   ],
+   "value": 27.66,
+   "view": "footarch"
+  },
+  {
+   "measure": "crease",
+   "region": "neck",
+   "pos": [
+    -5.93,
+    144.27,
+    0.05
+   ],
+   "value": 436.62,
+   "view": "neckclose"
+  },
+  {
+   "measure": "facet",
+   "region": "fingers_R",
+   "pos": [
+    -5.9,
+    72.1,
+    -35.97
+   ],
+   "value": 26.92,
+   "view": "handback"
+  },
+  {
+   "measure": "facet",
+   "region": "shoulder_R",
+   "pos": [
+    3.96,
+    139.94,
+    -16.15
+   ],
+   "value": 26.39,
+   "view": "axilla"
+  },
+  {
+   "measure": "facet",
+   "region": "calf_L",
+   "pos": [
+    2.38,
+    17.35,
+    4.74
+   ],
+   "value": 26.33,
+   "view": "heelclose"
+  },
+  {
+   "measure": "facet",
+   "region": "fingers_R",
+   "pos": [
+    -3.43,
+    69.05,
+    -35.55
+   ],
+   "value": 26.13,
+   "view": "handpalm"
+  },
+  {
+   "measure": "facet",
+   "region": "shoulder_L",
+   "pos": [
+    4.91,
+    140.71,
+    18.2
+   ],
+   "value": 25.87,
+   "view": "shoulderback"
+  },
+  {
+   "measure": "facet",
+   "region": "fingers_R",
+   "pos": [
+    0.15,
+    73.85,
+    -37.22
+   ],
+   "value": 25.72,
+   "view": "handback"
+  },
+  {
+   "measure": "crease",
+   "region": "back_R",
+   "pos": [
+    4.57,
+    131.27,
+    -13.68
+   ],
+   "value": 407.13,
+   "view": "axilla"
+  },
+  {
+   "measure": "facet",
+   "region": "fingers_L",
+   "pos": [
+    -1.02,
+    68.43,
+    35.63
+   ],
+   "value": 25.36,
+   "view": "handpalm"
+  },
+  {
+   "measure": "facet",
+   "region": "toes_L",
+   "pos": [
+    -20.27,
+    2.1,
+    4.25
+   ],
+   "value": 25.34,
+   "view": "toeouter"
+  },
+  {
+   "measure": "facet",
+   "region": "toes_L",
+   "pos": [
+    -20.52,
+    2.11,
+    2.52
+   ],
+   "value": 25.28,
+   "view": "toefront"
+  },
+  {
+   "measure": "facet",
+   "region": "fingers_L",
+   "pos": [
+    1.07,
+    68.98,
+    35
+   ],
+   "value": 25.06,
+   "view": "handpalm"
+  },
+  {
+   "measure": "facet",
+   "region": "fingers_L",
+   "pos": [
+    -3.1,
+    72.19,
+    36.29
+   ],
+   "value": 25.03,
+   "view": "handpalm"
+  }
+ ]
+}

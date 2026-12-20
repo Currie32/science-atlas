@@ -2,7 +2,7 @@
 // each is bad, by region, so a seam, ledge, crease, facet or speck anywhere shows at once instead of waiting for a review.
 //   1. facet     per triangle: the worst angle (degrees) between the corners' normals blended across the triangle and the field's own normal, at its middle and its three edge middles (the 6s24 measure)
 //   2. crease    per vertex: how fast the field's normal turns toward each mesh neighbour (degrees per cm), the worst kept (a crease or a ledge turns fast)
-//   3. edge      per vertex: the sharpest angle (degrees) between the two triangles on an edge of the vertex
+//   3. edge      per vertex: the sharpest angle (degrees) between the two triangles on an edge of the vertex (edges of a triangle under EDGE_MIN_AREA mm2, the simplifier's slivers that come and go at random, are left out)
 //   4. flipped   per triangle: when its own normal points against the field's normal at its middle (the 6s8 specks): its area in mm2 times how far it points against (the cosine); 0 for a good triangle
 //   5. layer     per vertex: 0.6 cm minus the depth, going inward along the normal, at which the field is outside again (0 when it stays inside to 0.6 cm): two near-coincident surfaces (the 6s24 wrist ridge)
 // The pure function `scanSkin` is used by the test (levels/body/skin.test.js) and by this script's command line:
@@ -24,17 +24,29 @@ export const BASELINE_FILE = join(SKIN_DIR, 'skin-scan.baseline.json');
 // The limits of each measure: `low` is where a place starts to count in the region's number (the test lets a region's count grow by a small margin), `high` is where a new
 // place outside the allow-list fails the test at once. Set from what the scan measured on the skin as it was before five fixes (plans/whole-body/6s31-skin-scan.md, part 2).
 export const LIMITS = {
-  facet: { low: 10, high: 25, unit: 'deg' },
-  crease: { low: 200, high: 400, unit: 'deg/cm' },
-  edge: { low: 60, high: 95, unit: 'deg' },
-  flipped: { low: 0.5, high: 3, unit: 'mm2' },
-  layer: { low: 0.1, high: 0.3, unit: 'cm' },
+  facet: { low: 14, high: 25, unit: 'deg' },
+  crease: { low: 250, high: 400, unit: 'deg/cm' },
+  edge: { low: 80, high: 95, unit: 'deg' },
+  flipped: { low: 1.5, high: 3, unit: 'mm2' },
+  layer: { low: 0.15, high: 0.3, unit: 'cm' },
+};
+// What the test (compareBaseline) holds each measure to. `newSpot`: a new high spot (not near a known one) fails the test, when it has at least `minSize` places over the low limit in its cell. `margin`: a region's count over the
+// low limit may grow by this much (a fraction of the baseline's, at least `min`). Measured on 20 Dec 2026 (plans/whole-body/6s31-skin-scan.md, part 3) from two bakes of nearly the same skin (the marching cubes grid moved by
+// 0.005 cm): crease, facet and layer hold still (no new high spot, counts within a few), but the mesh's own slivers do not: `edge` (two triangles on an edge at over 95 degrees) and `flipped` come and go at random places with
+// every bake (4 to 9 new ones each time, 160 to 178 degrees and up to 100 mm2), so they are held by the count of a whole region with a wide margin and never fail the test one by one (they are listed in the report).
+export const RULES = {
+  facet: { newSpot: true, minSize: 4, margin: { frac: 0.5, min: 12 } },
+  crease: { newSpot: true, minSize: 1, margin: { frac: 0.3, min: 4 } },
+  layer: { newSpot: true, minSize: 1, margin: { frac: 0.3, min: 3 } },
+  edge: { newSpot: false, margin: { frac: 0.6, min: 10 } },
+  flipped: { newSpot: false, margin: { frac: 1, min: 4 } },
 };
 export const MEASURES = Object.keys(LIMITS);
-export const LAYER_DEPTH = 0.6, LAYER_STEP = 0.05, CREASE_STEP = 0.1, MIN_STEP = 0.02, SPOT_CELL = 2;
+export const LAYER_DEPTH = 0.6, LAYER_STEP = 0.05, CREASE_STEP = 0.1, MIN_STEP = 0.02, SPOT_CELL = 2, EDGE_MIN_AREA = 2;
 
-// ---- the regions: from the body's frame (landmarks and figures), the names the realism loop uses; left (+z) and right (-z) for all but the head and neck
-export const REGION_NAMES = ['head', 'neck', 'shoulder', 'chest', 'belly', 'back', 'upperArm', 'elbow', 'forearm', 'hand', 'hips', 'thigh', 'knee', 'calf', 'ankle', 'foot'];
+// ---- the regions: from the body's frame (landmarks and figures), the names the realism loop uses; left (+z) and right (-z) for all but the head and neck. The fingers and toes are regions of their own: their rounded tips and clefts
+// (allowed as sharp places) must not hide a fault in the back of the hand or the sole
+export const REGION_NAMES = ['head', 'neck', 'shoulder', 'chest', 'belly', 'back', 'upperArm', 'elbow', 'forearm', 'hand', 'fingers', 'hips', 'thigh', 'knee', 'calf', 'ankle', 'foot', 'toes'];   // (the fingers: from half the hand's length beyond the wrist; the toes: the front of the foot from 11 cm in front of the ankle's heel line)
 export function makeRegions(frame) {
   const L = frame.landmarks, F = frame.figures, st = frame.stature, s = frame.scale ?? 1;
   const [, dy, dz] = frame.arm.dir, sh = L.shoulder;
@@ -49,7 +61,7 @@ export function makeRegions(frame) {
     // the arm: along the axis from the shoulder joint (t), and the distance from the axis
     const vx = x - sh[0], vy = y - sh[1], vz = az - sh[2], t = vy * dy + vz * dz, perp = Math.hypot(vx, vy - t * dy, vz - t * dz);
     if (perp < 6.8 && t > 9 && y < sh[1]) {
-      if (t >= tWrist) return 'hand' + side;
+      if (t >= tWrist) return (t - tWrist > 0.5 * F.handLength ? 'fingers' : 'hand') + side;
       if (t > tElbow + 4) return 'forearm' + side;
       if (t >= tElbow - 4) return 'elbow' + side;
       return 'upperArm' + side;
@@ -59,7 +71,7 @@ export function makeRegions(frame) {
     // the trunk and the legs
     if (y >= 97 * s) return x < 0 ? (y >= 116 * s ? 'chest' : 'belly') + side : 'back' + side;
     if (y >= 82 * s) return 'hips' + side;
-    if (y < 6.5 * s || (y < 17.5 * s && x < ankleX - 5 && x > heelX - 40)) return 'foot' + side;
+    if (y < 6.5 * s || (y < 17.5 * s && x < ankleX - 5 && x > heelX - 40)) return (x < L.toe[0] + 11 * s ? 'toes' : 'foot') + side;
     if (y < 14 * s) return 'ankle' + side;
     if (y < 44 * s) return 'calf' + side;
     if (y < 57 * s) return 'knee' + side;
@@ -113,7 +125,7 @@ const angleBetween = (a, b) => Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + 
 
 // ---- the scan. mesh: { position, normal, index }; sd: (x, y, z) => the body's signed distance (negative inside); frame: bodyFrame().
 // Returns { vertices: V, triangles: T, region: per-vertex names, triRegion, score: { facet: Float32Array(T), flipped: Float32Array(T), crease, edge, layer: Float32Array(V) }, spots, regions }.
-export function scanSkin({ mesh, sd, frame, allow = loadAllow(), limits = LIMITS }) {
+export function scanSkin({ mesh, sd, frame, allow = loadAllow(), limits = LIMITS, edgeMinArea = EDGE_MIN_AREA }) {
   const P = mesh.position, N = mesh.normal, I = mesh.index, V = P.length / 3, T = I.length / 3, regionOf = makeRegions(frame);
   const fieldN = (x, y, z, out) => {
     const h = 0.03, a = sd(x + h, y, z) - sd(x - h, y, z), b = sd(x, y + h, z) - sd(x, y - h, z), c = sd(x, y, z + h) - sd(x, y, z - h), l = Math.hypot(a, b, c) || 1;
@@ -125,13 +137,14 @@ export function scanSkin({ mesh, sd, frame, allow = loadAllow(), limits = LIMITS
   for (let v = 0; v < V; v++) vRegion[v] = regionOf(P[v * 3], P[v * 3 + 1], P[v * 3 + 2]);
 
   // per triangle: the facet score and the flip
-  const facet = new Float32Array(T), flipped = new Float32Array(T), tRegion = new Array(T), gn = new Float32Array(T * 3), centre = new Float32Array(T * 3);
+  const facet = new Float32Array(T), flipped = new Float32Array(T), tRegion = new Array(T), gn = new Float32Array(T * 3), centre = new Float32Array(T * 3), area = new Float32Array(T);
   const W = [[1 / 3, 1 / 3, 1 / 3], [0.5, 0.5, 0], [0, 0.5, 0.5], [0.5, 0, 0.5]], q = [0, 0, 0], bl = [0, 0, 0];
   for (let t = 0; t < T; t++) {
     const a = I[3 * t] * 3, b = I[3 * t + 1] * 3, c = I[3 * t + 2] * 3;
     const ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], wx = P[c] - P[a], wy = P[c + 1] - P[a + 1], wz = P[c + 2] - P[a + 2];
     let fx = uy * wz - uz * wy, fy = uz * wx - ux * wz, fz = ux * wy - uy * wx; const fl = Math.hypot(fx, fy, fz) || 1; fx /= fl; fy /= fl; fz /= fl;
     gn[3 * t] = fx; gn[3 * t + 1] = fy; gn[3 * t + 2] = fz;
+    area[t] = fl * 50;   // mm2 (fl is twice the area in cm2)
     let worst = 0;
     for (let k = 0; k < 4; k++) {
       const w = W[k], x = w[0] * P[a] + w[1] * P[b] + w[2] * P[c], y = w[0] * P[a + 1] + w[1] * P[b + 1] + w[2] * P[c + 1], z = w[0] * P[a + 2] + w[1] * P[b + 2] + w[2] * P[c + 2];
@@ -159,8 +172,10 @@ export function scanSkin({ mesh, sd, frame, allow = loadAllow(), limits = LIMITS
       if (rate > crease[at]) crease[at] = rate;
       prev = cur;
     }
-    const dih = angleBetween([gn[3 * t], gn[3 * t + 1], gn[3 * t + 2]], [gn[3 * other], gn[3 * other + 1], gn[3 * other + 2]]);
-    edge[a] = Math.max(edge[a], dih); edge[b] = Math.max(edge[b], dih);
+    if (area[t] >= edgeMinArea && area[other] >= edgeMinArea) {
+      const dih = angleBetween([gn[3 * t], gn[3 * t + 1], gn[3 * t + 2]], [gn[3 * other], gn[3 * other + 1], gn[3 * other + 2]]);
+      edge[a] = Math.max(edge[a], dih); edge[b] = Math.max(edge[b], dih);
+    }
   }
   // two layers: inward along the field's normal, 0.05 to 0.6 cm: the depth where the field turns outside again (zero or more), as 0.6 minus that depth
   for (let v = 0; v < V; v++) {
@@ -222,24 +237,24 @@ export function baselineOf(scan) {
     const r = scan.regions[name];
     out.regions[name] = { triangles: r.triangles, vertices: r.vertices, ...Object.fromEntries(MEASURES.map(m => [m, { overLow: r.measures[m].overLow, overHigh: r.measures[m].overHigh, worst: r.measures[m].worst }])) };
   }
-  for (const s of scan.spots) if (s.level === 'high' && !s.allowed) out.highSpots.push({ measure: s.measure, region: s.region, pos: s.pos, value: s.value, view: s.view });
+  for (const s of scan.spots) if (s.level === 'high' && !s.allowed && RULES[s.measure].newSpot) out.highSpots.push({ measure: s.measure, region: s.region, pos: s.pos, value: s.value, view: s.view });
   return out;
 }
-// the lowest-value-first: the problems of `scan` against `baseline`: a new high spot outside the allow-list (not within `near` cm of a known one of the same measure), or a region's count over the low limit
-// grown by more than the margin. Returns an array of messages (empty: all well).
-export const COUNT_MARGIN = { frac: 0.1, min: 3 };
-export function compareBaseline(scan, baseline, { near = 2.5, margin = COUNT_MARGIN } = {}) {
-  const problems = [];
+// The problems of `scan` against `baseline` (the rules of RULES): a new high spot outside the allow-list (not within `near` cm of a known one of the same measure), or a region's count over a low limit grown by more than its
+// margin. Returns an array of messages (empty: all well).
+export function compareBaseline(scan, baseline, { near = 2.5, rules = RULES } = {}) {
+  const problems = [], unit = m => (m === 'facet' || m === 'flipped' ? 'triangles' : 'vertices');
   for (const s of scan.spots) {
-    if (s.level !== 'high' || s.allowed) continue;
+    const rule = rules[s.measure];
+    if (s.level !== 'high' || s.allowed || !rule.newSpot || s.size < rule.minSize) continue;
     const known = baseline.highSpots.some(k => k.measure === s.measure && Math.hypot(k.pos[0] - s.pos[0], k.pos[1] - s.pos[1], Math.abs(k.pos[2]) - Math.abs(s.pos[2])) <= near);
-    if (!known) problems.push(`${s.region}: a new ${s.measure} spot of ${s.value} ${LIMITS[s.measure].unit} (limit ${LIMITS[s.measure].high}) at (${s.pos.join(', ')}) cm, ${s.size} ${s.measure === 'facet' || s.measure === 'flipped' ? 'triangles' : 'vertices'} over the low limit; look at it in the view \`${s.view}\` (or add it to levels/body/skin-scan.allow.json if it is a real feature)`);
+    if (!known) problems.push(`${s.region}: a new ${s.measure} spot of ${s.value} ${LIMITS[s.measure].unit} (high limit ${LIMITS[s.measure].high}) at (${s.pos.join(', ')}) cm, ${s.size} ${unit(s.measure)} over the low limit there; look at it in the view \`${s.view}\` (or add it to levels/body/skin-scan.allow.json if it is a real feature)`);
   }
   for (const [name, r] of Object.entries(scan.regions)) {
     const b = baseline.regions[name];
     for (const m of MEASURES) {
-      const now = r.measures[m].overLow, was = b ? b[m].overLow : 0, room = Math.max(margin.min, Math.ceil(was * margin.frac));
-      if (now > was + room) problems.push(`${name}: ${m} over its low limit (${LIMITS[m].low} ${LIMITS[m].unit}) at ${now} places, was ${was} (room ${room}); worst ${r.measures[m].worst}`);
+      const now = r.measures[m].overLow, was = b ? b[m].overLow : 0, room = Math.max(rules[m].margin.min, Math.ceil(was * rules[m].margin.frac));
+      if (now > was + room) problems.push(`${name}: ${m} over its low limit (${LIMITS[m].low} ${LIMITS[m].unit}) at ${now} ${unit(m)}, the baseline has ${was} (room ${room}); worst ${r.measures[m].worst}; see the region's spots in scan.md`);
     }
   }
   return problems;

@@ -54,8 +54,8 @@ describe('Skin scan', () => {
   it('the regions cover the body: every part is named, left is +z, the head is on top and the feet below', () => {
     const r = makeRegions(frame), L = frame.landmarks;
     expect(r(-8, 165, 3)).toBe('head'); expect(r(1, 147, 0)).toBe('neck'); expect(r(-12, 125, 4)).toBe('chest_L'); expect(r(-12, 108, -4)).toBe('belly_R'); expect(r(11, 120, 4)).toBe('back_L');
-    expect(r(0, 92, 12)).toBe('hips_L'); expect(r(0, 70, -10)).toBe('thigh_R'); expect(r(0, 50, 9)).toBe('knee_L'); expect(r(3, 30, 8)).toBe('calf_L'); expect(r(0, 10, 8)).toBe('ankle_L'); expect(r(-15, 5, 7)).toBe('foot_L'); expect(r(3, 0.5, -8)).toBe('foot_R');
-    expect(r(L.fingertip[0], L.fingertip[1] + 3, L.fingertip[2])).toBe('hand_L'); expect(r(L.wrist[0], L.wrist[1] + 5, -L.wrist[2])).toBe('forearm_R');
+    expect(r(0, 92, 12)).toBe('hips_L'); expect(r(0, 70, -10)).toBe('thigh_R'); expect(r(0, 50, 9)).toBe('knee_L'); expect(r(3, 30, 8)).toBe('calf_L'); expect(r(0, 10, 8)).toBe('ankle_L'); expect(r(-15, 5, 7)).toBe('toes_L'); expect(r(-2, 4, 8)).toBe('foot_L'); expect(r(3, 0.5, -8)).toBe('foot_R');
+    expect(r(L.fingertip[0], L.fingertip[1] + 3, L.fingertip[2])).toBe('fingers_L'); expect(r(L.wrist[0], L.wrist[1] - 3, L.wrist[2] + 0.8)).toBe('hand_L'); expect(r(L.wrist[0], L.wrist[1] + 5, -L.wrist[2])).toBe('forearm_R');
     expect(r(L.elbow[0], L.elbow[1], L.elbow[2])).toBe('elbow_L'); expect(r(0, (L.shoulder[1] + L.elbow[1]) / 2, L.shoulder[2] + 4)).toBe('upperArm_L');
     expect(r(0, 142, 14)).toBe('shoulder_L');
     for (const n of ['head', 'neck']) expect(REGION_NAMES).toContain(n);
