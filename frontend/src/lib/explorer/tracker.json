@@ -382,6 +382,13 @@
       "plan": "plans/PLAN-whole-body.md"
     },
     {
+      "id": "p6-s32",
+      "parent": "p6",
+      "title": "The skin's budget (6s32)",
+      "plan": "plans/whole-body/6s32-skin-budget.md",
+      "summary": "The skin is at 38,940 of 40,000 triangles. Where the triangles and bytes go by region (6s31's scan), the field's-normals simplifier tried on the whole skin, and the limits the next body steps work to. Before the fingers (6s29), which need triangles."
+    },
+    {
       "id": "p6-s29",
       "parent": "p6",
       "title": "The fingers and knuckles (6s29)",
