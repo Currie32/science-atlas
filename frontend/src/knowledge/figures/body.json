@@ -528,6 +528,22 @@
    "where": "Table 1, men (n = 52), whole cerebral surface: 137.1 +- 4.6 mm, in vivo MRI, native space"
   },
   {
+   "id": "brainWidthBuilt",
+   "name": "Brain width as built (the cerebrum's smooth outer surface, left to right)",
+   "value": 12.8,
+   "unit": "cm",
+   "source": "xiang-2019",
+   "where": "Table 1, men (n = 52): 137.1 +- 4.6 mm; built at the mean less about 2 SD (12.79 cm), because the head must be the survey's 15.43 cm wide (headBreadth, gordon-2014) round a brain with its sourced coverings, which the mean 13.71 cm does not allow (the two sources are 1.28 cm apart, 2.3 times their spread); chosen by least squares over the sources that have a spread, plan 6s34. brainWidth keeps the mean."
+  },
+  {
+   "id": "skullThicknessParietalSide",
+   "name": "Skull thickness, parietal bone at the side of the head, as built",
+   "value": 0.56,
+   "unit": "cm",
+   "source": "thulung-2019",
+   "where": "Table 1, men (n = 51): 7.48 +- 1.48 mm on CT; built at the mean less about 1.3 SD (5.56 mm) for the side of the head only, in the same least-squares reconciliation as brainWidthBuilt (plan 6s34); the top keeps the mean (skullThicknessParietal)."
+  },
+  {
    "id": "brainLength",
    "name": "Brain length (frontal pole to occipital pole)",
    "value": 17.82,

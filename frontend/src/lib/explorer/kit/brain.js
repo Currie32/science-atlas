@@ -14,15 +14,19 @@ import { tubeGeometry, smoothPoints } from './tube.js';
 // (vertex to the lowest point of the temporal lobe), inside the source's 17.2 to 18.0 and 11.8 to 13.2 cm; 7.0 cm from the midline. With
 // the cerebellum and brainstem the whole built brain is about 17.7 x 14.4 cm. The cerebellum sits 1.2 units (1.5 cm) further forward
 // than the stretched old position, so its back lies under the occipital lobe, not behind it, as in life.
+// Step 6s34 (plans/whole-body/6s34-brain-width.md): the width is narrowed from 13.71 cm (xiang-2019's mean) to 12.8 cm, the mean minus about 2 of its
+// SD (4.6 mm), so that the head built round the brain can be as wide as the survey's head (15.43 cm, gordon-2014) with the sourced coverings; Cz 5.7 -> 5.3335.
+// Only the width changes: the length (17.2 cm) and the height (12.0 cm) stay inside xiang's 1 SD. HEMI_CM_PER_UNIT does not change.
 const CZ_OLD = 3.0;
 export const SX = 1.21, SY = 1.27;   // front-back and top-bottom stretch of the old frame
-export const A0 = 6.0, B0 = 3.45, Cz = 5.7;
+export const A0 = 6.0, B0 = 3.45, Cz = 5.3335;
 export const A = A0 * SX, B = B0 * SY;   // the smooth hemisphere's half length and half height, in units
 export const C0 = [0, 0.1 * SY, 0];
 export const K = Cz / CZ_OLD;   // every z inside the hemisphere (hippocampus, entorhinal, cerebellum) and the fold noise's z scale with this
-// The scale (step 6s6): the built cortex is 11.24 units wide (both hemispheres), and a man's brain is 137.1 mm wide (xiang-2019: in vivo MRI of 52 men,
+// The scale (step 6s6): the built cortex was 11.24 units wide (both hemispheres), and a man's brain is 137.1 mm wide (xiang-2019: in vivo MRI of 52 men,
 // the smooth outer surface of the cerebrum, Table 1), so one unit is 137.1 mm / 11.24 units = 12.196 mm. The length (17.2 cm) and the height (12.0 cm) then
-// come out within one standard deviation of the same table's 178 +- 7 mm and 119.5 +- 4.7 mm. The same number is BRAIN_CM_PER_UNIT of kit/body.js
+// come out within one standard deviation of the same table's 178 +- 7 mm and 119.5 +- 4.7 mm. Since 6s34 the cortex is 10.50 units (12.8 cm) wide at the same unit (see Cz above);
+// the unit is not rescaled, because that would shorten the brain to under xiang's 1 SD. The same number is BRAIN_CM_PER_UNIT of kit/body.js
 // and VIEWS.brain.unit * 100 of places/layout.js: the brain is the same size at the brain level and inside the body.
 export const HEMI_CM_PER_UNIT = 1.2196;
 export const U_T = new THREE.Vector3(-0.3, -0.85, 0.45).normalize();   // the temporal bulge's direction in the old frame
