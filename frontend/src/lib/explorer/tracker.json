@@ -346,11 +346,18 @@
       "plan": "plans/PLAN-whole-body.md"
     },
     {
+      "id": "p6-s34",
+      "parent": "p6",
+      "title": "The brain’s width reconciled with the head (6s34)",
+      "plan": "plans/whole-body/6s34-brain-width.md",
+      "summary": "6s30 part 1 (20 Dec): the brain and its coverings at their source means are 1.28 cm wider than the survey’s head. Settled from the data: the brain narrowed to 12.8 cm (its width only, at both levels, so zooming stays continuous) and the side bone to 0.56 cm, each within its source’s spread; then 6s30 part 2 fits the skin to 15.43 cm."
+    },
+    {
       "id": "p6-s30",
       "parent": "p6",
       "title": "The head’s breadth from the data (6s30)",
       "plan": "plans/whole-body/6s30-head-breadth.md",
-      "summary": "Owner 19 Dec: realistic, grounded in real data. The dome is 16.7 cm wide (brain plus sourced coverings) against the survey’s 15.43 cm: the skin follows the survey, the brain, skull and scalp are reconciled with it from sources, so the head no longer looks like a bulb over the face."
+      "summary": "Owner 19 Dec: realistic, grounded in real data. The dome is 16.7 cm wide (brain plus sourced coverings) against the survey’s 15.43 cm: the skin follows the survey, the brain, skull and scalp are reconciled with it from sources, so the head no longer looks like a bulb over the face. Part 1 done 20 Dec (findings in the plan); part 2 waits for 6s34."
     },
     {
       "id": "p6-s33",
