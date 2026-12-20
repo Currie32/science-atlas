@@ -1,14 +1,19 @@
 // Shoots #body from many directions with the page's UI hidden (the coordinator's review shots of the whole-body steps).
 // usage, from frontend/: TMPDIR=../.claude/worktrees/checks/chrome-tmp gtimeout 1200 npx -y node@22 scripts/shoot-body.mjs <baseUrl> <outDir> <prefix>
+// A relative <outDir> is resolved against the MAIN checkout's frontend/ folder (the owner of the shared checks folder), not the working directory: from a worktree, `../.claude/worktrees/checks/shots/x` lands in <main>/.claude/worktrees/checks/shots/x. An absolute <outDir> is used as given.
+// A shot that comes out blank (under 15 KB, which a one-colour picture always is; BLANK_KB=n changes the limit) is retaken (up to two more times, after the page settles); one still blank is named at the end and the exit code is 2.
 // VIEWS=a,b picks views (default: all). The body faces -x; camera = window.__explorer.setCamera(position, target), cm.
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { dirname, isAbsolute, join, resolve } from 'node:path';
+import { checksDir } from './checks-dir.mjs';
 import { openChrome, waitStill } from './shoot-steps.mjs';
 import { holdHeavyLock } from './heavy.mjs';
 import { explorerUrl } from './explorer-url.mjs';
 await holdHeavyLock();
 const [base, outDir, prefix] = process.argv.slice(2);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+// the main checkout's frontend/ folder: the checks folder is <main>/.claude/worktrees/checks (checks-dir.mjs), so the main checkout is three levels up
+const outRoot = isAbsolute(outDir) ? outDir : resolve(dirname(dirname(dirname(checksDir()))), 'frontend', outDir);
 const V = {
   front: [[-260, 115, 30], [0, 115, 0]],
   back: [[200, 125, 0], [0, 118, 0]],
@@ -92,19 +97,28 @@ await send('Page.navigate', { url: 'about:blank' });
 await send('Page.navigate', { url: explorerUrl(base, 'body', { still: '1' }) });
 for (let k = 0; k < 900 && !(await ev(`!!window.__explorer && window.__explorer.getState().placeId === 'body' && !window.__explorer.isTransitioning()`)); k++) await sleep(100);
 await ev(`(() => { const s = document.createElement('style'); s.textContent = ${JSON.stringify(HIDE)}; document.head.appendChild(s); return 1; })()`);
-// HIDEBRAIN=1 hides the brain and the cord (the form of the face on its own); SOLID=1 makes the skin opaque (dev builds only: window.__body; add HIDEBRAIN=1, the cord is drawn through the skin).
+// HIDEBRAIN=1 hides the brain and the cord (the form of the face on its own) and the glowing marker sprites the engine puts in the scene where child places sit (the orange glow at the brain's anchor, which lit the dome from inside); SOLID=1 makes the skin opaque (dev builds only: window.__body; add HIDEBRAIN=1, the cord is drawn through the skin).
 // Applied again before every shot. The engine's fade (labels.js setFade) rewrites the material's opacity every frame from userData._op0, so that is set too.
-const SOLIDIFY = `(() => { const r = window.__body.root; r.traverse(o => { if (${process.env.HIDEBRAIN ? 1 : 0} && (o.name.startsWith('brain:') || o.name === 'cord')) o.visible = false; if (${process.env.SOLID ? 1 : 0} && o.name === 'skin') { const u = o.material.userData; u._op0 = 1; u._tr0 = false; u._dw0 = true; o.material.opacity = 1; o.material.transparent = false; o.material.depthWrite = true; o.material.needsUpdate = true; } if (${process.env.SOLID ? 1 : 0} && o.name === 'skin:depth') o.visible = false; }); return 1; })()`;
+const SOLIDIFY = `(() => { const r = window.__body.root; if (${process.env.HIDEBRAIN ? 1 : 0}) { let sc = r; while (sc.parent) sc = sc.parent; sc.traverse(o => { if (o.isSprite) o.visible = false; }); } r.traverse(o => { if (${process.env.HIDEBRAIN ? 1 : 0} && (o.name.startsWith('brain:') || o.name === 'cord')) o.visible = false; if (${process.env.SOLID ? 1 : 0} && o.name === 'skin') { const u = o.material.userData; u._op0 = 1; u._tr0 = false; u._dw0 = true; o.material.opacity = 1; o.material.transparent = false; o.material.depthWrite = true; o.material.needsUpdate = true; } if (${process.env.SOLID ? 1 : 0} && o.name === 'skin:depth') o.visible = false; }); return 1; })()`;
 const applyLook = async () => { if (process.env.HIDEBRAIN || process.env.SOLID) await ev(SOLIDIFY); };
 await applyLook();
-mkdirSync(resolve(outDir), { recursive: true });
+mkdirSync(outRoot, { recursive: true });
+const BLANK_BYTES = (Number(process.env.BLANK_KB) || 15) * 1024, blankLeft = [];
 for (const n of names) {
   const [p, t] = V[n];
   await ev(`window.__explorer.setCamera(${JSON.stringify(p)}, ${JSON.stringify(t)}); 1`);
   await applyLook();
-  const w = await waitStill(b, 40000);
-  const r = await ev('(() => { const r = document.querySelector(".bx-stage").getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height, scale: 1 }; })()');
-  writeFileSync(join(resolve(outDir), `${prefix}-${n}.png`), Buffer.from((await send('Page.captureScreenshot', { format: 'png', clip: r })).data, 'base64'));
-  console.log(n, w.ms, w.capped ? 'CAPPED' : '');
+  let w, png;
+  for (let take = 0; take < 3; take++) {   // about one shot in 100 comes out blank (a load race): let the page settle and take it again, up to two more times
+    if (take) { console.log(n, `blank (${png.length} bytes): retake ${take}`); await sleep(2000); await applyLook(); }
+    w = await waitStill(b, 40000);
+    const r = await ev('(() => { const r = document.querySelector(".bx-stage").getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height, scale: 1 }; })()');
+    png = Buffer.from((await send('Page.captureScreenshot', { format: 'png', clip: r })).data, 'base64');
+    if (png.length >= BLANK_BYTES) break;
+  }
+  writeFileSync(join(outRoot, `${prefix}-${n}.png`), png);
+  if (png.length < BLANK_BYTES) blankLeft.push(n);
+  console.log(n, w.ms, w.capped ? 'CAPPED' : '', png.length < BLANK_BYTES ? `STILL BLANK (${png.length} bytes)` : '');
 }
-b.chrome.kill(); process.exit(0);
+if (blankLeft.length) console.log(`STILL BLANK after 2 retakes: ${blankLeft.join(', ')}`);
+b.chrome.kill(); process.exit(blankLeft.length ? 2 : 0);

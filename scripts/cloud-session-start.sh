@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SessionStart hook for hosted sessions (claude.ai/code, `claude --cloud`): installs, bakes the level packages, makes the checks folder.
+# SessionStart hook for hosted sessions (claude.ai/code, `claude --cloud`): installs, bakes the level packages, makes the checks folder (chrome-tmp, logs) and unshallows a shallow clone.
 # Does nothing locally. See frontend/src/lib/explorer/docs/CLOUD.md.
 set -euo pipefail
 [ "${CLAUDE_CODE_REMOTE:-}" = "true" ] || exit 0
@@ -16,6 +16,15 @@ if [ -z "${CHROME:-}" ] && [ -x /usr/bin/google-chrome ]; then
   echo "[cloud-start] CHROME not set: use CHROME=/usr/bin/google-chrome"
 fi
 
+# a fresh cloud clone can be shallow; merging and `git pull` need the whole history
+if [ "$(git -C "$ROOT" rev-parse --is-shallow-repository 2>/dev/null)" = "true" ]; then
+  echo "[cloud-start] shallow clone: git fetch --unshallow origin"
+  if git -C "$ROOT" fetch --unshallow origin; then echo "[cloud-start] unshallowed"
+  else echo "[cloud-start] WARNING: unshallow failed; run it by hand before merging"; fi
+else
+  echo "[cloud-start] full clone, no unshallow needed"
+fi
+
 cd "$ROOT/frontend"
 
 if [ ! -d node_modules ]; then
@@ -28,6 +37,6 @@ fi
 echo "[cloud-start] bake:levels (level packages are git-ignored)"
 npm run bake:levels
 
-echo "[cloud-start] checks folder"
-mkdir -p "$ROOT/.claude/worktrees/checks/chrome-tmp"
+echo "[cloud-start] checks folder (chrome-tmp, logs)"
+mkdir -p "$ROOT/.claude/worktrees/checks/chrome-tmp" "$ROOT/.claude/worktrees/checks/logs"
 echo "[cloud-start] done"
