@@ -330,6 +330,13 @@
       "plan": "plans/v1/kit.md"
     },
     {
+      "id": "h6-tidy",
+      "area": "platform",
+      "title": "Tidy the hosted runs' loose ends (h6)",
+      "plan": "plans/hosted/h6-tidy.md",
+      "summary": "Owner 20 Dec, after a review of the hosted runs: fix the small tooling faults carried from handoff to handoff (shallow clone, logs folder, blank shots, the brain's glow in solid shots, two face-width tests) and keep every loose end in one list, docs/LOOSE-ENDS.md, instead of a chain of handoffs."
+    },
+    {
       "id": "p6",
       "area": "explore",
       "title": "Whole-body top level (phase 6)",
@@ -342,6 +349,20 @@
       "title": "The head’s breadth from the data (6s30)",
       "plan": "plans/whole-body/6s30-head-breadth.md",
       "summary": "Owner 19 Dec: realistic, grounded in real data. The dome is 16.7 cm wide (brain plus sourced coverings) against the survey’s 15.43 cm: the skin follows the survey, the brain, skull and scalp are reconciled with it from sources, so the head no longer looks like a bulb over the face."
+    },
+    {
+      "id": "p6-s33",
+      "parent": "p6",
+      "title": "Review the body against real photos from papers (6s33)",
+      "plan": "plans/whole-body/6s33-reference-review.md",
+      "summary": "Owner 20 Dec: reviews compared the body with anatomy from memory. A hand-picked list of figures from open-access papers (healthy adults, standard views, 3D average faces), fetched at review time and never stored, shown side by side with our shots; the realism loop judges against them."
+    },
+    {
+      "id": "p6-s31",
+      "parent": "p6",
+      "title": "One check for the whole skin (6s31)",
+      "plan": "plans/whole-body/6s31-skin-scan.md",
+      "summary": "Owner 20 Dec: seams, ledges, creases, facets and specks were found one review at a time. One scan of the whole skin on every body step, with heat shots and a baseline test, proved on five old faults it must find."
     },
     {
       "id": "p6-s29",
