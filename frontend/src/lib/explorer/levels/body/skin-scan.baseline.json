@@ -149,7 +149,7 @@
    "triangles": 347,
    "vertices": 173,
    "facet": {
-    "overLow": 4,
+    "overLow": 1,
     "overHigh": 0,
     "worst": 16.97
    },
@@ -178,7 +178,7 @@
    "triangles": 330,
    "vertices": 155,
    "facet": {
-    "overLow": 6,
+    "overLow": 1,
     "overHigh": 0,
     "worst": 18.49
    },
@@ -758,13 +758,13 @@
    "triangles": 1374,
    "vertices": 699,
    "facet": {
-    "overLow": 10,
+    "overLow": 5,
     "overHigh": 0,
     "worst": 21.23
    },
    "crease": {
-    "overLow": 1,
-    "overHigh": 1,
+    "overLow": 0,
+    "overHigh": 0,
     "worst": 436.62
    },
    "edge": {
@@ -1588,17 +1588,6 @@
    ],
    "value": 27.66,
    "view": "footarch"
-  },
-  {
-   "measure": "crease",
-   "region": "neck",
-   "pos": [
-    -5.93,
-    144.27,
-    0.05
-   ],
-   "value": 436.62,
-   "view": "neckclose"
   },
   {
    "measure": "facet",

@@ -2,7 +2,7 @@
 // usage, from frontend/: TMPDIR=../.claude/worktrees/checks/chrome-tmp gtimeout 1200 npx -y node@22 scripts/shoot-body.mjs <baseUrl> <outDir> <prefix>
 // A relative <outDir> is resolved against the MAIN checkout's frontend/ folder (the owner of the shared checks folder), not the working directory: from a worktree, `../.claude/worktrees/checks/shots/x` lands in <main>/.claude/worktrees/checks/shots/x. An absolute <outDir> is used as given.
 // A shot that comes out blank (under 15 KB, which a one-colour picture always is; BLANK_KB=n changes the limit) is retaken (up to two more times, after the page settles); one still blank is named at the end and the exit code is 2.
-// HEAT=<scan.json of scripts/scan-skin.mjs> (6s31) paints the skin by the scan's score (implies SOLID=1): grey where nothing is wrong, yellow from the low limit to red at the high limit, blue inside the allow-list; the baked package must have the scan's vertices (checked, the run stops if not).
+// HEAT=<scan.json of scripts/scan-skin.mjs> (6s31) paints the skin by the scan's score (implies SOLID=1): grey where nothing is wrong, yellow from the low limit to red at the high limit, blue inside the allow-list; the baked package must have the scan's vertices (the count and a spread of positions, within the package's 16-bit quantisation, are checked; the run stops if not).
 // VIEWS=a,b picks views (default: all). The body faces -x; camera = window.__explorer.setCamera(position, target), cm.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
@@ -123,8 +123,8 @@ const SOLIDIFY = `(() => { const r = window.__body.root; if (${process.env.HIDEB
 // HEAT: the geometry of the skin in the page must be the scan's mesh (the vertex count, and the positions of a spread of vertices); a mismatch stops the run
 const PAINT = HEAT && `(() => { const H = ${JSON.stringify(HEAT)}; let sk = null; window.__body.root.traverse(o => { if (o.name === 'skin') sk = o; }); const g = sk.geometry, P = g.attributes.position;
   if (P.count !== H.vertices) return 'the package has ' + P.count + ' skin vertices, the scan ' + H.vertices;
-  for (let v = 0; v < H.vertices; v += 37) for (let k = 0; k < 3; k++) if (Math.abs(P.array[v * 3 + k] - H.position[v * 3 + k]) > 0.002) return 'vertex ' + v + ' is at ' + P.array[v * 3 + k] + ' in the package, ' + H.position[v * 3 + k] + ' in the scan';
-  g.setAttribute('color', new P.constructor(Float32Array.from(H.colour), 3)); sk.material.vertexColors = true; sk.material.needsUpdate = true;
+  for (let v = 0; v < H.vertices; v += 37) for (let k = 0; k < 3; k++) if (Math.abs(P.array[v * 3 + k] - H.position[v * 3 + k]) > 0.02) return 'vertex ' + v + ' is at ' + P.array[v * 3 + k] + ' in the package, ' + H.position[v * 3 + k] + ' in the scan';
+  g.setAttribute('color', new P.constructor(Float32Array.from(H.colour), 3)); sk.material.vertexColors = true; sk.material.color.set(0xffffff); sk.material.needsUpdate = true;
   return 'ok'; })()`;
 const applyLook = async () => { if (process.env.HIDEBRAIN || process.env.SOLID) await ev(SOLIDIFY); };
 if (PAINT) {

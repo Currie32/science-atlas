@@ -9,6 +9,7 @@
     { "name": "toe tips and clefts", "why": "toenail rims, the rounded toe tips and the clefts between the toes; facets and flipped triangles stay counted here", "box": { "min": [-26, 0, 0.5], "max": [-11, 6.5, 13] }, "measures": ["crease", "edge", "layer"] },
     { "name": "gluteal cleft", "why": "the cleft between the buttocks, a deep fold down the midline", "box": { "min": [7.5, 84, 0], "max": [12.8, 98, 1.6] } },
     { "name": "roof of the gap between the thighs", "why": "the arch under the crotch where the thighs part (6s21): a narrow slot with a sharp roof", "box": { "min": [-13.5, 83.5, 0], "max": [13.5, 93, 2.8] } },
-    { "name": "navel", "why": "the hollow of the navel with its rim (a real pit, about 1 cm across)", "ellipsoid": { "c": [-12.3, 105.65, 0], "r": [1.8, 1.8, 1.8] } }
+    { "name": "navel", "why": "the hollow of the navel with its rim (a real pit, about 1 cm across)", "ellipsoid": { "c": [-13.6, 105.4, 0], "r": [2.2, 2.3, 2.0] } },
+    { "name": "suprasternal notch", "why": "the pit above the breastbone between the collarbones (kept from 6s4): a real hollow with a sharp rim", "ellipsoid": { "c": [-5.9, 144.2, 0], "r": [1.7, 1.5, 1.3] } }
   ]
 }
