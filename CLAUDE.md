@@ -18,7 +18,8 @@ In `frontend/src/lib/explorer/`:
 ## Who does what
 - All work is hosted. The coordinator is an Opus session at high effort on claude.ai/code (`.claude/settings.json` `model`/`effortLevel`; a scheduled task's own model and effort selector should say the same) (environment **Default**, branch `main`; a scheduled run is the same role). It plans, briefs, reviews (it looks at the screenshots itself), merges and pushes `main`. It does not write most code. The owner talks to it in the session chat.
 - Sonnet subagents at high effort (`.claude/agents/explorer-step.md` frontmatter `model: sonnet`, `effort: high`; `subagent_type: explorer-step`) write the code, one per worktree, inside the coordinator's own machine. Small, easy jobs can go to Haiku.
-- Hand slow or parallel jobs (check runs, shot runs, side reviews) to subagents; keep the coordinator for planning, reviewing and merging.
+- Keep the coordinator for planning, reviewing and merging. Run slow mechanical jobs (a check run, a shot run, waiting for a deploy) as ONE background command that exits when the job ends, not as a subagent: a subagent starts cold and re-reads the rules, which costs far more. Use subagents for work that needs judgment (owner, 20 Dec 2026: cheaper runs).
+- Effort by kind of step (owner, 20 Dec 2026): `explorer-step` at its default high effort for geometry, kit, level and runtime code; at **medium** effort (the Agent tool's `effort: "medium"`) for steps that only touch scripts, tooling, tests' limits or docs (`h6`, the tracker or docs steps). Haiku for small mechanical jobs that need an agent.
 - Run independent steps in parallel (2 to 3 agents); the heavy-job lock queues the heavy jobs.
 - Small steps: one step plan per agent, `plans/<topic>/<step>.md` with goal, files it may touch, acceptance, "Numbers checked" and rules (about an hour, a few hundred lines). The brief is just the plan path, worktree and port. See WORKFLOW.md "Small steps".
 - Steps the owner must do themselves (web settings, accounts, consoles): one numbered checklist with the exact URL, the exact button and field labels (checked against official docs first, never guessed; say if a step is unchecked), copy-paste blocks for anything typed, and how to tell it worked. Check first what is already set up. No status news mixed in.
@@ -45,7 +46,7 @@ In `frontend/src/lib/explorer/`:
 - `.claude/settings.json` hooks (`scripts/hooks/`) back several of these up.
 
 ## Checks
-Test only what a change can break, with the cheapest check for each risk (`npx vitest related`, the step's own tests, a place's shots). Run the full `npm run check:explorer` once after a merge, never repeatedly on unchanged code. Say in the report which checks were dropped and why. Details: `docs/CHECKS.md`.
+Test only what a change can break, with the cheapest check for each risk (`npx vitest related`, the step's own tests, a place's shots). Run the full `npm run check:explorer` once per run, after the run's last merge (owner, 20 Dec 2026: one full check, one push, one deploy per run; `docs/CLOUD.md` run rule 4), never repeatedly on unchanged code. Say in the report which checks were dropped and why. Details: `docs/CHECKS.md`.
 
 ## Content rules
 - Very realistic: like EM/tomography and real tissue; every plan and review has a realism pass. A new part is realistic from its first build, never a mannequin, diagram or primitives "made realistic later" (`docs/REALISM.md`, "Realistic from the first build").
@@ -58,14 +59,14 @@ Test only what a change can break, with the cheapest check for each risk (`npx v
 - Disease layers and medicines are paused until the owner asks again.
 
 ## Deploys
-Deploying is pushing checked work to `main`. The GitHub Action (`.github/workflows/deploy.yml`) builds, deploys to `science-atlas-32` (hosting only) and runs the live check of every place. Never push unchecked work to `main`. Check the run with the REST API (`gh api repos/Currie32/science-atlas/actions/runs?per_page=3`; GraphQL `gh` commands are refused by the cloud proxy) and tell the owner in one line what went live. Markdown-only, `reports/`, `handoffs/` and `.claude/` changes do not deploy. Never deploy anything but the explorer without asking. M4 (daves-world redirect) is skipped until the owner asks. Details: `docs/WORKFLOW.md` "Deploying".
+Deploying is pushing checked work to `main`. The GitHub Action (`.github/workflows/deploy.yml`) builds, deploys to `science-atlas-32` (hosting only) and runs the live check of every place. Never push unchecked work to `main`. **One push that deploys per run** (owner, 20 Dec 2026; 70 tracker-only pushes in a week each ran a 3-minute deploy): merges and tracker moves are committed locally and pushed together after the run's one full check. Never push a `tracker.json` change on its own: every push that touches it deploys. The lock and handoff pushes (`handoffs/**`) do not deploy and go any time. Check the run with the REST API (`gh api repos/Currie32/science-atlas/actions/runs?per_page=3`; GraphQL `gh` commands are refused by the cloud proxy) and tell the owner in one line what went live. Markdown-only, `reports/`, `handoffs/` and `.claude/` changes do not deploy. Never deploy anything but the explorer without asking. M4 (daves-world redirect) is skipped until the owner asks. Details: `docs/WORKFLOW.md` "Deploying".
 
 ## Tracker
-The page is https://science-atlas-32.web.app/tracker/, built from `frontend/src/lib/explorer/tracker.json` with every deploy. Move items with `npm run tracker:step -- <id> <status> ["line"]` (from `frontend/`). The owner's order, notes and answers come in the chat: write the order into `tracker.json` (queue order) and the answers into the plan or `docs/DECISIONS.md`, in the same commit. See WORKFLOW.md "Tracker".
+The page is https://science-atlas-32.web.app/tracker/, built from `frontend/src/lib/explorer/tracker.json` with every deploy. Move items with `npm run tracker:step -- <id> <status> ["line"]` (from `frontend/`). The owner's order, notes and answers come in the chat: write the order into `tracker.json` (queue order) and the answers into the plan or `docs/DECISIONS.md`, in the same commit. Tracker moves ride in the work's own commits and go out with the run's one push (see Deploys). See WORKFLOW.md "Tracker".
 
 ## Handoffs
 The `handoff` skill (`.claude/skills/handoff/`) writes `handoffs/HANDOFF-<topic>-<date>.md`; commit and push it. Read the newest at start. Write one at a break point or late in a long session, only when nothing is running (a closed or reclaimed session loses background jobs and subagents). Don't start long agents late in a session.
 
 ## Cloud facts
-- The machine pauses when idle and a reclaimed one loses background jobs and subagents: commit every working part and push `main` after each merge.
+- The machine pauses when idle and a reclaimed one loses background jobs and subagents: commit every working part and push each step's `cd-<step>` branch. `main` is pushed once per run, after the full check; a reclaimed machine loses only the unpushed merges, which the next run redoes from the pushed branches (the handoff names them).
 - The start hook (`scripts/cloud-session-start.sh`) installs, bakes and links `gtimeout`; its `[cloud-start]` lines show what it did. Scheduled runs and the first-minute self-check: `docs/CLOUD.md`.

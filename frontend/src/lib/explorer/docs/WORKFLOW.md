@@ -99,15 +99,17 @@ Expect conflicts in generated and shared files. Resolve them like this:
 After the merge, in the main checkout:
 
 1. `npm run bake:levels` twice, then `npm run knowledge`; revert the `hodgkin-huxley.results.json` timestamp diff.
-2. Run `npm run check:explorer` (with `--browser` and `--only` for every place the merge touched).
-3. Commit the merge and the regenerated files.
+2. Run only what the merge itself can break (`npx vitest related --run` on the files both sides changed, the step's own tests).
+3. Commit the merge, the regenerated files and the tracker move (`npm run tracker:step -- <id> merged`). Do not push yet.
 4. Look at the merged result in a browser, not only at the branch's screenshots.
+
+After the run's **last** merge: one `npm run check:explorer` (with `--browser` and `--only` for every place the run touched), then one push (owner, 20 Dec 2026: one full check, one push, one deploy per run; [CLOUD.md](CLOUD.md) run rule 4). If the full check fails, find the merge that broke it (the failing tests at each merge commit), fix or revert that merge and check again.
 
 ## Deploying
 
 Deploying is **pushing checked work to `main`**. The site is https://science-atlas-32.web.app (hosting only; `firebase.json` in the repository root). The owner's standing rule (29 November 2026, confirmed 10 December 2026, [DECISIONS.md](DECISIONS.md)): deploy explorer work once it is complete and every check passes; never push half-done work to `main`, and never deploy anything but the explorer without asking.
 
-1. Everything is merged in the integration checkout and `npm run check:explorer` passes (under `gtimeout`), including the browser label checker for every place touched, with the zoom frames looked at. Commit the work and the tracker (`npm run tracker:sync` from `frontend/`).
+1. Everything the run finished is merged in the integration checkout and the run's one `npm run check:explorer` passes (under `gtimeout`), including the browser label checker for every place touched, with the zoom frames looked at. Commit the work and the tracker (`npm run tracker:sync` from `frontend/`), with each merged item moved to `live`. This is the run's only push that deploys: never push a `tracker.json` change on its own (every push of it deploys; 70 tracker-only deploys in the week to 19 Dec 2026).
 2. `git push origin main`. The GitHub Action `.github/workflows/deploy.yml` runs: `npm ci`, `npm run build` (bakes the packages, writes the tracker page into `dist/tracker/`), Firebase Hosting live deploy, then `scripts/check-places-load.mjs` on the live site (every place loads; a package whose `hash` does not match is refused with a clear error). A failing live check turns the run red: the site is already deployed, so the red run is the alarm. It takes about 3.5 minutes. Pushes that change only `**/*.md`, `reports/**`, `handoffs/**` or `.claude/**` do not deploy.
 3. Check the run with the REST API (GraphQL `gh` commands are refused by the cloud proxy): `gh api "repos/Currie32/science-atlas/actions/runs?per_page=3"` (look at `status`, `conclusion`, `head_sha`); the jobs of a run are at `.../actions/runs/<id>/jobs`. By hand, a run can be started with `workflow_dispatch` (`gh workflow run deploy.yml --ref main`).
 4. Update ROADMAP.md (what is live) and, if needed, `docs/PLACES.md` (`npm run docs:places`); these are Markdown, so they do not trigger a deploy.
@@ -131,7 +133,7 @@ To move an item, use the command instead of hand-editing: `npm run tracker:step 
 - Software rendering only. Kill stale headless Chrome by its profile path, and only runs you started.
 - Set `TMPDIR` to `.claude/worktrees/checks/chrome-tmp` for Chrome. Nothing goes in `/tmp`.
 - **Heavy jobs run one at a time.** Run them through the lock: `npm run heavy -- <command>` (for example `npm run heavy -- npm run bake:levels`, `npm run heavy -- npx vitest run`). The lock is `.claude/worktrees/checks/heavy.lock`; a job that finds it taken prints one waiting line and waits. The heavy jobs are `bake:levels`, `build`, a full vitest run and every headless Chrome run. `check:explorer` and the Chrome scripts (`shoot-*`, `check-explorer-labels`, `check-explorer-bounds`, `check-impostor`, `explorer-mem`, `explorer-prof`) take the lock themselves, so do not wrap those. `npm run dev` never waits on a lock.
-- Tests during a step: `npm run heavy -- npx vitest related --run <the files you changed>`, plus your own new or changed test files (`npx vitest run <files>`). Not the full explorer suite: `npm run check:explorer` at merge is the full run (once, in the main checkout). `vitest related` follows static imports, so it finds the tests of a kit file, a level's runtime or a place file; see "Related tests" in [CHECKS.md](CHECKS.md) for what it misses and the rule for those.
+- Tests during a step: `npm run heavy -- npx vitest related --run <the files you changed>`, plus your own new or changed test files (`npx vitest run <files>`). Not the full explorer suite: `npm run check:explorer` once per run, after the last merge, is the full run (in the main checkout). `vitest related` follows static imports, so it finds the tests of a kit file, a level's runtime or a place file; see "Related tests" in [CHECKS.md](CHECKS.md) for what it misses and the rule for those.
 - To wait for a job (the lock, a bake, a shot run), start ONE background command that exits when the job ends (for example `until <done>; do sleep 5; done`) and wait to be told when it exits. Never start repeated background `sleep`s or wait loops: on 8 December 2026 one agent piled up about 55 of them, which had to be killed.
 
 Details and the other gotchas are in [CHECKS.md](CHECKS.md).

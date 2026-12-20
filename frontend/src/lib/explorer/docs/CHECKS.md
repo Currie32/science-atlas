@@ -84,7 +84,7 @@ gtimeout 2400 npx -y node@22 scripts/check-explorer-labels.mjs http://127.0.0.1:
 
 ## 7b. Related tests
 
-During a step run `npm run heavy -- npx vitest related --run <the files you changed>` and your own new or changed test files; `npm run check:explorer` at merge is the full run. Measured on 9 December 2026 (w8), in a worktree with the full explorer suite:
+During a step run `npm run heavy -- npx vitest related --run <the files you changed>` and your own new or changed test files; `npm run check:explorer` once per run, after the run's last merge, is the full run (owner, 20 Dec 2026). Measured on 9 December 2026 (w8), in a worktree with the full explorer suite:
 
 | Changed file | Tests picked |
 |---|---|
