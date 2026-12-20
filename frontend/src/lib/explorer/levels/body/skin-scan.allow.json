@@ -1,0 +1,15 @@
+{
+  "about": "Real sharp places of the body, which the skin scan (frontend/scripts/scan-skin.mjs) must not count as faults. Each entry names one real feature and says why. A box is {min, max} and an ellipsoid {c, r}, in body cm (x front to back, y up, z across); z is taken as |z| (the body is the same on both sides). `measures` limits an entry to some of the five measures (default: all). Keep the list short: a seam, ledge or facet is never a feature. Before adding an entry say what the feature is.",
+  "entries": [
+    { "name": "eye opening", "why": "the almond cut through the skin over the eyeball (6s26): the lid margins and both corners are sharp edges on purpose", "ellipsoid": { "c": [-8.3, 163.9, 3.3], "r": [2.0, 1.7, 2.4] } },
+    { "name": "nostril", "why": "the opening under the nose: a hollow with a sharp rim (6s23)", "ellipsoid": { "c": [-9.9, 158.55, 0.95], "r": [1.7, 1.3, 1.6] } },
+    { "name": "lip line", "why": "the line of the closed mouth and the fold at its corners: the two lips meet in a crease", "box": { "min": [-11.2, 155.6, 0], "max": [-7.5, 157.9, 3.2] }, "measures": ["crease", "edge", "layer"] },
+    { "name": "ear", "why": "the helix, the folds of the ear and where it joins the head: a thin folded plate (6s7)", "box": { "min": [-1.2, 157.5, 4.8], "max": [5.8, 166.8, 9.6] } },
+    { "name": "finger and thumb tips and clefts", "why": "fingernail rims, the rounded fingertips (radius 0.2 to 0.4 cm: the normal turns 150 to 300 degrees per cm) and the clefts between the fingers and the thumb; facets and flipped triangles stay counted here", "box": { "min": [-8.5, 60, 29.5], "max": [6.5, 76.8, 42.5] }, "measures": ["crease", "edge", "layer"] },
+    { "name": "toe tips and clefts", "why": "toenail rims, the rounded toe tips and the clefts between the toes; facets and flipped triangles stay counted here", "box": { "min": [-26, 0, 0.5], "max": [-11, 6.5, 13] }, "measures": ["crease", "edge", "layer"] },
+    { "name": "gluteal cleft", "why": "the cleft between the buttocks, a deep fold down the midline", "box": { "min": [7.5, 84, 0], "max": [12.8, 98, 1.6] } },
+    { "name": "roof of the gap between the thighs", "why": "the arch under the crotch where the thighs part (6s21): a narrow slot with a sharp roof", "box": { "min": [-13.5, 83.5, 0], "max": [13.5, 93, 2.8] } },
+    { "name": "navel", "why": "the hollow of the navel with its rim (a real pit, about 1 cm across)", "ellipsoid": { "c": [-13.6, 105.4, 0], "r": [2.2, 2.3, 2.0] } },
+    { "name": "suprasternal notch", "why": "the pit above the breastbone between the collarbones (kept from 6s4): a real hollow with a sharp rim", "ellipsoid": { "c": [-5.9, 144.2, 0], "r": [1.7, 1.5, 1.3] } }
+  ]
+}

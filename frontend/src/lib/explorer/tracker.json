@@ -348,6 +348,15 @@
       "step": "merged",
       "activity": "Head 15.65 cm wide above the ears (survey 15.43; the sourced brain and coverings alone 15.56): head fit capped at the survey, temporalis flatter; bizygomatic 14.64",
       "updated": "20 Dec 2026"
+    },
+    {
+      "id": "p6-s31",
+      "title": "One check for the whole skin (6s31)",
+      "plan": "plans/whole-body/6s31-skin-scan.md",
+      "summary": "Owner 20 Dec: seams, ledges, creases, facets and specks were found one review at a time. One scan of the whole skin on every body step, with heat shots and a baseline test, proved on five old faults it must find.",
+      "step": "merged",
+      "activity": "Whole-skin scan (facet, crease, edge, flipped, layer) by region with an allow-list of real features; a test against a baseline catches 4 of 5 old faults (not the 6s15 hips ledge); HEAT shots",
+      "updated": "20 Dec 2026"
     }
   ],
   "queue": [
@@ -371,13 +380,6 @@
       "title": "Whole-body top level (phase 6)",
       "summary": "The body's outline with the brain hung inside the head at true size, and a simple outer shape for every organ where it belongs, replaced as each slice is built (v1 phase 1).",
       "plan": "plans/PLAN-whole-body.md"
-    },
-    {
-      "id": "p6-s31",
-      "parent": "p6",
-      "title": "One check for the whole skin (6s31)",
-      "plan": "plans/whole-body/6s31-skin-scan.md",
-      "summary": "Owner 20 Dec: seams, ledges, creases, facets and specks were found one review at a time. One scan of the whole skin on every body step, with heat shots and a baseline test, proved on five old faults it must find."
     },
     {
       "id": "p6-s29",

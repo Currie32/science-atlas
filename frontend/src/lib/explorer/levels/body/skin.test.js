@@ -4,8 +4,10 @@
 // and the same input gives the same bytes.
 import { describe, it, expect } from 'vitest';
 import { Buffer } from 'node:buffer';
+import { readFileSync } from 'node:fs';
 import { bodyFrame, bodySd } from '../../kit/body.js';
 import { skinMesh, banded, BAND, BOX, SLAB, FACE_TIERS, LIMB_TIERS } from './skin.js';
+import { scanSkin, compareBaseline, BASELINE_FILE, RULES } from '../../../../../scripts/scan-skin.mjs';
 
 const frame = bodyFrame();
 const skin = skinMesh(frame);
@@ -117,6 +119,18 @@ describe('Body skin mesh', () => {
     const chin = shading(skin, 'chin');
     expect(chin.n).toBeGreaterThan(500);
     expect(chin.share10, 'the chin and the lower lip').toBeLessThan(0.02); expect(chin.median).toBeLessThan(3);
+  });
+  // 6s31: the whole skin, scored everywhere (scripts/scan-skin.mjs: facets, creases, sharp mesh edges, flipped triangles, two layers close together, by region). The baseline (skin-scan.baseline.json) is the scan of the
+  // skin as it was when it was last written: per region the count of places over each low limit and the worst value, and the high spots that are known (the fingertips', toes' and a few other faults the later steps are to fix).
+  // It fails on a high spot outside the allow-list (skin-scan.allow.json: the lips, nostrils, eyes' cut edges, ears, nails, clefts) that is not near a known one, or on a region whose count over a low limit grows by more than
+  // 10 % (at least 3). A step that makes a region better writes the baseline again in its own commit (`npm run heavy -- node scripts/scan-skin.mjs --write-baseline`); one that makes it worse says why in its plan.
+  it('6s31: the scan finds no new fault anywhere on the skin (no new facet, crease, ledge, speck or double layer over its high limit outside the allow-list, no region worse than the baseline)', () => {
+    const t0 = Date.now(), scan = scanSkin({ mesh: skin, sd: (x, y, z) => bodySd(x, y, z, frame), frame }), ms = Date.now() - t0;
+    const baseline = JSON.parse(readFileSync(BASELINE_FILE, 'utf8'));
+    console.log(`6s31 skin scan: ${scan.vertices} vertices, ${scan.triangles} triangles, scanned in ${(ms / 1000).toFixed(1)} s; ${scan.spots.filter(s => s.level === 'high' && !s.allowed && RULES[s.measure].newSpot).length} high crease, facet and layer spots outside the allow-list (baseline: ${baseline.highSpots.length})`);
+    expect(scan.vertices).toBe(skin.position.length / 3); expect(scan.triangles).toBe(skin.index.length / 3);
+    const problems = compareBaseline(scan, baseline);
+    expect(problems, `\n${problems.slice(0, 12).join('\n')}${problems.length > 12 ? `\n... and ${problems.length - 12} more` : ''}\nSee them with HEAT=<scan.json> SOLID=1 shoot-body.mjs after \`node scripts/scan-skin.mjs --name=<step>\` (docs/CHECKS.md, "The skin scan").`).toEqual([]);
   });
   it('the same input gives the same bytes', () => {
     const again = skinMesh(frame);
