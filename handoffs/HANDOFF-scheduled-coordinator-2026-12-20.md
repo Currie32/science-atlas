@@ -5,7 +5,7 @@ For the next coordinator session, scheduled or with the owner, of the Science At
 ## Goal
 Keep making `#body` look like a real **average** adult man (owner, 18 Dec: ANSUR II means, "The face could look more human"), at every level grounded in real data, the skin see-through, before the chest organs. Standing plan: `frontend/src/lib/explorer/plans/whole-body/realism-loop.md`. Realism is decided from the data by the coordinator, never asked (owner, 19 Dec).
 
-## What this run did (lock taken 20 Dec 08:0x UTC; three steps, run rule 3)
+## What this run did (lock taken 20 Dec 08:02 UTC, released about 08:45; three steps, run rule 3)
 1. **h6, tidy the loose ends** (plan `plans/hosted/h6-tidy.md`), merge `bc89455`, live. The start hook makes `checks/logs` and unshallows a shallow clone; `shoot-body.mjs` resolves a relative out dir against the main checkout, retakes blank shots (exit 2 if one stays blank, `BLANK_KB` env), and `HIDEBRAIN=1` now also hides the engine's marker sprites (the brain's orange glow; checked by the coordinator on the solid `face` shot: gone). One bizygomatic test (the 1.0 cm one). New `docs/LOOSE-ENDS.md`; the handoff skill keeps it the single list. Flipped triangles on the skin counted: 17 of 39,126 (5 clearly), the largest on the forehead above the brows.
 2. **6s30, the head's breadth, part 1 only** (plan `plans/whole-body/6s30-head-breadth.md`, "Findings" and "Coordinator's decision" at its end), merge `01eca9c`. The dome is 16.82 cm wide against the survey's 15.43; the brain and side coverings at their source means are 1.28 cm over (about 2.3 times their combined spread), so the brain must narrow. Decided from the data (coordinator): narrow the brain in its width only (`Cz` in `kit/brain.js`, both levels), least squares over the two sources with a spread: brain 12.8 cm (xiang about -2 SD), parietal bone at the side 0.56 cm (thulung about -1.3 SD), skin about 15.55. A uniform scale was rejected (brain too short and too small). Planned as **6s34** (`plans/whole-body/6s34-brain-width.md`), queued before 6s30 part 2.
 3. **6s33, review against real figures from papers** (plan `plans/whole-body/6s33-reference-review.md`), merge `04e8d26`, live. `src/knowledge/references/body-photos.json` (20 figures, 8 Crossref-checked open-access papers), `scripts/fetch-references.mjs`, `scripts/compare-references.mjs` (`compare`, `views`, `grid regions`, `grid ba`), usage in `docs/CHECKS.md` section 8b. The realism review (realism-loop step 2) and the `explorer-step` worker's self-check before reporting now use them. Route from the cloud: PMC article pages answer with a captcha, so figure names come from `www.ebi.ac.uk` full-text XML (or `eutils.ncbi.nlm.nih.gov`) and the images from `pmc-oa-opendata.s3.amazonaws.com`; author manuscripts have no images there.
@@ -21,7 +21,7 @@ Keep making `#body` look like a real **average** adult man (owner, 18 Dec: ANSUR
 - Pushed `main` once at `3a9009a` (h6-tidy and p6-s33 live). Deploy: see the last line of this section.
 - Body package unchanged (`body.c14e497c1a`, skin 39,126 triangles of 40,000).
 - Tracker queue (top): `p6-s34`, `p6-s30` (part 2), `p6-s31`, `p6-s29`, `p6-real`. No open questions.
-- Deploy of `3a9009a`: DEPLOY_LINE
+- Deploy of `3a9009a`: Action run 50602703456 green (build, deploy, live check of every place).
 
 ## Running right now
 Nothing: no subagent, dev server or Chrome. The lock file is set to `free` in the last push.
