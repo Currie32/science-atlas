@@ -429,10 +429,10 @@
     "thigh"
    ],
    "crop": [
-    0.02,
-    0.52,
-    0.25,
-    0.42
+    0.03,
+    0.545,
+    0.222,
+    0.385
    ],
    "ourFrame": [
     0.5,
@@ -460,10 +460,10 @@
     "thigh"
    ],
    "crop": [
-    0.54,
-    0.52,
-    0.25,
-    0.42
+    0.552,
+    0.545,
+    0.243,
+    0.385
    ],
    "ourFrame": [
     0.5,
@@ -566,10 +566,10 @@
    "lookFor": "the proportions and the soft form of an average adult face; low resolution (about 100 px wide): not for fine detail",
    "shootView": "face",
    "crop": [
-    0.32,
-    0.68,
     0.36,
-    0.15
+    0.66,
+    0.28,
+    0.17
    ],
    "ourFrame": [
     0.5,
@@ -590,10 +590,10 @@
    "lookFor": "the average adult profile: nose, lips, chin; the picture is cut off behind the ear; low resolution",
    "shootView": "profile",
    "crop": [
-    0.32,
+    0.38,
     0.83,
-    0.36,
-    0.16
+    0.27,
+    0.165
    ],
    "ourFrame": [
     0.5,
@@ -740,16 +740,16 @@
    "lookFor": "the skin over the knuckles and between the fingers of a man's hand: creases, tendons, how the fingers join the back; ignore the right panel (the offender's blurred hand); it is a right hand and ours is left, so the reference is mirrored",
    "shootView": "handrefback",
    "flip": true,
+   "ourFrame": [
+    0.5,
+    0,
+    1
+   ],
    "crop": [
     0,
     0,
     0.5,
     0.83
-   ],
-   "ourFrame": [
-    0.5,
-    0,
-    1
    ]
   }
  ]
