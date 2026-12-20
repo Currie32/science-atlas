@@ -159,7 +159,7 @@ const FACE_MASS = [
   [-8.55, F_STO - 0.8, 1.2, 0.8, 0.72, 0.7, 0.9],           // the lower lip, its sides: less full, turning back toward the corner of the mouth
   [-8.25, F_CHIN + 1.95, 0, 1.4, 1.65, 1.55, 1.2],             // the chin (the soft tissue over the bony chin): a rounded pad narrower than the jaw (6s27)
   [-5.6, F_CHIN + 1.2, 0, 2.6, 1.4, 2.2, 2.2],                // the floor of the mouth under the jaw: the skin from the chin back to the neck, not a hollow behind the chin
-  [-2.3, 166.1, 3.0, 4.2, 3.5, 3.9, 2.0],                      // the temporalis (6s28, shape: no source gives its thickness): a broad flat lobe in the temple, behind the orbit and above the arch (it stays under y 163 in the cheekbone's breadth), so that the head's outline runs from the arch up to the dome in one curve, not a plateau and a shoulder
+  [-2.3, 166.3, 2.4, 4.5, 3.7, 4.5, 2.0],                      // the temporalis (6s28, shape: no source gives its thickness): a broad flat lobe in the temple, behind the orbit and above the arch (it stays under y 163 in the cheekbone's breadth), so that the head's outline runs from the arch up to the dome in one curve, not a plateau and a shoulder
   [-2.4, 157.4, 4.2, 2.6, 2.4, 1.5, 1.6],                      // the cheek (6s28, shape): the soft fullness over the buccal fat and the masseter, under the cheekbone and behind the nasolabial fold (z 4.2 and more at the middle: never near the nose)
   [3.65, 158.12, 0, 3.6, 3.4, 4.2, 3.0],                       // the muscles of the nape (reach x0 + 6.8: it was x0 + 8.2 but cut at x0 + 5 by a gate, which made a wall; the gate is now x0 + 12)
 ];
