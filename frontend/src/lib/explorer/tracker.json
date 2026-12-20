@@ -336,7 +336,7 @@
       "title": "The brain’s width reconciled with the head (6s34)",
       "plan": "plans/whole-body/6s34-brain-width.md",
       "summary": "6s30 part 1 (20 Dec): the brain and its coverings at their source means are 1.28 cm wider than the survey’s head. Settled from the data: the brain narrowed to 12.8 cm (its width only, at both levels, so zooming stays continuous) and the side bone to 0.56 cm, each within its source’s spread; then 6s30 part 2 fits the skin to 15.43 cm.",
-      "step": "merged",
+      "step": "live",
       "activity": "Brain narrowed to 12.8 cm (xiang mean less about 2 SD), parietal bone at the side 0.56 cm; head dome 1.04 cm narrower (15.76 cm, survey 15.43; 6s30 part 2 fits the rest)",
       "updated": "20 Dec 2026"
     },
@@ -345,7 +345,7 @@
       "title": "The head’s breadth from the data (6s30)",
       "plan": "plans/whole-body/6s30-head-breadth.md",
       "summary": "Owner 19 Dec: realistic, grounded in real data. The dome is 16.7 cm wide (brain plus sourced coverings) against the survey’s 15.43 cm: the skin follows the survey, the brain, skull and scalp are reconciled with it from sources, so the head no longer looks like a bulb over the face. Part 1 done 20 Dec (findings in the plan); part 2 waits for 6s34.",
-      "step": "merged",
+      "step": "live",
       "activity": "Head 15.65 cm wide above the ears (survey 15.43; the sourced brain and coverings alone 15.56): head fit capped at the survey, temporalis flatter; bizygomatic 14.64",
       "updated": "20 Dec 2026"
     },
@@ -354,7 +354,7 @@
       "title": "One check for the whole skin (6s31)",
       "plan": "plans/whole-body/6s31-skin-scan.md",
       "summary": "Owner 20 Dec: seams, ledges, creases, facets and specks were found one review at a time. One scan of the whole skin on every body step, with heat shots and a baseline test, proved on five old faults it must find.",
-      "step": "merged",
+      "step": "live",
       "activity": "Whole-skin scan (facet, crease, edge, flipped, layer) by region with an allow-list of real features; a test against a baseline catches 4 of 5 old faults (not the 6s15 hips ledge); HEAT shots",
       "updated": "20 Dec 2026"
     }
