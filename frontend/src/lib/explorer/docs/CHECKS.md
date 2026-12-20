@@ -132,6 +132,24 @@ LAYERS=healthy,alzheimers,side gtimeout 1500 npx -y node@22 scripts/shoot-steps.
 
   It prints, per picture, the share of pixels that differ (a pixel counts when a colour channel differs by more than 24 of 255). A shared-generator change should differ by well under 1 percent (the nucleus extraction stayed under 0.15 percent).
 
+## 8b. Reference photos and review grids (step 6s33)
+
+The whole-body reviews compare our shots with figures from open-access papers: healthy adults in standard views, and 3D renders of the average face. The repo keeps only the list, `src/knowledge/references/body-photos.json` (each entry: its source in `sources.json`, PMC id, figure, panel, region, view, who, licence, what to look for and what to ignore, the matching `shoot-body.mjs` view). The pictures are fetched at review time into the git-ignored `.claude/worktrees/checks/refs/` and are **for looking only**: never committed, hosted, traced, measured for geometry or used as a mesh. Size and fullness come from the numbers in `figures/body.json`, not from one person in one photo.
+
+```bash
+npx -y node@22 scripts/fetch-references.mjs [id,id]     # fetches every entry into checks/refs/<id>.<ext>; a second run says "cached"; a failure says why
+npx -y node@22 scripts/compare-references.mjs views      # prints the two shoot-body.mjs commands (see-through prefix r, solid prefix s) for the views the list needs
+npx -y node@22 scripts/compare-references.mjs compare <shotDir> [--prefix=r] [--solid=s] [--out=<dir>] [--ids=a,b]
+npx -y node@22 scripts/compare-references.mjs grid regions <shotDir> [--prefix=r] [--regions=belly,chest] [--out=<dir>]
+npx -y node@22 scripts/compare-references.mjs grid ba <beforeDir> <afterDir> --regions=belly,chest [--prefix=r] [--solid=s] [--views=a,b] [--out=<dir>]
+```
+
+- **Route** (the cloud's PMC article pages answer with a captcha): the figure's file name comes from the article's full-text XML (`www.ebi.ac.uk` Europe PMC, else `eutils.ncbi.nlm.nih.gov`), the image from the PMC Open Access dataset on AWS (`pmc-oa-opendata.s3.amazonaws.com`). Author manuscripts have no images there, so they cannot be used from the cloud (the first seed, PMC4293313, is one). Hosts: `docs/CLOUD.md`.
+- `compare` writes one picture per entry, `<shotDir>/ref/<region>-<id>.png`: our shot (see-through, then solid) and the reference cut to the same region and scaled to the same height, the citation under the reference (`<source> fig <n> (<panel>), <licence>`), then who it shows and what to look for. It needs the entry's `shootView` shot in `<shotDir>` (`<prefix>-<view>.png`); a missing one is skipped and said. The entry's `ourFrame` (centre x, top y, height, as fractions of our shot) or `ourCrop` picks the part of our shot that matches the photo's frame; `crop` picks the panel of the figure; `flip` mirrors a right hand to our left one.
+- `grid regions` makes one image per region (`<shotDir>/grid/<region>.png`; 4 columns of 440 px cells, the view named under each; more than 12 views go to `<region>-2.png`), using the `viewRegions` of the list (the shoot views grouped by the review's regions). `grid ba` makes, per region, each view as before | after, the see-through row above the solid row (cells 380 px wide, 2 views a row), from two shot folders with the same view names: `<afterDir>/grid/ba-<region>.png`. Both take the heavy-job lock and use the headless Chrome the shoot scripts use (a canvas), no package.
+- Shots for a before/after: shoot the "before" views from `main`'s server and the "after" views from the step's server, the same `VIEWS=` and prefixes, into two folders.
+- To add a reference: find the figure in an open-access paper (`FIG:` search in Europe PMC, `OPEN_ACCESS:y`), look at it, check the DOI on Crossref and add the paper to `sources.json`, then the entry. Keep it only if it shows a healthy adult (no disease, deformity, surgery result or child) in a known view.
+
 ## 9. Zoom frames
 
 Mid-flight frames are hard to get (see Gotchas), so the usual test is: the parent's close-up on the anchor next to the child's arrival.

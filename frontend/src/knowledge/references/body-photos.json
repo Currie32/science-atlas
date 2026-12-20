@@ -14,6 +14,7 @@
   "shootView": "the view name in scripts/shoot-body.mjs that looks from the same direction",
   "alsoShows": "other regions that are in the picture (smaller or less sharp)",
   "crop": "[x, y, w, h] as fractions of the figure image: the part of the figure to use (a panel)",
+  "viewRegions": "the shoot-body.mjs views grouped by region (the region grids use them; a view may be in two regions)",
   "flip": "true when the picture is mirrored to match our left-sided hand or leg",
   "ourCrop": "[x, y, w, h] as fractions of our shot: the part of our picture that frames the same region as the reference"
  },
@@ -35,6 +36,171 @@
   "ankle and foot",
   "whole body"
  ],
+ "viewRegions": {
+  "head and face": [
+   "face",
+   "profile",
+   "profiler",
+   "face3q",
+   "face3qr",
+   "facebelow",
+   "earclose",
+   "faceclose",
+   "profileclose",
+   "faceside3q",
+   "eyeclose",
+   "eyeclose3q",
+   "nostril",
+   "nostrilside",
+   "mouthclose",
+   "jaw3q",
+   "temple",
+   "cheek",
+   "headback",
+   "headtop",
+   "headsider",
+   "headback3q",
+   "headfront3q",
+   "headfront3qr",
+   "headback3qr",
+   "headbackhigh"
+  ],
+  "neck": [
+   "neckbase",
+   "neckclose",
+   "neckside",
+   "nape"
+  ],
+  "shoulders": [
+   "shoulder",
+   "shoulderfront",
+   "shoulderfront3q",
+   "shoulderside",
+   "shoulderback",
+   "axilla"
+  ],
+  "upper arm": [
+   "armfront",
+   "armside",
+   "armback"
+  ],
+  "elbow": [
+   "elbowback",
+   "elbowinner",
+   "elbowinnerb",
+   "elbowfront",
+   "elbowclose",
+   "elbowclosel"
+  ],
+  "forearm": [
+   "wristfront",
+   "wristback",
+   "wristinner",
+   "elbowclose",
+   "elbowclosel"
+  ],
+  "wrist and hand": [
+   "hand",
+   "handrefback",
+   "handback",
+   "handpalm",
+   "handthumb",
+   "handpinky",
+   "handtips",
+   "handclose",
+   "handbackc",
+   "thumbtip",
+   "wristfront",
+   "wristback",
+   "wristinner"
+  ],
+  "chest": [
+   "chest",
+   "sideclose",
+   "chest3q",
+   "chest3qb",
+   "chestl",
+   "chestr"
+  ],
+  "belly": [
+   "abdomen",
+   "bellyside",
+   "bellyprofile",
+   "navelclose"
+  ],
+  "back": [
+   "back",
+   "backclose",
+   "backlow",
+   "backrakeup",
+   "backrake3q"
+  ],
+  "hips and buttocks": [
+   "hips",
+   "buttockclose",
+   "buttockrake",
+   "hipsclose",
+   "flank",
+   "flankb",
+   "flankf",
+   "crotchup",
+   "crotchupb",
+   "crotchside",
+   "crotchlow"
+  ],
+  "thigh": [
+   "thighfront",
+   "thighside",
+   "thighback"
+  ],
+  "knee": [
+   "kneefront",
+   "kneeside",
+   "kneeback",
+   "kneeinner",
+   "kneeinnerb"
+  ],
+  "calf": [
+   "calfside",
+   "calfback",
+   "leg3q",
+   "leg3qb",
+   "legside",
+   "legfront"
+  ],
+  "ankle and foot": [
+   "foottop",
+   "footinner",
+   "footouter",
+   "footfront",
+   "footback",
+   "footarch",
+   "footarchb",
+   "footarchc",
+   "instep",
+   "toeclose",
+   "heelclose",
+   "ankleouter",
+   "footside3q",
+   "toetopc",
+   "toefront",
+   "toeouter"
+  ],
+  "whole body": [
+   "front",
+   "back",
+   "side",
+   "side3q",
+   "back3q",
+   "sider",
+   "front3qr",
+   "back3ql",
+   "ownerside",
+   "refFront",
+   "refBack",
+   "refSide"
+  ]
+ },
  "entries": [
   {
    "id": "trovato-2022-f2a",
@@ -44,7 +210,7 @@
    "panel": "A",
    "region": "whole body",
    "view": "front",
-   "who": "man, young adult (the sample is 50 men and 50 women, 18 to 30 y, healthy), lean build; mean male height 175 cm",
+   "who": "man, young adult (the sample is 50 men and 50 women, mean age 23 y, healthy volunteers), lean build; mean male height 175 cm",
    "licence": "CC BY",
    "lookFor": "the outline from the front: shoulders, flanks, knees, calves; ignore the landmark lines and labels drawn on him and the black bar over the face",
    "shootView": "refFront",
@@ -65,6 +231,11 @@
     0,
     0.405,
     1
+   ],
+   "ourFrame": [
+    0.5,
+    0.092,
+    0.833
    ]
   },
   {
@@ -93,6 +264,11 @@
     0,
     0.25,
     1
+   ],
+   "ourFrame": [
+    0.5,
+    0.092,
+    0.833
    ]
   },
   {
@@ -122,6 +298,11 @@
     0,
     0.35,
     1
+   ],
+   "ourFrame": [
+    0.5,
+    0.092,
+    0.833
    ]
   },
   {
@@ -132,7 +313,7 @@
    "panel": "left",
    "region": "whole body",
    "view": "left",
-   "who": "man, young amateur football player, lean to athletic",
+   "who": "man, young amateur football player (the sample is healthy young men, mean BMI about 22), lean to athletic",
    "licence": "CC BY",
    "lookFor": "the side view in shorts without a shirt: chest, belly, back curve, arm hanging; ignore the red lines and letters, and the black box over the face",
    "shootView": "refSide",
@@ -152,6 +333,11 @@
     0,
     0.34,
     1
+   ],
+   "ourFrame": [
+    0.5,
+    0.092,
+    0.833
    ]
   },
   {
@@ -162,7 +348,7 @@
    "panel": "middle",
    "region": "whole body",
    "view": "back",
-   "who": "man, young amateur football player, lean to athletic",
+   "who": "man, young amateur football player (the sample is healthy young men, mean BMI about 22), lean to athletic",
    "licence": "CC BY",
    "lookFor": "the upper back in shorts without a shirt: shoulder blades, the spine, the neck from behind; ignore the red line",
    "shootView": "refBack",
@@ -180,6 +366,11 @@
     0,
     0.34,
     1
+   ],
+   "ourFrame": [
+    0.5,
+    0.092,
+    0.833
    ]
   },
   {
@@ -190,7 +381,7 @@
    "panel": "right",
    "region": "whole body",
    "view": "front",
-   "who": "man, young amateur football player, lean to athletic",
+   "who": "man, young amateur football player (the sample is healthy young men, mean BMI about 22), lean to athletic",
    "licence": "CC BY",
    "lookFor": "the front in shorts without a shirt: collarbones, chest, belly, hanging arms, knees; ignore the red dots and the black box over the face",
    "shootView": "refFront",
@@ -211,6 +402,11 @@
     0,
     0.34,
     1
+   ],
+   "ourFrame": [
+    0.5,
+    0.092,
+    0.833
    ]
   },
   {
@@ -221,7 +417,7 @@
    "panel": "bottom row, left",
    "region": "whole body",
    "view": "front",
-   "who": "average male body shape of the authors' scan sample (a statistical model: young adults, mixed build), a smooth 3D surface, no hair or skin detail",
+   "who": "average male body shape of the authors' scan sample (a statistical model fitted to 3D scans of 397 volunteers aged 18 to 45, mixed build), a smooth 3D surface, no hair or skin detail",
    "licence": "CC BY",
    "lookFor": "the proportions and the soft fullness of an average man (belly, hips, thighs); the surface is smooth and the picture is small: do not judge skin detail",
    "shootView": "refFront",
@@ -237,6 +433,11 @@
     0.52,
     0.25,
     0.42
+   ],
+   "ourFrame": [
+    0.5,
+    0.092,
+    0.833
    ]
   },
   {
@@ -263,6 +464,11 @@
     0.52,
     0.25,
     0.42
+   ],
+   "ourFrame": [
+    0.5,
+    0.092,
+    0.833
    ]
   },
   {
@@ -281,10 +487,15 @@
     "neck"
    ],
    "crop": [
-    0.375,
+    0.38,
+    0.012,
+    0.26,
+    0.975
+   ],
+   "ourFrame": [
+    0.5,
     0,
-    0.27,
-    1
+    0.84
    ]
   },
   {
@@ -303,10 +514,15 @@
     "neck"
    ],
    "crop": [
+    0.01,
+    0.012,
+    0.35,
+    0.975
+   ],
+   "ourFrame": [
+    0.5,
     0,
-    0,
-    0.37,
-    1
+    0.92
    ]
   },
   {
@@ -326,10 +542,15 @@
    ],
    "flip": false,
    "crop": [
-    0.64,
+    0.65,
+    0.012,
+    0.34,
+    0.975
+   ],
+   "ourFrame": [
+    0.5,
     0,
-    0.36,
-    1
+    0.92
    ]
   },
   {
@@ -349,6 +570,11 @@
     0.68,
     0.36,
     0.15
+   ],
+   "ourFrame": [
+    0.5,
+    0,
+    0.84
    ]
   },
   {
@@ -368,6 +594,11 @@
     0.83,
     0.36,
     0.16
+   ],
+   "ourFrame": [
+    0.5,
+    0,
+    0.92
    ]
   },
   {
@@ -387,6 +618,11 @@
     0,
     0.32,
     0.5
+   ],
+   "ourFrame": [
+    0.5,
+    0,
+    1
    ]
   },
   {
@@ -406,6 +642,11 @@
     0.52,
     0.32,
     0.48
+   ],
+   "ourFrame": [
+    0.5,
+    0,
+    1
    ]
   },
   {
@@ -419,7 +660,12 @@
    "who": "normal adult navel from a study of 411 adults in Kenya (dark skin, sex not stated for this picture)",
    "licence": "CC BY-NC-ND",
    "lookFor": "a vertical navel in the surrounding skin: how deep the pit is, how the skin folds in around it, the faint line of hair below; look at the shape, not the skin colour",
-   "shootView": "navelclose"
+   "shootView": "navelclose",
+   "ourFrame": [
+    0.5,
+    0,
+    1
+   ]
   },
   {
    "id": "fofung-2025-f7",
@@ -432,7 +678,12 @@
    "who": "normal adult navel from the same study (dark skin, sex not stated for this picture)",
    "licence": "CC BY-NC-ND",
    "lookFor": "an oval navel with smooth margins: the dark depth of the pit and the soft rim; look at the shape, not the skin colour",
-   "shootView": "navelclose"
+   "shootView": "navelclose",
+   "ourFrame": [
+    0.5,
+    0,
+    1
+   ]
   },
   {
    "id": "fofung-2025-f8",
@@ -445,7 +696,12 @@
    "who": "normal adult navel from the same study (dark skin, sex not stated for this picture)",
    "licence": "CC BY-NC-ND",
    "lookFor": "a horizontal navel: a shallow slit wider than tall with crisp upper and lower lips; look at the shape, not the skin colour",
-   "shootView": "navelclose"
+   "shootView": "navelclose",
+   "ourFrame": [
+    0.5,
+    0,
+    1
+   ]
   },
   {
    "id": "black-2013-f2",
@@ -458,11 +714,16 @@
    "who": "woman, adult, left hand, back of the hand on a grid frame (the nevus in the picture is a mole, ignore it)",
    "licence": "CC BY-NC",
    "lookFor": "the back of a hand: knuckle line, finger taper, the tendons and veins on the back, nails; a woman's, so slimmer than ours; ignore the scale bars and the frame; the wrist is out of the picture at the top",
-   "shootView": "handbackc",
+   "shootView": "handrefback",
    "crop": [
     0.18,
     0,
     0.64,
+    1
+   ],
+   "ourFrame": [
+    0.5,
+    0,
     1
    ]
   },
@@ -477,13 +738,18 @@
    "who": "man, middle-aged, light skin, right hand (the picture is enhanced to greyscale)",
    "licence": "CC BY-NC",
    "lookFor": "the skin over the knuckles and between the fingers of a man's hand: creases, tendons, how the fingers join the back; ignore the right panel (the offender's blurred hand); it is a right hand and ours is left, so the reference is mirrored",
-   "shootView": "handbackc",
+   "shootView": "handrefback",
    "flip": true,
    "crop": [
     0,
     0,
     0.5,
     0.83
+   ],
+   "ourFrame": [
+    0.5,
+    0,
+    1
    ]
   }
  ]

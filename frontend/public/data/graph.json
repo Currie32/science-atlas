@@ -396,6 +396,27 @@
    "verified": "2026-11-12"
   },
   {
+   "id": "source:black-2013",
+   "kind": "source",
+   "label": "Black S et al. (2013) The incidence and position of melanocytic nevi for the purposes of forensic image comparison",
+   "type": "article",
+   "authors": [
+    "Black S",
+    "MacDonald-McMillan B",
+    "Mallett X",
+    "Rynn C",
+    "Jackson G"
+   ],
+   "title": "The incidence and position of melanocytic nevi for the purposes of forensic image comparison",
+   "container": "International Journal of Legal Medicine",
+   "year": 2013,
+   "volume": "128",
+   "pages": "535-543",
+   "doi": "10.1007/s00414-013-0821-z",
+   "url": "https://doi.org/10.1007/s00414-013-0821-z",
+   "verified": "2026-12-20"
+  },
+  {
    "id": "source:boisvert-2007",
    "kind": "source",
    "label": "Boisvert FM et al. (2007) The multifunctional nucleolus",
@@ -1108,6 +1129,25 @@
    "verified": "2026-11-25"
   },
   {
+   "id": "source:fofung-2025",
+   "kind": "source",
+   "label": "Fofung SK et al. (2025) Defining Umbilical Norms in Kenya: A Morphometric Analysis of 411 Adults",
+   "type": "article",
+   "authors": [
+    "Fofung SK",
+    "Wabwire B",
+    "Wanjeri JK"
+   ],
+   "title": "Defining Umbilical Norms in Kenya: A Morphometric Analysis of 411 Adults",
+   "container": "Plastic and Reconstructive Surgery - Global Open",
+   "year": 2025,
+   "volume": "13",
+   "pages": "e7274",
+   "doi": "10.1097/gox.0000000000007274",
+   "url": "https://doi.org/10.1097/gox.0000000000007274",
+   "verified": "2026-12-20"
+  },
+  {
    "id": "source:franklin-gosling-1953",
    "kind": "source",
    "label": "Franklin RE et al. (1953) Molecular Configuration in Sodium Thymonucleate",
@@ -1318,6 +1358,24 @@
    "doi": "10.1084/jem.41.4.439",
    "url": "https://doi.org/10.1084/jem.41.4.439",
    "verified": "2026-11-10"
+  },
+  {
+   "id": "source:graham-2022",
+   "kind": "source",
+   "label": "Graham KA et al. (2022) Ideal Male Umbilicus: An Observational Study of Surface Anatomy and Introduction to the SHAPE Classification",
+   "type": "article",
+   "authors": [
+    "Graham KA",
+    "Livingston RJ"
+   ],
+   "title": "Ideal Male Umbilicus: An Observational Study of Surface Anatomy and Introduction to the SHAPE Classification",
+   "container": "Aesthetic Plastic Surgery",
+   "year": 2022,
+   "volume": "46",
+   "pages": "2333-2341",
+   "doi": "10.1007/s00266-022-02798-7",
+   "url": "https://doi.org/10.1007/s00266-022-02798-7",
+   "verified": "2026-12-20"
   },
   {
    "id": "source:gruenbaum-foisner-2015",
@@ -1739,6 +1797,33 @@
    "verified": "2026-11-25"
   },
   {
+   "id": "source:kesterke-2016",
+   "kind": "source",
+   "label": "Kesterke MJ et al. (2016) Using the 3D Facial Norms Database to investigate craniofacial sexual dimorphism in healthy children, adolescents, and adults",
+   "type": "article",
+   "authors": [
+    "Kesterke MJ",
+    "Raffensperger ZD",
+    "Heike CL",
+    "Cunningham ML",
+    "Hecht JT",
+    "Kau CH",
+    "Nidey NL",
+    "Moreno LM",
+    "Wehby GL",
+    "Marazita ML",
+    "Weinberg SM"
+   ],
+   "title": "Using the 3D Facial Norms Database to investigate craniofacial sexual dimorphism in healthy children, adolescents, and adults",
+   "container": "Biology of Sex Differences",
+   "year": 2016,
+   "volume": "7",
+   "pages": "23",
+   "doi": "10.1186/s13293-016-0076-8",
+   "url": "https://doi.org/10.1186/s13293-016-0076-8",
+   "verified": "2026-12-20"
+  },
+  {
    "id": "source:ko-2004",
    "kind": "source",
    "label": "Ko HY et al. (2004) Gross quantitative measurements of spinal cord segments in human",
@@ -1996,6 +2081,28 @@
    "verified": "2026-11-29"
   },
   {
+   "id": "source:maalin-2020",
+   "kind": "source",
+   "label": "Maalin N et al. (2020) Beyond BMI for self-estimates of body size and shape: A new method for developing stimuli correctly calibrated for body composition",
+   "type": "article",
+   "authors": [
+    "Maalin N",
+    "Mohamed S",
+    "Kramer RSS",
+    "Cornelissen PL",
+    "Martin D",
+    "Tovée MJ"
+   ],
+   "title": "Beyond BMI for self-estimates of body size and shape: A new method for developing stimuli correctly calibrated for body composition",
+   "container": "Behavior Research Methods",
+   "year": 2020,
+   "volume": "53",
+   "pages": "1308-1321",
+   "doi": "10.3758/s13428-020-01494-1",
+   "url": "https://doi.org/10.3758/s13428-020-01494-1",
+   "verified": "2026-12-20"
+  },
+  {
    "id": "source:malenka-bear-2004",
    "kind": "source",
    "label": "Malenka RC et al. (2004) LTP and LTD",
@@ -2029,6 +2136,32 @@
    "doi": "10.1016/j.bbamcr.2006.04.006",
    "url": "https://doi.org/10.1016/j.bbamcr.2006.04.006",
    "verified": "2026-11-28"
+  },
+  {
+   "id": "source:marcolin-2026",
+   "kind": "source",
+   "label": "Marcolin F et al. (2026) 3D Facial Normotypes for Maxillofacial Surgical Planning",
+   "type": "article",
+   "authors": [
+    "Marcolin F",
+    "Gugliotta Y",
+    "La Rosa A",
+    "Moschella M",
+    "Tommolini A",
+    "Vezzetti E",
+    "Roccia F",
+    "Ferretti F",
+    "Olivetti EC",
+    "Ramieri G"
+   ],
+   "title": "3D Facial Normotypes for Maxillofacial Surgical Planning",
+   "container": "Journal of Clinical Medicine",
+   "year": 2026,
+   "volume": "15",
+   "pages": "7518",
+   "doi": "10.3390/jcm15197518",
+   "url": "https://doi.org/10.3390/jcm15197518",
+   "verified": "2026-12-20"
   },
   {
    "id": "source:megias-2001",
@@ -2720,6 +2853,27 @@
    "verified": "2026-11-10"
   },
   {
+   "id": "source:snodgrass-2021",
+   "kind": "source",
+   "label": "Snodgrass SJ et al. (2021) Relationship between Posture and Non-Contact Lower Limb Injury in Young Male Amateur Football Players: A Prospective Cohort Study",
+   "type": "article",
+   "authors": [
+    "Snodgrass SJ",
+    "Ryan KE",
+    "Miller A",
+    "James D",
+    "Callister R"
+   ],
+   "title": "Relationship between Posture and Non-Contact Lower Limb Injury in Young Male Amateur Football Players: A Prospective Cohort Study",
+   "container": "International Journal of Environmental Research and Public Health",
+   "year": 2021,
+   "volume": "18",
+   "pages": "6424",
+   "doi": "10.3390/ijerph18126424",
+   "url": "https://doi.org/10.3390/ijerph18126424",
+   "verified": "2026-12-20"
+  },
+  {
    "id": "source:snyder-2005",
    "kind": "source",
    "label": "Snyder EM et al. (2005) Regulation of NMDA receptor trafficking by amyloid-β",
@@ -2987,6 +3141,29 @@
    "doi": "10.1124/pr.109.002451",
    "url": "https://doi.org/10.1124/pr.109.002451",
    "verified": "2026-11-11"
+  },
+  {
+   "id": "source:trovato-2022",
+   "kind": "source",
+   "label": "Trovato B et al. (2022) Postural Evaluation in Young Healthy Adults through a Digital and Reproducible Method",
+   "type": "article",
+   "authors": [
+    "Trovato B",
+    "Roggio F",
+    "Sortino M",
+    "Zanghì M",
+    "Petrigna L",
+    "Giuffrida R",
+    "Musumeci G"
+   ],
+   "title": "Postural Evaluation in Young Healthy Adults through a Digital and Reproducible Method",
+   "container": "Journal of Functional Morphology and Kinesiology",
+   "year": 2022,
+   "volume": "7",
+   "pages": "98",
+   "doi": "10.3390/jfmk7040098",
+   "url": "https://doi.org/10.3390/jfmk7040098",
+   "verified": "2026-12-20"
   },
   {
    "id": "source:turgay-2017",

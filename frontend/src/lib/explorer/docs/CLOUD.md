@@ -3,7 +3,7 @@
 All development runs in hosted sessions on claude.ai/code, on a fresh clone of the public repo, with nothing needed from the owner's computer (owner, 13 December 2026; [DECISIONS.md](DECISIONS.md)). One **Opus coordinator** session plans, starts Sonnet `explorer-step` workers as subagents inside its own machine (one worktree and port each, 2 to 3 in parallel), reviews their shots, merges into `main` and pushes `main`. A GitHub Action deploys; the tracker is a page on the site; handoffs are committed files. The plan is `plans/PLAN-hosted.md`; the trial that proved the machine is `reports/m5-trial.md`.
 
 ## Environment settings (the owner sets these on claude.ai/code; they are not in the repo)
-- Network: "Limited", package managers on, plus `api.crossref.org`, `www.ebi.ac.uk` and `science-atlas-32.web.app`.
+- Network: "Limited", package managers on, plus `api.crossref.org`, `www.ebi.ac.uk`, `eutils.ncbi.nlm.nih.gov`, `pmc-oa-opendata.s3.amazonaws.com` and `science-atlas-32.web.app` (the hosts that answered from the cloud on 20 December 2026; the paper hosts the owner added on 15 December, and the reference photos of step 6s33, use them). Hosts that do not help: `pmc.ncbi.nlm.nih.gov`, `www.ncbi.nlm.nih.gov/pmc` and `cdn.ncbi.nlm.nih.gov` answer 200 but serve a reCAPTCHA page instead of an article or a figure (the PMC article pages captcha the cloud); `europepmc.org` and `doi.org` are refused (403 from the proxy). Full texts and figure file names come from `www.ebi.ac.uk` (`europepmc/webservices/rest/<PMCID>/fullTextXML`, or the REST search) or `eutils.ncbi.nlm.nih.gov` (`efetch.fcgi?db=pmc&id=<number>`); figure images come from the PMC Open Access dataset on AWS (`pmc-oa-opendata.s3.amazonaws.com/<PMCID>.<version>/<file>`), which has no images for author manuscripts (`scripts/fetch-references.mjs` says so per entry).
 - Env vars: `CHROME=/usr/bin/google-chrome`, `BASH_MAX_TIMEOUT_MS=1800000`.
 - No secrets there (environment variables are readable by anyone using the environment). The Firebase deploy key is the GitHub secret `FIREBASE_SERVICE_ACCOUNT_SCIENCE_ATLAS_32`, already set on 13 December.
 - Node 22 and Chrome are preinstalled in the image.
@@ -15,6 +15,8 @@ All development runs in hosted sessions on claude.ai/code, on a fresh clone of t
    ```
    api.crossref.org
    www.ebi.ac.uk
+   eutils.ncbi.nlm.nih.gov
+   pmc-oa-opendata.s3.amazonaws.com
    science-atlas-32.web.app
    ```
 4. **Environment variables**, one per line:
