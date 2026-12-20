@@ -36,5 +36,11 @@ You build ONE step of the Body Explorer. Your brief names three things: the step
 - Look at your own screenshots.
 - Do not start subagents of your own.
 
+## Before you report a body step (owner, 20 Dec 2026: fewer send-backs)
+When the step changes the body (its skin, kit or a body level), make these before the report, look at them, and fix what still looks wrong (one extra round of your own at most) before you report:
+- the **before/after grids** for the plan's regions: `npx -y node@22 scripts/compare-references.mjs grid ba <beforeDir> <afterDir> --regions=<the plan's regions>` (before shots from `main`'s server, after shots from yours, the same views and prefixes `r` see-through and `s` solid; `docs/CHECKS.md`, 8b);
+- the **reference compares** for those regions: `fetch-references.mjs`, then `compare-references.mjs compare <shotDir> --ids=<entries of the region>` (the list `src/knowledge/references/body-photos.json` says which entries belong to which region).
+In the report, link the grids and compares (absolute paths) and say, per region, how ours compares with its references (the entry ids), and what is still wrong. References are for looking only: never commit, trace or measure them.
+
 ## Report
 End with the report in the format of `docs/ADDING-A-LEVEL.md` ("Report format"): commits, files changed, what was built, tests, sources, ids, numbers, checks (exact lines), pins that moved, screenshot paths (absolute), and an honest verdict (what you could not determine, and anything in the docs or code that disagrees). Include anything you changed from the step plan.

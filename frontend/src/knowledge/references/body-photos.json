@@ -1,0 +1,756 @@
+{
+ "note": "The reference photos for the whole-body reviews (step 6s33, 20 December 2026). Each entry is a figure in an open-access paper (source = its id in sources.json). The repo keeps only this list: scripts/fetch-references.mjs fetches the figures into the git-ignored checks folder (refs/) at review time, scripts/compare-references.mjs puts them beside our shots. For looking only: never committed, hosted, traced, measured for geometry or used as a mesh. Size and fullness come from the numbers in figures/body.json (ANSUR II means), not from one person in one photo.",
+ "fields": {
+  "id": "unique name",
+  "source": "id in sources.json",
+  "pmcid": "PubMed Central id of the paper",
+  "figure": "figure number",
+  "panel": "panel or position in the figure",
+  "region": "one of the review regions: head and face, neck, shoulders, upper arm, elbow, forearm, wrist and hand, chest, belly, back, hips and buttocks, thigh, knee, calf, ankle and foot, whole body",
+  "view": "front, back, left, right, three-quarter, above, below (left and right are the body's own sides)",
+  "who": "sex, age group and build as the paper says",
+  "licence": "as the paper states it",
+  "lookFor": "what the picture is good for and what to ignore",
+  "shootView": "the view name in scripts/shoot-body.mjs that looks from the same direction",
+  "alsoShows": "other regions that are in the picture (smaller or less sharp)",
+  "crop": "[x, y, w, h] as fractions of the figure image: the part of the figure to use (a panel)",
+  "viewRegions": "the shoot-body.mjs views grouped by region (the region grids use them; a view may be in two regions)",
+  "flip": "true when the picture is mirrored to match our left-sided hand or leg",
+  "ourCrop": "[x, y, w, h] as fractions of our shot: the part of our picture that frames the same region as the reference"
+ },
+ "regions": [
+  "head and face",
+  "neck",
+  "shoulders",
+  "upper arm",
+  "elbow",
+  "forearm",
+  "wrist and hand",
+  "chest",
+  "belly",
+  "back",
+  "hips and buttocks",
+  "thigh",
+  "knee",
+  "calf",
+  "ankle and foot",
+  "whole body"
+ ],
+ "viewRegions": {
+  "head and face": [
+   "face",
+   "profile",
+   "profiler",
+   "face3q",
+   "face3qr",
+   "facebelow",
+   "earclose",
+   "faceclose",
+   "profileclose",
+   "faceside3q",
+   "eyeclose",
+   "eyeclose3q",
+   "nostril",
+   "nostrilside",
+   "mouthclose",
+   "jaw3q",
+   "temple",
+   "cheek",
+   "headback",
+   "headtop",
+   "headsider",
+   "headback3q",
+   "headfront3q",
+   "headfront3qr",
+   "headback3qr",
+   "headbackhigh"
+  ],
+  "neck": [
+   "neckbase",
+   "neckclose",
+   "neckside",
+   "nape"
+  ],
+  "shoulders": [
+   "shoulder",
+   "shoulderfront",
+   "shoulderfront3q",
+   "shoulderside",
+   "shoulderback",
+   "axilla"
+  ],
+  "upper arm": [
+   "armfront",
+   "armside",
+   "armback"
+  ],
+  "elbow": [
+   "elbowback",
+   "elbowinner",
+   "elbowinnerb",
+   "elbowfront",
+   "elbowclose",
+   "elbowclosel"
+  ],
+  "forearm": [
+   "wristfront",
+   "wristback",
+   "wristinner",
+   "elbowclose",
+   "elbowclosel"
+  ],
+  "wrist and hand": [
+   "hand",
+   "handrefback",
+   "handback",
+   "handpalm",
+   "handthumb",
+   "handpinky",
+   "handtips",
+   "handclose",
+   "handbackc",
+   "thumbtip",
+   "wristfront",
+   "wristback",
+   "wristinner"
+  ],
+  "chest": [
+   "chest",
+   "sideclose",
+   "chest3q",
+   "chest3qb",
+   "chestl",
+   "chestr"
+  ],
+  "belly": [
+   "abdomen",
+   "bellyside",
+   "bellyprofile",
+   "navelclose"
+  ],
+  "back": [
+   "back",
+   "backclose",
+   "backlow",
+   "backrakeup",
+   "backrake3q"
+  ],
+  "hips and buttocks": [
+   "hips",
+   "buttockclose",
+   "buttockrake",
+   "hipsclose",
+   "flank",
+   "flankb",
+   "flankf",
+   "crotchup",
+   "crotchupb",
+   "crotchside",
+   "crotchlow"
+  ],
+  "thigh": [
+   "thighfront",
+   "thighside",
+   "thighback"
+  ],
+  "knee": [
+   "kneefront",
+   "kneeside",
+   "kneeback",
+   "kneeinner",
+   "kneeinnerb"
+  ],
+  "calf": [
+   "calfside",
+   "calfback",
+   "leg3q",
+   "leg3qb",
+   "legside",
+   "legfront"
+  ],
+  "ankle and foot": [
+   "foottop",
+   "footinner",
+   "footouter",
+   "footfront",
+   "footback",
+   "footarch",
+   "footarchb",
+   "footarchc",
+   "instep",
+   "toeclose",
+   "heelclose",
+   "ankleouter",
+   "footside3q",
+   "toetopc",
+   "toefront",
+   "toeouter"
+  ],
+  "whole body": [
+   "front",
+   "back",
+   "side",
+   "side3q",
+   "back3q",
+   "sider",
+   "front3qr",
+   "back3ql",
+   "ownerside",
+   "refFront",
+   "refBack",
+   "refSide"
+  ]
+ },
+ "entries": [
+  {
+   "id": "trovato-2022-f2a",
+   "source": "trovato-2022",
+   "pmcid": "PMC9680464",
+   "figure": "2",
+   "panel": "A",
+   "region": "whole body",
+   "view": "front",
+   "who": "man, young adult (the sample is 50 men and 50 women, mean age 23 y, healthy volunteers), lean build; mean male height 175 cm",
+   "licence": "CC BY",
+   "lookFor": "the outline from the front: shoulders, flanks, knees, calves; ignore the landmark lines and labels drawn on him and the black bar over the face",
+   "shootView": "refFront",
+   "alsoShows": [
+    "shoulders",
+    "upper arm",
+    "forearm",
+    "chest",
+    "belly",
+    "hips and buttocks",
+    "thigh",
+    "knee",
+    "calf",
+    "ankle and foot"
+   ],
+   "crop": [
+    0,
+    0,
+    0.405,
+    1
+   ],
+   "ourFrame": [
+    0.5,
+    0.092,
+    0.833
+   ]
+  },
+  {
+   "id": "trovato-2022-f2b",
+   "source": "trovato-2022",
+   "pmcid": "PMC9680464",
+   "figure": "2",
+   "panel": "B",
+   "region": "whole body",
+   "view": "left",
+   "who": "man, young adult, lean build",
+   "licence": "CC BY",
+   "lookFor": "the outline from the side: the chest, the belly line, the curve of the back and buttock, the calf; ignore the landmark lines and labels",
+   "shootView": "refSide",
+   "alsoShows": [
+    "neck",
+    "back",
+    "hips and buttocks",
+    "thigh",
+    "knee",
+    "calf",
+    "ankle and foot"
+   ],
+   "crop": [
+    0.405,
+    0,
+    0.25,
+    1
+   ],
+   "ourFrame": [
+    0.5,
+    0.092,
+    0.833
+   ]
+  },
+  {
+   "id": "trovato-2022-f2c",
+   "source": "trovato-2022",
+   "pmcid": "PMC9680464",
+   "figure": "2",
+   "panel": "C",
+   "region": "whole body",
+   "view": "back",
+   "who": "man, young adult, lean build",
+   "licence": "CC BY",
+   "lookFor": "the back: shoulder blades, the spine groove, flanks, buttocks in briefs, back of the knee and calf; ignore the landmark lines and labels",
+   "shootView": "refBack",
+   "alsoShows": [
+    "neck",
+    "shoulders",
+    "back",
+    "hips and buttocks",
+    "thigh",
+    "knee",
+    "calf",
+    "ankle and foot"
+   ],
+   "crop": [
+    0.65,
+    0,
+    0.35,
+    1
+   ],
+   "ourFrame": [
+    0.5,
+    0.092,
+    0.833
+   ]
+  },
+  {
+   "id": "snodgrass-2021-f1a",
+   "source": "snodgrass-2021",
+   "pmcid": "PMC8296252",
+   "figure": "1",
+   "panel": "left",
+   "region": "whole body",
+   "view": "left",
+   "who": "man, young amateur football player (the sample is healthy young men, mean BMI about 22), lean to athletic",
+   "licence": "CC BY",
+   "lookFor": "the side view in shorts without a shirt: chest, belly, back curve, arm hanging; ignore the red lines and letters, and the black box over the face",
+   "shootView": "refSide",
+   "alsoShows": [
+    "neck",
+    "shoulders",
+    "upper arm",
+    "chest",
+    "belly",
+    "back",
+    "thigh",
+    "knee",
+    "calf"
+   ],
+   "crop": [
+    0,
+    0,
+    0.34,
+    1
+   ],
+   "ourFrame": [
+    0.5,
+    0.092,
+    0.833
+   ]
+  },
+  {
+   "id": "snodgrass-2021-f1b",
+   "source": "snodgrass-2021",
+   "pmcid": "PMC8296252",
+   "figure": "1",
+   "panel": "middle",
+   "region": "whole body",
+   "view": "back",
+   "who": "man, young amateur football player (the sample is healthy young men, mean BMI about 22), lean to athletic",
+   "licence": "CC BY",
+   "lookFor": "the upper back in shorts without a shirt: shoulder blades, the spine, the neck from behind; ignore the red line",
+   "shootView": "refBack",
+   "alsoShows": [
+    "neck",
+    "shoulders",
+    "back",
+    "upper arm",
+    "thigh",
+    "calf",
+    "ankle and foot"
+   ],
+   "crop": [
+    0.33,
+    0,
+    0.34,
+    1
+   ],
+   "ourFrame": [
+    0.5,
+    0.092,
+    0.833
+   ]
+  },
+  {
+   "id": "snodgrass-2021-f1c",
+   "source": "snodgrass-2021",
+   "pmcid": "PMC8296252",
+   "figure": "1",
+   "panel": "right",
+   "region": "whole body",
+   "view": "front",
+   "who": "man, young amateur football player (the sample is healthy young men, mean BMI about 22), lean to athletic",
+   "licence": "CC BY",
+   "lookFor": "the front in shorts without a shirt: collarbones, chest, belly, hanging arms, knees; ignore the red dots and the black box over the face",
+   "shootView": "refFront",
+   "alsoShows": [
+    "neck",
+    "shoulders",
+    "upper arm",
+    "forearm",
+    "chest",
+    "belly",
+    "thigh",
+    "knee",
+    "calf",
+    "ankle and foot"
+   ],
+   "crop": [
+    0.66,
+    0,
+    0.34,
+    1
+   ],
+   "ourFrame": [
+    0.5,
+    0.092,
+    0.833
+   ]
+  },
+  {
+   "id": "maalin-2020-f4front",
+   "source": "maalin-2020",
+   "pmcid": "PMC8219570",
+   "figure": "4",
+   "panel": "bottom row, left",
+   "region": "whole body",
+   "view": "front",
+   "who": "average male body shape of the authors' scan sample (a statistical model fitted to 3D scans of 397 volunteers aged 18 to 45, mixed build), a smooth 3D surface, no hair or skin detail",
+   "licence": "CC BY",
+   "lookFor": "the proportions and the soft fullness of an average man (belly, hips, thighs); the surface is smooth and the picture is small: do not judge skin detail",
+   "shootView": "refFront",
+   "alsoShows": [
+    "shoulders",
+    "chest",
+    "belly",
+    "hips and buttocks",
+    "thigh"
+   ],
+   "crop": [
+    0.03,
+    0.545,
+    0.222,
+    0.385
+   ],
+   "ourFrame": [
+    0.5,
+    0.092,
+    0.833
+   ]
+  },
+  {
+   "id": "maalin-2020-f4side",
+   "source": "maalin-2020",
+   "pmcid": "PMC8219570",
+   "figure": "4",
+   "panel": "bottom row, right",
+   "region": "whole body",
+   "view": "left",
+   "who": "average male body shape of the authors' scan sample, smooth 3D surface",
+   "licence": "CC BY",
+   "lookFor": "the side profile of an average man: the chest, belly and buttock lines and the posture; the picture is small",
+   "shootView": "refSide",
+   "alsoShows": [
+    "chest",
+    "belly",
+    "back",
+    "hips and buttocks",
+    "thigh"
+   ],
+   "crop": [
+    0.552,
+    0.545,
+    0.243,
+    0.385
+   ],
+   "ourFrame": [
+    0.5,
+    0.092,
+    0.833
+   ]
+  },
+  {
+   "id": "marcolin-2026-f11b",
+   "source": "marcolin-2026",
+   "pmcid": "PMC13666107",
+   "figure": "11",
+   "panel": "b",
+   "region": "head and face",
+   "view": "front",
+   "who": "average man (sex-specific normotype of healthy, normal-weight Caucasian young adults), grey 3D surface, eyes closed",
+   "licence": "CC BY",
+   "lookFor": "the form of the face from the front: brow, nose, lips, chin, the jaw and ear edges; hair is a rough scan blob, ignore it; eyes are closed in the scan",
+   "shootView": "face",
+   "alsoShows": [
+    "neck"
+   ],
+   "crop": [
+    0.38,
+    0.012,
+    0.26,
+    0.975
+   ],
+   "ourFrame": [
+    0.5,
+    0,
+    0.84
+   ]
+  },
+  {
+   "id": "marcolin-2026-f11a",
+   "source": "marcolin-2026",
+   "pmcid": "PMC13666107",
+   "figure": "11",
+   "panel": "a",
+   "region": "head and face",
+   "view": "left",
+   "who": "average man (normotype), grey 3D surface",
+   "licence": "CC BY",
+   "lookFor": "the face in profile: the forehead, nose, lips and chin line, the jaw, the ear; the hair is a rough scan blob",
+   "shootView": "profile",
+   "alsoShows": [
+    "neck"
+   ],
+   "crop": [
+    0.01,
+    0.012,
+    0.35,
+    0.975
+   ],
+   "ourFrame": [
+    0.5,
+    0,
+    0.92
+   ]
+  },
+  {
+   "id": "marcolin-2026-f11c",
+   "source": "marcolin-2026",
+   "pmcid": "PMC13666107",
+   "figure": "11",
+   "panel": "c",
+   "region": "head and face",
+   "view": "right",
+   "who": "average man (normotype), grey 3D surface",
+   "licence": "CC BY",
+   "lookFor": "the face in profile from the right: the same as the left panel; use to check both sides of ours",
+   "shootView": "profiler",
+   "alsoShows": [
+    "neck"
+   ],
+   "flip": false,
+   "crop": [
+    0.65,
+    0.012,
+    0.34,
+    0.975
+   ],
+   "ourFrame": [
+    0.5,
+    0,
+    0.92
+   ]
+  },
+  {
+   "id": "kesterke-2016-f6front",
+   "source": "kesterke-2016",
+   "pmcid": "PMC4841054",
+   "figure": "6",
+   "panel": "adult row, middle, front",
+   "region": "head and face",
+   "view": "front",
+   "who": "average (sex-neutral) adult face of the 3D Facial Norms database, grey 3D surface (the male end of this figure is warped x5, so only the middle face is used)",
+   "licence": "CC BY",
+   "lookFor": "the proportions and the soft form of an average adult face; low resolution (about 100 px wide): not for fine detail",
+   "shootView": "face",
+   "crop": [
+    0.36,
+    0.66,
+    0.28,
+    0.17
+   ],
+   "ourFrame": [
+    0.5,
+    0,
+    0.84
+   ]
+  },
+  {
+   "id": "kesterke-2016-f6side",
+   "source": "kesterke-2016",
+   "pmcid": "PMC4841054",
+   "figure": "6",
+   "panel": "adult row, middle, profile",
+   "region": "head and face",
+   "view": "left",
+   "who": "average (sex-neutral) adult face, grey 3D surface",
+   "licence": "CC BY",
+   "lookFor": "the average adult profile: nose, lips, chin; the picture is cut off behind the ear; low resolution",
+   "shootView": "profile",
+   "crop": [
+    0.38,
+    0.83,
+    0.27,
+    0.165
+   ],
+   "ourFrame": [
+    0.5,
+    0,
+    0.92
+   ]
+  },
+  {
+   "id": "graham-2022-f1b",
+   "source": "graham-2022",
+   "pmcid": "PMC9592660",
+   "figure": "1",
+   "panel": "B",
+   "region": "belly",
+   "view": "front",
+   "who": "adult (sex not stated for the panel), photograph of a vertical-lozenge navel",
+   "licence": "CC BY",
+   "lookFor": "the shape of a common navel (a vertical slit with small lips); ignore the yellow label",
+   "shootView": "navelclose",
+   "crop": [
+    0.34,
+    0,
+    0.32,
+    0.5
+   ],
+   "ourFrame": [
+    0.5,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "graham-2022-f1d",
+   "source": "graham-2022",
+   "pmcid": "PMC9592660",
+   "figure": "1",
+   "panel": "D",
+   "region": "belly",
+   "view": "front",
+   "who": "adult (sex not stated for the panel), photograph of a T-shaped navel",
+   "licence": "CC BY",
+   "lookFor": "a deep T-shaped navel with a soft hood above; ignore the yellow label",
+   "shootView": "navelclose",
+   "crop": [
+    0,
+    0.52,
+    0.32,
+    0.48
+   ],
+   "ourFrame": [
+    0.5,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "fofung-2025-f5",
+   "source": "fofung-2025",
+   "pmcid": "PMC12617536",
+   "figure": "5",
+   "panel": "",
+   "region": "belly",
+   "view": "front",
+   "who": "normal adult navel from a study of 411 adults in Kenya (dark skin, sex not stated for this picture)",
+   "licence": "CC BY-NC-ND",
+   "lookFor": "a vertical navel in the surrounding skin: how deep the pit is, how the skin folds in around it, the faint line of hair below; look at the shape, not the skin colour",
+   "shootView": "navelclose",
+   "ourFrame": [
+    0.5,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "fofung-2025-f7",
+   "source": "fofung-2025",
+   "pmcid": "PMC12617536",
+   "figure": "7",
+   "panel": "",
+   "region": "belly",
+   "view": "front",
+   "who": "normal adult navel from the same study (dark skin, sex not stated for this picture)",
+   "licence": "CC BY-NC-ND",
+   "lookFor": "an oval navel with smooth margins: the dark depth of the pit and the soft rim; look at the shape, not the skin colour",
+   "shootView": "navelclose",
+   "ourFrame": [
+    0.5,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "fofung-2025-f8",
+   "source": "fofung-2025",
+   "pmcid": "PMC12617536",
+   "figure": "8",
+   "panel": "",
+   "region": "belly",
+   "view": "front",
+   "who": "normal adult navel from the same study (dark skin, sex not stated for this picture)",
+   "licence": "CC BY-NC-ND",
+   "lookFor": "a horizontal navel: a shallow slit wider than tall with crisp upper and lower lips; look at the shape, not the skin colour",
+   "shootView": "navelclose",
+   "ourFrame": [
+    0.5,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "black-2013-f2",
+   "source": "black-2013",
+   "pmcid": "PMC4008801",
+   "figure": "2",
+   "panel": "",
+   "region": "wrist and hand",
+   "view": "above",
+   "who": "woman, adult, left hand, back of the hand on a grid frame (the nevus in the picture is a mole, ignore it)",
+   "licence": "CC BY-NC",
+   "lookFor": "the back of a hand: knuckle line, finger taper, the tendons and veins on the back, nails; a woman's, so slimmer than ours; ignore the scale bars and the frame; the wrist is out of the picture at the top",
+   "shootView": "handrefback",
+   "crop": [
+    0.18,
+    0,
+    0.64,
+    1
+   ],
+   "ourFrame": [
+    0.5,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "black-2013-f4a",
+   "source": "black-2013",
+   "pmcid": "PMC4008801",
+   "figure": "4",
+   "panel": "accused right hand",
+   "region": "wrist and hand",
+   "view": "above",
+   "who": "man, middle-aged, light skin, right hand (the picture is enhanced to greyscale)",
+   "licence": "CC BY-NC",
+   "lookFor": "the skin over the knuckles and between the fingers of a man's hand: creases, tendons, how the fingers join the back; ignore the right panel (the offender's blurred hand); it is a right hand and ours is left, so the reference is mirrored",
+   "shootView": "handrefback",
+   "flip": true,
+   "ourFrame": [
+    0.5,
+    0,
+    1
+   ],
+   "crop": [
+    0,
+    0,
+    0.5,
+    0.83
+   ]
+  }
+ ]
+}

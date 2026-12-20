@@ -321,6 +321,15 @@
       "step": "merged",
       "activity": "Merged 20 Dec: start hook unshallows and makes logs; shoot-body blank retake, outDir from the main checkout, HIDEBRAIN hides the glow; one bizygomatic test; docs/LOOSE-ENDS.md is the one list",
       "updated": "20 Dec 2026"
+    },
+    {
+      "id": "p6-s33",
+      "title": "Review the body against real photos from papers (6s33)",
+      "plan": "plans/whole-body/6s33-reference-review.md",
+      "summary": "Owner 20 Dec: reviews compared the body with anatomy from memory. A hand-picked list of figures from open-access papers (healthy adults, standard views, 3D average faces), fetched at review time and never stored, shown side by side with our shots; the realism loop judges against them.",
+      "step": "merged",
+      "activity": "Merged 20 Dec: 20 reference figures from 8 open-access papers (Crossref-checked), fetched at review time from the PMC open-data bucket and never stored; side-by-side compares, region grids and before/after grids; the realism review and the worker's self-check use them",
+      "updated": "20 Dec 2026"
     }
   ],
   "queue": [
@@ -358,13 +367,6 @@
       "title": "The head’s breadth from the data (6s30)",
       "plan": "plans/whole-body/6s30-head-breadth.md",
       "summary": "Owner 19 Dec: realistic, grounded in real data. The dome is 16.7 cm wide (brain plus sourced coverings) against the survey’s 15.43 cm: the skin follows the survey, the brain, skull and scalp are reconciled with it from sources, so the head no longer looks like a bulb over the face. Part 1 done 20 Dec (findings in the plan); part 2 waits for 6s34."
-    },
-    {
-      "id": "p6-s33",
-      "parent": "p6",
-      "title": "Review the body against real photos from papers (6s33)",
-      "plan": "plans/whole-body/6s33-reference-review.md",
-      "summary": "Owner 20 Dec: reviews compared the body with anatomy from memory. A hand-picked list of figures from open-access papers (healthy adults, standard views, 3D average faces), fetched at review time and never stored, shown side by side with our shots; the realism loop judges against them."
     },
     {
       "id": "p6-s31",
