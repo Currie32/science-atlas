@@ -2,8 +2,9 @@
 // usage, from frontend/: TMPDIR=../.claude/worktrees/checks/chrome-tmp gtimeout 1200 npx -y node@22 scripts/shoot-body.mjs <baseUrl> <outDir> <prefix>
 // A relative <outDir> is resolved against the MAIN checkout's frontend/ folder (the owner of the shared checks folder), not the working directory: from a worktree, `../.claude/worktrees/checks/shots/x` lands in <main>/.claude/worktrees/checks/shots/x. An absolute <outDir> is used as given.
 // A shot that comes out blank (under 15 KB, which a one-colour picture always is; BLANK_KB=n changes the limit) is retaken (up to two more times, after the page settles); one still blank is named at the end and the exit code is 2.
+// HEAT=<scan.json of scripts/scan-skin.mjs> (6s31) paints the skin by the scan's score (implies SOLID=1): grey where nothing is wrong, yellow from the low limit to red at the high limit, blue inside the allow-list; the baked package must have the scan's vertices (checked, the run stops if not).
 // VIEWS=a,b picks views (default: all). The body faces -x; camera = window.__explorer.setCamera(position, target), cm.
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { checksDir } from './checks-dir.mjs';
 import { openChrome, waitStill } from './shoot-steps.mjs';
@@ -94,6 +95,19 @@ const V = {
   chestl: [[-95, 132, -10], [0, 130, 0]], chestr: [[-95, 132, 50], [0, 130, 0]],
   crotchup: [[-70, 66, 0], [0, 86, 0]], crotchupb: [[70, 66, 0], [0, 86, 0]], crotchside: [[0, 86, 60], [0, 86, 0]], crotchlow: [[-90, 50, 3], [0, 86, 0]],
 };
+// HEAT (6s31): the skin's vertex colours from heat.json beside the scan.json (the scan's heat per vertex: 1 is the low limit, 2 the high limit)
+let HEAT = null;
+if (process.env.HEAT) {
+  const f = process.env.HEAT.endsWith('.json') && existsSync(join(dirname(process.env.HEAT), 'heat.json')) ? join(dirname(process.env.HEAT), 'heat.json') : process.env.HEAT;
+  const h = JSON.parse(readFileSync(f, 'utf8')), col = new Float32Array(h.vertices * 3);
+  const GREY = [0.62, 0.6, 0.58], YEL = [1, 0.86, 0.1], RED = [0.95, 0.08, 0.04], BLUE = [0.25, 0.45, 0.95], lerp = (a, b, k) => a.map((x, i) => x + (b[i] - x) * k);
+  for (let v = 0; v < h.vertices; v++) {
+    const t = h.heat[v];
+    col.set(t >= 1 ? lerp(YEL, RED, Math.min(1, t - 1)) : t >= 0.7 ? lerp(GREY, YEL, (t - 0.7) / 0.3) : h.heatAllowed[v] >= 1 ? BLUE : GREY, v * 3);
+  }
+  HEAT = { vertices: h.vertices, colour: Array.from(col, v => +v.toFixed(3)), position: h.position };
+  process.env.SOLID = process.env.SOLID || '1';
+}
 const names = (process.env.VIEWS || Object.keys(V).join(',')).split(',');
 const W = 1100, H = 820;
 const b = await openChrome(W, H);
@@ -106,7 +120,17 @@ await ev(`(() => { const s = document.createElement('style'); s.textContent = ${
 // HIDEBRAIN=1 hides the brain and the cord (the form of the face on its own) and the glowing marker sprites the engine puts in the scene where child places sit (the orange glow at the brain's anchor, which lit the dome from inside); SOLID=1 makes the skin opaque (dev builds only: window.__body; add HIDEBRAIN=1, the cord is drawn through the skin).
 // Applied again before every shot. The engine's fade (labels.js setFade) rewrites the material's opacity every frame from userData._op0, so that is set too.
 const SOLIDIFY = `(() => { const r = window.__body.root; if (${process.env.HIDEBRAIN ? 1 : 0}) { let sc = r; while (sc.parent) sc = sc.parent; sc.traverse(o => { if (o.isSprite) o.visible = false; }); } r.traverse(o => { if (${process.env.HIDEBRAIN ? 1 : 0} && (o.name.startsWith('brain:') || o.name === 'cord')) o.visible = false; if (${process.env.SOLID ? 1 : 0} && o.name === 'skin') { const u = o.material.userData; u._op0 = 1; u._tr0 = false; u._dw0 = true; o.material.opacity = 1; o.material.transparent = false; o.material.depthWrite = true; o.material.needsUpdate = true; } if (${process.env.SOLID ? 1 : 0} && o.name === 'skin:depth') o.visible = false; }); return 1; })()`;
+// HEAT: the geometry of the skin in the page must be the scan's mesh (the vertex count, and the positions of a spread of vertices); a mismatch stops the run
+const PAINT = HEAT && `(() => { const H = ${JSON.stringify(HEAT)}; let sk = null; window.__body.root.traverse(o => { if (o.name === 'skin') sk = o; }); const g = sk.geometry, P = g.attributes.position;
+  if (P.count !== H.vertices) return 'the package has ' + P.count + ' skin vertices, the scan ' + H.vertices;
+  for (let v = 0; v < H.vertices; v += 37) for (let k = 0; k < 3; k++) if (Math.abs(P.array[v * 3 + k] - H.position[v * 3 + k]) > 0.002) return 'vertex ' + v + ' is at ' + P.array[v * 3 + k] + ' in the package, ' + H.position[v * 3 + k] + ' in the scan';
+  g.setAttribute('color', new P.constructor(Float32Array.from(H.colour), 3)); sk.material.vertexColors = true; sk.material.needsUpdate = true;
+  return 'ok'; })()`;
 const applyLook = async () => { if (process.env.HIDEBRAIN || process.env.SOLID) await ev(SOLIDIFY); };
+if (PAINT) {
+  const r = await ev(PAINT);
+  if (r !== 'ok') { console.error(`HEAT: the scan does not match the baked skin: ${r}. Bake the body level from the scan's commit, or scan this commit.`); b.chrome.kill(); process.exit(3); }
+}
 await applyLook();
 mkdirSync(outRoot, { recursive: true });
 const BLANK_BYTES = (Number(process.env.BLANK_KB) || 15) * 1024, blankLeft = [];
