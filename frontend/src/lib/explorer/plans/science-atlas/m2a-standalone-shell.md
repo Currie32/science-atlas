@@ -2,19 +2,19 @@
 
 Part of [PLAN-science-atlas-repo.md](../PLAN-science-atlas-repo.md), step M2, split in two: **M2a** (this file: the app runs, builds and tests in the new repo) and **M2b** (next: scripts and docs point at the new repo, `npm run check:explorer` passes in full, label checker on two places). Do not start M2b.
 
-Repo: `/Users/davidcurie/Projects/science-atlas` (public, `main`, MIT). It holds only the explorer's files, extracted with history from daves-world, same layout (`frontend/src/lib/explorer/...`). There is no `package.json`, config, `index.html`, `main.jsx` or `.gitignore` yet. The daves-world copy to read from (read only, never edit): `/Users/davidcurie/Projects/daves-world/.claude/worktrees/integ/frontend`.
+Repo: `<repo>` (public, `main`, MIT). It holds only the explorer's files, extracted with history from daves-world, same layout (`frontend/src/lib/explorer/...`). There is no `package.json`, config, `index.html`, `main.jsx` or `.gitignore` yet. The daves-world copy to read from (read only, never edit): `<daves-world>/.claude/worktrees/integ/frontend`.
 
 ## State (10 December 2026, night)
 
 M2a's checks are done. Branch `m2a-shell`, shell commit `89b6275`. Results: full vitest 48 files / 774 tests passed (integ's 65 / 911 included 17 `src/lib/body/*.test.js` files that were not moved to this repo; every other test file is the same), `npx eslint src scripts` clean, `npm run build` passes (BodyExplorer chunk 1.84 MB, 553 kB gzip; `dist` 11 MB), the dev server on 5231 answers 200 for `/`, `/explore` and `/science/explore`, the bounds checker passes on `brain`, and on `synapse` at 900x620 fails only the "edge button" part (a step label sits under the canvas centre where the checker wheels, so the wheel never reaches the bounds; it passes with `BX_H=700`, and the explorer code is identical to daves-world's), and the screenshots of `#brain` and `#synapse` (1440x900) are in `.claude/worktrees/checks/shots/m2a/`. Next: M2b.
 
-The checks folder for this repo is `/Users/davidcurie/Projects/science-atlas/.claude/worktrees/checks` (git-ignored; holds `heavy.lock`, `chrome-tmp/` and `shots/`). From the repo root, `heavy.mjs` does not find it by itself (it looks three levels above `frontend/scripts`, which only works inside a `.claude/worktrees/<name>` folder), so always set `HEAVY_CHECKS_DIR`, as in the rules below. M2b fixes this.
+The checks folder for this repo is `<repo>/.claude/worktrees/checks` (git-ignored; holds `heavy.lock`, `chrome-tmp/` and `shots/`). From the repo root, `heavy.mjs` does not find it by itself (it looks three levels above `frontend/scripts`, which only works inside a `.claude/worktrees/<name>` folder), so always set `HEAVY_CHECKS_DIR`, as in the rules below. M2b fixes this.
 
 ## Goal
 
 `cd frontend && npm run dev` shows the Body Explorer under a small "Science Atlas" header, at every path (`/`, `/explore`, and `/science/explore`, so old links and the existing scripts work unchanged), with deep links `#<place>`. Build, tests and lint pass.
 
-## Files you may create or change (all under `/Users/davidcurie/Projects/science-atlas`)
+## Files you may create or change (all under `<repo>`)
 
 - `.gitignore` (repo root): `node_modules/`, `dist/`, `frontend/public/explorer/levels/` (baked packages, generated), `frontend/label-check/`, `.firebase/`, `*.log`, `.DS_Store`, `.env*`, `.claude/worktrees/`, `.claude/settings.local.json`.
 - `frontend/package.json`: `"name": "science-atlas"`, `"private": true`, `"type": "module"`.
@@ -41,7 +41,7 @@ Any other change to explorer code (`src/lib/explorer`, `src/components/explorer`
 ## The one `npm install`
 
 The owner approved exactly one install in this repo, on 10 December 2026, to create its lockfile.
-- The session's Bash guard (a daves-world hook) refuses any command that starts `npm install`, whatever the folder. Its purpose is to protect daves-world's shared `node_modules`, which this does not touch. Run it once as `npm --prefix /Users/davidcurie/Projects/science-atlas/frontend install`.
+- The session's Bash guard (a daves-world hook) refuses any command that starts `npm install`, whatever the folder. Its purpose is to protect daves-world's shared `node_modules`, which this does not touch. Run it once as `npm --prefix <repo>/frontend install`.
 - If it fails, read the error and fix `package.json`. A second install is OK only to fix a failed first one. Say so in the report.
 - Never run npm install anywhere else.
 
@@ -54,15 +54,15 @@ The owner approved exactly one install in this repo, on 10 December 2026, to cre
 5. Dev server on **port 5231**, started with `npx vite --port 5231 --strictPort --host 127.0.0.1` in the background (check it is free first with `lsof -i :5231`):
    - `curl` gets 200 for `/`, `/explore` and `/science/explore`;
    - the bounds checker passes on `brain` and `synapse` against `http://127.0.0.1:5231` (read the header of `scripts/check-explorer-bounds.mjs` for its arguments; run it with `npx -y node@22`).
-6. One screenshot of `http://127.0.0.1:5231/#brain` at 1440x900, with the header visible and the explorer filling the rest, plus one of `/#synapse`. Save them in `/Users/davidcurie/Projects/science-atlas/.claude/worktrees/checks/shots/m2a/` and give the paths. A small headless-Chrome script is fine; reuse how `scripts/shoot-steps.mjs` launches Chrome, with software rendering.
+6. One screenshot of `http://127.0.0.1:5231/#brain` at 1440x900, with the header visible and the explorer filling the rest, plus one of `/#synapse`. Save them in `<repo>/.claude/worktrees/checks/shots/m2a/` and give the paths. A small headless-Chrome script is fine; reuse how `scripts/shoot-steps.mjs` launches Chrome, with software rendering.
 
 ## Rules
 
-- Work only in `/Users/davidcurie/Projects/science-atlas`, on a new branch `m2a-shell` made from `main`. Read daves-world, never write to it. Do not push, merge, deploy or create any Firebase project.
+- Work only in `<repo>`, on a new branch `m2a-shell` made from `main`. Read daves-world, never write to it. Do not push, merge, deploy or create any Firebase project.
 - **Heavy jobs go through the lock**, one at a time across the machine. That means bake, build, the full vitest run and every headless Chrome run.
-  - Run them with `HEAVY_CHECKS_DIR=/Users/davidcurie/Projects/science-atlas/.claude/worktrees/checks npm run heavy -- <command>`.
+  - Run them with `HEAVY_CHECKS_DIR=<repo>/.claude/worktrees/checks npm run heavy -- <command>`.
   - The Chrome scripts take the lock themselves; set `HEAVY_CHECKS_DIR` for them too.
-  - Chrome's temp folder: `TMPDIR=/Users/davidcurie/Projects/science-atlas/.claude/worktrees/checks/chrome-tmp`.
+  - Chrome's temp folder: `TMPDIR=<repo>/.claude/worktrees/checks/chrome-tmp`.
   - Software rendering only, never the real GPU. Wrap Chrome runs in `gtimeout 1500`.
   - To wait for a job, start ONE background command that exits when it ends, and wait for the notice. Never pile up `sleep` loops.
 - Never use ports 5173, 5198 or 5203, and never stop a server you did not start. Stop your 5231 server when you are done.

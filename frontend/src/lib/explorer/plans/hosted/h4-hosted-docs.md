@@ -26,7 +26,7 @@ A fresh Opus session on claude.ai/code, reading only the repo, works exactly as 
 
 ## Acceptance
 - A cold read: give a fresh Haiku or Sonnet subagent only the repo and the question "you are the coordinator in a cloud session: what do you do first, how do you deploy, where is the tracker, where do handoffs go, what do you tell the owner after a deploy?" Its answers match this plan. Include its answers in the report.
-- `grep` the changed files for `/Users/`, `davidcurie`, `@gmail`, `Artifact tool`, `claude.ai/artifact`: none left (except DECISIONS history, which may mention the old page).
+- `grep` the changed files for `/Users/`, the owner's login name, `@gmail`, `Artifact tool`, `claude.ai/artifact`: none left (except DECISIONS history, which may mention the old page).
 - `npm run tracker:sync -- --check` passes (plan links intact).
 - Dropped: everything else (docs only).
 

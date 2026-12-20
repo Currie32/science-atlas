@@ -23,7 +23,7 @@ New: `.claude/skills/handoff/SKILL.md`, `scripts/hooks/handoff-reminder.py`, `ha
 - `node scripts/hooks/session-start.mjs` prints the newest handoff from `handoffs/` when one exists (test with a throwaway file you then delete), else from the checks folder.
 - `bash -n scripts/cloud-session-start.sh`; run it with `CLAUDE_CODE_REMOTE` unset: exits 0 doing nothing.
 - `.claude/settings.json` is valid JSON with every earlier hook still there (`node -e` parse and print the hook commands).
-- `grep` the new files for `/Users/`, `davidcurie`, `@gmail`: none.
+- `grep` the new files for `/Users/`, the owner's login name, `@gmail`: none.
 - Dropped: vitest, build, browser (no app code).
 
 ## Rules

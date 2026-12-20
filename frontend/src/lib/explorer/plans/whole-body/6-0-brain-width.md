@@ -25,7 +25,7 @@ Part of `../PLAN-whole-body.md`. The owner's decision (11 December 2026): widen 
 - **Browser** (port 5235, one Chrome run at a time, through the lock): there is no baseline store in this repo yet, so take a **before** set of `brain` step shots (default view, and the zoom toward the hippocampus marker) at 1100x820 on your branch before changing code, then the after set. Look at both; say what changed. Zoom frames brain → hippocampus (`shoot-anchor-zoom` or `shoot-zoom`) after the change: the zoom must land on the hippocampus.
 - Label checker on `brain` and `hippocampus` at 1440x900 and 1100x820: no new problems beyond `frontend/scripts/label-known.json`.
 - Bounds check on `brain` (`check-explorer-bounds.mjs --only=brain`).
-- Shots to `/Users/davidcurie/Projects/science-atlas/.claude/worktrees/checks/shots/brain-width/`.
+- Shots to `<repo>/.claude/worktrees/checks/shots/brain-width/`.
 - Dropped: full vitest, build, other places (nothing else reads the brain's geometry; `neurons` hangs on the hippocampus's own points, which do not move).
 
 ## Numbers checked (11 December 2026)

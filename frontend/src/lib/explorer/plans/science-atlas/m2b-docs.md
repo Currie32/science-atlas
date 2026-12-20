@@ -8,7 +8,7 @@ The same as M2b-1's "Decided" section; read it there. In short: the main checkou
 
 ## Where you work
 
-Worktree `/Users/davidcurie/Projects/science-atlas/.claude/worktrees/cd-m2b-docs`, branch `cd-m2b-docs` (made for you from `m2a-shell`, which `main` will fast-forward to, with `node_modules` linked). No dev server needed.
+Worktree `<repo>/.claude/worktrees/cd-m2b-docs`, branch `cd-m2b-docs` (made for you from `m2a-shell`, which `main` will fast-forward to, with `node_modules` linked). No dev server needed.
 
 ## Files and changes
 
@@ -42,7 +42,7 @@ Leave old plans (`plans/*.md`, `plans/v1/*`) and handoffs alone: they are record
 
 ## Rules
 
-- No `npm install`; no heavy jobs needed. Never touch `/Users/davidcurie/Projects/daves-world`, ports 5173/5198/5203/5231. Nothing in `/tmp`.
+- No `npm install`; no heavy jobs needed. Never touch `<daves-world>`, ports 5173/5198/5203/5231. Nothing in `/tmp`.
 - Never `git add -A` or `git add .`; stage named paths. Commit with `git -c core.hooksPath=/dev/null commit`, ending the message with `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>` and the `Claude-Session:` line from your brief. Don't merge, push or deploy.
 
 ## Report

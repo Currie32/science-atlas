@@ -17,7 +17,7 @@ Follow-up found in 2c2 (tracker item `tour-target`, under `detail-fix`). One sub
 ## Acceptance (only what this can break)
 1. Unit tests for the helper (near hit retargets, far hit keeps, no hit keeps).
 2. `npm run heavy -- npx vitest related --run <changed files>`.
-3. Browser, one Chrome run under the lock, your server on **5235**: on `nucleosome`, tour step 1, after the camera settles (wait at least 2 s with no input, so `probe(true)` has run), the scale bar reads **5 nm**; read its text from the page (`components/explorer/ScaleBar.jsx` renders it). Also check that one other place's step 1 (`mitochondrion`) reads the same as before: do the same read for both places **first, before you change any code**, then again after the change. Shots to `/Users/davidcurie/Projects/science-atlas/.claude/worktrees/checks/shots/tour-target/`.
+3. Browser, one Chrome run under the lock, your server on **5235**: on `nucleosome`, tour step 1, after the camera settles (wait at least 2 s with no input, so `probe(true)` has run), the scale bar reads **5 nm**; read its text from the page (`components/explorer/ScaleBar.jsx` renders it). Also check that one other place's step 1 (`mitochondrion`) reads the same as before: do the same read for both places **first, before you change any code**, then again after the change. Shots to `<repo>/.claude/worktrees/checks/shots/tour-target/`.
 4. `npx eslint` on the changed files: clean.
 - Dropped: full vitest, label checker, bake, build (the change only moves the camera target in tour steps; the related tests cover the engine files).
 

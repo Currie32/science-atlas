@@ -4,7 +4,7 @@ Every known small fault, open question and untested corner in one list. A handof
 
 Not here: realism faults of the body (they are in [plans/whole-body/realism-loop.md](../plans/whole-body/realism-loop.md), "Known faults"), the roadmap (`tracker.json`) and owner questions (`tracker.json` `questions`).
 
-Format: what; where; since when (date, step); what would close it. Checked against `main` on 20 Dec 2026 (step h6), which also closed: the shallow clone and the missing `checks/logs` folder (start hook), the relative `<outDir>` of `shoot-body.mjs`, its blank shots (retaken now), `HIDEBRAIN`'s glow, the two bizygomatic tests (one now), CHECKS.md's baseline paragraph, the skin-cell-size wording (SPEC and docs no longer say 0.5 cm), SCALES.md's brain span (no stale figure left) and the hippocampus-scale note (now in SCALES.md).
+Format: what; where; since when (date, step); what would close it. Checked against `main` on 20 Dec 2026 (step h6), which also closed: the shallow clone and the missing `checks/logs` folder (start hook), the relative `<outDir>` of `shoot-body.mjs`, its blank shots (retaken now), `HIDEBRAIN`'s glow, the two bizygomatic tests (one now), CHECKS.md's baseline paragraph, the skin-cell-size wording (SPEC and docs no longer say 0.5 cm), SCALES.md's brain span (no stale figure left), the hippocampus-scale note (now in SCALES.md), and (coordinator, 20 Dec) the laptop home paths in ten older plans (now `<repo>`).
 
 ## Infra
 - A dev server started with `npx vite ... &` is stopped by vite's own PID, not the `npx` wrapper's (find it with `lsof -iTCP:<port> -sTCP:LISTEN`); the wrapper's PID leaves vite running. Since 15 Dec (15d). Closes with one line in `docs/WORKFLOW.md` ("headless runs").
@@ -21,7 +21,6 @@ Format: what; where; since when (date, step); what would close it. Checked again
 - The `~/.local/bin` fallback for the `gtimeout` link may not be on PATH when `/usr/local/bin` is not writable (13 Dec); untested in a real session.
 - `/tracker` (no slash) redirect is untested on the live host; `firebase.json` rewrites exclude `tracker` (13 Dec). Closes with one `curl -I` after a deploy.
 - Phone size: the label checker runs 1440x900 and 1100x820 only; on a phone the body's labels were not checked (14 Dec); phone rotate fix untried on a real phone (14 Dec).
-- Eight older plans (`plans/science-atlas/` m2a, m2b-scripts, m2b-docs, m3-hosting, bounds-wheel, m5-claude-md, and `plans/complete-detail/tour-target.md`, `plans/whole-body/6-0-brain-width.md`) contain a home folder path of the owner's laptop. The repo is public. Since 13 Dec. Closes by replacing the paths with `<repo>` in those files.
 - `ContextMap.jsx` covers the neuron levels only (13 Dec). Closes when the owner wants the body in it.
 - Adding to `sources.json` re-bakes every level (identical output, 14 Dec); the docs say "bake only what you touch". Closes with a line in `docs/WORKFLOW.md` or a per-source input hash.
 

@@ -8,11 +8,11 @@ Pick the wheel point in the page: start at the canvas centre and search outward 
 
 ## Acceptance (only what this can break)
 
-With your dev server on 5233 (`npx vite --port 5233 --strictPort --host 127.0.0.1`), through the lock (`TMPDIR=/Users/davidcurie/Projects/science-atlas/.claude/worktrees/checks/chrome-tmp`, `gtimeout 1500 npx -y node@22 scripts/check-explorer-bounds.mjs http://127.0.0.1:5233 <outDir> --only=...`):
+With your dev server on 5233 (`npx vite --port 5233 --strictPort --host 127.0.0.1`), through the lock (`TMPDIR=<repo>/.claude/worktrees/checks/chrome-tmp`, `gtimeout 1500 npx -y node@22 scripts/check-explorer-bounds.mjs http://127.0.0.1:5233 <outDir> --only=...`):
 1. `synapse` at the default 900x620 passes **3 runs out of 3** (one command with `--only=synapse`, run three times).
 2. `brain` passes once (the root: no edge button).
 3. `npx eslint scripts/check-explorer-bounds.mjs`: no errors.
-Nothing else (no vitest, build, label checker). Shots go to `/Users/davidcurie/Projects/science-atlas/.claude/worktrees/checks/shots/bounds-wheel/`.
+Nothing else (no vitest, build, label checker). Shots go to `<repo>/.claude/worktrees/checks/shots/bounds-wheel/`.
 
 ## Rules
 

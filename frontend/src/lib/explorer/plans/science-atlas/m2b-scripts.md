@@ -4,7 +4,7 @@ Part of [PLAN-science-atlas-repo.md](../PLAN-science-atlas-repo.md), step M2, af
 
 ## Decided (owner, 10 December 2026)
 
-- **Layout.** The main checkout (`/Users/davidcurie/Projects/science-atlas`, branch `main`) **is the integration checkout**: steps merge into `main` there, `node_modules` lives there (`frontend/node_modules`, already installed; the only place `npm install` may ever run, and only with the owner's OK), and the baked level packages there (`frontend/public/explorer/levels/`) are the ones step worktrees link. There is no `integ` worktree and no `science-integration` branch in this repo.
+- **Layout.** The main checkout (`<repo>`, branch `main`) **is the integration checkout**: steps merge into `main` there, `node_modules` lives there (`frontend/node_modules`, already installed; the only place `npm install` may ever run, and only with the owner's OK), and the baked level packages there (`frontend/public/explorer/levels/`) are the ones step worktrees link. There is no `integ` worktree and no `science-integration` branch in this repo.
 - **Step worktrees:** `.claude/worktrees/cd-<step>`, branch `cd-<step>`, made from `main`.
 - **Checks folder:** `<main checkout>/.claude/worktrees/checks` (git-ignored): `heavy.lock`, `chrome-tmp/`, `shots/`, `tracker/`, handoffs.
 - **URL path:** the explorer is at the site root `/`. Deep links are `/#<place>`. (`/explore` and `/science/explore` keep working, since the app has no router.)
@@ -12,8 +12,8 @@ Part of [PLAN-science-atlas-repo.md](../PLAN-science-atlas-repo.md), step M2, af
 
 ## Where you work
 
-- Worktree `/Users/davidcurie/Projects/science-atlas/.claude/worktrees/cd-m2b-scripts`, branch `cd-m2b-scripts` (made for you from `m2a-shell`, which `main` will fast-forward to, with `frontend/node_modules` and every level package folder linked from the main checkout). Port **5233** if you need a dev server.
-- From inside a worktree, `heavy.mjs` already finds the checks folder. Still set `TMPDIR=/Users/davidcurie/Projects/science-atlas/.claude/worktrees/checks/chrome-tmp` for Chrome runs.
+- Worktree `<repo>/.claude/worktrees/cd-m2b-scripts`, branch `cd-m2b-scripts` (made for you from `m2a-shell`, which `main` will fast-forward to, with `frontend/node_modules` and every level package folder linked from the main checkout). Port **5233** if you need a dev server.
+- From inside a worktree, `heavy.mjs` already finds the checks folder. Still set `TMPDIR=<repo>/.claude/worktrees/checks/chrome-tmp` for Chrome runs.
 
 ## Changes
 
@@ -43,7 +43,7 @@ Do not touch explorer engine, kit, levels, places or knowledge source code. Neve
 
 - Heavy jobs (bake, build, full vitest, any headless Chrome) one at a time through the lock (`npm run heavy -- <command>`; `check:explorer` and the Chrome scripts take it themselves). Software rendering only; `gtimeout` on Chrome runs. To wait for a job, start ONE background command that exits when it ends; no sleep loops.
 - **No `npm install` of any kind.** `npx -y node@22` for the Chrome scripts is fine.
-- Never use ports 5173, 5198, 5203 or 5231; never stop a server you did not start; stop yours at the end. Never touch `/Users/davidcurie/Projects/daves-world`.
+- Never use ports 5173, 5198, 5203 or 5231; never stop a server you did not start; stop yours at the end. Never touch `<daves-world>`.
 - Nothing in `/tmp`. Never `git add -A` or `git add .`; stage named paths. Commit after each working part with `git -c core.hooksPath=/dev/null commit`, ending the message with `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>` and the `Claude-Session:` line from your brief.
 - Don't merge, push, deploy or create a Firebase project.
 

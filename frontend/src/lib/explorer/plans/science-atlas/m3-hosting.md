@@ -4,7 +4,7 @@ Part of [PLAN-science-atlas-repo.md](../PLAN-science-atlas-repo.md), step M3. Ow
 
 ## Where you work
 
-Worktree `/Users/davidcurie/Projects/science-atlas/.claude/worktrees/cd-m3-hosting`, branch `cd-m3-hosting` (from `main`, `node_modules` and level packages linked). Port 5233 if you need a dev server.
+Worktree `<repo>/.claude/worktrees/cd-m3-hosting`, branch `cd-m3-hosting` (from `main`, `node_modules` and level packages linked). Port 5233 if you need a dev server.
 
 ## Changes
 
@@ -41,7 +41,7 @@ No full vitest, no build, no label checker (the orchestrator builds once, from t
 
 - Heavy jobs (any headless Chrome) go through the lock; Chrome scripts take it themselves (`holdHeavyLock`). Software rendering only. To wait for a job, start ONE background command that exits when it ends; no sleep loops.
 - No `npm install`. `npx -y node@22` is fine. No `firebase deploy`, no `firebase hosting:channel:deploy`, no other Firebase project changes.
-- Never use ports 5173, 5198, 5203 or 5231; stop your 5233 server at the end. Never touch `/Users/davidcurie/Projects/daves-world`. Nothing in `/tmp`.
+- Never use ports 5173, 5198, 5203 or 5231; stop your 5233 server at the end. Never touch `<daves-world>`. Nothing in `/tmp`.
 - Never `git add -A` or `git add .`; stage named paths. Commit with `git -c core.hooksPath=/dev/null commit`, ending the message with `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>` and the `Claude-Session:` line from your brief.
 
 ## Report
