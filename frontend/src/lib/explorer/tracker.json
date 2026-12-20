@@ -339,6 +339,15 @@
       "step": "merged",
       "activity": "Brain narrowed to 12.8 cm (xiang mean less about 2 SD), parietal bone at the side 0.56 cm; head dome 1.04 cm narrower (15.76 cm, survey 15.43; 6s30 part 2 fits the rest)",
       "updated": "20 Dec 2026"
+    },
+    {
+      "id": "p6-s30",
+      "title": "The head’s breadth from the data (6s30)",
+      "plan": "plans/whole-body/6s30-head-breadth.md",
+      "summary": "Owner 19 Dec: realistic, grounded in real data. The dome is 16.7 cm wide (brain plus sourced coverings) against the survey’s 15.43 cm: the skin follows the survey, the brain, skull and scalp are reconciled with it from sources, so the head no longer looks like a bulb over the face. Part 1 done 20 Dec (findings in the plan); part 2 waits for 6s34.",
+      "step": "merged",
+      "activity": "Head 15.65 cm wide above the ears (survey 15.43; the sourced brain and coverings alone 15.56): head fit capped at the survey, temporalis flatter; bizygomatic 14.64",
+      "updated": "20 Dec 2026"
     }
   ],
   "queue": [
@@ -362,13 +371,6 @@
       "title": "Whole-body top level (phase 6)",
       "summary": "The body's outline with the brain hung inside the head at true size, and a simple outer shape for every organ where it belongs, replaced as each slice is built (v1 phase 1).",
       "plan": "plans/PLAN-whole-body.md"
-    },
-    {
-      "id": "p6-s30",
-      "parent": "p6",
-      "title": "The head’s breadth from the data (6s30)",
-      "plan": "plans/whole-body/6s30-head-breadth.md",
-      "summary": "Owner 19 Dec: realistic, grounded in real data. The dome is 16.7 cm wide (brain plus sourced coverings) against the survey’s 15.43 cm: the skin follows the survey, the brain, skull and scalp are reconciled with it from sources, so the head no longer looks like a bulb over the face. Part 1 done 20 Dec (findings in the plan); part 2 waits for 6s34."
     },
     {
       "id": "p6-s31",

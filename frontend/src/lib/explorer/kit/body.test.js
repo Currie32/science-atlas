@@ -104,13 +104,13 @@ describe('the head is built round the brain (step 6s6)', () => {
     expect(worst).toBeGreaterThanOrEqual(-0.04);   // the surface is sampled every 0.25 cm
     for (const v of Object.values(by)) expect(v).toBeGreaterThanOrEqual(-0.04);
   });
-  it('the head against the survey: its length and breadth are printed; the length is within 1 cm and the breadth 0 to 2 cm over the survey\'s mean (the brain\'s measured width and its coverings), the top is the top of the head', () => {
+  it('the head against the survey: its length and breadth are printed; the length is within 1 cm and the breadth within 0.3 cm of the survey\'s mean (6s30: the brain\'s width, 6s34, and its sourced coverings, the fit capped at the survey), the top is the top of the head', () => {
     let xa = Infinity, xb = -Infinity, zw = 0, top = -Infinity;
     for (const p of surf) { xa = Math.min(xa, p[0]); xb = Math.max(xb, p[0]); zw = Math.max(zw, Math.abs(p[2])); top = Math.max(top, p[1]); }
     // the skull and scalp of the dome (the face and the neck are blended on in bodySd; the length at the brow is in the head test below)
     console.log(`dome: length ${(xb - xa).toFixed(2)} cm (survey ${F.headLength}), breadth ${(2 * zw).toFixed(2)} cm (survey ${F.headBreadth}), top ${top.toFixed(2)} (stature ${F.stature})`);
     expect(xb - xa - F.headLength).toBeLessThan(1.1); expect(xb - xa - F.headLength).toBeGreaterThan(-1);
-    expect(2 * zw - F.headBreadth).toBeGreaterThan(0); expect(2 * zw - F.headBreadth).toBeLessThan(2);
+    expect(Math.abs(2 * zw - F.headBreadth), `dome breadth ${2 * zw}`).toBeLessThan(0.3);   // 6s30: the survey's head breadth (read from figures/body.json), within 0.3 cm
     expect(Math.abs(top - F.stature)).toBeLessThan(0.3);
     expect(Math.abs(2 * zw - (frame.brain.size[2] + 2 * cv.sideUp))).toBeLessThan(0.5);   // the breadth is the brain's width and the covering at each side
   });
@@ -502,7 +502,19 @@ describe('body outline: the skin of step 6s1 (head, neck, trunk) against the sur
     }
     expect(Math.abs(least - F.neckCircumference), `neck ${least}`).toBeLessThan(1);
   });
-  it('the head: the length (brow to back) is the survey\'s within 1 cm and the breadth is 0 to 2 cm over it (the head is built round the brain, step 6s6); the ear is 5.5 to 7 cm high and its top is above the eye line', () => {
+  it('6s30: the whole skin\'s head breadth above the ears (the widest z of the skin at y 166 to 176 and x -6 to 10: the dome with the temple\'s fullness) is the survey\'s 15.43 cm (read from figures/body.json, gordon-2014) to 0.3 cm over it (the plan\'s tolerance; built 15.65), never under it', () => {
+    const g = BODY.figures.find(f => f.id === 'headBreadth');
+    expect(g.value).toBe(F.headBreadth); expect(g.source).toBe('gordon-2014');
+    let m = 0;
+    for (let y = 166; y <= 176; y += 0.25) for (let x = -6; x <= 10; x += 0.25) {
+      if (sd(x, y, 0) >= 0) continue;
+      let lo = 0, hi = 12; for (let i = 0; i < 18; i++) { const mid = (lo + hi) / 2; if (sd(x, y, mid) < 0) lo = mid; else hi = mid; }
+      m = Math.max(m, lo);
+    }
+    console.log(`6s30: the skin's head breadth above the ears ${(2 * m).toFixed(3)} cm against the survey's ${g.value}`);
+    expect(2 * m - g.value, `head breadth ${2 * m}`).toBeGreaterThan(0); expect(2 * m - g.value, `head breadth ${2 * m}`).toBeLessThan(0.3);
+  });
+  it('the head: the length (brow to back) is the survey\'s within 1 cm and the breadth is within 0.3 cm of it (the head is built round the brain, step 6s6, and fitted to the survey, step 6s30); the ear is 5.5 to 7 cm high and its top is above the eye line', () => {
     let w = 0;
     // the head length is measured at the brow (above the nose): at the eye's height
     let a = Infinity, b = -Infinity; const yb = F.stature - 10.4;
@@ -510,8 +522,7 @@ describe('body outline: the skin of step 6s1 (head, neck, trunk) against the sur
     expect(Math.abs((b - a) - F.headLength), `head length at the brow ${b - a}`).toBeLessThan(1);
     for (let y = F.stature - 30; y <= F.stature; y += 0.25) for (let z = 0; z < 20; z += 0.05) if (sd(0.5, y, z) < 0 && y > F.stature - 11) w = Math.max(w, z);
     console.log(`head length (brow to back, at the brow) ${(b - a).toFixed(2)} cm against the survey's ${F.headLength}; breadth ${(2 * w).toFixed(2)} cm against ${F.headBreadth}`);
-    expect(2 * w - F.headBreadth, `head breadth ${2 * w}`).toBeGreaterThan(0);   // never narrower than the survey's mean: the brain and its coverings are wider
-    expect(2 * w - F.headBreadth, `head breadth ${2 * w}`).toBeLessThan(2);
+    expect(Math.abs(2 * w - F.headBreadth), `head breadth ${2 * w}`).toBeLessThan(0.3);   // 6s30: the survey's mean (the brain and its sourced coverings are 15.56 cm across, the fit caps the dome at it)
     // the ear
     const e = frame.pieces.ear, ytop = e.c[1] + e.r[1], ybot = e.c[1] - e.r[1];
     expect(ytop - ybot).toBeGreaterThan(5.5); expect(ytop - ybot).toBeLessThan(7);
@@ -1139,7 +1150,8 @@ describe('the face (step 6s7): its surveyed figures, the features of a man\'s fa
     let kink = 0; for (let i = 0; i + 2 < sl.length; i++) kink = Math.max(kink, Math.abs(sl[i + 2] - sl[i]));
     console.log(`half width by height ${w.map(v => v.toFixed(2)).join(' ')}; the largest inward step ${dip.toFixed(2)} cm; the largest change of slope over 1 cm ${kink.toFixed(3)}`);
     expect(dip).toBeLessThan(0.3); expect(kink).toBeLessThan(0.23);
-    expect(w[ys.length - 1], 'the dome is still wide (6s34 narrowed the brain, so the dome, from 8.3 to 7.8 cm a side at y 169: 6s30 part 2 fits it to the survey)').toBeGreaterThan(7.6);
+    // 6s30: the dome is the survey's breadth (15.43 cm: half 7.72), so at y 169 (just above its widest) the half width is within 0.15 cm under it and never more than 0.2 over (before 6s34 the floor was 8.2, then 7.6)
+    expect(w[ys.length - 1], 'the dome is still wide at y 169').toBeGreaterThan(F.headBreadth / 2 - 0.15); expect(top, 'the head is not broader than the survey').toBeLessThan(F.headBreadth / 2 + 0.2);
   }, 60000);
   it('6s28: the cheek\'s fullness is behind the nasolabial fold: in front of the line from the wing of the nose to the corner of the mouth the surface is where it was in 6s27 (within 0.1 cm; the values are 6s27\'s), and below and behind the cheekbone the head is 0.05 to 0.45 cm wider than in 6s27 (5.80, 6.10 and 6.55 half widths at y 156, 157 and 158)', () => {
     const frontX = (y, z) => { for (let x = -14; x < 8; x += 0.01) if (sd(x, y, z) < 0) return x; return NaN; };

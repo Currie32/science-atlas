@@ -5,6 +5,11 @@
 // of spheres of that radius round every vertex of the built brain (kit/brain.js brainGeometry low: the cortex and the cerebellum, both hemispheres), seen as a radius from the middle
 // of the brain's box in each direction. That radius is then expressed as real spherical harmonics up to degree SH_L, which rounds it into a skull's
 // smooth form; the series is lifted wherever it falls under the offset surface, so that the brain is always covered by at least the sourced thickness.
+// Step 6s30: the skull is also kept from being wider than it need be. The series is a least-squares fit, which swings over the offset surface by 0.1 to 0.2 cm at the sides
+// (the offset surface is lumpy where the lobes meet and a degree 10 series cannot follow it): that is slack, not a sourced tissue. So the fit has two limits, both held by a
+// penalty (a semi-smooth Newton iteration: a limit that is broken gets a heavy weight and a target on the limit, the rest of the points keep their weight 1 and the
+// offset surface as target): above, the offset surface (the covering); below, a half breadth cap, the survey's head breadth over 2 (figures/body.json headBreadth, gordon-2014)
+// or, when the sourced coverings round the brain are wider than that, the offset surface's own half breadth and 0.02 cm. The covering is never thinned: the lift at the end is the hard limit.
 import fs from 'node:fs';
 import { brainGeometry, CEREBELLUM_AT } from '../src/lib/explorer/kit/brain.js';
 import { FIG, BRAIN_UNITS, BRAIN_CM_PER_UNIT, headCover, coveringAt, shBasis, SH_L } from '../src/lib/explorer/kit/body.js';
@@ -12,7 +17,7 @@ import { FIG, BRAIN_UNITS, BRAIN_CM_PER_UNIT, headCover, coveringAt, shBasis, SH
 const N = (SH_L + 1) * (SH_L + 2) / 2, cmu = BRAIN_CM_PER_UNIT, bu = BRAIN_UNITS;
 const mid = [(bu.min[0] + bu.max[0]) / 2 * cmu, (bu.min[1] + bu.max[1]) / 2 * cmu, 0];
 const half = [(bu.max[0] - bu.min[0]) / 2 * cmu, (bu.max[1] - bu.min[1]) / 2 * cmu, bu.max[2] * cmu];
-const cover = headCover(FIG);
+const cover = headCover(FIG), CAP_SLACK = 0.02;
 
 // the brain's vertices (the cortex of both hemispheres), relative to the middle of the box, with the covering at each
 const D = brainGeometry({ detail: 'low' });
@@ -42,9 +47,9 @@ const offsetRadius = d => {   // the surface of the union of spheres (radius t) 
 const Rout = dirs.map(offsetRadius);
 const B = dirs.map(d => Float64Array.from(shBasis(d[0], d[1], d[2])));
 
-function solve(target) {
+function solve(target, wt) {
   const A = Array.from({ length: N }, () => new Float64Array(N + 1));
-  for (let k = 0; k < M; k++) for (let i = 0; i < N; i++) { const bi = B[k][i]; for (let j = i; j < N; j++) A[i][j] += bi * B[k][j]; A[i][N] += bi * target[k]; }
+  for (let k = 0; k < M; k++) { const w = wt ? wt[k] : 1; for (let i = 0; i < N; i++) { const bi = B[k][i] * w; for (let j = i; j < N; j++) A[i][j] += bi * B[k][j]; A[i][N] += bi * target[k]; } }
   for (let i = 0; i < N; i++) for (let j = 0; j < i; j++) A[i][j] = A[j][i];
   for (let i = 0; i < N; i++) A[i][i] += 1e-9;
   for (let c = 0; c < N; c++) {   // gaussian elimination
@@ -58,12 +63,30 @@ function solve(target) {
 }
 const evalAt = (x, b) => { let r = 0; for (let i = 0; i < N; i++) r += x[i] * b[i]; return r; };
 
-let target = Rout.slice(), x = solve(target), worst = 0;
-for (let it = 0; it < 60; it++) {
-  worst = 0; const fit = B.map(b => evalAt(x, b));
-  for (let k = 0; k < M; k++) { const def = Rout[k] - fit[k]; if (def > worst) worst = def; target[k] += Math.max(0, def) * 1.5 + 0.0005; }
-  if (worst < 0.0005) break;
-  x = solve(target);
+// the half breadth of the offset surface (the widest it is in z), and the cap on the half breadth of the fit
+let floorHalf = 0; for (let k = 0; k < M; k++) floorHalf = Math.max(floorHalf, Math.abs(dirs[k][2]) * Rout[k]);
+const capHalf = Math.max(FIG.headBreadth / 2, floorHalf + CAP_SLACK);
+const cap = dirs.map(d => Math.abs(d[2]) > 0.3 ? capHalf / Math.abs(d[2]) : Infinity);   // along a direction with z component dz, the breadth is R * dz
+const MU = 1000;   // the weight of a broken limit against the fit to the offset surface
+let target = Rout.slice(), worst = 0, x = solve(target);
+{
+  const wt = new Float64Array(M).fill(1); let prev = '';
+  for (let it = 0; it < 80; it++) {   // the limits that are broken stop changing in a few turns
+    const fit = B.map(b => evalAt(x, b)); let state = '';
+    for (let k = 0; k < M; k++) {
+      if (fit[k] < Rout[k]) { wt[k] = 1 + MU; target[k] = (Rout[k] + MU * Rout[k]) / (1 + MU); state += '1'; }
+      else if (fit[k] > cap[k]) { wt[k] = 1 + MU; target[k] = (Rout[k] + MU * cap[k]) / (1 + MU); state += '2'; }
+      else { wt[k] = 1; target[k] = Rout[k]; state += '0'; }
+    }
+    if (state === prev) break;
+    prev = state; x = solve(target, wt);
+  }
+  for (let it = 0; it < 60; it++) {   // the covering is the hard limit: lift the target where the series is still under the offset surface
+    const fit = B.map(b => evalAt(x, b)); worst = 0;
+    for (let k = 0; k < M; k++) { const def = Rout[k] - fit[k]; if (def > worst) worst = def; target[k] += Math.max(0, def) * 1.5 + 0.0005; }
+    if (worst < 0.0005) break;
+    x = solve(target, wt);
+  }
 }
 const fit = B.map(b => evalAt(x, b));
 let under = 0, over = 0, sumOver = 0;
@@ -81,6 +104,8 @@ for (let k = 0; k < M; k += 3) {
   slope = Math.max(slope, Math.hypot(g1, g2) / R0);
 }
 console.log(`deficit before lift ${worst.toFixed(4)} cm; fit minus offset surface: lowest ${under.toFixed(4)}, highest ${over.toFixed(3)}, mean excess ${(sumOver / M).toFixed(3)} cm; steepest slope ${slope.toFixed(3)} (sqrt(1+s^2) = ${Math.sqrt(1 + slope * slope).toFixed(3)})`);
+let bf = 0; for (let k = 0; k < M; k++) bf = Math.max(bf, Math.abs(dirs[k][2]) * fit[k]);
+console.log(`half breadth of the offset surface ${floorHalf.toFixed(3)} cm, cap ${capHalf.toFixed(3)}, the fit's ${bf.toFixed(3)} (breadth ${(2 * bf).toFixed(3)} cm; survey ${FIG.headBreadth})`);
 let rmin = 1e9, rmax = 0; for (const r of fit) { rmin = Math.min(rmin, r); rmax = Math.max(rmax, r); }
 console.log(`radius ${rmin.toFixed(2)} .. ${rmax.toFixed(2)} cm`);
 const text = '[' + Array.from(x, v => +v.toFixed(5)).join(', ') + ']';
