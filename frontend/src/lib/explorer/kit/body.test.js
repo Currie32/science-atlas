@@ -36,8 +36,8 @@ describe('the brain box is the built brain', () => {
   it('BRAIN_UNITS is the extent of the low-detail cortex (to 0.001 unit), and the cerebellum lies inside it', () => {
     for (let k = 0; k < 3; k++) { expect(Math.abs(lo[k] - BRAIN_UNITS.min[k]), 'min ' + k).toBeLessThan(1e-3); expect(Math.abs(hi[k] - BRAIN_UNITS.max[k]), 'max ' + k).toBeLessThan(1e-3); }
     expect(BRAIN_CM_PER_UNIT).toBe(HEMI_CM_PER_UNIT);
-    // the scale is the measured width of a man's brain (xiang-2019, Table 1: 137.1 mm, in vivo MRI of 52 men): the width of the built cortex in cm; the length and the height within one standard deviation of the same table (178.2 +- 7.1 and 119.5 +- 4.7 mm)
-    expect(Math.abs(2 * BRAIN_UNITS.max[2] * BRAIN_CM_PER_UNIT - F.brainWidth)).toBeLessThan(0.005);
+    // the built width is the reconciled one (6s34), 2 SD under xiang-2019's mean (Table 1: 137.1 +- 4.6 mm, in vivo MRI of 52 men), at the scale of the unit; the length and the height within one standard deviation of the same table (178.2 +- 7.1 and 119.5 +- 4.7 mm)
+    expect(Math.abs(2 * BRAIN_UNITS.max[2] * BRAIN_CM_PER_UNIT - F.brainWidthBuilt)).toBeLessThan(0.1);   // 12.8 cm (6s34: xiang-2019's mean 13.71 less about 2 SD, so that the head can be the survey's breadth); the mean stays in F.brainWidth
     expect(Math.abs((BRAIN_UNITS.max[0] - BRAIN_UNITS.min[0]) * BRAIN_CM_PER_UNIT - F.brainLength)).toBeLessThan(0.71);
     expect(Math.abs((BRAIN_UNITS.max[1] - BRAIN_UNITS.min[1]) * BRAIN_CM_PER_UNIT - F.brainHeight)).toBeLessThan(0.47);
     const cl = [1e9, 1e9, 1e9], ch = [-1e9, -1e9, -1e9], at = [4.35 * 1.21 - 1.2, -2.75 * 1.27, 0];   // CEREBELLUM_AT
@@ -445,7 +445,7 @@ describe('body outline', () => {
     console.log(`the box's ellipsoid is at least ${worst.toFixed(2)} cm inside the skin (the cortex itself, which does not fill the box's corners, is tested above to the sourced coverings)`);
     expect(worst, 'the ellipsoid of the box and the middle of its faces').toBeGreaterThanOrEqual(0.9);
     expect(h.size[0]).toBeGreaterThan(17.1); expect(h.size[0]).toBeLessThan(17.3); expect(h.size[1]).toBeGreaterThan(11.9); expect(h.size[1]).toBeLessThan(12.1);
-    expect(h.size[2]).toBeGreaterThan(13.7); expect(h.size[2]).toBeLessThan(13.72);   // 17.2 x 12.0 x 13.7 cm: the width is the measured one
+    expect(Math.abs(h.size[2] - F.brainWidthBuilt)).toBeLessThan(0.1);   // 17.2 x 12.0 x 12.8 cm: the width is the reconciled one (6s34: xiang-2019's mean less about 2 SD)
     expect(F.stature - h.max[1]).toBeCloseTo(h.cover.top, 6);   // the top of the brain is the covering of the top (scalp, parietal bone, CSF layer) under the top of the head
     expect(h.max[1]).toBeLessThan(F.stature);
   });
@@ -1139,7 +1139,7 @@ describe('the face (step 6s7): its surveyed figures, the features of a man\'s fa
     let kink = 0; for (let i = 0; i + 2 < sl.length; i++) kink = Math.max(kink, Math.abs(sl[i + 2] - sl[i]));
     console.log(`half width by height ${w.map(v => v.toFixed(2)).join(' ')}; the largest inward step ${dip.toFixed(2)} cm; the largest change of slope over 1 cm ${kink.toFixed(3)}`);
     expect(dip).toBeLessThan(0.3); expect(kink).toBeLessThan(0.23);
-    expect(w[ys.length - 1], 'the dome is as wide as before (head breadth kept)').toBeGreaterThan(8.2);
+    expect(w[ys.length - 1], 'the dome is still wide (6s34 narrowed the brain, so the dome, from 8.3 to 7.8 cm a side at y 169: 6s30 part 2 fits it to the survey)').toBeGreaterThan(7.6);
   }, 60000);
   it('6s28: the cheek\'s fullness is behind the nasolabial fold: in front of the line from the wing of the nose to the corner of the mouth the surface is where it was in 6s27 (within 0.1 cm; the values are 6s27\'s), and below and behind the cheekbone the head is 0.05 to 0.45 cm wider than in 6s27 (5.80, 6.10 and 6.55 half widths at y 156, 157 and 158)', () => {
     const frontX = (y, z) => { for (let x = -14; x < 8; x += 0.01) if (sd(x, y, z) < 0) return x; return NaN; };

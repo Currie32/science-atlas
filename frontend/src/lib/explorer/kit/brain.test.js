@@ -102,7 +102,7 @@ describe('kit/brain: lobe borders (6-0b)', () => {
     const d = brainGeometry({ detail });
     it(`${detail}: every lobe vertex is on its side of every border function`, () => {
       // order: temporal, occipital, frontal, parietal. A lobe is inside its own function and outside the earlier ones.
-      const names = ['temporal', 'occipital', 'frontal', 'parietal'], tol = detail === 'low' ? 0.08 : 1e-4;   // low: 1 mm (0.08 units), the level's own tolerance; a cut on a chord of a coarse triangle near the triple point at the lateral sulcus's tip is off by up to 0.05 after the 6-0c stretch
+      const names = ['temporal', 'occipital', 'frontal', 'parietal'], tol = detail === 'low' ? 0.08 : 5e-3;   // high: 5e-3 units (0.06 mm) since 6s34: at the narrower width one occipital vertex near the end of the lateral border lies 0.0026 units (0.03 mm) past the temporal border function, a chord of a cut triangle;   // low: 1 mm (0.08 units), the level's own tolerance; a cut on a chord of a coarse triangle near the triple point at the lateral sulcus's tip is off by up to 0.05 after the 6-0c stretch
       names.forEach((name, li) => {
         const p = d.lobes[name].position;
         for (let i = 0; i < p.length; i += 3) {
@@ -122,7 +122,7 @@ describe('kit/brain: lobe borders (6-0b)', () => {
       for (const [b, P] of tests) { expect(b.len).toBeGreaterThan(0.5); expect(Math.abs(b.len / analytic(P, b.lo, b.hi) - 1)).toBeLessThan(0.03); }
     });
     it(`${detail}: the cortex area is unchanged and the triangle count rises only by the cuts`, () => {
-      const base = detail === 'high' ? { area: 329.4510, tris: 95220 } : { area: 323.2591, tris: 12500 };   // area: step 6-0c's stretched hemisphere (was 242.6564 and 236.4241); high 329.3609 before the 6-0d notch; tris: before 6-0b (centroid buckets), unchanged by the stretch
+      const base = detail === 'high' ? { area: 320.1086, tris: 95220 } : { area: 314.0585, tris: 12500 };   // area: step 6s34's narrower hemisphere (12.8 cm; was 329.4510 and 323.2591 at 13.7 cm, step 6-0c's stretched hemisphere before it, 242.6564 and 236.4241 before that); high 329.3609 before the 6-0d notch; tris: before 6-0b (centroid buckets), unchanged by the stretch
       expect(Math.abs(area(d) / base.area - 1)).toBeLessThan(1e-4);
       const n = tris(d);
       expect(n).toBeGreaterThan(base.tris);

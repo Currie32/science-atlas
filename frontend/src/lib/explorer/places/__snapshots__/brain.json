@@ -2,11 +2,11 @@
  "meshes": [
   {
    "name": null,
-   "vertices": 99831,
-   "triangles": 33277,
-   "positionHash": "825a340c66da2681",
-   "normalHash": "a7cf268afd2ba81f",
-   "vertexColorHash": "0dedaf46d595a921",
+   "vertices": 99111,
+   "triangles": 33037,
+   "positionHash": "a05744a959d7914a",
+   "normalHash": "7bd1ed07b5bcc0d5",
+   "vertexColorHash": "a58bcd8c307cd4d9",
    "material": {
     "color": "#ffffff",
     "opacity": 1,
@@ -28,11 +28,11 @@
   },
   {
    "name": null,
-   "vertices": 55098,
-   "triangles": 18366,
-   "positionHash": "109f0f96434d7360",
-   "normalHash": "f8c6c63f213f4509",
-   "vertexColorHash": "c9efa7eff9daf4b6",
+   "vertices": 56550,
+   "triangles": 18850,
+   "positionHash": "e1babdcfd0c9c248",
+   "normalHash": "d76bbe3fa31fabeb",
+   "vertexColorHash": "957c463a863b357e",
    "material": {
     "color": "#ffffff",
     "opacity": 1,
@@ -54,11 +54,11 @@
   },
   {
    "name": null,
-   "vertices": 111918,
-   "triangles": 37306,
-   "positionHash": "54e34075f30a906f",
-   "normalHash": "ef893c688d20f092",
-   "vertexColorHash": "e22403de5d23414f",
+   "vertices": 112620,
+   "triangles": 37540,
+   "positionHash": "597074d4abd1d6f9",
+   "normalHash": "70c9e7a57dddb4fb",
+   "vertexColorHash": "c65845d0e510f487",
    "material": {
     "color": "#ffffff",
     "opacity": 0.36,
@@ -80,11 +80,11 @@
   },
   {
    "name": null,
-   "vertices": 29403,
-   "triangles": 9801,
-   "positionHash": "a60690d53489ea87",
-   "normalHash": "56e9c3162b34076f",
-   "vertexColorHash": "688f20f8164a70fe",
+   "vertices": 27885,
+   "triangles": 9295,
+   "positionHash": "10b21b6dddb566da",
+   "normalHash": "67177a20f0668e54",
+   "vertexColorHash": "1179e374d3871740",
    "material": {
     "color": "#ffffff",
     "opacity": 1,
@@ -108,9 +108,9 @@
    "name": null,
    "vertices": 289,
    "triangles": 492,
-   "positionHash": "8531dccc56cfc704",
+   "positionHash": "f9c11f300ae2967a",
    "indexHash": "fce061f94a301df9",
-   "normalHash": "3f8f9ec2a2815573",
+   "normalHash": "be86df0c13a7741e",
    "material": {
     "color": "#5a423c",
     "opacity": 1,
@@ -134,9 +134,9 @@
    "name": null,
    "vertices": 289,
    "triangles": 492,
-   "positionHash": "d19138718545c01b",
+   "positionHash": "9796e7f196507c48",
    "indexHash": "fce061f94a301df9",
-   "normalHash": "8091ea2766e5274d",
+   "normalHash": "cdf6dcbf90c90eee",
    "material": {
     "color": "#5a423c",
     "opacity": 1,
@@ -160,9 +160,9 @@
    "name": null,
    "vertices": 6305,
    "triangles": 12096,
-   "positionHash": "563e356a1678eb80",
+   "positionHash": "f5c92b60eec95752",
    "indexHash": "6674333a051354dc",
-   "normalHash": "5ea701ec91907cd3",
+   "normalHash": "d6c37b6e15fe8c06",
    "material": {
     "color": "#b39d90",
     "opacity": 1,
@@ -212,9 +212,9 @@
    "name": null,
    "vertices": 1405,
    "triangles": 2684,
-   "positionHash": "e7b5618ecf703574",
+   "positionHash": "f596ffd27db81347",
    "indexHash": "a1d4a94e028fd772",
-   "normalHash": "240042a38ee533ce",
+   "normalHash": "71513e7bb21a9720",
    "material": {
     "color": "#d9482a",
     "opacity": 1,
@@ -252,12 +252,12 @@
    "position": [
     -2.299,
     -3.2385,
-    1.9
+    1.777833
    ],
    "scale": [
     0.6655,
     0.381,
-    0.76
+    0.711133
    ]
   }
  ],

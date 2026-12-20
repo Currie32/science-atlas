@@ -106,13 +106,13 @@ describe('Body: the brain', () => {
       for (let i = 0; i < a.length; i += 37) { expect(b[i][0]).toBeCloseTo(a[i][0], 9); expect(b[i][1]).toBeCloseTo(a[i][1], 9); expect(b[i][2]).toBeCloseTo(-a[i][2], 9); }
     }
   });
-  it('is placed by brainAnchor with 1.2196 cm a unit, and fills the box of the head frame (17.2 x 12.0 x 13.7 cm)', () => {
+  it('is placed by brainAnchor with 1.2196 cm a unit, and fills the box of the head frame (17.2 x 12.0 x 12.8 cm)', () => {
     expect(manifest.extra.brain.at).toEqual(AT); expect(manifest.extra.brain.cmPerUnit).toBe(HEMI_CM_PER_UNIT);
     const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
     for (const m of meshes.filter(x => isBrain(x) && !x.name.match(/cerebellum|brainstem/))) for (const v of world(m)) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], v[k]); hi[k] = Math.max(hi[k], v[k]); }
     // the cortex (the grooves and the hippocampus lie inside it): its extent is the head frame's box (the lobes are 0.001 unit off at most: 16 bit positions)
     for (let k = 0; k < 3; k++) { expect(Math.abs(lo[k] - box.min[k]), 'min ' + k).toBeLessThan(0.01); expect(Math.abs(hi[k] - box.max[k]), 'max ' + k).toBeLessThan(0.01); }
-    expect(hi[0] - lo[0]).toBeGreaterThan(17.1); expect(hi[1] - lo[1]).toBeGreaterThan(11.9); expect(hi[2] - lo[2]).toBeGreaterThan(13.65);
+    expect(hi[0] - lo[0]).toBeGreaterThan(17.1); expect(hi[1] - lo[1]).toBeGreaterThan(11.9); expect(Math.abs(hi[2] - lo[2] - FIG.brainWidthBuilt)).toBeLessThan(0.1);   // 12.8 cm since 6s34
     expect(175.62 - hi[1]).toBeCloseTo(box.cover.top, 1);   // the top of the brain is the covering of the top (scalp, parietal bone, CSF layer: figures/body.json) under the top of the head
   });
   it('every vertex of the cortex and the cerebellum, both hemispheres, is inside the skin by at least the sourced covering at its place; the rest of the brain (the stem, the hippocampus) is inside by at least 1 cm (the least gaps are printed)', () => {
@@ -299,8 +299,8 @@ describe('Body: the eyes (6s26)', () => {
 });
 
 describe('Body: the figures', () => {
-  it('the brain\'s box is the built brain\'s extent (BRAIN_UNITS, measured by kit/body.test.js), at the scale that makes it the measured width of a man\'s brain (FIG.brainWidth, xiang-2019)', () => {
-    expect(box.size[2]).toBeCloseTo(FIG.brainWidth, 2);
+  it('the brain\'s box is the built brain\'s extent (BRAIN_UNITS, measured by kit/body.test.js), at the scale of the brain unit, which makes it the reconciled width (FIG.brainWidthBuilt: xiang-2019\'s mean less about 2 SD, 6s34)', () => {
+    expect(Math.abs(box.size[2] - FIG.brainWidthBuilt)).toBeLessThan(0.1);
     expect(BRAIN_UNITS.max[2] * 2 * HEMI_CM_PER_UNIT).toBeCloseTo(box.size[2], 6);
   });
 });
