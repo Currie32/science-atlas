@@ -13,6 +13,7 @@ In `frontend/src/lib/explorer/`:
 - `docs/CLOUD.md` (the hosted coordinator: start, self-check, scheduled runs, what a reclaimed machine loses)
 - `SPEC.md`: Principles, "Consistent across levels", "Level packages", "How to migrate a level", Labels
 - `docs/DECISIONS.md` (what the owner has decided)
+- `docs/LOOSE-ENDS.md` (every known small fault and open end, in one list; handoffs change it, they do not repeat it)
 - the newest `handoffs/HANDOFF-*.md` (committed; the newest file wins)
 
 ## Who does what

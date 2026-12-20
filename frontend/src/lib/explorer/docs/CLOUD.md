@@ -40,9 +40,10 @@ You are the Science Atlas coordinator in a cloud session. Check out main (git ch
 ## What happens at session start
 `scripts/cloud-session-start.sh` (a `SessionStart` hook in `.claude/settings.json`) does nothing unless `CLAUDE_CODE_REMOTE=true`. Hosted, it prints one `[cloud-start]` line per stage and fails loudly:
 1. `[cloud-start] gtimeout -> timeout`: links Linux `timeout` as `gtimeout`, the name the docs use (macOS). If `CHROME` is unset it says `[cloud-start] CHROME not set: use CHROME=/usr/bin/google-chrome` (a hook cannot set the session's environment: export it yourself).
+1b. `[cloud-start] shallow clone: git fetch --unshallow origin` then `unshallowed` (a fresh cloud clone is shallow and merging needs the history), or `full clone, no unshallow needed`. If the fetch fails it prints a WARNING: run it by hand before merging.
 2. `[cloud-start] npm ci` (or `node_modules present, skipping npm ci`) in `frontend/`; the guard hook allows `npm ci` only when `CLAUDE_CODE_REMOTE=true` and only in this clone's `frontend/`; `npm install` stays blocked.
 3. `[cloud-start] bake:levels`: the level packages in `frontend/public/explorer/levels/` are git-ignored.
-4. `[cloud-start] checks folder`: `mkdir -p .claude/worktrees/checks/chrome-tmp` (Chrome's TMPDIR), then `[cloud-start] done`.
+4. `[cloud-start] checks folder (chrome-tmp, logs)`: `mkdir -p .claude/worktrees/checks/chrome-tmp .claude/worktrees/checks/logs` (Chrome's TMPDIR, and the folder the check logs go in), then `[cloud-start] done`.
 
 `scripts/hooks/session-start.mjs` prints the worktrees, ports, load, Chrome, the lock and the newest handoff. `scripts/hooks/handoff-reminder.py` (hosted only) says when the context passes 250 k tokens: write a handoff at the next stopping point.
 
@@ -89,7 +90,7 @@ You are the scheduled Science Atlas coordinator. Check out main (git checkout ma
    - Each finished step is reviewed and merged into `main` **locally**, its tracker move in the merge commit (`npm run tracker:step -- <id> merged`), with only the checks the merge itself can break (`npx vitest related --run` on the files both sides changed, the step's own tests). No push yet; the step's `cd-<step>` branch is already pushed, so a reclaimed machine loses nothing but the merge.
    - After the run's last merge: **one** `npm run check:explorer` (with `--browser --only=` every place the run touched). If it fails, find the merge that broke it (run the failing tests at each merge commit), fix or revert that merge, and run the full check again.
    - Then move each merged item to `live` in one commit (`npm run tracker:step -- <id> live`; the Action's live check is the alarm: a red run is fixed forward in the same run) and push `main` **once**. Never push a tracker move or a question on its own: every push of `tracker.json` deploys.
-   - Then: the Action's run checked and green, `tracker.json` updated, a handoff committed and pushed (`handoffs/HANDOFF-<topic>-<date>.md`), no subagent, dev server or Chrome still running, the lock file set to `free`. An unfinished step is committed on its `cd-<step>` branch (pushed) and named in the handoff.
+   - Then: the Action's run checked and green, `tracker.json` updated, `docs/LOOSE-ENDS.md` updated (new loose ends added, closed ones removed, in the same commit as the handoff), a handoff committed and pushed (`handoffs/HANDOFF-<topic>-<date>.md`), no subagent, dev server or Chrome still running, the lock file set to `free`. An unfinished step is committed on its `cd-<step>` branch (pushed) and named in the handoff.
 5. The normal rules of [CLAUDE.md](../../../../../CLAUDE.md) apply: test only what a change can break, the full `check:explorer` once per run after the last merge, the realism pass, never push unchecked work to `main`.
 
 ## A single hosted step (still works)
