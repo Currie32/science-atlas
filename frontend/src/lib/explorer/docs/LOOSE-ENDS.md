@@ -23,10 +23,12 @@ Format: what; where; since when (date, step); what would close it. Checked again
 - Phone size: the label checker runs 1440x900 and 1100x820 only; on a phone the body's labels were not checked (14 Dec); phone rotate fix untried on a real phone (14 Dec).
 - `ContextMap.jsx` covers the neuron levels only (13 Dec). Closes when the owner wants the body in it.
 - Adding to `sources.json` re-bakes every level (identical output, 14 Dec); the docs say "bake only what you touch". Closes with a line in `docs/WORKFLOW.md` or a per-source input hash.
+- Paper figures from the cloud: `pmc.ncbi.nlm.nih.gov` (and its `/bin/` images) answers with a captcha page, `europepmc.org` and `doi.org` are refused by the proxy, and the PMC open-data bucket has no images for author manuscripts (PMC4293313, the average-face seed, dropped). Europe PMC's REST search gave 503 all of 20 Dec. Since 20 Dec (6s33). Closes if a route to author-manuscript figures is found; the open-access route (EBI or eutils XML, `pmc-oa-opendata.s3.amazonaws.com`) works.
 
 ## Shots
 - `plans/whole-body/realism-loop.md` line 53 still says `HIDEBRAIN` leaves its glow and edge above the brows. Since h6 (20 Dec) it hides the glow. Closes at the next review (it rewrites that caution).
 - Blank shots (about 1 in 100, 9 KB) are now retaken by `shoot-body.mjs`; `shoot-steps.mjs` and the other shoot scripts do not do it yet. Closes by moving the check into a shared helper.
+- The solid look (`SOLID=1`) is a dark orange-brown, not the skin's colour, and the face shows dark mottled patches in it that the see-through look does not (h6 `after-solid/h6-face.png`, 6s33 compares). Since 20 Dec (6s33). Closes when a step finds whether it is the opaque material's lighting or the skin's own shading (the flipped triangles above the brows are one candidate).
 
 ## Tests
 - Thin margins: 6s24's hand back (23.5 against 25 degrees per cm; 10.3 against 12), 6s22's profile notch (0.109 against 0.12), the chest breadth 0.84 cm from its 1 cm limit, 6s21's gap windows (0.12 against 0.1), the bizygomatic breadth (14.72 cm against 14.26, 0.46 cm; limit 1.0 cm). Since 18 Dec. Each closes when the shape it guards has margin or the limit is argued.
@@ -56,3 +58,4 @@ Format: what; where; since when (date, step); what would close it. Checked again
 - Plan limits must be measured with the test's own definition on the old code: 6s16's (30 degrees, curvature 1.0) could not fail the old code, and 6s20's "about 0.3" was 0.186 (18 Dec). A rule for step plans, not a fault; it closes by a line in `docs/ADDING-A-LEVEL.md` ("Numbers checked").
 - Workers should stop their Chrome before their worktree is removed (an orphaned headless Chromium was found on 14 Dec). Closes with a line in the explorer-step agent file.
 - Pull before every push; another session pushed to `main` during a run on 15 Dec.
+- Git history before `0de7316` still holds the owner's laptop home paths (ten older plans; the files are clean now). Since 13 Dec. Closes only by a history rewrite of a public repo, which is the owner's call; not asked (low value).
