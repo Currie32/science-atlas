@@ -3233,5 +3233,174 @@
     "url": "https://doi.org/10.1097/01.ico.0000148312.01805.53",
     "verified": "2026-12-19",
     "note": "Used: the horizontal diameter of the cornea (white to white), 11.77 mm in 242 men (11.71 mm in all 390 healthy subjects), from the abstract (PubMed 15778595; Crossref-checked 19 December 2026)."
+  },
+  "trovato-2022": {
+    "id": "trovato-2022",
+    "type": "article",
+    "authors": [
+      "Trovato B",
+      "Roggio F",
+      "Sortino M",
+      "Zanghì M",
+      "Petrigna L",
+      "Giuffrida R",
+      "Musumeci G"
+    ],
+    "title": "Postural Evaluation in Young Healthy Adults through a Digital and Reproducible Method",
+    "container": "Journal of Functional Morphology and Kinesiology",
+    "year": 2022,
+    "volume": "7",
+    "pages": "98",
+    "doi": "10.3390/jfmk7040098",
+    "url": "https://doi.org/10.3390/jfmk7040098",
+    "verified": "2026-12-20",
+    "note": "Body Explorer reference photos (body-photos.json): fig 2, the three posture views of a healthy young man. For looking only, never stored."
+  },
+  "kesterke-2016": {
+    "id": "kesterke-2016",
+    "type": "article",
+    "authors": [
+      "Kesterke MJ",
+      "Raffensperger ZD",
+      "Heike CL",
+      "Cunningham ML",
+      "Hecht JT",
+      "Kau CH",
+      "Nidey NL",
+      "Moreno LM",
+      "Wehby GL",
+      "Marazita ML",
+      "Weinberg SM"
+    ],
+    "title": "Using the 3D Facial Norms Database to investigate craniofacial sexual dimorphism in healthy children, adolescents, and adults",
+    "container": "Biology of Sex Differences",
+    "year": 2016,
+    "volume": "7",
+    "pages": "23",
+    "doi": "10.1186/s13293-016-0076-8",
+    "url": "https://doi.org/10.1186/s13293-016-0076-8",
+    "verified": "2026-12-20",
+    "note": "Body Explorer reference photos: fig 6, average-face surface renders (the outer faces are warped x5, so the middle face only). For looking only."
+  },
+  "graham-2022": {
+    "id": "graham-2022",
+    "type": "article",
+    "authors": [
+      "Graham KA",
+      "Livingston RJ"
+    ],
+    "title": "Ideal Male Umbilicus: An Observational Study of Surface Anatomy and Introduction to the SHAPE Classification",
+    "container": "Aesthetic Plastic Surgery",
+    "year": 2022,
+    "volume": "46",
+    "pages": "2333-2341",
+    "doi": "10.1007/s00266-022-02798-7",
+    "url": "https://doi.org/10.1007/s00266-022-02798-7",
+    "verified": "2026-12-20",
+    "note": "Body Explorer reference photos: fig 1, navel shapes. For looking only."
+  },
+  "fofung-2025": {
+    "id": "fofung-2025",
+    "type": "article",
+    "authors": [
+      "Fofung SK",
+      "Wabwire B",
+      "Wanjeri JK"
+    ],
+    "title": "Defining Umbilical Norms in Kenya: A Morphometric Analysis of 411 Adults",
+    "container": "Plastic and Reconstructive Surgery - Global Open",
+    "year": 2025,
+    "volume": "13",
+    "pages": "e7274",
+    "doi": "10.1097/gox.0000000000007274",
+    "url": "https://doi.org/10.1097/gox.0000000000007274",
+    "verified": "2026-12-20",
+    "note": "Body Explorer reference photos: figs 5, 7 and 8, close photographs of normal adult navels. For looking only."
+  },
+  "black-2013": {
+    "id": "black-2013",
+    "type": "article",
+    "authors": [
+      "Black S",
+      "MacDonald-McMillan B",
+      "Mallett X",
+      "Rynn C",
+      "Jackson G"
+    ],
+    "title": "The incidence and position of melanocytic nevi for the purposes of forensic image comparison",
+    "container": "International Journal of Legal Medicine",
+    "year": 2013,
+    "volume": "128",
+    "pages": "535-543",
+    "doi": "10.1007/s00414-013-0821-z",
+    "url": "https://doi.org/10.1007/s00414-013-0821-z",
+    "verified": "2026-12-20",
+    "note": "Body Explorer reference photos: figs 2 and 4, the back of the hand. For looking only."
+  },
+  "marcolin-2026": {
+    "id": "marcolin-2026",
+    "type": "article",
+    "authors": [
+      "Marcolin F",
+      "Gugliotta Y",
+      "La Rosa A",
+      "Moschella M",
+      "Tommolini A",
+      "Vezzetti E",
+      "Roccia F",
+      "Ferretti F",
+      "Olivetti EC",
+      "Ramieri G"
+    ],
+    "title": "3D Facial Normotypes for Maxillofacial Surgical Planning",
+    "container": "Journal of Clinical Medicine",
+    "year": 2026,
+    "volume": "15",
+    "pages": "7518",
+    "doi": "10.3390/jcm15197518",
+    "url": "https://doi.org/10.3390/jcm15197518",
+    "verified": "2026-12-20",
+    "note": "Body Explorer reference photos: fig 11, the average young adult male face as a grey 3D surface. For looking only."
+  },
+  "maalin-2020": {
+    "id": "maalin-2020",
+    "type": "article",
+    "authors": [
+      "Maalin N",
+      "Mohamed S",
+      "Kramer RSS",
+      "Cornelissen PL",
+      "Martin D",
+      "Tovée MJ"
+    ],
+    "title": "Beyond BMI for self-estimates of body size and shape: A new method for developing stimuli correctly calibrated for body composition",
+    "container": "Behavior Research Methods",
+    "year": 2020,
+    "volume": "53",
+    "pages": "1308-1321",
+    "doi": "10.3758/s13428-020-01494-1",
+    "url": "https://doi.org/10.3758/s13428-020-01494-1",
+    "verified": "2026-12-20",
+    "note": "Body Explorer reference photos: figs 4 and 5, 3D body shapes of the average man and by fat and muscle mass. For looking only."
+  },
+  "snodgrass-2021": {
+    "id": "snodgrass-2021",
+    "type": "article",
+    "authors": [
+      "Snodgrass SJ",
+      "Ryan KE",
+      "Miller A",
+      "James D",
+      "Callister R"
+    ],
+    "title": "Relationship between Posture and Non-Contact Lower Limb Injury in Young Male Amateur Football Players: A Prospective Cohort Study",
+    "container": "International Journal of Environmental Research and Public Health",
+    "year": 2021,
+    "volume": "18",
+    "pages": "6424",
+    "doi": "10.3390/ijerph18126424",
+    "url": "https://doi.org/10.3390/ijerph18126424",
+    "verified": "2026-12-20",
+    "note": "Body Explorer reference photos: fig 1, a young man in three posture views. For looking only."
   }
 }
