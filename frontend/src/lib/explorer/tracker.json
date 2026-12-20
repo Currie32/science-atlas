@@ -312,6 +312,15 @@
       "step": "live",
       "activity": "Live 19 Dec (Action run for 48f1e2a green): the temples filled, a low cheek fullness, the Adam's apple a soft low rise, a rounder under-chin",
       "updated": "19 Dec 2026"
+    },
+    {
+      "id": "h6-tidy",
+      "title": "Tidy the hosted runs' loose ends (h6)",
+      "plan": "plans/hosted/h6-tidy.md",
+      "summary": "Owner 20 Dec, after a review of the hosted runs: fix the small tooling faults carried from handoff to handoff (shallow clone, logs folder, blank shots, the brain's glow in solid shots, two face-width tests) and keep every loose end in one list, docs/LOOSE-ENDS.md, instead of a chain of handoffs.",
+      "step": "merged",
+      "activity": "Merged 20 Dec: start hook unshallows and makes logs; shoot-body blank retake, outDir from the main checkout, HIDEBRAIN hides the glow; one bizygomatic test; docs/LOOSE-ENDS.md is the one list",
+      "updated": "20 Dec 2026"
     }
   ],
   "queue": [
@@ -328,13 +337,6 @@
       "title": "Cell, organelle and molecule kit",
       "summary": "Do this first among the foundations (v1 phase 1): one parameterised cell generator plus a shared organelle library, extracted from the generators we have; proved by rebuilding “Inside a neuron” from the kit with the same look.",
       "plan": "plans/v1/kit.md"
-    },
-    {
-      "id": "h6-tidy",
-      "area": "platform",
-      "title": "Tidy the hosted runs' loose ends (h6)",
-      "plan": "plans/hosted/h6-tidy.md",
-      "summary": "Owner 20 Dec, after a review of the hosted runs: fix the small tooling faults carried from handoff to handoff (shallow clone, logs folder, blank shots, the brain's glow in solid shots, two face-width tests) and keep every loose end in one list, docs/LOOSE-ENDS.md, instead of a chain of handoffs."
     },
     {
       "id": "p6",

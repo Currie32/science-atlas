@@ -70,8 +70,7 @@ design principles, sourcing rules, verification required before calling work don
 <Numbered, in order, each concrete enough to start on: what to do, where, how to check it. Mark which need the user's go-ahead.>
 
 ## Loose ends and open questions
-<Things noticed but not done, questions to ask the user, known flaky checks and their workarounds, pitfalls hit in this session and how
-they were solved (so the next session does not rediscover them).>
+<Only what changed in `frontend/src/lib/explorer/docs/LOOSE-ENDS.md` in this same commit: the loose ends added (one line each) and the ones closed (with the commit). Never write "the older loose ends still stand" and never send the reader to older handoffs for them: the list is the one place, and a reader finds everything open there. Questions for the user go here (or in `tracker.json` `questions` in a scheduled run).>
 
 ## Measurements / reference numbers
 <Baselines and before/after figures the next session will need to compare against, with how they were measured. Omit if none.>
@@ -98,6 +97,7 @@ by hand, already reads `CLAUDE.md`, `docs/CLOUD.md` and the newest file in `hand
 
 ## 6. Finish
 
+- Update `frontend/src/lib/explorer/docs/LOOSE-ENDS.md` (add the new loose ends, remove the closed ones) and commit it in the same commit as the handoff.
 - Re-read the file as a cold reader: could you start the first next step from it alone? Fix anything missing.
 - Reply to the user with: the path, a two-line summary of what it covers, and anything still running that the next session must check.
   No starter prompt.
