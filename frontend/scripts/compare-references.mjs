@@ -6,7 +6,8 @@
 //   output: <out>/<region>-<id>.png (default out: <shotDir>/ref). Needs the figures fetched (fetch-references.mjs); a missing figure or shot is skipped and said.
 //   which views to shoot:  npx -y node@22 scripts/compare-references.mjs views     (prints the VIEWS= list for shoot-body.mjs, both looks)
 // Region grids (a whole-body review): the views of each region (the list's viewRegions) in one picture, each cell 440 px wide, the view named under it.
-//   usage:  ... grid regions <shotDir> [--prefix=r] [--out=<dir>] [--regions=belly,chest]      output: <out>/<region>[-2].png (default out: <shotDir>/grid)
+//   usage:  ... grid regions <shotDir> [--prefix=r] [--out=<dir>] [--regions=belly,head-and-face]   output: <out>/<region>[-2].png (default out: <shotDir>/grid)
+// A region is a name of the list ("head and face") or its slug ("head-and-face"), any case.
 // Before/after grids (a body step's review): for each named region, each of its views as before | after, see-through row above the solid row.
 //   usage:  ... grid ba <beforeDir> <afterDir> --regions=belly,chest [--prefix=r] [--solid=s] [--views=a,b] [--out=<dir>]     output: <out>/ba-<region>[-2].png (default out: <afterDir>/grid)
 // Never committed: the reference pictures stay in the checks folder (refs/), and nothing here copies one into the repo.
@@ -14,7 +15,7 @@ import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { openChrome } from './shoot-steps.mjs';
 import { holdHeavyLock } from './heavy.mjs';
-import { readList, localFile } from './references-lib.mjs';
+import { readList, localFile, matchRegions } from './references-lib.mjs';
 
 const args = process.argv.slice(2);
 const flags = Object.fromEntries(args.filter(a => a.startsWith('--')).map(a => { const [k, ...v] = a.slice(2).split('='); return [k, v.join('=') || '1']; }));
@@ -107,7 +108,7 @@ function cellItems(file, name, x, y, cw, ch) {
 async function regionGrids(ev) {
   const [dir] = pos.slice(2);
   if (!dir) throw new Error('grid regions needs the shot folder');
-  const prefix = flags.prefix || 'r', out = resolve(flags.out || join(dir, 'grid')), want = flags.regions ? flags.regions.split(',') : Object.keys(list.viewRegions);
+  const prefix = flags.prefix || 'r', out = resolve(flags.out || join(dir, 'grid')), want = regions || Object.keys(list.viewRegions);
   const CW = 440, CH = Math.round(440 * 820 / 1100), GAP = 10, LAB = 24, COLS = 4, ROWS = 3;
   for (const region of want) {
     const views = (list.viewRegions[region] || []).filter(v => existsSync(join(dir, `${prefix}-${v}.png`)));
@@ -125,10 +126,10 @@ async function regionGrids(ev) {
 
 async function beforeAfterGrids(ev) {
   const [beforeDir, afterDir] = pos.slice(2);
-  if (!beforeDir || !afterDir || !flags.regions) throw new Error('grid ba needs <beforeDir> <afterDir> --regions=a,b');
+  if (!beforeDir || !afterDir || !regions) throw new Error('grid ba needs <beforeDir> <afterDir> --regions=a,b');
   const prefix = flags.prefix || 'r', solidPrefix = flags.solid || 's', out = resolve(flags.out || join(afterDir, 'grid'));
   const CW = 380, CH = Math.round(380 * 820 / 1100), GAP = 10, LAB = 24, PER_ROW = 2, MAXROWS = 3;
-  for (const region of flags.regions.split(',')) {
+  for (const region of regions) {
     const names = flags.views ? flags.views.split(',') : (list.viewRegions[region] || []);
     const views = names.filter(v => [beforeDir, afterDir].every(d => existsSync(join(d, `${prefix}-${v}.png`))));
     if (!views.length) { console.log(`no views in both folders  ${region}`); continue; }
@@ -150,6 +151,13 @@ async function beforeAfterGrids(ev) {
     }
   }
   console.log(`before/after grids in ${out}`);
+}
+
+// --regions=a,b as the list's names; a wrong one stops the run here, before the lock is taken and Chrome is opened
+let regions = null;
+if (flags.regions) {
+  try { regions = matchRegions(flags.regions.split(',').filter(Boolean), list.regions); }
+  catch (e) { console.error(`--regions: ${e.message}`); process.exit(2); }
 }
 
 const mode = pos[0];
