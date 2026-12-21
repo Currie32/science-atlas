@@ -169,6 +169,27 @@ HEAT=<checks>/scan/<step>/scan.json SOLID=1 HIDEBRAIN=1 VIEWS=front,back,side,si
 - **HEAT** in `shoot-body.mjs` paints the skin by the scan (implies `SOLID=1`): grey where nothing is wrong, yellow from the low limit to red at the high limit, blue inside the allow-list. The baked package must have the scan's vertices (the count and a spread of positions are checked; the run stops with a message if not): shoot from a server whose `body` package was baked from the commit that was scanned.
 - Measured on `main` and on the skin before and after five fixes (the table and the limits' reasons are in `plans/whole-body/6s31-skin-scan.md`).
 
+## 8d. The skin's budget (step 6s32)
+
+One mesh, one budget. Every body step that adds skin detail spends from it, so a step reads this first and says in its report what it spent.
+
+- **The limits.** The skin has at most **40,000 triangles** (`levels/body/body.test.js`, the skin test) and the whole body package at most **400 KB** (its own bake check). On 21 Dec 2026 the skin is **32,684 triangles** and the package **317 KB** (was 38,940 and 355 KB), so the room is **7,300 triangles**; the cap binds first (the skin is about 5.8 KB per 1,000 triangles, the room in KB is about 14,000 triangles). The cap stays at 40,000 on purpose: the freed room is for the next steps (fingers 6s29 and the steps after it), and a lower cap would only make them ask for it back. Lower it when a step gives triangles back for good.
+- **What a cm2 of skin costs** (triangles per cm2, the final mesh, 21 Dec 2026; `skin.js` tiers and `ERROR`):
+
+  | where | triangles per cm2 | area |
+  |---|---|---|
+  | the rest of the body (`ERROR` 0.12 with the field's normals at weight `REST_NORMALS` 0.7) | 0.4 on a flat thigh, 0.6 to 0.9 on the trunk and calf, 0.9 to 1.7 where the skin turns (knee, elbow, neck, foot) | 18,600 cm2 |
+  | the fingers (in the rest, no tier of their own) | 6.5 | 313 cm2 |
+  | the back of the hand tier (`LIMB_TIERS`, error 0.043, normals 0.7) | 8.3 | 311 cm2 |
+  | the toes tier (front of the foot, error 0.043, normals 0.8) | 11.7 | 449 cm2 |
+  | face: cheeks, jaw, forehead (`FACE_TIERS` 3, error 0.03) | 4.5 | 336 cm2 |
+  | face: features (tier 2, error 0.02) | 12.1 | 151 cm2 |
+  | face: lips and chin (tier 1, error 0.02, normals 0.6) | 24.8 | 117 cm2 |
+
+  A new detail of A cm2 at a tier costs about A times its row (a 2 cm2 nail bed at the toes' tier: 23 triangles; a 10 cm2 patch moved from the rest to the hand-back tier: 70 more).
+- **What the simplifier does** (`levels/body/skin.js`). Every part is simplified with the field's vertex normals as well as positions (the weight is in cm per unit vector: a turn of the normal costs its weight times the turn in radians), so a flat part takes large triangles whose corner normals differ by at most error / weight (the rest: 0.12 / 0.7 = 0.17 rad, 10 degrees) and a part where the skin turns keeps small ones. Measured on 21 Dec 2026 against the old position-only simplifying at 0.043 (plan `plans/whole-body/6s32-skin-budget.md`): 6,256 triangles fewer, a third fewer facets over 14 degrees in every region, and 5 instead of 73 edge slivers. The limits of the setting: at error 0.15 the hips and a calf get two facets more than on `main`, at 0.2 (weight 1) a high spot; with the weight at 0.5 the calves and the left shoulder get more facets. Before a step raises `ERROR` or lowers `REST_NORMALS`, scan it (8c) in two bakes with the grid moved by 0.005 cm (`SHIFT[0]`), as that plan did.
+- **Frame time.** Headless Chrome on software rendering (no phone in the cloud): `__explorer.info()` for the default view of the body gave `busyMs` 92.6 and 131,020 triangles drawn on `main`, 84.6 and 118,508 on 6s32 (the skin is drawn twice, a depth pre-pass and the colour pass, so 6,256 triangles fewer is 12,512 fewer drawn). A frame callback sample over 5 s sat at 66.7 ms on both (the software renderer's pace), so it cannot tell them apart. A desktop software figure, not a phone's.
+
 ## 9. Zoom frames
 
 Mid-flight frames are hard to get (see Gotchas), so the usual test is: the parent's close-up on the anchor next to the child's arrival.

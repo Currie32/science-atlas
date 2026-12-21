@@ -10,6 +10,7 @@
     { "name": "gluteal cleft", "why": "the cleft between the buttocks, a deep fold down the midline", "box": { "min": [7.5, 84, 0], "max": [12.8, 98, 1.6] } },
     { "name": "roof of the gap between the thighs", "why": "the arch under the crotch where the thighs part (6s21): a narrow slot with a sharp roof", "box": { "min": [-13.5, 83.5, 0], "max": [13.5, 93, 2.8] } },
     { "name": "navel", "why": "the hollow of the navel with its rim (a real pit, about 1 cm across)", "ellipsoid": { "c": [-13.6, 105.4, 0], "r": [2.2, 2.3, 2.0] } },
+    { "name": "back of the armpit", "why": "6s32: the concave corner at the back of the armpit where the arm's inner face meets the side of the trunk (z about 13.7): the field itself turns its normal by about 60 degrees within 0.25 cm there, so a triangle across it shows 23 degrees on main and 26 on a simplification that keeps more of the corner; a real fold, not a mesh fault", "box": { "min": [2, 127.5, 12.9], "max": [8.5, 134.5, 14.5] }, "measures": ["facet", "crease"] },
     { "name": "suprasternal notch", "why": "the pit above the breastbone between the collarbones (kept from 6s4): a real hollow with a sharp rim", "ellipsoid": { "c": [-5.9, 144.2, 0], "r": [1.7, 1.5, 1.3] } }
   ]
 }
