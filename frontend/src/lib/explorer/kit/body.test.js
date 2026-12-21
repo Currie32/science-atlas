@@ -33,16 +33,17 @@ describe('the brain box is the built brain', () => {
   const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
   const take = (pos, off = [0, 0, 0]) => { for (let i = 0; i < pos.length; i += 3) for (let k = 0; k < 3; k++) { const v = pos[i + k] + off[k]; if (v < lo[k]) lo[k] = v; if (v > hi[k]) hi[k] = v; } };
   for (const l of Object.values(D.lobes)) take(l.position);
-  it('BRAIN_UNITS is the extent of the low-detail cortex (to 0.001 unit), and the cerebellum lies inside it', () => {
+  it('BRAIN_UNITS is the extent of the low-detail cortex (to 0.001 unit); the cerebellum lies inside it front to back and side to side and reaches below it (6s37)', () => {
     for (let k = 0; k < 3; k++) { expect(Math.abs(lo[k] - BRAIN_UNITS.min[k]), 'min ' + k).toBeLessThan(1e-3); expect(Math.abs(hi[k] - BRAIN_UNITS.max[k]), 'max ' + k).toBeLessThan(1e-3); }
     expect(BRAIN_CM_PER_UNIT).toBe(HEMI_CM_PER_UNIT);
     // the built width is the reconciled one (6s34), 2 SD under xiang-2019's mean (Table 1: 137.1 +- 4.6 mm, in vivo MRI of 52 men), at the scale of the unit; the length and the height within one standard deviation of the same table (178.2 +- 7.1 and 119.5 +- 4.7 mm)
     expect(Math.abs(2 * BRAIN_UNITS.max[2] * BRAIN_CM_PER_UNIT - F.brainWidthBuilt)).toBeLessThan(0.1);   // 12.8 cm (6s34: xiang-2019's mean 13.71 less about 2 SD, so that the head can be the survey's breadth); the mean stays in F.brainWidth
     expect(Math.abs((BRAIN_UNITS.max[0] - BRAIN_UNITS.min[0]) * BRAIN_CM_PER_UNIT - F.brainLength)).toBeLessThan(0.71);
     expect(Math.abs((BRAIN_UNITS.max[1] - BRAIN_UNITS.min[1]) * BRAIN_CM_PER_UNIT - F.brainHeight)).toBeLessThan(0.47);
-    const cl = [1e9, 1e9, 1e9], ch = [-1e9, -1e9, -1e9], at = [4.35 * 1.21 - 1.2, -2.75 * 1.27, 0];   // CEREBELLUM_AT
-    for (let i = 0; i < D.cerebellum.position.length; i += 3) for (let k = 0; k < 3; k++) { const v = D.cerebellum.position[i + k] + at[k]; cl[k] = Math.min(cl[k], v); ch[k] = Math.max(ch[k], v); }
-    for (let k = 0; k < 3; k++) { expect(cl[k], 'cerebellum min ' + k).toBeGreaterThanOrEqual(BRAIN_UNITS.min[k] - 1e-3); expect(ch[k], 'cerebellum max ' + k).toBeLessThanOrEqual(BRAIN_UNITS.max[k] + 1e-3); }
+    const cl = [1e9, 1e9, 1e9], ch = [-1e9, -1e9, -1e9];
+    for (let i = 0; i < D.cerebellum.position.length; i += 3) for (let k = 0; k < 3; k++) { const v = D.cerebellum.position[i + k] + CEREBELLUM_AT[k]; cl[k] = Math.min(cl[k], v); ch[k] = Math.max(ch[k], v); }
+    for (const k of [0, 2]) { expect(cl[k], 'cerebellum min ' + k).toBeGreaterThanOrEqual(BRAIN_UNITS.min[k] - 1e-3); expect(ch[k], 'cerebellum max ' + k).toBeLessThanOrEqual(BRAIN_UNITS.max[k] + 1e-3); }
+    expect(ch[1]).toBeLessThan(BRAIN_UNITS.max[1]); expect(cl[1], 'it reaches below the cortex').toBeLessThan(BRAIN_UNITS.min[1] - 0.5);
   });
   it('brainAnchor puts the centre of the built brain on the centre of the head frame', () => {
     const a = brainAnchor(frame), h = headFrame(frame), c = frame.brain.cmPerUnit;

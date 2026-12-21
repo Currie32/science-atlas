@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
-import { brainGeometry, cortexSag, baseRadiusOf, distToPoly, K, C0, LATERAL, CENTRAL, OCCIP, polyX, polyY, fT, fO, fF, CORTEX_COLOUR } from './brain.js';
+import { brainGeometry, cortexSag, baseRadiusOf, distToPoly, K, C0, LATERAL, CENTRAL, OCCIP, polyX, polyY, fT, fO, fF, CORTEX_COLOUR, CEREBELLUM_AT, HEMI_CM_PER_UNIT } from './brain.js';
 
 const tris = d => Object.values(d.lobes).reduce((s, l) => s + l.position.length / 9, 0);
 const flat = d => [...Object.values(d.lobes), d.lateral, d.central, d.cerebellum, d.brainstem, d.hippocampus, d.entorhinal];
@@ -154,4 +154,65 @@ describe('kit/brain: parieto-occipital notch (6-0d)', () => {
     const mean = poly => { const v = dips(poly).filter(([, dist, zn]) => dist < 0.15 && zn > 1.5).map(a => a[0]); expect(v.length).toBeGreaterThan(50); return v.reduce((s, a) => s + a, 0) / v.length; };
     expect(mean(OCCIP)).toBeLessThan(mean(forward) + 0.05);
   });
+});
+
+// ---- step 6s37: the cerebellum's place, size and form (atlas volumes: diedrichsen-2009 with desikan-2006, cross-checked on fonov-2011/fischl-2002, from TemplateFlow, ciric-2022) ----
+describe('kit/brain: the cerebellum (6s37)', () => {
+  for (const detail of ['high', 'low']) {
+    const d = brainGeometry({ detail });
+    const P = d.cerebellum.position, V = [];
+    for (let i = 0; i < P.length; i += 3) V.push([P[i] + CEREBELLUM_AT[0], P[i + 1] + CEREBELLUM_AT[1], P[i + 2] + CEREBELLUM_AT[2]]);
+    const tris = [];
+    for (const l of Object.values(d.lobes)) for (let i = 0; i < l.position.length; i += 9) tris.push(l.position.subarray(i, i + 9));
+    // the cortex along a line parallel to axis k (0, 1, 2) through the point p: [lowest, highest] value of coordinate k
+    const along = (k, p) => {
+      const a = (k + 1) % 3, b = (k + 2) % 3; let lo = Infinity, hi = -Infinity;
+      for (const t of tris) {
+        const d1 = (t[3 + b] - t[6 + b]) * (t[a] - t[6 + a]) + (t[6 + a] - t[3 + a]) * (t[b] - t[6 + b]); if (Math.abs(d1) < 1e-12) continue;
+        const l1 = ((t[3 + b] - t[6 + b]) * (p[a] - t[6 + a]) + (t[6 + a] - t[3 + a]) * (p[b] - t[6 + b])) / d1, l2 = ((t[6 + b] - t[b]) * (p[a] - t[6 + a]) + (t[a] - t[6 + a]) * (p[b] - t[6 + b])) / d1, l3 = 1 - l1 - l2;
+        if (l1 < 0 || l2 < 0 || l3 < 0) continue;
+        const v = l1 * t[k] + l2 * t[3 + k] + l3 * t[6 + k]; lo = Math.min(lo, v); hi = Math.max(hi, v);
+      }
+      return [lo, hi];
+    };
+    const cortex = { lo: [Infinity, Infinity, Infinity], hi: [-Infinity, -Infinity, -Infinity] };
+    for (const l of Object.values(d.lobes)) for (let i = 0; i < l.position.length; i += 3) for (let k = 0; k < 3; k++) { cortex.lo[k] = Math.min(cortex.lo[k], l.position[i + k]); cortex.hi[k] = Math.max(cortex.hi[k], l.position[i + k]); }
+    const lo = [0, 1, 2].map(k => Math.min(...V.map(v => v[k]))), hi = [0, 1, 2].map(k => Math.max(...V.map(v => v[k])));
+    const cm = u => u * HEMI_CM_PER_UNIT;
+
+    it(`${detail}: its back is 1.0 to 1.8 cm in front of the occipital pole, its bottom 0.8 to 2.2 cm below the temporal lobe's lowest point, its width within 15 % of 9.9 cm`, () => {
+      const back = cm(cortex.hi[0] - hi[0]), below = cm(cortex.lo[1] - lo[1]), width = cm(2 * hi[2]), length = cm(hi[0] - lo[0]);
+      console.log(`cerebellum (${detail}): back ${back.toFixed(2)} cm in front of the pole, bottom ${below.toFixed(2)} cm below the temporal lobe, ${width.toFixed(2)} x ${length.toFixed(2)} x ${cm(hi[1] - lo[1]).toFixed(2)} cm (width, front-back, height)`);
+      expect(back).toBeGreaterThan(1.0); expect(back).toBeLessThan(1.8);
+      expect(below).toBeGreaterThan(0.8); expect(below).toBeLessThan(2.2);
+      expect(Math.abs(width / 9.9 - 1)).toBeLessThan(0.15);
+      expect(Math.abs(length / 6.0 - 1)).toBeLessThan(0.1);
+      expect(lo[2]).toBeGreaterThanOrEqual(0);   // the left half: the right one is its mirror
+    });
+
+    it(`${detail}: it never comes through the cortex: nowhere more than 0.45 units into the lobes from below, and where the cortex's side surface is (2 units or more out) it sticks out at most 0.6 units beyond it`, () => {
+      let up = 0, out = 0;
+      for (const v of V) {
+        const under = along(1, v)[0];
+        if (under < Infinity && v[1] > under) up = Math.max(up, Math.min(v[1] - under, along(1, v)[1] - v[1]));
+        const side = along(2, v)[1];
+        if (side >= 2) out = Math.max(out, v[2] - side);
+      }
+      console.log(`cerebellum (${detail}): ${up.toFixed(2)} units at most above the cortex's underside, ${Math.max(out, 0).toFixed(2)} beyond its side`);
+      expect(up).toBeLessThan(0.45); expect(out).toBeLessThan(0.6);
+    }, 120000);
+
+    it(`${detail}: two hemispheres with the vermis between: the midline is higher underneath and notched at the back and the front, the pons lies in front of it and meets the midline`, () => {
+      const near = (z0, z1) => V.filter(v => v[2] >= z0 && v[2] <= z1);
+      const mid = near(0, 0.05), side = near(1.3, 2.2), bottom = s => Math.min(...s.map(v => v[1])), back = s => Math.max(...s.map(v => v[0])), front = s => Math.min(...s.map(v => v[0]));
+      const behind = s => s.filter(v => v[0] >= 3.9 && v[0] <= 5.0);   // the back half (26 to 40 mm in front of the pole), where the atlas midline is 9 to 14 mm higher than the hemisphere
+      expect(cm(bottom(behind(mid)) - bottom(behind(side))), 'the vermis underneath').toBeGreaterThan(0.5);
+      expect(cm(back(side) - back(mid)), 'the back notch').toBeGreaterThan(0.3);
+      expect(cm(front(mid) - front(side)), 'the front notch').toBeGreaterThan(0.6);
+      const stem = d.brainstem.position, at = (y0, y1) => { let a = Infinity, b = -Infinity; for (let i = 0; i < stem.length; i += 3) if (stem[i + 1] >= y0 && stem[i + 1] <= y1) { a = Math.min(a, stem[i]); b = Math.max(b, stem[i]); } return [a, b]; };
+      const [ponsFront, ponsBack] = at(-4.1, -3.7), midFront = front(mid.filter(v => v[1] >= -5 && v[1] <= -3.5));
+      expect(ponsFront, 'the pons sticks out in front of the cerebellum').toBeLessThan(lo[0] - 0.4);
+      expect(midFront - ponsBack).toBeLessThan(0.3); expect(midFront - ponsBack).toBeGreaterThan(-1.2);
+    });
+  }
 });

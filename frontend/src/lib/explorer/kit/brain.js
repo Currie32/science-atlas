@@ -106,8 +106,8 @@ export function insideSmooth(x, y, z) {
 // How finely each part is built. 'high' is the brain level's own mesh. 'low' is for the body level (1 body unit = 1 cm, so 1 mm is
 // 0.08 brain units): the cortex outline is held within 1 mm by the subdivision chosen below (see kit/brain.test.js, which measures it).
 const DETAIL = {
-  high: { cortex: 68, groove: [40, 6], cere: [96, 64], stem: [40, 20], hip: [60, 22], ento: [28, 20] },
-  low: { cortex: 24, groove: [20, 5], cere: [40, 28], stem: [20, 12], hip: [30, 12], ento: [16, 12] },
+  high: { cortex: 68, groove: [40, 6], cere: [120, 76], stem: [40, 20], hip: [60, 22], ento: [28, 20] },
+  low: { cortex: 24, groove: [20, 5], cere: [52, 30], stem: [20, 12], hip: [30, 12], ento: [16, 12] },
 };
 
 // the plain data of a BufferGeometry
@@ -222,6 +222,176 @@ function clipLobes(P, N, shade, index) {
   return lobes;
 }
 
+// ---- the cerebellum (step 6s37) ----
+// Its side outline and widths are MEASURED from published atlas volumes (TemplateFlow, 21 Dec 2026), not quoted from any article's text:
+// the Diedrichsen cerebellum atlas (diedrichsen-2009) with the Harvard-Oxford cortex (desikan-2006) on MNI152 NLin6 (ciric-2022), cross-checked
+// on MNI152 2009c with the aseg segmentation (fonov-2011, fischl-2002): its back 14 mm in front of the occipital pole, its bottom 69 mm below the
+// pole and 15 mm below the temporal lobe's lowest point, 112 x 64 x 66 mm (width, front-back, height). Scaled to this cerebrum (width 0.89, length
+// 0.94, height 0.90 of the MNI 144 x 183 x 134 mm): about 99 x 60 x 59 mm. The heights are anchored on the vertex and the temporal lobe (the
+// model's occipital pole sits higher in the brain than the atlas one: 52 % against 41 % of the height, so anchoring on the pole would put the
+// bottom 13 mm higher). Rows: [mm in front of the occipital pole, top and bottom of the hemisphere below the pole's height, half width, top
+// and bottom on the midline (the vermis) below the pole's height; null where the midline is notched out]. The first and the last rows close the surface.
+const CERE_MM = [
+  [14.0, -35, -35, 14, null, null],
+  [14.8, -32, -38, 20, null, null],
+  [16, -27, -43, 29, null, null],
+  [20, -23, -49, 36, -30, -40],
+  [25, -21, -55, 43, -28, -46],
+  [30, -17, -60, 48, -18, -48],
+  [35, -14, -63, 52, -14, -50],
+  [40, -9, -65, 54, -9, -51],
+  [45, -6, -66, 56, -6, -63],
+  [50, -5, -68, 56, -5, -66],
+  [55, -4, -69, 55, -4, -65],
+  [60, -8, -67, 53, -9, -53],
+  [65, -14, -61, 47, -15, -50],
+  [70, -19, -52, 39, null, null],
+  [75, -27, -38, 31, null, null],
+  [77.0, -32, -34, 22, null, null],
+];
+// atlas mm to brain units: x = the occipital pole (7.00) less the distance in front of it, y from the vertex (4.43; the pole is 79 mm below it there)
+const cereX = fwd => 7.00 - fwd * 0.94 / (10 * HEMI_CM_PER_UNIT);
+const cereY = h => 4.43 + (h - 79) * 0.896 / (10 * HEMI_CM_PER_UNIT);
+const cereW = w => w * 0.89 / (10 * HEMI_CM_PER_UNIT);
+
+// a monotone cubic (Fritsch-Carlson) through points with rising x
+function monotone(pts) {
+  const n = pts.length, X = pts.map(p => p[0]), Y = pts.map(p => p[1]), d = [], m = new Array(n);
+  for (let i = 0; i < n - 1; i++) d.push((Y[i + 1] - Y[i]) / (X[i + 1] - X[i]));
+  m[0] = d[0]; m[n - 1] = d[n - 2];
+  for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : 2 * d[i - 1] * d[i] / (d[i - 1] + d[i]);
+  return x => {
+    if (x <= X[0]) return Y[0];
+    if (x >= X[n - 1]) return Y[n - 1];
+    let i = 0; while (x > X[i + 1]) i++;
+    const h = X[i + 1] - X[i], t = (x - X[i]) / h, t2 = t * t, t3 = t2 * t;
+    return Y[i] * (2 * t3 - 3 * t2 + 1) + m[i] * h * (t3 - 2 * t2 + t) + Y[i + 1] * (-2 * t3 + 3 * t2) + m[i + 1] * h * (t3 - t2);
+  };
+}
+
+const smooth01 = t => { const c = Math.max(0, Math.min(1, t)); return c * c * (3 - 2 * c); };
+const softMin = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * 0.25; };
+
+// The lowest y of the smooth cerebrum above the point (x, z): the underside of the occipital and temporal lobes, the tentorium's side of them.
+// Infinity where the hemisphere is not above (x, z) at all.
+function cerebrumUnderside(x, z) {
+  let lo = -9, hi = null;
+  for (let y = -9; y <= 0.5; y += 0.25) { if (insideSmooth(x, y, z)) { hi = y; break; } lo = y; }
+  if (hi === null) return Infinity;
+  for (let i = 0; i < 18; i++) { const m = (lo + hi) / 2; if (insideSmooth(x, m, z)) hi = m; else lo = m; }
+  return lo;
+}
+
+// The cerebellum's left half (z >= 0; the runtime mirrors it for the right one), about CEREBELLUM_AT: rows along x, each a closed cross-section
+// from the midline at the top, out round the side to the midline at the bottom, and a flat medial face at z = 0. It is the real form, not an
+// ellipsoid: two hemispheres with the vermis between (higher underneath and notched at the back and at the front, where the brainstem and the
+// fourth ventricle sit), a top that follows the underside of the occipital and temporal lobes (the tentorium: high in the front middle, sloping
+// down to the back), a rounded back under the occipital lobe, and fine folia (the transverse folds, about 3 to 4 mm apart, with the horizontal
+// and the primary fissure deeper), which run round an axis near the fourth ventricle as the real ones do in a sagittal cut.
+function cerebellumData(D, noise) {
+  const [rows, cols] = D.cere;
+  const mm = CERE_MM, fwd0 = mm[0][0], fwd1 = mm[mm.length - 1][0];
+  const col = k => monotone(mm.map(r => [r[0], r[k]]));
+  const topF = col(1), botF = col(2), wF = col(3);
+  const midBotF = monotone(mm.map(r => [r[0], r[5] ?? r[2]]));   // no vermis of its own where the midline is notched out
+  const xb = cereX(fwd0), xf = cereX(fwd1);
+  const AXIS = [1.6, -4.1];                 // the folia fan out from this point of the (x, y) plane, where the middle cerebellar peduncle enters
+  const at = CEREBELLUM_AT;
+
+  const outer = [];   // [x, y, z] rows of cols + 1
+  const medial = [];  // [top, bottom] of each row, on z = 0
+  for (let i = 0; i <= rows; i++) {
+    const t = (1 - Math.cos(Math.PI * i / rows)) / 2;   // dense rows at the two ends
+    const fwd = fwd0 + (fwd1 - fwd0) * t, x0 = cereX(fwd);
+    const w = cereW(wF(fwd));
+    // the point of the section at the midline distance z and the direction s (-1 the bottom, 0 the outer edge, 1 the top)
+    const point = (z, s) => {
+      // the midline is notched out at both ends: the rows' x is squeezed toward the middle (behind the brainstem at the front, the vallecula at the back)
+      const back = xb - 0.46 * Math.exp(-((z / 0.6) ** 2)), front = xf + 0.95 * Math.exp(-((z / 0.95) ** 4));
+      const x = front + (x0 - xf) / (xb - xf) * (back - front);
+      // the hemisphere's underside, rising to the vermis near the midline
+      const hemi = smooth01((z - 0.15) / 1.25);
+      let bot = cereY(midBotF(fwd) + (botF(fwd) - midBotF(fwd)) * hemi);
+      // the top: the underside of the cerebrum above (the tentorium), and never higher than the atlas top at its highest
+      const under = cerebrumUnderside(x, z);
+      let top = softMin(under - 0.05, cereY(-4), 0.3);
+      // where the lobes press down (at the front) the cerebellum keeps a thickness, tucked a little up into them (about 0.4 units at most)
+      const thick = Math.max(0, cereY(topF(fwd)) - cereY(botF(fwd)));
+      top = -softMin(-top, -softMin(bot + Math.min(thick, 1.7), under + 0.35, 0.3), 0.3);
+      bot = Math.min(bot, top - 0.05);   // where the lobes press the top down below the atlas bottom (the front tip), the bottom gives way, so the surface does not cross itself
+      // the two ends close as rounded edges: the back toward its rearmost point, the front toward its own middle
+      const sb = Math.min(1, (fwd - fwd0) / 12), sf = Math.min(1, (fwd1 - fwd) / 10);
+      const eb = Math.sqrt(sb * (2 - sb)), ef = Math.sqrt(sf * (2 - sf));
+      const rear = cereY(-35), mean = (top + bot) / 2;
+      top = rear + (top - rear) * eb; bot = rear + (bot - rear) * eb;
+      top = mean + (top - mean) * ef; bot = mean + (bot - mean) * ef;
+      const c = (top + bot) / 2, h = (top - bot) / 2;
+      return [x, c + s * h, z];
+    };
+    const ring = [];
+    for (let j = 0; j <= cols; j++) {
+      const phi = Math.PI / 2 - Math.PI * j / cols;                       // from the top (j 0) round the side to the bottom
+      const cs = Math.max(0, Math.cos(phi)), sn = Math.sin(phi);
+      const z = j === 0 || j === cols ? 0 : w * Math.pow(cs, 2 / 2.6);   // a full, rounded section
+      ring.push(point(z, Math.sign(sn) * Math.pow(Math.abs(sn), 2 / 2.3)));
+    }
+    outer.push(ring);
+    medial.push([ring[0], ring[cols]]);
+  }
+
+  // indexed mesh: the outer surface and the medial face (its own vertices, a hard edge)
+  const nO = (rows + 1) * (cols + 1), position = new Float32Array((nO + (rows + 1) * 2) * 3);
+  const put = (k, p) => { position[k * 3] = p[0] - at[0]; position[k * 3 + 1] = p[1] - at[1]; position[k * 3 + 2] = p[2] - at[2]; };
+  for (let i = 0; i <= rows; i++) { for (let j = 0; j <= cols; j++) put(i * (cols + 1) + j, outer[i][j]); put(nO + i * 2, medial[i][0]); put(nO + i * 2 + 1, medial[i][1]); }
+  const index = [];
+  for (let i = 0; i < rows; i++) {
+    for (let j = 0; j < cols; j++) {
+      const a = i * (cols + 1) + j, b = a + 1, c = a + cols + 1, d = c + 1;
+      index.push(a, c, b, b, c, d);
+    }
+    const a = nO + i * 2, b = a + 1, c = a + 2, d = a + 3;
+    index.push(a, b, c, b, d, c);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(position, 3));
+  g.setIndex(index);
+  const normals = () => {
+    g.computeVertexNormals();
+    const N = g.attributes.normal;
+    for (let i = 0; i <= rows; i++) for (let j = 0; j <= cols; j++) {
+      const k = i * (cols + 1) + j;
+      if (i === 0 || i === rows) { N.setXYZ(k, i === 0 ? 1 : -1, 0, 0); continue; }
+      if (j === 0 || j === cols) { const nx = N.getX(k), ny = N.getY(k), l = Math.hypot(nx, ny) || 1; N.setXYZ(k, nx / l, ny / l, 0); }   // the two halves meet smoothly on the midline
+    }
+    return N;
+  };
+  // the folia: grooves cut inward along the smooth surface's normal (nothing sticks out of the outline)
+  const N = normals(), P = g.attributes.position;
+  const cuts = new Float32Array(nO);
+  for (let i = 1; i < rows; i++) for (let j = 0; j <= cols; j++) {
+    const k = i * (cols + 1) + j, x = P.getX(k) + at[0], y = P.getY(k) + at[1], z = P.getZ(k) + at[2];
+    const th = Math.atan2(y - AXIS[1], x - AXIS[0]);
+    const phase = 42 * th + 2.6 * noise(x * 1.1, y * 1.1, z * 1.1 + 3) + 0.14 * z * z;
+    const folia = Math.pow(1 - Math.abs(Math.sin(phase / 2)), 2.5);
+    const wob = 0.05 * noise(x * 0.9 + 5, y * 0.9, z * 0.9);
+    const fissure = (a, depth, width) => depth * Math.exp(-(((th + wob - a) / width) ** 2));
+    const near = smooth01((Math.hypot(x - AXIS[0], y - AXIS[1]) - 0.6) / 1.4);   // the grooves fade near the axis, where they would crowd
+    cuts[k] = (0.085 * folia + fissure(-0.14, 0.19, 0.05) + fissure(0.55, 0.12, 0.045)) * (0.25 + 0.75 * near);
+  }
+  for (let i = 1; i < rows; i++) for (let j = 0; j <= cols; j++) {
+    const k = i * (cols + 1) + j, c = cuts[k] * (j === 0 || j === cols ? 0.6 : 1);
+    P.setXYZ(k, P.getX(k) - c * N.getX(k), P.getY(k) - c * N.getY(k), P.getZ(k) - c * N.getZ(k));
+    if (j === 0 || j === cols) P.setZ(k, 0);
+  }
+  for (let i = 1; i < rows; i++) {   // the medial face follows the outer surface's edge
+    for (const [s, j] of [[0, 0], [1, cols]]) { const k = i * (cols + 1) + j, m = nO + i * 2 + s; P.setXYZ(m, P.getX(k), P.getY(k), 0); }
+  }
+  normals();
+  const out = data(g);
+  g.dispose();
+  return out;
+}
+
 // All parts as plain data. Nothing is kept between calls.
 export function brainGeometry({ detail = 'high' } = {}) {
   const D = DETAIL[detail];
@@ -281,22 +451,11 @@ export function brainGeometry({ detail = 'high' } = {}) {
   };
   const lateral = groove(LATERAL, 0.04), central = groove(CENTRAL, 0.036);
 
-  // ---- cerebellum: an ellipsoid with fine horizontal folia (position it at CEREBELLUM_AT) ----
-  const cg = new THREE.SphereGeometry(1, D.cere[0], D.cere[1]);
-  {
-    const p = cg.attributes.position;
-    for (let i = 0; i < p.count; i++) {
-      const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
-      const ridge = 0.045 * Math.sin(y * 17 + noise(x * 2, 0, z * 2) * 2.2) + 0.02 * Math.sin(y * 41 + x * 3);
-      const r = 1 + ridge;
-      p.setXYZ(i, x * r * 2.15 * SX, y * r * 1.1 * SY, Math.max(z * r * 1.7 * K, 0) + 0);
-    }
-    cg.computeVertexNormals();
-  }
-  const cerebellum = data(cg);
+  // ---- cerebellum (position it at CEREBELLUM_AT) ----
+  const cerebellum = cerebellumData(D, noise);
 
   // ---- brainstem: midbrain, pons (the bulge) and medulla; one stem, its centre line on the midline (z 0): the left half lies in front of the medial cut ----
-  const stemPts = smoothPoints([[1.3, -1.7], [1.5, -2.7], [1.85, -3.7], [2.2, -4.7], [2.4, -5.5]].map(([x, y]) => [x * SX, y * SY, 0]), D.stem[0]);
+  const stemPts = smoothPoints([[1.3, -1.7], [1.0, -2.7], [0.95, -3.7], [1.35, -4.7], [1.65, -5.5]].map(([x, y]) => [x * SX, y * SY, 0]), D.stem[0]);
   const brainstem = data(tubeGeometry(stemPts, u => 0.5 + 0.28 * Math.exp(-(((u - 0.38) / 0.18) ** 2)) - 0.2 * u, D.stem[1], true));
 
   // ---- hippocampus: a curved structure in the medial temporal lobe ----
@@ -309,6 +468,7 @@ export function brainGeometry({ detail = 'high' } = {}) {
   return { lobes, lateral, central, cerebellum, brainstem, hippocampus, entorhinal };
 }
 
-export const CEREBELLUM_AT = [4.35 * SX - 1.2, -2.75 * SY, 0.0];
+// the middle of the cerebellum, in brain units (step 6s37: its back 1.3 cm in front of the occipital pole, its bottom 1.3 cm below the temporal lobe's lowest point)
+export const CEREBELLUM_AT = [3.5, -4.4, 0.0];
 export const ENTORHINAL_SCALE = [0.55 * SX, 0.3 * SY, 0.4 * K];
 export const ENTORHINAL_AT = [-1.9 * SX, -2.55 * SY, 1.0 * K];
