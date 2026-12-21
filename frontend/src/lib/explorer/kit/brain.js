@@ -12,8 +12,8 @@ import { tubeGeometry, smoothPoints } from './tube.js';
 // step 6-0), SX (front-back) and SY (top-bottom) (step 6-0c). Built cortex only (no cerebellum, no brainstem): the folds
 // take a little off the smooth shape, so SX and SY are set to give 17.7 cm long (frontal pole to occipital pole) and 12.3 cm high
 // (vertex to the lowest point of the temporal lobe), inside the source's 17.2 to 18.0 and 11.8 to 13.2 cm; 7.0 cm from the midline. With
-// the cerebellum and brainstem the whole built brain is about 17.7 x 14.4 cm. The cerebellum sits 1.2 units (1.5 cm) further forward
-// than the stretched old position, so its back lies under the occipital lobe, not behind it, as in life.
+// the cerebellum and brainstem the whole built brain is about 17.2 x 14.0 cm. The cerebellum's form, size and place (step 6s37) are measured from
+// atlas volumes: see "the cerebellum" below.
 // Step 6s34 (plans/whole-body/6s34-brain-width.md): the width is narrowed from 13.71 cm (xiang-2019's mean) to 12.8 cm, the mean minus about 2 of its
 // SD (4.6 mm), so that the head built round the brain can be as wide as the survey's head (15.43 cm, gordon-2014) with the sourced coverings; Cz 5.7 -> 5.3335.
 // Only the width changes: the length (17.2 cm) and the height (12.0 cm) stay inside xiang's 1 SD. HEMI_CM_PER_UNIT does not change.
@@ -231,6 +231,8 @@ function clipLobes(P, N, shade, index) {
 // model's occipital pole sits higher in the brain than the atlas one: 52 % against 41 % of the height, so anchoring on the pole would put the
 // bottom 13 mm higher). Rows: [mm in front of the occipital pole, top and bottom of the hemisphere below the pole's height, half width, top
 // and bottom on the midline (the vermis) below the pole's height; null where the midline is notched out]. The first and the last rows close the surface.
+// One figure is not the atlas one: the midline bottom 65 mm in front of the pole is -27 there (the fourth ventricle); -50 is used, and the notch at the
+// front (cerebellumData) stands for the ventricle and the brainstem (with -27 the thin midline stood up into the temporal lobe as a spike).
 const CERE_MM = [
   [14.0, -35, -35, 14, null, null],
   [14.8, -32, -38, 20, null, null],
@@ -455,6 +457,7 @@ export function brainGeometry({ detail = 'high' } = {}) {
   const cerebellum = cerebellumData(D, noise);
 
   // ---- brainstem: midbrain, pons (the bulge) and medulla; one stem, its centre line on the midline (z 0): the left half lies in front of the medial cut ----
+  // (6s37: the points below the midbrain are moved forward, by up to 0.9 units, so that the pons stands in front of the new cerebellum and the medulla in its front notch; no source gives the stem's line)
   const stemPts = smoothPoints([[1.3, -1.7], [1.0, -2.7], [0.95, -3.7], [1.35, -4.7], [1.65, -5.5]].map(([x, y]) => [x * SX, y * SY, 0]), D.stem[0]);
   const brainstem = data(tubeGeometry(stemPts, u => 0.5 + 0.28 * Math.exp(-(((u - 0.38) / 0.18) ** 2)) - 0.2 * u, D.stem[1], true));
 
