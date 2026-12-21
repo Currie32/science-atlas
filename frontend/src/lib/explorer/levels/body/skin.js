@@ -16,7 +16,13 @@ export const BAND = 1.5;
 // (a toe resting on the floor, a round finger at a grid plane), where marching cubes makes zero-area triangles that are not closed.
 export const SHIFT = [0.0671, 0.0211, 0.0759];   // 6s17: x was 0.0659; with the toes lying together that gave two non-closed edges (a touch of two toes at one grid cell, then one at the face), 0.0671 gives none
 export const BOX = { min: [-24, -1, -46], max: [20, 179, 46] };   // the grid; the outline must stay inside (checked below)
-export const ERROR = 0.043;                  // cm (0.43 mm): the simplifier's largest distance from the meshed surface (6s5b: 0.04 gave 30,300 triangles with the nails and toe joints, over the 30,000 of body.test.js; 6s8: 0.042 left a sliver pair at the back of the neck that was taken out as a hole, 0.043 does not and gives 29,318 triangles)
+// 6s32: the rest of the body (outside the tiers below) is simplified with the field's normals too (the same simplifier as the tiers' `normals`, see skinMesh), at weight REST_NORMALS and error ERROR.
+// The normals do the work of the position error: a flat part takes large triangles whose corner normals differ by at most ERROR / REST_NORMALS (0.12 / 0.7 = 0.17 rad, 10 degrees), and a part where the
+// skin turns keeps small ones. Measured on 21 Dec 2026 (plans/whole-body/6s32-skin-budget.md): 32,684 triangles against 38,940 (position error 0.043 alone), and fewer facets over 14 degrees in every region
+// (892 -> 639 on the whole skin), fewer slivers (edge folds over 80 degrees 73 -> 5, flipped triangles over 1.5 mm2 11 -> 2). 0.12 is the largest error whose scan is no worse than 0.043's in any region (0.15 adds two
+// facets in the hips and one in the right calf, 0.2 with the weight at 1 a high spot); with the normals at 0.5 instead of 0.7 the calves and the left shoulder were worse.
+export const REST_NORMALS = 0.7;
+export const ERROR = 0.12;                   // cm (1.2 mm): the simplifier's largest distance from the meshed surface of the rest of the body, with the normals above (before 6s32: 0.043 with positions alone; 6s5b: 0.04 gave 30,300 triangles with the nails and toe joints; 6s8: 0.042 left a sliver pair at the back of the neck that was taken out as a hole)
 
 // The face is simplified finer (6s23). At ERROR the simplifier takes the face's triangles to about 0.3 cm2 each, which leaves flat patches with hard edges on the
 // cheeks and chin, ragged lids and a faceted ring round the nostrils (the vertex normals of a big triangle differ by 20 degrees or more, and the corners of a lid are cut).
@@ -100,7 +106,7 @@ function orient(tri, P, sd) {
 }
 
 // -> { position: Float32Array, normal: Float32Array, index: Uint16Array | Uint32Array, stats }
-export function skinMesh(frame, { cell = CELL, slab = SLAB, box = BOX, error = ERROR, shift = SHIFT, tiers = [...FACE_TIERS, ...LIMB_TIERS] } = {}) {
+export function skinMesh(frame, { cell = CELL, slab = SLAB, box = BOX, error = ERROR, shift = SHIFT, tiers = [...FACE_TIERS, ...LIMB_TIERS], restNormals = REST_NORMALS } = {}) {
   const SHIFT = shift;
   const sd0 = (x, y, z) => bodySd(x, y, z, frame), sd = (x, y, z) => bodySd(x + SHIFT[0], y + SHIFT[1], z + SHIFT[2], frame);
   const field = banded(sd, box);
@@ -134,7 +140,6 @@ export function skinMesh(frame, { cell = CELL, slab = SLAB, box = BOX, error = E
   };
   const parts = tiers.map(() => []), restI = [];
   for (let t = 0; t < I.length / 3; t++) (parts[tierOf(t)] || restI).push(I[3 * t], I[3 * t + 1], I[3 * t + 2]);
-  const [restS, err] = MeshoptSimplifier.simplify(Uint32Array.from(restI), P, 3, 0, error, ['ErrorAbsolute', 'LockBorder']);
   // a tier with `normals` (a weight) also keeps the field's vertex normals: the simplifier counts the turn of the normal (times the weight, in cm per unit vector) as error, so a
   // large triangle is not left where the normals turn across it (the flat patches with hard edges that a position error alone leaves on a gently curved skin)
   const fieldNormal = (v, out) => {
@@ -150,6 +155,7 @@ export function skinMesh(frame, { cell = CELL, slab = SLAB, box = BOX, error = E
     const w = tier.normals;
     return MeshoptSimplifier.simplifyWithAttributes(ix, P, 3, NA, 3, [w, w, w], null, 0, e, ['ErrorAbsolute', 'LockBorder'])[0];
   };
+  const [restS, err] = restNormals ? [simplifyTier(restI, { error, normals: restNormals }), error] : MeshoptSimplifier.simplify(Uint32Array.from(restI), P, 3, 0, error, ['ErrorAbsolute', 'LockBorder']);
   const outS = [restS, ...parts.map((idx, i) => idx.length ? simplifyTier(idx, tiers[i]) : new Uint32Array(0))];
   const simple = new Uint32Array(outS.reduce((n, a) => n + a.length, 0)); let at = 0; for (const a of outS) { simple.set(a, at); at += a.length; }
   // The simplifier can leave two triangles on the same three vertices facing opposite ways (a sliver of zero volume folded onto itself, where a thin
