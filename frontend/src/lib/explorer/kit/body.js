@@ -368,15 +368,19 @@ function nailOf(ch, s, sink = 0.96) {
   const o = [0, 1, 2].map(k => g.A[k] + g.d[k] * g.L * q - g.m[k] * (rk * sink));
   return { o, d: g.d, s: g.s, m: g.m, r: [Math.min(0.9 * s, g.L * 0.3), rb * 0.78, 0.12 * s] };
 }
-// the creases across the pad side of a digit at its joints (nodes 2 and 4 of a finger): thin ellipsoids [centre, frame d, s, m, half sizes] carved out
-function creasesOf(ch, nodes) {
-  return nodes.map(i => {
-    const g = ch.seg[i - 1], rb = g.r1[0], rp = g.r1[1];
-    return { o: [0, 1, 2].map(k => g.A[k] + g.d[k] * g.L + g.m[k] * rp * 1.06), d: g.d, s: g.s, m: g.m, r: [0.3, rb * 0.78, 0.15] };
+// the creases across the pad side of a digit: thin ellipsoids [centre, frame d, s, m, half sizes] carved out. `at` lists [segment, fraction along it, depth of the cut]:
+// the fingers' creases at the PIP and DIP joints (the end of segment 1 and of segment 3) and the digit-base crease (6s29: a little way along the first segment)
+function creasesOf(ch, at) {
+  return at.map(([i, t, dep]) => {
+    const g = ch.seg[i], rb = g.r0[0] + (g.r1[0] - g.r0[0]) * t, rp = g.r0[1] + (g.r1[1] - g.r0[1]) * t;
+    return { o: [0, 1, 2].map(k => g.A[k] + g.d[k] * g.L * t + g.m[k] * rp * 1.04), d: g.d, s: g.s, m: g.m, r: [0.34, rb * 0.78, dep] };
   });
 }
 // a finger: its MCP joint at (a0, b0, c0), segments lens, each segment turned from the one before by bends (degrees, toward the palm), the whole drifting sideways
-// by `lean` per unit length; sec = rows [half width, pad depth, back depth] for the 4 joints (MCP, PIP, DIP, tip); the shaft between two joints is thinner than its joints
+// by `lean` per unit length; sec = rows [half width, pad depth, back depth] for the 4 joints (MCP, PIP, DIP, tip); the shaft between two joints is thinner than its joints.
+// 6s29: shaft[k] = [width, pad depth, back depth] of the shaft of segment k, each a factor of its two joints' mean (width, back) or the larger pad depth (shape): the PIP and DIP
+// joints are knuckles a little wider and higher on the back than the shafts either side of them (the fingers were equal tubes), the pads between the creases full.
+const SHAFT = [[0.90, 1.0, 0.86], [0.88, 1.0, 0.86], [0.94, 1.0, 0.94]];
 function finger(p0, lens, bendsDeg, lean, sec) {
   const nodes = [p0], rows = [sec[0]];
   let cur = [...p0], ang = 0;
@@ -384,13 +388,13 @@ function finger(p0, lens, bendsDeg, lean, sec) {
     // 6s14: the turn at a joint is spread over the half segment before it and the one after it (half of the bend each side of the joint), so a finger curves through its
     // joints and does not bend in a sharp step between straight pieces
     const a0 = ang, a1 = ang + bendsDeg[k] * Math.PI / 180, ends = [(a0 + a1) / 2, a1];
-    const a = sec[k], b = sec[k + 1];
+    const a = sec[k], b = sec[k + 1], sh = SHAFT[k];
     for (let h = 0; h < 2; h++) {
       const d = [Math.cos(ends[h]), lean, Math.sin(ends[h])], l = Math.hypot(d[0], d[1], d[2]), len = lens[k] / 2;
       const nx = [cur[0] + d[0] / l * len, cur[1] + d[1] / l * len, cur[2] + d[2] / l * len];
       nodes.push(nx);
-      // the middle of the shaft: a little narrower than the mean of its two joints (the joints show as knuckles), the proximal phalanx's pad full on the palm side
-      rows.push(h === 0 ? [(a[0] + b[0]) / 2 * 0.97, Math.max(a[1], b[1]) * 1.04, (a[2] + b[2]) / 2 * 0.92] : b);
+      // the middle of the shaft: narrower than the mean of its two joints (the joints show as knuckles), its pad full on the palm side
+      rows.push(h === 0 ? [(a[0] + b[0]) / 2 * sh[0], Math.max(a[1], b[1]) * sh[1], (a[2] + b[2]) / 2 * sh[2]] : b);
       cur = nx;
     }
     ang = a1;
@@ -402,14 +406,14 @@ function handPiece(wrist, u, F, s) {
   const HL = F.handLength, HB = F.handBreadth, w = [0, -u[2], u[1]];
   const k = (r, f) => r.map(v => v * f * s);
   // sections per joint [half width, half depth on the pad side, half depth on the back] (shape): the joint PIP and DIP knuckles are wider than the shaft; the tip's pad is full and its back is thin (the nail)
-  const sec = [[1.0, 1.0, 0.95], [0.93, 0.84, 0.90], [0.80, 0.76, 0.78], [0.66, 0.84, 0.46]];
+  const sec = [[1.0, 1.0, 0.95], [1.0, 0.88, 0.97], [0.86, 0.76, 0.82], [0.64, 0.84, 0.46]];
   // fingers: [name, MCP a, MCP b, length relative to the middle finger, sideways drift per unit length, bend of each segment from the one before (deg), size of the finger, MCP c] (all shape):
   // a relaxed hand: the curl grows from the index to the little finger
   const spec = [
-    ['index', 9.30, -3.30, 0.90, -0.01, [9, 28, 15], 0.97, -0.30],
-    ['middle', 9.70, -1.12, 1.00, 0.0, [11, 30, 16], 1.00, -0.30],
-    ['ring', 9.25, 1.06, 0.93, 0.01, [13, 30, 16], 0.93, -0.25],
-    ['little', 8.40, 3.15, 0.75, 0.02, [15, 30, 16], 0.80, -0.15],
+    ['index', 9.25, -3.30, 0.885, -0.01, [11, 29, 12], 0.97, -0.30],
+    ['middle', 9.70, -1.12, 1.00, 0.0, [13, 32, 13], 1.00, -0.30],
+    ['ring', 9.20, 1.06, 0.975, 0.01, [14, 34, 14], 0.93, -0.25],
+    ['little', 8.40, 3.15, 0.81, 0.02, [21, 38, 14], 0.80, -0.15],
   ];
   const prop = [0.47, 0.30, 0.23];
   // the middle finger's length: its tip (the end of the last section, with the extent of its cap along the arm) is handLength from the wrist along the arm
@@ -420,7 +424,7 @@ function handPiece(wrist, u, F, s) {
   const fingers = spec.map(([name, a, b, f, lean, bd, sz, c0]) => {
     const L = Lmid * f, g = finger([a * s, b * s, c0 * s], prop.map(p => p * L * s), bd, lean, sec.map(r => k(r, sz)));
     const ch = chain(g.nodes, g.rows, [0, 0, 1]);
-    return { name, ch, nail: nailOf(ch, s * sz), creases: creasesOf(ch, [2, 4]).map(cr => ({ ...cr, r: cr.r.map(v => v * s) })), a0: a * s, b0: b * s, sz };
+    return { name, ch, nail: nailOf(ch, s * sz), creases: creasesOf(ch, [[0, 0.85, 0.2], [1, 1, 0.22], [3, 1, 0.2]]).map(cr => ({ ...cr, r: cr.r.map(v => v * s) })), a0: a * s, b0: b * s, sz };
   });
   // the thumb: its metacarpal inside the thenar pad, rising at the side of the palm, then two visible segments; it points forward (-b) and down the hand, its pad toward the
   // fingers (+b), its nail facing sideways (-b): a quarter turn from the fingers' nails
@@ -439,6 +443,8 @@ function handPiece(wrist, u, F, s) {
       [6.6 * s, -3.3 * s, -0.6 * s, 2.4 * s, 1.3 * s, 0.8 * s, 0.9 * s],
       [7.4 * s, -4.0 * s, 1.0 * s, 2.3 * s, 1.2 * s, 1.1 * s, 0.8 * s],
       ...spec.map(([, a, b]) => [(a - 0.8) * s, b * s, -0.2 * s, 1.0 * s, 1.0 * s, 0.7 * s, 1.0 * s]),
+      // 6s29: the heads of the metacarpals, a soft bump over each MCP joint on the back of the hand's far edge (low when the fingers hang relaxed; they stand out as a row of knuckles, not one arc)
+      ...spec.map(([, a, b, , , , sz]) => [(a - 0.2) * s, b * s, (-1.0 + 0.3 * (b / 3.3) ** 2) * s, 1.1 * s, 0.9 * sz * s, 0.64 * s, 0.4 * s]),
     ],
     // the hollow of the palm (carved) between the two balls
     hollow: [5.2 * s, 0.2 * s, 3.1 * s, 2.7 * s, 1.9 * s, 1.5 * s],

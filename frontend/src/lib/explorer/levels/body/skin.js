@@ -44,6 +44,8 @@ export const FACE_TIERS = [
 export const LIMB_TIERS = [
   { box: { min: [-8, 73.5, 35.3], max: [8, 88.5, 46] }, mirror: true, error: 0.043, normals: 0.7 },
   { box: { min: [-24, -1, 0], max: [-11, 6.5, 17] }, mirror: true, error: 0.043, normals: 0.8 },
+  // 6s29: the fingers (below the knuckles: y from 63 to 73.5 at the hanging hand, z 31 to 40 so the thigh is not in it): the knuckles are 0.1 cm higher than the shafts, which the rest's error (0.12) would lose
+  { box: { min: [-7.5, 63, 31], max: [7.5, 73.5, 40] }, mirror: true, error: 0.05, normals: 0.7 },
 ];
 
 // The field with its far part left out: in a block of BLOCK cm the field is evaluated once at the block's centre, and when that is farther
