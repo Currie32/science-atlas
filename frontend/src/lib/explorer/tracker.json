@@ -384,6 +384,24 @@
       "step": "live",
       "activity": "Merged: the underside of the back of the skull filled (the chamfer into the nape gone, the skull overhangs the nape); the flat vault and back plateau are the brain's (cerebellum), for a brain-level step",
       "updated": "21 Dec 2026"
+    },
+    {
+      "id": "p6-s36",
+      "title": "The nose in profile (6s36)",
+      "plan": "plans/whole-body/6s36-nose-profile.md",
+      "summary": "Review 6 (21 Dec): the nose is small and flat in profile against the average man's 3D face. A long bridge standing off the face between the eyes, the tip forward to a directly measured protrusion, a clear crease where the wing meets the cheek; the angles, eyes and lips kept.",
+      "step": "building",
+      "activity": "Building: the nose's bridge and tip from directly measured figures",
+      "updated": "21 Dec 2026"
+    },
+    {
+      "id": "h7-tidy",
+      "title": "Tidy small tooling and docs loose ends (h7)",
+      "plan": "plans/hosted/h7-tidy.md",
+      "summary": "Region slugs in compare-references, a rule that new body views are grouped for the reference test, a clear message when no dev server answers, and three docs lines; closes seven entries in docs/LOOSE-ENDS.md.",
+      "step": "building",
+      "activity": "Building: region slugs, port messages, docs lines",
+      "updated": "21 Dec 2026"
     }
   ],
   "queue": [
