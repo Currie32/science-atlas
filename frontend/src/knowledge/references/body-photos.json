@@ -63,13 +63,16 @@
    "headfront3q",
    "headfront3qr",
    "headback3qr",
-   "headbackhigh"
+   "headbackhigh",
+   "occiput"
   ],
   "neck": [
    "neckbase",
    "neckclose",
    "neckside",
-   "nape"
+   "nape",
+   "napeback",
+   "napeback3q"
   ],
   "shoulders": [
    "shoulder",
