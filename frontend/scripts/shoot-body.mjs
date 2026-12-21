@@ -7,9 +7,10 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { checksDir } from './checks-dir.mjs';
-import { openChrome, waitStill } from './shoot-steps.mjs';
+import { openChrome, waitStill, requireServer } from './shoot-steps.mjs';
 import { holdHeavyLock } from './heavy.mjs';
 import { explorerUrl } from './explorer-url.mjs';
+await requireServer(process.argv[2]);
 await holdHeavyLock();
 const [base, outDir, prefix] = process.argv.slice(2);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
