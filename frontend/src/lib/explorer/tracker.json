@@ -390,7 +390,7 @@
       "title": "The nose in profile (6s36)",
       "plan": "plans/whole-body/6s36-nose-profile.md",
       "summary": "Review 6 (21 Dec): the nose is small and flat in profile against the average man's 3D face. A long bridge standing off the face between the eyes, the tip forward to a directly measured protrusion, a clear crease where the wing meets the cheek; the angles, eyes and lips kept.",
-      "step": "merged",
+      "step": "live",
       "activity": "Merged: the nose stands off the face in profile (bridge, tip 2.05 cm from its base, columella); the alar crease to tip still short",
       "updated": "21 Dec 2026"
     },
@@ -399,7 +399,7 @@
       "title": "Tidy small tooling and docs loose ends (h7)",
       "plan": "plans/hosted/h7-tidy.md",
       "summary": "Region slugs in compare-references, a rule that new body views are grouped for the reference test, a clear message when no dev server answers, and three docs lines; closes seven entries in docs/LOOSE-ENDS.md.",
-      "step": "merged",
+      "step": "live",
       "activity": "Merged: region slugs, port messages, the viewRegions rule, docs lines",
       "updated": "21 Dec 2026"
     },
@@ -408,7 +408,7 @@
       "title": "The cerebellum's place and size, and the back of the head (6s37)",
       "plan": "plans/whole-body/6s37-cerebellum.md",
       "summary": "6s35 found that the flat back of the head is set by the brain: the cerebellum sits straight under the occipital pole and is too small. Move and reshape it from atlas measurements (its back 1.4 cm in front of the pole, its bottom 1.5 cm under the temporal lobe, about 10 by 6 by 6 cm), then refit the skull round it; checked at the body, brain and hippocampus levels.",
-      "step": "merged",
+      "step": "live",
       "activity": "Merged: the cerebellum placed and shaped from atlas measurements; the skull refitted, the back of the head rounder into the nape",
       "updated": "21 Dec 2026"
     }
