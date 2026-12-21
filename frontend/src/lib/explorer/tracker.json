@@ -363,7 +363,7 @@
       "title": "The skin's budget (6s32)",
       "plan": "plans/whole-body/6s32-skin-budget.md",
       "summary": "The skin is at 38,940 of 40,000 triangles. Where the triangles and bytes go by region (6s31's scan), the field's-normals simplifier tried on the whole skin, and the limits the next body steps work to. Before the fingers (6s29), which need triangles.",
-      "step": "merged",
+      "step": "live",
       "activity": "Merged: the field's normals simplify the whole skin, 32,684 triangles (was 38,940), package 317 KB; budget in CHECKS.md 8d",
       "updated": "21 Dec 2026"
     },
@@ -372,7 +372,7 @@
       "title": "The fingers and knuckles (6s29)",
       "plan": "plans/whole-body/6s29-fingers.md",
       "summary": "Review 5 (19 Dec): from the back the fingers are equal parallel tubes. The middle finger clearly longest, the knuckles separate soft bumps on a falling arc, shafts narrower than the joints, tips that taper to a pad, the pads on the palm side.",
-      "step": "merged",
+      "step": "live",
       "activity": "Merged: staggered fingers (middle longest), MCP knuckle bumps, joints wider than shafts, pads; fingers tier; skin 35,336 triangles",
       "updated": "21 Dec 2026"
     },
@@ -381,7 +381,7 @@
       "title": "The back of the head and the nape in profile (6s35)",
       "plan": "plans/whole-body/6s35-head-profile.md",
       "summary": "Review 7 (21 Dec): in profile the vault is a box (flat top, a corner over the back) and the back of the head runs straight down into the neck. One smooth skull outline highest behind the ear, the occiput the farthest-back point with the nape turning in under it, the length toward the survey 19.95 cm; the brain stays covered and unchanged.",
-      "step": "merged",
+      "step": "live",
       "activity": "Merged: the underside of the back of the skull filled (the chamfer into the nape gone, the skull overhangs the nape); the flat vault and back plateau are the brain's (cerebellum), for a brain-level step",
       "updated": "21 Dec 2026"
     }
