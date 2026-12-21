@@ -1229,7 +1229,7 @@ describe('6s35: the back of the head and the nape in profile (the midline, z = 0
     }
   }
   const backAt = y => { let x = c[0]; while (sd(x, y, 0) < 0 && x < c[0] + 30) x += 0.02; return x - 0.02; };
-  it('the farthest back point of the head is the occiput, above and at least 1.5 cm behind the nape\'s deepest point (the nape is 3.1 cm in, as before 6s35, but now reached over a curve)', () => {
+  it('the farthest back point of the head is the occiput, above and at least 1.5 cm behind the nape\'s deepest point (the nape was 3.1 cm in after 6s35, 3.4 since 6s37, reached over a curve)', () => {
     let back = { x: -1e9, y: 0 }; for (let y = 160; y <= 176; y += 0.05) { const x = backAt(y); if (x > back.x) back = { x, y }; }
     let nape = { x: 1e9, y: 0 }; for (let y = 152; y <= 160; y += 0.05) { const x = backAt(y); if (x < nape.x) nape = { x, y }; }
     console.log(`6s35: farthest back x ${back.x.toFixed(2)} at y ${back.y.toFixed(2)}; the nape's deepest point x ${nape.x.toFixed(2)} at y ${nape.y.toFixed(2)} (${(back.x - nape.x).toFixed(2)} cm in, ${(back.y - nape.y).toFixed(1)} cm lower)`);
@@ -1238,13 +1238,13 @@ describe('6s35: the back of the head and the nape in profile (the midline, z = 0
     // the occiput is at the brain's back (the covered brain: its farthest back vertex plus the covering, 10.8 cm from the front line) and no farther: the head is not longer than the brain needs
     expect(back.x, 'the head is no longer at the back than the covered brain').toBeLessThan(c[0] + frame.brain.size[0] / 2 + frame.brain.cover.back + 0.4);
   }, 60000);
-  it('the outline from the brow over the vault to the occiput turns evenly (no corner): at most 14 degrees per cm convex (a radius of 4.1 cm; built 12.5 at the top of the back, where the covered brain is itself cornered) and nowhere hollow by more than 2 degrees per cm', () => {
+  it('the outline from the brow over the vault to the occiput turns evenly (no corner): at most 14 degrees per cm convex (a radius of 4.1 cm; built 13.2 since 6s37 at the apex of the occiput, under which the brain now turns in; 6s35: 12.5) and nowhere hollow by more than 2 degrees per cm', () => {
     const vault = turns.filter(t => t.y >= 165.5 && t.x > -6);   // behind the forehead (in front of x -6 the face's own forehead and brow turn the outline, not this step's)
     const worstConvex = Math.min(...vault.map(t => t.turn)), worstHollow = Math.max(...vault.map(t => t.turn));
     console.log(`6s35: the vault's outline (${vault.length} points) turns by at most ${(-worstConvex).toFixed(1)} degrees per cm convex and ${worstHollow.toFixed(1)} hollow`);
     expect(-worstConvex).toBeLessThan(14); expect(worstHollow).toBeLessThan(2);
   }, 60000);
-  it('under the occiput the outline turns in to the nape without a corner: the hollow turns by at most 4 degrees per cm (6s35: 1.8; it was 35 at y 161.4, a 45 degree chamfer) and the convex turn is at most 12 (10.3; it was 18.6)', () => {
+  it('under the occiput the outline turns in to the nape without a corner: the hollow turns by at most 4 degrees per cm (6s37: 2.5; 6s35: 1.8; before that 35 at y 161.4, a 45 degree chamfer) and the convex turn is at most 12 (6s37: 7.3; 6s35: 10.3; before that 18.6)', () => {
     const low = turns.filter(t => t.y < 165.5 && t.y > 154);
     const worstConvex = Math.min(...low.map(t => t.turn)), worstHollow = Math.max(...low.map(t => t.turn));
     console.log(`6s35: under the occiput (y 154 to 165.5) the outline turns by at most ${(-worstConvex).toFixed(1)} degrees per cm convex and ${worstHollow.toFixed(1)} hollow`);
