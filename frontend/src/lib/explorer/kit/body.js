@@ -25,7 +25,7 @@ export const FIG = {
   mentonSellionLength: 12.26, vertexToEye: 11.38, headHeight: 23.64,
   // the face (step 6s7): ANSUR II columns, then the means of Caucasian men from a meta-analysis of photogrammetric studies (wen-2015, Table 2; mm in the paper)
   interpupillaryBreadth: 6.40, earLength: 6.42, earBreadth: 3.61, earProtrusion: 2.32, bitragionChinArc: 33.17, bitragionSubmandibularArc: 31.57,
-  noseWidth: 3.79, mouthWidth: 4.82, upperLipHeight: 2.16, lowerFaceHeight: 6.94, noseHeight: 5.11, noseTipProtrusion: 1.26,
+  noseWidth: 3.79, noseTipSubnasale: 2.11, noseBridgeLength: 4.98, noseAlaTip: 3.52, mouthWidth: 4.82, upperLipHeight: 2.16, lowerFaceHeight: 6.94, noseHeight: 5.11, noseTipProtrusion: 1.26,
   nasofrontalAngle: 137.9, nasolabialAngle: 100.1, labiomentalAngle: 128.6, mentocervicalAngle: 94.3,
   // the men's brain, in vivo MRI (xiang-2019, Table 1): the brain's width as built is brainWidthBuilt (below), its length and height are within 1 SD of these means
   brainWidth: 13.71, brainLength: 17.82, brainHeight: 11.95,
@@ -140,7 +140,7 @@ const smax = (a, b, k) => -smin(-a, -b, k);
 // distance back. Everything here is in cm, the front is -x, +z is the left, the midline is z = 0 and the figures are mirrored in z.
 // The surveyed distances are the figures: the chin is headHeight under the top of the head; the sellion (nose root) and the outer corners of the eyes are at
 // vertexToEye (mentonSellionLength above the chin); the pupils are interpupillaryBreadth apart; the mouth is mouthWidth wide, the nose noseWidth wide
-// at the wings; the nose is noseHeight tall and its tip stands noseTipProtrusion in front of its base, the lower face is lowerFaceHeight and the upper lip
+// at the wings; the nose (6s36) is built to the direct 3D measurements of adult men (kesterke-2016: the tip noseTipSubnasale from the base, the bridge noseBridgeLength from the root to the tip, noseAlaTip from the alar crease to the tip; wen-2015's noseTipProtrusion is the horizontal part of it), the lower face is lowerFaceHeight and the upper lip
 // upperLipHeight; the ear is earLength by earBreadth and stands earProtrusion off the head (all in figures/body.json). What no source has is "shape": the
 // eyeball's size (24 mm, the artist's choice), the depth and width of the folds and the thickness of the lips.
 const FX0 = 0.45, FT = FIG.stature;
@@ -168,11 +168,14 @@ const FACE_JAW = { P: [-7.9, F_CHIN + 2.15, 0, -7.55, F_CHIN + 2.25, 1.0, -6.8, 
 // the side of the brow and the top of the cheek: joins the skull's lower rim to the zygomatic arch (a tube along x, so that no ellipsoid centre lies in the head)
 const FACE_TEMPLE = { P: [-6.2, 163.2, 4.0, -2.5, 163.2, 4.7, 1.0, 163.1, 5.0], R: [1.9, 1.9, 1.9] };
 const FACE_ARCH = { P: [-5.0, 161.6, 5.0, -3.0, 161.9, 5.7, 0.0, 162.4, 6.1, 1.8, 162.6, 6.2], R: [0.8, 0.65, 0.55, 0.5] };
-// the nose: the dorsum from the root to the tip, the columella under it, the wings and the nostrils carved
-const FACE_NOSE = { P: [-8.7, F_SELL - 0.2, 0, -9.2, 162.4, 0, -9.55, 160.9, 0, -9.85, 159.5, 0], R: [0.55, 0.8, 0.95, 1.2] };
-const FACE_COLUMELLA = { P: [-9.7, 159.6, 0, -8.9, F_SN + 0.45, 0], R: [0.7, 0.6] };
-const FACE_WING = [-9.0, F_SN + 0.7, F_NOSE - 0.7, 1.1, 0.85, 0.7];   // [cx, cy, cz, rx, ry, rz], the ala (wing) of the nose, a little behind the tip
-const FACE_NOSTRIL = [-9.6, 158.7, 0.8, 0.45, 0.35, 0.3];   // a shallow hollow in the underside of the nose, under the tip: it faces down and has no rim
+// the nose (6s36): the dorsum, a straight wedge from the root to the tip, the tip's lobule, the columella running back from it to the base, the wings (ala) behind it and the nostrils carved under it
+const FACE_NOSE = { P: [-8.75, F_SELL - 0.15, 0, -9.45, 162.6, 0, -10.2, 161.1, 0, -10.62, 160.15, 0], R: [0.45, 0.6, 0.68, 0.72] };
+const FACE_NOSEWALL = { P: [-8.7, 163.0, 0.35, -9.4, 161.3, 0.6, -10.0, 160.2, 0.8], R: [0.45, 0.55, 0.55] };   // the sides of the bridge, down to the wings (both sides: the field is read at |z|)
+const FACE_TIP = [-10.72, 159.75, 0, 0.8, 0.72, 0.95];   // [cx, cy, cz, rx, ry, rz], the rounded lobule of the tip
+const FACE_COLUMELLA = { P: [-10.75, 159.35, 0, -9.65, 159.15, 0], R: [0.42, 0.34] };
+const FACE_BASE = [-10.0, 159.45, 0, 0.75, 0.55, 1.45];   // the base of the nose between the tip and the wings
+const FACE_WING = [-9.85, 159.55, 1.12, 0.85, 0.6, 0.72];   // [cx, cy, cz, rx, ry, rz], the ala (wing) of the nose, behind the tip
+const FACE_NOSTRIL = [-10.4, 158.92, 0.75, 0.55, 0.32, 0.3];   // a hollow in the underside of the nose, under the tip: it faces down and is not seen from in front
 // the eye (6s26): the eyeball is its own object (kit/eye.js draws it: sclera, iris, pupil and cornea) in the socket, and the skin is cut open over it: the lids' margins sit on the globe.
 // Its size: bekerman-2014 (CT of 250 adults: 24.2 mm across, 23.7 mm high, 22.0 to 24.8 mm axial), so the sclera's semi-axes are 12.1 (z), 11.85 (y) and 11.5 mm (x, the front is -x) and the
 // cornea stands 1.1 mm in front of that sphere (axial length 24.1 mm); the cornea is 11.77 mm across (rufer-2005, men). What no source has is "shape": where the eye sits (the centre).
@@ -211,16 +214,19 @@ const FACE_RELIEF = [
   ['l', [[162.8, 2.1], [162.6, 3.2], [162.75, 4.5]], 1.0, -0.12],                                          // the soft hollow under the lower lid
   ['l', [[166.0, 0.9], [166.4, 2.2], [166.5, 3.5], [166.0, 4.9]], 1.5, 0.32, 0],                              // the brow ridge
   ['e', 165.5, 0, 1.0, 1.3, 0.2],                                                                          // the glabella
-  ['e', 164.4, 0, 1.2, 1.3, -0.47],                                                                          // the dip at the root of the nose
+  ['e', 164.4, 0, 1.2, 1.3, -0.3],                                                                           // the dip at the root of the nose
+  ['e', 163.75, 1.75, 1.2, 0.85, -0.35],                                                                   // the hollow at the inner corner of the eye, beside the root (6s36: the bridge stands off it)
+  ['e', 162.6, 2.1, 1.8, 1.1, -0.25],                                                                      // the side wall of the nose, down to the cheek
   ['e', 161.3, 5.0, 1.5, 1.8, 0.2],                                                                        // the cheekbone
   // the nose, the mouth and the chin
-  ['l', [[160.6, 1.6], [159.7, 2.1], [158.95, 2.0]], 0.7, -0.15],                                           // the groove at the side of the wing
+  ['l', [[160.45, 1.3], [160.15, 1.85], [159.45, 2.05], [158.9, 1.75]], 0.68, -0.2],                              // the alar crease, curving round the wing
+  ['e', 159.3, 2.5, 1.4, 1.2, -0.25],                                                                      // the cheek beside the wing falls back (the wing stands off it)
   ['l', [[159.8, 2.3], [158.6, 2.9], [157.4, 3.4], [156.5, 3.6]], 1.2, -0.14],  // the nasolabial fold, softly, from the wing to the mouth's corner (it fades before the jaw)
-  ['l', [[158.7, 0], [157.95, 0]], 0.55, -0.2],                                                            // the philtrum
+  ['l', [[158.65, 0], [157.95, 0]], 0.5, -0.2],                                                            // the philtrum
   ['l', [[F_STO + 0.02, 0], [F_STO + 0.07, 0.9], [F_STO + 0.01, 1.7], [F_STO - 0.14, F_MOUTH - 0.1]], 0.62, -0.34, 0.25],   // the line of the mouth, a soft curve to its corner (6s27: the corner a little lower than the middle, not a bar that ends 0.35 down)
   ['e', F_STO - 0.1, F_MOUTH + 0.25, 0.9, 0.7, -0.1],                                                  // the small hollow at the corner of the mouth (6s27)
   ['l', [[154.6, 0], [154.6, 0.7], [154.64, 1.3]], 1.05, -0.52, 0.6],                            // the mentolabial fold under the lower lip: a soft curved groove (6s27; it was an oval 2.3 wide, a ring round the chin pad)
-  ['e', F_SN - 0.4, 0, 0.8, 0.8, -0.54],
+  ['e', F_SN - 0.1, 0, 0.42, 0.75, -0.24],
   ['e', F_STO + 0.95, 0.55, 0.55, 0.9, 0.07],                                                              // the cupid's bow: the two peaks of the upper lip                                                                   // the corner under the nose, between the base of the nose and the upper lip
 ];
 // Where the skin has its own colour (6s26): the vermilion of the lips round the line of the mouth, the band of the brows, a little more colour on the cheeks. The shape of each is
@@ -310,10 +316,13 @@ function faceMass(x, y, z, d) {
   d = smin(d, tubeSd(x, y, z, FACE_TEMPLE.P, FACE_TEMPLE.R), 1.6);
   d = smin(d, tubeSd(x, y, z, FACE_ARCH.P, FACE_ARCH.R), 1.5);
   d = smin(d, tubeSd(x, y, z, FACE_NOSE.P, FACE_NOSE.R), 0.6);
+  d = smin(d, tubeSd(x, y, z, FACE_NOSEWALL.P, FACE_NOSEWALL.R), 0.5);
+  d = smin(d, ellipsoid(x, y, z, FACE_TIP[0], FACE_TIP[1], FACE_TIP[2], FACE_TIP[3], FACE_TIP[4], FACE_TIP[5]), 0.45);
   d = smin(d, tubeSd(x, y, z, FACE_COLUMELLA.P, FACE_COLUMELLA.R), 0.3);
-  d = smin(d, ellipsoid(x, y, z, FACE_WING[0], FACE_WING[1], FACE_WING[2], FACE_WING[3], FACE_WING[4], FACE_WING[5]), 0.4);
+  d = smin(d, ellipsoid(x, y, z, FACE_BASE[0], FACE_BASE[1], FACE_BASE[2], FACE_BASE[3], FACE_BASE[4], FACE_BASE[5]), 0.45);
+  d = smin(d, ellipsoid(x, y, z, FACE_WING[0], FACE_WING[1], FACE_WING[2], FACE_WING[3], FACE_WING[4], FACE_WING[5]), 0.35);
   d = smin(d, ellipsoid(x, y, z, FACE_LIDS[0], FACE_LIDS[1], FACE_LIDS[2], FACE_LIDS[3], FACE_LIDS[4], FACE_LIDS[5]), 0.4);
-  return smax(d, -ellipsoid(x, y, z, FACE_NOSTRIL[0], FACE_NOSTRIL[1], FACE_NOSTRIL[2], FACE_NOSTRIL[3], FACE_NOSTRIL[4], FACE_NOSTRIL[5]), 0.25);
+  return smax(d, -ellipsoid(x, y, z, FACE_NOSTRIL[0], FACE_NOSTRIL[1], FACE_NOSTRIL[2], FACE_NOSTRIL[3], FACE_NOSTRIL[4], FACE_NOSTRIL[5]), 0.35);
 }
 // How far the relief moves the skin forward at (y, z) in front of x (negative: a fold). It is applied as a shift of the point along x (the field is read at x + h), so a
 // side of the head that faces sideways is not moved by it.

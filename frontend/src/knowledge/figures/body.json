@@ -392,6 +392,30 @@
    "where": "Table 2, Caucasian men, mean of the meta-analysis: width of the nose 37.9 mm"
   },
   {
+   "id": "noseTipSubnasale",
+   "name": "Nasal protrusion: the straight distance from the base of the nose (subnasale) to its tip (pronasale)",
+   "value": 2.11,
+   "unit": "cm",
+   "source": "kesterke-2016",
+   "where": "Additional file 1, Table S6 (adults of 22 to 25, 222 men): nasal protrusion 21.05 mm (SD 1.94), from 3D surface images"
+  },
+  {
+   "id": "noseBridgeLength",
+   "name": "Length of the bridge of the nose: from its root (nasion) to the tip (pronasale)",
+   "value": 4.98,
+   "unit": "cm",
+   "source": "kesterke-2016",
+   "where": "Additional file 1, Table S6 (adults of 22 to 25, 222 men): nasal bridge length 49.76 mm (SD 3.68), from 3D surface images"
+  },
+  {
+   "id": "noseAlaTip",
+   "name": "From the back of the wing of the nose (alar curvature point) to the tip",
+   "value": 3.52,
+   "unit": "cm",
+   "source": "kesterke-2016",
+   "where": "Additional file 1, Table S6 (adults of 22 to 25, 220 men): nasal ala length, left side, 35.15 mm (SD 2.02), from 3D surface images"
+  },
+  {
    "id": "mouthWidth",
    "name": "Width of the mouth (corner to corner)",
    "value": 4.82,

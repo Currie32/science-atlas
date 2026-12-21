@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { bodyFrame, bodySd, legSd, headFrame, brainAnchor, FIG, BRAIN_UNITS, BRAIN_CM_PER_UNIT, coveringAt, headRadius, HEAD_SH, SH_L, EAR_C, earLocal, earSd, EYE } from './body.js';
+import { bodyFrame, bodySd, legSd, headFrame, brainAnchor, FIG, BRAIN_UNITS, BRAIN_CM_PER_UNIT, coveringAt, headRadius, HEAD_SH, SH_L, EAR_C, earLocal, earSd, EYE, EYE_OPEN } from './body.js';
 import { eyeGeometry } from './eye.js';
 import { brainGeometry, HEMI_CM_PER_UNIT, CEREBELLUM_AT } from './brain.js';
 import BODY from '../../../knowledge/figures/body.json';
@@ -1030,6 +1030,17 @@ describe('the face (step 6s7): its surveyed figures, the features of a man\'s fa
     expect(Math.abs(2 * w - F.noseWidth)).toBeLessThan(1.0);
     expect(tip - base, 'the nostrils are under the tip (the base of the nose is behind the tip)').toBeLessThan(-0.5);
   });
+  it('6s36: the nose stands off the face as an adult man\'s: the tip\'s straight distance from its base (sn to prn) and the bridge\'s length (sellion to tip) are kesterke-2016\'s to 1 SD (the tip\'s horizontal part inside wen-2015\'s interval, 0.70 to 1.81 cm), the alar crease is well behind the tip, and the bridge stands off the face in front of the inner corners of the eyes (0.59 cm built; 0.08 before)', () => {
+    const P = prof(), d = Math.hypot(P.prn[0] - P.sn[0], P.prn[1] - P.sn[1]), len = Math.hypot(P.prn[0] - P.sell[0], P.prn[1] - P.sell[1]);
+    const zac = 1.9, yac = 159.5, ac = Math.hypot(frontX(yac, zac) - P.prn[0], yac - P.prn[1], zac);   // the alar crease: the skin just behind the wing, at its height
+    const yi = EYE.c[1] - 0.1, zi = EYE_OPEN.z - EYE_OPEN.a - 0.2, up = frontX(yi, zi) - frontX(yi, 0);
+    console.log(`6s36: sn-prn ${d.toFixed(2)} cm (${F.noseTipSubnasale}), horizontal ${(P.sn[0] - P.prn[0]).toFixed(2)}, n-prn ${len.toFixed(2)} (${F.noseBridgeLength}), alar crease to tip ${ac.toFixed(2)} (${F.noseAlaTip}), dorsum ${up.toFixed(2)} cm in front of the skin beside the inner corners`);
+    expect(Math.abs(d - F.noseTipSubnasale), 'sn-prn, 1 SD is 0.19').toBeLessThan(0.2);
+    expect(Math.abs(len - F.noseBridgeLength), 'n-prn, 1 SD is 0.37').toBeLessThan(0.4);
+    expect(P.sn[0] - P.prn[0], 'horizontal protrusion inside wen-2015\'s interval').toBeLessThan(1.81);
+    expect(ac, 'the crease is behind the tip (2.3 before; the sources\' 3.52 would need the upper jaw set back: not built)').toBeGreaterThan(2.7);
+    expect(up, 'the bridge stands off the face').toBeGreaterThan(0.3);
+  });
   it('the mouth: two lips with the line of the mouth between them, 4.82 cm wide (corner to corner, 0.7 cm), the fold under the lower lip, the chin in front of it, and the angles of the profile are a man\'s (the means of Caucasian men: wen-2015)', () => {
     const P = prof(), y0 = F.stature - F.vertexToEye - F.mentonSellionLength + F.lowerFaceHeight - F.upperLipHeight;   // the line of the mouth
     expect(frontX(y0) - P.ls[0], 'the line of the mouth is behind the upper lip').toBeGreaterThan(0.15);
@@ -1183,8 +1194,8 @@ describe('the face (step 6s7): its surveyed figures, the features of a man\'s fa
   }, 60000);
   it('6s28: the cheek\'s fullness is behind the nasolabial fold: in front of the line from the wing of the nose to the corner of the mouth the surface is where it was in 6s27 (within 0.1 cm; the values are 6s27\'s), and below and behind the cheekbone the head is 0.05 to 0.45 cm wider than in 6s27 (5.80, 6.10 and 6.55 half widths at y 156, 157 and 158)', () => {
     const frontX = (y, z) => { for (let x = -14; x < 8; x += 0.01) if (sd(x, y, z) < 0) return x; return NaN; };
-    // [y, z, front x in 6s27]: all nearer the midline than the fold (the fold runs through z 2.3 at y 159.8 and z 3.6 at y 156.5)
-    const before = [[159.5, 1.0, -10.51], [159.5, 1.8, -9.64], [158.5, 1.5, -9.86], [158.5, 2.2, -9.42], [157.5, 2.0, -9.62], [157.5, 2.7, -8.89], [156.5, 2.2, -8.66], [156.5, 3.0, -8.02], [155.5, 2.0, -9.07], [155.5, 3.0, -7.83]];
+    // [y, z, front x in 6s27; the first three are the nose's wing and base, set again by 6s36 (the nose reshaped to kesterke-2016)]: all nearer the midline than the fold (the fold runs through z 2.3 at y 159.8 and z 3.6 at y 156.5)
+    const before = [[159.5, 1.0, -10.83], [159.5, 1.8, -9.81], [158.5, 1.5, -9.81], [158.5, 2.2, -9.42], [157.5, 2.0, -9.62], [157.5, 2.7, -8.89], [156.5, 2.2, -8.66], [156.5, 3.0, -8.02], [155.5, 2.0, -9.07], [155.5, 3.0, -7.83]];
     let moved = 0; for (const [y, z, x0] of before) moved = Math.max(moved, Math.abs(frontX(y, z) - x0));
     const half = y => { let m = 0; for (let x = -12; x <= -1; x += 0.1) for (let z = 9.5; z > m; z -= 0.02) if (sd(x, y, z) < 0) { m = z; break; } return m; };
     const wider = [[156, 5.80], [157, 6.10], [158, 6.55]].map(([y, h0]) => half(y) - h0);
