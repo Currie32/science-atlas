@@ -399,8 +399,8 @@
       "title": "Tidy small tooling and docs loose ends (h7)",
       "plan": "plans/hosted/h7-tidy.md",
       "summary": "Region slugs in compare-references, a rule that new body views are grouped for the reference test, a clear message when no dev server answers, and three docs lines; closes seven entries in docs/LOOSE-ENDS.md.",
-      "step": "building",
-      "activity": "Building: region slugs, port messages, docs lines",
+      "step": "merged",
+      "activity": "Merged: region slugs, port messages, the viewRegions rule, docs lines",
       "updated": "21 Dec 2026"
     }
   ],
