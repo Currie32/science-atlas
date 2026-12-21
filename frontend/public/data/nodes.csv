@@ -30,6 +30,7 @@ source:carter-2011,source,Carter AP et al. (2011) Crystal Structure of the Dynei
 source:catterall-2012,source,"Catterall WA (2012) Voltage-gated sodium channels at 60: structure, function and pathophysiology",,10.1113/jphysiol.2011.224204,https://doi.org/10.1113/jphysiol.2011.224204
 source:cenquizca-swanson-2007,source,Cenquizca LA et al. (2007) Spatial organization of direct hippocampal field CA1 axonal projections to the rest of the cerebral cortex,,10.1016/j.brainresrev.2007.05.002,https://doi.org/10.1016/j.brainresrev.2007.05.002
 source:chen-2000,source,Chen L et al. (2000) Stargazin regulates synaptic targeting of AMPA receptors by two distinct mechanisms,,10.1038/35050030,https://doi.org/10.1038/35050030
+source:ciric-2022,source,"Ciric R et al. (2022) TemplateFlow: FAIR-sharing of multi-scale, multi-species brain models",,10.1038/s41592-022-01681-2,https://doi.org/10.1038/s41592-022-01681-2
 source:claiborne-1986,source,Claiborne BJ et al. (1986) A light and electron microscopic analysis of the mossy fibers of the rat dentate gyrus,,10.1002/cne.902460403,https://doi.org/10.1002/cne.902460403
 source:clowney-1996,source,Clowney L et al. (1996) Geometric Parameters in Nucleic Acids: Nitrogenous Bases,,10.1021/ja952883d,https://doi.org/10.1021/ja952883d
 source:cogliati-2013,source,Cogliati S et al. (2013) Mitochondrial Cristae Shape Determines Respiratory Chain Supercomplexes Assembly and Respiratory Efficiency,,10.1016/j.cell.2013.08.032,https://doi.org/10.1016/j.cell.2013.08.032
@@ -43,6 +44,8 @@ source:davies-2012,source,Davies KM et al. (2012) Structure of the yeast F 1 F o
 source:dayan-abbott-2001,source,Dayan P et al. (2001) Theoretical Neuroscience,,,
 source:deng-2015,source,Deng ZD et al. (2015) Effect of Anatomical Variability on Electric Field Characteristics of Electroconvulsive Therapy and Magnetic Seizure Therapy: A Parametric Modeling Study,,10.1109/TNSRE.2014.2339014,https://doi.org/10.1109/TNSRE.2014.2339014
 source:desai-mitchison-1997,source,Desai A et al. (1997) MICROTUBULE POLYMERIZATION DYNAMICS,,10.1146/annurev.cellbio.13.1.83,https://doi.org/10.1146/annurev.cellbio.13.1.83
+source:desikan-2006,source,Desikan RS et al. (2006) An automated labeling system for subdividing the human cerebral cortex on MRI scans into gyral based regions of interest,,10.1016/j.neuroimage.2006.01.021,https://doi.org/10.1016/j.neuroimage.2006.01.021
+source:diedrichsen-2009,source,Diedrichsen J et al. (2009) A probabilistic MR atlas of the human cerebellum,,10.1016/j.neuroimage.2009.01.045,https://doi.org/10.1016/j.neuroimage.2009.01.045
 source:ding-van-hoesen-2015,source,Ding SL et al. (2015) Organization and detailed parcellation of human hippocampal head and body regions based on a combined analysis of cyto- and chemoarchitecture,,10.1002/cne.23786,https://doi.org/10.1002/cne.23786
 source:dixit-2008,source,Dixit R et al. (2008) Differential Regulation of Dynein and Kinesin Motor Proteins by Tau,,10.1126/science.1152993,https://doi.org/10.1126/science.1152993
 source:doyle-1998,source,Doyle DA et al. (1998) The structure of the potassium channel: molecular basis of K+ conduction and selectivity,,10.1126/science.280.5360.69,https://doi.org/10.1126/science.280.5360.69
@@ -53,8 +56,10 @@ source:eftekharzadeh-2018,source,Eftekharzadeh B et al. (2018) Tau Protein Disru
 source:ellis-2001,source,Ellis RJ (2001) Macromolecular crowding: obvious but underappreciated,,10.1016/s0968-0004(01)01938-7,https://doi.org/10.1016/s0968-0004(01)01938-7
 source:farquhar-1998,source,Farquhar MG et al. (1998) The Golgi apparatus: 100 years of progress and controversy,,10.1016/s0962-8924(97)01187-2,https://doi.org/10.1016/s0962-8924(97)01187-2
 source:ferguson-2018,source,Ferguson SM (2018) Axonal transport and maturation of lysosomes,,10.1016/j.conb.2018.02.020,https://doi.org/10.1016/j.conb.2018.02.020
+source:fischl-2002,source,Fischl B et al. (2002) Whole Brain Segmentation,,10.1016/S0896-6273(02)00569-X,https://doi.org/10.1016/S0896-6273(02)00569-X
 source:fitzpatrick-2017,source,Fitzpatrick AWP et al. (2017) Cryo-EM structures of tau filaments from Alzheimer’s disease,,10.1038/nature23002,https://doi.org/10.1038/nature23002
 source:fofung-2025,source,Fofung SK et al. (2025) Defining Umbilical Norms in Kenya: A Morphometric Analysis of 411 Adults,,10.1097/gox.0000000000007274,https://doi.org/10.1097/gox.0000000000007274
+source:fonov-2011,source,Fonov V et al. (2011) Unbiased average age-appropriate atlases for pediatric studies,,10.1016/j.neuroimage.2010.07.033,https://doi.org/10.1016/j.neuroimage.2010.07.033
 source:franklin-gosling-1953,source,Franklin RE et al. (1953) Molecular Configuration in Sodium Thymonucleate,,10.1038/171740a0,https://doi.org/10.1038/171740a0
 source:frey-mannella-2000,source,Frey TG et al. (2000) The internal structure of mitochondria,,10.1016/s0968-0004(00)01609-1,https://doi.org/10.1016/s0968-0004(00)01609-1
 source:friedman-voeltz-2011,source,Friedman JR et al. (2011) The ER in 3D: a multifunctional dynamic membrane network,,10.1016/j.tcb.2011.07.004,https://doi.org/10.1016/j.tcb.2011.07.004

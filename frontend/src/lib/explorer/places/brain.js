@@ -91,7 +91,7 @@ register({
   span: VIEWS.brain.span,
   camera: { ...VIEWS.brain.camera, minDist: 3, maxDist: 34 },
   nav: {
-    // x and y are as wide as the bounds contract allows (half-diagonal 33.7 <= the default sphere radius 34, bounds.test.js), so a phone swipe of about 35 degrees from the default view (33 from the surface) turns without sliding in; larger turns slide toward the pivot (nav.js fitOrbit), reversibly; built extent from C0, A, B, Cz, SX, SY, cerebellum and brainstem (~14.1 x 11.5 x 5.6 units = 17.7 x 14.4 x 7.0 cm); z >= 0 keeps camera in front of medial cut face, +z reaches 1.7x zoom-out
+    // x and y are as wide as the bounds contract allows (half-diagonal 33.7 <= the default sphere radius 34, bounds.test.js), so a phone swipe of about 35 degrees from the default view (33 from the surface) turns without sliding in; larger turns slide toward the pivot (nav.js fitOrbit), reversibly; built extent from C0, A, B, Cz, SX, SY, cerebellum and brainstem (~14.1 x 11.5 x 6.0 units = 17.2 x 14.0 x 7.3 cm; 6s37: the cerebellum reaches y -6.4, above the brainstem's lower end -7.1, so the extent did not change); z >= 0 keeps camera in front of medial cut face, +z reaches 1.7x zoom-out
     bounds: { min: [-22, -17, 0], max: [22, 17, 38] },
   },
   fitWidth: 17,

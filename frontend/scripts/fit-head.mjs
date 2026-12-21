@@ -68,15 +68,19 @@ let floorHalf = 0; for (let k = 0; k < M; k++) floorHalf = Math.max(floorHalf, M
 const capHalf = Math.max(FIG.headBreadth / 2, floorHalf + CAP_SLACK);
 const cap = dirs.map(d => Math.abs(d[2]) > 0.3 ? capHalf / Math.abs(d[2]) : Infinity);   // along a direction with z component dz, the breadth is R * dz
 const MU = 1000;   // the weight of a broken limit against the fit to the offset surface
-let target = Rout.slice(), worst = 0, x = solve(target);
+// Step 6s37: the points over the face side of the skull weigh FRONT_W times the rest in the fit. The series is global, so a change of the brain at the back and the base (the cerebellum's new form) rings
+// round to the forehead and moved it 0.2 cm forward, past the glabella, though the cortex under it had not changed; the weight keeps the front where the covered cortex puts it.
+const FRONT_W = 5;
+const base = dirs.map(d => (d[0] < -0.3 && d[1] > -0.5 && d[1] < 0.7 ? FRONT_W : 1));
+let target = Rout.slice(), worst = 0, x = solve(target, base);
 {
-  const wt = new Float64Array(M).fill(1); let prev = '';
+  const wt = Float64Array.from(base); let prev = '';
   for (let it = 0; it < 80; it++) {   // the limits that are broken stop changing in a few turns
     const fit = B.map(b => evalAt(x, b)); let state = '';
     for (let k = 0; k < M; k++) {
-      if (fit[k] < Rout[k]) { wt[k] = 1 + MU; target[k] = (Rout[k] + MU * Rout[k]) / (1 + MU); state += '1'; }
-      else if (fit[k] > cap[k]) { wt[k] = 1 + MU; target[k] = (Rout[k] + MU * cap[k]) / (1 + MU); state += '2'; }
-      else { wt[k] = 1; target[k] = Rout[k]; state += '0'; }
+      if (fit[k] < Rout[k]) { wt[k] = base[k] + MU; target[k] = Rout[k]; state += '1'; }
+      else if (fit[k] > cap[k]) { wt[k] = base[k] + MU; target[k] = (base[k] * Rout[k] + MU * cap[k]) / (base[k] + MU); state += '2'; }
+      else { wt[k] = base[k]; target[k] = Rout[k]; state += '0'; }
     }
     if (state === prev) break;
     prev = state; x = solve(target, wt);

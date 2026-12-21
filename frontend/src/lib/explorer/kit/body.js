@@ -69,7 +69,7 @@ export function coveringAt(cv, qx, qy, qz, half) {
 // that radius round every vertex of the built brain), smoothed by the series into a rounded skull. The coefficients are made from the built brain
 // (kit/brain.js brainGeometry low) by scripts/fit-head.mjs, and kit/body.test.js checks that every vertex of the brain is still covered.
 export const SH_L = 10;
-export const HEAD_SH = [30.12587, 0.02619, 0.25926, -1.61875, -0.15461, 2.31191, 0.0333, -0.05162, -0.11933, 0.38969, -0.22589, 0.29055, -0.06531, -0.45714, 0.17842, 0.22699, -0.38969, 0.01445, 0.392, -0.02279, 0.0109, 0.03655, 0.19797, -0.196, -0.19529, -0.04705, -0.06903, -0.08583, -0.05804, -0.00237, 0.21153, 0.03333, 0.01989, 0.00037, 0.06735, -0.0232, 0.01099, -0.10813, -0.04426, 0.00082, -0.04928, 0.03564, -0.08302, 0.01346, -0.04733, 0.07423, 0.04358, -0.01973, 0.04933, -0.01241, -0.02423, 0.06692, -0.04094, 0.01012, -0.02366, -0.04307, 0.028, 0.00044, -0.0171, 0.05189, -0.05074, -0.00249, 0.03385, -0.01125, -0.01574, 0.01802];
+export const HEAD_SH = [30.73092, -0.72586, 0.61039, -1.01851, -0.79342, 2.2045, -0.14629, 0.67681, -0.03373, 0.1242, -0.41345, -0.28119, -0.04327, -0.04513, -0.0043, 0.54704, -0.13763, -0.15176, -0.01159, 0.34461, -0.07231, -0.23541, 0.16736, 0.03412, 0.03183, -0.38751, 0.07266, -0.0622, 0.06074, -0.0843, 0.05238, -0.02383, 0.24771, -0.11199, 0.04398, 0.01505, -0.03643, -0.03938, 0.02545, -0.03092, -0.13518, 0.08059, -0.04798, -0.02432, -0.02751, 0.08075, 0.01367, -0.07013, 0.06226, 0.01983, -0.01446, -0.03657, 0.02915, -0.00062, -0.03756, -0.06383, 0.07697, 0.03384, -0.04799, -0.00755, -0.00423, 0.03442, -0.02047, 0.02266, -0.00508, 0.01373];
 const SH_N = (SH_L + 1) * (SH_L + 2) / 2;
 const shBuf = new Float64Array(SH_N), shCm = new Float64Array(SH_L + 2);
 // the basis at the unit direction (ux, uy, uz): the normalised associated Legendre functions of the angle from the up axis, times cos(m azimuth)
@@ -103,10 +103,10 @@ export function headRadius(ux, uy, uz, sh = HEAD_SH) {
   return r;
 }
 
-// The brain level's built brain (kit/brain.js brainGeometry({ detail: 'low' }): the cortex and the cerebellum of the left hemisphere), in
-// brain units: x front-back (front is -x), y up, z from the midline (0) to the left. The right hemisphere is its mirror in z. Measured
-// (the cortex sets every side: frontal pole x, temporal lobe y lowest, frontal lobe y highest, occipital pole x highest, parietal z widest;
-// the cerebellum lies inside); body.test.js measures it again and fails if brain.js changes it.
+// The box of the brain level's built CORTEX (kit/brain.js brainGeometry({ detail: 'low' }), the left hemisphere), in brain units: x front-back (front is -x), y up, z from the midline (0) to the left.
+// The right hemisphere is its mirror in z. Measured (frontal pole x, temporal lobe y lowest, frontal lobe y highest, occipital pole x highest, parietal z widest); body.test.js measures it again and fails
+// if brain.js changes it. It places the brain in the head (the head is built round it), so it is the cortex's box only: since step 6s37 the cerebellum reaches below it (y -6.4 against -5.39)
+// and stays inside it in x and z. The skull's fit (scripts/fit-head.mjs) covers the cerebellum's own vertices.
 export const BRAIN_UNITS = { min: [-7.1215, -5.3860, 0], max: [6.9915, 4.4282, 5.2494] };
 export const BRAIN_CM_PER_UNIT = 1.2196;   // = HEMI_CM_PER_UNIT of kit/brain.js and VIEWS.brain.unit * 100 (checked by body.test.js); the brain's width 2 * BRAIN_UNITS.max[2] units is then FIG.brainWidthBuilt (12.8 cm: xiang-2019's mean of 13.71 less about 2 SD, step 6s34; FIG.brainWidth keeps the mean)
 
@@ -1355,12 +1355,11 @@ export function bodySd(x, y, z, frame) {
   return smin(d, arm, 1.4 * s);
 }
 
-// 6s35 (shape, no source gives it): the underside of the back of the skull. The sourced covering of the built brain (the cerebellum's lower back, offset by scalp, occipital bone and the gap) ends at
-// about y 162, and there the skull's outline turned in at 45 degrees: a hollow corner of 35 degrees per cm (radius 1.6 cm) at y 161.4, and the nape ran straight down from it, so the head read as a block
-// on the neck. The nuchal muscles and the underside of the occipital bone are not in the brain's offset, so this ellipsoid [cx, cy, rx, ry, rz, blend] (cm, the mean man's frame, centred on the midline; its
-// back is at x 10.1) is smooth-united with the skull: the outline turns in over about 6 cm (10.3 degrees per cm convex at most, 1.8 hollow) into the nape's hollow at y 156. It lies inside the head's length
-// (the farthest back point is the covered brain's, x 10.86) and only adds to the skull, so the brain stays covered.
-const OCC_BUN = [5.4, 161.4, 4.7, 3.8, 4.6, 2.2];
+// 6s37 (shape, no figure gives it): the back of the skull below the occipital pole. The covered brain turns forward and in under the pole (the cerebellum's back is 1.35 cm in front of it since 6s37), but the
+// head does not: the occipital bone is thick there (the external occipital protuberance) and the neck muscles start on it, and the midline outline measured on an atlas head (the MNI152 T1 template, 21 Dec 2026,
+// averaged, indicative only) keeps the scalp nearly upright: 3 mm further forward than its rearmost point 3 cm below it, 7 mm at 5 cm. Two ellipsoids [cx, cy, rx, ry, rz, blend] (cm, the mean man's frame,
+// on the midline) are smooth-united with the skull: a rounded back from 168 down, turning in over the nape's hollow at y 156 (6s35's single fill, which carried the outline under the old cerebellum, is gone). They only add to the skull, so the brain stays covered.
+const OCC_FILL = [[5.4, 166.0, 5.0, 4.6, 4.8, 2.5], [5.0, 161.8, 4.4, 3.8, 4.6, 3.0]];
 // the head: the vault of the skull, the face (jaw, chin, cheekbones, brow, lips, nose), the eye sockets carved, the ear
 function headSd(x, y, az, P, frame, s) {
   const x0g = frame.vertex[0];
@@ -1375,7 +1374,7 @@ function headSd(x, y, az, P, frame, s) {
   const E = 0.02, a1 = Math.hypot(ux + E * t1x, uy + E * t1y, uz + E * t1z), a2 = Math.hypot(ux + E * t2x, uy + E * t2y, uz + E * t2z);
   const g1 = (headRadius((ux + E * t1x) / a1, (uy + E * t1y) / a1, (uz + E * t1z) / a1) - R0) / E, g2 = (headRadius((ux + E * t2x) / a2, (uy + E * t2y) / a2, (uz + E * t2z) / a2) - R0) / E;
   let d = (rr - R0 * s) / Math.sqrt(1 + (g1 * g1 + g2 * g2) / (R0 * R0));
-  d = smin(d, ellipsoid(x, y, az, OCC_BUN[0] * s, OCC_BUN[1] * s, 0, OCC_BUN[2] * s, OCC_BUN[3] * s, OCC_BUN[4] * s), OCC_BUN[5] * s);
+  for (const B of OCC_FILL) d = smin(d, ellipsoid(x, y, az, B[0] * s, B[1] * s, 0, B[2] * s, B[3] * s, B[4] * s), B[5] * s);
   if (x < x0g + 20 * s) {   // the face, the ear and the nape: their blends reach the head field up to 10 cm behind the nape, so the gate is far (a nearer one cut the field in a wall)
     const k = 1 / s;   // the face is built for the mean man: the point goes to his frame (the stature's scale about the feet), the distance back
     const xm = x * k, ym = y * k, zm = az * k, dm = d * k;
