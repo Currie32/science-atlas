@@ -435,6 +435,14 @@
       "plan": "plans/whole-body/realism-loop.md"
     },
     {
+      "id": "p6-s37",
+      "parent": "p6",
+      "area": "explore",
+      "title": "The cerebellum's place and size, and the back of the head (6s37)",
+      "summary": "6s35 found that the flat back of the head is set by the brain: the cerebellum sits straight under the occipital pole and is too small. Move and reshape it from atlas measurements (its back 1.4 cm in front of the pole, its bottom 1.5 cm under the temporal lobe, about 10 by 6 by 6 cm), then refit the skull round it; checked at the body, brain and hippocampus levels.",
+      "plan": "plans/whole-body/6s37-cerebellum.md"
+    },
+    {
       "id": "p6-e",
       "parent": "p6",
       "area": "explore",
