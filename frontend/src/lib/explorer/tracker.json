@@ -366,6 +366,15 @@
       "step": "merged",
       "activity": "Merged: the field's normals simplify the whole skin, 32,684 triangles (was 38,940), package 317 KB; budget in CHECKS.md 8d",
       "updated": "21 Dec 2026"
+    },
+    {
+      "id": "p6-s29",
+      "title": "The fingers and knuckles (6s29)",
+      "plan": "plans/whole-body/6s29-fingers.md",
+      "summary": "Review 5 (19 Dec): from the back the fingers are equal parallel tubes. The middle finger clearly longest, the knuckles separate soft bumps on a falling arc, shafts narrower than the joints, tips that taper to a pad, the pads on the palm side.",
+      "step": "merged",
+      "activity": "Merged: staggered fingers (middle longest), MCP knuckle bumps, joints wider than shafts, pads; fingers tier; skin 35,336 triangles",
+      "updated": "21 Dec 2026"
     }
   ],
   "queue": [
@@ -389,13 +398,6 @@
       "title": "Whole-body top level (phase 6)",
       "summary": "The body's outline with the brain hung inside the head at true size, and a simple outer shape for every organ where it belongs, replaced as each slice is built (v1 phase 1).",
       "plan": "plans/PLAN-whole-body.md"
-    },
-    {
-      "id": "p6-s29",
-      "parent": "p6",
-      "title": "The fingers and knuckles (6s29)",
-      "plan": "plans/whole-body/6s29-fingers.md",
-      "summary": "Review 5 (19 Dec): from the back the fingers are equal parallel tubes. The middle finger clearly longest, the knuckles separate soft bumps on a falling arc, shafts narrower than the joints, tips that taper to a pad, the pads on the palm side."
     },
     {
       "id": "p6-real",

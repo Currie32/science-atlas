@@ -200,7 +200,7 @@ describe('body outline', () => {
     const tp = H.thumb.tip; expect(tp[1]).toBeLessThan(-3);
     expect(sd(...at(tp[0], tp[1], tp[2]))).toBeLessThan(0);
   });
-  it('6s14: each finger tapers (the half width at its tip node is less than at its base, and the distal phalanx is slimmer than the proximal one) and the fingers lie close (the clefts at 12 cm are under 0.8 cm)', () => {
+  it('6s14: each finger tapers (the half width at its tip node is less than at its base, and the distal phalanx is slimmer than the proximal one) and the fingers lie close (the clefts at 12 cm are under 0.9 cm)', () => {
     const H = frame.pieces.hand;
     expect(H.fingers.length).toBe(4);
     for (const f of H.fingers) {
@@ -220,7 +220,35 @@ describe('body outline', () => {
         inside = i;
       }
     }
-    expect(widest, 'the widest cleft at 12 cm').toBeLessThan(0.8);
+    expect(widest, 'the widest cleft at 12 cm').toBeLessThan(0.9);   // (6s29: 0.8 before; the shafts are narrower than the joints now, 0.85 at the back of the shafts)
+  });
+  it('6s29: the fingers\' lengths on the skin: the middle finger reaches farthest along the hand, the ring\'s tip is beyond the index\'s, and the little finger ends short of the ring\'s DIP joint, near it (each measured along the hand\'s axis on the skin: the farthest point of the finger where the field is inside; the hand hangs relaxed, the fingers curled)', () => {
+    const H = frame.pieces.hand, at = (a, b, c) => [H.o[0] + b, H.o[1] + a * H.u[1] + c * H.w[1], H.o[2] + a * H.u[2] + c * H.w[2]];
+    const tipOf = f => {
+      for (let a = 20.5; a > 12; a -= 0.05) for (let b = f.b0 - 0.8; b <= f.b0 + 0.8; b += 0.2) for (let c = -0.5; c <= 8; c += 0.25) if (sd(...at(a, b, c)) < 0) return a;
+      return -1;
+    };
+    const ring = H.fingers[2], tip = H.fingers.map(tipOf);
+    expect(tip[1], `middle ${tip[1]} against the others ${tip}`).toBeGreaterThan(Math.max(tip[0], tip[2], tip[3]) + 0.8);   // (measured: 1.0 beyond the ring, 1.15 beyond the index)
+    expect(tip[2], `ring ${tip[2]} against index ${tip[0]}`).toBeGreaterThan(tip[0] + 0.05);   // (men\'s ring finger is a little longer than the index)
+    expect(tip[0], `index ${tip[0]} against the middle ${tip[1]}`).toBeGreaterThan(tip[1] - 1.8);
+    const ringDip = ring.ch.seg[3].A[0];   // the DIP joint of the ring finger (the end of its third segment pair)
+    expect(tip[3], `little tip ${tip[3]} against the ring's DIP joint ${ringDip}`).toBeLessThan(ringDip);
+    expect(tip[3], `little tip ${tip[3]} against the ring's DIP joint ${ringDip}`).toBeGreaterThan(ringDip - 2.0);
+    // the knuckle line falls away to the little finger: the middle finger's MCP is the farthest, the little finger's the nearest (the index and the ring about 0.5 cm behind the middle)
+    const mcp = H.fingers.map(f => f.ch.seg[0].A[0]);
+    expect(mcp[1]).toBeGreaterThan(Math.max(mcp[0], mcp[2]) + 0.3); expect(mcp[3]).toBeLessThan(Math.min(mcp[0], mcp[2]) - 0.5);
+  });
+  it('6s29: each finger is jointed: on the skin it is wider across its PIP joint than across the shaft of its middle segment, and across its DIP joint than across the shaft of its last segment (the knuckles show; the first segment\'s shaft lies in the web, which joins the fingers)', () => {
+    const H = frame.pieces.hand, at = (a, b, c) => [H.o[0] + b, H.o[1] + a * H.u[1] + c * H.w[1], H.o[2] + a * H.u[2] + c * H.w[2]];
+    // the width of the finger across the hand (along b) at a node of its axis: from the node outward each way until the field is outside
+    const wide = (f, n) => { const q = f.ch.seg[n].A; let w = 0; for (const dir of [-1, 1]) { let t = 0; while (sd(...at(q[0], q[1] + dir * t, q[2])) < 0 && t < 3) t += 0.02; w += t; } return w; };
+    for (const f of H.fingers) {
+      const pip = wide(f, 2), shaft2 = wide(f, 3), dip = wide(f, 4), shaft3 = wide(f, 5);
+      expect(pip, `${f.name}: PIP ${pip} against the shaft after it ${shaft2}`).toBeGreaterThan(shaft2 + 0.04);
+      expect(dip, `${f.name}: DIP ${dip} against the shaft after it ${shaft3}`).toBeGreaterThan(shaft3 + 0.04);
+      expect(pip, `${f.name}: PIP ${pip} against the DIP ${dip}`).toBeGreaterThan(dip);   // the tapering finger
+    }
   });
   it('6s14: the thumb reaches about the index finger\'s PIP joint along the hand (its tip node is not short of it by more than 0.5 cm: the cap of the tip reaches 0.7 cm past the node, and 6s14 round 2 shortened the thumb so the web fills the slot), lies beside the index (in front of it, a cleft between them) and its tip is inside the skin', () => {
     const H = frame.pieces.hand, index = H.fingers[0], pip = index.ch.seg[2].A, tp = H.thumb.tip;

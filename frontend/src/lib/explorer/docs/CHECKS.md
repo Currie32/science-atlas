@@ -173,13 +173,13 @@ HEAT=<checks>/scan/<step>/scan.json SOLID=1 HIDEBRAIN=1 VIEWS=front,back,side,si
 
 One mesh, one budget. Every body step that adds skin detail spends from it, so a step reads this first and says in its report what it spent.
 
-- **The limits.** The skin has at most **40,000 triangles** (`levels/body/body.test.js`, the skin test) and the whole body package at most **400 KB** (its own bake check). On 21 Dec 2026 the skin is **32,684 triangles** and the package **317 KB** (was 38,940 and 355 KB), so the room is **7,300 triangles**; the cap binds first (the skin is about 5.8 KB per 1,000 triangles, the room in KB is about 14,000 triangles). The cap stays at 40,000 on purpose: the freed room is for the next steps (fingers 6s29 and the steps after it), and a lower cap would only make them ask for it back. Lower it when a step gives triangles back for good.
+- **The limits.** The skin has at most **40,000 triangles** (`levels/body/body.test.js`, the skin test) and the whole body package at most **400 KB** (its own bake check). On 21 Dec 2026 the skin is **32,684 triangles** and the package **317 KB** (was 38,940 and 355 KB), so the room was **7,300 triangles**. After 6s29 (the fingers, their own tier) the skin is **35,336 triangles** and the package **331 KB**, so the room is **about 4,660 triangles**; the cap binds first (the skin is about 5.8 KB per 1,000 triangles, the room in KB is about 14,000 triangles). The cap stays at 40,000 on purpose: the freed room is for the next steps (fingers 6s29 and the steps after it), and a lower cap would only make them ask for it back. Lower it when a step gives triangles back for good.
 - **What a cm2 of skin costs** (triangles per cm2, the final mesh, 21 Dec 2026; `skin.js` tiers and `ERROR`):
 
   | where | triangles per cm2 | area |
   |---|---|---|
   | the rest of the body (`ERROR` 0.12 with the field's normals at weight `REST_NORMALS` 0.7) | 0.4 on a flat thigh, 0.6 to 0.9 on the trunk and calf, 0.9 to 1.7 where the skin turns (knee, elbow, neck, foot) | 18,600 cm2 |
-  | the fingers (in the rest, no tier of their own) | 6.5 | 313 cm2 |
+  | the fingers (in the rest until 6s29; since 6s29 their own `LIMB_TIERS` box, error 0.05, normals 0.7: about 2,650 triangles more for both hands, so roughly 11 per cm2) | 6.5 before 6s29 | 313 cm2 |
   | the back of the hand tier (`LIMB_TIERS`, error 0.043, normals 0.7) | 8.3 | 311 cm2 |
   | the toes tier (front of the foot, error 0.043, normals 0.8) | 11.7 | 449 cm2 |
   | face: cheeks, jaw, forehead (`FACE_TIERS` 3, error 0.03) | 4.5 | 336 cm2 |
