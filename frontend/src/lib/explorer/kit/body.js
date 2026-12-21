@@ -175,7 +175,7 @@ const FACE_TIP = [-10.72, 159.75, 0, 0.8, 0.72, 0.95];   // [cx, cy, cz, rx, ry,
 const FACE_COLUMELLA = { P: [-10.75, 159.35, 0, -9.65, 159.15, 0], R: [0.42, 0.34] };
 const FACE_BASE = [-10.0, 159.45, 0, 0.75, 0.55, 1.45];   // the base of the nose between the tip and the wings
 const FACE_WING = [-9.85, 159.55, 1.12, 0.85, 0.6, 0.72];   // [cx, cy, cz, rx, ry, rz], the ala (wing) of the nose, behind the tip
-const FACE_NOSTRIL = [-10.25, 158.8, 0.72, 0.55, 0.38, 0.3];   // a hollow in the underside of the nose, under the tip: it faces down and is not seen from in front
+const FACE_NOSTRIL = [-10.4, 158.92, 0.75, 0.55, 0.32, 0.3];   // a hollow in the underside of the nose, under the tip: it faces down and is not seen from in front
 // the eye (6s26): the eyeball is its own object (kit/eye.js draws it: sclera, iris, pupil and cornea) in the socket, and the skin is cut open over it: the lids' margins sit on the globe.
 // Its size: bekerman-2014 (CT of 250 adults: 24.2 mm across, 23.7 mm high, 22.0 to 24.8 mm axial), so the sclera's semi-axes are 12.1 (z), 11.85 (y) and 11.5 mm (x, the front is -x) and the
 // cornea stands 1.1 mm in front of that sphere (axial length 24.1 mm); the cornea is 11.77 mm across (rufer-2005, men). What no source has is "shape": where the eye sits (the centre).
@@ -219,14 +219,14 @@ const FACE_RELIEF = [
   ['e', 162.6, 2.1, 1.8, 1.1, -0.25],                                                                      // the side wall of the nose, down to the cheek
   ['e', 161.3, 5.0, 1.5, 1.8, 0.2],                                                                        // the cheekbone
   // the nose, the mouth and the chin
-  ['l', [[160.45, 1.3], [160.15, 1.85], [159.45, 2.05], [158.9, 1.75]], 0.55, -0.23],                              // the alar crease, curving round the wing
+  ['l', [[160.45, 1.3], [160.15, 1.85], [159.45, 2.05], [158.9, 1.75]], 0.68, -0.2],                              // the alar crease, curving round the wing
   ['e', 159.3, 2.5, 1.4, 1.2, -0.25],                                                                      // the cheek beside the wing falls back (the wing stands off it)
   ['l', [[159.8, 2.3], [158.6, 2.9], [157.4, 3.4], [156.5, 3.6]], 1.2, -0.14],  // the nasolabial fold, softly, from the wing to the mouth's corner (it fades before the jaw)
-  ['l', [[158.8, 0], [157.95, 0]], 0.55, -0.2],                                                            // the philtrum
+  ['l', [[158.65, 0], [157.95, 0]], 0.5, -0.2],                                                            // the philtrum
   ['l', [[F_STO + 0.02, 0], [F_STO + 0.07, 0.9], [F_STO + 0.01, 1.7], [F_STO - 0.14, F_MOUTH - 0.1]], 0.62, -0.34, 0.25],   // the line of the mouth, a soft curve to its corner (6s27: the corner a little lower than the middle, not a bar that ends 0.35 down)
   ['e', F_STO - 0.1, F_MOUTH + 0.25, 0.9, 0.7, -0.1],                                                  // the small hollow at the corner of the mouth (6s27)
   ['l', [[154.6, 0], [154.6, 0.7], [154.64, 1.3]], 1.05, -0.52, 0.6],                            // the mentolabial fold under the lower lip: a soft curved groove (6s27; it was an oval 2.3 wide, a ring round the chin pad)
-  ['e', F_SN - 0.05, 0, 0.55, 0.8, -0.3],
+  ['e', F_SN - 0.1, 0, 0.42, 0.75, -0.24],
   ['e', F_STO + 0.95, 0.55, 0.55, 0.9, 0.07],                                                              // the cupid's bow: the two peaks of the upper lip                                                                   // the corner under the nose, between the base of the nose and the upper lip
 ];
 // Where the skin has its own colour (6s26): the vermilion of the lips round the line of the mouth, the band of the brows, a little more colour on the cheeks. The shape of each is
@@ -322,7 +322,7 @@ function faceMass(x, y, z, d) {
   d = smin(d, ellipsoid(x, y, z, FACE_BASE[0], FACE_BASE[1], FACE_BASE[2], FACE_BASE[3], FACE_BASE[4], FACE_BASE[5]), 0.45);
   d = smin(d, ellipsoid(x, y, z, FACE_WING[0], FACE_WING[1], FACE_WING[2], FACE_WING[3], FACE_WING[4], FACE_WING[5]), 0.35);
   d = smin(d, ellipsoid(x, y, z, FACE_LIDS[0], FACE_LIDS[1], FACE_LIDS[2], FACE_LIDS[3], FACE_LIDS[4], FACE_LIDS[5]), 0.4);
-  return smax(d, -ellipsoid(x, y, z, FACE_NOSTRIL[0], FACE_NOSTRIL[1], FACE_NOSTRIL[2], FACE_NOSTRIL[3], FACE_NOSTRIL[4], FACE_NOSTRIL[5]), 0.2);
+  return smax(d, -ellipsoid(x, y, z, FACE_NOSTRIL[0], FACE_NOSTRIL[1], FACE_NOSTRIL[2], FACE_NOSTRIL[3], FACE_NOSTRIL[4], FACE_NOSTRIL[5]), 0.35);
 }
 // How far the relief moves the skin forward at (y, z) in front of x (negative: a fold). It is applied as a shift of the point along x (the field is read at x + h), so a
 // side of the head that faces sideways is not moved by it.
