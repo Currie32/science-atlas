@@ -158,11 +158,11 @@
   },
   {
    "name": null,
-   "vertices": 9559,
-   "triangles": 18480,
-   "positionHash": "e9e6013219a4526d",
-   "indexHash": "f0fda59aa061e797",
-   "normalHash": "e80e7e1640425645",
+   "vertices": 13231,
+   "triangles": 25800,
+   "positionHash": "411c6d8626ea8577",
+   "indexHash": "d2e09a42085e5d93",
+   "normalHash": "e704fa871dd6db2d",
    "material": {
     "color": "#b39d90",
     "opacity": 1,
