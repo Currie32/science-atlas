@@ -1193,3 +1193,59 @@ describe('the face (step 6s7): its surveyed figures, the features of a man\'s fa
     for (const v of wider) { expect(v).toBeGreaterThan(0.05); expect(v).toBeLessThan(0.45); }
   }, 60000);
 });
+
+describe('6s35: the back of the head and the nape in profile (the midline, z = 0)', () => {
+  const c = frame.brain.center;
+  // the outline of the head and the nape on the midline, seen from the left: from the middle of the brain's box, rays at 0.5 degree from the front (theta 0, -x) over the top (90) to the back (180) and down behind
+  // the skull (to 240); the first point outside on each ray. Resampled every 0.5 cm of arc; the turn per cm is the angle between the two neighbouring chords over the chord length (negative: convex, the outline turns toward the head)
+  const exitAt = th => {
+    const dx = -Math.cos(th), dy = Math.sin(th); let r = 0;
+    while (r < 40 && sd(c[0] + dx * r, c[1] + dy * r, 0) < 0) r += 0.25;
+    let lo = r - 0.25, hi = r; for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; if (sd(c[0] + dx * m, c[1] + dy * m, 0) < 0) lo = m; else hi = m; }
+    return [c[0] + dx * lo, c[1] + dy * lo];
+  };
+  const outline = [], turns = [];
+  { let prev = null, acc = 0, next = 0;
+    for (let deg = 20; deg <= 232; deg += 0.5) {
+      const p = exitAt(deg * Math.PI / 180);
+      if (!prev) outline.push(p); else { acc += Math.hypot(p[0] - prev[0], p[1] - prev[1]); if (acc >= next + 0.5) { next += 0.5; outline.push(p); } }
+      prev = p;
+    }
+    for (let i = 1; i < outline.length - 1; i++) {
+      const a = outline[i - 1], b = outline[i], d = outline[i + 1], v1 = [b[0] - a[0], b[1] - a[1]], v2 = [d[0] - b[0], d[1] - b[1]];
+      turns.push({ x: b[0], y: b[1], turn: Math.atan2(v1[0] * v2[1] - v1[1] * v2[0], v1[0] * v2[0] + v1[1] * v2[1]) * 180 / Math.PI / (0.5 * (Math.hypot(...v1) + Math.hypot(...v2)) ) });
+    }
+  }
+  const backAt = y => { let x = c[0]; while (sd(x, y, 0) < 0 && x < c[0] + 30) x += 0.02; return x - 0.02; };
+  it('the farthest back point of the head is the occiput, above and at least 1.5 cm behind the nape\'s deepest point (the nape is 3.1 cm in, as before 6s35, but now reached over a curve)', () => {
+    let back = { x: -1e9, y: 0 }; for (let y = 160; y <= 176; y += 0.05) { const x = backAt(y); if (x > back.x) back = { x, y }; }
+    let nape = { x: 1e9, y: 0 }; for (let y = 152; y <= 160; y += 0.05) { const x = backAt(y); if (x < nape.x) nape = { x, y }; }
+    console.log(`6s35: farthest back x ${back.x.toFixed(2)} at y ${back.y.toFixed(2)}; the nape's deepest point x ${nape.x.toFixed(2)} at y ${nape.y.toFixed(2)} (${(back.x - nape.x).toFixed(2)} cm in, ${(back.y - nape.y).toFixed(1)} cm lower)`);
+    expect(back.y - nape.y, 'the occiput is above the nape').toBeGreaterThan(8);
+    expect(back.x - nape.x, 'the skull overhangs the nape by at least 1.5 cm (half of the 3.1 built)').toBeGreaterThan(1.5);
+    // the occiput is at the brain's back (the covered brain: its farthest back vertex plus the covering, 10.8 cm from the front line) and no farther: the head is not longer than the brain needs
+    expect(back.x, 'the head is no longer at the back than the covered brain').toBeLessThan(c[0] + frame.brain.size[0] / 2 + frame.brain.cover.back + 0.4);
+  }, 60000);
+  it('the outline from the brow over the vault to the occiput turns evenly (no corner): at most 14 degrees per cm convex (a radius of 4.1 cm; built 12.5 at the top of the back, where the covered brain is itself cornered) and nowhere hollow by more than 2 degrees per cm', () => {
+    const vault = turns.filter(t => t.y >= 165.5 && t.x > -6);   // behind the forehead (in front of x -6 the face's own forehead and brow turn the outline, not this step's)
+    const worstConvex = Math.min(...vault.map(t => t.turn)), worstHollow = Math.max(...vault.map(t => t.turn));
+    console.log(`6s35: the vault's outline (${vault.length} points) turns by at most ${(-worstConvex).toFixed(1)} degrees per cm convex and ${worstHollow.toFixed(1)} hollow`);
+    expect(-worstConvex).toBeLessThan(14); expect(worstHollow).toBeLessThan(2);
+  }, 60000);
+  it('under the occiput the outline turns in to the nape without a corner: the hollow turns by at most 4 degrees per cm (6s35: 1.8; it was 35 at y 161.4, a 45 degree chamfer) and the convex turn is at most 12 (10.3; it was 18.6)', () => {
+    const low = turns.filter(t => t.y < 165.5 && t.y > 154);
+    const worstConvex = Math.min(...low.map(t => t.turn)), worstHollow = Math.max(...low.map(t => t.turn));
+    console.log(`6s35: under the occiput (y 154 to 165.5) the outline turns by at most ${(-worstConvex).toFixed(1)} degrees per cm convex and ${worstHollow.toFixed(1)} hollow`);
+    expect(-worstConvex).toBeLessThan(12); expect(worstHollow).toBeLessThan(4);
+  }, 60000);
+  it('the length and the height: the skull at the brow is 0.2 to 0.7 cm longer than the survey\'s 19.95 (the covered brain alone needs 20.4 cm: its length plus the sourced coverings of the front and the back), and the top is at the stature (-0.1 to +0.3 cm)', () => {
+    let a = Infinity, b = -Infinity; const yb = F.stature - 10.4;
+    for (let x = -20; x <= 20; x += 0.05) if (sd(x, yb, 0) < 0) { a = Math.min(a, x); b = Math.max(b, x); }
+    const needs = frame.brain.size[0] + frame.brain.cover.front + frame.brain.cover.back;
+    let top = -Infinity; for (let x = -8; x <= 8; x += 0.1) top = Math.max(top, topAt(x, 0, 170, 180));
+    console.log(`6s35: head length at the brow ${(b - a).toFixed(2)} cm (survey ${F.headLength}; the covered brain needs ${needs.toFixed(2)}); top ${top.toFixed(2)} (stature ${F.stature})`);
+    expect(b - a - F.headLength).toBeGreaterThan(0.2); expect(b - a - F.headLength).toBeLessThan(0.7);
+    expect(b - a, 'not shorter than the covered brain less 0.3').toBeGreaterThan(needs - 0.3);
+    expect(top - F.stature).toBeGreaterThan(-0.1); expect(top - F.stature).toBeLessThan(0.3);
+  }, 60000);
+});
