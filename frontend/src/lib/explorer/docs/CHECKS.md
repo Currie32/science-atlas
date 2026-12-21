@@ -94,7 +94,7 @@ During a step run `npm run heavy -- npx vitest related --run <the files you chan
 | `levels/nucleosome/tileGen.js` | 2 files, 45 tests: `nucleosome`, `instances` |
 | `kit/hippoSection.js` | 18 files, 398 tests |
 
-It follows static imports and `import.meta.glob`, so the level registry (`levels/index.js`, `bake.js`) pulls in the registry-level tests: it did not miss one of them in these cases, and no fallback is needed for a level, kit or place file. It can miss what is reached only at run time (a `fetch` of a baked package, a path built from a string, a script run as a child process). For such a change, add the test by hand: `npx vitest run <that test file>`. A change to `scripts/*.mjs` is covered by `scripts/*.test.js`: run that file by name.
+It follows static imports and `import.meta.glob`, so the level registry (`levels/index.js`, `bake.js`) pulls in the registry-level tests: it did not miss one of them in these cases, and no fallback is needed for a level, kit or place file. It can miss what is reached only at run time (a `fetch` of a baked package, a path built from a string, a script run as a child process). For such a change, add the test by hand: `npx vitest run <that test file>`. A change to `scripts/*.mjs` is covered by `scripts/*.test.js`: run that file by name. One case is easy to miss: a step that adds a view to `shoot-body.mjs` also groups it in `src/knowledge/references/body-photos.json` `viewRegions` and runs `npx vitest run scripts/references-lib.test.js` (that test reads the script as text, so `vitest related` does not pick it).
 
 ## 8. Step screenshots
 
