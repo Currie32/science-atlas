@@ -228,7 +228,7 @@ describe('body outline', () => {
       for (let a = 20.5; a > 12; a -= 0.05) for (let b = f.b0 - 0.8; b <= f.b0 + 0.8; b += 0.2) for (let c = -0.5; c <= 8; c += 0.25) if (sd(...at(a, b, c)) < 0) return a;
       return -1;
     };
-    const [index, middle, ring, little] = H.fingers, tip = H.fingers.map(tipOf);
+    const ring = H.fingers[2], tip = H.fingers.map(tipOf);
     expect(tip[1], `middle ${tip[1]} against the others ${tip}`).toBeGreaterThan(Math.max(tip[0], tip[2], tip[3]) + 0.8);   // (measured: 1.0 beyond the ring, 1.15 beyond the index)
     expect(tip[2], `ring ${tip[2]} against index ${tip[0]}`).toBeGreaterThan(tip[0] + 0.05);   // (men\'s ring finger is a little longer than the index)
     expect(tip[0], `index ${tip[0]} against the middle ${tip[1]}`).toBeGreaterThan(tip[1] - 1.8);
