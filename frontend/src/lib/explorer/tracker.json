@@ -400,6 +400,13 @@
       "plan": "plans/PLAN-whole-body.md"
     },
     {
+      "id": "p6-s35",
+      "parent": "p6",
+      "title": "The back of the head and the nape in profile (6s35)",
+      "plan": "plans/whole-body/6s35-head-profile.md",
+      "summary": "Review 7 (21 Dec): in profile the vault is a box (flat top, a corner over the back) and the back of the head runs straight down into the neck. One smooth skull outline highest behind the ear, the occiput the farthest-back point with the nape turning in under it, the length toward the survey 19.95 cm; the brain stays covered and unchanged."
+    },
+    {
       "id": "p6-real",
       "parent": "p6",
       "area": "explore",
