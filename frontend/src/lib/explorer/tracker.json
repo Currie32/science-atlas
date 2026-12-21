@@ -402,6 +402,15 @@
       "step": "merged",
       "activity": "Merged: region slugs, port messages, the viewRegions rule, docs lines",
       "updated": "21 Dec 2026"
+    },
+    {
+      "id": "p6-s37",
+      "title": "The cerebellum's place and size, and the back of the head (6s37)",
+      "plan": "plans/whole-body/6s37-cerebellum.md",
+      "summary": "6s35 found that the flat back of the head is set by the brain: the cerebellum sits straight under the occipital pole and is too small. Move and reshape it from atlas measurements (its back 1.4 cm in front of the pole, its bottom 1.5 cm under the temporal lobe, about 10 by 6 by 6 cm), then refit the skull round it; checked at the body, brain and hippocampus levels.",
+      "step": "building",
+      "activity": "Building: the cerebellum moved and reshaped from atlas measurements, then the skull refitted",
+      "updated": "21 Dec 2026"
     }
   ],
   "queue": [
@@ -433,14 +442,6 @@
       "title": "The body realism loop",
       "summary": "Owner 15 Dec: keep making the body look realistic. After 6s5b, 6s6 and 6s7, each run reviews the whole body from every side, logs the faults and turns the worst into small steps (6s8, 6s9, ...) until nothing looks unrealistic. Before the chest organs.",
       "plan": "plans/whole-body/realism-loop.md"
-    },
-    {
-      "id": "p6-s37",
-      "parent": "p6",
-      "area": "explore",
-      "title": "The cerebellum's place and size, and the back of the head (6s37)",
-      "summary": "6s35 found that the flat back of the head is set by the brain: the cerebellum sits straight under the occipital pole and is too small. Move and reshape it from atlas measurements (its back 1.4 cm in front of the pole, its bottom 1.5 cm under the temporal lobe, about 10 by 6 by 6 cm), then refit the skull round it; checked at the body, brain and hippocampus levels.",
-      "plan": "plans/whole-body/6s37-cerebellum.md"
     },
     {
       "id": "p6-e",
