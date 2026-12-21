@@ -5,7 +5,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readList, parseFigures, parseListing, pickImage, findImage } from './references-lib.mjs';
+import { readList, parseFigures, parseListing, pickImage, findImage, matchRegions } from './references-lib.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const list = readList();
@@ -36,6 +36,18 @@ describe('the reference list', () => {
   });
   it('has at least two entries for the whole body, the face, the hand and the belly', () => {
     for (const r of ['whole body', 'head and face', 'wrist and hand', 'belly']) expect(list.entries.filter(e => e.region === r).length, r).toBeGreaterThanOrEqual(2);
+  });
+});
+
+describe('--regions= names', () => {
+  it('takes a name or its slug, any case', () => {
+    expect(matchRegions(['head and face', 'head-and-face', 'Head-And-Face', 'WRIST AND HAND', 'belly'], list.regions))
+      .toEqual(['head and face', 'head and face', 'head and face', 'wrist and hand', 'belly']);
+    for (const r of list.regions) expect(matchRegions([r.replace(/ /g, '-')], list.regions)).toEqual([r]);
+  });
+  it('refuses a name that matches no region, listing the valid ones', () => {
+    expect(() => matchRegions(['belly', 'nosuch'], list.regions)).toThrow(/no region "nosuch".*head and face.*whole body/);
+    expect(() => matchRegions(['head'], list.regions)).toThrow(/no region "head"/);
   });
 });
 

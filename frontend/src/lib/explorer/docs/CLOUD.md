@@ -67,6 +67,7 @@ The machine pauses after a few minutes idle. A reclaimed one is rebuilt and the 
 ## Rules that differ from local
 - One session per machine, so `npm run heavy` rarely waits (its own workers queue on the lock as before). `frontend/scripts/checks-dir.mjs` resolves to `<clone>/.claude/worktrees/checks`.
 - Ports are free: 5231 for the integration checkout's dev server, odd ports 5233 to 5249 for workers.
+- The harness stops a background job after 30 minutes by default. When a worker needs the main checkout's dev server (5231), start it in the background with a longer `timeout` (7200000 ms, the most allowed).
 - Software rendering only. No home paths in anything committed.
 - No baseline shot store at the start: see [CHECKS.md](CHECKS.md), section 8.
 - Artifacts cannot be published or read (the tracker is a page on the site instead).

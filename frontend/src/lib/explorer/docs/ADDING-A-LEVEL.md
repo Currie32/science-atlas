@@ -31,6 +31,8 @@ File: `plans/PLAN-<name>.md`. Commit it before the code starts. The existing pla
 7. **Checks** (copy [CHECKS.md](CHECKS.md) and name the places and ports).
 8. **Report** (the format at the end of this page).
 
+Every plan, a small step plan too, has a **Numbers checked** line ([WORKFLOW.md](WORKFLOW.md), "Small steps"). Measure a test limit with the test's own definition on the old code, so the test can fail it (6s16's limits could not fail the old code; 6s20's "about 0.3" was 0.186).
+
 State in the plan: the level id, the parent step and link text, the scale, the default view, the steps (about 4, each readable in under 30 seconds), what is a stand-in, whether there is an Alzheimer's layer (only if a source supports it), and a realism comparison ([REALISM.md](REALISM.md) "Compare against").
 
 ## 2. Package layout

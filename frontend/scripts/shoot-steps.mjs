@@ -13,6 +13,7 @@ import { spawn } from 'node:child_process';
 import { holdHeavyLock } from './heavy.mjs';
 import { explorerUrl } from './explorer-url.mjs';
 const MAIN = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (MAIN && process.argv[2] === 'shoot') await requireServer(process.argv[3]);
 if (MAIN) await holdHeavyLock(); // one heavy job at a time (scripts/heavy.mjs); an importer (baseline.mjs) takes the lock itself
 import { mkdirSync, writeFileSync, readFileSync, readdirSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -30,6 +31,13 @@ process.on('exit', killAll);
 for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(sig, () => { killAll(); process.exit(130); });
 process.on('uncaughtException', e => { console.error(e); killAll(); process.exit(1); });
 process.on('unhandledRejection', e => { console.error(e); killAll(); process.exit(1); });
+
+// Stops the run with a plain message when nothing answers on <url> (step h7), before the lock is taken and Chrome is opened: without
+// this a script failed far from the cause, or shot Chrome's error page. Any HTTP answer counts.
+export async function requireServer(url) {
+  try { await (await fetch(url, { signal: AbortSignal.timeout(5000) })).body?.cancel(); }
+  catch { console.error(`nothing answers on ${url}: start the dev server (docs/WORKFLOW.md, Ports)`); process.exit(1); }
+}
 
 export async function openChrome(W, H) {
   const port = 9900 + Math.floor(Math.random() * 90);

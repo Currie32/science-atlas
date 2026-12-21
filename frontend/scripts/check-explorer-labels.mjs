@@ -16,14 +16,16 @@
 import { spawn } from 'node:child_process';
 import { holdHeavyLock } from './heavy.mjs';
 import { explorerUrl } from './explorer-url.mjs';
+import { requireServer } from './shoot-steps.mjs';
+const args = process.argv.slice(2);
+const base = args.find(a => a.startsWith('http')) || 'http://127.0.0.1:5231';
+await requireServer(base);
 await holdHeavyLock(); // one heavy job at a time (scripts/heavy.mjs)
 import { mkdirSync, writeFileSync, mkdtempSync, readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-const args = process.argv.slice(2);
-const base = args.find(a => a.startsWith('http')) || 'http://127.0.0.1:5231';
 const sizes = (args.find(a => a.startsWith('--sizes='))?.slice(8) || '1440x900,1100x820').split(',').map(s => s.split('x').map(Number));
 const measure = args.includes('--measure-sizes');
 const measured = [];

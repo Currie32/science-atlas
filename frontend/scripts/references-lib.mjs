@@ -17,6 +17,16 @@ export const refsDir = () => join(checksDir(), 'refs');
 export const readList = (path = LIST_PATH) => JSON.parse(readFileSync(path, 'utf8'));
 export const S3 = 'https://pmc-oa-opendata.s3.amazonaws.com';
 
+const regionKey = s => s.trim().toLowerCase().replace(/[\s-]+/g, '-');
+/** The region names of the list that --regions= asks for. Each is a name ("head and face") or its slug ("head-and-face"), any case. A name that matches no region throws, listing the valid ones. */
+export function matchRegions(wanted, regions) {
+  return wanted.map(w => {
+    const hit = regions.find(r => regionKey(r) === regionKey(w));
+    if (!hit) throw new Error(`no region "${w}". The regions are: ${regions.join(', ')} (or a slug, spaces as "-")`);
+    return hit;
+  });
+}
+
 /** The figures of a PMC full-text XML: [{ num, label, href }]. num is the first number in the label (a figure number, not a panel). */
 export function parseFigures(xml) {
   const out = [];
