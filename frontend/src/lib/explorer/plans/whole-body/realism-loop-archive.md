@@ -60,3 +60,13 @@ Shots: `.claude/worktrees/checks/shots/review-1215/r-<view>.png` (56 views, 1100
 9. C. In profile the abdomen's rectus pads stand out as stacked steps (`sideclose`). Not yet a step.
 10. C. Thumb short and stubby from the back; finger creases dark; fingertips faceted (`handback`, `handpalm`, `handtips`). Not yet a step.
 11. C. The spinal cord shows as a dark line through the chest from the front (inside the see-through skin; `front`, `chest`). The owner keeps the skin see-through; a deeper or softer cord colour could be tuned. Not yet a step.
+
+## Review 5 (moved 21 Dec 2026)
+### 19 Dec 2026, review 5, second scheduled run of the day (body `body.1e53dc6abc`, after 6s25 and 6s26)
+Shots: `.claude/worktrees/checks/shots/r6/r-<view>.png` (all 115 views, see-through) and `s-<view>.png` (39 views, solid with the brain hidden), region montages in `m/` (git-ignored). Caution for the solid shots: `HIDEBRAIN` hides the brain but not its glow, so the dome is lit orange from inside and the face looks darker than the forehead by contrast, with an edge above the brows (`s-face`, `s-face3qr`, `s-headback`); that is the shot, not the skin's colour (the see-through `r-face` has no such edge). Ranked faults:
+1. D. **The face** (`s-face`, `s-profile`, `s-face3q`, `r-face3q`): the lower lip and chin pads, the face narrow under the dome, the jaw's lower edge a ledge in profile and three-quarter (a step from the chin back to the angle, the lower face block-like): 6s27 is building on the first two; the jaw ledge is for the step after it.
+2. C. **The Adam's apple** a round knob standing out at the front of the neck (`s-face`, `s-neckbase`, `r-neckbase`, `s-profile`): it reads as a lump low on the neck in these shots (its centre is at stature - 27.1 cm, 3.5 cm under the menton and 4.6 above the notch, so the look may be the camera's angle; measure from the side first). A real one is a soft V-shaped ridge that runs into the neck, plainer in an average man.
+3. C. **The fingers** equal parallel tubes from the back (`s-handback`, `r-handback`): the middle three nearly the same length, no knuckle bumps, no taper at the joints; the palm side fingers sausage-like (`s-handpalm`).
+4. C. **The toes** a row of round beads from the front (`s-footinner`, `r-footinner`), the heel's back faceted (`s-heelclose`): known.
+5. C. The upper arm from the side a lumpy outline (`s-armside`), the slot under the crotch a slit (`r-crotchup`): known.
+Not worse than before: the trunk front and back, the hips, the legs, the shoulders; the eyes read as eyes from every face view.
