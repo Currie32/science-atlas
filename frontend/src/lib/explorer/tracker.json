@@ -375,6 +375,15 @@
       "step": "merged",
       "activity": "Merged: staggered fingers (middle longest), MCP knuckle bumps, joints wider than shafts, pads; fingers tier; skin 35,336 triangles",
       "updated": "21 Dec 2026"
+    },
+    {
+      "id": "p6-s35",
+      "title": "The back of the head and the nape in profile (6s35)",
+      "plan": "plans/whole-body/6s35-head-profile.md",
+      "summary": "Review 7 (21 Dec): in profile the vault is a box (flat top, a corner over the back) and the back of the head runs straight down into the neck. One smooth skull outline highest behind the ear, the occiput the farthest-back point with the nape turning in under it, the length toward the survey 19.95 cm; the brain stays covered and unchanged.",
+      "step": "merged",
+      "activity": "Merged: the underside of the back of the skull filled (the chamfer into the nape gone, the skull overhangs the nape); the flat vault and back plateau are the brain's (cerebellum), for a brain-level step",
+      "updated": "21 Dec 2026"
     }
   ],
   "queue": [
@@ -398,13 +407,6 @@
       "title": "Whole-body top level (phase 6)",
       "summary": "The body's outline with the brain hung inside the head at true size, and a simple outer shape for every organ where it belongs, replaced as each slice is built (v1 phase 1).",
       "plan": "plans/PLAN-whole-body.md"
-    },
-    {
-      "id": "p6-s35",
-      "parent": "p6",
-      "title": "The back of the head and the nape in profile (6s35)",
-      "plan": "plans/whole-body/6s35-head-profile.md",
-      "summary": "Review 7 (21 Dec): in profile the vault is a box (flat top, a corner over the back) and the back of the head runs straight down into the neck. One smooth skull outline highest behind the ear, the occiput the farthest-back point with the nape turning in under it, the length toward the survey 19.95 cm; the brain stays covered and unchanged."
     },
     {
       "id": "p6-real",

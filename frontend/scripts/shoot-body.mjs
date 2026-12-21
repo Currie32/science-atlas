@@ -74,6 +74,8 @@ const V = {
   elbowclose: [[30, 108, 27], [0, 106, 27]], elbowclosel: [[26, 106, 40], [0, 106, 27]],
   wristfront: [[-28, 92, 46], [0, 86, 34]], wristback: [[28, 92, 46], [0, 86, 34]], wristinner: [[-22, 92, 14], [0, 86, 34]],
   nape: [[35, 150, 12], [9.5, 144, 4.6]],
+  // 6s35: the back of the head and the nape: from behind, close (the two columns and the furrow between them), and from behind and the side; the profile of the skull's back and the nape, close, from the left
+  napeback: [[40, 156, 0], [8, 156, 0]], napeback3q: [[34, 158, 24], [8, 157, 0]], occiput: [[8, 160, 45], [8, 160, 0]],
   thighfront: [[-105, 80, 20], [0, 80, 0]], thighside: [[0, 80, 115], [0, 80, 0]], hips: [[70, 95, 85], [0, 95, 0]],
   kneefront: [[-80, 55, 20], [0, 52, 8]], kneeside: [[0, 55, 90], [0, 52, 8]], kneeback: [[80, 55, 20], [0, 52, 8]],
   calfside: [[0, 30, 85], [0, 30, 8]], calfback: [[80, 32, 20], [0, 30, 8]],

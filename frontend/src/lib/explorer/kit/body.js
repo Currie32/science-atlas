@@ -1346,6 +1346,12 @@ export function bodySd(x, y, z, frame) {
   return smin(d, arm, 1.4 * s);
 }
 
+// 6s35 (shape, no source gives it): the underside of the back of the skull. The sourced covering of the built brain (the cerebellum's lower back, offset by scalp, occipital bone and the gap) ends at
+// about y 162, and there the skull's outline turned in at 45 degrees: a hollow corner of 35 degrees per cm (radius 1.6 cm) at y 161.4, and the nape ran straight down from it, so the head read as a block
+// on the neck. The nuchal muscles and the underside of the occipital bone are not in the brain's offset, so this ellipsoid [cx, cy, rx, ry, rz, blend] (cm, the mean man's frame, centred on the midline; its
+// back is at x 10.1) is smooth-united with the skull: the outline turns in over about 6 cm (10.3 degrees per cm convex at most, 1.8 hollow) into the nape's hollow at y 156. It lies inside the head's length
+// (the farthest back point is the covered brain's, x 10.86) and only adds to the skull, so the brain stays covered.
+const OCC_BUN = [5.4, 161.4, 4.7, 3.8, 4.6, 2.2];
 // the head: the vault of the skull, the face (jaw, chin, cheekbones, brow, lips, nose), the eye sockets carved, the ear
 function headSd(x, y, az, P, frame, s) {
   const x0g = frame.vertex[0];
@@ -1360,6 +1366,7 @@ function headSd(x, y, az, P, frame, s) {
   const E = 0.02, a1 = Math.hypot(ux + E * t1x, uy + E * t1y, uz + E * t1z), a2 = Math.hypot(ux + E * t2x, uy + E * t2y, uz + E * t2z);
   const g1 = (headRadius((ux + E * t1x) / a1, (uy + E * t1y) / a1, (uz + E * t1z) / a1) - R0) / E, g2 = (headRadius((ux + E * t2x) / a2, (uy + E * t2y) / a2, (uz + E * t2z) / a2) - R0) / E;
   let d = (rr - R0 * s) / Math.sqrt(1 + (g1 * g1 + g2 * g2) / (R0 * R0));
+  d = smin(d, ellipsoid(x, y, az, OCC_BUN[0] * s, OCC_BUN[1] * s, 0, OCC_BUN[2] * s, OCC_BUN[3] * s, OCC_BUN[4] * s), OCC_BUN[5] * s);
   if (x < x0g + 20 * s) {   // the face, the ear and the nape: their blends reach the head field up to 10 cm behind the nape, so the gate is far (a nearer one cut the field in a wall)
     const k = 1 / s;   // the face is built for the mean man: the point goes to his frame (the stature's scale about the feet), the distance back
     const xm = x * k, ym = y * k, zm = az * k, dm = d * k;
