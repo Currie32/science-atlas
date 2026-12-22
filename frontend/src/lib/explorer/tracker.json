@@ -411,6 +411,24 @@
       "step": "live",
       "activity": "Merged: the cerebellum placed and shaped from atlas measurements; the skull refitted, the back of the head rounder into the nape",
       "updated": "21 Dec 2026"
+    },
+    {
+      "id": "p6-s38",
+      "title": "The brain's real outline (6s38)",
+      "plan": "plans/whole-body/6s38-cortex-outline.md",
+      "summary": "The brain was one egg shape, too full above the forehead and the back, which made the head tall and boxy. Reshape it from atlas measurements: the front and back ends lower, the temporal lobe with its own pole, the two main grooves where they really lie.",
+      "step": "building",
+      "activity": "An explorer-step agent is building it in its own worktree.",
+      "updated": "22 Dec 2026"
+    },
+    {
+      "id": "h8-tidy",
+      "title": "Tidy tooling and docs loose ends (h8)",
+      "plan": "plans/hosted/h8-tidy.md",
+      "summary": "Time limits on the reference downloads, blank shots retaken in every shot script, the bounds check with two places, and five docs lines; closes entries in docs/LOOSE-ENDS.md.",
+      "step": "building",
+      "activity": "An explorer-step agent is building it in its own worktree.",
+      "updated": "22 Dec 2026"
     }
   ],
   "queue": [
@@ -434,6 +452,14 @@
       "title": "Whole-body top level (phase 6)",
       "summary": "The body's outline with the brain hung inside the head at true size, and a simple outer shape for every organ where it belongs, replaced as each slice is built (v1 phase 1).",
       "plan": "plans/PLAN-whole-body.md"
+    },
+    {
+      "id": "p6-s39",
+      "parent": "p6",
+      "area": "explore",
+      "title": "The skull refitted round the real brain (6s39)",
+      "summary": "With the brain's real outline (6s38), fit the skull again: a rounder top, a forehead that leans back, and the back of the head at the right height; checked against the average head's outline from MRI.",
+      "plan": "plans/whole-body/6s39-skull-refit.md"
     },
     {
       "id": "p6-real",
