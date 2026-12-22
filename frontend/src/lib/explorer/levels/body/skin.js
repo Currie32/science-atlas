@@ -49,6 +49,14 @@ export const LIMB_TIERS = [
   { box: { min: [-7.5, 63, 31], max: [7.5, 73.5, 40] }, mirror: true, error: 0.05, normals: 0.7 },
 ];
 
+// The vault (6s39). At ERROR the dome of the head had triangles about 1.5 cm across and its outline against the background was a visible polygon (face, profile, from behind). The crown is where the skin turns
+// evenly and is seen against the background, so it keeps smaller triangles with the field's normals: about 2,450 more. `regularize` (meshoptimizer's Regularize: well-shaped triangles) is needed: without it
+// the simplifier folded slivers on this smooth dome at every error and normals weight tried (3 to 17 edges over 95 degrees and 1 to 5 flipped triangles, dark specks); with it there are none, and the
+// triangle count is large at a small error (0.035 gave 14,500 more), so the error is the body's own (ERROR). After the face tiers, which keep the forehead and the temple below y 168.7.
+export const VAULT_TIERS = [
+  { box: { min: [-14, 168, -9.5], max: [14, 180, 9.5] }, error: 0.12, normals: 0.5, regularize: true },
+];
+
 // The field with its far part left out: in a block of BLOCK cm the field is evaluated once at the block's centre, and when that is farther
 // than BAND from the skin the whole block is taken as that one value (it can only matter for its sign: no skin passes through the block).
 // Near the skin the field is the true one, so the mesh is the same as from the full field, with one grid for the whole body.
@@ -109,7 +117,7 @@ function orient(tri, P, sd) {
 }
 
 // -> { position: Float32Array, normal: Float32Array, index: Uint16Array | Uint32Array, stats }
-export function skinMesh(frame, { cell = CELL, slab = SLAB, box = BOX, error = ERROR, shift = SHIFT, tiers = [...FACE_TIERS, ...LIMB_TIERS], restNormals = REST_NORMALS } = {}) {
+export function skinMesh(frame, { cell = CELL, slab = SLAB, box = BOX, error = ERROR, shift = SHIFT, tiers = [...FACE_TIERS, ...LIMB_TIERS, ...VAULT_TIERS], restNormals = REST_NORMALS } = {}) {
   const SHIFT = shift;
   const sd0 = (x, y, z) => bodySd(x, y, z, frame), sd = (x, y, z) => bodySd(x + SHIFT[0], y + SHIFT[1], z + SHIFT[2], frame);
   const field = banded(sd, box);
@@ -151,12 +159,12 @@ export function skinMesh(frame, { cell = CELL, slab = SLAB, box = BOX, error = E
     out[v * 3] = nx / l; out[v * 3 + 1] = ny / l; out[v * 3 + 2] = nz / l;
   };
   const simplifyTier = (idx, tier) => {
-    const ix = Uint32Array.from(idx), e = Math.min(error, tier.error);
-    if (!tier.normals) return MeshoptSimplifier.simplify(ix, P, 3, 0, e, ['ErrorAbsolute', 'LockBorder'])[0];
+    const ix = Uint32Array.from(idx), e = Math.min(error, tier.error), flags = tier.regularize ? ['ErrorAbsolute', 'LockBorder', 'Regularize'] : ['ErrorAbsolute', 'LockBorder'];
+    if (!tier.normals) return MeshoptSimplifier.simplify(ix, P, 3, 0, e, flags)[0];
     const NA = new Float32Array(P.length), done = new Uint8Array(P.length / 3);
     for (const v of ix) if (!done[v]) { done[v] = 1; fieldNormal(v, NA); }
     const w = tier.normals;
-    return MeshoptSimplifier.simplifyWithAttributes(ix, P, 3, NA, 3, [w, w, w], null, 0, e, ['ErrorAbsolute', 'LockBorder'])[0];
+    return MeshoptSimplifier.simplifyWithAttributes(ix, P, 3, NA, 3, [w, w, w], null, 0, e, flags)[0];
   };
   const [restS, err] = restNormals ? [simplifyTier(restI, { error, normals: restNormals }), error] : MeshoptSimplifier.simplify(Uint32Array.from(restI), P, 3, 0, error, ['ErrorAbsolute', 'LockBorder']);
   const outS = [restS, ...parts.map((idx, i) => idx.length ? simplifyTier(idx, tiers[i]) : new Uint32Array(0))];

@@ -1251,6 +1251,20 @@ describe('6s35: the back of the head and the nape in profile (the midline, z = 0
     console.log(`6s39: the farthest back point is at y ${back.y.toFixed(2)}, the occipital pole at ${py.toFixed(2)} (${(back.y - py).toFixed(2)} cm above it)`);
     expect(back.y - py).toBeLessThan(1.5); expect(back.y - py, 'not far under it').toBeGreaterThan(-1.5);
   }, 60000);
+  it('6s39: the crown is as broad and as full at the top front as the scalp of an average head (fonov-2011, measured from the volume, 22 Dec 2026; brain units mapped onto our cortex\'s box): the half width at y 170.7, 172.1 and 173.6 and the midline\'s front at y 173.6 and 174.3 are within 0.2 cm of it (with the coverings alone, the shape before: 0.43, 0.53 and 0.55 cm narrower, 0.54 and 0.78 cm behind)', () => {
+    const an = brainAnchor(frame), cm = frame.brain.cmPerUnit, miss = [];
+    for (const [yu, half] of [[1.62, 5.979], [2.80, 5.469], [3.99, 4.516]]) {
+      const y = an[1] + yu * cm; let w = 0;
+      for (let x = -9; x <= 10; x += 0.2) { if (sd(x, y, w) >= 0) continue; while (sd(x, y, w + 0.005) < 0) w += 0.005; }
+      miss.push(['side at y ' + y.toFixed(1), w - half * cm]);
+    }
+    for (const [yu, xu] of [[3.99, -5.10], [4.58, -4.02]]) {
+      const y = an[1] + yu * cm; let x = -25; while (sd(x, y, 0) >= 0) x += 0.005;
+      miss.push(['front at y ' + y.toFixed(1), an[0] + xu * cm - x]);   // positive: ours is farther forward
+    }
+    console.log('6s39: the crown against the scalp (cm, positive is farther out): ' + miss.map(([k, v]) => `${k} ${v.toFixed(2)}`).join(', '));
+    for (const [k, v] of miss) expect(Math.abs(v), k).toBeLessThan(0.2);
+  }, 60000);
   it('the outline from the brow over the vault to the occiput turns evenly (no corner): at most 12 degrees per cm convex (a radius of 4.8 cm; built 10.0 since 6s39, when the pointed apex of the occiput went with 6s38\'s low pole; 14 before, built 13.2 in 6s37, 12.5 in 6s35) and nowhere hollow by more than 2 degrees per cm', () => {
     const vault = turns.filter(t => t.y >= 165.5 && t.x > -6);   // behind the forehead (in front of x -6 the face's own forehead and brow turn the outline, not this step's)
     const worstConvex = Math.min(...vault.map(t => t.turn)), worstHollow = Math.max(...vault.map(t => t.turn));
