@@ -1359,11 +1359,12 @@ export function bodySd(x, y, z, frame) {
   return smin(d, arm, 1.4 * s);
 }
 
-// 6s39 (shape, no figure gives it): the top of the nape under the occiput. The head's farthest back point is now level with the occipital pole, as the atlas head has it (6s38's cortex; the skull alone reaches it),
-// and below it the skull turns in faster than the neck does: without a fill there was a corner at y 161.5 (17 degrees per cm of hollow) where the skull met the neck. One ellipsoid
-// [cx, cy, rx, ry, rz, blend] (cm, the mean man's frame, on the midline), smooth-united with the skull: the muscles that start under the external occipital protuberance. It reaches back only to x 8.8,
-// short of the skull's 10.8, so it does not move the back of the head; it only adds to the skull, so the brain stays covered. 6s37's two ellipsoids carried the outline back under an occiput that stood higher.
-const OCC_FILL = [[4.6, 161.6, 4.2, 3.4, 4.4, 3.0]];
+// 6s39 (shape, no figure gives it): the back of the head under the occiput and the top of the nape. The head's farthest back point is now level with the occipital pole, as the atlas head has it (6s38's cortex;
+// the skull alone reaches it), but under it the skull, fitted round the brain, turns in faster than the head does: the occipital bone is thick there and the neck muscles start on it. Without a fill there was a
+// corner at y 161.5 (17 degrees per cm of hollow) and the back ran straight to the nape, 0.9 cm inside the scalp of the MNI152 average head (measured 22 Dec 2026 from the atlas volume, indicative only, in
+// plans/whole-body/6s39-skull-refit.md). Two ellipsoids [cx, cy, rx, ry, rz, blend] (cm, the mean man's frame, on the midline), smooth-united with the skull, fitted to that midline: it is met within
+// 0.16 cm from y 162.8 to 165.7. They reach back only to x 9.3, short of the skull's 10.8, so they do not move the back of the head; they only add to the skull, so the brain stays covered.
+const OCC_FILL = [[4.5, 163.4, 4.8, 4.4, 4.6, 2.0], [4.2, 161.2, 4.2, 3.4, 4.4, 3.5]];
 // the head: the vault of the skull, the face (jaw, chin, cheekbones, brow, lips, nose), the eye sockets carved, the ear
 function headSd(x, y, az, P, frame, s) {
   const x0g = frame.vertex[0];
