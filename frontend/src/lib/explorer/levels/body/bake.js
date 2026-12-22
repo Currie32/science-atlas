@@ -9,7 +9,7 @@
 //  - the skin: the outline of kit/body.js (the means of 4082 men, ANSUR II, `gordon-2014`), meshed (skin.js), translucent;
 //  - the brain: the brain level's own generator (kit/brain.js brainGeometry, detail 'low': the cortex within 1 mm of the smooth
 //    surface the high detail has), the left hemisphere once; the runtime draws the right one as a mirror. The brain level's origin is at
-//    BRAIN_AT, one brain unit is 1.2196 cm (anchor.js);
+//    BRAIN_AT, one brain unit is 1.2196 cm (anchor.js). The temporal lobe's see-through alpha (kit/brain.js temporalAlpha, step 6s40) is the array `brain:temporalAlpha`;
 //  - the eyes (kit/eye.js, step 6s26): the left eyeball once (sclera, iris, pupil and a clear cornea), at EYE.c; the runtime draws the right one as a mirror. The skin is cut open over them;
 //  - the eyes (kit/eye.js, step 6s26): the left eyeball once (sclera, iris, pupil and a clear cornea) at EYE.c, with the skin cut open over it; the runtime draws the right one as a mirror;
 //  - the spinal cord (anchor.js): from the lower end of the brainstem to the tip of the conus medullaris, 42.3 cm along the curve.
@@ -20,7 +20,7 @@ import * as THREE from 'three';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { bodyFrame, headFrame, BRAIN_UNITS, brainAnchor, EYE, EYE_OPEN, FACE_COLOUR } from '../../kit/body.js';
 import { eyeGeometry, lidGeometry } from '../../kit/eye.js';
-import { brainGeometry, CEREBELLUM_AT, ENTORHINAL_SCALE, ENTORHINAL_AT } from '../../kit/brain.js';
+import { brainGeometry, temporalAlpha, CEREBELLUM_AT } from '../../kit/brain.js';
 import { VIEWS } from '../../places/layout.js';
 import { CM_PER_UNIT, CORD_LENGTH, cordLine, cordMesh } from './anchor.js';
 import { skinMesh } from './skin.js';
@@ -100,12 +100,14 @@ export function generate() {
   // ----- the brain: the left hemisphere, in the brain level's own units and origin -----
   const names = [];
   const add = (name, a) => { meshes.push(meshOf(`brain:${name}`, a)); names.push(`brain:${name}`); };
-  for (const lobe of ['frontal', 'parietal', 'temporal', 'occipital']) add(lobe, welded(D.lobes[lobe]));
+  const lobes = Object.fromEntries(['frontal', 'parietal', 'temporal', 'occipital'].map(lobe => [lobe, welded(D.lobes[lobe])]));
+  for (const [lobe, l] of Object.entries(lobes)) add(lobe, l);
+  const P = lobes.temporal.position, temporalAlphas = Float32Array.from({ length: P.length / 3 }, (_, i) => temporalAlpha(P[i * 3], P[i * 3 + 1]));
   add('lateral', D.lateral); add('central', D.central);
   add('cerebellum', placed(D.cerebellum, [1, 1, 1], CEREBELLUM_AT));
   add('brainstem', D.brainstem);
   add('hippocampus', D.hippocampus);
-  add('entorhinal', placed(D.entorhinal, ENTORHINAL_SCALE, ENTORHINAL_AT));
+  add('entorhinal', D.entorhinal);
 
   // ----- the spinal cord: from the lower end of the brainstem to the conus -----
   const e = stemEnd(D), top = [at[0] + e[0] * CM_PER_UNIT, at[1] + e[1] * CM_PER_UNIT, 0];   // the stem's middle line is on the midline (z 0), as is the cord's top
@@ -132,5 +134,5 @@ export function generate() {
     skin: { ...skin.stats, stature: frame.stature },
     cmPerUnit: 1,
   };
-  return { place: placeDescriptor(), meshes, textures: [], arrays: [], parts, extra };
+  return { place: placeDescriptor(), meshes, textures: [], arrays: [{ name: 'brain:temporalAlpha', data: temporalAlphas, itemSize: 1 }], parts, extra };
 }

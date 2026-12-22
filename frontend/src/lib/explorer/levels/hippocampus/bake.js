@@ -28,6 +28,7 @@ import {
 } from '../../kit/hippoSection.js';
 import { buildOrgan, buildFimbria } from '../../kit/hippoOrgan.js';
 import { sourceRefs } from '../refs.js';
+import { HIPPO } from '../../kit/brain.js';
 
 // where the child place (CA1 neurons) hangs: in stratum radiatum of CA1, on the cut face
 export const CA1_ANCHOR = [...at(CA, 0.3, 0.55), 0];
@@ -189,7 +190,7 @@ function placeDescriptor() {
       // built extent from LENGTH (35.5 units = 42.6 mm), CRUS (14) and OUTLINE in kit/hippoOrgan.js, sphere covering step-1 rotation and 1.7x zoom-out
       bounds: { radius: 30 },
     },
-    anchor: anchorFor('brain', 'hippocampus', [1.573, -2.413, 2.044]),   // the brain's hippocampus tube at the old (1.3, -1.9), x and y stretched by SX 1.21 and SY 1.27, z scaled 1.7778 (kit/brain.js HIP_CTRL; steps 6-0, 6-0c and 6s34)
+    anchor: anchorFor('brain', 'hippocampus', HIPPO.origin),   // the organ's origin in the brain: the brain's hippocampus is this organ, placed there (kit/brain.js HIPPO)
     fitWidth: 12.5,
     timeline,
     points: { ca1Anchor: CA1_ANCHOR },   // named points other levels hang things on (places/neurons.js)
