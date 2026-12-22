@@ -51,11 +51,21 @@ export function pickImage(listing, href) {
   return hit.length ? hit[hit.length - 1] : null; // the newest version sorts last
 }
 
-async function getText(url, fetchImpl) {
-  const r = await fetchImpl(url);
-  if (!r.ok) throw new Error(`${new URL(url).host} ${r.status}`);
-  return r.text();
+export const TIME_LIMIT_MS = 60_000;
+
+/** One network read, `read(response)`, under a time limit that covers the headers and the body's download (step h8): a stuck host fails with its name and the limit, so a run goes on. */
+export async function fetchRead(url, read, fetchImpl = fetch, limit = TIME_LIMIT_MS) {
+  const host = new URL(url).host;
+  try {
+    const r = await fetchImpl(url, { signal: AbortSignal.timeout(limit) });
+    if (!r.ok) throw new Error(`${host} ${r.status}`);
+    return await read(r);
+  } catch (e) {
+    if (e.name === 'TimeoutError' || e.name === 'AbortError') throw new Error(`${host}: no answer within ${limit / 1000} s`);
+    throw e;
+  }
 }
+const getText = (url, fetchImpl) => fetchRead(url, r => r.text(), fetchImpl);
 
 /** The full-text XML of a PMC article: Europe PMC first, then eutils. */
 export async function articleXml(pmcid, fetchImpl = fetch) {
