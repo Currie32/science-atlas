@@ -1,6 +1,6 @@
 {
- "vertices": 17850,
- "triangles": 35696,
+ "vertices": 17840,
+ "triangles": 35676,
  "limits": {
   "facet": {
    "low": 14,
@@ -610,10 +610,10 @@
    }
   },
   "head": {
-   "triangles": 7311,
-   "vertices": 3649,
+   "triangles": 7291,
+   "vertices": 3639,
    "facet": {
-    "overLow": 14,
+    "overLow": 8,
     "overHigh": 0,
     "worst": 112.42
    },

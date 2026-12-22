@@ -217,7 +217,7 @@ const FACE_RELIEF = [
   ['e', 163.6, 3.3, 2.1, 3.0, -0.3],                                                                       // the orbit: a hollow between the brow and the cheek, the globe sits in it
   ['l', [[162.8, 2.1], [162.6, 3.2], [162.75, 4.5]], 1.0, -0.12],                                          // the soft hollow under the lower lid
   ['l', [[166.0, 0.9], [166.4, 2.2], [166.5, 3.5], [166.0, 4.9]], 1.5, 0.32, 0],                              // the brow ridge
-  ['e', 165.5, 0, 1.0, 1.3, 0.2],                                                                          // the glabella
+  ['e', 165.5, 0, 1.0, 1.3, 0.1],                                                                          // the glabella (6s39: 0.2 before; the skull itself came 0.34 cm forward here with 6s38's low frontal pole, and 0.2 on top of it brought the nasofrontal angle to 133 degrees against the source's 137.9; now 137.6)
   ['e', 164.4, 0, 1.2, 1.3, -0.3],                                                                           // the dip at the root of the nose
   ['e', 163.75, 1.75, 1.2, 0.85, -0.35],                                                                   // the hollow at the inner corner of the eye, beside the root (6s36: the bridge stands off it)
   ['e', 162.6, 2.1, 1.8, 1.1, -0.25],                                                                      // the side wall of the nose, down to the cheek
