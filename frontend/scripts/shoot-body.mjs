@@ -52,6 +52,8 @@ const V = {
   // 6s28: the temple and the cheek from in front and a little to the side, the neck's front (the laryngeal prominence) from in front and from the side, close
   temple: [[-26, 167, 24], [0, 165, 5]], cheek: [[-18, 158, 24], [-4, 157, 3]], neckclose: [[-30, 148.5, 8], [-4, 148, 0]], neckside: [[-6, 148.5, 34], [-4, 148, 0]],
   ownerside: [[0, 98, 330], [0, 90, 0]],   // the body's left side (+z)
+  // 6s39: the body level's default view (places/layout.js VIEWS.body)
+  defaultview: [[-93.4, 97.3, 311.2], [0, 88, 0]],
   // 6s33: the views that match the reference photos (src/knowledge/references/body-photos.json): whole-body posture photos taken level at hip height (the trochanters, y 90) from far enough to show the whole body (the papers give no distance: 3.6 m here); the left side is +z
   refFront: [[-360, 90, 0], [0, 90, 0]], refBack: [[360, 90, 0], [0, 90, 0]], refSide: [[0, 90, 360], [0, 90, 0]],
   // the face in profile from the right (the left one is `profile`), and the navel straight on from 30 cm (its height is figures/body.json waistHeight, 105.65)

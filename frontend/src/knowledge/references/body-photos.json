@@ -199,6 +199,7 @@
    "front3qr",
    "back3ql",
    "ownerside",
+   "defaultview",
    "refFront",
    "refBack",
    "refSide"

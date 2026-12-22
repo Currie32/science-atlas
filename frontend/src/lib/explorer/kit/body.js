@@ -51,6 +51,10 @@ export function headCover(F) {
     sideLow: F.scalpThicknessSide + F.skullThicknessTemporal + gap,
   };
 }
+// Where the side's covering passes from the temporal figures (below) to the parietal ones (above), in half heights of the brain's box from its middle: the brain's widest level (shape, no source says where
+// the thin temporal squama gives way to the parietal bone). Since 6s38 the cortex is widest low (-0.36, as the atlas has it; 0.01 before), and the middle of the blend goes with it: the head is then the
+// survey's breadth above the ears, as the width was reconciled for in 6s34 (a covering of the temporal figures alone there would make it 0.3 cm wider than the survey).
+export const SIDE_AT = -0.36;
 // The covering at a direction from the middle of the brain's box (the point q, in cm, relative to it; half = the brain's half sizes): the figures above,
 // blended smoothly by direction (a step in the covering would show as a step in the skull). Below the brain the temporal figure is used (the base of
 // the skull has no figure of its own, and it is hidden by the face and the neck).
@@ -58,7 +62,7 @@ export function coveringAt(cv, qx, qy, qz, half) {
   const ux = qx / half[0], uy = qy / half[1], uz = qz / half[2], l = Math.hypot(ux, uy, uz) || 1;
   const wx = ux / l, wy = uy / l, wz = Math.abs(uz) / l;
   const p4 = t => (t > 0 ? t * t * t * t : 0);
-  const side = cv.sideLow + (cv.sideUp - cv.sideLow) * sstep((qy / half[1] + 0.3) / 0.6);
+  const side = cv.sideLow + (cv.sideUp - cv.sideLow) * sstep((qy / half[1] - SIDE_AT + 0.3) / 0.6);
   const w = [p4(wy), p4(-wy), p4(-wx), p4(wx), wz * wz * wz * wz], c = [cv.top, cv.sideLow, cv.front, cv.back, side];
   let a = 0, b = 0; for (let i = 0; i < 5; i++) { a += w[i] * c[i]; b += w[i]; }
   return a / b;
@@ -69,7 +73,7 @@ export function coveringAt(cv, qx, qy, qz, half) {
 // that radius round every vertex of the built brain), smoothed by the series into a rounded skull. The coefficients are made from the built brain
 // (kit/brain.js brainGeometry low) by scripts/fit-head.mjs, and kit/body.test.js checks that every vertex of the brain is still covered.
 export const SH_L = 10;
-export const HEAD_SH = [30.73092, -0.72586, 0.61039, -1.01851, -0.79342, 2.2045, -0.14629, 0.67681, -0.03373, 0.1242, -0.41345, -0.28119, -0.04327, -0.04513, -0.0043, 0.54704, -0.13763, -0.15176, -0.01159, 0.34461, -0.07231, -0.23541, 0.16736, 0.03412, 0.03183, -0.38751, 0.07266, -0.0622, 0.06074, -0.0843, 0.05238, -0.02383, 0.24771, -0.11199, 0.04398, 0.01505, -0.03643, -0.03938, 0.02545, -0.03092, -0.13518, 0.08059, -0.04798, -0.02432, -0.02751, 0.08075, 0.01367, -0.07013, 0.06226, 0.01983, -0.01446, -0.03657, 0.02915, -0.00062, -0.03756, -0.06383, 0.07697, 0.03384, -0.04799, -0.00755, -0.00423, 0.03442, -0.02047, 0.02266, -0.00508, 0.01373];
+export const HEAD_SH = [30.01573, -1.76436, 0.94382, -1.03516, -0.41412, 2.01954, 0.80277, 0.7339, -0.2163, -0.21374, -0.21583, -0.23767, -0.17253, -0.03223, 0.0333, 0.20682, -0.01953, -0.05465, 0.01543, 0.18902, -0.05512, -0.21552, 0.15688, 0.13815, -0.01841, -0.30939, 0.04127, -0.0049, 0.16854, -0.11716, -0.11248, -0.01285, 0.31348, -0.08269, 0.01592, 0.00619, -0.0588, 0.03027, 0.04517, 0.02036, -0.20878, 0.03889, 0.01903, 0.00418, -0.02376, 0.04503, 0.01355, -0.00261, 0.03361, 0.11093, -0.02586, -0.0089, -0.00741, -0.03188, -0.01709, -0.00568, -0.00652, 0.02278, -0.00829, -0.03107, -0.04269, 0.05553, -0.0278, 0.00504, 0.0021, 0.01446];
 const SH_N = (SH_L + 1) * (SH_L + 2) / 2;
 const shBuf = new Float64Array(SH_N), shCm = new Float64Array(SH_L + 2);
 // the basis at the unit direction (ux, uy, uz): the normalised associated Legendre functions of the angle from the up axis, times cos(m azimuth)
@@ -106,7 +110,7 @@ export function headRadius(ux, uy, uz, sh = HEAD_SH) {
 // The box of the brain level's built CORTEX (kit/brain.js brainGeometry({ detail: 'low' }), the left hemisphere), in brain units: x front-back (front is -x), y up, z from the midline (0) to the left.
 // The right hemisphere is its mirror in z. Measured (frontal pole x, temporal lobe y lowest, frontal lobe y highest, occipital pole x highest, parietal z widest); body.test.js measures it again and fails
 // if brain.js changes it. It places the brain in the head (the head is built round it), so it is the cortex's box only: since step 6s37 the cerebellum reaches below it (y -6.4 against -5.39)
-// and stays inside it in x and z. The skull's fit (scripts/fit-head.mjs) covers the cerebellum's own vertices.
+// and stays inside it in x and z. The skull's fit (scripts/fit-head.mjs) covers the cerebellum's own vertices. Measured again in 6s39 after 6s38's cortex: unchanged to 0.001 unit (6s38 kept the box).
 export const BRAIN_UNITS = { min: [-7.1215, -5.3860, 0], max: [6.9915, 4.4282, 5.2494] };
 export const BRAIN_CM_PER_UNIT = 1.2196;   // = HEMI_CM_PER_UNIT of kit/brain.js and VIEWS.brain.unit * 100 (checked by body.test.js); the brain's width 2 * BRAIN_UNITS.max[2] units is then FIG.brainWidthBuilt (12.8 cm: xiang-2019's mean of 13.71 less about 2 SD, step 6s34; FIG.brainWidth keeps the mean)
 
@@ -1355,11 +1359,11 @@ export function bodySd(x, y, z, frame) {
   return smin(d, arm, 1.4 * s);
 }
 
-// 6s37 (shape, no figure gives it): the back of the skull below the occipital pole. The covered brain turns forward and in under the pole (the cerebellum's back is 1.35 cm in front of it since 6s37), but the
-// head does not: the occipital bone is thick there (the external occipital protuberance) and the neck muscles start on it, and the midline outline measured on an atlas head (the MNI152 T1 template, 21 Dec 2026,
-// averaged, indicative only) keeps the scalp nearly upright: 3 mm further forward than its rearmost point 3 cm below it, 7 mm at 5 cm. Two ellipsoids [cx, cy, rx, ry, rz, blend] (cm, the mean man's frame,
-// on the midline) are smooth-united with the skull: a rounded back from 168 down, turning in over the nape's hollow at y 156 (6s35's single fill, which carried the outline under the old cerebellum, is gone). They only add to the skull, so the brain stays covered.
-const OCC_FILL = [[5.4, 166.0, 5.0, 4.6, 4.8, 2.5], [5.0, 161.8, 4.4, 3.8, 4.6, 3.0]];
+// 6s39 (shape, no figure gives it): the top of the nape under the occiput. The head's farthest back point is now level with the occipital pole, as the atlas head has it (6s38's cortex; the skull alone reaches it),
+// and below it the skull turns in faster than the neck does: without a fill there was a corner at y 161.5 (17 degrees per cm of hollow) where the skull met the neck. One ellipsoid
+// [cx, cy, rx, ry, rz, blend] (cm, the mean man's frame, on the midline), smooth-united with the skull: the muscles that start under the external occipital protuberance. It reaches back only to x 8.8,
+// short of the skull's 10.8, so it does not move the back of the head; it only adds to the skull, so the brain stays covered. 6s37's two ellipsoids carried the outline back under an occiput that stood higher.
+const OCC_FILL = [[4.6, 161.6, 4.2, 3.4, 4.4, 3.0]];
 // the head: the vault of the skull, the face (jaw, chin, cheekbones, brow, lips, nose), the eye sockets carved, the ear
 function headSd(x, y, az, P, frame, s) {
   const x0g = frame.vertex[0];

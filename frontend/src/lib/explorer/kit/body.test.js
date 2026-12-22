@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { bodyFrame, bodySd, legSd, headFrame, brainAnchor, FIG, BRAIN_UNITS, BRAIN_CM_PER_UNIT, coveringAt, headRadius, HEAD_SH, SH_L, EAR_C, earLocal, earSd, EYE, EYE_OPEN } from './body.js';
+import { bodyFrame, bodySd, legSd, headFrame, brainAnchor, FIG, BRAIN_UNITS, BRAIN_CM_PER_UNIT, coveringAt, headRadius, HEAD_SH, SH_L, SIDE_AT, EAR_C, earLocal, earSd, EYE, EYE_OPEN } from './body.js';
 import { eyeGeometry } from './eye.js';
 import { brainGeometry, HEMI_CM_PER_UNIT, CEREBELLUM_AT } from './brain.js';
 import BODY from '../../../knowledge/figures/body.json';
@@ -87,7 +87,10 @@ describe('the head is built round the brain (step 6s6)', () => {
     expect(cv.back).toBeCloseTo(0.553 + 0.878 + 0.2, 9); expect(cv.sideLow).toBeCloseTo(0.8 + 0.477 + 0.2, 9);
     expect(coveringAt(cv, 0, half[1], 0, half)).toBeCloseTo(cv.top, 6);   // straight up, straight forward and back, sideways (above the middle)
     expect(coveringAt(cv, -half[0], 0, 0, half)).toBeCloseTo(cv.front, 6); expect(coveringAt(cv, half[0], 0, 0, half)).toBeCloseTo(cv.back, 6);
-    expect(coveringAt(cv, 0, 0, half[2], half)).toBeCloseTo((cv.sideLow + cv.sideUp) / 2, 6);
+    // 6s39: the middle of the temporal-to-parietal blend is at the brain's widest level (SIDE_AT half heights: -0.36 since 6s38's cortex, 0.01 before; 6s39)
+    expect(coveringAt(cv, 0, SIDE_AT * half[1], half[2], half)).toBeCloseTo((cv.sideLow + cv.sideUp) / 2, 2);   // (to 0.01: the direction there takes a little of the base's figure too)
+    let widest = [0, 0, 0]; for (let i = 0; i < verts.length; i++) if (verts[i][2] > widest[2]) widest = verts[i];
+    expect(Math.abs((widest[1] - ctr[1]) / half[1] - SIDE_AT), 'the blend sits at the widest level').toBeLessThan(0.03);
     expect(HEAD_SH.length).toBe((SH_L + 1) * (SH_L + 2) / 2);   // the fit of scripts/fit-head.mjs
   });
   it('the true distance from every cortex and cerebellum vertex (every 7th) to the skull and scalp surface is at least the covering there, top, front, back and sides', () => {
@@ -458,10 +461,11 @@ describe('body outline', () => {
     expect(sd(0, F.waistHeight, (zArm + F.waistBreadth / 2) / 2)).toBeGreaterThan(0);   // between an arm and the trunk at waist height
     expect(sd(60, 100, 0)).toBeGreaterThan(40); expect(sd(0, -5, 0)).toBeGreaterThan(0);
   });
-  it('the brain box sits inside the head, with at least 0.9 cm all round for its ellipsoid', () => {
+  it('the brain box sits inside the head, with at least 0.5 cm all round for its ellipsoid', () => {
     const h = headFrame(frame);
     expect(h.cover.top).toBeCloseTo(F.scalpThickness + F.skullThicknessParietal + F.subarachnoidGap, 9);
-    // the brain fills its box like an ellipsoid (the corners of a box are empty in life too): every point of that ellipsoid, and the centre of each face of the box
+    // every point of the box's ellipsoid, and the centre of each face of the box, is well inside the skin (the cortex itself is tested above, vertex by vertex). 6s39: the least was 1.26 cm with the old
+    // ellipsoidal cortex and the limit 0.9; since 6s38 the cortex's poles sit low and the ellipsoid's upper front is no longer in the cortex (it is where the skull now turns, at (-4, 172.5)): 0.60 cm built, limit 0.5
     let worst = Infinity; const N = 3000;
     for (let i = 0; i < N; i++) {
       const t = Math.acos(1 - 2 * (i + 0.5) / N), p = Math.PI * (1 + Math.sqrt(5)) * i;
@@ -472,7 +476,7 @@ describe('body outline', () => {
       const p = [...h.center]; p[i] += s * h.size[i] / 2; worst = Math.min(worst, -sd(...p));
     }
     console.log(`the box's ellipsoid is at least ${worst.toFixed(2)} cm inside the skin (the cortex itself, which does not fill the box's corners, is tested above to the sourced coverings)`);
-    expect(worst, 'the ellipsoid of the box and the middle of its faces').toBeGreaterThanOrEqual(0.9);
+    expect(worst, 'the ellipsoid of the box and the middle of its faces').toBeGreaterThanOrEqual(0.5);
     expect(h.size[0]).toBeGreaterThan(17.1); expect(h.size[0]).toBeLessThan(17.3); expect(h.size[1]).toBeGreaterThan(11.9); expect(h.size[1]).toBeLessThan(12.1);
     expect(Math.abs(h.size[2] - F.brainWidthBuilt)).toBeLessThan(0.1);   // 17.2 x 12.0 x 12.8 cm: the width is the reconciled one (6s34: xiang-2019's mean less about 2 SD)
     expect(F.stature - h.max[1]).toBeCloseTo(h.cover.top, 6);   // the top of the brain is the covering of the top (scalp, parietal bone, CSF layer) under the top of the head
@@ -1182,16 +1186,17 @@ describe('the face (step 6s7): its surveyed figures, the features of a man\'s fa
     console.log(`the neck's front line turns by at most ${worst.toFixed(1)} degrees between 0.5 cm chords (at y ${at.toFixed(1)})`);
     expect(worst).toBeLessThan(30);
   }, 60000);
-  it('6s28: the temple is one curve from the cheekbone to the dome: the half width of the head from the front (x from the face back to 1 cm in front of the ear, y 162 to 169, every 0.5 cm) never falls going up by more than 0.3 cm (an inward step: 6s27 0.04, now 0), and its slope (over 1 cm) never changes by more than 0.23 cm per cm between neighbours (6s27: 0.26, a plateau and a shoulder; now 0.20)', () => {
+  it('6s28: the temple is one curve from the cheekbone to the dome: the half width of the head from the front (x from the face back to 1 cm in front of the ear, y 162 to 169, every 0.5 cm) never falls by more than 0.3 cm below its widest level (no inward step: 6s27 0.04, now 0), its slope (over 1 cm) never changes by more than 0.23 cm per cm between neighbours (6s27: 0.26, a plateau and a shoulder; now 0.18), and above the widest level it turns in like a dome (6s39: the widest is at y 166 to 166.5 since 6s38, 167.5 before; 3 cm above it the half width is 0.4 cm less)', () => {
     const half = y => { let m = 0; for (let x = -12; x <= -1; x += 0.1) for (let z = 9.5; z > m; z -= 0.02) if (sd(x, y, z) < 0) { m = z; break; } return m; };
     const ys = [], w = []; for (let y = 162; y <= 169.01; y += 0.5) { ys.push(y); w.push(half(y)); }
-    let top = 0, dip = 0; for (const v of w) { top = Math.max(top, v); dip = Math.max(dip, top - v); }
+    let top = 0, dip = 0; const iw = w.indexOf(Math.max(...w)); for (const v of w.slice(0, iw + 1)) { top = Math.max(top, v); dip = Math.max(dip, top - v); }
     const sl = []; for (let i = 1; i < ys.length - 1; i++) sl.push(w[i + 1] - w[i - 1]);
     let kink = 0; for (let i = 0; i + 2 < sl.length; i++) kink = Math.max(kink, Math.abs(sl[i + 2] - sl[i]));
     console.log(`half width by height ${w.map(v => v.toFixed(2)).join(' ')}; the largest inward step ${dip.toFixed(2)} cm; the largest change of slope over 1 cm ${kink.toFixed(3)}`);
     expect(dip).toBeLessThan(0.3); expect(kink).toBeLessThan(0.23);
-    // 6s30: the dome is the survey's breadth (15.43 cm: half 7.72), so at y 169 (just above its widest) the half width is within 0.15 cm under it and never more than 0.2 over (before 6s34 the floor was 8.2, then 7.6)
-    expect(w[ys.length - 1], 'the dome is still wide at y 169').toBeGreaterThan(F.headBreadth / 2 - 0.15); expect(top, 'the head is not broader than the survey').toBeLessThan(F.headBreadth / 2 + 0.2);
+    // 6s30: the dome is the survey's breadth (15.43 cm: half 7.72). 6s39: the widest level moved down with the cortex's (6s38), so the check 1.3 cm above it (y 169, within 0.15 cm of the survey's half) became a check of the dome's turn: 3 cm above the widest the half width is under 0.55 cm less
+    expect(top - w[ys.length - 1], 'the dome turns in gently above its widest').toBeLessThan(0.55);
+    expect(top, 'the dome is as broad as the survey').toBeGreaterThan(F.headBreadth / 2 - 0.15); expect(top, 'the head is not broader than the survey').toBeLessThan(F.headBreadth / 2 + 0.2);
   }, 60000);
   it('6s28: the cheek\'s fullness is behind the nasolabial fold: in front of the line from the wing of the nose to the corner of the mouth the surface is where it was in 6s27 (within 0.1 cm; the values are 6s27\'s), and below and behind the cheekbone the head is 0.05 to 0.45 cm wider than in 6s27 (5.80, 6.10 and 6.55 half widths at y 156, 157 and 158)', () => {
     const frontX = (y, z) => { for (let x = -14; x < 8; x += 0.01) if (sd(x, y, z) < 0) return x; return NaN; };
@@ -1238,17 +1243,25 @@ describe('6s35: the back of the head and the nape in profile (the midline, z = 0
     // the occiput is at the brain's back (the covered brain: its farthest back vertex plus the covering, 10.8 cm from the front line) and no farther: the head is not longer than the brain needs
     expect(back.x, 'the head is no longer at the back than the covered brain').toBeLessThan(c[0] + frame.brain.size[0] / 2 + frame.brain.cover.back + 0.4);
   }, 60000);
-  it('the outline from the brow over the vault to the occiput turns evenly (no corner): at most 14 degrees per cm convex (a radius of 4.1 cm; built 13.2 since 6s37 at the apex of the occiput, under which the brain now turns in; 6s35: 12.5) and nowhere hollow by more than 2 degrees per cm', () => {
+  it('6s39: the head\'s farthest back point is no more than 1.5 cm above the occipital pole of the cortex (the atlas head has it level with the pole or just under it; built 0.3 cm under; with the 6s37 skull round the same cortex it was 1.5 above)', () => {
+    let back = { x: -1e9, y: 0 }; for (let y = 156; y <= 176; y += 0.05) { const x = backAt(y); if (x > back.x) back = { x, y }; }
+    const occ = brainGeometry({ detail: 'low' }).lobes.occipital.position, an = brainAnchor(frame); let pole = [-1e9, 0];
+    for (let i = 0; i < occ.length; i += 3) if (occ[i] > pole[0]) pole = [occ[i], occ[i + 1]];
+    const py = an[1] + pole[1] * frame.brain.cmPerUnit;
+    console.log(`6s39: the farthest back point is at y ${back.y.toFixed(2)}, the occipital pole at ${py.toFixed(2)} (${(back.y - py).toFixed(2)} cm above it)`);
+    expect(back.y - py).toBeLessThan(1.5); expect(back.y - py, 'not far under it').toBeGreaterThan(-1.5);
+  }, 60000);
+  it('the outline from the brow over the vault to the occiput turns evenly (no corner): at most 12 degrees per cm convex (a radius of 4.8 cm; built 10.0 since 6s39, when the pointed apex of the occiput went with 6s38\'s low pole; 14 before, built 13.2 in 6s37, 12.5 in 6s35) and nowhere hollow by more than 2 degrees per cm', () => {
     const vault = turns.filter(t => t.y >= 165.5 && t.x > -6);   // behind the forehead (in front of x -6 the face's own forehead and brow turn the outline, not this step's)
     const worstConvex = Math.min(...vault.map(t => t.turn)), worstHollow = Math.max(...vault.map(t => t.turn));
     console.log(`6s35: the vault's outline (${vault.length} points) turns by at most ${(-worstConvex).toFixed(1)} degrees per cm convex and ${worstHollow.toFixed(1)} hollow`);
-    expect(-worstConvex).toBeLessThan(14); expect(worstHollow).toBeLessThan(2);
+    expect(-worstConvex).toBeLessThan(12); expect(worstHollow).toBeLessThan(2);
   }, 60000);
-  it('under the occiput the outline turns in to the nape without a corner: the hollow turns by at most 4 degrees per cm (6s37: 2.5; 6s35: 1.8; before that 35 at y 161.4, a 45 degree chamfer) and the convex turn is at most 12 (6s37: 7.3; 6s35: 10.3; before that 18.6)', () => {
+  it('under the occiput the outline turns in to the nape without a corner: the hollow turns by at most 2.5 degrees per cm (6s39: 1.4, limit 4 before; 6s37: 2.5; 6s35: 1.8; before that 35 at y 161.4, a 45 degree chamfer) and the convex turn is at most 12 (6s39: 7.0; 6s37: 7.3; 6s35: 10.3; before that 18.6)', () => {
     const low = turns.filter(t => t.y < 165.5 && t.y > 154);
     const worstConvex = Math.min(...low.map(t => t.turn)), worstHollow = Math.max(...low.map(t => t.turn));
     console.log(`6s35: under the occiput (y 154 to 165.5) the outline turns by at most ${(-worstConvex).toFixed(1)} degrees per cm convex and ${worstHollow.toFixed(1)} hollow`);
-    expect(-worstConvex).toBeLessThan(12); expect(worstHollow).toBeLessThan(4);
+    expect(-worstConvex).toBeLessThan(12); expect(worstHollow).toBeLessThan(2.5);
   }, 60000);
   it('the length and the height: the skull at the brow is 0.2 to 0.7 cm longer than the survey\'s 19.95 (the covered brain alone needs 20.4 cm: its length plus the sourced coverings of the front and the back), and the top is at the stature (-0.1 to +0.3 cm)', () => {
     let a = Infinity, b = -Infinity; const yb = F.stature - 10.4;

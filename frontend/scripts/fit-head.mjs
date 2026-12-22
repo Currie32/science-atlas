@@ -17,7 +17,9 @@ import { FIG, BRAIN_UNITS, BRAIN_CM_PER_UNIT, headCover, coveringAt, shBasis, SH
 const N = (SH_L + 1) * (SH_L + 2) / 2, cmu = BRAIN_CM_PER_UNIT, bu = BRAIN_UNITS;
 const mid = [(bu.min[0] + bu.max[0]) / 2 * cmu, (bu.min[1] + bu.max[1]) / 2 * cmu, 0];
 const half = [(bu.max[0] - bu.min[0]) / 2 * cmu, (bu.max[1] - bu.min[1]) / 2 * cmu, bu.max[2] * cmu];
-const cover = headCover(FIG), CAP_SLACK = 0.02;
+// Step 6s39: SMOOTH weighs each harmonic of degree l by (l (l + 1))^2, the squared bending of that harmonic on the sphere. Without it the series rang where the new cortex (6s38: flat on top, its front low)
+// is followed: a shallow hollow on the front of the vault, 3 degrees per cm. The covering stays the hard limit (the lift at the end); the fit's mean excess over it grows by under 0.01 cm.
+const cover = headCover(FIG), CAP_SLACK = 0.02, SMOOTH = 0.1;
 
 // the brain's vertices (the cortex of both hemispheres), relative to the middle of the box, with the covering at each
 const D = brainGeometry({ detail: 'low' });
@@ -51,6 +53,7 @@ function solve(target, wt) {
   const A = Array.from({ length: N }, () => new Float64Array(N + 1));
   for (let k = 0; k < M; k++) { const w = wt ? wt[k] : 1; for (let i = 0; i < N; i++) { const bi = B[k][i] * w; for (let j = i; j < N; j++) A[i][j] += bi * B[k][j]; A[i][N] += bi * target[k]; } }
   for (let i = 0; i < N; i++) for (let j = 0; j < i; j++) A[i][j] = A[j][i];
+  for (let l = 0, i = 0; l <= SH_L; l++) for (let m = 0; m <= l; m++, i++) A[i][i] += SMOOTH * (l * (l + 1)) ** 2;
   for (let i = 0; i < N; i++) A[i][i] += 1e-9;
   for (let c = 0; c < N; c++) {   // gaussian elimination
     let p = c; for (let r = c + 1; r < N; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
@@ -68,19 +71,15 @@ let floorHalf = 0; for (let k = 0; k < M; k++) floorHalf = Math.max(floorHalf, M
 const capHalf = Math.max(FIG.headBreadth / 2, floorHalf + CAP_SLACK);
 const cap = dirs.map(d => Math.abs(d[2]) > 0.3 ? capHalf / Math.abs(d[2]) : Infinity);   // along a direction with z component dz, the breadth is R * dz
 const MU = 1000;   // the weight of a broken limit against the fit to the offset surface
-// Step 6s37: the points over the face side of the skull weigh FRONT_W times the rest in the fit. The series is global, so a change of the brain at the back and the base (the cerebellum's new form) rings
-// round to the forehead and moved it 0.2 cm forward, past the glabella, though the cortex under it had not changed; the weight keeps the front where the covered cortex puts it.
-const FRONT_W = 5;
-const base = dirs.map(d => (d[0] < -0.3 && d[1] > -0.5 && d[1] < 0.7 ? FRONT_W : 1));
-let target = Rout.slice(), worst = 0, x = solve(target, base);
+let target = Rout.slice(), worst = 0, x = solve(target);
 {
-  const wt = Float64Array.from(base); let prev = '';
+  const wt = new Float64Array(M).fill(1); let prev = '';
   for (let it = 0; it < 80; it++) {   // the limits that are broken stop changing in a few turns
     const fit = B.map(b => evalAt(x, b)); let state = '';
     for (let k = 0; k < M; k++) {
-      if (fit[k] < Rout[k]) { wt[k] = base[k] + MU; target[k] = Rout[k]; state += '1'; }
-      else if (fit[k] > cap[k]) { wt[k] = base[k] + MU; target[k] = (base[k] * Rout[k] + MU * cap[k]) / (base[k] + MU); state += '2'; }
-      else { wt[k] = base[k]; target[k] = Rout[k]; state += '0'; }
+      if (fit[k] < Rout[k]) { wt[k] = 1 + MU; target[k] = Rout[k]; state += '1'; }
+      else if (fit[k] > cap[k]) { wt[k] = 1 + MU; target[k] = (Rout[k] + MU * cap[k]) / (1 + MU); state += '2'; }
+      else { wt[k] = 1; target[k] = Rout[k]; state += '0'; }
     }
     if (state === prev) break;
     prev = state; x = solve(target, wt);
