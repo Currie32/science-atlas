@@ -417,7 +417,7 @@
       "title": "The brain's real outline (6s38)",
       "plan": "plans/whole-body/6s38-cortex-outline.md",
       "summary": "The brain was one egg shape, too full above the forehead and the back, which made the head tall and boxy. Reshape it from atlas measurements: the front and back ends lower, the temporal lobe with its own pole, the two main grooves where they really lie.",
-      "step": "merged",
+      "step": "live",
       "activity": "Merged: the brain's outline, its two main grooves and the lobe borders from atlas measurements",
       "updated": "22 Dec 2026"
     },
@@ -426,7 +426,7 @@
       "title": "Tidy tooling and docs loose ends (h8)",
       "plan": "plans/hosted/h8-tidy.md",
       "summary": "Time limits on the reference downloads, blank shots retaken in every shot script, the bounds check with two places, and five docs lines; closes entries in docs/LOOSE-ENDS.md.",
-      "step": "merged",
+      "step": "live",
       "activity": "Merged: time limits on reference downloads, blank shots retaken, the bounds check with two places, docs lines",
       "updated": "22 Dec 2026"
     },
@@ -435,7 +435,7 @@
       "title": "The skull refitted round the real brain (6s39)",
       "plan": "plans/whole-body/6s39-skull-refit.md",
       "summary": "With the brain's real outline (6s38), fit the skull again: a rounder top, a forehead that leans back, and the back of the head at the right height; checked against the average head's outline from MRI.",
-      "step": "merged",
+      "step": "live",
       "activity": "Merged: the skull refitted round the real brain; a round, smooth dome checked against the average head's MRI outline",
       "updated": "22 Dec 2026"
     }
