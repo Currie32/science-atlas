@@ -1035,7 +1035,7 @@ describe('the face (step 6s7): its surveyed figures, the features of a man\'s fa
     expect(Math.abs(2 * w - F.noseWidth)).toBeLessThan(1.0);
     expect(tip - base, 'the nostrils are under the tip (the base of the nose is behind the tip)').toBeLessThan(-0.5);
   });
-  it('6s36: the nose stands off the face as an adult man\'s: the tip\'s straight distance from its base (sn to prn) and the bridge\'s length (sellion to tip) are kesterke-2016\'s to 1 SD (the tip\'s horizontal part inside wen-2015\'s interval, 0.70 to 1.81 cm), the alar crease is well behind the tip, and the bridge stands off the face in front of the inner corners of the eyes (0.59 cm built; 0.08 before)', () => {
+  it('6s36: the nose stands off the face as an adult man\'s: the tip\'s straight distance from its base (sn to prn) and the bridge\'s length (sellion to tip) are kesterke-2016\'s to 1 SD (the tip\'s horizontal part inside wen-2015\'s interval, 0.70 to 1.81 cm), the alar crease to the tip is noseAlaTip to 1 SD (6s41; 2.88 before), and the bridge stands off the face in front of the inner corners of the eyes (0.59 cm built; 0.08 before)', () => {
     const P = prof(), d = Math.hypot(P.prn[0] - P.sn[0], P.prn[1] - P.sn[1]), len = Math.hypot(P.prn[0] - P.sell[0], P.prn[1] - P.sell[1]);
     const zac = 1.9, yac = 159.5, ac = Math.hypot(frontX(yac, zac) - P.prn[0], yac - P.prn[1], zac);   // the alar crease: the skin just behind the wing, at its height
     const yi = EYE.c[1] - 0.1, zi = EYE_OPEN.z - EYE_OPEN.a - 0.2, up = frontX(yi, zi) - frontX(yi, 0);
@@ -1043,7 +1043,7 @@ describe('the face (step 6s7): its surveyed figures, the features of a man\'s fa
     expect(Math.abs(d - F.noseTipSubnasale), 'sn-prn, 1 SD is 0.19').toBeLessThan(0.2);
     expect(Math.abs(len - F.noseBridgeLength), 'n-prn, 1 SD is 0.37').toBeLessThan(0.4);
     expect(P.sn[0] - P.prn[0], 'horizontal protrusion inside wen-2015\'s interval').toBeLessThan(1.81);
-    expect(ac, 'the crease is behind the tip (2.3 before; the sources\' 3.52 would need the upper jaw set back: not built)').toBeGreaterThan(2.7);
+    expect(Math.abs(ac - F.noseAlaTip), 'alar crease to tip, 1 SD is 0.20 (kesterke-2016, Additional file 1, Table S6)').toBeLessThan(0.202);
     expect(up, 'the bridge stands off the face').toBeGreaterThan(0.3);
   });
   it('the mouth: two lips with the line of the mouth between them, 4.82 cm wide (corner to corner, 0.7 cm), the fold under the lower lip, the chin in front of it, and the angles of the profile are a man\'s (the means of Caucasian men: wen-2015)', () => {
@@ -1200,8 +1200,9 @@ describe('the face (step 6s7): its surveyed figures, the features of a man\'s fa
   }, 60000);
   it('6s28: the cheek\'s fullness is behind the nasolabial fold: in front of the line from the wing of the nose to the corner of the mouth the surface is where it was in 6s27 (within 0.1 cm; the values are 6s27\'s), and below and behind the cheekbone the head is 0.05 to 0.45 cm wider than in 6s27 (5.80, 6.10 and 6.55 half widths at y 156, 157 and 158)', () => {
     const frontX = (y, z) => { for (let x = -14; x < 8; x += 0.01) if (sd(x, y, z) < 0) return x; return NaN; };
-    // [y, z, front x in 6s27; the first three are the nose's wing and base, set again by 6s36 (the nose reshaped to kesterke-2016)]: all nearer the midline than the fold (the fold runs through z 2.3 at y 159.8 and z 3.6 at y 156.5)
-    const before = [[159.5, 1.0, -10.83], [159.5, 1.8, -9.81], [158.5, 1.5, -9.81], [158.5, 2.2, -9.42], [157.5, 2.0, -9.62], [157.5, 2.7, -8.89], [156.5, 2.2, -8.66], [156.5, 3.0, -8.02], [155.5, 2.0, -9.07], [155.5, 3.0, -7.83]];
+    // [y, z, front x in 6s27; the first three are the nose's wing and base, set again by 6s36 (the nose reshaped to kesterke-2016); 2 to 6 (the wing's edge and y 158.5 and 157.5) again by 6s41, which set the upper jaw
+    // beside the nose back 0.4 to 0.8 cm so that the alar crease to the tip is kesterke-2016's 3.52 cm]: all nearer the midline than the fold (the fold runs through z 2.3 at y 159.8 and z 3.6 at y 156.5)
+    const before = [[159.5, 1.0, -10.83], [159.5, 1.8, -9.98], [158.5, 1.5, -9.44], [158.5, 2.2, -8.59], [157.5, 2.0, -9.19], [157.5, 2.7, -8.45], [156.5, 2.2, -8.66], [156.5, 3.0, -8.02], [155.5, 2.0, -9.07], [155.5, 3.0, -7.83]];
     let moved = 0; for (const [y, z, x0] of before) moved = Math.max(moved, Math.abs(frontX(y, z) - x0));
     const half = y => { let m = 0; for (let x = -12; x <= -1; x += 0.1) for (let z = 9.5; z > m; z -= 0.02) if (sd(x, y, z) < 0) { m = z; break; } return m; };
     const wider = [[156, 5.80], [157, 6.10], [158, 6.55]].map(([y, h0]) => half(y) - h0);
@@ -1209,6 +1210,26 @@ describe('the face (step 6s7): its surveyed figures, the features of a man\'s fa
     expect(moved).toBeLessThan(0.1);
     for (const v of wider) { expect(v).toBeGreaterThan(0.05); expect(v).toBeLessThan(0.45); }
   }, 60000);
+});
+
+describe('6s41: the upper jaw behind the nose', () => {
+  const surf = (y, z) => { let x = -14; while (sd(x, y, z) >= 0 && x < 8) x += 0.05; let lo = x - 0.05, hi = x; for (let i = 0; i < 20; i++) { const m = (lo + hi) / 2; if (sd(m, y, z) < 0) hi = m; else lo = m; } return hi; };
+  it('the upper jaw beside the wings stands behind the base of the nose, and nothing on the midline moved: the face at y 159.5, z 2.3 to 3.2 is 0.5 to 1 cm farther back than before (-9.00 to -8.78), the midline from the philtrum to the chin is where it was', () => {
+    const b = [[2.3, -9.00], [2.7, -8.90], [3.2, -8.78]].map(([z, x0]) => surf(159.5, z) - x0);
+    const m = [[158.0, -10.08], [157.45, -10.24], [155.5, -9.90]].map(([y, x0]) => surf(y, 0) - x0);
+    console.log(`6s41: the cheek beside the wing moved back ${b.map(v => v.toFixed(2)).join(', ')} cm; the midline moved ${m.map(v => v.toFixed(3)).join(', ')} cm`);
+    for (const v of b) { expect(v).toBeGreaterThan(0.5); expect(v).toBeLessThan(1.0); }
+    for (const v of m) expect(Math.abs(v)).toBeLessThan(0.06);
+    expect(surf(F.stature - F.headHeight + 4.78, 2.41) - -8.53, 'the mouth\'s corner is back by no more than 0.3 cm').toBeLessThan(0.3);
+  });
+  // the blotches in the solid look were, among others, ripples of the field: along a horizontal line out over the cheek the surface's normal should turn out steadily
+  it('6s41: the cheek turns out steadily from the nose to the ear: along lines at y 158, 160 and 162 from z 2 to 6 the normal\'s turn outward never falls back by more than 10, 15 and 15 degrees (before: 15, 19 and 19)', () => {
+    const H = 0.03, yaw = (y, z) => { const x = surf(y, z), a = sd(x + H, y, z) - sd(x - H, y, z), c = sd(x, y, z + H) - sd(x, y, z - H); return Math.atan2(c, -a) * 180 / Math.PI; };
+    const fall = y => { let peak = -1e9, f = 0; for (let z = 2; z <= 6.001; z += 0.2) { const v = yaw(y, z); peak = Math.max(peak, v); f = Math.max(f, peak - v); } return f; };
+    const f = [158, 160, 162].map(fall);
+    console.log(`6s41: the normal falls back by ${f.map(v => v.toFixed(1)).join(', ')} degrees at y 158, 160, 162`);
+    expect(f[0]).toBeLessThan(10); expect(f[1]).toBeLessThan(15); expect(f[2]).toBeLessThan(15);
+  });
 });
 
 describe('6s35: the back of the head and the nape in profile (the midline, z = 0)', () => {

@@ -453,8 +453,8 @@
       "title": "The upper jaw behind the nose (6s41)",
       "plan": "plans/whole-body/6s41-upper-jaw.md",
       "summary": "The cheeks beside the nose sit too far forward, so the face looks flat from the side. Set the upper jaw back to the measured distance and clean the shadows under the nose.",
-      "step": "building",
-      "activity": "An agent builds it (22 Dec)",
+      "step": "merged",
+      "activity": "Merged: the cheeks beside the nose set back to the measured distance, the blotches on the cheeks gone",
       "updated": "22 Dec 2026"
     },
     {

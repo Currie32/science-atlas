@@ -34,6 +34,9 @@ function shading(mesh, region) {
     } else if (region === 'chin') {
       // 6s27: the front of the chin pad and the lower lip: in front of x -6.5, from the fold under the lip's level down to the chin's underside, within 2.6 cm of the midline, facing forward
       inside = c[0] < -6.5 && c[1] > 152.2 && c[1] < 156.4 && Math.abs(c[2]) < 2.6 && nf[0] / Math.hypot(...nf) < -0.3;
+    } else if (region === 'face') {
+      // 6s41: the face from the chin's fold to the brow, between the ears, in front of x -3 (the cheeks and temples that showed dark patches)
+      inside = c[0] < -3 && c[1] > 155 && c[1] < 167 && Math.abs(c[2]) < 7;
     } else {
       const f = Fp.heelX - c[0];
       inside = c[1] > 1.0 && c[1] < 12 && f > 18 * Fp.s && f < Fp.FL + 3 && Math.abs(Math.abs(c[2]) - Fp.z0) < 9 * Fp.s && nf[1] / Math.hypot(...nf) > 0.3;
@@ -119,6 +122,13 @@ describe('Body skin mesh', () => {
     const chin = shading(skin, 'chin');
     expect(chin.n).toBeGreaterThan(500);
     expect(chin.share10, 'the chin and the lower lip').toBeLessThan(0.02); expect(chin.median).toBeLessThan(3);
+  });
+  it('6s41: the face is shaded near true: the corners\' normals blended over a triangle stay close to the field\'s own (median under 2.3 degrees; 2.7 before, when the two outer face tiers counted position only, and large triangles made dark patches with hard edges on the cheeks and temples in the solid look)', () => {
+    expect(FACE_TIERS[2].normals, 'the features tier counts the normals').toBeGreaterThan(0); expect(FACE_TIERS[3].normals, 'and the outer tier').toBeGreaterThan(0);
+    const face = shading(skin, 'face');
+    console.log(`6s41: face shading: ${face.n} triangles, ${(100 * face.share10).toFixed(1)} % over 10 degrees, median ${face.median.toFixed(2)} degrees`);
+    expect(face.n).toBeGreaterThan(3500);
+    expect(face.median).toBeLessThan(2.3); expect(face.share10).toBeLessThan(0.12);
   });
   // 6s31: the whole skin, scored everywhere (scripts/scan-skin.mjs: facets, creases, sharp mesh edges, flipped triangles, two layers close together, by region). The baseline (skin-scan.baseline.json) is the scan of the
   // skin as it was when it was last written: per region the count of places over each low limit and the worst value, and the high spots that are known (the fingertips', toes' and a few other faults the later steps are to fix).
