@@ -132,6 +132,7 @@ Per step: 2 to 4 labels, readable with the caption hidden (SPEC.md, "Principles"
 - Status stays `draft` until a person has checked each claim against its sources.
 - Run `npm run knowledge`. It regenerates `parts-index.json`, the atlas index, the model results and `public/data/*`. Revert the timestamp-only diff in `hodgkin-huxley.results.json`. Commit the other changes.
 - `knowledge.test.js` fails on a dangling id, a missing source, an unsourced claim or a part with no node.
+- A step that changes `src/knowledge/sources.json` also runs `npm run knowledge` and commits `public/data/graph.json` (the knowledge test fails otherwise). Name that file in the step plan's file list.
 
 ## 11. Sources: the Crossref verification procedure
 

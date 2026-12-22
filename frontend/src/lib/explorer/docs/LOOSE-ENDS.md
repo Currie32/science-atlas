@@ -7,8 +7,8 @@ Not here: realism faults of the body (they are in [plans/whole-body/realism-loop
 Format: what; where; since when (date, step); what would close it. Checked against `main` on 20 Dec 2026 (step h6), which also closed: the shallow clone and the missing `checks/logs` folder (start hook), the relative `<outDir>` of `shoot-body.mjs`, its blank shots (retaken now), `HIDEBRAIN`'s glow, the two bizygomatic tests (one now), CHECKS.md's baseline paragraph, the skin-cell-size wording (SPEC and docs no longer say 0.5 cm), SCALES.md's brain span (no stale figure left), the hippocampus-scale note (now in SCALES.md), and (coordinator, 20 Dec) the laptop home paths in ten older plans (now `<repo>`).
 
 ## Infra
-- Headless Chrome as root: a worker said in 15d it needed `--no-sandbox` and a short `TMPDIR`. Not reproduced on 20 Dec (h6: `shoot-body.mjs` ran as root with `TMPDIR=<checks>/chrome-tmp` and no `--no-sandbox`). Close it if no worker hits it again; if one does, add the flag in `shoot-steps.mjs` `openChrome` (line 36).
-- `check-explorer-bounds.mjs`: "wheel out ... OUTSIDE after release" fails for body and brain (seen 14 and 15 Dec; not rerun on 20 Dec), and "never reached the place" fails with two places in one call (15 Dec, the navigate-then-reload bug the drag script had). Closes with a small step (soft wheel-out limit; one load per place).
+- Headless Chrome as root: a worker said in 15d it needed `--no-sandbox` and a short `TMPDIR`. Not reproduced on 20 Dec (h6: `shoot-body.mjs` ran as root with `TMPDIR=<checks>/chrome-tmp` and no `--no-sandbox`). Close it if no worker hits it again; if one does, add the flag in `shoot-steps.mjs` `openChrome` (line 48).
+- `check-explorer-bounds.mjs`: "wheel out ... OUTSIDE after release" fails for the brain (seen 14 and 15 Dec and 22 Dec, step h8: out 159 units against a tolerance of 3.4; the body passed on 22 Dec). Closes with a small step (soft wheel-out limit).
 - `check:explorer`'s label step "hung 4.5 h" on hippocampus once (12 Dec) although each place's label run is killed after 2400 s. Cause not found. Closes if it never happens again, or by finding the kill that failed.
 - `shoot-zoom.mjs` stalls on brain to hippocampus under software rendering (13 Dec; 14 frames in 25 min, then landed); `shoot-zoom brain 0 ..` produced 600 identical frames (Up did not run, 14 Dec); `shoot-anchor-zoom` follows the neuron chain only. Closes with a tour of the pair or a note that it cannot be shot here.
 - Heavy work in parallel slows vitest: with a worker scanning, the full check's body tests timed out (17 Dec); the two slow ones have 60 s timeouts. If another times out under load, give it the same limit, never a skip.
@@ -18,13 +18,10 @@ Format: what; where; since when (date, step); what would close it. Checked again
 - `/tracker` (no slash) redirect is untested on the live host; `firebase.json` rewrites exclude `tracker` (13 Dec). Closes with one `curl -I` after a deploy.
 - Phone size: the label checker runs 1440x900 and 1100x820 only; on a phone the body's labels were not checked (14 Dec); phone rotate fix untried on a real phone (14 Dec).
 - `ContextMap.jsx` covers the neuron levels only (13 Dec). Closes when the owner wants the body in it.
-- Adding to `sources.json` re-bakes every level (identical output, 14 Dec); the docs say "bake only what you touch". Closes with a line in `docs/WORKFLOW.md` or a per-source input hash.
-- h7's port check (`requireServer` in `shoot-steps.mjs`, used by `shoot-body.mjs` and `check-explorer-labels.mjs`) uses Node's `fetch`, which ignores `HTTPS_PROXY`: pointed at the live site from a cloud machine it may stop with "nothing answers" although Chrome could reach it (21 Dec; no script does that now). Closes by checking only local URLs, or with a proxy-aware fetch.
 - Paper figures from the cloud: `pmc.ncbi.nlm.nih.gov` (and its `/bin/` images) answers with a captcha page, `europepmc.org` and `doi.org` are refused by the proxy, and the PMC open-data bucket has no images for author manuscripts (PMC4293313, the average-face seed, dropped). Europe PMC's REST search gave 503 all of 20 Dec. Since 20 Dec (6s33). Closes if a route to author-manuscript figures is found; the open-access route (EBI or eutils XML, `pmc-oa-opendata.s3.amazonaws.com`) works.
 
 ## Shots
 - `plans/whole-body/realism-loop.md` line 53 still says `HIDEBRAIN` leaves its glow and edge above the brows. Since h6 (20 Dec) it hides the glow. Closes at the next review (it rewrites that caution).
-- Blank shots (about 1 in 100, 9 KB) are now retaken by `shoot-body.mjs`; `shoot-steps.mjs` and the other shoot scripts do not do it yet. Closes by moving the check into a shared helper.
 - The solid look (`SOLID=1`) is a dark orange-brown, not the skin's colour, and the face shows dark mottled patches in it that the see-through look does not (h6 `after-solid/h6-face.png`, 6s33 compares). Since 20 Dec (6s33). Closes when a step finds whether it is the opaque material's lighting or the skin's own shading (the flipped triangles above the brows are one candidate).
 
 ## Tests
@@ -44,7 +41,6 @@ Format: what; where; since when (date, step); what would close it. Checked again
 - The CSF layer of 2 mm comes from a head model, not a measurement; another paper (`deng-2015`) uses 3 mm (6s6, 15 Dec). Closes by a measured source.
 - The cord's depth under the skin, the place of each width and the vertebra spacing (3.7 cm) are drawn without a source; the cord numbers came from abstracts (6-0d, 14 Dec). Closes by a full-text source.
 - The brain's size against Lancaster 2007: 15 to 19 % short front to back and 18 to 27 % low, measured against the cerebrum (6-0c, 14 Dec; the tracker's earlier 9 to 13 % was wrong); whether the source's full text agrees could not be read from the cloud. Closes after the owner or a realism review decides.
-- `SPEC.md` has no paragraph on the eyes (6s26, 19 Dec). Closes with one paragraph.
 - `knowledge/parts/body.json` and the manifest legend still say the skin is "almost clear" or "translucent" (it is opacity 0.42; 14 Dec). Closes with a text fix.
 - On arrival in the brain the labels and the panel switch only at the end of the fade (the panel says "Body" until then; 14 Dec). The hippocampus arrival still pops because its `arrive()` opens the cut on arrival (14 Dec, arrival-fit). Close with the arrival step.
 - The body's panel shows "You are looking at ..." and a second paragraph that overlap a little (14 Dec). The brain card still lists disease sections (paused until the owner asks again).
@@ -59,10 +55,10 @@ Format: what; where; since when (date, step); what would close it. Checked again
 - 6s37's cerebellum test lets the cerebellum reach up to 0.45 units into the lobes' curved lower rim (built 0.23) and 0.6 beyond the cortex's side where it is 2 units out: a 10 cm cerebellum cannot sit wholly under our cerebrum's lower rim. Closes when a cortex step lowers and rounds the occipital and temporal undersides.
 - 6s37 weighs the front of the skull 5 times in `scripts/fit-head.mjs` (the unweighted refit moved the forehead 0.2 cm forward and broke the nasofrontal angle test). A fit setting, not a source; a watch for the next refit.
 - 6s37 put the brain level's cerebellum at 25,800 triangles at high detail (was 12,096) and 4,664 at low (was 3,224); the brain level was not frame-timed. Closes with one `explorer-prof` run at the brain level.
-- `fetch-references.mjs` hung on the two `kesterke-2016` entries (6s36, 21 Dec); the agent put the figure in the git-ignored `checks/refs/` by hand from the AWS open-access dataset. Closes when the script fetches them or times out with a message.
-- After a `sources.json` change, `public/data/graph.json` must be regenerated (`npm run knowledge`), or the knowledge test fails; step plans' file lists do not name it (6s36, 21 Dec). Closes with a line in `docs/ADDING-A-LEVEL.md` or the plan template.
+- `fetch-references.mjs` asks for an article's XML again for every entry of that article, and Europe PMC answers 500 for PMC4841054 (`kesterke-2016`) only after about a minute before eutils is tried (22 Dec, step h8; each call now stops at 60 s). Closes by keeping the XML per article within a run.
 - The skin scan's test adds 13 s to `skin.test.js` (34 s for the file; 6s31, 20 Dec). A watch for the full check's time.
 
 ## Process
+- `.claude/agents/explorer-step.md` names a fixed model version in its `Co-Authored-By` line; h8 planned to change it and its worker did not, because a worker may not change agent configuration on an agent's brief (22 Dec). Closes when the coordinator or the owner edits the line: use the harness's `Co-Authored-By` line, and the present one only if there is none.
 - Pull before every push; another session pushed to `main` during a run on 15 Dec.
 - Git history before `0de7316` still holds the owner's laptop home paths (ten older plans; the files are clean now). Since 13 Dec. Closes only by a history rewrite of a public repo, which is the owner's call; not asked (low value).
