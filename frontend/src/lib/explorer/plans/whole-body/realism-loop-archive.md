@@ -9,6 +9,16 @@ Moved out of [realism-loop.md](realism-loop.md) on 20 Dec 2026 so each run reads
 - **Not yet reviewed closely**: shoulders and deltoids, upper arms (biceps, triceps), elbows, forearms, thighs (quadriceps, inner thigh), knees (kneecap and its hollows), calves, buttocks from the side, the genital region (keep it anatomically plain and modest, as an anatomy atlas does).
 
 ## Older reviews (newest first)
+### 21 Dec 2026, review 6, morning scheduled run (body package of `78f0257`, after 6s32 and 6s29)
+Shots: `.claude/worktrees/checks/shots/r7/` (30 views, `r-` see-through and `s-` solid with the brain hidden), region grids in `grid/`, reference compares in `ref/` (19 of 20 references; git-ignored). The `side` view came out blank in one look (retaken twice); `refSide` covers it. Judged from the head, whole-body and hand grids and the head and whole-body compares; the other regions were not reopened (no body step touched them since review 5).
+1. B. **The vault a box and the back of the head a wall into the neck** (`profile`, `profiler`, `headback`, `refSide`; against `marcolin-2026` f11a, f11c): the top flat with a corner over the back; from behind the ear down to the shoulders one near-vertical line, no occiput standing out over a nape; the forehead nearly vertical. Seen in profile at the default view's distance. → **6s35** (`6s35-head-profile.md`).
+2. B. **The nose small and flat in profile** (`profile`, `profiler`; `marcolin-2026` f11a, f11c): ours barely stands off the face; the reference's has a long bridge and a clear tip well forward of the lips. Up close and in profile. For the face step after 6s35.
+3. C. **The face blotchy in the solid look** (`face`, `face3q`, `temple`): dark patches round the eyes and over the cheeks, a darker band from the brow's end to the temple. Up close.
+4. C. **The belly and buttocks in profile** less full than the average man's (`refSide`; `maalin-2020` f4side): the surveyed sizes are kept, so this is the shape of the front and back of the trunk at the waist and hips, not their size; check against the circumferences before changing anything.
+5. C. **The fingers** (after 6s29): staggered and jointed now; still the nail rims and tips hot in the scan (`handtips`, heat), the knuckle bumps a little regular, the clefts narrow slits against `black-2013` f4a.
+6. C. **The crown's outline** a little polygonal from behind after 6s32's coarser simplifying of the rest (`headback`, close): in 6s35's plan (a vault tier if needed).
+Not worse than before: the whole body from all eight sides, the hands, the ears (6s32's simplifying made them a little smoother).
+
 ### 18 Dec 2026, review 4, third scheduled run (body `body.d241f914c1`, after 6s16 to 6s21)
 Shots: `.claude/worktrees/checks/shots/r5/r-<view>.png` (all 105 views of `shoot-body.mjs`, see-through) and `s-<view>.png` (37 views, solid with the brain hidden), looked at in region montages (`m/`; git-ignored). `r-chest3q` came out blank (a shot flake: the same view was fine in the short check; take it again). Ranked faults:
 1. D. **No V from the armpits to the waist from behind** (`back`, `backclose`, `backrakeup`): as before; the owner question `body-build`.
