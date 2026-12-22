@@ -426,8 +426,8 @@
       "title": "Tidy tooling and docs loose ends (h8)",
       "plan": "plans/hosted/h8-tidy.md",
       "summary": "Time limits on the reference downloads, blank shots retaken in every shot script, the bounds check with two places, and five docs lines; closes entries in docs/LOOSE-ENDS.md.",
-      "step": "building",
-      "activity": "An explorer-step agent is building it in its own worktree.",
+      "step": "merged",
+      "activity": "Merged: time limits on reference downloads, blank shots retaken, the bounds check with two places, docs lines",
       "updated": "22 Dec 2026"
     }
   ],

@@ -5,7 +5,8 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readList, parseFigures, parseListing, pickImage, findImage, matchRegions } from './references-lib.mjs';
+import { createServer } from 'node:http';
+import { readList, parseFigures, parseListing, pickImage, findImage, fetchRead, matchRegions } from './references-lib.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const list = readList();
@@ -69,5 +70,21 @@ describe('finding a figure', () => {
     const fake = async url => ({ ok: true, text: async () => (url.includes('s3.amazonaws') ? '<ListBucketResult><Contents><Key>PMC2.1/PMC2.1.xml</Key><Size>1</Size></Contents></ListBucketResult>' : xml) });
     await expect(findImage({ pmcid: 'PMC2', figure: '2' }, fake)).rejects.toThrow(/author manuscript/);
     await expect(findImage({ pmcid: 'PMC2', figure: '9' }, fake)).rejects.toThrow(/figure 9 is not in the article XML/);
+  });
+});
+
+describe('the time limit on a network call (h8)', () => {
+  it('fails a call that never answers, and a body that never ends, naming the host', async () => {
+    const server = createServer((req, res) => { if (req.url === '/body') res.write('half'); });   // never ends; /head never answers at all
+    await new Promise(ok => server.listen(0, '127.0.0.1', ok));
+    const base = `http://127.0.0.1:${server.address().port}`;
+    try {
+      for (const path of ['/head', '/body']) await expect(fetchRead(base + path, r => r.text(), fetch, 200)).rejects.toThrow(/127\.0\.0\.1:\d+: no answer within 0\.2 s/);
+    } finally { server.closeAllConnections(); server.close(); }
+  });
+  it('gives every call a signal, and keeps the status message', async () => {
+    const seen = [];
+    await expect(fetchRead('https://host.example/x', r => r.text(), async (url, o) => { seen.push(o.signal); return { ok: false, status: 500 }; })).rejects.toThrow('host.example 500');
+    expect(seen[0]).toBeInstanceOf(AbortSignal);
   });
 });

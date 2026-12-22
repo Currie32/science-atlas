@@ -8,10 +8,12 @@
 // 3D view only, the overlays are hidden with visibility so nothing moves, and the picture is clipped to the 3D stage).
 // With STILL=1 each step's camera and fades jump to the step (`__explorer.goToStep(i, { instant: true })`), with no flight.
 // scripts/baseline.mjs drives this script for the pinned baseline shots.
+// A blank shot is retaken (shoot-lib.mjs, as in shoot-body.mjs); one still blank is named at the end and the exit code is 2.
 // Needs Node 22+ (global WebSocket) and Google Chrome. Software rendering (SwiftShader), never the real GPU.
 import { spawn } from 'node:child_process';
 import { holdHeavyLock } from './heavy.mjs';
 import { explorerUrl } from './explorer-url.mjs';
+import { canCheckUrl, shootUntilNotBlank } from './shoot-lib.mjs';
 const MAIN = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (MAIN && process.argv[2] === 'shoot') await requireServer(process.argv[3]);
 if (MAIN) await holdHeavyLock(); // one heavy job at a time (scripts/heavy.mjs); an importer (baseline.mjs) takes the lock itself
@@ -33,8 +35,10 @@ process.on('uncaughtException', e => { console.error(e); killAll(); process.exit
 process.on('unhandledRejection', e => { console.error(e); killAll(); process.exit(1); });
 
 // Stops the run with a plain message when nothing answers on <url> (step h7), before the lock is taken and Chrome is opened: without
-// this a script failed far from the cause, or shot Chrome's error page. Any HTTP answer counts.
+// this a script failed far from the cause, or shot Chrome's error page. Any HTTP answer counts. Only local URLs are checked (step h8):
+// Node's fetch ignores HTTPS_PROXY, so it may not reach a remote URL that Chrome reaches.
 export async function requireServer(url) {
+  if (!canCheckUrl(url)) return;
   try { await (await fetch(url, { signal: AbortSignal.timeout(5000) })).body?.cancel(); }
   catch { console.error(`nothing answers on ${url}: start the dev server (docs/WORKFLOW.md, Ports)`); process.exit(1); }
 }
@@ -80,15 +84,21 @@ async function load(b, url, placeId) {
   if (!process.env.OVERLAYS) await b.ev(`(() => { const s = document.createElement('style'); s.textContent = ${JSON.stringify(HIDE_OVERLAYS)}; document.head.appendChild(s); return 1; })()`);
 }
 
-// Shoots one place into outDir with the browser b (from openChrome, window W x H). Returns { shots: [names], waits: [{ name, ms, capped }] }.
+// Shoots one place into outDir with the browser b (from openChrome, window W x H). Returns { shots: [names], waits: [{ name, ms, capped }],
+// blank: [names still blank after the retakes] }.
 export async function shootPlace(b, base, placeId, outDir, W, H) {
   const { send, ev } = b, out = resolve(outDir); mkdirSync(out, { recursive: true });
-  const still = !!process.env.STILL, shots = [], waits = [];
+  const still = !!process.env.STILL, shots = [], waits = [], blank = [];
   const take = async name => {
-    const w = await waitStill(b); waits.push({ name, ...w });
-    // the 3D view only: the picture is clipped to the stage (no site header or footer, no panel area); OVERLAYS=1 shoots the whole page
-    const r = process.env.OVERLAYS ? null : await ev('(() => { const r = document.querySelector(".bx-stage").getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height, scale: 1 }; })()');
-    writeFileSync(join(out, name + '.png'), Buffer.from((await send('Page.captureScreenshot', { format: 'png', ...(r ? { clip: r } : {}) })).data, 'base64'));
+    const shot = await shootUntilNotBlank(name, async () => {
+      const w = await waitStill(b);
+      // the 3D view only: the picture is clipped to the stage (no site header or footer, no panel area); OVERLAYS=1 shoots the whole page
+      const r = process.env.OVERLAYS ? null : await ev('(() => { const r = document.querySelector(".bx-stage").getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height, scale: 1 }; })()');
+      return { w, png: Buffer.from((await send('Page.captureScreenshot', { format: 'png', ...(r ? { clip: r } : {}) })).data, 'base64') };
+    });
+    waits.push({ name, ...shot.w });
+    if (shot.blank) blank.push(name);
+    writeFileSync(join(out, name + '.png'), shot.png);
     shots.push(name);
   };
   await load(b, explorerUrl(base, placeId, { nav: process.env.NAV, still: still ? '1' : '' }), placeId);
@@ -100,7 +110,7 @@ export async function shootPlace(b, base, placeId, outDir, W, H) {
       await ev(`window.__explorer.setPaused(true); window.__explorer.setClock(${clk}); 1`);
       await take(`${placeId}-${W}x${H}-explore${k + 1}`);
     }
-    return { shots, waits };
+    return { shots, waits, blank };
   }
   // the guided steps are a tour: a place opens in explore mode, so start the tour (paused at its first stop)
   await ev('window.__explorer.getState().tourStops > 0 && window.__explorer.startTour(0, { play: false }); 1');
@@ -138,18 +148,19 @@ export async function shootPlace(b, base, placeId, outDir, W, H) {
       await take(`${placeId}-${W}x${H}-close${k + 1}${look ? '-' + look : ''}`);
     }
   }
-  return { shots, waits };
+  return { shots, waits, blank };
 }
 
 if (mode === 'shoot') {
   const [base, placeId, outDir, size = '1440x900'] = [a1, a2, a3, a4];
   const [W, H] = size.split('x').map(Number);
   const b = await openChrome(W, H);
-  const { shots, waits } = await shootPlace(b, base, placeId, outDir, W, H);
+  const { shots, waits, blank } = await shootPlace(b, base, placeId, outDir, W, H);
   const capped = waits.filter(w => w.capped);
   if (capped.length) console.log(`${capped.length} shot(s) hit the ${process.env.SETTLE_MAX || 8} s wait cap (the picture was still moving): ${capped.map(w => w.name).join(', ')}`);
   console.log(`${shots.length} screenshots in ${resolve(outDir)}`);
-  b.chrome.kill(); process.exit(0);
+  if (blank.length) console.log(`STILL BLANK after 2 retakes: ${blank.join(', ')}`);
+  b.chrome.kill(); process.exit(blank.length ? 2 : 0);
 }
 
 if (mode === 'diff') {

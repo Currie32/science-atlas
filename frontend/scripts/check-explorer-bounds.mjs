@@ -62,8 +62,10 @@ let fails = 0;
 for (const place of PLACES) {
   const notes = []; let ok = true;
   try {
+    // a new page for every place, loaded once (step h8): a hash-only change would not load one, and navigate-then-reload lost the second place
+    await send('Page.navigate', { url: 'about:blank' });
+    await sleep(300);
     await send('Page.navigate', { url: explorerUrl(base, place) });
-    await send('Page.reload');
     // a deep link flies down through the parent places, which is slow under software rendering: wait up to 20 minutes
     const until = Date.now() + 20 * 60 * 1000;
     while (!(await ev(`!!window.__explorer && window.__explorer.getState().placeId === '${place}' && !window.__explorer.isTransitioning()`).catch(() => false))) {
