@@ -184,16 +184,17 @@
   },
   {
    "name": null,
-   "vertices": 863,
-   "triangles": 1640,
-   "positionHash": "0db6ae78b7c136fb",
-   "indexHash": "eb9f56d02d8e9ee1",
-   "normalHash": "1eb2256068cef8f8",
+   "vertices": 17026,
+   "triangles": 33824,
+   "positionHash": "cc76fe1ceed11501",
+   "indexHash": "00aa141de24b43f2",
+   "normalHash": "033b91eefbe230d6",
+   "vertexColorHash": "29e27b1458addbf8",
    "material": {
     "color": "#e2d2bb",
     "opacity": 1,
     "transparent": false,
-    "vertexColors": false,
+    "vertexColors": true,
     "side": 0
    },
    "renderOrder": 0,
