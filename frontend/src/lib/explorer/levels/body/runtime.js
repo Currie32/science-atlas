@@ -96,7 +96,9 @@ export function build(ctx, pkg) {
   }
   half.add(mesh('brain:lateral', phys(COL.groove, { r: 0.6, cc: 0, sh: 0 })), mesh('brain:central', phys(COL.groove, { r: 0.6, cc: 0, sh: 0 })));
   half.add(mesh('brain:cerebellum', phys(COL.cerebellum, { r: 0.65, cc: 0.1, sh: 0.2, side: THREE.DoubleSide })));
-  half.add(mesh('brain:brainstem', phys(COL.brainstem, { r: 0.6, cc: 0.1, sh: 0.2 })));
+  const stemMat = phys(COL.brainstem, { r: 0.6, cc: 0.1, sh: 0.2 });
+  stemMat.vertexColors = true;   // the grooves of the brainstem are darker (kit/brain.js), as at the brain level
+  half.add(mesh('brain:brainstem', stemMat));
   // the hippocampus (the hippocampus level's own solid) and the entorhinal cortex: their colours are in the package as vertex colours
   for (const [name, r] of [['hippocampus', 0.46], ['entorhinal', 0.55]]) { const mat = phys(0xffffff, { r }); mat.vertexColors = true; half.add(mesh(`brain:${name}`, mat)); }
   // the right hemisphere: the same geometry and materials, mirrored in z. The brainstem is one, on the midline (z 0): it is not mirrored.

@@ -462,8 +462,8 @@
       "title": "A real brainstem (6s42)",
       "plan": "plans/whole-body/6s42-brainstem.md",
       "summary": "The brainstem is a bent tube. Build the midbrain, the pons and the medulla from the brain atlas's sizes.",
-      "step": "building",
-      "activity": "An agent builds it (22 Dec)",
+      "step": "merged",
+      "activity": "Merged: the midbrain, the pons and the medulla built from the brain atlas's sizes",
       "updated": "22 Dec 2026"
     }
   ],

@@ -50,7 +50,9 @@ function build() {
   cere.position.set(...CEREBELLUM_AT);
   root.add(cere);
 
-  const stem = new THREE.Mesh(geo(D.brainstem), phys(BRAINSTEM_COLOUR, { r: 0.6, cc: 0.1, sh: 0.2 }));
+  const stemMat = phys(BRAINSTEM_COLOUR, { r: 0.6, cc: 0.1, sh: 0.2 });
+  stemMat.vertexColors = true;   // they only darken the colour in the grooves and fibres (kit/brain.js brainstemData)
+  const stem = new THREE.Mesh(geo(D.brainstem), stemMat);
   root.add(stem);
 
   // the hippocampus level's own colours (in the vertex colours) and its moist sheen
