@@ -32,9 +32,9 @@ function build() {
   const lobeMeshes = {};
   for (const name of ['frontal', 'parietal', 'temporal', 'occipital']) {
     const translucent = name === 'temporal';
-    const mat = phys(0xffffff, { r: 0.62, cc: 0.15, sh: 0.2, side: THREE.FrontSide });
+    const mat = phys(0xffffff, { r: 0.62, cc: 0.15, sh: 0.2, side: THREE.DoubleSide });   // both sides: the window looks onto the inside of the medial face
     mat.vertexColors = true;
-    if (translucent) mat.transparent = true;   // the alpha is in the vertex colours: 1 at its borders with the other lobes
+    if (translucent) mat.transparent = true;   // the alpha is in the vertex colours: 1 at its borders with the other lobes, and on the medial face
     const lobe = D.lobes[name];
     const m = new THREE.Mesh(geo(translucent ? { ...lobe, color: withTemporalAlpha(lobe.position, lobe.color) } : lobe), mat);
     if (translucent) m.renderOrder = 2;

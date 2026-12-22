@@ -88,7 +88,7 @@ export function build(ctx, pkg) {
   const mats = new Map();
   for (const l of LOBES) {
     const translucent = l === 'temporal';   // as in the brain level: the hippocampus shows through a soft see-through part of the temporal lobe
-    const mat = phys(0xffffff, { r: 0.62, cc: 0.15, sh: 0.2, side: THREE.FrontSide });
+    const mat = phys(0xffffff, { r: 0.62, cc: 0.15, sh: 0.2, side: THREE.DoubleSide });   // both sides: the window looks onto the inside of the medial face
     mat.vertexColors = true; mats.set(l, mat);
     const m = mesh(`brain:${l}`, mat, translucent ? 2 : 0);
     if (translucent) { mat.transparent = true; rgba(m.geometry, pkg.array('brain:temporalAlpha')); }

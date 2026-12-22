@@ -143,7 +143,7 @@ export const GROOVE_COLOUR = 0x5a423c;   // the lateral and central sulcus lines
 // midline. It was fitted as a rigid body: its own frame has the tail at +z, up +y and the medial side +x, so it is turned a quarter turn about y (organ
 // +z to the back, +x to the midline), then tilted `pitch` radians (tail up) about z and turned `yaw` about y (head a little to the midline); no roll
 // (the data do not fix it: the section stays upright). `origin` is the organ's (0, 0, 0), in brain units: the hippocampus level's anchor.
-export const HIPPO = { scale: ORGAN_UNIT * 100 / HEMI_CM_PER_UNIT, pitch: 0.5, yaw: -0.04, origin: [0.7, -2.57, 1.85] };
+export const HIPPO = { scale: ORGAN_UNIT * 100 / HEMI_CM_PER_UNIT, pitch: 0.52, yaw: -0.04, origin: [0.7, -2.48, 1.84] };
 // a direction of the organ's frame turned into the brain's (no scale, no move)
 function turned(x, y, z) {
   const c = Math.cos(HIPPO.pitch), s = Math.sin(HIPPO.pitch), cy = Math.cos(HIPPO.yaw), sy = Math.sin(HIPPO.yaw);
@@ -530,20 +530,21 @@ function hippocampusData(D) {
 // 22 Dec 2026, mapped as above): x -1.6 to 0.5, y -4.7 to -3.0, z 0.7 to 2.5. Its exact outline and thickness are schematic. It is a curved cushion:
 // round an axis along x above and lateral to it (the gyrus), from its medial side (angle 180 degrees) to under it (270), thick in the middle and thinning
 // to nothing at an irregular rim, with small warts on its outer face. Plain data, in brain units.
-export const ENTORHINAL_AT = [-0.55, -3.85, 1.6];   // the middle of the patch (for the labels and tests)
-const ENTO = { x: -0.55, halfX: 1.05, y: -3.05, z: 2.3, r: 1.25, from: 180, to: 268, thick: 0.62 };
+export const ENTORHINAL_AT = [-0.55, -3.77, 1.6];   // the middle of the patch (for the labels and tests)
+const ENTO = { x: -0.55, halfX: 1.05, y: -2.97, z: 2.3, r: 1.25, from: 180, to: 268, thick: 0.62 };
 function entorhinalData(D, noise) {
   const [rings, around] = D.ento, deg = Math.PI / 180;
   const n = 1 + rings * around, position = new Float32Array((2 * n - around) * 3), color = new Float32Array((2 * n - around) * 3);
-  const tone = new THREE.Color(), base = new THREE.Color(0xbf958a);
+  const tone = new THREE.Color(), base = new THREE.Color(0xc0998b), dark = new THREE.Color(0x93695c);
   // the point of the disc (rho 0..1, phi) on the outer (side 1) or inner (side -1) face
   const put = (k, rho, phi, side) => {
-    const wob = 1 + 0.16 * noise(Math.cos(phi) * 1.7 + 3, Math.sin(phi) * 1.7, 11) * rho, u = rho * wob * Math.cos(phi), w = rho * wob * Math.sin(phi);
+    const wob = 1 + 0.24 * noise(Math.cos(phi) * 1.7 + 3, Math.sin(phi) * 1.7, 11) * rho, u = rho * wob * Math.cos(phi), w = rho * wob * Math.sin(phi);
     const x = ENTO.x + ENTO.halfX * u, a = ((ENTO.from + ENTO.to) / 2 + w * (ENTO.to - ENTO.from) / 2) * deg;
-    const wart = side > 0 ? 0.05 * noise.fbm(x * 6 + 1, a * ENTO.r * 6, 2.5, 2) : 0;
-    const h = ENTO.thick * Math.sqrt(Math.max(0, 1 - rho ** 3)) * (0.6 + 0.4 * (1 - u * u)) + wart * (1 - rho * rho), r = ENTO.r + side * h / 2;
+    // the outer face: shallow grooves and the small warts of the entorhinal surface (none on the inner face, which lies on the gyrus)
+    const groove = side > 0 ? Math.pow(noise.ridged(x * 1.7 + 5, a * ENTO.r * 1.7, 4.2, 2), 3) : 0, wart = side > 0 ? noise.fbm(x * 5 + 1, a * ENTO.r * 5, 2.5, 2) : 0;
+    const h = ENTO.thick * Math.sqrt(Math.max(0, 1 - rho ** 3)) * (0.6 + 0.4 * (1 - u * u)) + (0.07 * wart - 0.2 * groove) * (1 - rho * rho), r = ENTO.r + side * h / 2;
     position.set([x, ENTO.y + r * Math.sin(a), ENTO.z + r * Math.cos(a)], k * 3);
-    tone.copy(base).multiplyScalar(0.94 + 0.12 * noise.fbm(x * 3, a * 4, 7.5, 2) + 1.2 * wart);
+    tone.copy(base).lerp(dark, Math.min(1, groove * 1.1)).multiplyScalar(0.95 + 0.1 * noise.fbm(x * 3, a * 4, 7.5, 2) + 0.06 * wart);
     color.set(tone.toArray(), k * 3);
   };
   // the outer face (vertices 0..n-1), then the inner one without the rim, which the two share
@@ -581,10 +582,15 @@ export function temporalAlpha(x, y) {
   const inside = fT(x, y) >= 0 ? 0 : Math.min(distToPoly(x, y, TEMPORAL), distToPoly(x, y, OCCIP), x - TEMPORAL_FRONT);
   return 1 - (1 - TEMPORAL_LOW) * smooth01((WINDOW_CORE_R + TEMPORAL_FADE - d) / TEMPORAL_FADE) * smooth01(inside / BORDER_FADE);
 }
+// the alpha of every vertex of the temporal lobe's mesh: the rule above on the outer surface, and opaque on the flat medial face (z 0), which the window
+// looks onto from inside (the lobe is drawn from both sides), so that the window reads as tissue and not as a hole to the background
+export function temporalAlphas(position) {
+  return Float32Array.from({ length: position.length / 3 }, (_, i) => (position[i * 3 + 2] < 1e-4 ? 1 : temporalAlpha(position[i * 3], position[i * 3 + 1])));
+}
 // RGB colours with the temporal lobe's alpha as the fourth value (three.js blends vertex alphas)
 export function withTemporalAlpha(position, color) {
-  const n = position.length / 3, out = new Float32Array(n * 4);
-  for (let i = 0; i < n; i++) { out.set([color[i * 3], color[i * 3 + 1], color[i * 3 + 2], temporalAlpha(position[i * 3], position[i * 3 + 1])], i * 4); }
+  const alpha = temporalAlphas(position), out = new Float32Array(alpha.length * 4);
+  alpha.forEach((a, i) => out.set([color[i * 3], color[i * 3 + 1], color[i * 3 + 2], a], i * 4));
   return out;
 }
 

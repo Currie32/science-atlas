@@ -20,7 +20,7 @@ import * as THREE from 'three';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { bodyFrame, headFrame, BRAIN_UNITS, brainAnchor, EYE, EYE_OPEN, FACE_COLOUR } from '../../kit/body.js';
 import { eyeGeometry, lidGeometry } from '../../kit/eye.js';
-import { brainGeometry, temporalAlpha, CEREBELLUM_AT } from '../../kit/brain.js';
+import { brainGeometry, temporalAlphas, CEREBELLUM_AT } from '../../kit/brain.js';
 import { VIEWS } from '../../places/layout.js';
 import { CM_PER_UNIT, CORD_LENGTH, cordLine, cordMesh } from './anchor.js';
 import { skinMesh } from './skin.js';
@@ -102,7 +102,7 @@ export function generate() {
   const add = (name, a) => { meshes.push(meshOf(`brain:${name}`, a)); names.push(`brain:${name}`); };
   const lobes = Object.fromEntries(['frontal', 'parietal', 'temporal', 'occipital'].map(lobe => [lobe, welded(D.lobes[lobe])]));
   for (const [lobe, l] of Object.entries(lobes)) add(lobe, l);
-  const P = lobes.temporal.position, temporalAlphas = Float32Array.from({ length: P.length / 3 }, (_, i) => temporalAlpha(P[i * 3], P[i * 3 + 1]));
+  const alphas = temporalAlphas(lobes.temporal.position);
   add('lateral', D.lateral); add('central', D.central);
   add('cerebellum', placed(D.cerebellum, [1, 1, 1], CEREBELLUM_AT));
   add('brainstem', D.brainstem);
@@ -134,5 +134,5 @@ export function generate() {
     skin: { ...skin.stats, stature: frame.stature },
     cmPerUnit: 1,
   };
-  return { place: placeDescriptor(), meshes, textures: [], arrays: [{ name: 'brain:temporalAlpha', data: temporalAlphas, itemSize: 1 }], parts, extra };
+  return { place: placeDescriptor(), meshes, textures: [], arrays: [{ name: 'brain:temporalAlpha', data: alphas, itemSize: 1 }], parts, extra };
 }

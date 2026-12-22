@@ -1,10 +1,10 @@
 // The brain level's hemisphere is at the width of a man's brain (steps 6s6 and 6s34): lateral extent at the reconciled width (12.8 cm, see below), length
-// and height within one standard deviation of the measured men's brain (xiang-2019), the same scale as the body's brain and the view, the hippocampus
-// tube inside the hemisphere, and the hippocampus package's anchor on the brain's hippocampus.
+// and height within one standard deviation of the measured men's brain (xiang-2019), the same scale as the body's brain and the view, and the hippocampus
+// package's anchor at the brain's hippocampus (the organ's own place is checked in kit/brain.test.js, step 6s40).
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
 import * as registry from '../registry.js';
-import { HEMI_CM_PER_UNIT, HIP_CTRL, insideSmooth } from '../kit/brain.js';
+import { HEMI_CM_PER_UNIT, HIPPO, hippoToBrain } from '../kit/brain.js';
+import LEVELS from '../levels/levels.json';
 import { VIEWS } from './layout.js';
 import BODY from '../../../knowledge/figures/body.json';
 import { BRAIN_CM_PER_UNIT } from '../kit/body.js';
@@ -53,25 +53,9 @@ describe('brain: proportions', () => {
     expect(BRAIN_CM_PER_UNIT).toBe(HEMI_CM_PER_UNIT);
   });
 
-  it('the hippocampus tube lies inside the smooth hemisphere', () => {
-    for (const p of HIP_CTRL) expect(insideSmooth(p[0], p[1], p[2])).toBe(true);
-  });
-
-  it('the hippocampus package anchor sits on the brain hippocampus (z within 0.1 units)', () => {
-    const src = readFileSync(new URL('../levels/hippocampus/bake.js', import.meta.url), 'utf8');
-    const m = src.match(/anchorFor\('brain', 'hippocampus', \[([-\d.]+), ([-\d.]+), ([-\d.]+)\]\)/);
-    expect(m).toBeTruthy();
-    const [ax, ay, az] = m.slice(1).map(Number);
-    // the tube's centre line, by linear interpolation between control points, at the control point nearest the anchor's x and y
-    let best = null, bd = 1e9;
-    for (let i = 0; i < HIP_CTRL.length - 1; i++) {
-      for (let t = 0; t <= 1; t += 0.01) {
-        const p = HIP_CTRL[i].map((v, k) => v + t * (HIP_CTRL[i + 1][k] - v));
-        const d = Math.hypot(p[0] - ax, p[1] - ay);
-        if (d < bd) { bd = d; best = p; }
-      }
-    }
-    expect(bd).toBeLessThan(0.3);
-    expect(Math.abs(best[2] - az)).toBeLessThan(0.1);
+  it('the hippocampus level\'s anchor is the organ\'s origin in the brain (one source: kit/brain.js HIPPO)', () => {
+    expect(LEVELS.levels.hippocampus.place.anchor.at).toEqual(HIPPO.origin);
+    hippoToBrain(0, 0, 0).forEach((v, k) => expect(v).toBeCloseTo(HIPPO.origin[k], 12));
+    expect(HIPPO.scale).toBeCloseTo(0.1968 / 2, 3);   // true size: 1.2 mm an organ unit in a brain unit of 12.196 mm
   });
 });
