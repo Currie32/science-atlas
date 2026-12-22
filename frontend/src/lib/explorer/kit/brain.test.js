@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
-import { brainGeometry, cortexSag, baseRadiusOf, distToPoly, K, C0, LATERAL, CENTRAL, OCCIP, polyX, polyY, fT, fO, fF, CORTEX_COLOUR, CEREBELLUM_AT, HEMI_CM_PER_UNIT } from './brain.js';
+import { brainGeometry, cortexSag, baseRadiusOf, insideSmooth, distToPoly, K, C0, OCCIP, fT, fO, fF, CORTEX_COLOUR, CEREBELLUM_AT, HEMI_CM_PER_UNIT } from './brain.js';
+import { BRAIN_UNITS } from './body.js';
 
 const tris = d => Object.values(d.lobes).reduce((s, l) => s + l.position.length / 9, 0);
 const flat = d => [...Object.values(d.lobes), d.lateral, d.central, d.cerebellum, d.brainstem, d.hippocampus, d.entorhinal];
@@ -87,15 +88,19 @@ function borderLength(d, name, other, f, c, w0, w1) {
       const a = [p[i + k * 3], p[i + k * 3 + 1], p[i + k * 3 + 2]], j = i + ((k + 1) % 3) * 3, b = [p[j], p[j + 1], p[j + 2]];
       const ka = q(a), kb = q(b), key = ka < kb ? ka + '|' + kb : kb + '|' + ka, e = seen.get(key) || { s: new Set(), a, b };
       e.s.add(lobe); seen.set(key, e); } }
-  let len = 0, lo = 1e9, hi = -1e9;
+  let lo = 1e9, hi = -1e9;
+  const spans = [];
   for (const e of seen.values()) {
     if (e.s.size < 2 || e.a[2] < 0.05 || e.b[2] < 0.05 || Math.abs(f(e.a[0], e.a[1])) > 1e-3 || Math.abs(f(e.b[0], e.b[1])) > 1e-3) continue;
     if (e.a[c] < w0 || e.a[c] > w1 || e.b[c] < w0 || e.b[c] > w1) continue;
-    len += Math.hypot(e.a[0] - e.b[0], e.a[1] - e.b[1]); lo = Math.min(lo, e.a[c], e.b[c]); hi = Math.max(hi, e.a[c], e.b[c]);
+    spans.push([Math.min(e.a[c], e.b[c]), Math.max(e.a[c], e.b[c])]); lo = Math.min(lo, e.a[c], e.b[c]); hi = Math.max(hi, e.a[c], e.b[c]);
   }
-  return { len, lo, hi };
+  // the share of [lo, hi] the edges cover, and the widest hole (the path may go back and forth over a fold, so its length is not compared)
+  spans.sort((u, v) => u[0] - v[0]);
+  let covered = 0, at = lo, gap = 0;
+  for (const [u, v] of spans) { gap = Math.max(gap, u - at); if (v > at) { covered += v - Math.max(u, at); at = v; } }
+  return { lo, hi, gap, share: covered / (hi - lo) };
 }
-const analytic = (P, lo, hi) => { let s = 0; for (let i = 0; i < 4000; i++) { const a = P(lo + (hi - lo) * i / 4000), b = P(lo + (hi - lo) * (i + 1) / 4000); s += Math.hypot(a[0] - b[0], a[1] - b[1]); } return s; };
 
 describe('kit/brain: lobe borders (6-0b)', () => {
   for (const detail of ['high', 'low']) {
@@ -116,17 +121,22 @@ describe('kit/brain: lobe borders (6-0b)', () => {
         }
       });
     }, 20000);   // one expect per vertex per border: about 5 s for high on a cloud machine
-    it(`${detail}: the borders are smooth (mesh border length within 3 % of the analytic one)`, () => {
-      const T = borderLength(d, 'temporal', 'parietal', fT, 0, -3.5, 3.5), O = borderLength(d, 'occipital', 'parietal', fO, 1, 1.9, 3.0), F = borderLength(d, 'frontal', 'parietal', fF, 1, 0.7, 3.0);
-      const tests = [[T, t => [t, polyY(LATERAL, t)]], [O, t => [polyX(OCCIP, t), t]], [F, t => [polyX(CENTRAL, t), t]]];
-      for (const [b, P] of tests) { expect(b.len).toBeGreaterThan(0.5); expect(Math.abs(b.len / analytic(P, b.lo, b.hi) - 1)).toBeLessThan(0.03); }
+    it(`${detail}: the borders are smooth (the mesh edges lying exactly on each border cover it without a hole; a staircase would not)`, () => {
+      const T = borderLength(d, 'temporal', 'parietal', fT, 0, -0.9, 3.9), O = borderLength(d, 'occipital', 'parietal', fO, 1, 1.9, 3.0), F = borderLength(d, 'frontal', 'parietal', fF, 1, 0.7, 3.0);
+      // the length each border must span in the window (the parietal lobe meets the temporal from the central sulcus back to the occipital border, the
+      // occipital from the top margin down, the frontal from the lateral sulcus up to the top margin)
+      for (const [name, b, least] of [['temporal', T, 4.5], ['occipital', O, 0.5], ['frontal', F, 2.0]]) {
+        expect(b.hi - b.lo, name).toBeGreaterThan(least);
+        expect(b.share, `${name} covered`).toBeGreaterThan(0.99);
+        expect(b.gap, `${name} widest hole`).toBeLessThan(0.02);
+      }
     });
     it(`${detail}: the cortex area is unchanged and the triangle count rises only by the cuts`, () => {
-      const base = detail === 'high' ? { area: 320.1086, tris: 95220 } : { area: 314.0585, tris: 12500 };   // area: step 6s34's narrower hemisphere (12.8 cm; was 329.4510 and 323.2591 at 13.7 cm, step 6-0c's stretched hemisphere before it, 242.6564 and 236.4241 before that); high 329.3609 before the 6-0d notch; tris: before 6-0b (centroid buckets), unchanged by the stretch
+      const base = detail === 'high' ? { area: 302.9057, tris: 95220 } : { area: 298.3181, tris: 12500 };   // area: step 6s38's measured outline (was 320.1086 and 314.0585 for the ellipsoid of 6s34, 329.4510 and 323.2591 at 13.7 cm, 242.6564 and 236.4241 before 6-0c); tris: before 6-0b (centroid buckets), unchanged by the stretch
       expect(Math.abs(area(d) / base.area - 1)).toBeLessThan(1e-4);
       const n = tris(d);
       expect(n).toBeGreaterThan(base.tris);
-      expect(n / base.tris - 1).toBeLessThan(detail === 'high' ? 0.04 : 0.11);
+      expect(n / base.tris - 1).toBeLessThan(detail === 'high' ? 0.045 : 0.12);   // the borders are longer since 6s38 (the temporal one runs to the occipital border)
     });
   }
 });
@@ -213,6 +223,46 @@ describe('kit/brain: the cerebellum (6s37)', () => {
       const [ponsFront, ponsBack] = at(-4.1, -3.7), midFront = front(mid.filter(v => v[1] >= -5 && v[1] <= -3.5));
       expect(ponsFront, 'the pons sticks out in front of the cerebellum').toBeLessThan(lo[0] - 0.4);
       expect(midFront - ponsBack).toBeLessThan(0.3); expect(midFront - ponsBack).toBeGreaterThan(-1.2);
+    });
+  }
+});
+
+// ---- step 6s38: the cortex's outline, measured from the atlas volumes (TemplateFlow, 22 Dec 2026; see kit/brain.js), in brain units ----
+// [x, top y, bottom y, half width]: the MNI cerebrum's box mapped onto our cortex's box
+const ATLAS = [
+  [-6.19, 0.89, -3.54, 2.92], [-4.79, 2.36, -3.84, 3.86], [-3.40, 3.17, -4.43, 4.30], [-2.00, 3.84, -5.24, 4.67], [-0.61, 4.13, -5.09, 5.03],
+  [0.79, 4.35, -3.98, 5.25], [2.18, 4.21, -3.76, 5.10], [3.58, 3.62, -3.17, 4.52], [4.97, 2.36, -3.17, 3.79], [5.90, 1.18, -3.10, 2.92],
+];
+// the smooth surface's silhouette from the side at x (highest and lowest y over z) and its greatest z over y
+function silhouette(x) {
+  const edge = (f, a, b) => { for (let i = 0; i < 30; i++) { const m = (a + b) / 2; if (f(m)) a = m; else b = m; } return (a + b) / 2; };
+  let top = -99, bot = 99, width = 0;
+  for (let z = 0; z <= 6; z += 0.2) for (let y0 = -4; y0 <= 2; y0 += 0.5) if (insideSmooth(x, y0, z)) { top = Math.max(top, edge(y => insideSmooth(x, y, z), y0, 9)); bot = Math.min(bot, edge(y => insideSmooth(x, y, z), y0, -9)); break; }
+  for (let y = -4; y <= 2; y += 0.1) if (insideSmooth(x, y, 0)) width = Math.max(width, edge(z => insideSmooth(x, y, z), 0, 9));
+  return [top, bot, width];
+}
+
+describe('kit/brain: the cortex\'s outline (6s38)', () => {
+  it('the smooth surface\'s top, bottom and half width are the atlas\'s within 0.35 units at ten values of x', () => {
+    for (const [x, top, bot, hw] of ATLAS) {
+      const [T, B, W] = silhouette(x);
+      expect(Math.abs(T - top), `top at x ${x}: ${T.toFixed(2)} (atlas ${top})`).toBeLessThan(0.35);
+      expect(Math.abs(B - bot), `bottom at x ${x}: ${B.toFixed(2)} (atlas ${bot})`).toBeLessThan(0.35);
+      expect(Math.abs(W - hw), `half width at x ${x}: ${W.toFixed(2)} (atlas ${hw})`).toBeLessThan(0.35);
+    }
+  });
+  for (const detail of ['high', 'low']) {
+    const d = brainGeometry({ detail }), V = [];
+    for (const l of Object.values(d.lobes)) for (let i = 0; i < l.position.length; i += 3) V.push([l.position[i], l.position[i + 1], l.position[i + 2]]);
+    const lo = [0, 1, 2].map(k => V.reduce((a, v) => Math.min(a, v[k]), Infinity)), hi = [0, 1, 2].map(k => V.reduce((a, v) => Math.max(a, v[k]), -Infinity));
+    it(`${detail}: the built cortex's box is kit/body.js BRAIN_UNITS within 0.05 units`, () => {
+      for (let k = 0; k < 3; k++) { expect(Math.abs(lo[k] - BRAIN_UNITS.min[k]), 'min ' + k).toBeLessThan(0.05); expect(Math.abs(hi[k] - BRAIN_UNITS.max[k]), 'max ' + k).toBeLessThan(0.05); }
+    });
+    it(`${detail}: both poles are low, at 36 to 46 % of the height above the temporal lobe's lowest point (atlas 41 %)`, () => {
+      for (const [name, end] of [['frontal', lo[0]], ['occipital', hi[0]]]) {
+        const tip = V.filter(v => Math.abs(v[0] - end) < 0.1), y = tip.reduce((a, v) => a + v[1], 0) / tip.length, at = (y - lo[1]) / (hi[1] - lo[1]);
+        expect(at, `${name} pole at ${(at * 100).toFixed(1)} %`).toBeGreaterThan(0.36); expect(at, name).toBeLessThan(0.46);
+      }
     });
   }
 });

@@ -1,6 +1,9 @@
 // The brain's shape and geometry as pure data (step 6b): the places/brain.js level and, from step 6c, the body level both build the
 // brain from this module, so zooming from the body into the brain shows the same object. It makes typed arrays only, no Mesh and no
 // material. 1 unit is 1.2196 cm (HEMI_CM_PER_UNIT).
+// The cortex's smooth shape, the two drawn sulci and the lobe borders (step 6s38) are measured from the atlas volumes (TemplateFlow), 22 Dec 2026:
+// the Harvard-Oxford cortex (desikan-2006, max-probability at 25 %) on MNI152 NLin6 (ciric-2022), the MNI cerebrum's box mapped onto our cortex's
+// box. They are our own reading of the volumes, not quoted from any article's text.
 import * as THREE from 'three';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { makeNoise3 } from './noise.js';
@@ -8,20 +11,37 @@ import { tubeGeometry, smoothPoints } from './tube.js';
 
 // Size (steps 6-0 and 6-0c): an adult cerebrum is 136 to 144 mm wide, 172 to 180 mm long and 118 to 132 mm high (Lancaster et al.
 // 2007, Table I, "cerebral dimensions": Talairach 1988 atlas to ICBM-152 average), so a hemisphere reaches 68 to 72 mm from the
-// midline. The shape is built in the old frame (A0, B0, Cz, C0 with the polylines below, in old units) and stretched: Cz (width,
-// step 6-0), SX (front-back) and SY (top-bottom) (step 6-0c). Built cortex only (no cerebellum, no brainstem): the folds
-// take a little off the smooth shape, so SX and SY are set to give 17.7 cm long (frontal pole to occipital pole) and 12.3 cm high
-// (vertex to the lowest point of the temporal lobe), inside the source's 17.2 to 18.0 and 11.8 to 13.2 cm; 7.0 cm from the midline. With
+// midline. The sulci, the folds, the hippocampus and the stem are written in the old frame (SX front-back, SY top-bottom, step 6-0c);
+// the smooth shape itself is SHAPE below, in built units (step 6s38). Built cortex only (no cerebellum, no brainstem): the folds
+// take a little off the smooth shape, so the constants of SHAPE below are set to give the built cortex the box of kit/body.js BRAIN_UNITS: 17.2 cm long
+// (frontal pole to occipital pole), 12.0 cm high (vertex to the lowest point of the temporal lobe), 6.4 cm from the midline. With
 // the cerebellum and brainstem the whole built brain is about 17.2 x 14.0 cm. The cerebellum's form, size and place (step 6s37) are measured from
 // atlas volumes: see "the cerebellum" below.
 // Step 6s34 (plans/whole-body/6s34-brain-width.md): the width is narrowed from 13.71 cm (xiang-2019's mean) to 12.8 cm, the mean minus about 2 of its
 // SD (4.6 mm), so that the head built round the brain can be as wide as the survey's head (15.43 cm, gordon-2014) with the sourced coverings; Cz 5.7 -> 5.3335.
 // Only the width changes: the length (17.2 cm) and the height (12.0 cm) stay inside xiang's 1 SD. HEMI_CM_PER_UNIT does not change.
 const CZ_OLD = 3.0;
-export const SX = 1.21, SY = 1.27;   // front-back and top-bottom stretch of the old frame
-export const A0 = 6.0, B0 = 3.45, Cz = 5.3335;
-export const A = A0 * SX, B = B0 * SY;   // the smooth hemisphere's half length and half height, in units
-export const C0 = [0, 0.1 * SY, 0];
+export const SX = 1.21, SY = 1.27;   // front-back and top-bottom stretch of the old frame: the sulci, the folds, the hippocampus and the stem are written in it
+export const Cz = 5.3335;   // the width the old frame's z was stretched by (only K below uses it: the hippocampus and the entorhinal patch must not move)
+
+// The smooth hemisphere (step 6s38). The shape is a radius from one middle point, C0, low in the brain, at about the level of the two poles (they are at
+// about 41 % of the height above the temporal lobe's lowest point, the widest level is low too). Across the middle point (x = C0[0]) the cross-section is a
+// superellipse in y and z (half axes bu up, bdf / bdb down in front and behind, c to the side; exponents mu up, md down). From it the surface runs to the
+// frontal pole (af in front of the middle) and the occipital pole (ab behind) along a superellipse in the meridian, with its own exponent in front and
+// behind, above (nt), at the side (ns) and below (nb); the large ones below give the flat undersides of the frontal and occipital lobes. Two soft changes:
+// the temporal lobe, a bulge down and out (hT) in the direction t whose pole, in front, ends steeply (width sf, sharpness pf: the soft notch under the
+// frontal lobe) and whose back runs out (sb); and the medial
+// underside of the back half, lifted (hM, the tentorium's side) so that the cerebellum has room. All smooth (C1): a superellipse's term has no slope on
+// its own axis and the two halves meet with the same cross-section. The constants are fitted to the atlas silhouette (top, bottom, half width at 31
+// values of x), its half widths at 150 points and its medial underside, then the extremes set so that the built (folded) cortex has BRAIN_UNITS' box.
+const SHAPE = {
+  xm: 1.0782, yc: -1.4411,
+  af: 8.3174, ab: 6.0407, bu: 6.0113, bdf: 2.9877, bdb: 2.1093, bw: 1.2609, c: 5.3539,
+  mu: 1.9389, md: 2.8009, ntf: 1.714, nsf: 2.0231, nbf: 2.6194, ntb: 1.6293, nsb: 1.8867, nbb: 3.6079,
+  hT: 0.4312, t: [-0.5334, -0.7752, 0.3356], sf: 0.33, sb: 0.4041, sa: 0.4914,
+  pf: 3.9654, hM: 0.5916, wco: 0.8211, m0: 0.32, m1: 0.4, m2: 0.6674, m4: 0.8444,
+};
+export const C0 = [SHAPE.xm, SHAPE.yc, 0];
 export const K = Cz / CZ_OLD;   // every z inside the hemisphere (hippocampus, entorhinal, cerebellum) and the fold noise's z scale with this
 // The scale (step 6s6): the built cortex was 11.24 units wide (both hemispheres), and a man's brain is 137.1 mm wide (xiang-2019: in vivo MRI of 52 men,
 // the smooth outer surface of the cerebrum, Table 1), so one unit is 137.1 mm / 11.24 units = 12.196 mm. The length (17.2 cm) and the height (12.0 cm) then
@@ -29,14 +49,19 @@ export const K = Cz / CZ_OLD;   // every z inside the hemisphere (hippocampus, e
 // the unit is not rescaled, because that would shorten the brain to under xiang's 1 SD. The same number is BRAIN_CM_PER_UNIT of kit/body.js
 // and VIEWS.brain.unit * 100 of places/layout.js: the brain is the same size at the brain level and inside the body.
 export const HEMI_CM_PER_UNIT = 1.2196;
-export const U_T = new THREE.Vector3(-0.3, -0.85, 0.45).normalize();   // the temporal bulge's direction in the old frame
-
-// polylines in the lateral (x, y) plane, in the old frame (the folds are sampled there), and stretched to the built hemisphere
-const LATERAL_0 = [[-3.0, -0.9], [-1.6, -0.95], [0.1, -0.55], [1.7, 0.1], [3.0, 1.0], [3.8, 1.7]];
-const CENTRAL_0 = [[0.65, 3.35], [0.25, 2.5], [-0.35, 1.5], [-0.95, 0.55]];
-const OCCIP_0 = [[3.5, 3.2], [3.9, 1.0], [4.0, -1.6]];
-const stretch = poly => poly.map(([x, y]) => [x * SX, y * SY]);
-export const LATERAL = stretch(LATERAL_0), CENTRAL = stretch(CENTRAL_0), OCCIP = stretch(OCCIP_0);
+// The sulci and borders in the lateral (x, y) plane, in built units, measured from the atlas volumes (see the top of the file); the _0 versions are the
+// same lines in the old frame, where the folds are sampled. The lateral sulcus runs from the temporal pole back and up to about x 1.8; the central sulcus
+// from the top margin down to just above it; the parieto-occipital sulcus meets the top margin near x 4.75 and the occipital lobe's front border runs
+// from there straight down to the notch at the lower edge near x 3.6.
+export const LATERAL = [[-3.40, -3.39], [-2.24, -1.92], [-1.31, -1.62], [-0.38, -1.03], [0.56, -0.52], [1.80, 0.00]];
+export const CENTRAL = [[1.18, 4.28], [0.56, 3.69], [0.09, 2.95], [-0.22, 2.07], [-0.76, 1.48], [-1.07, 0.59], [-1.15, -0.74]];
+export const OCCIP = [[4.75, 2.80], [3.60, -3.10]];
+const toOld = poly => poly.map(([x, y]) => [x / SX, y / SY]);
+const LATERAL_0 = toOld(LATERAL), CENTRAL_0 = toOld(CENTRAL), OCCIP_0 = toOld(OCCIP);
+// The temporal lobe's upper border: the lateral sulcus, carried a little down and forward to the temporal pole's front, and behind its end back to the
+// middle of the occipital border (the usual line).
+const TEMPORAL_FRONT = -3.6;
+export const TEMPORAL = [[TEMPORAL_FRONT, -3.64], ...LATERAL, [(OCCIP[0][0] + OCCIP[1][0]) / 2, (OCCIP[0][1] + OCCIP[1][1]) / 2]];
 
 export function distToPoly(x, y, poly) {
   let best = 1e9;
@@ -66,23 +91,37 @@ export function polyX(poly, y) {
 }
 
 export function lobeAt(x, y) {
-  if (y < polyY(LATERAL, x) && x < 4.1 * SX && x > -3.9 * SX) return 'temporal';
-  if (x > polyX(OCCIP, y)) return 'occipital';
-  if (x < polyX(CENTRAL, y)) return 'frontal';
+  if (fT(x, y) < 0) return 'temporal';
+  if (fO(x, y) < 0) return 'occipital';
+  if (fF(x, y) < 0) return 'frontal';
   return 'parietal';
 }
 
-// radius of the smooth hemisphere in direction d (no folds). The shape is defined in the old frame; a point at radius R along the
-// built direction d is (R dx / SX, R dy / SY, R dz) there, so the built radius is the old radius along that direction over its length.
+// the temporal bulge's direction and the two directions across it (along x, and the third)
+const T_AXIS = (() => {
+  const t = new THREE.Vector3(...SHAPE.t).normalize();
+  const e1 = new THREE.Vector3(1, 0, 0).addScaledVector(t, -t.x).normalize(), e2 = new THREE.Vector3().crossVectors(t, e1);
+  return [t.toArray(), e1.toArray(), e2.toArray()];
+})();
+const smooth01 = t => { const c = Math.max(0, Math.min(1, t)); return c * c * (3 - 2 * c); };
+
+// radius of the smooth hemisphere from C0 in the unit direction (dx, dy, dz) (no folds); the same on both sides of z = 0
 export function baseRadiusOf(dx, dy, dz) {
-  const ox = dx / SX, oy = dy / SY, m = Math.hypot(ox, oy, dz);
-  const ux = ox / m, uy = oy / m, uz = dz / m, az = Math.abs(uz);
-  let R = 1 / Math.sqrt((ux / A0) ** 2 + (uy / B0) ** 2 + (az / Cz) ** 2);
-  const ang = Math.acos(Math.max(-1, Math.min(1, ux * U_T.x + uy * U_T.y + uz * U_T.z)));
-  R *= 1 + 0.34 * Math.exp(-((ang / 0.58) ** 2));
-  // the frontal pole is blunt, the occipital pole tapers a little
-  R *= 1 - 0.05 * Math.max(0, ux) ** 2 / 4;
-  return R / m;
+  const S = SHAPE, az = Math.abs(dz), r = Math.hypot(dy, az);
+  const s = r > 1e-9 ? dy / r : 0, co = r > 1e-9 ? az / r : 1;   // the angle round the x axis: sine up, cosine to the side
+  const tent = s < 0 ? S.hM * Math.exp(-((co / S.wco) ** 2)) * smooth01(-2 * s) * smooth01((dx - S.m0) / S.m1) * (1 - S.m4 * smooth01((dx - S.m2) / 0.3)) : 0;
+  const b = s > 0 ? S.bu : (S.bdf + (S.bdb - S.bdf) * smooth01((dx + S.bw) / (2 * S.bw))) * (1 - tent), m = s > 0 ? S.mu : S.md;
+  const rho = Math.pow(Math.pow(co / S.c, m) + Math.pow(Math.abs(s) / b, m), -1 / m);   // the cross-section's radius
+  const front = dx < 0, a = front ? S.af : S.ab, ns = front ? S.nsf : S.nsb, nv = s > 0 ? (front ? S.ntf : S.ntb) : (front ? S.nbf : S.nbb), n = ns + (nv - ns) * s * s;
+  let R = Math.pow(Math.pow(Math.abs(dx) / a, n) + Math.pow(r / rho, n), -1 / n);
+  // the temporal lobe
+  const [t, e1, e2] = T_AXIS, u = dx * e1[0] + dy * e1[1] + az * e1[2], v = dx * e2[0] + dy * e2[1] + az * e2[2], h = u * u + v * v;
+  if (h > 1e-12) {
+    const ang = Math.acos(Math.max(-1, Math.min(1, dx * t[0] + dy * t[1] + az * t[2]))), su = u < 0 ? S.sf : S.sb;
+    const p = 2 + (S.pf - 2) * smooth01(-u / Math.sqrt(h));   // toward the front the bulge ends more sharply (the temporal pole), with the soft notch under the frontal lobe
+    R *= 1 + S.hT * Math.exp(-Math.pow((ang * ang) * (u * u / (su * su) + v * v / (S.sa * S.sa)) / h, p / 2));
+  } else if (dx * t[0] + dy * t[1] + az * t[2] > 0) R *= 1 + S.hT;
+  return R;
 }
 
 // Colours (step brain-realism). A fresh brain's cortex is one colour all over, a pinkish grey-beige; the folds carry the look: the
@@ -153,7 +192,7 @@ export function cortexSag(subdivision, n = 200) {
 }
 
 // Signed border functions of (x, y), negative inside the lobe; lobeAt tries the lobes in this order (temporal, occipital, frontal, rest).
-export const fT = (x, y) => Math.max(y - polyY(LATERAL, x), x - 4.1 * SX, -3.9 * SX - x);
+export const fT = (x, y) => Math.max(y - polyY(TEMPORAL, x), x - polyX(OCCIP, y), TEMPORAL_FRONT - x);
 export const fO = (x, y) => polyX(OCCIP, y) - x;
 export const fF = (x, y) => x - polyX(CENTRAL, y);
 const CLIPS = [['temporal', fT], ['occipital', fO], ['frontal', fF]];
@@ -286,7 +325,6 @@ function byAngle(pts) {
     return P[lo][1] + (P[hi][1] - P[lo][1]) * (x - P[lo][0]) / (P[hi][0] - P[lo][0]);
   };
 }
-const smooth01 = t => { const c = Math.max(0, Math.min(1, t)); return c * c * (3 - 2 * c); };
 const softMin = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * 0.25; };
 
 // The lowest y of the smooth cerebrum above the point (x, z): the underside of the occipital and temporal lobes, the tentorium's side of them.
@@ -451,10 +489,10 @@ export function brainGeometry({ detail = 'high' } = {}) {
   let g = cortexSphere(D.cortex);   // finer than before: the wider hemisphere stretches the triangles and the lobe borders would show teeth
   const P = g.attributes.position, n = P.count;
   const colorShade = new Float32Array(n);   // the fold value for cortexTone
-  for (let i = 0; i < n; i++) {
-    let dx = P.getX(i), dy = P.getY(i), dz = P.getZ(i);
+  // the folded surface's radius from C0 in a unit direction: the smooth one less the folds and the grooves (returns both)
+  const folded = (dx, dy, dz) => {
     const R = baseRadius(dx, dy, dz);
-    let x = C0[0] + dx * R, y = C0[1] + dy * R, z = C0[2] + dz * R;
+    const x = C0[0] + dx * R, y = C0[1] + dy * R, z = C0[2] + dz * R;
     const xo = x / SX, yo = y / SY, zn = z / K;   // the folds are sampled in the old frame, so gyri and sulci keep their proportions on the bigger hemisphere
     // folds: narrow valleys (sulci) between broad ridges (gyri)
     const r1 = noise.ridged(xo * 0.62 + 3, yo * 0.62, zn * 0.62, 2), r2 = noise.ridged(xo * 1.5, yo * 1.5 + 5, zn * 1.5, 2);
@@ -465,10 +503,20 @@ export function brainGeometry({ detail = 'high' } = {}) {
     depth += 0.42 * Math.exp(-((distToPoly(xo, yo, CENTRAL_0) / 0.14) ** 2)) * lat;
     // the parieto-occipital notch (6-0d): deepest where the border crosses the top margin (zn 0), gone by about zn 1; the medial face is a flat cut, so only the notch shows
     depth += 0.35 * Math.exp(-((zn / 0.6) ** 2)) * Math.exp(-((distToPoly(xo, yo, OCCIP_0) / 0.14) ** 2));
-    const k = (R - depth) / R;
-    x = C0[0] + dx * R * k; y = C0[1] + dy * R * k; z = C0[2] + dz * R * k;
-    // flat medial face
-    if (z < 0.02) { z = 0; }
+    return { r: R - depth, depth, xo, yo, zn };
+  };
+  for (let i = 0; i < n; i++) {
+    let dx = P.getX(i), dy = P.getY(i), dz = P.getZ(i);
+    const { r, depth, xo, yo, zn } = folded(dx, dy, dz);
+    let x = C0[0] + dx * r, y = C0[1] + dy * r, z = C0[2] + dz * r;
+    // the flat medial face: the half of the sphere behind the midline is laid out as a disc on z = 0 inside the section there (its rim
+    // is the surface's own edge), so that the face never hangs outside the section where the surface above or below it bulges out
+    const q = Math.hypot(dx, dy);
+    if (z < 0.02) {
+      z = 0;
+      if (dz < 0 && q > 1e-9) { const rim = folded(dx / q, dy / q, 0).r * q; x = C0[0] + dx / q * rim; y = C0[1] + dy / q * rim; }
+      else if (dz < 0) { x = C0[0]; y = C0[1]; }
+    }
     P.setXYZ(i, x, y, z);
     // fold value for the colour: the sulci dark, the open surface in the middle, the crowns light (the unfolded part of the surface is a crown),
     // and a faint, broad mottle (the existing noise, low frequency) so the surface is not one flat tone
