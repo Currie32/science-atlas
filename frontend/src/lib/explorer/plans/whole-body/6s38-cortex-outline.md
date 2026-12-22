@@ -80,3 +80,6 @@ The front bottom (x under -3.5) is the frontal lobe's underside; at x -3.4 the t
 
 ## Rules
 The brief rules (the explorer-step agent type has them). Effort: high. Port 5233. Heavy jobs through the lock; no npm install; nothing in /tmp (TMPDIR=/home/user/science-atlas/.claude/worktrees/checks/chrome-tmp, `CHROME=/usr/bin/google-chrome`); stage named paths; `git -c core.hooksPath=/dev/null commit`. Commit after every working part and push the branch (`git push -u origin cd-6s38`). Don't merge into main, push main or deploy; do not move the tracker. Stop every server and Chrome you start (by its own PID) before you report.
+
+## Result (coordinator, 22 Dec 2026, merged with 6s39)
+Done. The smooth cortex follows the atlas's silhouette within 0.35 units at ten values of x; the frontal pole at 37.4 % and the occipital at 40.7 % of the height (were 55 and 57; atlas 41); the box unchanged; the sulci and borders at the measured lines; the hippocampus did not move. Changes from the plan, accepted: the medial face is a disc inside the midline section (it hung under the lifted underside); the border test measures coverage, not length (the border now runs back and forth over folds); the cuts may add 4.5 % (high) and 12 % (low) of triangles. Still: see `realism-loop.md`, "Head", and `docs/LOOSE-ENDS.md`.

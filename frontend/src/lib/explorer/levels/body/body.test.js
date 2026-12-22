@@ -273,9 +273,9 @@ describe('Body: the eyes (6s26)', () => {
     }
     expect(covered / behind, 'the back of the globe is inside the head').toBe(1);
     expect(shown / front, 'the pupil and the middle of the iris are in the open (not inside the skin)').toBeGreaterThan(0.95);
-    // no brain vertex inside the eyeball
-    const b = box3(left); b.expandByScalar(0.1); let inside = 0; for (const v of brainVerts) if (b.containsPoint(new THREE.Vector3(...v))) inside++;
-    expect(inside, 'brain vertices in the eyeball\'s box').toBe(0);
+    // no brain vertex inside the eyeball (its ellipsoid and 0.1 cm: 6s39, was its bounding box, whose corners are 2.2 cm from the middle and reach past the globe: one vertex of the new cortex's underside, 6s38, is in a corner of the box but 1.89 cm from the middle)
+    const e = EYE.r.map(r => r + 0.1); let inside = 0; for (const v of brainVerts) if (Math.hypot((v[0] - EYE.c[0]) / e[0], (v[1] - EYE.c[1]) / e[1], (Math.abs(v[2]) - EYE.c[2]) / e[2]) < 1) inside++;
+    expect(inside, 'brain vertices inside the eyeball').toBe(0);
   });
   it('the eyeball is the sourced size and its geometry is the kit\'s: the globe is 24.2 mm across (bekerman-2014), the cornea 11.77 mm (rufer-2005); the parts file names the sources; the package, eyes included, is under 400 KB', () => {
     const b = box3(left); expect(Math.abs((b.max.z - b.min.z) - 2.42)).toBeLessThan(0.03); expect(Math.abs((b.max.y - b.min.y) - 2.37)).toBeLessThan(0.03);
