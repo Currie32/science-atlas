@@ -1,16 +1,16 @@
 // Level 1: a stylised left hemisphere, seen from the left (front of the brain on the left of
 // the screen). Everything is generated from code: a deformed sphere with ridged-noise folds,
 // explicit lateral and central sulci, a cerebellum with folia and a brainstem. The hippocampus
-// shows through the translucent temporal lobe. 1 unit is 1.2196 cm.
+// (the hippocampus level's own solid) shows through a soft see-through part of the temporal lobe. 1 unit is 1.2196 cm.
 import * as THREE from 'three';
 import { register } from '../registry.js';
 import { phys } from '../kit/materials.js';
 import { VIEWS, anchorFor } from './layout.js';
 import { bodyFrame, brainAnchor } from '../kit/body.js';
-import { brainGeometry, CEREBELLUM_AT, ENTORHINAL_SCALE, ENTORHINAL_AT, CEREBELLUM_COLOUR, BRAINSTEM_COLOUR, GROOVE_COLOUR } from '../kit/brain.js';
+import { brainGeometry, withTemporalAlpha, CEREBELLUM_AT, CEREBELLUM_COLOUR, BRAINSTEM_COLOUR, GROOVE_COLOUR } from '../kit/brain.js';
 
 // the shape constants and helpers live in kit/brain.js (step 6b); these are kept for the tests and other places
-export { HEMI_CM_PER_UNIT, HIP_CTRL, insideSmooth, lobeAt } from '../kit/brain.js';
+export { HEMI_CM_PER_UNIT, HIPPO, insideSmooth, lobeAt } from '../kit/brain.js';
 
 // BufferGeometry from the kit's plain data
 function geo(d) {
@@ -18,7 +18,7 @@ function geo(d) {
   g.setAttribute('position', new THREE.BufferAttribute(d.position, 3));
   g.setAttribute('normal', new THREE.BufferAttribute(d.normal, 3));
   if (d.uv) g.setAttribute('uv', new THREE.BufferAttribute(d.uv, 2));
-  if (d.color) g.setAttribute('color', new THREE.BufferAttribute(d.color, 3));
+  if (d.color) g.setAttribute('color', new THREE.BufferAttribute(d.color, d.color.length / (d.position.length / 3)));
   if (d.index) g.setIndex(new THREE.BufferAttribute(d.index, 1));
   return g;
 }
@@ -28,13 +28,15 @@ function build() {
   const root = new THREE.Group();
   const parts = [];
 
-  // ---- cortex: four lobes (the temporal one translucent, so the hippocampus shows through) ----
+  // ---- cortex: four lobes (the temporal one see-through, softly, over the hippocampus: kit/brain.js temporalAlpha) ----
   const lobeMeshes = {};
   for (const name of ['frontal', 'parietal', 'temporal', 'occipital']) {
     const translucent = name === 'temporal';
-    const mat = phys(0xffffff, { r: 0.62, cc: 0.15, sh: 0.2, op: translucent ? 0.36 : 1, side: THREE.FrontSide });
+    const mat = phys(0xffffff, { r: 0.62, cc: 0.15, sh: 0.2, side: THREE.DoubleSide });   // both sides: the window looks onto the inside of the medial face
     mat.vertexColors = true;
-    const m = new THREE.Mesh(geo(D.lobes[name]), mat);
+    if (translucent) mat.transparent = true;   // the alpha is in the vertex colours: 1 at its borders with the other lobes, and on the medial face
+    const lobe = D.lobes[name];
+    const m = new THREE.Mesh(geo(translucent ? { ...lobe, color: withTemporalAlpha(lobe.position, lobe.color) } : lobe), mat);
     if (translucent) m.renderOrder = 2;
     root.add(m);
     lobeMeshes[name] = m;
@@ -48,15 +50,20 @@ function build() {
   cere.position.set(...CEREBELLUM_AT);
   root.add(cere);
 
-  const stem = new THREE.Mesh(geo(D.brainstem), phys(BRAINSTEM_COLOUR, { r: 0.6, cc: 0.1, sh: 0.2 }));
+  const stemMat = phys(BRAINSTEM_COLOUR, { r: 0.6, cc: 0.1, sh: 0.2 });
+  stemMat.vertexColors = true;   // they only darken the colour in the grooves and fibres (kit/brain.js brainstemData)
+  const stem = new THREE.Mesh(geo(D.brainstem), stemMat);
   root.add(stem);
 
-  const hipo = new THREE.Mesh(geo(D.hippocampus), phys(0xd9482a, { r: 0.45, cc: 0.3, sh: 0, em: 0x7a2208, ei: 0.5 }));
+  // the hippocampus level's own colours (in the vertex colours) and its moist sheen
+  const hipMat = phys(0xffffff, { r: 0.46, cc: 0.62 });
+  hipMat.vertexColors = true; hipMat.clearcoatRoughness = 0.28;
+  const hipo = new THREE.Mesh(geo(D.hippocampus), hipMat);
   root.add(hipo);
 
-  const ento = new THREE.Mesh(geo(D.entorhinal), phys(0x2f9c8c, { r: 0.45, cc: 0.4, sh: 0, em: 0x0a3b34, ei: 0.25 }));
-  ento.scale.set(...ENTORHINAL_SCALE);
-  ento.position.set(...ENTORHINAL_AT);
+  const entoMat = phys(0xffffff, { r: 0.55, cc: 0.2 });
+  entoMat.vertexColors = true;
+  const ento = new THREE.Mesh(geo(D.entorhinal), entoMat);
   root.add(ento);
 
   const T = {
@@ -65,11 +72,11 @@ function build() {
   parts.push(
     { id: 'frontal', name: 'Frontal lobe', body: 'neocortex', text: 'The frontal lobe handles planning, decisions, movement and, usually on the left side, speech production. It is the largest lobe.', objects: [lobeMeshes.frontal] },
     { id: 'parietal', name: 'Parietal lobe', body: 'neocortex', text: 'The parietal lobe processes touch and the position of the body, and builds our sense of space. It sits behind the central sulcus.', objects: [lobeMeshes.parietal] },
-    { id: 'temporal', name: 'Temporal lobe', body: 'neocortex', text: 'The temporal lobe handles hearing, understanding language and memory. The hippocampus and the entorhinal cortex lie in its inner (medial) part, shown here through the translucent surface.', objects: [lobeMeshes.temporal] },
+    { id: 'temporal', name: 'Temporal lobe', body: 'neocortex', text: 'The temporal lobe handles hearing, understanding language and memory. The hippocampus and the entorhinal cortex lie in its inner (medial) part, shown here through a see-through part of its surface.', objects: [lobeMeshes.temporal] },
     { id: 'occipital', name: 'Occipital lobe', body: 'neocortex', text: 'The occipital lobe holds the visual cortex, at the back of the brain.', objects: [lobeMeshes.occipital] },
     { id: 'cerebellum', name: 'Cerebellum', text: 'The cerebellum coordinates movement and balance. It holds roughly four fifths of all the neurons in the brain, packed into fine folds (folia).', objects: [cere] },
     { id: 'brainstem', name: 'Brainstem', text: 'The brainstem (midbrain, pons and medulla) joins the brain to the spinal cord. It controls breathing, heart rate and alertness.', objects: [stem] },
-    { id: 'hippocampus', name: 'Hippocampus', body: 'hippocampus', text: 'The hippocampus forms new memories. It is a curved structure about 5 cm long, deep in the medial temporal lobe, and one of the first regions affected in Alzheimer\'s disease. Zoom in.', objects: [hipo], sources: [{ cite: 'Amaral & Witter, Neuroscience, 1989', note: 'The three-dimensional organization of the hippocampal formation' }] },
+    { id: 'hippocampus', name: 'Hippocampus', body: 'hippocampus', text: 'The hippocampus forms new memories. It is a curved structure about 4 to 4.5 cm long, deep in the medial temporal lobe, and one of the first regions affected in Alzheimer\'s disease. Zoom in.', objects: [hipo], sources: [{ cite: 'Amaral & Witter, Neuroscience, 1989', note: 'The three-dimensional organization of the hippocampal formation' }] },
     { id: 'entorhinal', name: 'Entorhinal cortex', body: 'entorhinal', text: 'The entorhinal cortex is the gateway between the cortex and the hippocampus. It is among the first places where Alzheimer\'s tau tangles appear. Its size and exact outline here are schematic.', objects: [ento], sources: [{ cite: 'Braak & Braak, Acta Neuropathologica, 1991', note: 'Neuropathological staging of Alzheimer-related changes' }] },
     { id: 'lateral-sulcus', name: 'Lateral sulcus', text: 'The lateral sulcus (Sylvian fissure) is the deep groove that separates the temporal lobe from the frontal and parietal lobes.', objects: [latLine] },
     { id: 'central-sulcus', name: 'Central sulcus', text: 'The central sulcus is the groove between the frontal lobe (movement, in front) and the parietal lobe (touch, behind).', objects: [cenLine] },
@@ -81,11 +88,11 @@ register({
   id: 'brain', name: 'Brain', body: 'brain', parent: 'body',
   anchor: anchorFor('body', 'brain', brainAnchor(bodyFrame())),   // the brain level's origin in the body's cm (step 6c2; body.test.js: the brain coincides)
   text: 'The human brain weighs about 1.3 kg. This is a stylised left hemisphere seen from the left, with the front on the left. The folds are generated by our code, not scanned from a person. Zoom into the gold marker to reach the hippocampus.',
-  what: 'a stylised left hemisphere seen from the left, with the front of the brain on the left. The four lobes are drawn in one colour, as in life, with a thin line along the lateral and central grooves; click a lobe to see all of it. The cerebellum and brainstem sit below. The hippocampus is deep inside the temporal lobe, shown through its translucent surface.',
-  legend: { title: 'Colours', items: [['#cdb3a6', 'cortex (the four lobes, one colour: click one to see it)'], ['#b39d90', 'cerebellum'], ['#e2d2bb', 'brainstem'], ['#d9482a', 'hippocampus']] },
+  what: 'a stylised left hemisphere seen from the left, with the front of the brain on the left. The four lobes are drawn in one colour, as in life, with a thin line along the lateral and central grooves; click a lobe to see all of it. The cerebellum and brainstem sit below. The hippocampus is deep inside the temporal lobe, seen through a see-through part of its surface, with the entorhinal cortex in front of and below it.',
+  legend: { title: 'Colours', items: [['#cdb3a6', 'cortex (the four lobes, one colour: click one to see it)'], ['#b39d90', 'cerebellum'], ['#e2d2bb', 'brainstem'], ['#f0e8d8', 'hippocampus (cream, pinkish grey underneath)'], ['#bf958a', 'entorhinal cortex']] },
   labels: [
     { part: 'frontal', text: 'frontal lobe: planning, movement', side: -1, up: -1 }, { part: 'parietal', text: 'parietal lobe: touch, space', side: 1, up: -1 },
-    { part: 'occipital', text: 'occipital lobe: vision', side: 1, up: -1 }, { part: 'temporal', text: 'temporal lobe: hearing, language\n(the hippocampus, red, lies inside it)', side: -1, up: 1 },
+    { part: 'occipital', text: 'occipital lobe: vision', side: 1, up: -1 }, { part: 'temporal', text: 'temporal lobe: hearing, language\n(the hippocampus, cream, lies inside it)', side: -1, up: 1 },
     { part: 'cerebellum', text: 'cerebellum: balance', side: 1, up: 1 }, { part: 'brainstem', text: 'brainstem', side: 1, up: 1 },
   ],
   span: VIEWS.brain.span,

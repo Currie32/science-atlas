@@ -8,11 +8,13 @@ import * as THREE from 'three';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { makeNoise3 } from './noise.js';
 import { tubeGeometry, smoothPoints } from './tube.js';
+import { buildOrgan, buildFimbria } from './hippoOrgan.js';
+import { UNIT as ORGAN_UNIT } from './hippoSection.js';
 
 // Size (steps 6-0 and 6-0c): an adult cerebrum is 136 to 144 mm wide, 172 to 180 mm long and 118 to 132 mm high (Lancaster et al.
 // 2007, Table I, "cerebral dimensions": Talairach 1988 atlas to ICBM-152 average), so a hemisphere reaches 68 to 72 mm from the
-// midline. The sulci, the folds, the hippocampus and the stem are written in the old frame (SX front-back, SY top-bottom, step 6-0c);
-// the smooth shape itself is SHAPE below, in built units (step 6s38). Built cortex only (no cerebellum, no brainstem): the folds
+// midline. The sulci and the folds are written in the old frame (SX front-back, SY top-bottom, step 6-0c);
+// the smooth shape itself is SHAPE below, in built units (step 6s38). The hippocampus is the hippocampus level's own solid (HIPPO below, step 6s40). Built cortex only (no cerebellum, no brainstem): the folds
 // take a little off the smooth shape, so the constants of SHAPE below are set to give the built cortex the box of kit/body.js BRAIN_UNITS: 17.2 cm long
 // (frontal pole to occipital pole), 12.0 cm high (vertex to the lowest point of the temporal lobe), 6.4 cm from the midline. With
 // the cerebellum and brainstem the whole built brain is about 17.2 x 14.0 cm. The cerebellum's form, size and place (step 6s37) are measured from
@@ -21,8 +23,8 @@ import { tubeGeometry, smoothPoints } from './tube.js';
 // SD (4.6 mm), so that the head built round the brain can be as wide as the survey's head (15.43 cm, gordon-2014) with the sourced coverings; Cz 5.7 -> 5.3335.
 // Only the width changes: the length (17.2 cm) and the height (12.0 cm) stay inside xiang's 1 SD. HEMI_CM_PER_UNIT does not change.
 const CZ_OLD = 3.0;
-export const SX = 1.21, SY = 1.27;   // front-back and top-bottom stretch of the old frame: the sulci, the folds, the hippocampus and the stem are written in it
-export const Cz = 5.3335;   // the width the old frame's z was stretched by (only K below uses it: the hippocampus and the entorhinal patch must not move)
+export const SX = 1.21, SY = 1.27;   // front-back and top-bottom stretch of the old frame: the sulci and the folds are written in it
+export const Cz = 5.3335;   // the width the old frame's z was stretched by (only K below uses it: the fold noise must not move)
 
 // The smooth hemisphere (step 6s38). The shape is a radius from one middle point, C0, low in the brain, at about the level of the two poles (they are at
 // about 41 % of the height above the temporal lobe's lowest point, the widest level is low too). Across the middle point (x = C0[0]) the cross-section is a
@@ -42,7 +44,7 @@ const SHAPE = {
   pf: 3.9654, hM: 0.5916, wco: 0.8211, m0: 0.32, m1: 0.4, m2: 0.6674, m4: 0.8444,
 };
 export const C0 = [SHAPE.xm, SHAPE.yc, 0];
-export const K = Cz / CZ_OLD;   // every z inside the hemisphere (hippocampus, entorhinal, cerebellum) and the fold noise's z scale with this
+export const K = Cz / CZ_OLD;   // the fold noise's z scales with this
 // The scale (step 6s6): the built cortex was 11.24 units wide (both hemispheres), and a man's brain is 137.1 mm wide (xiang-2019: in vivo MRI of 52 men,
 // the smooth outer surface of the cerebrum, Table 1), so one unit is 137.1 mm / 11.24 units = 12.196 mm. The length (17.2 cm) and the height (12.0 cm) then
 // come out within one standard deviation of the same table's 178 +- 7 mm and 119.5 +- 4.7 mm. Since 6s34 the cortex is 10.50 units (12.8 cm) wide at the same unit (see Cz above);
@@ -126,16 +128,33 @@ export function baseRadiusOf(dx, dy, dz) {
 
 // Colours (step brain-realism). A fresh brain's cortex is one colour all over, a pinkish grey-beige; the folds carry the look: the
 // crowns of the gyri are a little lighter, the sulci deeper and more grey-brown. The four lobes share it (told apart by their
-// borders and, when picked, by the highlight). The cerebellum is a little darker and greyer; the brainstem a paler, creamier beige
+// borders and, when picked, by the highlight). The cerebellum is a little darker and greyer; the brainstem a paler, creamier beige (its vertex colours only darken it in the grooves)
 // (white matter shows on its surface). places/brain.js and levels/body/runtime.js use these same constants.
 export const CORTEX_COLOUR = { crown: 0xdac4b8, mid: 0xcdb3a6, sulcus: 0x7d6256 };
 export const CEREBELLUM_COLOUR = 0xb39d90;
 export const BRAINSTEM_COLOUR = 0xe2d2bb;
 export const GROOVE_COLOUR = 0x5a423c;   // the lateral and central sulcus lines: dark grooves
 
-// the hippocampus tube's control points (x, y stretched with SX and SY; z scaled with the hemisphere)
-export const HIP_CTRL = [[-1.7, -1.55, 1.15], [-0.5, -2.0, 1.2], [0.9, -1.95, 1.15], [2.2, -1.45, 1.05], [3.1, -0.55, 0.9], [3.35, 0.7, 0.75], [3.0, 1.75, 0.6]]
-  .map(([x, y, z]) => [x * SX, y * SY, z * K]);
+// ---- the hippocampus (step 6s40) ----
+// It is the hippocampus level's own solid (kit/hippoOrgan.js, its section kit/hippoSection.js), so zooming from the brain into it shows the same
+// object, at its true size (4.26 cm along its curved axis, 3.5 units here). Where it lies is measured from the atlas volumes (TemplateFlow),
+// 22 Dec 2026: the Harvard-Oxford subcortical atlas (max-probability at 25 and 50 %) on MNI152 NLin6 (ciric-2022), mapped onto our cortex's box as the
+// cortex is (see the top of the file): the head low and in front (x -1, y -3.6), the tail up and behind (x 1.9, y -1.5), 1.4 to 2.8 units from the
+// midline. It was fitted as a rigid body: its own frame has the tail at +z, up +y and the medial side +x, so it is turned a quarter turn about y (organ
+// +z to the back, +x to the midline), then tilted `pitch` radians (tail up) about z and turned `yaw` about y (head a little to the midline); no roll
+// (the data do not fix it: the section stays upright). `origin` is the organ's (0, 0, 0), in brain units: the hippocampus level's anchor.
+export const HIPPO = { scale: ORGAN_UNIT * 100 / HEMI_CM_PER_UNIT, pitch: 0.52, yaw: -0.04, origin: [0.7, -2.48, 1.84] };
+// a direction of the organ's frame turned into the brain's (no scale, no move)
+function turned(x, y, z) {
+  const c = Math.cos(HIPPO.pitch), s = Math.sin(HIPPO.pitch), cy = Math.cos(HIPPO.yaw), sy = Math.sin(HIPPO.yaw);
+  const bx = z * c - y * s, by = z * s + y * c, bz = -x;
+  return [bx * cy + bz * sy, by, -bx * sy + bz * cy];
+}
+// a point of the organ (its units, 1.2 mm) in brain units
+export function hippoToBrain(x, y, z) {
+  const [a, b, c] = turned(x, y, z), k = HIPPO.scale;
+  return [HIPPO.origin[0] + a * k, HIPPO.origin[1] + b * k, HIPPO.origin[2] + c * k];
+}
 // is a point inside the smooth (unfolded) hemisphere?
 export function insideSmooth(x, y, z) {
   const dx = x - C0[0], dy = y - C0[1], dz = z - C0[2], l = Math.hypot(dx, dy, dz);
@@ -145,8 +164,8 @@ export function insideSmooth(x, y, z) {
 // How finely each part is built. 'high' is the brain level's own mesh. 'low' is for the body level (1 body unit = 1 cm, so 1 mm is
 // 0.08 brain units): the cortex outline is held within 1 mm by the subdivision chosen below (see kit/brain.test.js, which measures it).
 const DETAIL = {
-  high: { cortex: 68, groove: [40, 6], cere: [100, 128], folia: { spacing: 0.36, depth: 0.085 }, stem: [40, 20], hip: [60, 22], ento: [28, 20] },
-  low: { cortex: 24, groove: [20, 5], cere: [44, 52], folia: { spacing: 0.72, depth: 0.07 }, stem: [20, 12], hip: [30, 12], ento: [16, 12] },
+  high: { cortex: 68, groove: [40, 6], cere: [100, 128], folia: { spacing: 0.36, depth: 0.085 }, stem: [150, 112, 0.0065], hip: { organ: { ringStep: 4, pointStep: 2 }, fimbria: { ringStep: 4, angleStep: 2 } }, ento: [20, 40] },
+  low: { cortex: 24, groove: [20, 5], cere: [44, 52], folia: { spacing: 0.72, depth: 0.07 }, stem: [34, 30, 0], hip: { organ: { ringStep: 14, pointStep: 5 }, fimbria: { ringStep: 16, angleStep: 4 } }, ento: [7, 16] },
 };
 
 // the plain data of a BufferGeometry
@@ -478,6 +497,218 @@ function cerebellumData(D, noise) {
   return out;
 }
 
+// The hippocampus: the organ's solid and its fimbria with the drawn start of the crus of the fornix, as one surface in brain units, in the hippocampus
+// level's own vertex colours (cream alveus, pinkish grey dentate and parahippocampal side; the fimbria its white).
+function hippocampusData(D) {
+  const off = { clone: () => undefined };   // (the generator wants materials for its meshes; with a detail parameter it makes none)
+  const organ = buildOrgan(off, off, D.hip.organ), fim = buildFimbria(organ, off, D.hip.fimbria);
+  const parts = [organ.surface, fim.surface], nv = parts.reduce((n, p) => n + p.position.length / 3, 0), ni = parts.reduce((n, p) => n + p.index.length, 0);
+  const position = new Float32Array(nv * 3), color = new Float32Array(nv * 3), index = new Uint32Array(ni), white = new THREE.Color(0xf2ece0);
+  let v = 0, f = 0;
+  for (const p of parts) {
+    const n = p.position.length / 3;
+    for (let i = 0; i < n; i++) {
+      position.set(hippoToBrain(p.position[i * 3], p.position[i * 3 + 1], p.position[i * 3 + 2]), (v + i) * 3);
+      color.set(p.color ? p.color.subarray(i * 3, i * 3 + 3) : white.toArray(), (v + i) * 3);
+    }
+    for (let i = 0; i < p.index.length; i++) index[f + i] = p.index[i] + v;
+    v += n; f += p.index.length;
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(position, 3));
+  g.setAttribute('color', new THREE.BufferAttribute(color, 3));
+  g.setIndex(new THREE.BufferAttribute(index, 1));
+  g.computeVertexNormals();
+  const out = data(g);
+  g.dispose();
+  return out;
+}
+
+// ---- the entorhinal cortex (step 6s40) ----
+// A soft patch of cortex on the medial and under side of the front of the parahippocampal gyrus, below, in front of and medial to the hippocampus's
+// head, which lies on it. Its place is the anterior parahippocampal gyrus of the cortical atlas (Harvard-Oxford, 25 % max-probability, TemplateFlow,
+// 22 Dec 2026, mapped as above): x -1.6 to 0.5, y -4.7 to -3.0, z 0.7 to 2.5. Its exact outline and thickness are schematic. It is a curved cushion:
+// round an axis along x above and lateral to it (the gyrus), from its medial side (angle 180 degrees) to under it (270), thick in the middle and thinning
+// to nothing at an irregular rim, with small warts on its outer face. Plain data, in brain units.
+export const ENTORHINAL_AT = [-0.55, -3.77, 1.6];   // the middle of the patch (for the labels and tests)
+const ENTO = { x: -0.55, halfX: 1.05, y: -2.97, z: 2.3, r: 1.25, from: 180, to: 268, thick: 0.62 };
+function entorhinalData(D, noise) {
+  const [rings, around] = D.ento, deg = Math.PI / 180;
+  const n = 1 + rings * around, position = new Float32Array((2 * n - around) * 3), color = new Float32Array((2 * n - around) * 3);
+  const tone = new THREE.Color(), base = new THREE.Color(0xc0998b), dark = new THREE.Color(0x93695c);
+  // the point of the disc (rho 0..1, phi) on the outer (side 1) or inner (side -1) face
+  const put = (k, rho, phi, side) => {
+    const wob = 1 + 0.24 * noise(Math.cos(phi) * 1.7 + 3, Math.sin(phi) * 1.7, 11) * rho, u = rho * wob * Math.cos(phi), w = rho * wob * Math.sin(phi);
+    const x = ENTO.x + ENTO.halfX * u, a = ((ENTO.from + ENTO.to) / 2 + w * (ENTO.to - ENTO.from) / 2) * deg;
+    // the outer face: shallow grooves and the small warts of the entorhinal surface (none on the inner face, which lies on the gyrus)
+    const groove = side > 0 ? Math.pow(noise.ridged(x * 1.7 + 5, a * ENTO.r * 1.7, 4.2, 2), 3) : 0, wart = side > 0 ? noise.fbm(x * 5 + 1, a * ENTO.r * 5, 2.5, 2) : 0;
+    const h = ENTO.thick * Math.sqrt(Math.max(0, 1 - rho ** 3)) * (0.6 + 0.4 * (1 - u * u)) + (0.07 * wart - 0.2 * groove) * (1 - rho * rho), r = ENTO.r + side * h / 2;
+    position.set([x, ENTO.y + r * Math.sin(a), ENTO.z + r * Math.cos(a)], k * 3);
+    tone.copy(base).lerp(dark, Math.min(1, groove * 1.1)).multiplyScalar(0.95 + 0.1 * noise.fbm(x * 3, a * 4, 7.5, 2) + 0.06 * wart);
+    color.set(tone.toArray(), k * 3);
+  };
+  // the outer face (vertices 0..n-1), then the inner one without the rim, which the two share
+  const at = (side, i, j) => (i === 0 ? (side > 0 ? 0 : n) : side > 0 || i === rings ? 1 + (i - 1) * around + j : n + 1 + (i - 1) * around + j);
+  for (const side of [1, -1]) {
+    put(side > 0 ? 0 : n, 0, 0, side);
+    for (let i = 1; i <= rings; i++) for (let j = 0; j < around; j++) if (side > 0 || i < rings) put(at(side, i, j), i / rings, (j / around) * Math.PI * 2, side);
+  }
+  const index = [];
+  for (const side of [1, -1]) for (let j = 0; j < around; j++) {
+    const k = (j + 1) % around, face = (a, b, c) => (side > 0 ? index.push(a, b, c) : index.push(a, c, b));
+    face(at(side, 0, 0), at(side, 1, j), at(side, 1, k));
+    for (let i = 1; i < rings; i++) { face(at(side, i, j), at(side, i + 1, j), at(side, i + 1, k)); face(at(side, i, j), at(side, i + 1, k), at(side, i, k)); }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(position, 3));
+  g.setAttribute('color', new THREE.BufferAttribute(color, 3));
+  g.setIndex(index);
+  g.computeVertexNormals();
+  const out = data(g);
+  g.dispose();
+  return out;
+}
+
+// ---- the see-through part of the temporal lobe (step 6s40) ----
+// The lobe is opaque where it meets the other lobes (the same colour and no edge) and fades smoothly to TEMPORAL_LOW over the hippocampus and the
+// entorhinal cortex, as seen from the side (x, y): one rule for the brain level and the body level's brain. The fade is TEMPORAL_FADE wide.
+export const TEMPORAL_LOW = 0.3;
+const TEMPORAL_FADE = 1.1, WINDOW_CORE_R = 0.6, BORDER_FADE = 0.9;
+// the middle lines of the two structures in (x, y): the hippocampus head to tail, and the entorhinal patch
+const WINDOW_CORES = [[[-0.8, -3.45], [0.1, -3.05], [0.75, -2.65], [1.35, -2.2], [1.6, -1.65]], [[-1.2, -3.95], [-0.5, -4.05], [0.2, -3.85]]];
+export function temporalAlpha(x, y) {
+  const d = Math.min(...WINDOW_CORES.map(c => distToPoly(x, y, c)));
+  // how far inside the lobe's border with the other lobes (the lateral sulcus and its way back, the occipital border, the front)
+  const inside = fT(x, y) >= 0 ? 0 : Math.min(distToPoly(x, y, TEMPORAL), distToPoly(x, y, OCCIP), x - TEMPORAL_FRONT);
+  return 1 - (1 - TEMPORAL_LOW) * smooth01((WINDOW_CORE_R + TEMPORAL_FADE - d) / TEMPORAL_FADE) * smooth01(inside / BORDER_FADE);
+}
+// the alpha of every vertex of the temporal lobe's mesh: the rule above on the outer surface, and opaque on the flat medial face (z 0), which the window
+// looks onto from inside (the lobe is drawn from both sides), so that the window reads as tissue and not as a hole to the background
+export function temporalAlphas(position) {
+  return Float32Array.from({ length: position.length / 3 }, (_, i) => (position[i * 3 + 2] < 1e-4 ? 1 : temporalAlpha(position[i * 3], position[i * 3 + 1])));
+}
+// RGB colours with the temporal lobe's alpha as the fourth value (three.js blends vertex alphas)
+export function withTemporalAlpha(position, color) {
+  const alpha = temporalAlphas(position), out = new Float32Array(alpha.length * 4);
+  alpha.forEach((a, i) => out.set([color[i * 3], color[i * 3 + 1], color[i * 3 + 2], a], i * 4));
+  return out;
+}
+
+// ---- the brainstem (step 6s42) ----
+// A loft of horizontal sections, not a tube. The sections' front and back on the midline and their half width are measured from the atlas volumes
+// (TemplateFlow), 22 Dec 2026: the Harvard-Oxford subcortical atlas (max-probability at 25 %) on MNI152 NLin6 (ciric-2022), mapped onto our cortex's
+// box as the cortex is (see the top of the file). Rows: [y, midline x at the front, midline x at the back, half width], in brain units. The last row is
+// not from the atlas: it closes the lower end where the body level's cord starts (STEM_END). Between the rows a monotone cubic.
+// The half width from y -3.7 to -4.7 includes part of the middle cerebellar peduncles, so CORE_W is the body of the stem without them (read off the
+// rows above and below; shape) and the rest is drawn as the two peduncles running back into the cerebellum.
+// The surface's features are shape, from ordinary anatomy, not from the atlas (its 2 mm voxels do not show them): the two cerebral peduncles parting
+// upward with the fossa between them, the four colliculi behind the midbrain, the pons's bulge with the shallow basilar groove and faint cross fibres,
+// the grooves above and below the pons, the pyramids either side of the anterior median fissure and the olives beside them on the medulla.
+export const STEM_ROWS = [
+  [-1.7, 0.94, 1.25, 0.58], [-2.1, 0.71, 1.71, 0.87], [-2.5, 0.63, 1.79, 1.09], [-2.9, 0.32, 1.86, 1.16], [-3.3, -0.30, 1.94, 1.16],
+  [-3.7, -0.37, 1.79, 1.45], [-4.1, -0.30, 1.94, 1.67], [-4.5, -0.22, 2.17, 1.59], [-4.9, 0.17, 2.25, 1.09], [-5.3, 0.63, 2.33, 0.87],
+  [-5.7, 1.01, 2.48, 0.72], [-6.1, 1.17, 2.56, 0.65], [-6.5, 1.40, 2.56, 0.51],
+];
+export const STEM_END = [1.9965, -6.985, 0];   // the middle of the lower end (the cut face), where the body level's cord starts
+const STEM_LOW_ROW = [STEM_END[1], 1.52, 2 * STEM_END[0] - 1.52, 0.47];
+const CORE_W = [[STEM_END[1], 0.47], [-6.5, 0.51], [-6.1, 0.65], [-5.7, 0.72], [-5.3, 0.87], [-4.9, 1.02], [-4.5, 1.14], [-4.1, 1.2], [-3.7, 1.2], [-3.3, 1.16], [-2.9, 1.16], [-2.5, 1.09], [-2.1, 0.87], [-1.7, 0.58]];
+const STEM_TOP = -1.45;   // the closed top, a low dome above the last atlas row (inside the hemisphere, where the thalamus would begin)
+
+function brainstemData(D, noise) {
+  const [rows, around, fibre] = D.stem;
+  const up = [STEM_LOW_ROW, ...STEM_ROWS.slice().reverse()];
+  const front = monotone(up.map(r => [r[0], r[1]])), back = monotone(up.map(r => [r[0], r[2]])), half = monotone(up.map(r => [r[0], r[3]])), core = monotone(CORE_W);
+  const bump = (v, c, w) => Math.exp(-(((v - c) / w) ** 2));
+  const step = (v, from, to) => smooth01((v - from) / (to - from));
+  // one point of the surface at height y and angle th (0 the front of the midline, pi the back): [x, z, shade]
+  const point = (y, th) => {
+    const c = Math.cos(th), s = Math.sin(th), side = Math.abs(Math.atan2(s, c));   // 0 front, pi back, the same on both sides
+    const f0 = front(y), b0 = back(y), w0 = core(y), pons = step(y, -5.08, -4.75) * (1 - step(y, -3.3, -2.95));
+    const cx = f0 + (b0 - f0) * (0.5 + 0.06 * pons), power = 2 / (2 + 0.3 * pons);
+    const A = c > 0 ? cx - f0 : b0 - cx;
+    let x = cx - Math.sign(c) * A * Math.pow(Math.abs(c), power), z = Math.sign(s) * w0 * Math.pow(Math.abs(s), power);
+    let shade = 1;
+    const az = Math.abs(z), f = step(c, 0.0, 0.5), bk = step(-c, 0.0, 0.5);
+    // ---- the middle cerebellar peduncles: the sides of the pons drawn back and out into the cerebellum ----
+    const e = Math.max(0, half(y) - core(y));
+    if (e > 0) {
+      const g = bump(side, 1.85, 0.52);
+      z += Math.sign(s) * e * 1.08 * g; x += 1.7 * e * g;
+    }
+    // ---- the midbrain: the two cerebral peduncles (parting upward) and the four colliculi ----
+    const mid = step(y, -3.12, -2.8);
+    const zc = 0.4 + 0.24 * step(y, -3.1, -1.8);
+    const crus = mid * f * bump(az, zc, 0.22);
+    x -= 0.3 * crus; shade += 0.04 * crus - 0.14 * mid * f * bump(az, 0, 0.14);
+    const colliculi = bk * (0.19 * bump(az, 0.32, 0.21) * bump(y, -2.17, 0.23) + 0.15 * bump(az, 0.29, 0.19) * bump(y, -2.73, 0.2));
+    x += colliculi; shade += 0.2 * colliculi - 0.1 * mid * bk * bump(az, 0, 0.09);
+    // ---- the pons: the basilar groove between two soft ridges, the grooves above and below it, the cross fibres ----
+    const basilar = pons * f * bump(z, 0, 0.19);
+    x += 0.11 * basilar - 0.07 * pons * f * bump(az, 0.5, 0.3); shade -= 0.09 * basilar;
+    const lower = step(c, -0.3, 0.4) * bump(y, -5.03, 0.085), upper = step(c, -0.2, 0.4) * bump(y, -3.04, 0.085);
+    x += 0.13 * lower + 0.08 * upper; shade -= 0.2 * lower + 0.13 * upper;
+    if (fibre) {
+      // fibres run across the pons and gather into the peduncles, rising a little to the sides
+      const wave = Math.sin(2 * Math.PI * (y - 0.11 * z * z + 0.035 * noise(x * 2.1, y * 2.6, z * 2.1)) / 0.19);
+      const on = pons * (1 - step(side, 1.9, 2.3));
+      x -= fibre * wave * on * c; z += Math.sign(s) * fibre * wave * on * Math.abs(s);
+      shade += 0.05 * wave * on;
+    }
+    // ---- the medulla: the anterior median fissure between the pyramids, the olives beside them, the posterior median sulcus ----
+    const med = 1 - step(y, -5.2, -4.98), low = step(y, -6.99, -6.4);
+    const pyramid = med * (0.4 + 0.6 * low) * f * bump(az, 0.23, 0.13), fissure = med * f * bump(z, 0, 0.075);
+    x -= 0.15 * pyramid - 0.12 * fissure; shade += 0.04 * pyramid - 0.2 * fissure;
+    const olive = bump(side, 0.98, 0.3) * Math.exp(-(((y + 5.6) / 0.4) ** 4));
+    const groove = bump(side, 0.56, 0.14) * Math.exp(-(((y + 5.6) / 0.45) ** 4));   // between the pyramid and the olive
+    x -= (0.17 * olive - 0.04 * groove) * c; z += Math.sign(s) * (0.17 * olive - 0.04 * groove) * Math.abs(s);
+    shade += 0.05 * olive - 0.14 * groove;
+    const posterior = med * bk * bump(z, 0, 0.08);
+    x -= 0.04 * posterior; shade -= 0.1 * posterior;
+    shade += 0.045 * noise(x * 1.6 + 2, y * 1.6, z * 1.6) + 0.025 * noise(x * 5, y * 5 + 3, z * 5);
+    return [x, z, shade];
+  };
+
+  const domeRows = Math.max(3, Math.round(rows / 16));
+  const sideRows = rows - domeRows, n = (rows + 1) * around + 1 + around + 1;
+  const position = new Float32Array(n * 3), color = new Float32Array(n * 3);
+  const put = (k, x, y, z, shade) => {
+    position.set([x, y, z], k * 3);
+    const m = Math.min(1, shade), d = 1 - m;   // grooves a little pinker and darker, ridges up to the colour itself
+    color.set([m, m - 0.1 * d, m - 0.18 * d], k * 3);
+  };
+  const yRow = i => (i <= sideRows ? STEM_END[1] + (-1.7 - STEM_END[1]) * i / sideRows : -1.7 + (STEM_TOP + 1.7) * Math.sin((i - sideRows) / (domeRows + 1) * Math.PI / 2));
+  for (let i = 0; i <= rows; i++) {
+    const y = yRow(i), dome = i <= sideRows ? 1 : Math.cos((i - sideRows) / (domeRows + 1) * Math.PI / 2);
+    const yy = Math.min(y, -1.7), cx = (front(yy) + back(yy)) / 2;
+    for (let j = 0; j < around; j++) {
+      const [x, z, shade] = point(yy, j / around * Math.PI * 2);
+      put(i * around + j, cx + (x - cx) * dome, y, j === 0 || j * 2 === around ? 0 : z * dome, shade);
+    }
+  }
+  const topC = (rows + 1) * around, capFirst = topC + 1, botC = n - 1;
+  put(topC, (front(-1.7) + back(-1.7)) / 2, STEM_TOP, 0, 1);
+  for (let j = 0; j < around; j++) put(capFirst + j, position[j * 3], position[j * 3 + 1], position[j * 3 + 2], 0.93);   // its own ring: a sharp edge round the cut face
+  put(botC, ...STEM_END, 0.9);   // last: levels/body/bake.js stemEnd reads it
+  const index = [];
+  for (let i = 0; i < rows; i++) for (let j = 0; j < around; j++) {
+    const a = i * around + j, b = i * around + (j + 1) % around;
+    index.push(a, b, a + around, b, b + around, a + around);
+  }
+  for (let j = 0; j < around; j++) {
+    const k = (j + 1) % around;
+    index.push(rows * around + j, rows * around + k, topC);
+    index.push(botC, capFirst + k, capFirst + j);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(position, 3));
+  g.setAttribute('color', new THREE.BufferAttribute(color, 3));
+  g.setIndex(index);
+  g.computeVertexNormals();
+  const out = data(g);
+  g.dispose();
+  return out;
+}
+
 // All parts as plain data. Nothing is kept between calls.
 export function brainGeometry({ detail = 'high' } = {}) {
   const D = DETAIL[detail];
@@ -550,22 +781,15 @@ export function brainGeometry({ detail = 'high' } = {}) {
   // ---- cerebellum (position it at CEREBELLUM_AT) ----
   const cerebellum = cerebellumData(D, noise);
 
-  // ---- brainstem: midbrain, pons (the bulge) and medulla; one stem, its centre line on the midline (z 0): the left half lies in front of the medial cut ----
-  // (6s37: the points below the midbrain are moved forward, by up to 0.9 units, so that the pons stands in front of the new cerebellum and the medulla in its front notch; no source gives the stem's line)
-  const stemPts = smoothPoints([[1.3, -1.7], [1.0, -2.7], [0.95, -3.7], [1.35, -4.7], [1.65, -5.5]].map(([x, y]) => [x * SX, y * SY, 0]), D.stem[0]);
-  const brainstem = data(tubeGeometry(stemPts, u => 0.5 + 0.28 * Math.exp(-(((u - 0.38) / 0.18) ** 2)) - 0.2 * u, D.stem[1], true));
+  // ---- brainstem: midbrain, pons and medulla, one piece on the midline (z 0): the left half lies in front of the medial cut ----
+  const brainstem = brainstemData(D, noise);
 
-  // ---- hippocampus: a curved structure in the medial temporal lobe ----
-  const hipPts = smoothPoints(HIP_CTRL, D.hip[0]);
-  const hippocampus = data(tubeGeometry(hipPts, u => 0.36 - 0.14 * u + 0.05 * Math.sin(u * 20), D.hip[1], true));
-
-  // ---- entorhinal cortex: a patch on the medial surface of the anterior temporal lobe (scale ENTORHINAL_SCALE, position ENTORHINAL_AT) ----
-  const entorhinal = data(new THREE.SphereGeometry(1, D.ento[0], D.ento[1]));
+  // ---- hippocampus and entorhinal cortex, in the medial temporal lobe ----
+  const hippocampus = hippocampusData(D);
+  const entorhinal = entorhinalData(D, noise);
 
   return { lobes, lateral, central, cerebellum, brainstem, hippocampus, entorhinal };
 }
 
 // the middle of the cerebellum, in brain units (step 6s37: its back 1.3 cm in front of the occipital pole, its bottom 1.3 cm below the temporal lobe's lowest point)
 export const CEREBELLUM_AT = [3.5, -4.4, 0.0];
-export const ENTORHINAL_SCALE = [0.55 * SX, 0.3 * SY, 0.4 * K];
-export const ENTORHINAL_AT = [-1.9 * SX, -2.55 * SY, 1.0 * K];

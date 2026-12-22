@@ -14,7 +14,14 @@ import { phys } from '../../kit/materials.js';
 
 // the brain's materials, as in places/brain.js and the constants of kit/brain.js (body.test.js checks they agree; this file may not import kit/brain.js). The cortex's colour is in the package as vertex colours.
 const LOBES = ['frontal', 'parietal', 'temporal', 'occipital'];
-const COL = { groove: 0x5a423c, cerebellum: 0xb39d90, brainstem: 0xe2d2bb, hippocampus: 0xd9482a, hippocampusEmissive: 0x7a2208, entorhinal: 0x2f9c8c, entorhinalEmissive: 0x0a3b34 };
+const COL = { groove: 0x5a423c, cerebellum: 0xb39d90, brainstem: 0xe2d2bb };
+// the temporal lobe's colours with the package's alpha as a fourth value (new arrays: the package's are shared)
+function rgba(geometry, alpha) {
+  const c = geometry.attributes.color, out = new Float32Array(c.count * 4);
+  for (let i = 0; i < c.count; i++) out.set([c.getX(i), c.getY(i), c.getZ(i), alpha[i]], i * 4);
+  geometry.setAttribute('color', new THREE.BufferAttribute(out, 4));
+}
+
 export const CORD_COLOUR = 0xebdfc4;   // fresh spinal cord: white matter, a creamy white
 export const SKIN = { colour: 0xa65a3c, opacity: 0.42, rim: 0x9c4a2a };
 
@@ -80,16 +87,20 @@ export function build(ctx, pkg) {
   brainRoot.add(half);
   const mats = new Map();
   for (const l of LOBES) {
-    const translucent = l === 'temporal';   // as in the brain level: the hippocampus shows through the temporal lobe
-    const mat = phys(0xffffff, { r: 0.62, cc: 0.15, sh: 0.2, op: translucent ? 0.36 : 1, side: THREE.FrontSide });
+    const translucent = l === 'temporal';   // as in the brain level: the hippocampus shows through a soft see-through part of the temporal lobe
+    const mat = phys(0xffffff, { r: 0.62, cc: 0.15, sh: 0.2, side: THREE.DoubleSide });   // both sides: the window looks onto the inside of the medial face
     mat.vertexColors = true; mats.set(l, mat);
-    half.add(mesh(`brain:${l}`, mat, translucent ? 2 : 0));
+    const m = mesh(`brain:${l}`, mat, translucent ? 2 : 0);
+    if (translucent) { mat.transparent = true; rgba(m.geometry, pkg.array('brain:temporalAlpha')); }
+    half.add(m);
   }
   half.add(mesh('brain:lateral', phys(COL.groove, { r: 0.6, cc: 0, sh: 0 })), mesh('brain:central', phys(COL.groove, { r: 0.6, cc: 0, sh: 0 })));
   half.add(mesh('brain:cerebellum', phys(COL.cerebellum, { r: 0.65, cc: 0.1, sh: 0.2, side: THREE.DoubleSide })));
-  half.add(mesh('brain:brainstem', phys(COL.brainstem, { r: 0.6, cc: 0.1, sh: 0.2 })));
-  half.add(mesh('brain:hippocampus', phys(0xd9482a, { r: 0.45, cc: 0.3, sh: 0, em: COL.hippocampusEmissive, ei: 0.5 })));
-  half.add(mesh('brain:entorhinal', phys(COL.entorhinal, { r: 0.45, cc: 0.4, sh: 0, em: COL.entorhinalEmissive, ei: 0.25 })));
+  const stemMat = phys(COL.brainstem, { r: 0.6, cc: 0.1, sh: 0.2 });
+  stemMat.vertexColors = true;   // the grooves of the brainstem are darker (kit/brain.js), as at the brain level
+  half.add(mesh('brain:brainstem', stemMat));
+  // the hippocampus (the hippocampus level's own solid) and the entorhinal cortex: their colours are in the package as vertex colours
+  for (const [name, r] of [['hippocampus', 0.46], ['entorhinal', 0.55]]) { const mat = phys(0xffffff, { r }); mat.vertexColors = true; half.add(mesh(`brain:${name}`, mat)); }
   // the right hemisphere: the same geometry and materials, mirrored in z. The brainstem is one, on the midline (z 0): it is not mirrored.
   const other = new THREE.Group();
   other.scale.set(1, 1, -1);

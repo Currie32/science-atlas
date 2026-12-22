@@ -28,3 +28,6 @@ A loft of sections through the table (not a tube): the pons's bulge with a shall
 
 ## Rules
 The brief rules (the explorer-step agent type has them). Effort: high. Heavy jobs through the lock; no npm install; nothing in /tmp (TMPDIR=/home/user/science-atlas/.claude/worktrees/checks/chrome-tmp, `CHROME=/usr/bin/google-chrome`); stage named paths; `git -c core.hooksPath=/dev/null commit`. Commit after every working part and push the branch. Do not merge into main, push main or deploy; do not move the tracker. Stop every server and Chrome you start (by its own PID) before you report. Keep the report under 600 words plus tables. Port 5233, branch `cd-6s42`.
+
+## Result (coordinator, 22 Dec 2026, merged)
+Done. The midline front and back within 0.08 units of the table at six heights; the lower end is the old `stemEnd`, so the cord did not move. 33,824 triangles in the brain level, 2,100 in the body. The surface details are shape. Still: the midbrain can hardly be seen from any view; from the front the right half stands past the flat medial face (the stem is whole, only the left hemisphere is drawn); no nerve roots, superior peduncles or fourth ventricle.

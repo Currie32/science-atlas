@@ -180,8 +180,8 @@ const FACE_COLUMELLA = { P: [-10.75, 159.35, 0, -9.65, 159.15, 0], R: [0.42, 0.3
 const FACE_BASE = [-10.0, 159.45, 0, 0.75, 0.55, 1.45];   // the base of the nose between the tip and the wings
 const FACE_WING = [-9.6, 159.51, 1.16, 1.1, 0.66, 0.72];   // [cx, cy, cz, rx, ry, rz], the ala (wing) of the nose, behind the tip (6s41: it reaches back to the set-back face at the alar curvature point; its front is 6s36's)
 // the nostrils (6s41): an oval hollow opening down in the underside of the nose, its long axis running from the wing's back toward the tip (turned `yaw` from front to back): [cx, cy, cz, half length, half height, half width, yaw].
-// The opening is about 1.2 by 0.55 cm, near the smallest the 0.25 cm grid holds; from in front only its lower rim shows as a dark hint.
-const FACE_NOSTRIL = [-10.14, 159.0, 0.69, 0.6, 0.44, 0.27, 0.5];
+// Shallow and blended wide (0.4): the 0.25 cm grid tears a deeper or sharper rim into notches. The opening is about 1.1 by 0.6 cm; from in front only a dark hint shows.
+const FACE_NOSTRIL = [-10.35, 158.96, 0.72, 0.56, 0.34, 0.29, 0.35];
 // the eye (6s26): the eyeball is its own object (kit/eye.js draws it: sclera, iris, pupil and cornea) in the socket, and the skin is cut open over it: the lids' margins sit on the globe.
 // Its size: bekerman-2014 (CT of 250 adults: 24.2 mm across, 23.7 mm high, 22.0 to 24.8 mm axial), so the sclera's semi-axes are 12.1 (z), 11.85 (y) and 11.5 mm (x, the front is -x) and the
 // cornea stands 1.1 mm in front of that sphere (axial length 24.1 mm); the cornea is 11.77 mm across (rufer-2005, men). What no source has is "shape": where the eye sits (the centre).
@@ -342,7 +342,7 @@ function faceMass(x, y, z, d) {
   d = smin(d, ellipsoid(x, y, z, FACE_BASE[0], FACE_BASE[1], FACE_BASE[2], FACE_BASE[3], FACE_BASE[4], FACE_BASE[5]), 0.45);
   d = smin(d, ellipsoid(x, y, z, FACE_WING[0], FACE_WING[1], FACE_WING[2], FACE_WING[3], FACE_WING[4], FACE_WING[5]), 0.55);
   d = smin(d, ellipsoid(x, y, z, FACE_LIDS[0], FACE_LIDS[1], FACE_LIDS[2], FACE_LIDS[3], FACE_LIDS[4], FACE_LIDS[5]), 0.4);
-  return smax(d, -nostrilSd(x, y, z), 0.3);
+  return smax(d, -nostrilSd(x, y, z), 0.4);
 }
 // How far the relief moves the skin forward at (y, z) in front of x (negative: a fold). It is applied as a shift of the point along x (the field is read at x + h), so a
 // side of the head that faces sideways is not moved by it.

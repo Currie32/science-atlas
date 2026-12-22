@@ -5,7 +5,7 @@
     "place/1": {"part":"parietal","mesh":0,"at":[1.391991,0.5941675,5.197251]},
     "place/2": {"part":"occipital","mesh":0,"at":[5.013375,0.3906732,3.859391]},
     "place/3": {"part":"temporal","mesh":0,"at":[0.1356085,-0.8972735,5.483105]},
-    "place/5": {"part":"brainstem","mesh":0,"at":[1.369891,-5.909255,-0.2864993]},
-    "place/4": {"part":"cerebellum","mesh":0,"at":[-0.3909372,0.3242257,4.066863]}
+    "place/4": {"part":"cerebellum","mesh":0,"at":[-0.3909372,0.3242257,4.066863]},
+    "place/5": {"part":"brainstem","mesh":0,"at":[1.056437,-5.668085,0.3573748]}
   }
 }

@@ -1,7 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
-import { brainGeometry, cortexSag, baseRadiusOf, insideSmooth, distToPoly, K, C0, OCCIP, fT, fO, fF, CORTEX_COLOUR, CEREBELLUM_AT, HEMI_CM_PER_UNIT } from './brain.js';
+import { brainGeometry, cortexSag, baseRadiusOf, insideSmooth, distToPoly, polyY, K, C0, OCCIP, LATERAL, TEMPORAL, fT, fO, fF, CORTEX_COLOUR, CEREBELLUM_AT, HEMI_CM_PER_UNIT, hippoToBrain, temporalAlpha, temporalAlphas, TEMPORAL_LOW, ENTORHINAL_AT, SX, SY, STEM_END } from './brain.js';
+import { tubeGeometry, smoothPoints } from './tube.js';
+import { buildOrgan } from './hippoOrgan.js';
 import { BRAIN_UNITS } from './body.js';
 
 const tris = d => Object.values(d.lobes).reduce((s, l) => s + l.position.length / 9, 0);
@@ -220,7 +222,7 @@ describe('kit/brain: the cerebellum (6s37)', () => {
       expect(cm(back(side) - back(mid)), 'the back notch').toBeGreaterThan(0.3);
       expect(cm(front(mid) - front(side)), 'the front notch').toBeGreaterThan(0.6);
       const stem = d.brainstem.position, at = (y0, y1) => { let a = Infinity, b = -Infinity; for (let i = 0; i < stem.length; i += 3) if (stem[i + 1] >= y0 && stem[i + 1] <= y1) { a = Math.min(a, stem[i]); b = Math.max(b, stem[i]); } return [a, b]; };
-      const [ponsFront, ponsBack] = at(-4.1, -3.7), midFront = front(mid.filter(v => v[1] >= -5 && v[1] <= -3.5));
+      const [ponsFront] = at(-4.1, -3.7), ponsBack = Math.max(...Array.from({ length: stem.length / 3 }, (_, i) => i).filter(i => Math.abs(stem[i * 3 + 2]) < 0.05 && stem[i * 3 + 1] >= -4.1 && stem[i * 3 + 1] <= -3.7).map(i => stem[i * 3])), midFront = front(mid.filter(v => v[1] >= -5 && v[1] <= -3.5));
       expect(ponsFront, 'the pons sticks out in front of the cerebellum').toBeLessThan(lo[0] - 0.4);
       expect(midFront - ponsBack).toBeLessThan(0.3); expect(midFront - ponsBack).toBeGreaterThan(-1.2);
     });
@@ -265,4 +267,136 @@ describe('kit/brain: the cortex\'s outline (6s38)', () => {
       }
     });
   }
+});
+
+// Step 6s40: the brain's hippocampus is the hippocampus level's own organ, at its true size, placed from the atlas figures of the Harvard-Oxford
+// subcortical atlas (measured from the atlas volumes, TemplateFlow, 22 Dec 2026; in brain units: x, then the section's centre y and z).
+describe('kit/brain: the hippocampus, the entorhinal cortex and the see-through temporal lobe (6s40)', () => {
+  const ATLAS = [[-0.5, -3.20, 1.67], [-0.1, -3.00, 1.83], [0.3, -2.78, 2.02], [0.7, -2.51, 2.09], [1.1, -2.25, 2.00]];
+  const off = { clone: () => undefined };
+  const full = buildOrgan(off, off, { ringStep: 1, pointStep: 1 }).surface.position, NP = 200;
+  // the organ's centre line: the middle of every ring of the section, in brain units, and its (y, z) at a given x
+  const centre = [];
+  for (let r = 0; r < full.length / 3 / NP; r++) { const m = [0, 0, 0]; for (let i = 0; i < NP; i++) for (let k = 0; k < 3; k++) m[k] += full[(r * NP + i) * 3 + k] / NP; centre.push(hippoToBrain(...m)); }
+  const at = (line, x) => { for (let i = 0; i + 1 < line.length; i++) { const a = line[i], b = line[i + 1]; if (a[0] !== b[0] && (a[0] - x) * (b[0] - x) <= 0) { const t = (x - a[0]) / (b[0] - a[0]); return a.map((v, k) => v + t * (b[k] - v)); } } return null; };
+  const worst = line => Math.max(...ATLAS.map(([x, y, z]) => { const p = at(line, x); return p ? Math.hypot(p[1] - y, p[2] - z) : 9; }));
+  const H = brainGeometry({ detail: 'high' }), L = brainGeometry({ detail: 'low' });
+  const pts = d => Array.from({ length: d.position.length / 3 }, (_, i) => [d.position[i * 3], d.position[i * 3 + 1], d.position[i * 3 + 2]]);
+  const organVerts = (D, detail) => pts(D.hippocampus).slice(0, buildOrgan(off, off, detail).surface.position.length / 3);   // the organ comes first, the fimbria after it
+  const organ = { high: organVerts(H, { ringStep: 4, pointStep: 2 }), low: organVerts(L, { ringStep: 14, pointStep: 5 }) };
+
+  it('the organ\'s centre line is within 0.3 units of the atlas at five values of x; the old tube was not', () => {
+    expect(worst(centre)).toBeLessThan(0.3);
+    const old = [[-1.7, -1.55, 1.15], [-0.5, -2.0, 1.2], [0.9, -1.95, 1.15], [2.2, -1.45, 1.05], [3.1, -0.55, 0.9]].map(([x, y, z]) => [x * SX, y * SY, z * K]);
+    expect(worst(old)).toBeGreaterThan(0.6);
+  });
+
+  it('the organ is at its true size (4.3 cm along its curved axis) and lies inside the smooth hemisphere, at least 95 % of it below the lateral sulcus', () => {
+    let len = 0; for (let i = 1; i < centre.length; i++) len += Math.hypot(...centre[i].map((v, k) => v - centre[i - 1][k]));
+    expect(len * HEMI_CM_PER_UNIT).toBeGreaterThan(4.0); expect(len * HEMI_CM_PER_UNIT).toBeLessThan(4.6);
+    for (const [name, D] of Object.entries({ high: H, low: L })) {
+      const v = pts(D.hippocampus);
+      expect(v.filter(p => !insideSmooth(...p)).length, name).toBe(0);
+      expect(v.filter(p => p[1] < polyY(LATERAL, p[0])).length / v.length, name).toBeGreaterThan(0.95);
+    }
+  });
+
+  it('is coarser than the hippocampus level\'s organ and coarser still for the body; without a detail the generator is as before', () => {
+    expect(H.hippocampus.index.length / 3).toBeGreaterThan(8000); expect(H.hippocampus.index.length / 3).toBeLessThan(12500);
+    expect(L.hippocampus.index.length / 3).toBeGreaterThan(900); expect(L.hippocampus.index.length / 3).toBeLessThan(1500);
+    const m = buildOrgan(new THREE.MeshBasicMaterial());
+    expect(Object.keys(m.pieces).length).toBe(12);
+    expect(Object.values(m.pieces).reduce((s, p) => s + p.geometry.index.count / 3, 0)).toBe(76830);
+  });
+
+  it('the entorhinal cortex is a patch below, in front of and medial to the hippocampus\'s head, which touches it, inside the atlas\'s box', () => {
+    for (const [name, D] of Object.entries({ high: H, low: L })) {
+      const e = pts(D.entorhinal), h = organ[name], lo = [0, 1, 2].map(k => Math.min(...e.map(p => p[k]))), hi = [0, 1, 2].map(k => Math.max(...e.map(p => p[k])));
+      expect(e.filter(p => !insideSmooth(...p)).length, name).toBe(0);
+      expect(lo[0]).toBeGreaterThan(-1.8); expect(hi[0]).toBeLessThan(0.7); expect(lo[1]).toBeGreaterThan(-4.8); expect(hi[1]).toBeLessThan(-2.8);
+      expect(lo[2]).toBeGreaterThan(0.65); expect(hi[2]).toBeLessThan(2.6);
+      let gap = 1e9; for (const a of e) for (const b of h) gap = Math.min(gap, Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]));
+      expect(gap, name).toBeLessThan(0.12);
+      const mid = [0, 1].map(k => (lo[k] + hi[k]) / 2);
+      expect(Math.hypot(mid[0] - ENTORHINAL_AT[0], mid[1] - ENTORHINAL_AT[1]), name).toBeLessThan(0.3);
+    }
+  });
+
+  it('the temporal lobe is opaque at its borders with the other lobes and see-through over the hippocampus and the entorhinal cortex', () => {
+    const along = poly => { const out = []; for (let i = 0; i + 1 < poly.length; i++) for (let t = 0; t <= 1; t += 0.02) out.push([0, 1].map(k => poly[i][k] + t * (poly[i + 1][k] - poly[i][k]))); return out; };
+    for (const [x, y] of [...along(TEMPORAL), ...along(OCCIP), [-3.6, -3.9], [-3.6, -4.6]]) expect(temporalAlpha(x, y), `${x.toFixed(2)}, ${y.toFixed(2)}`).toBeCloseTo(1, 3);
+    for (const p of [...organ.high, ...pts(H.entorhinal)]) expect(temporalAlpha(p[0], p[1])).toBeLessThan(0.4);
+    expect(TEMPORAL_LOW).toBeGreaterThanOrEqual(0.25); expect(TEMPORAL_LOW).toBeLessThanOrEqual(0.36);
+    // a soft edge: over 0.1 units the alpha never changes by more than a fifth (the whole change takes at least 0.8 units)
+    for (let x = -3.5; x <= 4.5; x += 0.1) for (let y = -6; y <= 0; y += 0.1) if (fT(x, y) < 0) expect(Math.abs(temporalAlpha(x + 0.1, y) - temporalAlpha(x, y))).toBeLessThan(fT(x + 0.1, y) < 0 ? 0.2 : 1);
+    // the lobe\'s mesh: every vertex on the lobe\'s border with another lobe is opaque, as is the medial face the window looks onto
+    const t = H.lobes.temporal.position, a = temporalAlphas(t);
+    let border = 0;
+    for (let i = 0; i < a.length; i++) {
+      const [x, y, z] = [t[i * 3], t[i * 3 + 1], t[i * 3 + 2]];
+      if (Math.abs(fT(x, y)) < 1e-3) { expect(a[i]).toBeCloseTo(1, 4); border++; }
+      if (z === 0) expect(a[i]).toBe(1);
+    }
+    expect(border).toBeGreaterThan(50);
+    expect(Math.min(...a)).toBeCloseTo(TEMPORAL_LOW, 2);
+  });
+});
+
+// ---- step 6s42: the brainstem is a loft of sections, not a tube. Rows [y, midline x front, midline x back, half width] from the Harvard-Oxford
+// subcortical atlas (25 %, TemplateFlow, 22 Dec 2026), mapped as above ----
+const STEM_TABLE = [
+  [-1.7, 0.94, 1.25, 0.58], [-2.1, 0.71, 1.71, 0.87], [-2.5, 0.63, 1.79, 1.09], [-2.9, 0.32, 1.86, 1.16], [-3.3, -0.30, 1.94, 1.16],
+  [-3.7, -0.37, 1.79, 1.45], [-4.1, -0.30, 1.94, 1.67], [-4.5, -0.22, 2.17, 1.59], [-4.9, 0.17, 2.25, 1.09], [-5.3, 0.63, 2.33, 0.87],
+  [-5.7, 1.01, 2.48, 0.72], [-6.1, 1.17, 2.56, 0.65], [-6.5, 1.40, 2.56, 0.51],
+];
+const triangles = d => { const p = d.position, I = d.index, n = I ? I.length : p.length / 3; return Array.from({ length: n / 3 }, (_, f) => [0, 1, 2].map(k => { const v = I ? I[f * 3 + k] : f * 3 + k; return [p[v * 3], p[v * 3 + 1], p[v * 3 + 2]]; })); };
+// where the plane y = y0 cuts the mesh: [x, z] points
+const slice = (T, y0) => { const out = []; for (const t of T) for (let k = 0; k < 3; k++) { const a = t[k], b = t[(k + 1) % 3]; if ((a[1] - y0) * (b[1] - y0) < 0) { const u = (y0 - a[1]) / (b[1] - a[1]); out.push([a[0] + u * (b[0] - a[0]), a[2] + u * (b[2] - a[2])]); } } return out; };
+// the midline's front and back and the greatest half width at height y0
+const section = (T, y0) => { const p = slice(T, y0), mid = p.filter(q => Math.abs(q[1]) < 0.07).map(q => q[0]); return [Math.min(...mid), Math.max(...mid), Math.max(...p.map(q => Math.abs(q[1])))]; };
+// is (x, y, z) inside the closed mesh (ray along +x, odd number of crossings)
+const insideMesh = (T, x, y, z) => { let n = 0; for (const [a, b, c] of T) { const d = (b[2] - c[2]) * (a[1] - c[1]) + (c[1] - b[1]) * (a[2] - c[2]); if (Math.abs(d) < 1e-12) continue; const l1 = ((b[2] - c[2]) * (y - c[1]) + (c[1] - b[1]) * (z - c[2])) / d, l2 = ((c[2] - a[2]) * (y - c[1]) + (a[1] - c[1]) * (z - c[2])) / d, l3 = 1 - l1 - l2; if (l1 >= 0 && l2 >= 0 && l3 >= 0 && l1 * a[0] + l2 * b[0] + l3 * c[0] > x) n++; } return n % 2 === 1; };
+const HEIGHTS = [-2.1, -2.9, -3.7, -4.5, -5.3, -6.1];
+const offTable = T => Math.max(...HEIGHTS.map(y => { const [, f, b] = STEM_TABLE.find(r => r[0] === y), [front, back] = section(T, y); return Math.max(Math.abs(front - f), Math.abs(back - b)); }));
+
+describe('kit/brain: the brainstem (6s42)', () => {
+  for (const detail of ['high', 'low']) {
+    const d = brainGeometry({ detail }), T = triangles(d.brainstem);
+    it(`${detail}: the midline's front and back are within 0.25 units of the atlas at six heights, and the half width within 0.15 at every row`, () => {
+      expect(offTable(T)).toBeLessThan(0.25);
+      for (const [y, , , w] of STEM_TABLE.slice(1)) expect(Math.abs(section(T, y)[2] - w), 'half width at ' + y).toBeLessThan(0.15);
+    });
+    it(`${detail}: it is one closed surface, faces outward, ends at STEM_END with a flat cut face, and its closed top lies inside the hemisphere`, () => {
+      // weld by position (the cut face has its own ring): every edge is shared by exactly two triangles
+      const edges = new Map(), key = v => v.map(x => Math.round(x * 1e4)).join(',');
+      let volume = 0;
+      for (const t of T) {
+        for (let k = 0; k < 3; k++) { const a = key(t[k]), b = key(t[(k + 1) % 3]), e = a < b ? a + '|' + b : b + '|' + a; if (a !== b) edges.set(e, (edges.get(e) || 0) + 1); }
+        const [a, b, c] = t; volume += (a[0] * (b[1] * c[2] - b[2] * c[1]) + a[1] * (b[2] * c[0] - b[0] * c[2]) + a[2] * (b[0] * c[1] - b[1] * c[0])) / 6;
+      }
+      expect([...edges.values()].filter(n => n !== 2).length).toBe(0);
+      expect(volume).toBeGreaterThan(0);
+      const p = d.brainstem.position;
+      for (let k = 0; k < 3; k++) expect(p[p.length - 3 + k]).toBeCloseTo(STEM_END[k], 4);
+      let top = -99; for (let i = 1; i < p.length; i += 3) top = Math.max(top, p[i]);
+      expect(top).toBeGreaterThan(-1.55);
+      for (let i = 0; i < p.length; i += 3) if (p[i + 1] > -3.6) expect(insideSmooth(p[i], p[i + 1], Math.abs(p[i + 2]))).toBe(true);
+    });
+    it(`${detail}: it does not cut into the middle of the cerebellum, and the hippocampus is not in it`, () => {
+      const c = d.cerebellum, C = { position: c.position.map((v, i) => v + CEREBELLUM_AT[i % 3]), index: c.index }, CT = triangles(C), p = d.brainstem.position, h = d.hippocampus.position;
+      let into = 0, hip = 0;
+      for (let i = 0; i < p.length; i += 3) if (Math.abs(p[i + 2]) < 0.5 && insideMesh(CT, p[i], p[i + 1] + 1e-4, Math.abs(p[i + 2]) + 1e-3)) into++;
+      for (let i = 0; i < h.length; i += 3) if (h[i + 2] < 1.8 && insideMesh(T, h[i], h[i + 1] + 1e-4, h[i + 2])) hip++;
+      expect(into).toBe(0); expect(hip).toBe(0);
+    }, 60000);
+  }
+  it('the old smooth tube of radius 0.5 to 0.78 fails the same check (so the test can tell them apart)', () => {
+    const pts = smoothPoints([[1.3, -1.7], [1.0, -2.7], [0.95, -3.7], [1.35, -4.7], [1.65, -5.5]].map(([x, y]) => [x * SX, y * SY, 0]), 40);
+    const g = tubeGeometry(pts, u => 0.5 + 0.28 * Math.exp(-(((u - 0.38) / 0.18) ** 2)) - 0.2 * u, 20, true);
+    expect(offTable(triangles({ position: g.attributes.position.array, index: g.index.array }))).toBeGreaterThan(0.25);
+  });
+  it('has the pons\'s bulge: the front at the pons stands at least 0.6 units in front of the midbrain\'s and the medulla\'s', () => {
+    const T = triangles(brainGeometry({ detail: 'high' }).brainstem), pons = section(T, -3.9)[0];
+    expect(section(T, -2.5)[0] - pons).toBeGreaterThan(0.6); expect(section(T, -5.5)[0] - pons).toBeGreaterThan(0.6);
+  });
 });

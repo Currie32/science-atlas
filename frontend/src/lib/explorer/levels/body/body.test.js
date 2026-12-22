@@ -11,7 +11,7 @@ import LEVELS from '../levels.json';
 import { createRng } from '../../rng.js';
 import { bodyFrame, bodySd, headFrame, brainAnchor, coveringAt, BRAIN_UNITS, FIG, EYE, FACE_COLOUR } from '../../kit/body.js';
 import { eyeGeometry } from '../../kit/eye.js';
-import { brainGeometry, HEMI_CM_PER_UNIT, C0, baseRadiusOf, insideSmooth, CORTEX_COLOUR, CEREBELLUM_COLOUR, BRAINSTEM_COLOUR, GROOVE_COLOUR } from '../../kit/brain.js';
+import { brainGeometry, temporalAlphas, HEMI_CM_PER_UNIT, C0, baseRadiusOf, insideSmooth, CORTEX_COLOUR, CEREBELLUM_COLOUR, BRAINSTEM_COLOUR, GROOVE_COLOUR } from '../../kit/brain.js';
 import { VIEWS } from '../../places/layout.js';
 import { CORD_LENGTH } from './anchor.js';
 import { stemEnd } from './bake.js';
@@ -135,8 +135,7 @@ describe('Body: the brain', () => {
     expect(up).toBeGreaterThan(box.cover.top - 0.05);
   });
   it('is the brain level\'s own colours: one cortex colour for all four lobes (kit/brain.js, as vertex colours), the other materials as kit/brain.js and places/brain.js', () => {
-    const src = readFileSync(new URL('../../places/brain.js', import.meta.url), 'utf8'), rt = readFileSync(new URL('./runtime.js', import.meta.url), 'utf8');
-    for (const hex of ['0xd9482a', '0x7a2208', '0x2f9c8c', '0x0a3b34']) { expect(src, hex).toContain(hex); expect(rt, hex).toContain(hex); }
+    const rt = readFileSync(new URL('./runtime.js', import.meta.url), 'utf8');
     const lit = c => '0x' + c.toString(16).padStart(6, '0');
     for (const c of [GROOVE_COLOUR, CEREBELLUM_COLOUR, BRAINSTEM_COLOUR]) expect(rt, lit(c)).toContain(lit(c));   // runtime.js may not import kit/brain.js: its copies must agree
     const lo = new THREE.Color(CORTEX_COLOUR.sulcus), hi = new THREE.Color(CORTEX_COLOUR.crown), means = {};
@@ -149,8 +148,19 @@ describe('Body: the brain', () => {
     }
     // one colour: the four lobes' mean colours are within 12 % of each other (the folds differ a little from lobe to lobe)
     for (const lobe of Object.keys(means)) for (let k = 0; k < 3; k++) expect(means[lobe][k] / means.frontal[k], lobe).toBeGreaterThan(0.88), expect(means[lobe][k] / means.frontal[k], lobe).toBeLessThan(1.12);
-    expect(named('brain:temporal')[0].material.opacity).toBeCloseTo(0.36, 6);   // as the brain level: the hippocampus shows through
-    for (const m of meshes.filter(isBrain)) if (!m.name.endsWith('temporal')) expect(m.material.opacity, m.name).toBe(1);
+    // the temporal lobe is see-through only by its vertices' alpha (kit/brain.js temporalAlphas), as at the brain level: the hippocampus shows through it
+    const t = named('brain:temporal')[0], col = t.geometry.attributes.color, pos = t.geometry.attributes.position, want = temporalAlphas(pos.array);
+    expect(col.itemSize).toBe(4); expect(t.material.transparent).toBe(true);
+    let low = 1; for (let i = 0; i < col.count; i++) { expect(Math.abs(col.getW(i) - want[i])).toBeLessThan(0.01); low = Math.min(low, col.getW(i)); }
+    expect(low).toBeLessThan(0.35);
+    for (const m of meshes.filter(isBrain)) expect(m.material.opacity, m.name).toBe(1);
+    // the hippocampus and the entorhinal cortex: the generator's own vertex colours and positions (low detail)
+    const lo2 = brainGeometry({ detail: 'low' });
+    for (const n of ['hippocampus', 'entorhinal']) {
+      const m = named(`brain:${n}`).find(x => x.matrixWorld.determinant() > 0), p = m.geometry.attributes.position, c = m.geometry.attributes.color, src = lo2[n];
+      expect(p.count).toBe(src.position.length / 3); expect(m.material.vertexColors).toBe(true);
+      for (let i = 0; i < p.count; i += 11) for (let k = 0; k < 3; k++) { expect(Math.abs(p.array[i * 3 + k] - src.position[i * 3 + k])).toBeLessThan(0.01); expect(Math.abs(c.array[i * 3 + k] - src.color[i * 3 + k])).toBeLessThan(0.01); }
+    }
   });
 });
 

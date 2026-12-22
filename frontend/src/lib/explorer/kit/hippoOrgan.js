@@ -103,8 +103,13 @@ const COLOURS = {
   alveus: [0.90, 0.85, 0.75], dg: [0.74, 0.62, 0.58], ph: [0.78, 0.63, 0.59], fimbria: [0.96, 0.93, 0.86],
 };
 
+// every `step`-th index of first..last, both ends kept (the coarser meshes of the brain and body levels)
+const thinned = (first, last, step) => { const n = Math.max(1, Math.round((last - first) / step)); return Array.from({ length: n + 1 }, (_, i) => first + Math.round((last - first) * i / n)); };
+
 // Build the solid. Returns meshes grouped for the place: anterior (kept when cut) and posterior (removed by the cut).
-export function buildOrgan(mat, matFim) {
+// `detail` ({ ringStep, pointStep }, step 6s40) is for the levels above the hippocampus: then no meshes are made, and `surface` is one closed
+// plain-data surface ({ position, color, index }) of every ringStep-th ring and pointStep-th outline point of the same solid. Without it nothing changes.
+export function buildOrgan(mat, matFim, detail = null) {
   const noise = makeNoise3(23);
   const sp = makeSpine(), oi = outlineInfo();
   const nPts = oi.n, nRings = sp.organRings + 1;
@@ -155,6 +160,17 @@ export function buildOrgan(mat, matFim) {
     if (out < 0) { flipped = true; for (let q = 0; q < nrm.length; q++) nrm[q] = -nrm[q]; } }
   full.dispose();
 
+  if (detail) {
+    const rings = thinned(0, nRings - 1, detail.ringStep), pts = Array.from({ length: Math.floor(nPts / detail.pointStep) }, (_, i) => i * detail.pointStep);
+    const w = pts.length, p = new Float32Array(rings.length * w * 3), c = new Float32Array(rings.length * w * 3), ind = [];
+    rings.forEach((r, j) => pts.forEach((i, k) => { for (let q = 0; q < 3; q++) { p[(j * w + k) * 3 + q] = pos[idx(r, i) * 3 + q]; c[(j * w + k) * 3 + q] = col[idx(r, i) * 3 + q]; } }));
+    for (let j = 0; j < rings.length - 1; j++) for (let k = 0; k < w; k++) {
+      const a = j * w + k, b = j * w + (k + 1) % w, cc = a + w, d = b + w;
+      for (const t of [[a, b, cc], [b, d, cc]]) ind.push(t[0], t[flipped ? 2 : 1], t[flipped ? 1 : 2]);
+    }
+    return { sp, oi, surface: { position: p, color: c, index: new Uint32Array(ind) } };
+  }
+
   // pieces: [ring range] x [arc]
   const cut = sp.iCut;
   const segs = { head: [0, Math.round(0.3 * sp.organRings)], bodyA: [Math.round(0.3 * sp.organRings), cut], bodyP: [cut, Math.round(0.76 * sp.organRings)], tail: [Math.round(0.76 * sp.organRings), sp.organRings] };
@@ -189,7 +205,8 @@ export function buildOrgan(mat, matFim) {
 
 // The fimbria and the crus of the fornix: an oval bundle that rides along the medial edge from the body to the tail
 // and then leaves it, rising and turning forwards. Returns { ant, post } meshes (split at the cut).
-export function buildFimbria(organ, mat) {
+// `detail` ({ ringStep, angleStep }, step 6s40): then `surface` is one plain-data surface ({ position, index }) of the whole bundle, thinned, instead of the two meshes.
+export function buildFimbria(organ, mat, detail = null) {
   const { sp } = organ;
   const rings = sp.n + 1, nA = 28;
   const f = FIMBRIA, cx = CENTRE[0], cy = CENTRE[1];
@@ -219,6 +236,18 @@ export function buildFimbria(organ, mat) {
       const k = ((r - start) * nA + a) * 3;
       pos[k] = cxw + (E1.x * lx + E2.x * ly) * wob; pos[k + 1] = cyw + (E1.y * lx + E2.y * ly) * wob; pos[k + 2] = czw + (E1.z * lx + E2.z * ly) * wob;
     }
+  }
+  if (detail) {
+    const rs = thinned(start, rings - 1, detail.ringStep), as = Array.from({ length: Math.floor(nA / detail.angleStep) }, (_, i) => i * detail.angleStep);
+    const w = as.length, p = new Float32Array((rs.length * w + 1) * 3), ind = [], end = rs.length * w;
+    rs.forEach((r, j) => as.forEach((a, k) => { for (let q = 0; q < 3; q++) p[(j * w + k) * 3 + q] = pos[((r - start) * nA + a) * 3 + q]; }));
+    for (let j = 0; j < rs.length - 1; j++) for (let k = 0; k < w; k++) { const A = j * w + k, B = j * w + (k + 1) % w, C = A + w, D = B + w; ind.push(A, C, B, B, C, D); }
+    for (let k = 0; k < w; k++) { const base = (rs.length - 1) * w; for (let q = 0; q < 3; q++) p[end * 3 + q] += p[(base + k) * 3 + q] / w; ind.push(end, base + k, base + (k + 1) % w); }   // the cap at the end of the fornix
+    // outward: a vertex of a middle ring, against that ring's middle
+    const m = Math.floor(rs.length / 2), mid = [0, 1, 2].map(q => as.reduce((sum, a, k) => sum + p[(m * w + k) * 3 + q], 0) / w);
+    const v3 = i => new THREE.Vector3(p[i * 3], p[i * 3 + 1], p[i * 3 + 2]), f0 = m * w * 6, n = v3(ind[f0 + 1]).sub(v3(ind[f0])).cross(v3(ind[f0 + 2]).sub(v3(ind[f0])));
+    if (n.dot(v3(ind[f0]).sub(new THREE.Vector3(...mid))) < 0) for (let q = 0; q < ind.length; q += 3) { const t = ind[q + 1]; ind[q + 1] = ind[q + 2]; ind[q + 2] = t; }
+    return { surface: { position: p, index: new Uint32Array(ind) } };
   }
   const make = (r0, r1, capEnd) => {
     const n = r1 - r0 + 1, p = new Float32Array(n * nA * 3), ind = [];
