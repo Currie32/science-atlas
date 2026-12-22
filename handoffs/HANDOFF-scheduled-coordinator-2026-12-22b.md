@@ -34,7 +34,7 @@ The full `check:explorer --browser http://127.0.0.1:5231 --only=body,brain,hippo
 | bake, tracker, knowledge | pass |
 
 - `main` was pushed once with code, at `864eb3d` (p6-s40, p6-s41 and p6-s42 live). Deploy: Action run 51182076756 green (build, deploy, live check of every place), checked by the coordinator.
-- Tracker queue (top): `p6-real`, `p6-e`, `remove-disease`. One open question: `survey-host`.
+- Tracker queue (top): `p6-real`, `p6-e`, `remove-disease`. The question `survey-host` is answered (yes) and still listed; the next push removes it.
 
 ## Running right now
 Nothing: no subagent, dev server or Chrome. The lock file is set to `free` in this handoff's push.
@@ -46,7 +46,7 @@ Nothing: no subagent, dev server or Chrome. The lock file is set to `free` in th
 
 ## Next steps
 1. Take the lock. Check that the last deploy run is green: `gh api 'repos/Currie32/science-atlas/actions/runs?per_page=3'`.
-2. **The chest** (the worst fault left; `realism-loop.md`, review 7, fault 2). It needs the survey's chest circumference (column `chestcircumference`) and the definitions of `chestbreadth` and `waistbreadth`. See if the owner has allowed the site: `curl -sI https://tools.openlab.psu.edu/publicData/ANSURII-TR15-007.pdf | head -3`. If it answers, read the figures, write `plans/whole-body/6s43-chest.md` and build it: the breadth test (`kit/body.test.js`, "chest breadth and depth ...") must be read by the survey's definition, and the 6s16 flank tests redone. If the owner answers "leave it", use other published sizes (two are quoted in the review). Remove the question once it is answered.
+2. **The chest** (the worst fault left; `realism-loop.md`, review 7, fault 2). It needs the survey's chest circumference (column `chestcircumference`) and the definitions of `chestbreadth` and `waistbreadth`. The owner said yes to reading the site (22 Dec, after this run; `docs/DECISIONS.md`), but it was still refused in that session: see if the domain is in the environment now: `curl -sI https://tools.openlab.psu.edu/publicData/ANSURII-TR15-007.pdf | head -3`. If it answers, read the figures, write `plans/whole-body/6s43-chest.md` and build it: the breadth test (`kit/body.test.js`, "chest breadth and depth ...") must be read by the survey's definition, and the 6s16 flank tests redone. If it is still refused, say so to the owner once and go on with step 3; do not ask the question again. Remove the question `survey-host` from `tracker.json` in this run's push (it is answered).
 3. **The eyes too near the front of the face in profile** (review 7, fault 3): find a sourced depth first (the cornea or the outer eye corner behind the nasion, adult men), then one face step. It can also take the two ridges down the bridge and the columns from the wings to the lip.
 4. **The brain's folds**: smooth noise, not real gyri, and the two sulcus lines look like dark wires (`realism-loop.md`, "The brain"). At the brain level this is now the most visible fault. Plan it from the main sulci's real courses.
 5. The regions whose grids were not opened in review 7: look at them once at the next review.
@@ -56,7 +56,7 @@ Changed in `docs/LOOSE-ENDS.md` in this run:
 - Added: the body package is 401,031 of 409,600 bytes and the skin 39,050 of 40,000 triangles, so the next body step must save something first; the brain snapshot test's "never regenerate" header is out of date; the temporal lobe's see-through values travel as a separate array; the hippocampus and brainstem measuring scripts are not committed; the brainstem's surface details have no source (6s42).
 - Changed: the chest and waist breadth entry (the chest is 96.2 cm round, the waist 97.4).
 - Closed by 6s42: the unsourced line of the brainstem (6s37).
-- **For the owner:** the question `survey-host` in `tracker.json` (allow `tools.openlab.psu.edu` in the environment's domains). Still open from the morning, not urgent: the `Co-Authored-By` wording in `.claude/agents/explorer-step.md` (`docs/LOOSE-ENDS.md`, Process).
+- **For the owner:** add `tools.openlab.psu.edu` to the environment's allowed domains (agreed; not seen working yet). Still open from the morning, not urgent: the `Co-Authored-By` wording in `.claude/agents/explorer-step.md` (`docs/LOOSE-ENDS.md`, Process).
 
 ## Measurements / reference numbers
 - Trunk, on `main` before this run (the field cut level, a tape round the convex outline; this run did not change the trunk): y 129.1 (nipples) 96.2 cm, 122 94.5, 114 91.9, 105.65 (navel) 97.4, 100 97.0. Half widths 14.20, 15.37, 14.70, 16.34, 17.19.
