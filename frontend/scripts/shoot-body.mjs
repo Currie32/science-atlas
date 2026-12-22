@@ -9,6 +9,7 @@ import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { checksDir } from './checks-dir.mjs';
 import { openChrome, waitStill, requireServer } from './shoot-steps.mjs';
 import { holdHeavyLock } from './heavy.mjs';
+import { shootUntilNotBlank } from './shoot-lib.mjs';
 import { explorerUrl } from './explorer-url.mjs';
 await requireServer(process.argv[2]);
 await holdHeavyLock();
@@ -136,22 +137,19 @@ if (PAINT) {
 }
 await applyLook();
 mkdirSync(outRoot, { recursive: true });
-const BLANK_BYTES = (Number(process.env.BLANK_KB) || 15) * 1024, blankLeft = [];
+const blankLeft = [];
 for (const n of names) {
   const [p, t] = V[n];
   await ev(`window.__explorer.setCamera(${JSON.stringify(p)}, ${JSON.stringify(t)}); 1`);
   await applyLook();
-  let w, png;
-  for (let take = 0; take < 3; take++) {   // about one shot in 100 comes out blank (a load race): let the page settle and take it again, up to two more times
-    if (take) { console.log(n, `blank (${png.length} bytes): retake ${take}`); await sleep(2000); await applyLook(); }
-    w = await waitStill(b, 40000);
+  const { w, png, blank } = await shootUntilNotBlank(n, async () => {   // a blank shot is retaken (shoot-lib.mjs)
+    const w = await waitStill(b, 40000);
     const r = await ev('(() => { const r = document.querySelector(".bx-stage").getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height, scale: 1 }; })()');
-    png = Buffer.from((await send('Page.captureScreenshot', { format: 'png', clip: r })).data, 'base64');
-    if (png.length >= BLANK_BYTES) break;
-  }
+    return { w, png: Buffer.from((await send('Page.captureScreenshot', { format: 'png', clip: r })).data, 'base64') };
+  }, { again: applyLook });
   writeFileSync(join(outRoot, `${prefix}-${n}.png`), png);
-  if (png.length < BLANK_BYTES) blankLeft.push(n);
-  console.log(n, w.ms, w.capped ? 'CAPPED' : '', png.length < BLANK_BYTES ? `STILL BLANK (${png.length} bytes)` : '');
+  if (blank) blankLeft.push(n);
+  console.log(n, w.ms, w.capped ? 'CAPPED' : '', blank ? `STILL BLANK (${png.length} bytes)` : '');
 }
 if (blankLeft.length) console.log(`STILL BLANK after 2 retakes: ${blankLeft.join(', ')}`);
 b.chrome.kill(); process.exit(blankLeft.length ? 2 : 0);
