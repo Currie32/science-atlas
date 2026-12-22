@@ -444,8 +444,8 @@
       "title": "The real hippocampus in the brain (6s40)",
       "plan": "plans/whole-body/6s40-real-hippocampus.md",
       "summary": "The hippocampus in the brain is a red tube 2.6 times too long, seen through a square window. Use the hippocampus level's own organ at its true size, where the brain atlas has it, and make the see-through part of the temporal lobe fade softly.",
-      "step": "merged",
-      "activity": "Merged: the hippocampus level's own organ at its true size and measured place in the brain; the see-through part of the temporal lobe fades softly",
+      "step": "live",
+      "activity": "Live: the hippocampus in the brain is the hippocampus level's own organ, at true size and in its measured place",
       "updated": "22 Dec 2026"
     },
     {
@@ -453,8 +453,8 @@
       "title": "The upper jaw behind the nose (6s41)",
       "plan": "plans/whole-body/6s41-upper-jaw.md",
       "summary": "The cheeks beside the nose sit too far forward, so the face looks flat from the side. Set the upper jaw back to the measured distance and clean the shadows under the nose.",
-      "step": "merged",
-      "activity": "Merged: the cheeks beside the nose set back to the measured distance, the blotches on the cheeks gone",
+      "step": "live",
+      "activity": "Live: the cheeks beside the nose set back to the measured distance; the blotches on the cheeks gone",
       "updated": "22 Dec 2026"
     },
     {
@@ -462,8 +462,8 @@
       "title": "A real brainstem (6s42)",
       "plan": "plans/whole-body/6s42-brainstem.md",
       "summary": "The brainstem is a bent tube. Build the midbrain, the pons and the medulla from the brain atlas's sizes.",
-      "step": "merged",
-      "activity": "Merged: the midbrain, the pons and the medulla built from the brain atlas's sizes",
+      "step": "live",
+      "activity": "Live: a real brainstem, with the midbrain, the pons and the medulla to the brain atlas's sizes",
       "updated": "22 Dec 2026"
     }
   ],
