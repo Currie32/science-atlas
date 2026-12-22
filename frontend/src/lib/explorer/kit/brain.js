@@ -36,9 +36,9 @@ export const Cz = 5.3335;   // the width the old frame's z was stretched by (onl
 // values of x), its half widths at 150 points and its medial underside, then the extremes set so that the built (folded) cortex has BRAIN_UNITS' box.
 const SHAPE = {
   xm: 1.0782, yc: -1.4411,
-  af: 8.3174, ab: 6.0407, bu: 6.0113, bdf: 2.9877, bdb: 2.1093, bw: 1.2609, c: 5.3539,
+  af: 8.3175, ab: 6.0450, bu: 6.0113, bdf: 2.9877, bdb: 2.1093, bw: 1.2609, c: 5.3539,
   mu: 1.9389, md: 2.8009, ntf: 1.714, nsf: 2.0231, nbf: 2.6194, ntb: 1.6293, nsb: 1.8867, nbb: 3.6079,
-  hT: 0.4312, t: [-0.5334, -0.7752, 0.3356], sf: 0.33, sb: 0.4041, sa: 0.4914,
+  hT: 0.4315, t: [-0.5334, -0.7752, 0.3356], sf: 0.33, sb: 0.4041, sa: 0.4914,
   pf: 3.9654, hM: 0.5916, wco: 0.8211, m0: 0.32, m1: 0.4, m2: 0.6674, m4: 0.8444,
 };
 export const C0 = [SHAPE.xm, SHAPE.yc, 0];
