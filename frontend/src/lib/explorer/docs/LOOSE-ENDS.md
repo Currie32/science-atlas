@@ -22,6 +22,7 @@ Format: what; where; since when (date, step); what would close it. Checked again
 
 ## Shots
 - `plans/whole-body/realism-loop.md` line 53 still says `HIDEBRAIN` leaves its glow and edge above the brows. Since h6 (20 Dec) it hides the glow. Closes at the next review (it rewrites that caution).
+- `shoot-zoom.mjs` and `shoot-anchor-zoom.mjs` do not retake a blank frame (`shoot-body.mjs` and `shoot-steps.mjs` do, `scripts/shoot-lib.mjs`; 22 Dec, step h8). Closes if a blank frame is ever seen there.
 - The solid look (`SOLID=1`) is a dark orange-brown, not the skin's colour, and the face shows dark mottled patches in it that the see-through look does not (h6 `after-solid/h6-face.png`, 6s33 compares). Since 20 Dec (6s33). Closes when a step finds whether it is the opaque material's lighting or the skin's own shading (the flipped triangles above the brows are one candidate).
 
 ## Tests
