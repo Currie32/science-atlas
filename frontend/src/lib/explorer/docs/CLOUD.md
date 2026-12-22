@@ -58,6 +58,7 @@ echo "$CHROME"                                                   # /usr/bin/goog
 curl -sI "https://api.crossref.org/works?rows=0" | head -1       # HTTP/2 200 (the network allow-list works)
 git push --dry-run origin HEAD:refs/heads/check-push             # shows "[new branch]"; nothing is pushed. Do not push it for real.
 command -v gtimeout                                              # the link from the start hook
+claude --version                                                 # 2.1.354 or later (Sonnet 5.6 for the workers); older: say so, workers would not get 5.6
 ```
 Anything that fails: say so to the owner before starting work.
 
@@ -76,7 +77,7 @@ The machine pauses after a few minutes idle. A reclaimed one is rebuilt and the 
 ## The scheduled coordinator
 A cloud scheduled task starts a coordinator session **every 12 hours** (the task's own name and prompt, 22 December 2026; earlier intervals: 5 and 8 hours; the coordinator set it up with the owner's OK on the prompt). Its prompt is short; the rules are here.
 
-**Model and effort** (owner, 14 December 2026): the coordinator runs on **Opus at high effort**, the `explorer-step` workers on **Sonnet at high effort**. The repo sets both (`.claude/settings.json` `"model": "opus"`, `"effortLevel": "high"`; `.claude/agents/explorer-step.md` `model: sonnet`, `effort: high`). The scheduled task also has its own model selector (claude.ai/code/routines, the task's Edit dialog): set it to Opus. It has no effort setting (owner, 14 Dec), so the effort comes from the repo's `effortLevel` and, as a backup, the environment variable `CLAUDE_CODE_EFFORT_LEVEL=high` on the Default environment (checklist above, step 4).
+**Model and effort** (owner, 14 December 2026): the coordinator runs on **Opus at high effort**, the `explorer-step` workers on **Sonnet 5.6 at high effort** (owner, 22 Dec 2026: Sonnet 5.6, `claude-sonnet-5-6`, not 5.5). The repo sets both (`.claude/settings.json` `"model": "opus"`, `"effortLevel": "high"`, and `env` `ANTHROPIC_DEFAULT_SONNET_MODEL=claude-sonnet-5-6` so every use of the `sonnet` alias, including the Agent tool's `model: "sonnet"`, is 5.6; `.claude/agents/explorer-step.md` `model: claude-sonnet-5-6`, `effort: high`). Sonnet 5.6 needs **Claude Code v2.1.354 or later** (code.claude.com/docs/en/model-config); the self-check above checks it. The scheduled task also has its own model selector (claude.ai/code/routines, the task's Edit dialog): set it to Opus. It has no effort setting (owner, 14 Dec), so the effort comes from the repo's `effortLevel` and, as a backup, the environment variable `CLAUDE_CODE_EFFORT_LEVEL=high` on the Default environment (checklist above, step 4).
 
 ### The prompt
 ```text
@@ -98,7 +99,7 @@ You are the scheduled Science Atlas coordinator. Check out main (git checkout ma
 
 ## A single hosted step (still works)
 The older route: one hosted session builds one step and a coordinator takes it back. Use it when a step should run on its own machine.
-- Start it on **Sonnet** with the prompt below. It reads `CLAUDE.md`, follows `.claude/agents/explorer-step.md` as its own instructions (its clone is "your worktree"), works on branch `cd-<step>` from `main`, does not edit `tracker.json`, writes `reports/<step>.md` in the report format of [ADDING-A-LEVEL.md](ADDING-A-LEVEL.md), commits at most 10 small PNGs (3 MB) under `reports/<step>/`, and pushes the branch. It never merges, pushes `main` or deploys.
+- Start it on **Sonnet 5.6** (the session's model picker) with the prompt below. It reads `CLAUDE.md`, follows `.claude/agents/explorer-step.md` as its own instructions (its clone is "your worktree"), works on branch `cd-<step>` from `main`, does not edit `tracker.json`, writes `reports/<step>.md` in the report format of [ADDING-A-LEVEL.md](ADDING-A-LEVEL.md), commits at most 10 small PNGs (3 MB) under `reports/<step>/`, and pushes the branch. It never merges, pushes `main` or deploys.
   ```text
   Read CLAUDE.md, frontend/src/lib/explorer/docs/CLOUD.md and .claude/agents/explorer-step.md, and follow them. Your step plan: frontend/src/lib/explorer/plans/<topic>/<step>.md. Branch cd-<step> from main; report in reports/<step>.md; push the branch. Never merge, push main or deploy.
   ```

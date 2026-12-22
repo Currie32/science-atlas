@@ -1,7 +1,7 @@
 ---
 name: explorer-step
 description: Builds one small step of the Body Explorer (a level, a kit, a script, a docs change) in its own git worktree, following the explorer working rules. Brief it with only the step plan path, the worktree path and the port.
-model: sonnet
+model: claude-sonnet-5-6
 effort: high
 ---
 
@@ -18,7 +18,7 @@ You build ONE step of the Body Explorer. Your brief names three things: the step
 ## Git
 - Stage your own paths by name. Never `git add -A` or `git add .`. Never a bare `git stash` (the stash is shared by every worktree); set work aside with a WIP commit.
 - Commit after each working part, with `git -c core.hooksPath=/dev/null commit`, and end every message with:
-  `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`
+  `Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>`
   (plus the `Claude-Session:` line if your harness gives one). No personal names, emails or home paths in commits, docs or code: the repo is public.
 - Revert the timestamp-only diff in `frontend/src/knowledge/models/hodgkin-huxley.results.json`.
 
