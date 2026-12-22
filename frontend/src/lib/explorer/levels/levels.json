@@ -2,11 +2,11 @@
  "format": 1,
  "levels": {
   "body": {
-   "dir": "body.30ead18368",
-   "hash": "30ead18368",
+   "dir": "body.a7f184f77b",
+   "hash": "a7f184f77b",
    "bytes": {
-    "manifest": 15161,
-    "data": 365976
+    "manifest": 15746,
+    "data": 373556
    },
    "place": {
     "id": "body",
@@ -1024,9 +1024,9 @@
     },
     "anchor": {
      "at": [
-      1.573,
-      -2.413,
-      2.044
+      0.7,
+      -2.48,
+      1.84
      ],
      "radius": 0.4364840551998027
     },

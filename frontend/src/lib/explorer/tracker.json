@@ -444,8 +444,8 @@
       "title": "The real hippocampus in the brain (6s40)",
       "plan": "plans/whole-body/6s40-real-hippocampus.md",
       "summary": "The hippocampus in the brain is a red tube 2.6 times too long, seen through a square window. Use the hippocampus level's own organ at its true size, where the brain atlas has it, and make the see-through part of the temporal lobe fade softly.",
-      "step": "building",
-      "activity": "An agent builds it (22 Dec)",
+      "step": "merged",
+      "activity": "Merged: the hippocampus level's own organ at its true size and measured place in the brain; the see-through part of the temporal lobe fades softly",
       "updated": "22 Dec 2026"
     },
     {
@@ -453,6 +453,15 @@
       "title": "The upper jaw behind the nose (6s41)",
       "plan": "plans/whole-body/6s41-upper-jaw.md",
       "summary": "The cheeks beside the nose sit too far forward, so the face looks flat from the side. Set the upper jaw back to the measured distance and clean the shadows under the nose.",
+      "step": "building",
+      "activity": "An agent builds it (22 Dec)",
+      "updated": "22 Dec 2026"
+    },
+    {
+      "id": "p6-s42",
+      "title": "A real brainstem (6s42)",
+      "plan": "plans/whole-body/6s42-brainstem.md",
+      "summary": "The brainstem is a bent tube. Build the midbrain, the pons and the medulla from the brain atlas's sizes.",
       "step": "building",
       "activity": "An agent builds it (22 Dec)",
       "updated": "22 Dec 2026"
@@ -487,14 +496,6 @@
       "title": "The body realism loop",
       "summary": "Owner 15 Dec: keep making the body look realistic. After 6s5b, 6s6 and 6s7, each run reviews the whole body from every side, logs the faults and turns the worst into small steps (6s8, 6s9, ...) until nothing looks unrealistic. Before the chest organs.",
       "plan": "plans/whole-body/realism-loop.md"
-    },
-    {
-      "id": "p6-s42",
-      "parent": "p6",
-      "area": "explore",
-      "title": "A real brainstem (6s42)",
-      "summary": "The brainstem is a bent tube. Build the midbrain, the pons and the medulla from the brain atlas's sizes.",
-      "plan": "plans/whole-body/6s42-brainstem.md"
     },
     {
       "id": "p6-e",

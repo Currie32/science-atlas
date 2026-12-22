@@ -12,7 +12,7 @@
     "opacity": 1,
     "transparent": false,
     "vertexColors": true,
-    "side": 0
+    "side": 2
    },
    "renderOrder": 0,
    "position": [
@@ -38,7 +38,7 @@
     "opacity": 1,
     "transparent": false,
     "vertexColors": true,
-    "side": 0
+    "side": 2
    },
    "renderOrder": 0,
    "position": [
@@ -58,13 +58,13 @@
    "triangles": 38714,
    "positionHash": "7b74d4f91d89b1f7",
    "normalHash": "b6db5195c7a80e45",
-   "vertexColorHash": "3dcd90b187e434fe",
+   "vertexColorHash": "8352957a4debe948",
    "material": {
     "color": "#ffffff",
-    "opacity": 0.36,
+    "opacity": 1,
     "transparent": true,
     "vertexColors": true,
-    "side": 0
+    "side": 2
    },
    "renderOrder": 2,
    "position": [
@@ -90,7 +90,7 @@
     "opacity": 1,
     "transparent": false,
     "vertexColors": true,
-    "side": 0
+    "side": 2
    },
    "renderOrder": 0,
    "position": [
@@ -210,16 +210,17 @@
   },
   {
    "name": null,
-   "vertices": 1405,
-   "triangles": 2684,
-   "positionHash": "f596ffd27db81347",
-   "indexHash": "a1d4a94e028fd772",
-   "normalHash": "71513e7bb21a9720",
+   "vertices": 5939,
+   "triangles": 11662,
+   "positionHash": "3b93cc5224551516",
+   "indexHash": "ac3a0e238001d3c3",
+   "normalHash": "314187dca38b832c",
+   "vertexColorHash": "9061d7d7f99d7d33",
    "material": {
-    "color": "#d9482a",
+    "color": "#ffffff",
     "opacity": 1,
     "transparent": false,
-    "vertexColors": false,
+    "vertexColors": true,
     "side": 0
    },
    "renderOrder": 0,
@@ -236,28 +237,29 @@
   },
   {
    "name": null,
-   "vertices": 609,
-   "triangles": 1064,
-   "positionHash": "3ae05993668b23ab",
-   "indexHash": "bf137d80707b4103",
-   "normalHash": "3ae05993668b23ab",
+   "vertices": 1562,
+   "triangles": 3120,
+   "positionHash": "c90aee4315915604",
+   "indexHash": "657cae5d31838930",
+   "normalHash": "b05a3d5325a0262b",
+   "vertexColorHash": "c7d208fc016fabb6",
    "material": {
-    "color": "#2f9c8c",
+    "color": "#ffffff",
     "opacity": 1,
     "transparent": false,
-    "vertexColors": false,
+    "vertexColors": true,
     "side": 0
    },
    "renderOrder": 0,
    "position": [
-    -2.299,
-    -3.2385,
-    1.777833
+    0,
+    0,
+    0
    ],
    "scale": [
-    0.6655,
-    0.381,
-    0.711133
+    1,
+    1,
+    1
    ]
   }
  ],
