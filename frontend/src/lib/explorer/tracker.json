@@ -465,6 +465,24 @@
       "step": "live",
       "activity": "Live: a real brainstem, with the midbrain, the pons and the medulla to the brain atlas's sizes",
       "updated": "22 Dec 2026"
+    },
+    {
+      "id": "p6-s43",
+      "title": "A chest as big round as an average man's (6s43)",
+      "plan": "plans/whole-body/6s43-chest.md",
+      "summary": "The chest is 96 cm round and the waist 97; the survey's men have 105.9 and 94.1. The ribcage, the latissimus and the armpit built to the circumference.",
+      "step": "building",
+      "activity": "Building: the chest to the survey's circumference",
+      "updated": "23 Dec 2026"
+    },
+    {
+      "id": "p6-s44",
+      "title": "The brain's real sulci and gyri (6s44)",
+      "plan": "plans/whole-body/6s44-sulci.md",
+      "summary": "The cortex's folds are smooth noise and its two sulcus lines look like wires. The main sulci along their real courses (a published atlas), narrow and deep, with winding round gyri between them.",
+      "step": "building",
+      "activity": "Building: the main sulci along their real courses",
+      "updated": "23 Dec 2026"
     }
   ],
   "queue": [
@@ -1263,18 +1281,5 @@
       "blurb": "Moving the whole working pattern (Opus coordinator, Sonnet workers, deploys, tracker, handoffs) to claude.ai/code sessions."
     }
   ],
-  "questions": [
-    {
-      "id": "survey-host",
-      "asked": "22 Dec 2026",
-      "question": "May the cloud sessions read the US Army body survey's own report and data? It needs one more allowed domain: tools.openlab.psu.edu.",
-      "context": "Our man's chest is too narrow: 96 cm round, less than his waist (97 cm). The survey's chest circumference would settle the right size, but its site is blocked from the cloud. To allow it: claude.ai/code, open a session, the gear next to the environment Default, Allowed domains, add tools.openlab.psu.edu, Save changes.",
-      "plan": "plans/whole-body/realism-loop.md",
-      "item": "p6-real",
-      "options": [
-        "Domain added",
-        "Leave it: use other published sizes"
-      ]
-    }
-  ]
+  "questions": []
 }
