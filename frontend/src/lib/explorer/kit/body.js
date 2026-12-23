@@ -1089,7 +1089,7 @@ function torsoCoreSd(x, y, az, T) {
   const e = d > 0 ? d : 0;
   return Math.sqrt(e * e + ex * ex);
 }
-// the torso: the core with the reliefs on it, then the muscles (ellipsoids lying on the core's wall) and the ridges and grooves (tubes along it)
+// the torso: the core with the reliefs on it, then the ridges and grooves (tubes along the core's wall)
 function torsoSd(x, y, az, T) {
   const d0 = torsoCoreSd(x, y, az, T);
   // (6s8: the shortcut was at 8 cm; the collarbone and trapezius muscles reach farther from the core than that near the shoulder top, where the field jumped by 0.3 cm and left a crease)
@@ -1104,12 +1104,6 @@ function torsoSd(x, y, az, T) {
     const gw = sstep((6 - d0) / 2) * sstep((d0 + 4) / 2);
     d = (d0 - _rl.h * gw) / (1 + _rl.s * gw);
   }
-  for (const M of T.muscles) {
-    const dx = x - M.c[0], dy = y - M.c[1], dz = az - M.c[2];
-    if (dx * dx + dy * dy + dz * dz > M.bound) continue;
-    const q = M.q, u = dx * q[0] + dy * q[1] + dz * q[2], v = dx * q[3] + dy * q[4] + dz * q[5], w = dx * q[6] + dy * q[7] + dz * q[8];
-    d = smin(d, ellipsoid(u, v, w, 0, 0, 0, M.r[0], M.r[1], M.r[2]), M.k);
-  }
   for (const G of T.ridges) {
     if (y < G.y0 || y > G.y1 || az > G.z1) continue;
     let t = tubeSd(x, y, az, G.P, G.R);
@@ -1123,7 +1117,7 @@ function torsoSd(x, y, az, T) {
   return d;
 }
 
-// ---- building the torso's muscles on the core ----
+// ---- building the torso's ridges and grooves on the core ----
 // the core's wall at (y, z): the x of the surface on the front or back, and its outward unit normal
 function wallPoint(T, y, z, front) {
   const [xF, xB, xW] = T.core(y, _tp);
@@ -1132,17 +1126,6 @@ function wallPoint(T, y, z, front) {
   const x = (out + inn) / 2, e = 0.05;
   let nx = torsoCoreSd(x + e, y, z, T) - torsoCoreSd(x - e, y, z, T), ny = torsoCoreSd(x, y + e, z, T) - torsoCoreSd(x, y - e, z, T), nz = torsoCoreSd(x, y, z + e, T) - torsoCoreSd(x, y, Math.max(0, z - e), T);
   const l = Math.hypot(nx, ny, nz); return { p: [x, y, z], n: [nx / l, ny / l, nz / l] };
-}
-function buildMuscle(T, M, s) {
-  const wp = wallPoint(T, M.y * s, M.z * s, M.side === 'F'), n = wp.n;
-  // tangent frame: tu = the "up" direction along the wall, tl = the lateral one; the fibres run at ang degrees from lateral toward up
-  let tu = [-n[0] * n[1], 1 - n[1] * n[1], -n[2] * n[1]]; const lu = Math.hypot(...tu); tu = tu.map(v => v / lu);
-  const tl = [n[1] * tu[2] - n[2] * tu[1], n[2] * tu[0] - n[0] * tu[2], n[0] * tu[1] - n[1] * tu[0]];   // n x tu
-  const sgn = tl[2] >= 0 ? 1 : -1, a = M.ang * Math.PI / 180;
-  const f = [0, 1, 2].map(i => Math.cos(a) * tl[i] * sgn + Math.sin(a) * tu[i]);
-  const g = [n[1] * f[2] - n[2] * f[1], n[2] * f[0] - n[0] * f[2], n[0] * f[1] - n[1] * f[0]];
-  const r = [M.t * s, M.a * s, M.b * s], bury = (M.bury ?? 0.3) * s;
-  return { c: [wp.p[0] - n[0] * bury, wp.p[1] - n[1] * bury, wp.p[2] - n[2] * bury], q: [...n, ...f, ...g], r, k: (M.k ?? 0.8) * s, bound: (Math.max(...r) + (M.k ?? 0.8) * s + 6) ** 2 };
 }
 function buildTube(T, G, s, groove) {
   const P = [], R = [], r = G.r * s, gain = G.ownGain ?? RELIEF_GAIN;
@@ -1177,10 +1160,12 @@ const TORSO_RELIEF = [
   // the armpit's front fold; and its thicker lower-outer part (the fibres twist there); a shallow furrow lies between the two muscles over the breastbone
   // (6s20: the sheet's own height is small and most of its thickness is the broad dome (the blurred mask, sigma 4.5 cm), and its edge is blurred wider (w 3.6): with h 0.85 and dome 0.55 its lower border
   // fell 0.78 cm in 1 cm at y 124 to 123, a shelf overhanging the upper belly; now the turn under the pectoral is 0.37 cm in 1 cm at most, and the fullest point is 0.13 cm lower)
-  { side: 'F', poly: [140.2, -2.0, 140.4, 5.0, 139.8, 10.0, 138.0, 13.8, 134.4, 15.0, 130.4, 15.0, 127.2, 13.8, 124.8, 11.6, 123.4, 8.0, 123.0, 4.5, 123.2, -2.0], w: 4.4, h: 0.45, dome: 2.0 },
+  { side: 'F', poly: [140.2, -2.0, 140.4, 5.0, 139.8, 10.0, 138.0, 13.8, 134.4, 15.0, 130.4, 15.0, 127.2, 13.8, 124.8, 11.6, 123.4, 8.0, 123.0, 4.5, 123.2, -2.0], w: 4.0, h: 0.43, dome: 1.81 },
+  // (6s48: the chest from the side was a cone with its point at the nipple, 27.7 cm deep there; now a long gentle curve, 27.0 cm: the sheets are thinner (h 0.43 and 0.32, were 0.45 and 0.7) and the lower-outer one
+  // is spread wider (w 6.4, no dome) so it has no peak; the fullness above comes from the rows (y 134.5 to 141 further forward) and the girth from the squarer row at the nipples; the furrow 0.18 (was 0.16))
   // (6s25: the sheet's edge is spread wider, w 4.4 (was 3.6): its lower border is a soft fold, the dip under it 0.36 cm at most (was 0.84), and the core's chest row is 0.25 cm wider each side so the chest breadth stays (28.30, was 28.10))
   // (6s25: the shallow dent under the sheet's lower border of 6s20 is gone: an average man's pectoral ends in a soft fold, with no hollow under it)
-  { side: 'F', poly: [133.0, 6.0, 134.0, 11.0, 131.6, 15.8, 127.0, 13.6, 124.4, 10.6, 124.0, 6.5], w: 5.0, h: 0.7, dome: 0.5 },   // (6s20: h 0.7 and its outer end 0.8 cm out (was 0.5 and 15.0): the thinner main sheet had taken 0.2 cm off the chest's breadth, 28.10 again and the fullest point 14.74 as before)
+  { side: 'F', poly: [133.0, 6.0, 134.0, 11.0, 131.6, 15.8, 127.0, 13.6, 124.4, 10.6, 124.0, 6.5], w: 6.4, h: 0.32, dome: 0.0 },   // (6s20: h 0.7 and its outer end 0.8 cm out (was 0.5 and 15.0): the thinner main sheet had taken 0.2 cm off the chest's breadth, 28.10 again and the fullest point 14.74 as before)
   // the belly (6s25: an average man's: no rectus panel, no intersections; 6s22's panel with its soft outer border and its three grooves are gone). One broad, soft swell from under the
   // ribs to the pubis, its edge spread wide (w 7) so the front turns gently, and a little fuller under the navel
   { side: 'F', poly: [121.0, 0.8, 120.6, 5.0, 118.0, 8.6, 112.0, 9.6, 106.0, 9.4, 101.0, 8.2, 97.0, 6.0, 94.6, 3.0, 94.4, 0.8], w: 7.0, h: 0.36, dome: 0.5 },
@@ -1191,11 +1176,8 @@ const TORSO_RELIEF = [
   { side: 'B', poly: [136.8, 6.0, 138.6, 10.6, 137.2, 13.8, 131.5, 14.0, 127.6, 10.8, 126.0, 8.0, 129.5, 6.2, 133.5, 5.8], w: 5.0, h: 0.7, dome: 1.2 },
   { side: 'B', poly: [128.0, 1.8, 128.4, 3.6, 124.0, 5.6, 116.0, 7.0, 108.0, 7.6, 102.0, 6.6, 99.6, 4.6, 100.4, 2.2, 108.0, 1.4, 120.0, 1.4], w: 7.0, h: 0.45, dome: 0.9 },
 ];
-// muscles: an ellipsoid lying on the core's wall at (y, z): thin half size t (out of the wall), a along its fibres, b across them; the fibres run
-// ang degrees from lateral toward up; it sits bury cm into the wall; k = the blend with what it meets
-const TORSO_MUSCLES = [
-  { side: 'F', y: 136.5, z: 9.0, t: 1.6, a: 6.4, b: 3.0, ang: 6, bury: 0.6, k: 1.8 },       // clavicular head of the pectoralis, under the collarbone
-];
+// (6s48: the ellipsoid of the pectoral's clavicular head under the collarbone is gone, as 6s43's over the shoulder blade: its ends showed as a nick by the breastbone and a corner at the armpit fold; the rows
+// y 134.5 to 141 carry the fullness under the collarbone now)
 // (6s43: the muscle ellipsoid over the shoulder blade (t 2.1, a 8.2, b 5) is gone: on the wider upper back it showed as a separate oval pad with its own outline; the blade is the soft relief above and the
 // two ridges, its spine and medial border, wider and lower than before)
 // ridges and grooves along the wall: P = [y, z, ...], r the tube's radius, h how far it stands out of (ridge) or sinks into (groove) the wall, from the
@@ -1217,7 +1199,7 @@ const TORSO_RIDGES = [
 // (the groove's centre is moved lift cm out along the wall's normal first, to the surface of a muscle it crosses)
 const TORSO_GROOVES = [
   { side: 'F', P: [100.4, 12, 96, 9, 91.5, 5.5, 88, 2.6], r: 2.8, h: 0.06, k: 2.0 },     // inguinal fold (6s25: 0.06, was 0.22: a soft fold)
-  { side: 'F', P: [142.0, 0, 123.5, 0], r: 2.6, h: 0.16, lift: 1.3, k: 2.0 },                    // the shallow furrow over the breastbone between the two pectoral muscles
+  { side: 'F', P: [142.0, 0, 123.5, 0], r: 2.6, h: 0.18, lift: 1.3, k: 2.0 },                    // the shallow furrow over the breastbone between the two pectoral muscles
   { side: 'F', P: [118.5, 0, 109.5, 0], r: 2.0, h: 0.04, lift: 0.6, k: 1.6 },                    // linea alba (two pieces, the navel between them)
   { side: 'F', P: [105.65, 0, 105.7, 0], r: 1.2, h: 0.62, lift: 0.4, k: 0.7 },              // navel
   { side: 'F', P: [144.6, 0, 143.4, 0], r: 1.5, h: 0.6, lift: 1.0, k: 1.2 },                // notch of the breastbone
@@ -1232,12 +1214,12 @@ const TORSO_GROOVES = [
 // the torso's data (all sizes in cm, scaled with the stature). Core knots [y, xF (front at the midline), xB (back at the midline), xW (x of the
 // widest point), half width, squareness of the front, of the back]; the front is toward -x.
 // ANSUR (figures/body.json): the heights of the rows at the navel (waistHeight), the nipples (chestHeight) and the notch of the breastbone (suprasternaleHeight),
-// the half width at the navel (waistBreadth); the depths (front, back) are chosen so that the front-to-back distance on the midline is chestDepth and waistDepth,
+// the half width at the navel (waistBreadth); the depths (front, back) are chosen so that the front-to-back distance on the midline is chestDepth and waistDepth (6s48: 25.1 at the nipples, the outline from the side 27.0 there, a caliper's depth),
 // and the chest's half width and the squareness of the rows so that a tape round the trunk without the arms is chestCircumference at the nipples and
 // waistCircumference at the navel (6s43, hsiao-2023; body.test.js checks them, and hipBreadth, buttockDepth). The survey's chestBreadth is a caliper breadth and
 // is not the skin's whole width: with the surveyed depth even a full ellipse of that breadth is only 85 cm round. The chest is a broad flattened barrel (about 34 cm wide at the
 // nipples), and the trunk's side widens in one line from the waist to the armpit (the lats), where it meets the inner arm. Every other number in
-// the rows, the muscles, the ridges and the grooves is "shape": the artist's choice from a surface-anatomy atlas, not a measurement.
+// the rows, the reliefs, the ridges and the grooves is "shape": the artist's choice from a surface-anatomy atlas, not a measurement.
 function torsoPiece(F, s) {
   const rows = [
     [80.0, -7.2, 8.7, 0.3, 10.0, 2.4, 2.4],
@@ -1255,13 +1237,15 @@ function torsoPiece(F, s) {
     [116.0, -12.55, 11.4, -0.17, 15.33, 2.66, 2.3],
     [117.8, -12.7, 11.5, -0.1, 15.52, 2.68, 2.35],
     [119.5, -12.76, 11.55, -0.03, 15.65, 2.68, 2.4],
-    [121.0, -12.86, 11.7, 0.0, 15.72, 2.71, 2.4],
-    [125.0, -12.48, 11.8, 0.0, 15.9, 3.15, 2.65],
-    [F.chestHeight / s, -12.37, 12.0, 0.2, 16.52, 3.4, 2.75],
-    [132.0, -12.0, 11.95, 0.3, 16.3, 3.2, 2.55],
-    [134.5, -10.9, 11.7, 0.45, 15.7, 3.0, 2.4],   // (6s43: the back and side turn in gradually above the armpit: a row of 16.4 at 133 and 15.0 at 136 made an edge across the upper back at y 133.5)
-    [137.5, -9.3, 11.3, 0.5, 14.4, 2.7, 2.3],
-    [141.0, -7.6, 10.7, 0.5, 13.0, 2.5, 2.3],
+    // (6s48: the front of the rows from 121 to 141 and the half widths and squareness at 125 to 134.5: the chest in profile is full under the collarbone and nearly level from 131 to 126; no two rows share a front, which made a flat strip with a
+    // shading band across the chest)
+    [121.0, -12.98, 11.7, 0.0, 15.65, 2.55, 2.4],
+    [125.0, -12.56, 11.8, 0.0, 16.08, 3.35, 2.65],
+    [F.chestHeight / s, -12.22, 11.97, 0.2, 16.57, 4.18, 3.0],
+    [132.0, -11.93, 11.95, 0.3, 16.24, 3.69, 2.55],
+    [134.5, -11.3, 11.7, 0.45, 15.72, 3.19, 2.4],   // (6s43: the back and side turn in gradually above the armpit: a row of 16.4 at 133 and 15.0 at 136 made an edge across the upper back at y 133.5)
+    [137.5, -10.09, 11.3, 0.5, 14.4, 2.7, 2.3],
+    [141.0, -7.85, 10.7, 0.5, 13.0, 2.5, 2.3],
     [F.suprasternaleHeight / s, -6.0, 10.0, 0.5, 12.0, 2.2, 2.1],
     [146.0, -3.9, 8.4, 0.5, 9.5, 2.0, 2.0],
     [149.3, -0.8, 6.8, 0.8, 5.0, 2.0, 2.0],
@@ -1275,7 +1259,6 @@ function torsoPiece(F, s) {
     solids: [[7.4, F.trochanterionHeight + 1.5, 7.4, 5.6, 8.6, 6.6, 3.6], [3.5, 99.0, 12.6, 4.5, 5.5, 4.0, 3.0], [-4.0, 140.6, 14.0, 3.4, 3.2, 3.8, 2.2], [7.3, F.cervicaleHeight - 1.2, 0, 1.2, 2.6, 1.2, 1.8], [-2.8, 137.4, 17.5, 3.4, 3.0, 3.8, 2.6]].map(e => e.map(v => v * s)),
     carves: [[1.0, 79.7, 0, 20.0, 6.0, 3.0, 1.2]].map(e => e.map(v => v * s)),
   };
-  T.muscles = TORSO_MUSCLES.map(M => buildMuscle(T, M, s));
   T.ridges = TORSO_RIDGES.map(G => buildTube(T, G, s, false));
   T.grooves = TORSO_GROOVES.map(G => buildTube(T, G, s, true));
   return T;

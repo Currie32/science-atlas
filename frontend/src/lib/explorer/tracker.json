@@ -516,8 +516,8 @@
       "title": "The chest in profile (6s48)",
       "plan": "plans/whole-body/6s48-chest-profile.md",
       "summary": "From the side the chest is a pointed cone. Make it a long rounded curve at the measured depth and the same girth.",
-      "step": "building",
-      "activity": "Being built",
+      "step": "merged",
+      "activity": "The chest from the side is one long curve, not a cone, at the same girth",
       "updated": "23 Dec 2026"
     }
   ],
