@@ -21,7 +21,7 @@ import { MeshoptEncoder } from 'meshoptimizer/encoder';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { bodyFrame, headFrame, BRAIN_UNITS, brainAnchor, EYE, EYE_OPEN, FACE_COLOUR } from '../../kit/body.js';
 import { eyeGeometry, lidGeometry } from '../../kit/eye.js';
-import { brainGeometry, temporalAlphas, CEREBELLUM_AT } from '../../kit/brain.js';
+import { brainGeometry, temporalAlphas, CEREBELLUM_AT, CORTEX_COLOUR } from '../../kit/brain.js';
 import { VIEWS } from '../../places/layout.js';
 import { CM_PER_UNIT, CORD_LENGTH, cordLine, cordMesh } from './anchor.js';
 import { skinMesh } from './skin.js';
@@ -40,6 +40,12 @@ const meshOf = (name, a, userData) => {
 // encoder stores them on, so that its low bits are zero).
 const STEP_AT = 64, STEP_COLOUR = 64, STEP_NORMAL = 128 / 4095;
 const round = (a, n) => { for (let i = 0; i < a.length; i++) a[i] = Math.round(a[i] * n) / n; };
+// the colours stay between the cortex's two ends (kit/brain.js), each rounded end inward
+function roundColours(a) {
+  const ends = [CORTEX_COLOUR.sulcus, CORTEX_COLOUR.crown].map(c => new THREE.Color(c).toArray());
+  round(a, STEP_COLOUR);
+  for (let i = 0; i < a.length; i++) a[i] = Math.min(Math.floor(ends[1][i % 3] * STEP_COLOUR) / STEP_COLOUR, Math.max(Math.ceil(ends[0][i % 3] * STEP_COLOUR) / STEP_COLOUR, a[i]));
+}
 function roundNormals(a) {
   const sign = v => (v >= 0 ? 1 : -1);
   for (let i = 0; i < a.length; i += 3) {
@@ -72,7 +78,7 @@ function welded(l) {
   const w = mergeVertices(g, 1e-5);
   const out = { position: w.attributes.position.array, normal: w.attributes.normal.array, color: w.attributes.color.array, index: w.index.array };
   g.dispose(); w.dispose();
-  round(out.position, STEP_AT); round(out.color, STEP_COLOUR); roundNormals(out.normal);
+  round(out.position, STEP_AT); roundColours(out.color); roundNormals(out.normal);
   return ordered(out);
 }
 

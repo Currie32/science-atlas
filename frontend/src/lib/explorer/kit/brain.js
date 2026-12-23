@@ -167,9 +167,11 @@ export function insideSmooth(x, y, z) {
 // The high cortex is an icosphere (`cortex` subdivisions). The low one (step 6s46) is its own mesh (`rings`, lowCortexMesh below), with
 // hardly any triangles on the flat medial face, so that about 16,000 lie on the outer side, where the folds are. It has the brain level's
 // own sulci without the short side branches, each at least `groove.width` wide (the half width at 1/e), so that the mesh can hold it.
+// `box` is kit/body.js BRAIN_UNITS, which the head is built round (body.test.js checks the built extent to 0.001 unit): the built low cortex
+// is fitted to it, axis by axis, a change of at most 0.015 units (0.2 mm), since where exactly the extremes fall depends on the mesh.
 const DETAIL = {
   high: { cortex: 76, lean: 0.3, snap: [0.03, 0.11], strip: { width: 0.055, lift: 0.09, every: 1 }, cere: [100, 128], folia: { spacing: 0.36, depth: 0.085 }, stem: [150, 112, 0.0065], hip: { organ: { ringStep: 4, pointStep: 2 }, fimbria: { ringStep: 4, angleStep: 2 } }, ento: [20, 40] },
-  low: { rings: 15, snap: [0.065, 0.2], apart: 0.07, groove: { width: 0.14, scale: 1.2, depth: 1 }, strip: { width: 0.11, lift: 0.1, every: 2 }, cere: [44, 52], folia: { spacing: 0.72, depth: 0.07 }, stem: [34, 30, 0], hip: { organ: { ringStep: 14, pointStep: 5 }, fimbria: { ringStep: 16, angleStep: 4 } }, ento: [7, 16] },
+  low: { rings: 15, snap: [0.065, 0.2], apart: 0.07, groove: { width: 0.14, scale: 1.2, depth: 1 }, box: [[-7.1215, -5.386, 0], [6.9915, 4.4282, 5.2494]], strip: { width: 0.11, lift: 0.1, every: 2 }, cere: [44, 52], folia: { spacing: 0.72, depth: 0.07 }, stem: [34, 30, 0], hip: { organ: { ringStep: 14, pointStep: 5 }, fimbria: { ringStep: 16, angleStep: 4 } }, ento: [7, 16] },
 };
 
 // the plain data of a BufferGeometry
@@ -1082,6 +1084,15 @@ function floorStrip(pts, halfWidth, lift, radiusAt) {
   return { position, normal, index: new Uint16Array(index) };
 }
 
+// positions moved and scaled, axis by axis, so that their box is `box` ([min, max])
+function fitBox(a, [min, max]) {
+  for (let k = 0; k < 3; k++) {
+    let lo = Infinity, hi = -Infinity;
+    for (let i = k; i < a.length; i += 3) { lo = Math.min(lo, a[i]); hi = Math.max(hi, a[i]); }
+    for (let i = k; i < a.length; i += 3) a[i] = min[k] + (a[i] - lo) * (max[k] - min[k]) / (hi - lo);
+  }
+}
+
 // each value of the arrays [array, itemSize] averaged with its mesh neighbours' (its own counted twice), `times` over
 function smoothOverMesh(index, n, arrays, times) {
   for (const [a, size] of arrays) for (let k = 0; k < times; k++) {
@@ -1175,6 +1186,7 @@ export function brainGeometry({ detail = 'high' } = {}) {
     const mottle = 0.14 * noise(xo * 0.33 + 7, yo * 0.33 + 2, zn * 0.33 + 4);
     colorShade[i] = Math.max(-1, Math.min(1.6, -0.6 + 1.25 * Math.min(1, depth / 0.3) + 1.1 * floor * floor + mottle));
   }
+  if (D.box) fitBox(P.array, D.box);
   if (D.rings) g.setIndex(Array.from(outer));   // the low mesh: the outer side's normals are its own faces', not the big ones of the medial face
   g.computeVertexNormals();
   const N = g.attributes.normal;
