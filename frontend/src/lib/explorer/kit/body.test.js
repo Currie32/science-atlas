@@ -770,6 +770,35 @@ describe('body outline: the torso of step 6s4 (surface anatomy; 6s25: of an aver
     for (const z of [5, 7, 9, 11, 13]) { let m = 0, at = 0; for (let y = 118; y <= 130.0001; y += 0.5) { const d = dip(y, z); if (d > m) { m = d; at = y; } } expect(m, `a dent of ${m.toFixed(2)} cm at z ${z}, y ${at}`).toBeLessThan(0.45); }
     for (const z of [11, 12, 13]) { let m = 0, at = 0; for (let y = 113; y <= 123.0001; y += 0.5) { const d = dip(y, z); if (d > m) { m = d; at = y; } } expect(m, `a slip of ${m.toFixed(2)} cm at z ${z}, y ${at}`).toBeLessThan(0.45); }
   }, 60000);
+  // 6s48: the chest from the side is a long gentle curve, not a cone. The outline is the frontmost (and rearmost) skin over z 0 to 14, every 1 cm in z (the plan's measure).
+  const outline = (y, dir) => {   // dir -1: the front (the least x), +1: the back (the greatest x)
+    let best = -Infinity;
+    for (let z = 0; z <= 14; z++) {
+      let x = dir * 18; while (sd(x, y, z) > 0 && x * dir > 0) x -= dir * 0.25;
+      if (x * dir <= 0) continue;
+      let a = x + dir * 0.25, b = x; for (let k = 0; k < 18; k++) { const m = (a + b) / 2; if (sd(m, y, z) > 0) a = m; else b = m; }
+      best = Math.max(best, dir * (a + b) / 2);
+    }
+    return dir * best;
+  };
+  it('6s48: the outline\'s depth at the nipples (the frontmost to the rearmost skin over z 0 to 14 at y 129, a caliper on the chest and on the back) is 26.6 cm within 0.4 (hsiao-2023: caliper chest depth 27.1 cm at 104.5 cm round; before 27.7, the point of the cone)', () => {
+    const d = outline(129, 1) - outline(129, -1);
+    console.log(`6s48: outline depth at the nipples ${d.toFixed(2)} cm`);
+    expect(d).toBeGreaterThan(26.2); expect(d).toBeLessThan(27.0);
+  }, 60000);
+  it('6s48: the chest in profile is a rounded muscle, not a cone: full already under the collarbone (-11.2 at y 138 and -13.2 at y 134, within 0.35), nearly level from y 131 to 126 (within 0.25 cm), a soft fall of under 1 cm to y 121, and between y 140 and 124 the front line\'s slope turns by no more than 12 degrees over any 2 cm (before: -10.75 and -12.9; a fall of 1.8 cm; a turn of 18.6 degrees at the nipple)', () => {
+    const f = new Map(); for (let y = 121; y <= 140; y++) f.set(y, outline(y, -1));
+    expect(Math.abs(f.get(138) + 11.2), `front at 138 ${f.get(138)}`).toBeLessThan(0.35);
+    expect(Math.abs(f.get(134) + 13.2), `front at 134 ${f.get(134)}`).toBeLessThan(0.35);
+    const level = [131, 130, 129, 128, 127, 126].map(y => f.get(y));
+    expect(Math.max(...level) - Math.min(...level), 'level stretch').toBeLessThan(0.25);
+    const fall = f.get(121) - f.get(129);   // (the front is toward -x: a positive number means y 121 lies further back)
+    expect(fall, `fall to y 121 ${fall.toFixed(2)}`).toBeGreaterThan(0.3); expect(fall).toBeLessThan(1.0);
+    const slope = y => Math.atan((f.get(y + 1) - f.get(y - 1)) / 2) * 180 / Math.PI;
+    let turn = 0, at = 0; for (let y = 123 + 2; y <= 138; y++) { const t = Math.abs(slope(y + 1) - slope(y - 1)); if (t > turn) { turn = t; at = y; } }
+    console.log(`6s48: front at 138 ${f.get(138).toFixed(2)}, 134 ${f.get(134).toFixed(2)}, level ${(Math.max(...level) - Math.min(...level)).toFixed(2)}, fall ${fall.toFixed(2)}, largest turn ${turn.toFixed(1)} at y ${at}`);
+    expect(turn, `turn ${turn.toFixed(1)} at y ${at}`).toBeLessThan(12);
+  }, 60000);
   it('the erector columns are fullest in the loin and fade upward (step 6s12): the column stands higher over the furrow at y 108 than at y 124, and both stand out of the furrow; the furrow is deeper in the loin than over the thoracic spine (6s25: softer, the columns stand 2.00 cm over the furrow at y 108 and 0.97 at y 124, were 2.45 and 1.11)', () => {
     const over = y => Math.max(back(y, 4), back(y, 5)) - back(y, 0);
     expect(over(108), 'loin').toBeGreaterThan(1.8);

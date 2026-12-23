@@ -124,7 +124,8 @@
    "value": 25.38,
    "unit": "cm",
    "source": "gordon-2014",
-   "where": "mean of the men, column chestdepth"
+   "where": "mean of the men, column chestdepth",
+   "note": "6s48: the model's depth at the nipples on the midline is 25.1 cm. From the side the outline is deeper, 27.0 cm, between the fullest points of the chest and of the back beside the midline, which is where a caliper touches; hsiao-2023 (Table 1) gives caliper depths of 27.1 cm for a chest 104.5 cm round and 23.8 cm for 97.8 cm. How the survey itself placed the caliper could not be read."
   },
   {
    "id": "chestCircumference",
