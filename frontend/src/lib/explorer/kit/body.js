@@ -12,6 +12,7 @@
 // space between skull and brain (figures/body.json), smoothed into a skull's rounded form.
 // The brain is not a figure: its size is the extent of the brain level's own built brain (BRAIN_UNITS, below).
 import { smin, tubeSd } from './sdf.js';
+import { openingSd } from './eye.js';
 
 const ANGLES = new Set(['armAbduction', 'nasofrontalAngle', 'nasolabialAngle', 'labiomentalAngle', 'mentocervicalAngle']);   // degrees: they do not scale with the stature
 export const FIG = {
@@ -202,22 +203,26 @@ export function eyeSetback(x, y, z) {
   return EYE_SET.depth * sstep((z - z0) / (z1 - z0)) * sstep((z3 - z) / (z3 - z2)) * sstep((y - y0) / (y1 - y0)) * sstep((y3 - y) / (y3 - y2)) * sstep((-4.0 - x) / 2);
 }
 const max2 = (a, b) => (a > b ? a : b);
-// the opening between the lids (the palpebral fissure): the front view of an almond, 2.4 cm from corner to corner (the corners are inside the globe's sides, 2.2 cm after the blend: round the corners and no flat floor shows there; 6s26 round 2) and 1.0 cm high at the middle, its outer corner 0.2 cm higher than the inner
-// (the lateral canthus). It is the meeting of two circles through the corners (the upper lid more curved than the lower); the lens is cut out of the skin from the front down to the globe.
-export const EYE_OPEN = { y: 163.85, z: EYE.c[2], a: 1.2, hu: 0.56, hl: 0.52, tilt: 0.07 };
-const EYE_OPEN_RU = (EYE_OPEN.a ** 2 + EYE_OPEN.hu ** 2) / (2 * EYE_OPEN.hu), EYE_OPEN_RL = (EYE_OPEN.a ** 2 + EYE_OPEN.hl ** 2) / (2 * EYE_OPEN.hl);
+// the opening between the lids (the palpebral fissure): the front view of an almond (two circles through the points a either side of its middle, the upper lid more curved than the lower; 1.0 cm high at
+// the middle, its outer corner higher than the inner) and, past the globe, the tear lake's tail to the inner corner (6s47; kit/eye.js openingSd). The corners are kesterke-2016's (Additional file 1,
+// Table S6, men of 22 to 25, 3D photographs): the inner corners 3.30 cm apart (z 1.65), the outer 8.89 (z 4.45), the fissure 2.86 long. The tail is 3.2 mm from margin to margin, the round end a
+// little lower than the outer corner (shape). The lens is cut out of the skin from the front down to the globe; past the globe to a shallow floor (a closed pocket: the tear lake and the caruncle
+// are kit/eye.js lidGeometry's).
+export const EYE_OPEN = { y: 163.85, z: EYE.c[2], a: 1.2, hu: 0.56, hl: 0.52, tilt: 0.07, sharp: 0.1, tail: { u0: -0.9, v0: 0, u1: -1.394, v1: -0.03, r: 0.16, k: 0.08, grow: 0.05 } };
 // the skin's field with the opening cut: dd is the field (cm, the mean man's frame), z >= 0
 function eyeOpening(x, y, z, dd) {
   if (x > EYE.c[0] + 1.3 || x < -13 || y < 161.4 || y > 166.4 || z > 6.6) return dd;   // (far enough that the cut is out of reach of the blend below: the field has no step at the gate)
   const dy = y - EYE_OPEN.y, dz = z - EYE_OPEN.z, ct = Math.cos(EYE_OPEN.tilt), st = Math.sin(EYE_OPEN.tilt);
   const u = dz * ct + dy * st, v = -dz * st + dy * ct;
-  const lens = smax(Math.hypot(u, v - EYE_OPEN.hu + EYE_OPEN_RU) - EYE_OPEN_RU, Math.hypot(u, v + EYE_OPEN.hl - EYE_OPEN_RL) - EYE_OPEN_RL, 0.3);
-  const globe = ellipsoid(x, y, z, EYE.c[0], EYE.c[1], EYE.c[2], EYE.r[0] - 0.04, EYE.r[1] - 0.04, EYE.r[2] - 0.04);
+  const lens = openingSd(u, v, EYE_OPEN, EYE_OPEN.tail.grow);
+  // (6s47: toward the inner corner the cut's floor on the globe lies 1 mm inside it, not 0.4: the skin's cells left triangles standing out of the white there)
+  const sunk = 0.04 + 0.07 * (1 - sstep((z - 2.6) / 0.3)), globe = ellipsoid(x, y, z, EYE.c[0], EYE.c[1], EYE.c[2], EYE.r[0] - sunk, EYE.r[1] - sunk, EYE.r[2] - sunk);
   // the front of the eye is not the sclera's sphere: inside the ring of the limbus the eye is the cornea's dome and the iris behind it (the iris plane is 1.0 cm in front of the middle), so the skin is
   // also cut away in a cylinder the width of the cornea, from the iris plane forward (else it would fill the space between the iris and the cornea and hide the iris)
   const limbus = Math.hypot(y - EYE.c[1], z - EYE.c[2]) - (EYE.corneaDiameter / 2 + 0.03), irisPlane = x - (EYE.c[0] - 0.93);
   const anterior = max2(limbus, irisPlane);
-  const back = EYE.c[0] - 0.4 + 0.3 * sstep((z - EYE.c[2] - 0.5) / 0.6);   // (6s45: toward the outer corner, which now lies back round the globe, the cut reaches farther back)
+  // (6s45: toward the outer corner, which now lies back round the globe, the cut reaches farther back; 6s47: past the globe toward the inner corner it is shallow, the floor of the tear lake's pocket)
+  const back = EYE.c[0] - 0.4 - 0.3 * (1 - sstep((z - 2.0) / 0.25)) + 0.3 * sstep((z - EYE.c[2] - 0.5) / 0.6);
   const cut = smax(smax(lens, smin(-globe, anterior, 0.05), 0.05), x - back, 0.05);   // in the lens, outside the globe (or in front of the iris within the cornea's ring), in front of the plane 0.4 cm (0.1 outside) before its middle
   // the cut changes the field only near itself (a carve, max(dd, -cut), would also cap the depth inside the head at the cut's distance, a step where the gate ends): the weight goes from 1 within 0.6 cm
   // of the cut to 0 at 1.4 cm; the surface is the same (both fields have one sign wherever the weight is between)
@@ -236,6 +241,7 @@ const FACE_RELIEF = [
   ['e', 165.5, 0, 1.0, 1.3, 0.1],                                                                          // the glabella (6s39: 0.2 before; the skull itself came 0.34 cm forward here with 6s38's low frontal pole, and 0.2 on top of it brought the nasofrontal angle to 133 degrees against the source's 137.9; now 137.6)
   ['e', 164.4, 0, 1.2, 1.3, -0.3],                                                                           // the dip at the root of the nose
   ['e', 163.75, 1.75, 1.2, 0.85, -0.35],                                                                   // the hollow at the inner corner of the eye, beside the root (6s36: the bridge stands off it)
+  ['e', 163.75, 1.7, 0.75, 0.7, -0.33],                                                                    // the inner corner itself (6s47): the skin turns down to it, about 0.8 cm behind the root of the nose (shape)
   ['e', 162.5, 2.2, 2.2, 1.6, -0.1],                                                                       // the side wall of the nose, down to the cheek (6s41: broader and shallower: it made a blotch under the eye)
   ['e', 161.3, 5.0, 2.4, 2.8, 0.14],                                                                       // the cheekbone (6s41: broader and lower: a small bump made a dark ring round it)
   // the nose, the mouth and the chin
@@ -1455,6 +1461,14 @@ function neckMuscleSd(x, y, az, P) { return tubeSd(x, y, az, P.sternocleidomasto
 
 // Where the brain sits: the centre and size (x = front-back, y = height, z = left-right) of the box the brain fills, in cm, in the body's axes,
 // and the same as a bounding box. The brain fills the box like an ellipsoid: its corners and edges are empty (in life, too).
+// The x of the skin's front beside the eye, in the mean man's frame (cm): the first point along +x from in front of the face that is inside the skin. The rim of the lids at the inner corner (kit/eye.js) lies on it.
+export function skinFrontX(y, z, frame) {
+  const s = frame.scale, at = x => bodySd(x * s, y * s, z * s, frame);
+  let x = -13; while (x < -4 && at(x + 0.05) >= 0) x += 0.05;
+  let lo = x, hi = x + 0.05; for (let i = 0; i < 20; i++) { const m = (lo + hi) / 2; if (at(m) < 0) hi = m; else lo = m; }
+  return hi;
+}
+
 export function headFrame(frame) {
   const { center, size } = frame.brain;
   return {

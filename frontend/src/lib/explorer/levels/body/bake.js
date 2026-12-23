@@ -18,7 +18,7 @@
 // is (the bake joins the two).
 import * as THREE from 'three';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { bodyFrame, headFrame, BRAIN_UNITS, brainAnchor, EYE, EYE_OPEN, FACE_COLOUR } from '../../kit/body.js';
+import { bodyFrame, headFrame, BRAIN_UNITS, brainAnchor, EYE, EYE_OPEN, FACE_COLOUR, skinFrontX } from '../../kit/body.js';
 import { eyeGeometry, lidGeometry } from '../../kit/eye.js';
 import { brainGeometry, temporalAlphas, CEREBELLUM_AT } from '../../kit/brain.js';
 import { VIEWS } from '../../places/layout.js';
@@ -94,7 +94,7 @@ export function generate() {
   const eye = eyeGeometry(EYE, { scale: frame.scale });
   meshes.push({ name: 'eye:globe', position: eye.globe.position, normal: eye.globe.normal, color: eye.globe.color, index: eye.globe.index });
   meshes.push({ name: 'eye:cornea', position: eye.cornea.position, normal: eye.cornea.normal, index: eye.cornea.index });
-  const lids = lidGeometry(EYE, EYE_OPEN, { scale: frame.scale });
+  const lids = lidGeometry(EYE, EYE_OPEN, { scale: frame.scale, surface: (y, z) => skinFrontX(y, z, frame) });   // (the rims, and the tear lake with the caruncle and the fold, 6s47)
   meshes.push({ name: 'eye:lids', position: lids.position, normal: lids.normal, color: lids.color, index: lids.index });
 
   // ----- the brain: the left hemisphere, in the brain level's own units and origin -----
