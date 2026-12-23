@@ -798,6 +798,22 @@ describe('body outline: the torso of step 6s4 (surface anatomy; 6s25: of an aver
     for (const y of [128, 127, 126, 125, 124, 122, 120, 118, 116, 114]) { const g = gap(y); expect(g, `gap at ${y}`).toBeGreaterThan(last); last = g; }
     expect(gap(122), 'a V: the gap widens downward, not a slit of one width').toBeGreaterThan(gap(126) + 0.5);
   });
+  it('6s43: no step round the upper arm or across the upper back at armpit height: the arm\'s outer outline (x -3, 0 and 3, y 122 to 136, every 0.5 cm) changes its slope by under 0.08 cm per cm between neighbours (0.055 built, as before 6s43; a blend with the trunk that changed with height on every side of the arm made 0.16), and the upper back (z 10 to 13, y 130 to 136) turns by under 14 degrees per cm (20 with the rows that narrowed the trunk at once above 133)', () => {
+    const bis = (g, a, b) => { for (let k = 0; k < 24; k++) { const m = (a + b) / 2; if (g(m) <= 0) a = m; else b = m; } return (a + b) / 2; };
+    const outerZ = (x, y) => { let z = 36; while (z > 10 && sd(x, y, z) > 0) z -= 0.05; return bis(t => sd(x, y, t), z, z + 0.05); };
+    for (const x of [-3, 0, 3]) {
+      const v = []; for (let y = 122; y <= 136.001; y += 0.5) v.push(outerZ(x, y));
+      for (let i = 1; i + 1 < v.length; i++) expect(Math.abs(v[i + 1] - 2 * v[i] + v[i - 1]) / 0.5, `arm outline at x ${x}, y ${122 + i * 0.5}`).toBeLessThan(0.08);
+    }
+    const backX = (y, z) => { let x = 20; while (x > -5 && sd(x, y, z) > 0) x -= 0.25; return bis(t => sd(t, y, z), x, x + 0.25); };
+    for (const z of [10, 11, 12, 13]) {
+      const v = []; for (let y = 129.5; y <= 136.501; y += 0.25) v.push(backX(y, z));
+      for (let i = 2; i + 2 < v.length; i++) {
+        const turn = Math.abs(Math.atan((v[i + 2] - v[i]) / 0.5) - Math.atan((v[i] - v[i - 2]) / 0.5)) * 180 / Math.PI / 0.5;
+        expect(turn, `upper back at z ${z}, y ${129.5 + i * 0.25}`).toBeLessThan(14);
+      }
+    }
+  }, 60000);
 });
 
 // Step 6s8: the arm is oval sections with the muscles and the bones, not a tube. The sections are measured on the skin (bodySd) in the plane across the

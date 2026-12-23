@@ -1237,8 +1237,9 @@ function torsoPiece(F, s) {
     [121.0, -12.86, 11.7, 0.0, 15.72, 2.71, 2.4],
     [125.0, -12.48, 11.8, 0.0, 15.9, 3.15, 2.65],
     [F.chestHeight / s, -12.37, 12.0, 0.2, 16.52, 3.4, 2.75],
-    [133.0, -11.6, 11.9, 0.4, 16.4, 3.1, 2.6],
-    [136.0, -10.0, 11.6, 0.5, 15.0, 2.8, 2.45],
+    [132.0, -12.0, 11.95, 0.3, 16.3, 3.2, 2.55],
+    [134.5, -10.9, 11.7, 0.45, 15.7, 3.0, 2.4],   // (6s43: the back and side turn in gradually above the armpit: a row of 16.4 at 133 and 15.0 at 136 made an edge across the upper back at y 133.5)
+    [137.5, -9.3, 11.3, 0.5, 14.4, 2.7, 2.3],
     [141.0, -7.6, 10.7, 0.5, 13.0, 2.5, 2.3],
     [F.suprasternaleHeight / s, -6.0, 10.0, 0.5, 12.0, 2.2, 2.1],
     [146.0, -3.9, 8.4, 0.5, 9.5, 2.0, 2.0],
@@ -1373,11 +1374,17 @@ export function bodySd(x, y, z, frame) {
     const H = P.hand, aw = ((y - H.o[1]) * H.u[1] + (az - H.o[2]) * H.u[2]) / s;
     arm = smin(arm + ARM_FADE * s * sstep((aw - ARM_FADE_A0) / ARM_FADE_LEN), handSd(x, y, az, H), 1.6 * s);
   }
-  return smin(d, arm, armBlend(y / s) * s);
+  return smin(d, arm, armBlendAt(y, az, P.arm, s) * s);
 }
 // 6s43: the arm's blend with the trunk is narrow at the armpit and under it: the side of the chest touches the inner arm just under the armpit and the gap opens below as a narrow V, which a blend of
 // 1.4 cm would fill (it bridges any gap under 0.7 cm and swells the walls of a wider one). 1.4 cm elsewhere, and up to 1.7 cm in the front and back folds just above the armpit (y 131 to 133), which were creases of 300 degrees per cm with the wider chest.
-const armBlend = y => 1.4 - 0.95 * sstep((y - 112) / 6) * sstep((131.5 - y) / 2.5) + 0.5 * sstep((y - 130) / 2) * sstep((134 - y) / 1.5);
+// The change is on the arm's inner side only, the side toward the trunk: none from the arm's axis outward, all of it from 2.5 cm inside the axis. (A change by height alone also changed the arm's swell
+// where it overlaps the deltoid, on its front, outer side and back: a step round the whole upper arm at armpit height.)
+const armBlend = y => -0.95 * sstep((y - 112) / 6) * sstep((131.5 - y) / 2.5) + 0.5 * sstep((y - 130) / 2) * sstep((134 - y) / 1.5);
+function armBlendAt(y, az, A, s) {
+  const axis = A.o[2] + (y - A.o[1]) / A.dy * A.dz;   // z of the arm's axis at this height
+  return 1.4 + sstep((axis - az) / (2.5 * s)) * armBlend(y / s);
+}
 
 // the trunk alone: the torso's core with its surface anatomy and its solids and carves, without the arms, the deltoids, the shoulder girdle, the neck or the legs
 function trunkOnly(x, y, az, P) {
