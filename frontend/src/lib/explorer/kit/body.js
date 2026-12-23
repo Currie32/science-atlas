@@ -173,8 +173,8 @@ const FACE_JAW = { P: [-7.9, F_CHIN + 2.15, 0, -7.55, F_CHIN + 2.25, 1.0, -6.8, 
 const FACE_TEMPLE = { P: [-6.2, 163.2, 4.0, -2.5, 163.2, 4.7, 1.0, 163.1, 5.0], R: [1.9, 1.9, 1.9] };
 const FACE_ARCH = { P: [-5.0, 161.6, 5.0, -3.0, 161.9, 5.7, 0.0, 162.4, 6.1, 1.8, 162.6, 6.2], R: [0.8, 0.65, 0.55, 0.5] };
 // the nose (6s36): the dorsum, a straight wedge from the root to the tip, the tip's lobule, the columella running back from it to the base, the wings (ala) behind it and the nostrils carved under it
-const FACE_NOSE = { P: [-8.75, F_SELL - 0.15, 0, -9.45, 162.6, 0, -10.2, 161.1, 0, -10.62, 160.15, 0], R: [0.45, 0.6, 0.68, 0.72] };
-const FACE_NOSEWALL = { P: [-8.7, 163.0, 0.35, -9.4, 161.3, 0.6, -10.0, 160.2, 0.8], R: [0.45, 0.55, 0.55] };   // the sides of the bridge, down to the wings (both sides: the field is read at |z|)
+const FACE_NOSE = { k: 0.6, P: [-8.75, F_SELL - 0.15, 0, -9.45, 162.6, 0, -10.2, 161.1, 0, -10.62, 160.15, 0], R: [0.45, 0.6, 0.68, 0.72] };
+const FACE_NOSEWALL = { k: 1.0, P: [-8.7, 163.0, 0.35, -9.4, 161.3, 0.6, -10.0, 160.2, 0.8], R: [0.4, 0.48, 0.5] };   // the sides of the bridge, down to the wings (both sides: the field is read at |z|). 6s45: blended wide into the dorsum: at 0.5 there was a hollow between them and the bridge showed two ridges a side
 const FACE_TIP = [-10.72, 159.75, 0, 0.8, 0.72, 0.95];   // [cx, cy, cz, rx, ry, rz], the rounded lobule of the tip
 const FACE_COLUMELLA = { P: [-10.75, 159.35, 0, -9.65, 159.15, 0], R: [0.42, 0.34] };
 const FACE_BASE = [-10.0, 159.45, 0, 0.75, 0.55, 1.45];   // the base of the nose between the tip and the wings
@@ -331,9 +331,11 @@ export function earSd(x, y, z) {
 // 6s41: the front of the upper jaw beside the nose's wings stands behind its midline (the alar curvature points of adult men are about 1.5 cm behind the base of the nose: kesterke-2016's alar crease to the
 // tip, noseAlaTip 3.52 cm, needs it). The masses (not the nose's own parts) are read at x - faceSetback: nothing on the midline moves, it is full from z 2.0 to 3.2 cm at the wings' height (y 158.8 to 160.3),
 // and fades into the cheekbone (above), the lips' corners (below) and the cheek (beyond). The size is chosen against the surveyed distance; the windows are the artist's (shape).
-export const FACE_SET = { depth: 0.92, z: [1.05, 2.0, 3.0, 6.6], y: [156.2, 158.9, 160.3, 163.2] };
+export const FACE_SET = { depth: 0.92, z: [1.05, 2.0, 3.0, 6.6], lip: [0.9, 2.0], y: [156.2, 158.9, 160.3, 163.2] };
 export function faceSetback(x, y, z) {
-  const [z0, z1, z2, z3] = FACE_SET.z, [y0, y1, y2, y3] = FACE_SET.y;
+  const [, , z2, z3] = FACE_SET.z, [y0, y1, y2, y3] = FACE_SET.y;
+  // (6s45: below the wings the set-back starts nearer the midline and more gently, `lip`: at z 1.05 to 2 its edge ran down the lip as two columns from the wings)
+  const up = sstep((y - 158.7) / 0.7), z0 = FACE_SET.lip[0] + (FACE_SET.z[0] - FACE_SET.lip[0]) * up, z1 = FACE_SET.lip[1] + (FACE_SET.z[1] - FACE_SET.lip[1]) * up;
   if (x > -3.0 || z <= z0 || z >= z3 || y <= y0 || y >= y3) return 0;
   return FACE_SET.depth * sstep((z - z0) / (z1 - z0)) * sstep((z3 - z) / (z3 - z2)) * sstep((y - y0) / (y1 - y0)) * sstep((y3 - y) / (y3 - y2)) * sstep((-3.0 - x) / 3);
 }
@@ -349,8 +351,8 @@ function faceMass(x, y, z, d) {
   d = smin(d, tubeSd(xj, y, z, FACE_JAW.P, FACE_JAW.R), 1.6);
   d = smin(d, tubeSd(xj, y, z, FACE_TEMPLE.P, FACE_TEMPLE.R), 1.6);
   d = smin(d, tubeSd(xj, y, z, FACE_ARCH.P, FACE_ARCH.R), 1.5);
-  d = smin(d, tubeSd(x, y, z, FACE_NOSE.P, FACE_NOSE.R), 0.6);
-  d = smin(d, tubeSd(x, y, z, FACE_NOSEWALL.P, FACE_NOSEWALL.R), 0.5);
+  d = smin(d, tubeSd(x, y, z, FACE_NOSE.P, FACE_NOSE.R), FACE_NOSE.k);
+  d = smin(d, tubeSd(x, y, z, FACE_NOSEWALL.P, FACE_NOSEWALL.R), FACE_NOSEWALL.k);
   d = smin(d, ellipsoid(x, y, z, FACE_TIP[0], FACE_TIP[1], FACE_TIP[2], FACE_TIP[3], FACE_TIP[4], FACE_TIP[5]), 0.45);
   d = smin(d, tubeSd(x, y, z, FACE_COLUMELLA.P, FACE_COLUMELLA.R), 0.3);
   d = smin(d, ellipsoid(x, y, z, FACE_BASE[0], FACE_BASE[1], FACE_BASE[2], FACE_BASE[3], FACE_BASE[4], FACE_BASE[5]), 0.45);

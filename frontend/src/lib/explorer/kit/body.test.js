@@ -1282,6 +1282,12 @@ describe('6s45: the outer corners of the eyes stand back round the globes', () =
     expect(least).toBeGreaterThan(0.05);
     expect(fall).toBeLessThan(20);
   }, 60000);
+  it('the bridge of the nose is one rounded ridge: across it (z 0 to 1.6, y 160.5 to 163) the normal\'s turn outward never falls back by more than 10 degrees (17 before: a hollow between the dorsum and the sides made two ridges a side)', () => {
+    const H = 0.02, yaw = (y, z) => { const x = surf(y, z); return Math.atan2(sd(x, y, z + H) - sd(x, y, z - H), -(sd(x + H, y, z) - sd(x - H, y, z))) * 180 / Math.PI; };
+    const falls = [160.5, 161, 161.5, 162, 162.5, 163].map(y => { let peak = -1e9, f = 0; for (let z = 0; z <= 1.601; z += 0.1) { const v = yaw(y, z); peak = Math.max(peak, v); f = Math.max(f, peak - v); } return f; });
+    console.log(`6s45: across the bridge the normal falls back by ${falls.map(v => v.toFixed(1)).join(', ')} degrees`);
+    expect(Math.max(...falls)).toBeLessThan(10);
+  }, 60000);
 });
 
 describe('6s41: the upper jaw behind the nose', () => {
