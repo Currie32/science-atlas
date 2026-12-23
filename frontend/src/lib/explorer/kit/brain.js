@@ -750,7 +750,7 @@ const toSmooth = p => { const x = p[0] - C0[0], y = p[1] - C0[1], z = p[2] - C0[
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const unit = a => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
-const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+const dist = (a, b) => { const x = a[0] - b[0], y = a[1] - b[1], z = a[2] - b[2]; return Math.sqrt(x * x + y * y + z * z); };   // not Math.hypot: it is several times slower, and this runs millions of times
 // the outward normal of the smooth surface at the point p (from two differences of its radius)
 function smoothNormal(p) {
   const d = unit(sub(p, C0)), u = unit(cross(d, Math.abs(d[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0])), v = cross(d, u), e = 0.02;
@@ -794,7 +794,8 @@ function segmentGrid(reach) {
 // the distance from (x, y, z) to the segment and where along it (0 to 1) the nearest point lies
 function toSegment(s, x, y, z) {
   const { a, d, l2 } = s, t = Math.max(0, Math.min(1, ((x - a[0]) * d[0] + (y - a[1]) * d[1] + (z - a[2]) * d[2]) / l2));
-  return [Math.hypot(x - a[0] - t * d[0], y - a[1] - t * d[1], z - a[2] - t * d[2]), t];
+  const u = x - a[0] - t * d[0], v = y - a[1] - t * d[1], w = z - a[2] - t * d[2];
+  return [Math.sqrt(u * u + v * v + w * w), t];
 }
 
 // The sulci as courses: { pts, depth, width, joinStart, joinEnd }. 'low' has the main ones only (wider, for its coarser mesh).
@@ -878,7 +879,13 @@ function sulcalCourses(detail, noise) {
     c.pts = [...aft.reverse(), p, ...fore]; c.joinStart = joinStart; c.joinEnd = joinEnd;
     if (c.pts.length < least) continue;   // a seed beside it may still grow a longer one
     all.push(c); addSegments(c);
-    for (let i = 0; i < N; i++) if (room[i] > 0) { for (const q of c.pts) { const d = dist(seeds[i], q); if (d < room[i]) room[i] = d; } }
+    for (let i = 0; i < N; i++) {
+      const s = seeds[i];
+      for (const q of c.pts) {
+        const x = s[0] - q[0], r = room[i];
+        if (x < r && -x < r) { const d = dist(s, q); if (d < r) room[i] = d; }
+      }
+    }
   }
   // short side branches, at a slant off the longer sulci, where there is room for them
   for (const c of all.slice()) {
