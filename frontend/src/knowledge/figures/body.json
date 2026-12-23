@@ -115,7 +115,8 @@
    "value": 28.94,
    "unit": "cm",
    "source": "gordon-2014",
-   "where": "mean of the men, column chestbreadth"
+   "where": "mean of the men, column chestbreadth",
+   "note": "A caliper breadth, not the skin's whole width (6s43): with the survey's depth (25.38 cm) even a full ellipse of 28.94 cm breadth is only about 85 cm round, against the surveyed chest circumference of 105.9 cm (chestCircumference), and the tape and caliper manikins of hsiao-2023 (Table 1) say a chest of that girth is about 34 to 35 cm wide. kit/body.js builds the circumference."
   },
   {
    "id": "chestDepth",
@@ -124,6 +125,14 @@
    "unit": "cm",
    "source": "gordon-2014",
    "where": "mean of the men, column chestdepth"
+  },
+  {
+   "id": "chestCircumference",
+   "name": "Chest circumference (over the nipples, with the arms relaxed)",
+   "value": 105.9,
+   "unit": "cm",
+   "source": "hsiao-2023",
+   "where": "Table 7, ANSUR2 men, n 4082"
   },
   {
    "id": "waistBreadth",
@@ -140,6 +149,14 @@
    "unit": "cm",
    "source": "gordon-2014",
    "where": "mean of the men, column waistdepth"
+  },
+  {
+   "id": "waistCircumference",
+   "name": "Waist circumference (at the navel)",
+   "value": 94.1,
+   "unit": "cm",
+   "source": "hsiao-2023",
+   "where": "Table 7, ANSUR2 men, n 4082"
   },
   {
    "id": "hipBreadth",
