@@ -1177,12 +1177,12 @@ const TORSO_RELIEF = [
   // the armpit's front fold; and its thicker lower-outer part (the fibres twist there); a shallow furrow lies between the two muscles over the breastbone
   // (6s20: the sheet's own height is small and most of its thickness is the broad dome (the blurred mask, sigma 4.5 cm), and its edge is blurred wider (w 3.6): with h 0.85 and dome 0.55 its lower border
   // fell 0.78 cm in 1 cm at y 124 to 123, a shelf overhanging the upper belly; now the turn under the pectoral is 0.37 cm in 1 cm at most, and the fullest point is 0.13 cm lower)
-  { side: 'F', poly: [140.2, -2.0, 140.4, 5.0, 139.8, 10.0, 138.0, 13.8, 134.4, 15.0, 130.4, 15.0, 127.2, 13.8, 124.8, 11.6, 123.4, 8.0, 123.0, 4.5, 123.2, -2.0], w: 4.0, h: 0.4, dome: 1.57 },
-  // (6s48: the chest from the side was a cone with its point at the nipple, 27.7 cm deep there; now a long gentle curve, 27.0 cm: the sheets are thinner (h 0.4 and 0.42, were 0.45 and 0.7) and the lower-outer one
+  { side: 'F', poly: [140.2, -2.0, 140.4, 5.0, 139.8, 10.0, 138.0, 13.8, 134.4, 15.0, 130.4, 15.0, 127.2, 13.8, 124.8, 11.6, 123.4, 8.0, 123.0, 4.5, 123.2, -2.0], w: 4.0, h: 0.4, dome: 1.8 },
+  // (6s48: the chest from the side was a cone with its point at the nipple, 27.7 cm deep there; now a long gentle curve, 27.0 cm: the sheets are thinner (h 0.4 and 0.39, were 0.45 and 0.7) and the lower-outer one
   // is spread wider (w 6.4, no dome) so it has no peak; the fullness above comes from the rows (y 134.5 to 141 further forward) and the girth from the squarer row at the nipples; the furrow 0.18 (was 0.16))
   // (6s25: the sheet's edge is spread wider, w 4.4 (was 3.6): its lower border is a soft fold, the dip under it 0.36 cm at most (was 0.84), and the core's chest row is 0.25 cm wider each side so the chest breadth stays (28.30, was 28.10))
   // (6s25: the shallow dent under the sheet's lower border of 6s20 is gone: an average man's pectoral ends in a soft fold, with no hollow under it)
-  { side: 'F', poly: [133.0, 6.0, 134.0, 11.0, 131.6, 15.8, 127.0, 13.6, 124.4, 10.6, 124.0, 6.5], w: 6.4, h: 0.42, dome: 0.0 },   // (6s20: h 0.7 and its outer end 0.8 cm out (was 0.5 and 15.0): the thinner main sheet had taken 0.2 cm off the chest's breadth, 28.10 again and the fullest point 14.74 as before)
+  { side: 'F', poly: [133.0, 6.0, 134.0, 11.0, 131.6, 15.8, 127.0, 13.6, 124.4, 10.6, 124.0, 6.5], w: 6.4, h: 0.39, dome: 0.0 },   // (6s20: h 0.7 and its outer end 0.8 cm out (was 0.5 and 15.0): the thinner main sheet had taken 0.2 cm off the chest's breadth, 28.10 again and the fullest point 14.74 as before)
   // the belly (6s25: an average man's: no rectus panel, no intersections; 6s22's panel with its soft outer border and its three grooves are gone). One broad, soft swell from under the
   // ribs to the pubis, its edge spread wide (w 7) so the front turns gently, and a little fuller under the navel
   { side: 'F', poly: [121.0, 0.8, 120.6, 5.0, 118.0, 8.6, 112.0, 9.6, 106.0, 9.4, 101.0, 8.2, 97.0, 6.0, 94.6, 3.0, 94.4, 0.8], w: 7.0, h: 0.36, dome: 0.5 },
@@ -1196,7 +1196,7 @@ const TORSO_RELIEF = [
 // muscles: an ellipsoid lying on the core's wall at (y, z): thin half size t (out of the wall), a along its fibres, b across them; the fibres run
 // ang degrees from lateral toward up; it sits bury cm into the wall; k = the blend with what it meets
 const TORSO_MUSCLES = [
-  { side: 'F', y: 136.1, z: 7.9, t: 1.5, a: 6.4, b: 3.0, ang: 6, bury: 0.6, k: 1.8 },       // clavicular head of the pectoralis, under the collarbone (6s48: z 7.9 and t 1.5, was 9.0 and 1.6; a thinner one reaches past its cull bound and leaves a crease at the shoulder)
+  { side: 'F', y: 136.2, z: 7.5, t: 1.5, a: 6.4, b: 3.0, ang: 6, bury: 0.6, k: 1.8 },       // clavicular head of the pectoralis, under the collarbone (6s48: z 7.5, was 9.0, and t 1.5, was 1.6; a much thinner one reaches past its cull bound and leaves a crease at the shoulder)
 ];
 // (6s43: the muscle ellipsoid over the shoulder blade (t 2.1, a 8.2, b 5) is gone: on the wider upper back it showed as a separate oval pad with its own outline; the blade is the soft relief above and the
 // two ridges, its spine and medial border, wider and lower than before)
@@ -1257,14 +1257,15 @@ function torsoPiece(F, s) {
     [116.0, -12.55, 11.4, -0.17, 15.33, 2.66, 2.3],
     [117.8, -12.7, 11.5, -0.1, 15.52, 2.68, 2.35],
     [119.5, -12.76, 11.55, -0.03, 15.65, 2.68, 2.4],
-    // (6s48: the front of the rows from 121 to 141 and the half widths and squareness at 125 to 134.5: the chest in profile is full under the collarbone and nearly level from 131 to 126)
+    // (6s48: the front of the rows from 121 to 141 and the half widths and squareness at 125 to 134.5: the chest in profile is full under the collarbone and nearly level from 131 to 126; no two rows share a front, which made a flat strip with a
+    // shading band across the chest)
     [121.0, -13.0, 11.7, 0.0, 15.65, 2.55, 2.4],
-    [125.0, -12.73, 11.8, 0.0, 16.08, 3.33, 2.65],
-    [F.chestHeight / s, -12.31, 11.97, 0.2, 16.55, 4.7, 2.75],
-    [132.0, -12.32, 11.95, 0.3, 16.24, 3.4, 2.55],
-    [134.5, -11.5, 11.7, 0.45, 15.72, 2.55, 2.4],   // (6s43: the back and side turn in gradually above the armpit: a row of 16.4 at 133 and 15.0 at 136 made an edge across the upper back at y 133.5)
-    [137.5, -9.9, 11.3, 0.5, 14.4, 2.7, 2.3],
-    [141.0, -7.9, 10.7, 0.5, 13.0, 2.5, 2.3],
+    [125.0, -12.67, 11.8, 0.0, 16.08, 3.35, 2.65],
+    [F.chestHeight / s, -12.26, 11.97, 0.2, 16.57, 4.1, 3.0],
+    [132.0, -12.09, 11.95, 0.3, 16.24, 3.8, 2.55],
+    [134.5, -11.4, 11.7, 0.45, 15.72, 2.8, 2.4],   // (6s43: the back and side turn in gradually above the armpit: a row of 16.4 at 133 and 15.0 at 136 made an edge across the upper back at y 133.5)
+    [137.5, -9.96, 11.3, 0.5, 14.4, 2.7, 2.3],
+    [141.0, -7.93, 10.7, 0.5, 13.0, 2.5, 2.3],
     [F.suprasternaleHeight / s, -6.0, 10.0, 0.5, 12.0, 2.2, 2.1],
     [146.0, -3.9, 8.4, 0.5, 9.5, 2.0, 2.0],
     [149.3, -0.8, 6.8, 0.8, 5.0, 2.0, 2.0],
