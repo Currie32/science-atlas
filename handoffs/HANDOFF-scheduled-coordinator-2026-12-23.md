@@ -33,7 +33,7 @@ The full `check:explorer --browser http://127.0.0.1:5231 --only=body,brain,hippo
 | labels, hippocampus | 20 views, 0 problems |
 | bake, tracker, knowledge | pass |
 
-- `main` was pushed once with code, at `39c9eb8` (p6-s43, p6-s44 and p6-s45 live). Deploy: Action run 51328325842, deployed; its live check of every place was still running at 12:10 UTC (check it).
+- `main` was pushed once with code, at `39c9eb8` (p6-s43, p6-s44 and p6-s45 live). Deploy: Action run 51328325842 green (build, deploy, live check of every place), checked by the coordinator.
 - Tracker queue (top): `p6-real`, `p6-e`, `remove-disease`. No open questions.
 
 ## Running right now
