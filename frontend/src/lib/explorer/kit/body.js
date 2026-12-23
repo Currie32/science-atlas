@@ -25,7 +25,7 @@ export const FIG = {
   mentonSellionLength: 12.26, vertexToEye: 11.38, headHeight: 23.64,
   // the face (step 6s7): ANSUR II columns, then the means of Caucasian men from a meta-analysis of photogrammetric studies (wen-2015, Table 2; mm in the paper)
   interpupillaryBreadth: 6.40, earLength: 6.42, earBreadth: 3.61, earProtrusion: 2.32, bitragionChinArc: 33.17, bitragionSubmandibularArc: 31.57,
-  noseWidth: 3.79, noseTipSubnasale: 2.11, noseBridgeLength: 4.98, noseAlaTip: 3.52, mouthWidth: 4.82, upperLipHeight: 2.16, lowerFaceHeight: 6.94, noseHeight: 5.11, noseTipProtrusion: 1.26,
+  noseWidth: 3.79, noseTipSubnasale: 2.11, noseBridgeLength: 4.98, noseAlaTip: 3.52, mouthWidth: 4.82, upperLipHeight: 2.16, lowerFaceHeight: 6.94, noseHeight: 5.11, noseTipProtrusion: 1.26, tragionNasion: 12.17, tragionExocanthion: 8.38,
   nasofrontalAngle: 137.9, nasolabialAngle: 100.1, labiomentalAngle: 128.6, mentocervicalAngle: 94.3,
   // the men's brain, in vivo MRI (xiang-2019, Table 1): the brain's width as built is brainWidthBuilt (below), its length and height are within 1 SD of these means
   brainWidth: 13.71, brainLength: 17.82, brainHeight: 11.95,
@@ -187,7 +187,7 @@ const FACE_NOSTRIL = [-10.35, 158.96, 0.72, 0.56, 0.34, 0.29, 0.35];
 // cornea stands 1.1 mm in front of that sphere (axial length 24.1 mm); the cornea is 11.77 mm across (rufer-2005, men). What no source has is "shape": where the eye sits (the centre).
 export const EYE = { c: [-7.65, 163.95, F_PUPIL], r: [1.15, 1.185, 1.21], corneaDiameter: 1.177, corneaRadius: 0.78, irisDepth: 0.03, pupilRadius: 0.2 };
 // the lids over it (a mass of the skin): the globe and the lid's thickness (about 2 mm over the sclera). Toward the outer corner (6s45) the lid is thinner (`out`): it follows the globe back round its side; past the corner (`at`) it is blended wider (`wide`) into the set-back face, else the two made a line down the side of the face.
-const FACE_LIDS = { r: [EYE.r[0] + 0.14, EYE.r[1] + 0.17, EYE.r[2] + 0.15], out: EYE.r[2] + 0.05, blend: 0.3, wide: 0.9, at: [4.3, 5.0] };
+const FACE_LIDS = { r: [EYE.r[0] + 0.14, EYE.r[1] + 0.17, EYE.r[2] + 0.15], out: EYE.r[2] + 0.06, blend: 0.3, wide: 0.9, at: [4.3, 5.0] };
 // (the two halves of the shell meet in the plane through the middle of the globe, where its width does not count: no seam)
 const lidsSd = (x, y, z) => ellipsoid(x, y, z, EYE.c[0], EYE.c[1], EYE.c[2], FACE_LIDS.r[0], FACE_LIDS.r[1], z > EYE.c[2] ? FACE_LIDS.out : FACE_LIDS.r[2]);
 // 6s45: the outer corner of the eye, the side of the socket, the tail of the brow and the top of the cheekbone stand farther back, so that the face turns round to the temple. In adult men the outer corner
@@ -196,8 +196,9 @@ const lidsSd = (x, y, z) => ellipsoid(x, y, z, EYE.c[0], EYE.c[1], EYE.c[2], FAC
 // The depth is chosen against that distance; the windows are the artist's (shape).
 export const EYE_SET = { depth: 0.8, z: [3.0, 5.0, 5.8, 7.3], y: [160.4, 163.3, 164.3, 166.8] };
 export function eyeSetback(x, y, z) {
+  if (x > -4.0) return 0;   // (first: the field is read a great many times)
   const [z0, z1, z2, z3] = EYE_SET.z, [y0, y1, y2, y3] = EYE_SET.y;
-  if (x > -4.0 || z <= z0 || z >= z3 || y <= y0 || y >= y3) return 0;
+  if (z <= z0 || z >= z3 || y <= y0 || y >= y3) return 0;
   return EYE_SET.depth * sstep((z - z0) / (z1 - z0)) * sstep((z3 - z) / (z3 - z2)) * sstep((y - y0) / (y1 - y0)) * sstep((y3 - y) / (y3 - y2)) * sstep((-4.0 - x) / 2);
 }
 const max2 = (a, b) => (a > b ? a : b);

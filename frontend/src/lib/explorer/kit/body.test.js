@@ -1024,7 +1024,7 @@ describe('the face (step 6s7): its surveyed figures, the features of a man\'s fa
     expect(earSd(...loc(-0.45, 0.7, 0.9)), 'the bowl is hollow on its outer face').toBeGreaterThan(0);
     expect(earSd(...loc(-3.0, 1.5, 0.05)), 'the lobe').toBeLessThan(0.2);
     expect(earSd(...loc(0.9, 1.35, 0.5)), 'the ridge (antihelix) stands out of the plate').toBeLessThan(0.1);
-  });
+  }, 60000);   // (6s45: it samples the field over a large box and took about 5 s, the default limit, on a loaded machine)
   it('the eyes: the eyeball sits in front of the frontal lobe (no brain vertex within 1.3 cm of its middle), the lids cover it above and below, the opening between them is an almond 3 cm wide and about 1 cm high, and the eyeball shows in it (6s26)', () => {
     const D = brainGeometry({ detail: 'low' }), a = brainAnchor(frame), c = frame.brain.cmPerUnit;
     const eye = EYE.c;   // the middle of the globe
@@ -1248,6 +1248,39 @@ describe('the face (step 6s7): its surveyed figures, the features of a man\'s fa
     console.log(`in front of the fold the surface moved by at most ${moved.toFixed(3)} cm; the head is wider by ${wider.map(v => v.toFixed(2)).join(', ')} cm at y 156, 157 and 158`);
     expect(moved).toBeLessThan(0.1);
     for (const v of wider) { expect(v).toBeGreaterThan(0.05); expect(v).toBeLessThan(0.45); }
+  }, 60000);
+});
+
+describe('6s45: the outer corners of the eyes stand back round the globes', () => {
+  const surf = (y, z) => { let x = -12; while (x < 8 && sd(x, y, z) >= 0) x += 0.05; let lo = x - 0.05, hi = x; for (let i = 0; i < 18; i++) { const m = (lo + hi) / 2; if (sd(m, y, z) < 0) hi = m; else lo = m; } return hi; };
+  const corner = [EYE_OPEN.y + EYE_OPEN.a * Math.sin(EYE_OPEN.tilt), EYE_OPEN.z + EYE_OPEN.a * Math.cos(EYE_OPEN.tilt)];
+  it('the outer corner lies 1.6 cm behind the nose root (within 0.3; jayaratne-2014, from the two straight distances to the ear), and the side of the socket goes on turning back to the temple (1.0 cm behind before)', () => {
+    // the depth of each point in front of the ears: its straight distance to the tragion with its sideways part taken off (the tragia tragionTragion = 15.45 cm apart; heights about level)
+    const half = 15.45 / 2, depth = F.tragionNasion ** 2 - half ** 2, side = F.tragionExocanthion ** 2 - (half - corner[1]) ** 2, fig = Math.sqrt(depth) - Math.sqrt(side);
+    let sell = -1e9; for (let y = 163.6; y <= 165.2; y += 0.05) sell = Math.max(sell, surf(y, 0));
+    const c = surf(...corner), t = surf(164, 5.2);
+    console.log(`6s45: the outer corner (y ${corner[0].toFixed(2)}, z ${corner[1].toFixed(2)}) at x ${c.toFixed(2)}, ${(c - sell).toFixed(2)} cm behind the sellion (the figures give ${fig.toFixed(2)}); the temple's side at z 5.2 at x ${t.toFixed(2)}`);
+    expect(Math.abs(fig - 1.6), 'the figures').toBeLessThan(0.15);
+    expect(Math.abs(c - sell - 1.6)).toBeLessThan(0.3);
+    expect(t, 'the skin goes on turning back behind the corner').toBeGreaterThan(-7.45);
+  });
+  it('round the outer end of the opening the skin lies on the globe (at least 0.05 cm over it just outside the rim, so that no white of the eye shows), and no line runs down the side of the face behind it (the normal\'s turn outward never falls back by more than 20 degrees from z 4.45 to 6 at y 161 to 166; a first build: 29)', () => {
+    const { a, hu, hl, tilt } = EYE_OPEN, Ru = (a * a + hu * hu) / (2 * hu), Rl = (a * a + hl * hl) / (2 * hl), ct = Math.cos(tilt), st = Math.sin(tilt);
+    let least = 9;
+    for (const up of [1, 0]) for (const u of [0.7, 0.8, 0.9, 1.0, 1.05, 1.1]) {
+      const v = up ? hu - Ru + Math.sqrt(Ru * Ru - u * u) + 0.05 : Rl - hl - Math.sqrt(Rl * Rl - u * u) - 0.05;
+      const y = EYE_OPEN.y + u * st + v * ct, z = EYE_OPEN.z + u * ct - v * st, q = 1 - ((y - EYE.c[1]) / EYE.r[1]) ** 2 - ((z - EYE.c[2]) / EYE.r[2]) ** 2;
+      if (q <= 0) continue;
+      const p = [EYE.c[0] - EYE.r[0] * Math.sqrt(q), y, z], g = [0, 1, 2].map(k => (p[k] - EYE.c[k]) / EYE.r[k] ** 2), l = Math.hypot(...g);
+      let h = -0.1; while (h < 1 && sd(...p.map((w, k) => w + g[k] / l * h)) < 0) h += 0.005;
+      least = Math.min(least, h);
+    }
+    const H = 0.03, yaw = (y, z) => { const x = surf(y, z); return Math.atan2(sd(x, y, z + H) - sd(x, y, z - H), -(sd(x + H, y, z) - sd(x - H, y, z))) * 180 / Math.PI; };
+    let fall = 0, at = null;
+    for (const y of [161, 162, 162.5, 163, 163.4, 163.9, 164.4, 165, 165.5, 166]) { let peak = -1e9; for (let z = 4.45; z <= 6.001; z += 0.1) { const v = yaw(y, z); peak = Math.max(peak, v); if (peak - v > fall) { fall = peak - v; at = [y, z.toFixed(1)]; } } }
+    console.log(`6s45: the least height of the skin over the globe just outside the rim ${least.toFixed(3)} cm; the normal falls back by at most ${fall.toFixed(1)} degrees (at y, z ${at})`);
+    expect(least).toBeGreaterThan(0.05);
+    expect(fall).toBeLessThan(20);
   }, 60000);
 });
 
