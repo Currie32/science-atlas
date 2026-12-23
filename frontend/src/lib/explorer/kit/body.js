@@ -1164,18 +1164,19 @@ const TORSO_RELIEF = [
   // ribs to the pubis, its edge spread wide (w 7) so the front turns gently, and a little fuller under the navel
   { side: 'F', poly: [121.0, 0.8, 120.6, 5.0, 118.0, 8.6, 112.0, 9.6, 106.0, 9.4, 101.0, 8.2, 97.0, 6.0, 94.6, 3.0, 94.4, 0.8], w: 7.0, h: 0.36, dome: 0.5 },
   { side: 'F', poly: [103.0, 0.8, 102.6, 5.0, 99.0, 6.4, 96.0, 4.8, 94.4, 2.8, 94.2, 0.8], w: 5.0, h: 0.16, dome: 0.3 },
-  // latissimus dorsi: a broad sheet from the lower back up to the armpit (its edge shows as the flare under the arm)
+  // latissimus dorsi: a broad sheet from the lower back up to the armpit (its edge shows as the flare under the arm; 6s43: reaching out to the side of the wider chest and half as thick, 0.55 (was 1.2): the width is in the rows now)
   { side: 'B', poly: [134.4, 16.6, 130.4, 14.6, 127.0, 9.6, 125.0, 9.0, 116.0, 8.6, 109.0, 9.6, 106.4, 10.8, 109.0, 13.0, 116.0, 15.2, 124.0, 16.8], w: 5.0, h: 0.55, dome: 1.0 },
   // the shoulder blade (the muscles over it), the erector muscles beside the spine
-  { side: 'B', poly: [136.8, 6.0, 138.6, 10.6, 137.2, 13.8, 131.5, 14.0, 127.6, 10.8, 126.0, 8.0, 129.5, 6.2, 133.5, 5.8], w: 5.0, h: 0.55, dome: 1.2 },
+  { side: 'B', poly: [136.8, 6.0, 138.6, 10.6, 137.2, 13.8, 131.5, 14.0, 127.6, 10.8, 126.0, 8.0, 129.5, 6.2, 133.5, 5.8], w: 5.0, h: 0.7, dome: 1.2 },
   { side: 'B', poly: [128.0, 1.8, 128.4, 3.6, 124.0, 5.6, 116.0, 7.0, 108.0, 7.6, 102.0, 6.6, 99.6, 4.6, 100.4, 2.2, 108.0, 1.4, 120.0, 1.4], w: 7.0, h: 0.45, dome: 0.9 },
 ];
 // muscles: an ellipsoid lying on the core's wall at (y, z): thin half size t (out of the wall), a along its fibres, b across them; the fibres run
 // ang degrees from lateral toward up; it sits bury cm into the wall; k = the blend with what it meets
 const TORSO_MUSCLES = [
   { side: 'F', y: 136.5, z: 9.0, t: 1.6, a: 6.4, b: 3.0, ang: 6, bury: 0.6, k: 1.8 },       // clavicular head of the pectoralis, under the collarbone
-  { side: 'B', y: 131.0, z: 9.5, t: 2.1, a: 8.2, b: 5.0, ang: 72, bury: 0.8, k: 2.0 },    // shoulder blade and its muscles
 ];
+// (6s43: the muscle ellipsoid over the shoulder blade (t 2.1, a 8.2, b 5) is gone: on the wider upper back it showed as a separate oval pad with its own outline; the blade is the soft relief above and the
+// two ridges, its spine and medial border, wider and lower than before)
 // ridges and grooves along the wall: P = [y, z, ...], r the tube's radius, h how far it stands out of (ridge) or sinks into (groove) the wall, from the
 // start to the end of the path ([h0, h1] or one number). The fibres of a fan run together at its end.
 const PEC = [134.0, 13.0], LAT = [135.0, 13.0];
@@ -1186,11 +1187,11 @@ const TORSO_RIDGES = [
   // (6s25: the three serratus slips on the side of the ribs are gone: they do not show on an average man)
   // latissimus dorsi: a fan from the lower back to the arm
   // erector spinae (each side of the spine): a round column, fullest in the loin and fading upward under the shoulder blade (step 6s12)
-  { side: 'B', P: [98.6, 4.6, 103.0, 5.4, 109.0, 5.8], r: 7.0, h: [0.12, 0.26], k: 3.5 },   // (6s25: lower, h 0.12 to 0.2, was 0.2 to 0.4)
+  { side: 'B', P: [98.6, 4.6, 103.0, 5.4, 109.0, 5.8], r: 7.0, h: [0.12, 0.26], k: 3.5 },   // (6s25: lower; 6s43: a little higher in the loin and gone sooner under the blade (-0.12), as the rounder section at the waist and the squarer one above need)
   { side: 'B', P: [109.0, 5.8, 117.0, 6.0, 127.0, 6.0], r: 7.0, h: [0.26, -0.12], k: 3.5 },
   // the spine of the scapula
-  { side: 'B', P: [137.6, 5.6, 138.8, 9.0, 140.0, 12.0], r: 1.6, h: [0.4, 0.05], k: 1.5 },   // (6s25: 0.4, was 0.85)
-  { side: 'B', P: [137.0, 5.8, 132.0, 6.2, 127.2, 7.4], r: 1.6, h: 0.22, k: 1.6 },     // medial border of the shoulder blade, to its lower angle
+  { side: 'B', P: [137.6, 5.6, 138.8, 9.0, 140.0, 12.0], r: 2.0, h: [0.2, 0.02], k: 2.5 },   // (6s25: 0.4, was 0.85; 6s43: 0.2 and wider)
+  { side: 'B', P: [137.0, 5.8, 132.0, 6.2, 127.2, 7.4], r: 2.4, h: 0.1, k: 1.6 },     // medial border of the shoulder blade, to its lower angle
 ];
 // (the groove's centre is moved lift cm out along the wall's normal first, to the surface of a muscle it crosses)
 const TORSO_GROOVES = [
@@ -1224,7 +1225,7 @@ function torsoPiece(F, s) {
     [92.0, -11.2, 10.4, 0.2, 16.1, 2.4, 2.4],
     [97.0, -12.0, 10.2, 0.0, 16.4, 2.5, 2.4],
     [101.0, -12.8, 10.3, 0.0, 16.62, 2.55, 2.3],
-    [F.waistHeight / s, -13.4, 10.6, -0.2, F.waistBreadth / 2 / s - 0.2, 2.65, 2.02],
+    [F.waistHeight / s, -13.4, 10.6, -0.2, F.waistBreadth / 2 / s - 0.2, 2.65, 2.0],
     [107.4, -13.25, 10.8, -0.27, 15.86, 2.65, 2.05],
     [109.1, -13.05, 11.0, -0.3, 15.6, 2.65, 2.1],
     [110.8, -12.85, 11.2, -0.3, 15.4, 2.65, 2.15],
@@ -1234,9 +1235,9 @@ function torsoPiece(F, s) {
     [117.8, -12.7, 11.5, -0.1, 15.52, 2.68, 2.35],
     [119.5, -12.76, 11.55, -0.03, 15.65, 2.68, 2.4],
     [121.0, -12.86, 11.7, 0.0, 15.72, 2.71, 2.4],
-    [125.0, -12.48, 11.8, 0.0, 15.9, 3.2, 2.5],
-    [F.chestHeight / s, -12.4, 12.0, 0.2, 16.52, 3.38, 2.55],
-    [133.0, -11.6, 11.9, 0.4, 16.4, 3.15, 2.52],
+    [125.0, -12.48, 11.8, 0.0, 15.9, 3.15, 2.65],
+    [F.chestHeight / s, -12.37, 12.0, 0.2, 16.52, 3.4, 2.75],
+    [133.0, -11.6, 11.9, 0.4, 16.4, 3.1, 2.6],
     [136.0, -10.0, 11.6, 0.5, 15.0, 2.8, 2.45],
     [141.0, -7.6, 10.7, 0.5, 13.0, 2.5, 2.3],
     [F.suprasternaleHeight / s, -6.0, 10.0, 0.5, 12.0, 2.2, 2.1],
