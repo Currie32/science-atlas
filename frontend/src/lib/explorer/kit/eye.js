@@ -129,7 +129,8 @@ export function lidGeometry(EYE, open, { scale = 1, segments = 96, around = 8, r
     const bx = ty * nz - tz * ny, by = tz * nx - tx * nz, bz = tx * ny - ty * nx;
     // the lash line: the upper margin is dark between its ends (fading toward the corners); the lower is the pink of the lid's edge
     const w = path[i].up ? 1 - Math.pow(path[i].t, 6) : 0, col = [0, 1, 2].map(k => LID_COLOURS.margin[k] + (LID_COLOURS.lash[k] - LID_COLOURS.margin[k]) * w);
-    const taper = 1 - 0.2 * Math.pow(path[i].t, 4);   // a little thinner toward the corners, where the two margins meet and close them
+    // toward the outer corner (6s45) the skin is thin over the side of the globe and its cut edge is ragged: the rim is thicker there, so that no white of the eye shows outside it
+    const taper = 1 - 0.2 * Math.pow(path[i].t, 4) + 0.45 * sstep((c[2] - 0.45) / 0.4);   // a little thinner toward the inner corner, where the two margins meet and close
     for (let k = 0; k < around; k++) {
       const th = TAU * k / around, ca = Math.cos(th), sa = Math.sin(th), o = (i * around + k) * 3, r = radius * taper;
       const qx = nx * ca + bx * sa, qy = ny * ca + by * sa, qz = nz * ca + bz * sa;

@@ -186,15 +186,15 @@ const FACE_NOSTRIL = [-10.35, 158.96, 0.72, 0.56, 0.34, 0.29, 0.35];
 // Its size: bekerman-2014 (CT of 250 adults: 24.2 mm across, 23.7 mm high, 22.0 to 24.8 mm axial), so the sclera's semi-axes are 12.1 (z), 11.85 (y) and 11.5 mm (x, the front is -x) and the
 // cornea stands 1.1 mm in front of that sphere (axial length 24.1 mm); the cornea is 11.77 mm across (rufer-2005, men). What no source has is "shape": where the eye sits (the centre).
 export const EYE = { c: [-7.65, 163.95, F_PUPIL], r: [1.15, 1.185, 1.21], corneaDiameter: 1.177, corneaRadius: 0.78, irisDepth: 0.03, pupilRadius: 0.2 };
-// the lids over it (a mass of the skin): the globe and the lid's thickness (about 2 mm over the sclera). Toward the outer corner (6s45) the lid is thinner (`out`): it follows the globe back round its side.
-const FACE_LIDS = { r: [EYE.r[0] + 0.14, EYE.r[1] + 0.17, EYE.r[2] + 0.15], out: EYE.r[2] + 0.05, blend: 0.4 };
+// the lids over it (a mass of the skin): the globe and the lid's thickness (about 2 mm over the sclera). Toward the outer corner (6s45) the lid is thinner (`out`): it follows the globe back round its side; past the corner (`at`) it is blended wider (`wide`) into the set-back face, else the two made a line down the side of the face.
+const FACE_LIDS = { r: [EYE.r[0] + 0.14, EYE.r[1] + 0.17, EYE.r[2] + 0.15], out: EYE.r[2] + 0.05, blend: 0.3, wide: 0.9, at: [4.3, 5.0] };
 // (the two halves of the shell meet in the plane through the middle of the globe, where its width does not count: no seam)
 const lidsSd = (x, y, z) => ellipsoid(x, y, z, EYE.c[0], EYE.c[1], EYE.c[2], FACE_LIDS.r[0], FACE_LIDS.r[1], z > EYE.c[2] ? FACE_LIDS.out : FACE_LIDS.r[2]);
 // 6s45: the outer corner of the eye, the side of the socket, the tail of the brow and the top of the cheekbone stand farther back, so that the face turns round to the temple. In adult men the outer corner
 // (exocanthion) lies about 1.6 cm behind the nose root front to back (jayaratne-2014: tragion to nasion 12.17 cm, tragion to exocanthion 8.38 cm, straight distances; 1.0 cm before). Like faceSetback: the
-// skull and the masses (not the lids, which lie on the globe) are read at x - eyeSetback. Nothing moves inside z 3.3 (the pupil, the nose, the midline) nor behind x -4 (the breadth of the face and head).
+// skull and the masses (not the lids, which lie on the globe) are read at x - eyeSetback. Nothing moves inside z 3 (the nose, the midline; 0.02 cm at the pupil) nor behind x -4 (the breadth of the face and head).
 // The depth is chosen against that distance; the windows are the artist's (shape).
-export const EYE_SET = { depth: 0.66, z: [3.25, 4.6, 5.7, 7.2], y: [160.4, 163.3, 164.3, 166.8] };
+export const EYE_SET = { depth: 0.8, z: [3.0, 5.0, 5.8, 7.3], y: [160.4, 163.3, 164.3, 166.8] };
 export function eyeSetback(x, y, z) {
   const [z0, z1, z2, z3] = EYE_SET.z, [y0, y1, y2, y3] = EYE_SET.y;
   if (x > -4.0 || z <= z0 || z >= z3 || y <= y0 || y >= y3) return 0;
@@ -1433,7 +1433,7 @@ function headSd(x, y, az, P, frame, s) {
       // (the slope term of the dome is kept from the unshifted point: the shift is small)
       dd = faceMass(xs, ym, zm, (r2 - B * s) / Math.sqrt(1 + (g1 * g1 + g2 * g2) / (B * B)) * k);
     }
-    dd = smin(dd, lidsSd(xm + h, ym, zm), FACE_LIDS.blend);   // the lids lie on the globe: the relief moves them, the set-back does not
+    dd = smin(dd, lidsSd(xm + (h < 0 ? h * (1 - sstep((zm - EYE.c[2] - 0.3) / 0.6)) : h), ym, zm), FACE_LIDS.blend + (FACE_LIDS.wide - FACE_LIDS.blend) * sstep((zm - FACE_LIDS.at[0]) / (FACE_LIDS.at[1] - FACE_LIDS.at[0])));   // the lids lie on the globe: the relief moves them, the set-back does not (and no fold pushes them into the globe's outer side)
     d = eyeOpening(xm, ym, zm, dd) * s;
     if (xm > -3 && zm > 3.5) d = smin(d, earSd(xm, ym, zm) * s, 0.5 * s);
   }
