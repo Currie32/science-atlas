@@ -241,7 +241,7 @@ const FACE_RELIEF = [
   ['e', 165.5, 0, 1.0, 1.3, 0.1],                                                                          // the glabella (6s39: 0.2 before; the skull itself came 0.34 cm forward here with 6s38's low frontal pole, and 0.2 on top of it brought the nasofrontal angle to 133 degrees against the source's 137.9; now 137.6)
   ['e', 164.4, 0, 1.2, 1.3, -0.3],                                                                           // the dip at the root of the nose
   ['e', 163.75, 1.75, 1.2, 0.85, -0.35],                                                                   // the hollow at the inner corner of the eye, beside the root (6s36: the bridge stands off it)
-  ['e', 163.75, 1.75, 1.0, 1.0, -0.3],                                                                    // the inner corner itself (6s47): the skin turns down to it, about 0.8 cm behind the root of the nose (shape)
+  ['e', 163.7, 1.9, 0.9, 0.9, -0.3],                                                                    // the inner corner itself (6s47): the skin turns down to it, about 0.8 cm behind the root of the nose (shape)
   ['e', 162.5, 2.2, 2.2, 1.6, -0.1],                                                                       // the side wall of the nose, down to the cheek (6s41: broader and shallower: it made a blotch under the eye)
   ['e', 161.3, 5.0, 2.4, 2.8, 0.14],                                                                       // the cheekbone (6s41: broader and lower: a small bump made a dark ring round it)
   // the nose, the mouth and the chin
