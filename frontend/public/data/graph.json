@@ -1754,6 +1754,25 @@
    "verified": "2026-11-25"
   },
   {
+   "id": "source:hsiao-2023",
+   "kind": "source",
+   "label": "Hsiao H et al. (2023) Needs and Procedures for a National Anthropometry Study of Law Enforcement Officers",
+   "type": "article",
+   "authors": [
+    "Hsiao H",
+    "Whisler R",
+    "Bradtmiller B"
+   ],
+   "title": "Needs and Procedures for a National Anthropometry Study of Law Enforcement Officers",
+   "container": "Human Factors",
+   "year": 2023,
+   "volume": "65",
+   "pages": "403-418",
+   "doi": "10.1177/00187208211019157",
+   "url": "https://doi.org/10.1177/00187208211019157",
+   "verified": "2026-12-23"
+  },
+  {
    "id": "source:hyman-1984",
    "kind": "source",
    "label": "Hyman BT et al. (1984) Alzheimer's disease: cell-specific pathology isolates the hippocampal formation",
