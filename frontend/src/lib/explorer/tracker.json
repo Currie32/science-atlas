@@ -498,7 +498,7 @@
       "title": "The brain in the body gets its real folds (6s46)",
       "plan": "plans/whole-body/6s46-brain-in-body-folds.md",
       "summary": "The brain seen through the head has the main grooves only, so it looks smooth and changes on zooming in. Half of its triangles lie on a flat hidden face: spend them on the outside and give it the same folds as the brain level.",
-      "step": "merged",
+      "step": "live",
       "activity": "The brain seen through the head now has the brain level's own folds",
       "updated": "23 Dec 2026"
     },
@@ -507,7 +507,7 @@
       "title": "The inner corner of the eye (6s47)",
       "plan": "plans/whole-body/6s47-inner-eye-corner.md",
       "summary": "The inner corner is torn and has no caruncle. Open it to the measured width, with the small pink caruncle and the fold beside it, and lids that close cleanly.",
-      "step": "merged",
+      "step": "live",
       "activity": "The eye's inner corner closes cleanly, with its small pink caruncle; the opening has its measured length",
       "updated": "23 Dec 2026"
     },
@@ -516,7 +516,7 @@
       "title": "The chest in profile (6s48)",
       "plan": "plans/whole-body/6s48-chest-profile.md",
       "summary": "From the side the chest is a pointed cone. Make it a long rounded curve at the measured depth and the same girth.",
-      "step": "merged",
+      "step": "live",
       "activity": "The chest from the side is one long curve, not a cone, at the same girth",
       "updated": "23 Dec 2026"
     }
