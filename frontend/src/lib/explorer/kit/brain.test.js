@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
-import { brainGeometry, cortexSag, baseRadiusOf, insideSmooth, distToPoly, polyY, K, C0, OCCIP, LATERAL, TEMPORAL, fT, fO, fF, CORTEX_COLOUR, CEREBELLUM_AT, HEMI_CM_PER_UNIT, hippoToBrain, temporalAlpha, temporalAlphas, TEMPORAL_LOW, ENTORHINAL_AT, SX, SY, STEM_END } from './brain.js';
+import { brainGeometry, cortexSag, baseRadiusOf, insideSmooth, distToPoly, polyY, K, C0, OCCIP, LATERAL, TEMPORAL, fT, fO, fF, CORTEX_COLOUR, CEREBELLUM_AT, HEMI_CM_PER_UNIT, hippoToBrain, temporalAlpha, temporalAlphas, TEMPORAL_LOW, ENTORHINAL_AT, SX, SY, STEM_END, mainSulci } from './brain.js';
 import { tubeGeometry, smoothPoints } from './tube.js';
 import { buildOrgan } from './hippoOrgan.js';
 import { BRAIN_UNITS } from './body.js';
@@ -124,7 +124,7 @@ describe('kit/brain: lobe borders (6-0b)', () => {
       });
     }, 20000);   // one expect per vertex per border: about 5 s for high on a cloud machine
     it(`${detail}: the borders are smooth (the mesh edges lying exactly on each border cover it without a hole; a staircase would not)`, () => {
-      const T = borderLength(d, 'temporal', 'parietal', fT, 0, -0.9, 3.9), O = borderLength(d, 'occipital', 'parietal', fO, 1, 1.9, 3.0), F = borderLength(d, 'frontal', 'parietal', fF, 1, 0.7, 3.0);
+      const T = borderLength(d, 'temporal', 'parietal', fT, 0, -0.9, 3.8), O = borderLength(d, 'occipital', 'parietal', fO, 1, 1.7, 3.0), F = borderLength(d, 'frontal', 'parietal', fF, 1, 0.7, 3.0);
       // the length each border must span in the window (the parietal lobe meets the temporal from the central sulcus back to the occipital border, the
       // occipital from the top margin down, the frontal from the lateral sulcus up to the top margin)
       for (const [name, b, least] of [['temporal', T, 4.5], ['occipital', O, 0.5], ['frontal', F, 2.0]]) {
@@ -134,13 +134,94 @@ describe('kit/brain: lobe borders (6-0b)', () => {
       }
     });
     it(`${detail}: the cortex area is unchanged and the triangle count rises only by the cuts`, () => {
-      const base = detail === 'high' ? { area: 302.9848, tris: 95220 } : { area: 298.3957, tris: 12500 };   // area: step 6s38's measured outline (was 320.1086 and 314.0585 for the ellipsoid of 6s34, 329.4510 and 323.2591 at 13.7 cm, 242.6564 and 236.4241 before 6-0c); tris: before 6-0b (centroid buckets), unchanged by the stretch
+      const base = detail === 'high' ? { area: 385.9276, tris: 118580 } : { area: 306.3617, tris: 12500 };   // area: with 6s44's grooves (high was 302.9848 with 95220 triangles, low 298.3957, step 6s38's outline; before that 320.1086 and 314.0585 for the ellipsoid of 6s34, 329.4510 and 323.2591 at 13.7 cm, 242.6564 and 236.4241 before 6-0c); tris: before 6-0b (centroid buckets), unchanged by the stretch
       expect(Math.abs(area(d) / base.area - 1)).toBeLessThan(1e-4);
       const n = tris(d);
       expect(n).toBeGreaterThan(base.tris);
       expect(n / base.tris - 1).toBeLessThan(detail === 'high' ? 0.045 : 0.12);   // the borders are longer since 6s38 (the temporal one runs to the occipital border)
     });
   }
+});
+
+// ---- step 6s44: the sulci and gyri (measured on the built mesh, by rays from the middle point) ----
+describe('kit/brain: the sulci and gyri (6s44)', () => {
+  const d = brainGeometry({ detail: 'high' });
+  // the cortex's triangles (not the flat medial face) sorted by direction from C0, so that a ray meets only the few near it
+  const cells = new Map(), Q = 14, key = (i, j, k) => (i + 20) * 1600 + (j + 20) * 40 + k + 20;
+  for (const l of Object.values(d.lobes)) for (let t = 0; t < l.position.length; t += 9) {
+    const v = [0, 3, 6].map(o => [l.position[t + o] - C0[0], l.position[t + o + 1] - C0[1], l.position[t + o + 2] - C0[2]]);
+    if (l.position[t + 2] === 0 && l.position[t + 5] === 0 && l.position[t + 8] === 0) continue;
+    const u = v.map(p => { const n = Math.hypot(...p); return p.map(c => c / n); });
+    const lo = [0, 1, 2].map(c => Math.floor((Math.min(u[0][c], u[1][c], u[2][c]) - 0.01) * Q)), hi = [0, 1, 2].map(c => Math.floor((Math.max(u[0][c], u[1][c], u[2][c]) + 0.01) * Q));
+    for (let i = lo[0]; i <= hi[0]; i++) for (let j = lo[1]; j <= hi[1]; j++) for (let k = lo[2]; k <= hi[2]; k++) { const id = key(i, j, k); if (!cells.has(id)) cells.set(id, []); cells.get(id).push(v); }
+  }
+  const ray = new THREE.Ray(), zero = new THREE.Vector3(), hit = new THREE.Vector3(), A = new THREE.Vector3(), B = new THREE.Vector3(), Cc = new THREE.Vector3();
+  // how far the mesh lies inside the smooth surface in the direction of the point p (null where it has no cortex)
+  const depthAt = p => {
+    const u = [p[0] - C0[0], p[1] - C0[1], p[2] - C0[2]], n = Math.hypot(...u); u.forEach((c, i) => { u[i] = c / n; });
+    ray.set(zero, A.set(...u).clone());
+    for (const v of cells.get(key(...u.map(c => Math.floor(c * Q)))) || []) if (ray.intersectTriangle(A.set(...v[0]), B.set(...v[1]), Cc.set(...v[2]), false, hit)) return baseRadiusOf(...u) - hit.length();
+    return null;
+  };
+  const add = (a, b, k) => a.map((v, i) => v + b[i] * k), sub = (a, b) => a.map((v, i) => v - b[i]), unit = a => a.map(v => v / Math.hypot(...a));
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  // the point of the smooth surface under p, and the sideways direction of the course at point i (in the surface)
+  const smooth = p => { const u = unit(sub(p, C0)); return add(C0, u, baseRadiusOf(...u)); };
+  const sideways = (pts, i) => unit(cross(sub(pts[i], C0), sub(pts[Math.min(pts.length - 1, i + 1)], pts[Math.max(0, i - 1)])));
+  // the interior points of a course (0.6 units from each end: they fade out there), away from the flat medial face
+  const inner = c => {
+    const s = [0]; for (let i = 1; i < c.pts.length; i++) s.push(s[i - 1] + Math.hypot(...sub(c.pts[i], c.pts[i - 1])));
+    return c.pts.map((_, i) => i).filter(i => s[i] > 0.6 && s[i] < s[s.length - 1] - 0.6 && c.pts[i][2] > 0.8);
+  };
+  const MAIN = ['lateral', 'central', 'postcentral', 'precentralLow', 'precentralUp', 'frontSup', 'frontInf', 'intraparietal', 'temporalSup', 'temporalInf'];
+  const courses = mainSulci().filter(c => MAIN.includes(c.name));
+
+  it('along every main sulcus the surface lies at least 0.25 units deeper than 0.4 units to either side, at 80 % of its points', () => {
+    expect(courses.length).toBe(MAIN.length);
+    for (const c of courses) {
+      let deeper = 0, n = 0;
+      for (const i of inner(c)) {
+        const s = sideways(c.pts, i), floor = Math.max(...[-0.06, 0, 0.06].map(o => depthAt(add(c.pts[i], s, o)) ?? 0));
+        const crowns = [-0.4, 0.4].map(o => depthAt(smooth(add(c.pts[i], s, o)))).filter(v => v !== null);
+        n++; if (floor - Math.min(...crowns) >= 0.25) deeper++;
+      }
+      expect(n, c.name).toBeGreaterThan(2);
+      expect(deeper / n, `${c.name}: ${deeper} of ${n}`).toBeGreaterThanOrEqual(0.8);
+    }
+  }, 120000);
+
+  it('the grooves are narrow: the width at half depth is under 0.35 units (the median over each main sulcus)', () => {
+    for (const c of courses) {
+      const widths = [];
+      for (const i of inner(c)) {
+        const s = sideways(c.pts, i), at = o => depthAt(smooth(add(c.pts[i], s, o))) ?? 0;
+        const across = Array.from({ length: 41 }, (_, k) => at((k - 20) * 0.025)), floor = Math.max(...across.slice(17, 24));
+        const half = (floor + Math.min(at(-0.5), at(0.5))) / 2;
+        let a = across.indexOf(floor), b = a; while (a > 0 && across[a - 1] > half) a--; while (b < 40 && across[b + 1] > half) b++;
+        widths.push((b - a + 1) * 0.025);
+      }
+      widths.sort((a, b) => a - b);
+      expect(widths[widths.length >> 1], c.name).toBeLessThan(0.35);
+    }
+  }, 120000);
+
+  it('the gyri: a line down the side of the frontal lobe meets a sulcus at least every 1.3 units', () => {
+    for (const x of [-5.5, -4.5, -3.5]) {   // across the three frontal gyri (further back the line would run along the precentral gyrus)
+      let gap = 0, worst = 0, prev = null;
+      for (let a = 0.05; a < 2.2; a += 0.012) {   // the angle round the front-back axis through the middle point, from the top margin down the side
+        // the point of the smooth surface at this x and angle
+        let lo = 0, hi = 9; for (let i = 0; i < 24; i++) { const r = (lo + hi) / 2; if (insideSmooth(x, C0[1] + Math.cos(a) * r, Math.sin(a) * r)) lo = r; else hi = r; }
+        const p = [x, C0[1] + Math.cos(a) * lo, Math.sin(a) * lo];
+        if (p[1] < polyY(LATERAL, x) + 0.3) break;
+        if (p[2] < 0.5) continue;   // the margin onto the flat medial face
+        const depth = depthAt(p);
+        gap = prev ? gap + Math.hypot(...sub(p, prev)) : 0; prev = p;
+        if (depth !== null && depth > 0.2) gap = 0;   // the crowns lie 0.07 to 0.13 in
+        worst = Math.max(worst, gap);
+      }
+      expect(worst, `at x ${x}`).toBeLessThan(1.3);
+    }
+  }, 120000);
 });
 
 // ---- step 6-0d: a shallow parieto-occipital notch over the top margin ----

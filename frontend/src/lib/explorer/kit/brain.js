@@ -39,9 +39,9 @@ export const Cz = 5.3335;   // the width the old frame's z was stretched by (onl
 // values of x), its half widths at 150 points and its medial underside, then the extremes set so that the built (folded) cortex has BRAIN_UNITS' box.
 const SHAPE = {
   xm: 1.0782, yc: -1.4411,
-  af: 8.245, ab: 5.937, bu: 5.889, bdf: 2.9877, bdb: 2.1093, bw: 1.2609, c: 5.277,
+  af: 8.3088, ab: 6.0319, bu: 5.9652, bdf: 2.9877, bdb: 2.1093, bw: 1.2609, c: 5.3119,
   mu: 1.9389, md: 2.8009, ntf: 1.714, nsf: 2.0231, nbf: 2.6194, ntb: 1.6293, nsb: 1.8867, nbb: 3.6079,
-  hT: 0.4315, t: [-0.5334, -0.7752, 0.3356], sf: 0.33, sb: 0.4041, sa: 0.4914,
+  hT: 0.4366, t: [-0.5334, -0.7752, 0.3356], sf: 0.33, sb: 0.4041, sa: 0.4914,
   pf: 3.9654, hM: 0.5916, wco: 0.8211, m0: 0.32, m1: 0.4, m2: 0.6674, m4: 0.8444,
 };
 export const C0 = [SHAPE.xm, SHAPE.yc, 0];
@@ -165,8 +165,8 @@ export function insideSmooth(x, y, z) {
 // How finely each part is built. 'high' is the brain level's own mesh. 'low' is for the body level (1 body unit = 1 cm, so 1 mm is
 // 0.08 brain units): the cortex outline is held within 1 mm by the subdivision chosen below (see kit/brain.test.js, which measures it).
 const DETAIL = {
-  high: { cortex: 76, lean: 0.3, snap: [0.03, 0.11], strip: { width: 0.055, lift: 0.09 }, cere: [100, 128], folia: { spacing: 0.36, depth: 0.085 }, stem: [150, 112, 0.0065], hip: { organ: { ringStep: 4, pointStep: 2 }, fimbria: { ringStep: 4, angleStep: 2 } }, ento: [20, 40] },
-  low: { cortex: 24, strip: { width: 0.11, lift: 0.1 }, cere: [44, 52], folia: { spacing: 0.72, depth: 0.07 }, stem: [34, 30, 0], hip: { organ: { ringStep: 14, pointStep: 5 }, fimbria: { ringStep: 16, angleStep: 4 } }, ento: [7, 16] },
+  high: { cortex: 76, lean: 0.3, snap: [0.03, 0.11], strip: { width: 0.055, lift: 0.09, every: 1 }, cere: [100, 128], folia: { spacing: 0.36, depth: 0.085 }, stem: [150, 112, 0.0065], hip: { organ: { ringStep: 4, pointStep: 2 }, fimbria: { ringStep: 4, angleStep: 2 } }, ento: [20, 40] },
+  low: { cortex: 24, strip: { width: 0.11, lift: 0.1, every: 2 }, cere: [44, 52], folia: { spacing: 0.72, depth: 0.07 }, stem: [34, 30, 0], hip: { organ: { ringStep: 14, pointStep: 5 }, fimbria: { ringStep: 16, angleStep: 4 } }, ento: [7, 16] },
 };
 
 // the plain data of a BufferGeometry
@@ -718,25 +718,25 @@ function brainstemData(D, noise) {
 // sulci down to above the lateral one and up toward the top margin, the two front rami of the lateral sulcus down to it, the olfactory sulcus and the
 // arms of the orbital H) are our own shape, from ordinary anatomy. The lateral sulcus is LATERAL (measured from the Harvard-Oxford atlas, above) with a
 // short end turning up. The depths, widths and the small wiggle of every course are shape.
-// Each row: [name, depth, width (the half width at 1/e of the groove's profile), directions].
+// Each row: [name, depth, width (the half width at 1/e of the groove's profile), directions, whether its last end opens into another sulcus (no fade)].
 const MAIN_SULCI = [
-  ['central', 0.54, 0.11, [[-0.431, 0.143, 0.891], [-0.403, 0.394, 0.826], [-0.382, 0.465, 0.799], [-0.335, 0.539, 0.773], [-0.282, 0.603, 0.746], [-0.246, 0.661, 0.709], [-0.26, 0.724, 0.639], [-0.194, 0.765, 0.615], [-0.086, 0.802, 0.591], [-0.07, 0.851, 0.521], [-0.081, 0.895, 0.44], [-0.063, 0.93, 0.362], [-0.024, 0.956, 0.293], [0.012, 0.975, 0.223], [0.021, 0.996, 0.085]]],
-  ['postcentral', 0.48, 0.115, [[-0.172, 0.34, 0.924], [-0.134, 0.449, 0.883], [-0.093, 0.557, 0.825], [-0.053, 0.61, 0.791], [-0.011, 0.66, 0.751], [0.049, 0.7, 0.712], [0.156, 0.716, 0.681], [0.164, 0.769, 0.617], [0.146, 0.841, 0.521], [0.136, 0.879, 0.458], [0.157, 0.91, 0.384], [0.163, 0.963, 0.212]]],
-  ['precentralLow', 0.48, 0.11, [[-0.656, 0.111, 0.747], [-0.633, 0.233, 0.739], [-0.643, 0.314, 0.699], [-0.656, 0.373, 0.656], [-0.594, 0.461, 0.66], [-0.592, 0.514, 0.621]]],
-  ['precentralUp', 0.46, 0.11, [[-0.45, 0.689, 0.568], [-0.438, 0.748, 0.499], [-0.416, 0.795, 0.442], [-0.375, 0.846, 0.379], [-0.319, 0.888, 0.33], [-0.295, 0.939, 0.176]]],
-  ['frontSup', 0.45, 0.11, [[-0.88, 0.4, 0.257], [-0.848, 0.438, 0.298], [-0.801, 0.498, 0.332], [-0.751, 0.561, 0.347], [-0.695, 0.61, 0.38], [-0.635, 0.698, 0.332], [-0.584, 0.739, 0.335], [-0.514, 0.769, 0.379], [-0.46, 0.826, 0.327], [-0.438, 0.857, 0.272]]],
-  ['frontInf', 0.45, 0.11, [[-0.887, 0.101, 0.451], [-0.856, 0.162, 0.491], [-0.803, 0.256, 0.537], [-0.784, 0.31, 0.538], [-0.737, 0.375, 0.562], [-0.692, 0.442, 0.571], [-0.642, 0.479, 0.598]]],
-  ['frontMiddle', 0.38, 0.1, [[-0.956, 0.053, 0.289], [-0.936, 0.184, 0.301], [-0.918, 0.241, 0.315], [-0.882, 0.317, 0.348]]],
-  ['intraparietal', 0.5, 0.115, [[0.168, 0.701, 0.693], [0.294, 0.666, 0.686], [0.363, 0.664, 0.654], [0.424, 0.688, 0.588], [0.482, 0.698, 0.53], [0.572, 0.708, 0.415], [0.612, 0.664, 0.431], [0.695, 0.531, 0.485], [0.752, 0.452, 0.48]]],
-  ['temporalSup', 0.55, 0.12, [[-0.389, -0.351, 0.852], [-0.299, -0.292, 0.908], [-0.204, -0.252, 0.946], [-0.107, -0.218, 0.97], [-0.008, -0.18, 0.984], [0.085, -0.134, 0.987], [0.148, -0.063, 0.987], [0.214, 0, 0.977], [0.298, 0.06, 0.953], [0.364, 0.112, 0.925], [0.422, 0.185, 0.888], [0.477, 0.265, 0.838], [0.58, 0.276, 0.767], [0.563, 0.427, 0.708]]],
+  ['central', 0.64, 0.125, [[-0.431, 0.143, 0.891], [-0.403, 0.394, 0.826], [-0.382, 0.465, 0.799], [-0.335, 0.539, 0.773], [-0.282, 0.603, 0.746], [-0.246, 0.661, 0.709], [-0.26, 0.724, 0.639], [-0.194, 0.765, 0.615], [-0.086, 0.802, 0.591], [-0.07, 0.851, 0.521], [-0.081, 0.895, 0.44], [-0.063, 0.93, 0.362], [-0.024, 0.956, 0.293], [0.012, 0.975, 0.223], [0.021, 0.996, 0.085]]],
+  ['postcentral', 0.55, 0.12, [[-0.172, 0.34, 0.924], [-0.134, 0.449, 0.883], [-0.093, 0.557, 0.825], [-0.053, 0.61, 0.791], [-0.011, 0.66, 0.751], [0.049, 0.7, 0.712], [0.156, 0.716, 0.681], [0.164, 0.769, 0.617], [0.146, 0.841, 0.521], [0.136, 0.879, 0.458], [0.157, 0.91, 0.384], [0.163, 0.963, 0.212]]],
+  ['precentralLow', 0.54, 0.115, [[-0.656, 0.111, 0.747], [-0.633, 0.233, 0.739], [-0.643, 0.314, 0.699], [-0.656, 0.373, 0.656], [-0.594, 0.461, 0.66], [-0.592, 0.514, 0.621]]],
+  ['precentralUp', 0.54, 0.115, [[-0.45, 0.689, 0.568], [-0.438, 0.748, 0.499], [-0.416, 0.795, 0.442], [-0.375, 0.846, 0.379], [-0.319, 0.888, 0.33], [-0.295, 0.939, 0.176]]],
+  ['frontSup', 0.52, 0.115, [[-0.932, 0.295, 0.211], [-0.88, 0.4, 0.257], [-0.848, 0.438, 0.298], [-0.801, 0.498, 0.332], [-0.751, 0.561, 0.347], [-0.695, 0.61, 0.38], [-0.635, 0.698, 0.332], [-0.584, 0.739, 0.335], [-0.514, 0.769, 0.379], [-0.46, 0.826, 0.327], [-0.366, 0.854, 0.369]], true],
+  ['frontInf', 0.52, 0.115, [[-0.887, 0.101, 0.451], [-0.856, 0.162, 0.491], [-0.803, 0.256, 0.537], [-0.784, 0.31, 0.538], [-0.737, 0.375, 0.562], [-0.692, 0.442, 0.571], [-0.642, 0.479, 0.598], [-0.6, 0.463, 0.652]], true],
+  ['frontMiddle', 0.38, 0.1, [[-0.956, 0.053, 0.289], [-0.936, 0.184, 0.301], [-0.918, 0.241, 0.315], [-0.882, 0.317, 0.348], [-0.849, 0.383, 0.363]]],
+  ['intraparietal', 0.55, 0.12, [[0.168, 0.701, 0.693], [0.294, 0.666, 0.686], [0.363, 0.664, 0.654], [0.424, 0.688, 0.588], [0.482, 0.698, 0.53], [0.572, 0.708, 0.415], [0.612, 0.664, 0.431], [0.695, 0.531, 0.485], [0.752, 0.452, 0.48]]],
+  ['temporalSup', 0.62, 0.125, [[-0.389, -0.351, 0.852], [-0.299, -0.292, 0.908], [-0.204, -0.252, 0.946], [-0.107, -0.218, 0.97], [-0.008, -0.18, 0.984], [0.085, -0.134, 0.987], [0.148, -0.063, 0.987], [0.214, 0, 0.977], [0.298, 0.06, 0.953], [0.364, 0.112, 0.925], [0.422, 0.185, 0.888], [0.477, 0.265, 0.838], [0.58, 0.276, 0.767], [0.563, 0.427, 0.708]]],
   ['temporalInf', 0.42, 0.105, [[-0.376, -0.537, 0.755], [-0.302, -0.498, 0.813], [-0.136, -0.432, 0.892], [-0.062, -0.413, 0.909], [0.012, -0.392, 0.92], [0.078, -0.385, 0.92], [0.242, -0.439, 0.865], [0.357, -0.171, 0.918], [0.51, -0.22, 0.831], [0.557, -0.189, 0.809], [0.597, -0.145, 0.789]]],
   ['ocTempLat', 0.38, 0.1, [[0.238, -0.432, 0.87], [0.294, -0.38, 0.877], [0.377, -0.341, 0.861], [0.44, -0.302, 0.846], [0.506, -0.248, 0.826], [0.568, -0.214, 0.795], [0.639, -0.195, 0.744]]],
   ['occipitalAnt', 0.4, 0.1, [[0.619, 0.058, 0.783], [0.654, 0.007, 0.756], [0.695, -0.033, 0.719], [0.667, -0.175, 0.724]]],
   ['ocLunate', 0.4, 0.1, [[0.803, 0.099, 0.588], [0.846, 0.05, 0.531], [0.886, -0.007, 0.464], [0.926, 0.008, 0.377]]],
   ['ocSup', 0.4, 0.1, [[0.769, 0.382, 0.513], [0.808, 0.308, 0.503], [0.85, 0.233, 0.472], [0.894, 0.204, 0.399]]],
   ['jensen', 0.38, 0.1, [[0.354, 0.492, 0.796], [0.38, 0.449, 0.808], [0.379, 0.405, 0.832], [0.404, 0.356, 0.842]]],
-  ['antVertical', 0.42, 0.1, [[-0.843, 0.175, 0.508], [-0.833, 0.084, 0.546], [-0.826, 0.068, 0.56], [-0.82, 0.054, 0.569], [-0.813, 0.038, 0.581], [-0.742, -0.073, 0.666], [-0.627, -0.115, 0.771]]],
-  ['antHorizont', 0.42, 0.1, [[-0.917, -0.008, 0.4], [-0.898, -0.021, 0.44], [-0.887, -0.042, 0.46], [-0.876, -0.054, 0.479], [-0.866, -0.074, 0.495], [-0.774, -0.118, 0.622], [-0.644, -0.133, 0.753]]],
+  ['antVertical', 0.42, 0.1, [[-0.843, 0.175, 0.508], [-0.833, 0.084, 0.546], [-0.826, 0.068, 0.56], [-0.82, 0.054, 0.569], [-0.813, 0.038, 0.581], [-0.742, -0.073, 0.666], [-0.627, -0.115, 0.771]], true],
+  ['antHorizont', 0.42, 0.1, [[-0.917, -0.008, 0.4], [-0.898, -0.021, 0.44], [-0.887, -0.042, 0.46], [-0.876, -0.054, 0.479], [-0.866, -0.074, 0.495], [-0.774, -0.118, 0.622], [-0.644, -0.133, 0.753]], true],
   ['orbitalH', 0.32, 0.095, [[-0.915, -0.265, 0.303], [-0.928, -0.203, 0.314], [-0.918, -0.184, 0.351], [-0.902, -0.165, 0.399]]],
   ['orbitalMed', 0.32, 0.095, [[-0.95, -0.226, 0.218], [-0.904, -0.306, 0.298], [-0.837, -0.369, 0.405]]],
   ['orbitalLat', 0.32, 0.095, [[-0.903, -0.154, 0.4], [-0.838, -0.229, 0.496], [-0.78, -0.304, 0.547]]],
@@ -806,7 +806,7 @@ function sulcalCourses(detail, noise) {
   const main = [], high = detail === 'high';
   const lateral = [...LATERAL, LATERAL_UP].map(([x, y]) => [x, y, surfaceZ(x, y)]);
   main.push({ name: 'lateral', depth: 0.7, width: 0.15, pts: course(lateral.map(toSmooth), noise, 0.07) });
-  for (const [name, depth, width, dirs] of MAIN_SULCI) main.push({ name, depth, width, pts: course(dirs.map(d => onSmooth(...unit(d))), noise, name === 'central' ? 0.11 : 0.1) });
+  for (const [name, depth, width, dirs, joinEnd] of MAIN_SULCI) main.push({ name, depth, width, joinEnd, pts: course(dirs.map(d => onSmooth(...unit(d))), noise, name === 'central' ? 0.11 : 0.1) });
   if (!high) return main.map(c => ({ ...c, depth: c.depth * 0.8, width: Math.max(0.21, c.width * 1.6) }));
 
   const rand = mulberry32(644);
@@ -839,15 +839,15 @@ function sulcalCourses(detail, noise) {
     return flat([h[0] * Math.cos(turn) + side[0] * Math.sin(turn), h[1] * Math.cos(turn) + side[1] * Math.sin(turn), h[2] * Math.cos(turn) + side[2] * Math.sin(turn)]);
   };
   // grow from p in direction dir until another sulcus is near: the points, and whether the end joined one
-  const STEP = 0.13, APART = 0.55, JOIN = 0.66;
-  const grow = (p, dir, length, self) => {
+  const STEP = 0.13, APART = 0.5;
+  const grow = (p, dir, length, self, apart) => {
     const pts = []; let at = p, t = dir, len = 0;
     while (len < length) {
       t = heading(at, t);
       const q = toSmooth([at[0] + STEP * t[0], at[1] + STEP * t[1], at[2] + STEP * t[2]]);
       if (q[2] < 0.08) return [pts, false];   // the medial face
       const [d, on] = nearest(q, self);
-      if (d < APART) {
+      if (d < apart) {
         if (rand() < 0.65) { pts.push(toSmooth([(q[0] + on[0]) / 2, (q[1] + on[1]) / 2, (q[2] + on[2]) / 2]), on); return [pts, true]; }
         return [pts, false];
       }
@@ -864,18 +864,19 @@ function sulcalCourses(detail, noise) {
   }
   const mainPts = main.flatMap(c => c.pts);
   seeds.forEach((s, i) => { let m = 9; for (const p of mainPts) { const d = dist(s, p); if (d < m) m = d; } room[i] = m; });
-  for (;;) {
-    let best = -1, far = 0.52;
-    for (let i = 0; i < N; i++) if (room[i] > far) { far = room[i]; best = i; }
+  // two rounds: first longer courses, then short ones into the patches still left (where a long one had no room to grow)
+  for (const [least, wide, apart] of [[5, 0.48, APART], [3, 0.52, 0.38]]) for (const left = Float32Array.from(room);;) {
+    let best = -1, far = wide;
+    for (let i = 0; i < N; i++) if (left[i] >= 0 && room[i] > far) { far = room[i]; best = i; }
     if (best < 0) break;
-    const p = seeds[best], c = { name: 'secondary', depth: 0.38 + 0.14 * rand(), width: 0.105, pts: null };
+    left[best] = -1;
+    const p = seeds[best], c = { name: 'secondary', depth: 0.33 + 0.12 * rand(), width: 0.098, pts: null };
     const first = heading(p, unit(cross(smoothNormal(p), [0.3, 0.2, 0.93])));
     const length = 1.6 + 2.4 * rand();
-    const [fore, joinEnd] = grow(p, first, length * (0.3 + 0.4 * rand()), c);
-    const [aft, joinStart] = grow(p, [-first[0], -first[1], -first[2]], length * 0.6, c);
+    const [fore, joinEnd] = grow(p, first, length * (0.3 + 0.4 * rand()), c, apart);
+    const [aft, joinStart] = grow(p, [-first[0], -first[1], -first[2]], length * 0.6, c, apart);
     c.pts = [...aft.reverse(), p, ...fore]; c.joinStart = joinStart; c.joinEnd = joinEnd;
-    for (let i = 0; i < N; i++) if (room[i] > 0 && dist(seeds[i], p) < 0.52) room[i] = 0;
-    if (c.pts.length < 5) continue;   // a shorter one would be a pit
+    if (c.pts.length < least) continue;   // a seed beside it may still grow a longer one
     all.push(c); addSegments(c);
     for (let i = 0; i < N; i++) if (room[i] > 0) { for (const q of c.pts) { const d = dist(seeds[i], q); if (d < room[i]) room[i] = d; } }
   }
@@ -898,6 +899,9 @@ function sulcalCourses(detail, noise) {
   return all;
 }
 
+// the main sulci's courses on the smooth surface: [{ name, depth, width, pts }] (for the tests)
+export const mainSulci = () => sulcalCourses('low', makeNoise3(11));
+
 // The depth of the grooves at a point p of the smooth surface: a narrow, steep groove with a rounded shoulder (the gyrus rolls over into it),
 // fading toward a course's free ends. Returns [depth, how much of it is the groove's floor, 0 to 1 (for the colour)].
 function sulcalDepth(courses) {
@@ -917,7 +921,7 @@ function sulcalDepth(courses) {
       if (d < near) { near = d; on = [s.a[0] + t * s.d[0], s.a[1] + t * s.d[1], s.a[2] + t * s.d[2]]; }
       if (d > 0.52) continue;
       const along = s.s0 + t * (s.s1 - s.s0), from = s.c.joinStart ? 9 : along, to = s.c.joinEnd ? 9 : s.len - along;
-      const taper = smooth01(Math.min(from, to) / 0.55 + 0.12), deep = s.c.depth * (0.2 + 0.8 * taper);
+      const taper = smooth01(Math.min(from, to) / 0.4 + 0.4), deep = s.c.depth * (0.25 + 0.75 * taper);
       const core = Math.exp(-((d / (s.c.width * (0.7 + 0.3 * taper))) ** 2)), lip = Math.max(0, 1 - d / 0.52) ** 1.7;
       const h = deep * (0.7 * core + 0.3 * lip);
       if (h > depth) depth = h;
@@ -979,11 +983,16 @@ export function brainGeometry({ detail = 'high' } = {}) {
     const x = C0[0] + dx * R, y = C0[1] + dy * R, z = C0[2] + dz * R;
     const xo = x / SX, yo = y / SY, zn = z / K;   // the old frame (the notch and the noise are written in it)
     let [depth, floor] = grooveAt([x, y, z]);
-    depth *= 0.35 + 0.65 * smooth01(z / 0.8);   // shallower where they cross the margin onto the flat medial face
-    // no two gyri are quite alike in height: a faint, broad unevenness (shape)
-    const uneven = 0.07 * Math.pow(noise.ridged(xo * 1.1 + 3, yo * 1.1, zn * 1.1, 2), 2.5);
+    depth *= 0.5 + 0.5 * smooth01(z / 0.7);   // shallower where they cross the margin onto the flat medial face
+    // the crowns lie a little inside the smooth surface (so that the built cortex keeps its box, kit/body.js BRAIN_UNITS), and no two gyri are
+    // quite alike in height: a faint, broad unevenness (shape)
+    const uneven = 0.07 + 0.06 * Math.pow(noise.ridged(xo * 1.1 + 3, yo * 1.1, zn * 1.1, 2), 2.5);
     // the parieto-occipital notch (6-0d): deepest where the border crosses the top margin (zn 0), gone by about zn 1; the medial face is a flat cut, so only the notch shows
+    // the built brain is widest low on the temporal lobe (kit/body.js SIDE_AT, the skull's covering blends there): the gyri above that level lie a little deeper (shape)
+    depth += 0.06 * smooth01((y + 2.2) / 0.35) * smooth01((0.2 - y) / 0.9) * smooth01((z - 3.8) / 0.9);
     depth += uneven + 0.35 * Math.exp(-((zn / 0.6) ** 2)) * Math.exp(-((distToPoly(xo, yo, OCCIP_0) / 0.14) ** 2));
+    depth *= 1 - Math.exp(-(((x - 0.42) ** 2 + (y + 2.26) ** 2) / 0.09)) * smooth01(z - 4);
+    depth += 0.03 * smooth01(x - 5) * (1 - smooth01(z / 1.2));   // the occipital pole's rim on the midline lies a little in (the skull's fit)
     return { r: R - depth, depth, floor, xo, yo, zn };
   };
   for (let i = 0; i < n; i++) {
@@ -1009,6 +1018,10 @@ export function brainGeometry({ detail = 'high' } = {}) {
       z = 0;
       if (dz < 0 && q > 1e-9) { const rim = folded(dx / q, dy / q, 0).r * q; x = C0[0] + dx / q * rim; y = C0[1] + dy / q * rim; }
       else if (dz < 0) { x = C0[0]; y = C0[1]; }
+      else {   // flattening a vertex just above the midline must not leave it outside the section there
+        const ex = x - C0[0], ey = y - C0[1], l = Math.hypot(ex, ey), Rm = baseRadius(ex / l, ey / l, 0);
+        if (l > Rm) { x = C0[0] + ex / l * Rm; y = C0[1] + ey / l * Rm; }
+      }
     }
     P.setXYZ(i, x, y, z);
     // fold value for the colour: the crowns light, the walls of the sulci darker and their floors dark (no black), with a faint, broad mottle
@@ -1031,7 +1044,7 @@ export function brainGeometry({ detail = 'high' } = {}) {
   // ---- the lateral and central sulci's floors (parts of their own) ----
   const radiusAt = (dx, dy, dz) => folded(dx, dy, dz).r;
   // the lateral one starts a little behind the temporal pole's front, where its groove is shallow and the surface turns sharply
-  const strip = (name, from = 0) => { const p = courses.find(c => c.name === name).pts; return floorStrip(p.slice(Math.floor(from * p.length), name === 'central' ? p.length - 3 : p.length - 2), D.strip.width, D.strip.lift, radiusAt); };
+  const strip = (name, from = 0) => { const p = courses.find(c => c.name === name).pts; return floorStrip(p.slice(Math.floor(from * p.length), name === 'central' ? p.length - 3 : p.length - 2).filter((_, i) => i % D.strip.every === 0), D.strip.width, D.strip.lift, radiusAt); };
   const lateral = strip('lateral', 0.1), central = strip('central', 0.03);
 
   // ---- cerebellum (position it at CEREBELLUM_AT) ----
