@@ -134,7 +134,7 @@ export function baseRadiusOf(dx, dy, dz) {
 export const CORTEX_COLOUR = { crown: 0xdac4b8, mid: 0xcdb3a6, sulcus: 0x7d6256 };
 export const CEREBELLUM_COLOUR = 0xb39d90;
 export const BRAINSTEM_COLOUR = 0xe2d2bb;
-export const GROOVE_COLOUR = 0x5a423c;   // the lateral and central sulcus lines: dark grooves
+export const GROOVE_COLOUR = CORTEX_COLOUR.sulcus;   // the floor of the lateral and central sulci (parts of their own): the colour of a sulcus
 
 // ---- the hippocampus (step 6s40) ----
 // It is the hippocampus level's own solid (kit/hippoOrgan.js, its section kit/hippoSection.js), so zooming from the brain into it shows the same
