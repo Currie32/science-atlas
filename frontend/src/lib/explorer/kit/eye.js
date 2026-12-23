@@ -145,7 +145,7 @@ export function lidGeometry(EYE, open, { scale = 1, segments = 88, around = 6, r
   };
   // toward the inner corner the rim comes forward from the globe to the skin's surface just past the round end (the globe has ended there): one smooth line, not the field point by point (the
   // skin's cells would make it wave)
-  const onGlobe = (u, v) => { const [y, z] = yz(u, v); return Math.min(globeX(y, z) - 0.03, EYE.c[0] - 0.42); };
+  const onGlobe = (u, v) => { const [y, z] = yz(u, v); return Math.min(globeX(y, z) - 0.03, EYE.c[0] - 0.42) - 0.055 * sstep((u - 0.9) / 0.12) * (1 - sstep((u - 1.1) / 0.07)); };   // (just before the outer tip a hair forward, not the tip itself: the skin's cells bridge the narrow end there)
   const uJoin = -0.5, [yEnd, zEnd] = yz(uIn - 0.08, tail.v1), xCorner = surface(yEnd, zEnd) + 0.12;
   const depthAt = (u, v, up) => u >= uJoin ? onGlobe(u, v) : xCorner + (onGlobe(uJoin, edge(uJoin, up ? 1 : -1)) - xCorner) * sstep((u - uIn) / (uJoin - uIn));
   const point = (u, v, x) => { const [y, z] = yz(u, v); return [x - EYE.c[0], y - EYE.c[1], z - EYE.c[2]]; };

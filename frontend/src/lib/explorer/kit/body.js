@@ -208,7 +208,7 @@ const max2 = (a, b) => (a > b ? a : b);
 // Table S6, men of 22 to 25, 3D photographs): the inner corners 3.30 cm apart (z 1.65), the outer 8.89 (z 4.45), the fissure 2.86 long. The tail is 3.4 mm from margin to margin narrowing to 2.4, the round end a
 // little lower than the outer corner (shape). The lens is cut out of the skin from the front down to the globe; past the globe to a shallow floor (a closed pocket: the tear lake and the caruncle
 // are kit/eye.js lidGeometry's).
-export const EYE_OPEN = { y: 163.85, z: EYE.c[2], a: 1.2, hu: 0.56, hl: 0.52, tilt: 0.07, sharp: 0.04, tail: { u0: -0.9, v0: 0, u1: -1.434, v1: -0.03, r0: 0.17, r: 0.12, k: 0.08, grow: 0.05 } };
+export const EYE_OPEN = { y: 163.85, z: EYE.c[2], a: 1.2, hu: 0.56, hl: 0.52, tilt: 0.07, sharp: 0.08, tail: { u0: -0.9, v0: 0, u1: -1.434, v1: -0.03, r0: 0.17, r: 0.12, k: 0.08, grow: 0.05 } };
 // the skin's field with the opening cut: dd is the field (cm, the mean man's frame), z >= 0
 function eyeOpening(x, y, z, dd) {
   if (x > EYE.c[0] + 1.3 || x < -13 || y < 161.4 || y > 166.4 || z > 6.6) return dd;   // (far enough that the cut is out of reach of the blend below: the field has no step at the gate)
@@ -241,7 +241,7 @@ const FACE_RELIEF = [
   ['e', 165.5, 0, 1.0, 1.3, 0.1],                                                                          // the glabella (6s39: 0.2 before; the skull itself came 0.34 cm forward here with 6s38's low frontal pole, and 0.2 on top of it brought the nasofrontal angle to 133 degrees against the source's 137.9; now 137.6)
   ['e', 164.4, 0, 1.2, 1.3, -0.3],                                                                           // the dip at the root of the nose
   ['e', 163.75, 1.75, 1.2, 0.85, -0.35],                                                                   // the hollow at the inner corner of the eye, beside the root (6s36: the bridge stands off it)
-  ['e', 163.75, 1.7, 0.75, 0.7, -0.33],                                                                    // the inner corner itself (6s47): the skin turns down to it, about 0.8 cm behind the root of the nose (shape)
+  ['e', 163.75, 1.75, 1.0, 1.0, -0.3],                                                                    // the inner corner itself (6s47): the skin turns down to it, about 0.8 cm behind the root of the nose (shape)
   ['e', 162.5, 2.2, 2.2, 1.6, -0.1],                                                                       // the side wall of the nose, down to the cheek (6s41: broader and shallower: it made a blotch under the eye)
   ['e', 161.3, 5.0, 2.4, 2.8, 0.14],                                                                       // the cheekbone (6s41: broader and lower: a small bump made a dark ring round it)
   // the nose, the mouth and the chin
