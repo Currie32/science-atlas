@@ -134,7 +134,7 @@ describe('kit/brain: lobe borders (6-0b)', () => {
       }
     });
     it(`${detail}: the cortex area is unchanged and the triangle count rises only by the cuts`, () => {
-      const base = detail === 'high' ? { area: 385.9276, tris: 118580 } : { area: 306.3617, tris: 12500 };   // area: with 6s44's grooves (high was 302.9848 with 95220 triangles, low 298.3957, step 6s38's outline; before that 320.1086 and 314.0585 for the ellipsoid of 6s34, 329.4510 and 323.2591 at 13.7 cm, 242.6564 and 236.4241 before 6-0c); tris: before 6-0b (centroid buckets), unchanged by the stretch
+      const base = detail === 'high' ? { area: 385.9276, tris: 118580 } : { area: 306.7036, tris: 12500 };   // area: with 6s44's grooves (high was 302.9848 with 95220 triangles, low 298.3957, step 6s38's outline; before that 320.1086 and 314.0585 for the ellipsoid of 6s34, 329.4510 and 323.2591 at 13.7 cm, 242.6564 and 236.4241 before 6-0c); tris: before 6-0b (centroid buckets), unchanged by the stretch
       expect(Math.abs(area(d) / base.area - 1)).toBeLessThan(1e-4);
       const n = tris(d);
       expect(n).toBeGreaterThan(base.tris);

@@ -807,7 +807,7 @@ function sulcalCourses(detail, noise) {
   const lateral = [...LATERAL, LATERAL_UP].map(([x, y]) => [x, y, surfaceZ(x, y)]);
   main.push({ name: 'lateral', depth: 0.7, width: 0.15, pts: course(lateral.map(toSmooth), noise, 0.07) });
   for (const [name, depth, width, dirs, joinEnd] of MAIN_SULCI) main.push({ name, depth, width, joinEnd, pts: course(dirs.map(d => onSmooth(...unit(d))), noise, name === 'central' ? 0.11 : 0.1) });
-  if (!high) return main.map(c => ({ ...c, depth: c.depth * 0.8, width: Math.max(0.21, c.width * 1.6) }));
+  if (!high) return main.map(c => ({ ...c, depth: c.depth * 0.8, width: Math.max(0.2, c.width * 1.45) }));
 
   const rand = mulberry32(644);
   const all = main.slice(), grid = segmentGrid(0.62);
