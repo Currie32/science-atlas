@@ -204,6 +204,9 @@ export function lidGeometry(EYE, open, { scale = 1, segments = 88, around = 6, r
       // the semilunar fold: a low ridge, its two ends curving toward the white
       const dy = y - EYE.c[1] - CARUNCLE.y, fz = z - (2.17 + 1.1 * dy * dy), fold = Math.exp(-((fz / 0.05) ** 2));
       x -= h + 0.035 * fold;
+      // beyond the margins the lids cover it: there it stays behind the skin's surface
+      const out = sstep((openingSd(u, v, open) - 0.015) / 0.03);
+      if (out > 0 && surface) x += Math.max(0, surface(y, z) + 0.03 - x) * out;
       let col = blend(LID_COLOURS.floor, LID_COLOURS.fold, fold);
       col = blend(col, LID_COLOURS.caruncle, sstep(h / (0.5 * CARUNCLE.h)));
       const shade = 1 + 0.12 * (lump - 1) / 0.11 * (h > 0 ? 1 : 0.3);
