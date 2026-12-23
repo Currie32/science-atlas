@@ -492,6 +492,24 @@
       "step": "live",
       "activity": "Live: the outer eye corners set back round the globe, one ridge down the nose; the inner corner still jagged",
       "updated": "23 Dec 2026"
+    },
+    {
+      "id": "p6-s46",
+      "title": "The brain in the body gets its real folds (6s46)",
+      "plan": "plans/whole-body/6s46-brain-in-body-folds.md",
+      "summary": "The brain seen through the head has the main grooves only, so it looks smooth and changes on zooming in. Half of its triangles lie on a flat hidden face: spend them on the outside and give it the same folds as the brain level.",
+      "step": "building",
+      "activity": "Being built",
+      "updated": "23 Dec 2026"
+    },
+    {
+      "id": "p6-s47",
+      "title": "The inner corner of the eye (6s47)",
+      "plan": "plans/whole-body/6s47-inner-eye-corner.md",
+      "summary": "The inner corner is torn and has no caruncle. Open it to the measured width, with the small pink caruncle and the fold beside it, and lids that close cleanly.",
+      "step": "building",
+      "activity": "Being built",
+      "updated": "23 Dec 2026"
     }
   ],
   "queue": [
@@ -523,6 +541,14 @@
       "title": "The body realism loop",
       "summary": "Owner 15 Dec: keep making the body look realistic. After 6s5b, 6s6 and 6s7, each run reviews the whole body from every side, logs the faults and turns the worst into small steps (6s8, 6s9, ...) until nothing looks unrealistic. Before the chest organs.",
       "plan": "plans/whole-body/realism-loop.md"
+    },
+    {
+      "id": "p6-s48",
+      "parent": "p6",
+      "area": "explore",
+      "title": "The chest in profile (6s48)",
+      "summary": "From the side the chest is a pointed cone. Make it a long rounded curve at the measured depth and the same girth.",
+      "plan": "plans/whole-body/6s48-chest-profile.md"
     },
     {
       "id": "p6-e",
