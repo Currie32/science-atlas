@@ -480,8 +480,8 @@
       "title": "The brain's real sulci and gyri (6s44)",
       "plan": "plans/whole-body/6s44-sulci.md",
       "summary": "The cortex's folds are smooth noise and its two sulcus lines look like wires. The main sulci along their real courses (a published atlas), narrow and deep, with winding round gyri between them.",
-      "step": "building",
-      "activity": "Building: the main sulci along their real courses",
+      "step": "merged",
+      "activity": "Merged: the main sulci along their real courses, winding gyri between them, no black wires",
       "updated": "23 Dec 2026"
     }
   ],

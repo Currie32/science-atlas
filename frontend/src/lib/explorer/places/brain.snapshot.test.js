@@ -1,6 +1,7 @@
 // Snapshot of the brain place (step 6b, plans/whole-body/6b-brain-kit.md): every mesh in the order of the scene, with vertex and
 // triangle counts, hashes of position, index and colour (rounded to 1e-6) and the material's colour, opacity and transparent flag.
-// It is the referee while the generator moves into kit/brain.js: nothing may change. Made once from the code before the move; never regenerate.
+// A record of what the place builds (every mesh's counts, box and data hashes, and the parts): it fails on any change nobody meant. Regenerate it
+// (delete the fixture and run this test) after a change that is meant to alter the brain, and say so in the commit (last: step 6s44, the sulci).
 import { describe, it, expect } from 'vitest';
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';

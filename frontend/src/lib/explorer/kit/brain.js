@@ -7,7 +7,8 @@
 import * as THREE from 'three';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { makeNoise3 } from './noise.js';
-import { tubeGeometry, smoothPoints } from './tube.js';
+import { smoothPoints } from './tube.js';
+import { mulberry32 } from '../rng.js';
 import { buildOrgan, buildFimbria } from './hippoOrgan.js';
 import { UNIT as ORGAN_UNIT } from './hippoSection.js';
 
@@ -38,9 +39,9 @@ export const Cz = 5.3335;   // the width the old frame's z was stretched by (onl
 // values of x), its half widths at 150 points and its medial underside, then the extremes set so that the built (folded) cortex has BRAIN_UNITS' box.
 const SHAPE = {
   xm: 1.0782, yc: -1.4411,
-  af: 8.3175, ab: 6.0450, bu: 6.0113, bdf: 2.9877, bdb: 2.1093, bw: 1.2609, c: 5.3539,
+  af: 8.3088, ab: 6.0319, bu: 5.9652, bdf: 2.9877, bdb: 2.1093, bw: 1.2609, c: 5.3119,
   mu: 1.9389, md: 2.8009, ntf: 1.714, nsf: 2.0231, nbf: 2.6194, ntb: 1.6293, nsb: 1.8867, nbb: 3.6079,
-  hT: 0.4315, t: [-0.5334, -0.7752, 0.3356], sf: 0.33, sb: 0.4041, sa: 0.4914,
+  hT: 0.4366, t: [-0.5334, -0.7752, 0.3356], sf: 0.33, sb: 0.4041, sa: 0.4914,
   pf: 3.9654, hM: 0.5916, wco: 0.8211, m0: 0.32, m1: 0.4, m2: 0.6674, m4: 0.8444,
 };
 export const C0 = [SHAPE.xm, SHAPE.yc, 0];
@@ -59,7 +60,7 @@ export const LATERAL = [[-3.40, -3.39], [-2.24, -1.92], [-1.31, -1.62], [-0.38, 
 export const CENTRAL = [[1.18, 4.28], [0.56, 3.69], [0.09, 2.95], [-0.22, 2.07], [-0.76, 1.48], [-1.07, 0.59], [-1.15, -0.74]];
 export const OCCIP = [[4.75, 2.80], [3.60, -3.10]];
 const toOld = poly => poly.map(([x, y]) => [x / SX, y / SY]);
-const LATERAL_0 = toOld(LATERAL), CENTRAL_0 = toOld(CENTRAL), OCCIP_0 = toOld(OCCIP);
+const OCCIP_0 = toOld(OCCIP);
 // The temporal lobe's upper border: the lateral sulcus, carried a little down and forward to the temporal pole's front, and behind its end back to the
 // middle of the occipital border (the usual line).
 const TEMPORAL_FRONT = -3.6;
@@ -133,7 +134,7 @@ export function baseRadiusOf(dx, dy, dz) {
 export const CORTEX_COLOUR = { crown: 0xdac4b8, mid: 0xcdb3a6, sulcus: 0x7d6256 };
 export const CEREBELLUM_COLOUR = 0xb39d90;
 export const BRAINSTEM_COLOUR = 0xe2d2bb;
-export const GROOVE_COLOUR = 0x5a423c;   // the lateral and central sulcus lines: dark grooves
+export const GROOVE_COLOUR = CORTEX_COLOUR.sulcus;   // the floor of the lateral and central sulci (parts of their own): the colour of a sulcus
 
 // ---- the hippocampus (step 6s40) ----
 // It is the hippocampus level's own solid (kit/hippoOrgan.js, its section kit/hippoSection.js), so zooming from the brain into it shows the same
@@ -164,8 +165,8 @@ export function insideSmooth(x, y, z) {
 // How finely each part is built. 'high' is the brain level's own mesh. 'low' is for the body level (1 body unit = 1 cm, so 1 mm is
 // 0.08 brain units): the cortex outline is held within 1 mm by the subdivision chosen below (see kit/brain.test.js, which measures it).
 const DETAIL = {
-  high: { cortex: 68, groove: [40, 6], cere: [100, 128], folia: { spacing: 0.36, depth: 0.085 }, stem: [150, 112, 0.0065], hip: { organ: { ringStep: 4, pointStep: 2 }, fimbria: { ringStep: 4, angleStep: 2 } }, ento: [20, 40] },
-  low: { cortex: 24, groove: [20, 5], cere: [44, 52], folia: { spacing: 0.72, depth: 0.07 }, stem: [34, 30, 0], hip: { organ: { ringStep: 14, pointStep: 5 }, fimbria: { ringStep: 16, angleStep: 4 } }, ento: [7, 16] },
+  high: { cortex: 76, lean: 0.3, snap: [0.03, 0.11], strip: { width: 0.055, lift: 0.09, every: 1 }, cere: [100, 128], folia: { spacing: 0.36, depth: 0.085 }, stem: [150, 112, 0.0065], hip: { organ: { ringStep: 4, pointStep: 2 }, fimbria: { ringStep: 4, angleStep: 2 } }, ento: [20, 40] },
+  low: { cortex: 24, strip: { width: 0.11, lift: 0.1, every: 2 }, cere: [44, 52], folia: { spacing: 0.72, depth: 0.07 }, stem: [34, 30, 0], hip: { organ: { ringStep: 14, pointStep: 5 }, fimbria: { ringStep: 16, angleStep: 4 } }, ento: [7, 16] },
 };
 
 // the plain data of a BufferGeometry
@@ -709,6 +710,268 @@ function brainstemData(D, noise) {
   return out;
 }
 
+// ---- the sulci (step 6s44) ----
+// The courses of the main sulci are measured from the Destrieux atlas (destrieux-2010: Destrieux, Fischl, Dale & Halgren 2010, NeuroImage 53) on the
+// left hemisphere of the average cortical surface fsaverage (TemplateFlow, ciric-2022, tpl-fsaverage den-41k), 23 Dec 2026: the deeper half of each
+// sulcus's points, mapped onto our cortex's box axis by axis, binned along their length, as unit directions from C0 (so they lie on the smooth
+// surface whatever its radius). It is a measurement: no mesh or surface of the atlas is copied. The ends carried on (the central, pre- and postcentral
+// sulci down to above the lateral one and up toward the top margin, the two front rami of the lateral sulcus down to it, the olfactory sulcus and the
+// arms of the orbital H) are our own shape, from ordinary anatomy. The lateral sulcus is LATERAL (measured from the Harvard-Oxford atlas, above) with a
+// short end turning up. The depths, widths and the small wiggle of every course are shape.
+// Each row: [name, depth, width (the half width at 1/e of the groove's profile), directions, whether its last end opens into another sulcus (no fade)].
+const MAIN_SULCI = [
+  ['central', 0.64, 0.125, [[-0.431, 0.143, 0.891], [-0.403, 0.394, 0.826], [-0.382, 0.465, 0.799], [-0.335, 0.539, 0.773], [-0.282, 0.603, 0.746], [-0.246, 0.661, 0.709], [-0.26, 0.724, 0.639], [-0.194, 0.765, 0.615], [-0.086, 0.802, 0.591], [-0.07, 0.851, 0.521], [-0.081, 0.895, 0.44], [-0.063, 0.93, 0.362], [-0.024, 0.956, 0.293], [0.012, 0.975, 0.223], [0.021, 0.996, 0.085]]],
+  ['postcentral', 0.55, 0.12, [[-0.172, 0.34, 0.924], [-0.134, 0.449, 0.883], [-0.093, 0.557, 0.825], [-0.053, 0.61, 0.791], [-0.011, 0.66, 0.751], [0.049, 0.7, 0.712], [0.156, 0.716, 0.681], [0.164, 0.769, 0.617], [0.146, 0.841, 0.521], [0.136, 0.879, 0.458], [0.157, 0.91, 0.384], [0.163, 0.963, 0.212]]],
+  ['precentralLow', 0.54, 0.115, [[-0.656, 0.111, 0.747], [-0.633, 0.233, 0.739], [-0.643, 0.314, 0.699], [-0.656, 0.373, 0.656], [-0.594, 0.461, 0.66], [-0.592, 0.514, 0.621]]],
+  ['precentralUp', 0.54, 0.115, [[-0.45, 0.689, 0.568], [-0.438, 0.748, 0.499], [-0.416, 0.795, 0.442], [-0.375, 0.846, 0.379], [-0.319, 0.888, 0.33], [-0.295, 0.939, 0.176]]],
+  ['frontSup', 0.52, 0.115, [[-0.932, 0.295, 0.211], [-0.88, 0.4, 0.257], [-0.848, 0.438, 0.298], [-0.801, 0.498, 0.332], [-0.751, 0.561, 0.347], [-0.695, 0.61, 0.38], [-0.635, 0.698, 0.332], [-0.584, 0.739, 0.335], [-0.514, 0.769, 0.379], [-0.46, 0.826, 0.327], [-0.366, 0.854, 0.369]], true],
+  ['frontInf', 0.52, 0.115, [[-0.887, 0.101, 0.451], [-0.856, 0.162, 0.491], [-0.803, 0.256, 0.537], [-0.784, 0.31, 0.538], [-0.737, 0.375, 0.562], [-0.692, 0.442, 0.571], [-0.642, 0.479, 0.598], [-0.6, 0.463, 0.652]], true],
+  ['frontMiddle', 0.38, 0.1, [[-0.956, 0.053, 0.289], [-0.936, 0.184, 0.301], [-0.918, 0.241, 0.315], [-0.882, 0.317, 0.348], [-0.849, 0.383, 0.363]]],
+  ['intraparietal', 0.55, 0.12, [[0.168, 0.701, 0.693], [0.294, 0.666, 0.686], [0.363, 0.664, 0.654], [0.424, 0.688, 0.588], [0.482, 0.698, 0.53], [0.572, 0.708, 0.415], [0.612, 0.664, 0.431], [0.695, 0.531, 0.485], [0.752, 0.452, 0.48]]],
+  ['temporalSup', 0.62, 0.125, [[-0.389, -0.351, 0.852], [-0.299, -0.292, 0.908], [-0.204, -0.252, 0.946], [-0.107, -0.218, 0.97], [-0.008, -0.18, 0.984], [0.085, -0.134, 0.987], [0.148, -0.063, 0.987], [0.214, 0, 0.977], [0.298, 0.06, 0.953], [0.364, 0.112, 0.925], [0.422, 0.185, 0.888], [0.477, 0.265, 0.838], [0.58, 0.276, 0.767], [0.563, 0.427, 0.708]]],
+  ['temporalInf', 0.42, 0.105, [[-0.376, -0.537, 0.755], [-0.302, -0.498, 0.813], [-0.136, -0.432, 0.892], [-0.062, -0.413, 0.909], [0.012, -0.392, 0.92], [0.078, -0.385, 0.92], [0.242, -0.439, 0.865], [0.357, -0.171, 0.918], [0.51, -0.22, 0.831], [0.557, -0.189, 0.809], [0.597, -0.145, 0.789]]],
+  ['ocTempLat', 0.38, 0.1, [[0.238, -0.432, 0.87], [0.294, -0.38, 0.877], [0.377, -0.341, 0.861], [0.44, -0.302, 0.846], [0.506, -0.248, 0.826], [0.568, -0.214, 0.795], [0.639, -0.195, 0.744]]],
+  ['occipitalAnt', 0.4, 0.1, [[0.619, 0.058, 0.783], [0.654, 0.007, 0.756], [0.695, -0.033, 0.719], [0.667, -0.175, 0.724]]],
+  ['ocLunate', 0.4, 0.1, [[0.803, 0.099, 0.588], [0.846, 0.05, 0.531], [0.886, -0.007, 0.464], [0.926, 0.008, 0.377]]],
+  ['ocSup', 0.4, 0.1, [[0.769, 0.382, 0.513], [0.808, 0.308, 0.503], [0.85, 0.233, 0.472], [0.894, 0.204, 0.399]]],
+  ['jensen', 0.38, 0.1, [[0.354, 0.492, 0.796], [0.38, 0.449, 0.808], [0.379, 0.405, 0.832], [0.404, 0.356, 0.842]]],
+  ['antVertical', 0.42, 0.1, [[-0.843, 0.175, 0.508], [-0.833, 0.084, 0.546], [-0.826, 0.068, 0.56], [-0.82, 0.054, 0.569], [-0.813, 0.038, 0.581], [-0.742, -0.073, 0.666], [-0.627, -0.115, 0.771]], true],
+  ['antHorizont', 0.42, 0.1, [[-0.917, -0.008, 0.4], [-0.898, -0.021, 0.44], [-0.887, -0.042, 0.46], [-0.876, -0.054, 0.479], [-0.866, -0.074, 0.495], [-0.774, -0.118, 0.622], [-0.644, -0.133, 0.753]], true],
+  ['orbitalH', 0.32, 0.095, [[-0.915, -0.265, 0.303], [-0.928, -0.203, 0.314], [-0.918, -0.184, 0.351], [-0.902, -0.165, 0.399]]],
+  ['orbitalMed', 0.32, 0.095, [[-0.95, -0.226, 0.218], [-0.904, -0.306, 0.298], [-0.837, -0.369, 0.405]]],
+  ['orbitalLat', 0.32, 0.095, [[-0.903, -0.154, 0.4], [-0.838, -0.229, 0.496], [-0.78, -0.304, 0.547]]],
+  ['olfactory', 0.3, 0.09, [[-0.975, -0.198, 0.102], [-0.931, -0.329, 0.159], [-0.917, -0.341, 0.207], [-0.891, -0.372, 0.259], [-0.863, -0.407, 0.3], [-0.831, -0.455, 0.32]]],
+];
+const LATERAL_UP = [2.35, 0.62];   // where the lateral sulcus's back end turns up (shape)
+
+// the point of the smooth surface in the unit direction d, and the point seen from C0 through p
+const onSmooth = (d0, d1, d2) => { const R = baseRadiusOf(d0, d1, d2); return [C0[0] + d0 * R, C0[1] + d1 * R, C0[2] + d2 * R]; };
+const toSmooth = p => { const x = p[0] - C0[0], y = p[1] - C0[1], z = p[2] - C0[2], l = Math.hypot(x, y, z); return onSmooth(x / l, y / l, z / l); };
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const unit = a => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+const dist = (a, b) => { const x = a[0] - b[0], y = a[1] - b[1], z = a[2] - b[2]; return Math.sqrt(x * x + y * y + z * z); };   // not Math.hypot: it is several times slower, and this runs millions of times
+// the outward normal of the smooth surface at the point p (from two differences of its radius)
+function smoothNormal(p) {
+  const d = unit(sub(p, C0)), u = unit(cross(d, Math.abs(d[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0])), v = cross(d, u), e = 0.02;
+  const at = (w, s) => { const q = unit([d[0] + w[0] * s, d[1] + w[1] * s, d[2] + w[2] * s]); return onSmooth(...q); };
+  const n = unit(cross(sub(at(u, e), at(u, -e)), sub(at(v, e), at(v, -e))));
+  return n[0] * d[0] + n[1] * d[1] + n[2] * d[2] < 0 ? [-n[0], -n[1], -n[2]] : n;
+}
+// is a point of the smooth surface's z (mirrored below the midline)
+const surfaceZ = (x, y) => {
+  let lo = 0, hi = 10;
+  for (let i = 0; i < 28; i++) { const z = (lo + hi) / 2; if (insideSmooth(x, y, z)) lo = z; else hi = z; }
+  return lo;
+};
+
+// A course through control points on the smooth surface: a Catmull-Rom through them, taken at about 0.12 unit steps, winding a little
+// sideways (a noise of the position, none at the ends) and put back on the surface.
+function course(control, noise, wiggle) {
+  let len = 0; for (let i = 1; i < control.length; i++) len += dist(control[i], control[i - 1]);
+  const raw = smoothPoints(control, Math.max(4, Math.round(len / 0.12))).map(v => toSmooth([v.x, v.y, v.z]));
+  return raw.map((p, i) => {
+    const t = i / (raw.length - 1), fade = Math.min(1, Math.min(t, 1 - t) * 5);
+    const side = unit(cross(smoothNormal(p), sub(raw[Math.min(raw.length - 1, i + 1)], raw[Math.max(0, i - 1)])));
+    const w = wiggle * fade * (noise(p[0] * 1.35 + 9, p[1] * 1.35, p[2] * 1.35) + 0.5 * noise(p[0] * 2.9, p[1] * 2.9 + 4, p[2] * 2.9));
+    return toSmooth([p[0] + side[0] * w, p[1] + side[1] * w, p[2] + side[2] * w]);
+  });
+}
+
+// Segments of courses in a grid of cubes, so that a point meets only the segments near it. A segment reaches `reach` round itself.
+function segmentGrid(reach) {
+  const size = 0.6, cells = new Map(), key = (i, j, k) => (i + 64) * 16384 + (j + 64) * 128 + k + 64;
+  return {
+    add(seg) {
+      const lo = [0, 1, 2].map(c => Math.floor((Math.min(seg.a[c], seg.b[c]) - reach) / size)), hi = [0, 1, 2].map(c => Math.floor((Math.max(seg.a[c], seg.b[c]) + reach) / size));
+      for (let i = lo[0]; i <= hi[0]; i++) for (let j = lo[1]; j <= hi[1]; j++) for (let k = lo[2]; k <= hi[2]; k++) {
+        const id = key(i, j, k); let c = cells.get(id); if (!c) cells.set(id, c = []); c.push(seg);
+      }
+    },
+    near(x, y, z) { return cells.get(key(Math.floor(x / size), Math.floor(y / size), Math.floor(z / size))); },
+  };
+}
+// the distance from (x, y, z) to the segment and where along it (0 to 1) the nearest point lies
+function toSegment(s, x, y, z) {
+  const { a, d, l2 } = s, t = Math.max(0, Math.min(1, ((x - a[0]) * d[0] + (y - a[1]) * d[1] + (z - a[2]) * d[2]) / l2));
+  const u = x - a[0] - t * d[0], v = y - a[1] - t * d[1], w = z - a[2] - t * d[2];
+  return [Math.sqrt(u * u + v * v + w * w), t];
+}
+
+// The sulci as courses: { pts, depth, width, joinStart, joinEnd }. 'low' has the main ones only (wider, for its coarser mesh).
+// The secondary and tertiary sulci are SHAPE, not measured: everybody's differ. They grow from the middle of the widest patch left without
+// a sulcus, both ways, along the direction of the nearest main sulci turned a little by noise (so the gyri run with the main ones and wind), and
+// stop near another sulcus or join it; then short side branches. This keeps the gyri about 0.8 to 1 unit wide, and no patch wider than about 1.1
+// units without a sulcus.
+function sulcalCourses(detail, noise) {
+  const main = [], high = detail === 'high';
+  const lateral = [...LATERAL, LATERAL_UP].map(([x, y]) => [x, y, surfaceZ(x, y)]);
+  main.push({ name: 'lateral', depth: 0.7, width: 0.15, pts: course(lateral.map(toSmooth), noise, 0.07) });
+  for (const [name, depth, width, dirs, joinEnd] of MAIN_SULCI) main.push({ name, depth, width, joinEnd, pts: course(dirs.map(d => onSmooth(...unit(d))), noise, name === 'central' ? 0.11 : 0.1) });
+  if (!high) return main.map(c => ({ ...c, depth: c.depth * 0.8, width: Math.max(0.2, c.width * 1.45) }));
+
+  const rand = mulberry32(644);
+  const all = main.slice(), grid = segmentGrid(0.62);
+  const addSegments = c => { for (let i = 0; i + 1 < c.pts.length; i++) { const a = c.pts[i], b = c.pts[i + 1], d = sub(b, a); grid.add({ a, b, d, l2: d[0] * d[0] + d[1] * d[1] + d[2] * d[2] || 1e-9, c }); } };
+  main.forEach(addSegments);
+  // the nearest course other than `skip` within reach: [distance, the point on it, the course]
+  const nearest = (p, skip) => {
+    let best = 9, at = null, c = null;
+    for (const s of grid.near(...p) || []) {
+      if (s.c === skip) continue;
+      const [d, t] = toSegment(s, ...p);
+      if (d < best) { best = d; at = [s.a[0] + t * s.d[0], s.a[1] + t * s.d[1], s.a[2] + t * s.d[2]]; c = s.c; }
+    }
+    return [best, at, c];
+  };
+  // the way the main sulci run near p, in line with `like`, in the surface and turned a little by noise
+  const along = main.flatMap(c => c.pts.slice(1).map((b, i) => ({ p: c.pts[i], t: unit(sub(b, c.pts[i])) })));
+  const heading = (p, like) => {
+    const sum = [0, 0, 0];
+    for (const s of along) {
+      const d = dist(p, s.p); if (d > 3) continue;
+      const w = 1 / (d * d + 0.15) ** 2, sign = s.t[0] * like[0] + s.t[1] * like[1] + s.t[2] * like[2] < 0 ? -w : w;
+      for (let k = 0; k < 3; k++) sum[k] += sign * s.t[k];
+    }
+    const n = smoothNormal(p), flat = v => { const d = v[0] * n[0] + v[1] * n[1] + v[2] * n[2]; return unit([v[0] - d * n[0], v[1] - d * n[1], v[2] - d * n[2]]); };
+    const main3 = flat(Math.hypot(...sum) > 1e-6 ? sum : like), previous = flat(like);
+    const h = flat([main3[0] * 0.4 + previous[0] * 0.6, main3[1] * 0.4 + previous[1] * 0.6, main3[2] * 0.4 + previous[2] * 0.6]);
+    const turn = 0.85 * noise(p[0] * 1.1, p[1] * 1.1, p[2] * 1.1 + 5) + 0.45 * noise(p[0] * 2.4 + 3, p[1] * 2.4, p[2] * 2.4), side = cross(n, h);
+    return flat([h[0] * Math.cos(turn) + side[0] * Math.sin(turn), h[1] * Math.cos(turn) + side[1] * Math.sin(turn), h[2] * Math.cos(turn) + side[2] * Math.sin(turn)]);
+  };
+  // grow from p in direction dir until another sulcus is near: the points, and whether the end joined one
+  const STEP = 0.13, APART = 0.5;
+  const grow = (p, dir, length, self, apart) => {
+    const pts = []; let at = p, t = dir, len = 0;
+    while (len < length) {
+      t = heading(at, t);
+      const q = toSmooth([at[0] + STEP * t[0], at[1] + STEP * t[1], at[2] + STEP * t[2]]);
+      if (q[2] < 0.08) return [pts, false];   // the medial face
+      const [d, on] = nearest(q, self);
+      if (d < apart) {
+        if (rand() < 0.65) { pts.push(toSmooth([(q[0] + on[0]) / 2, (q[1] + on[1]) / 2, (q[2] + on[2]) / 2]), on); return [pts, true]; }
+        return [pts, false];
+      }
+      if (pts.length > 6 && pts.slice(0, -6).some(o => dist(o, q) < 0.5)) return [pts, false];
+      t = unit(sub(q, at)); pts.push(q); at = q; len += STEP;
+    }
+    return [pts, false];
+  };
+  // candidate seeds all over the outer side, and how far each is from any sulcus
+  const N = 5000, seeds = [], room = new Float32Array(N);
+  for (let i = 0; i < N; i++) {
+    const z = 0.03 + 0.97 * (i + 0.5) / N, r = Math.sqrt(1 - z * z), a = i * 2.399963229728653;
+    seeds.push(onSmooth(r * Math.cos(a), r * Math.sin(a), z));
+  }
+  const mainPts = main.flatMap(c => c.pts);
+  seeds.forEach((s, i) => { let m = 9; for (const p of mainPts) { const d = dist(s, p); if (d < m) m = d; } room[i] = m; });
+  // two rounds: first longer courses, then short ones into the patches still left (where a long one had no room to grow)
+  for (const [least, wide, apart] of [[5, 0.48, APART], [3, 0.52, 0.38]]) for (const left = Float32Array.from(room);;) {
+    let best = -1, far = wide;
+    for (let i = 0; i < N; i++) if (left[i] >= 0 && room[i] > far) { far = room[i]; best = i; }
+    if (best < 0) break;
+    left[best] = -1;
+    const p = seeds[best], c = { name: 'secondary', depth: 0.33 + 0.12 * rand(), width: 0.098, pts: null };
+    const first = heading(p, unit(cross(smoothNormal(p), [0.3, 0.2, 0.93])));
+    const length = 1.6 + 2.4 * rand();
+    const [fore, joinEnd] = grow(p, first, length * (0.3 + 0.4 * rand()), c, apart);
+    const [aft, joinStart] = grow(p, [-first[0], -first[1], -first[2]], length * 0.6, c, apart);
+    c.pts = [...aft.reverse(), p, ...fore]; c.joinStart = joinStart; c.joinEnd = joinEnd;
+    if (c.pts.length < least) continue;   // a seed beside it may still grow a longer one
+    all.push(c); addSegments(c);
+    for (let i = 0; i < N; i++) {
+      const s = seeds[i];
+      for (const q of c.pts) {
+        const x = s[0] - q[0], r = room[i];
+        if (x < r && -x < r) { const d = dist(s, q); if (d < r) room[i] = d; }
+      }
+    }
+  }
+  // short side branches, at a slant off the longer sulci, where there is room for them
+  for (const c of all.slice()) {
+    for (let i = 4 + Math.floor(rand() * 6); i < c.pts.length - 4; i += 9 + Math.floor(rand() * 8)) {
+      const p = c.pts[i], n = smoothNormal(p), t = unit(sub(c.pts[i + 1], c.pts[i - 1])), side = cross(n, t), turn = (rand() < 0.5 ? 1 : -1) * (0.9 + 0.5 * rand());
+      let dir = unit([t[0] * Math.cos(turn) + side[0] * Math.sin(turn), t[1] * Math.cos(turn) + side[1] * Math.sin(turn), t[2] * Math.cos(turn) + side[2] * Math.sin(turn)]);
+      const spur = { name: 'branch', depth: c.depth * (0.6 + 0.2 * rand()), width: 0.09, joinStart: true, pts: [p] };
+      let at = p;
+      for (let k = 0, len = 0.35 + 0.45 * rand(); k * STEP < len; k++) {
+        const bend = 0.5 * noise(at[0] * 2 + 1, at[1] * 2, at[2] * 2), m = smoothNormal(at), s = cross(m, dir);
+        const q = toSmooth([at[0] + STEP * (dir[0] + bend * s[0]), at[1] + STEP * (dir[1] + bend * s[1]), at[2] + STEP * (dir[2] + bend * s[2])]);
+        if (q[2] < 0.08 || (k > 1 && nearest(q, c)[0] < 0.36)) break;
+        dir = unit(sub(q, at)); spur.pts.push(q); at = q;
+      }
+      if (spur.pts.length > 3) { all.push(spur); addSegments(spur); }
+    }
+  }
+  return all;
+}
+
+// the main sulci's courses on the smooth surface: [{ name, depth, width, pts }] (for the tests)
+export const mainSulci = () => sulcalCourses('low', makeNoise3(11));
+
+// The depth of the grooves at a point p of the smooth surface: a narrow, steep groove with a rounded shoulder (the gyrus rolls over into it),
+// fading toward a course's free ends. Returns [depth, how much of it is the groove's floor, 0 to 1 (for the colour)].
+function sulcalDepth(courses) {
+  const grid = segmentGrid(0.52);
+  for (const c of courses) {
+    const at = [0]; for (let i = 1; i < c.pts.length; i++) at.push(at[i - 1] + dist(c.pts[i], c.pts[i - 1]));
+    const len = at[at.length - 1];
+    for (let i = 0; i + 1 < c.pts.length; i++) {
+      const a = c.pts[i], b = c.pts[i + 1], d = sub(b, a);
+      grid.add({ a, b, d, l2: d[0] * d[0] + d[1] * d[1] + d[2] * d[2] || 1e-9, s0: at[i], s1: at[i + 1], len, c });
+    }
+  }
+  return p => {
+    let depth = 0, floor = 0, near = 9, on = null;
+    for (const s of grid.near(p[0], p[1], p[2]) || []) {
+      const [d, t] = toSegment(s, p[0], p[1], p[2]);
+      if (d < near) { near = d; on = [s.a[0] + t * s.d[0], s.a[1] + t * s.d[1], s.a[2] + t * s.d[2]]; }
+      if (d > 0.52) continue;
+      const along = s.s0 + t * (s.s1 - s.s0), from = s.c.joinStart ? 9 : along, to = s.c.joinEnd ? 9 : s.len - along;
+      const taper = smooth01(Math.min(from, to) / 0.4 + 0.4), deep = s.c.depth * (0.25 + 0.75 * taper);
+      const core = Math.exp(-((d / (s.c.width * (0.7 + 0.3 * taper))) ** 2)), lip = Math.max(0, 1 - d / 0.52) ** 1.7;
+      const h = deep * (0.7 * core + 0.3 * lip);
+      if (h > depth) depth = h;
+      if (core * taper > floor) floor = core * taper;
+    }
+    return [depth, floor, near, on];
+  };
+}
+
+// The dark floor of a main sulcus (the lateral and central ones are parts of their own): a narrow strip along the bottom of its groove, just above
+// the mesh's floor there, so it is seen only as the groove's dark bottom (no line above the surface).
+function floorStrip(pts, halfWidth, lift, radiusAt) {
+  const n = pts.length, position = new Float32Array(n * 3 * 3), normal = new Float32Array(n * 3 * 3), index = [];
+  for (let i = 0; i < n; i++) {
+    const p = pts[i], d = unit(sub(p, C0)), r = radiusAt(...d) + lift, out = smoothNormal(p);
+    const t = sub(pts[Math.min(n - 1, i + 1)], pts[Math.max(0, i - 1)]), side = unit(cross(out, t));
+    const w = halfWidth * smooth01(Math.min(i, n - 1 - i) / 4 + 0.25);
+    for (let j = 0; j < 3; j++) {
+      const k = (i * 3 + j) * 3;
+      // an edge is never above the surface beside it (where the surface turns away, at the temporal pole, a flat strip would stick out)
+      const e = unit(sub([p[0] + side[0] * (j - 1) * w, p[1] + side[1] * (j - 1) * w, p[2] + side[2] * (j - 1) * w], C0));
+      const re = j === 1 ? r - 0.03 : Math.min(r, radiusAt(...e) + 0.01);
+      for (let c = 0; c < 3; c++) { position[k + c] = C0[c] + e[c] * re; normal[k + c] = out[c]; }
+    }
+    if (i + 1 < n) for (let j = 0; j < 2; j++) { const a = i * 3 + j; index.push(a, a + 3, a + 1, a + 1, a + 3, a + 4); }
+  }
+  return { position, normal, index: new Uint16Array(index) };
+}
+
+// each value of the arrays [array, itemSize] averaged with its mesh neighbours' (its own counted twice), `times` over
+function smoothOverMesh(index, n, arrays, times) {
+  for (const [a, size] of arrays) for (let k = 0; k < times; k++) {
+    const sum = Float32Array.from(a, v => 2 * v), count = new Float32Array(n).fill(2);
+    for (let f = 0; f < index.length; f += 3) for (let e = 0; e < 3; e++) {
+      const u = index[f + e], v = index[f + (e + 1) % 3];
+      for (let c = 0; c < size; c++) { sum[u * size + c] += a[v * size + c]; sum[v * size + c] += a[u * size + c]; }
+      count[u]++; count[v]++;
+    }
+    for (let i = 0; i < n; i++) for (let c = 0; c < size; c++) a[i * size + c] = sum[i * size + c] / count[i];
+    if (size === 3) for (let i = 0; i < n; i++) { const l = Math.hypot(a[i * 3], a[i * 3 + 1], a[i * 3 + 2]) || 1; a[i * 3] /= l; a[i * 3 + 1] /= l; a[i * 3 + 2] /= l; }
+  }
+}
+
 // All parts as plain data. Nothing is kept between calls.
 export function brainGeometry({ detail = 'high' } = {}) {
   const D = DETAIL[detail];
@@ -717,28 +980,43 @@ export function brainGeometry({ detail = 'high' } = {}) {
   const baseRadius = baseRadiusOf;
 
   // ---- cortex ----
-  let g = cortexSphere(D.cortex);   // finer than before: the wider hemisphere stretches the triangles and the lobe borders would show teeth
+  let g = cortexSphere(D.cortex);
   const P = g.attributes.position, n = P.count;
   const colorShade = new Float32Array(n);   // the fold value for cortexTone
-  // the folded surface's radius from C0 in a unit direction: the smooth one less the folds and the grooves (returns both)
+  const courses = sulcalCourses(detail, noise), grooveAt = sulcalDepth(courses);
+  // the folded surface's radius from C0 in a unit direction: the smooth one less the grooves of the sulci (and a faint unevenness of the crowns)
   const folded = (dx, dy, dz) => {
     const R = baseRadius(dx, dy, dz);
     const x = C0[0] + dx * R, y = C0[1] + dy * R, z = C0[2] + dz * R;
-    const xo = x / SX, yo = y / SY, zn = z / K;   // the folds are sampled in the old frame, so gyri and sulci keep their proportions on the bigger hemisphere
-    // folds: narrow valleys (sulci) between broad ridges (gyri)
-    const r1 = noise.ridged(xo * 0.62 + 3, yo * 0.62, zn * 0.62, 2), r2 = noise.ridged(xo * 1.5, yo * 1.5 + 5, zn * 1.5, 2);
-    let depth = 0.34 * Math.pow(r1, 2.4) + 0.09 * Math.pow(r2, 2);
-    // the explicit grooves
-    const lat = Math.max(0, Math.min(1, (zn + 1) / 2));
-    depth += 0.7 * Math.exp(-((distToPoly(xo, yo, LATERAL_0) / 0.2) ** 2)) * lat;
-    depth += 0.42 * Math.exp(-((distToPoly(xo, yo, CENTRAL_0) / 0.14) ** 2)) * lat;
+    const xo = x / SX, yo = y / SY, zn = z / K;   // the old frame (the notch and the noise are written in it)
+    let [depth, floor] = grooveAt([x, y, z]);
+    depth *= 0.5 + 0.5 * smooth01(z / 0.7);   // shallower where they cross the margin onto the flat medial face
+    // the crowns lie a little inside the smooth surface (so that the built cortex keeps its box, kit/body.js BRAIN_UNITS), and no two gyri are
+    // quite alike in height: a faint, broad unevenness (shape)
+    const uneven = 0.07 + 0.06 * Math.pow(noise.ridged(xo * 1.1 + 3, yo * 1.1, zn * 1.1, 2), 2.5);
     // the parieto-occipital notch (6-0d): deepest where the border crosses the top margin (zn 0), gone by about zn 1; the medial face is a flat cut, so only the notch shows
-    depth += 0.35 * Math.exp(-((zn / 0.6) ** 2)) * Math.exp(-((distToPoly(xo, yo, OCCIP_0) / 0.14) ** 2));
-    return { r: R - depth, depth, xo, yo, zn };
+    // the built brain is widest low on the temporal lobe (kit/body.js SIDE_AT, the skull's covering blends there): the gyri above that level lie a little deeper (shape)
+    depth += 0.06 * smooth01((y + 2.2) / 0.35) * smooth01((0.2 - y) / 0.9) * smooth01((z - 3.8) / 0.9);
+    depth += uneven + 0.35 * Math.exp(-((zn / 0.6) ** 2)) * Math.exp(-((distToPoly(xo, yo, OCCIP_0) / 0.14) ** 2));
+    depth *= 1 - Math.exp(-(((x - 0.42) ** 2 + (y + 2.26) ** 2) / 0.09)) * smooth01(z - 4);
+    depth += 0.03 * smooth01(x - 5) * (1 - smooth01(z / 1.2));   // the occipital pole's rim on the midline lies a little in (the skull's fit)
+    return { r: R - depth, depth, floor, xo, yo, zn };
   };
   for (let i = 0; i < n; i++) {
     let dx = P.getX(i), dy = P.getY(i), dz = P.getZ(i);
-    const { r, depth, xo, yo, zn } = folded(dx, dy, dz);
+    // the high mesh has more of its vertices on the outer side, where the sulci are, than on the flat medial face
+    if (D.lean) { dz += D.lean; const l = Math.hypot(dx, dy, dz); dx /= l; dy /= l; dz /= l; }
+    // a vertex close to a sulcus's line is drawn onto it, so that the groove's floor is a clean line of vertices and not a row of teeth
+    if (D.snap && dz > 0) {
+      const R = baseRadius(dx, dy, dz), p = [C0[0] + dx * R, C0[1] + dy * R, C0[2] + dz * R], [, , near, on] = grooveAt(p);
+      const [a, b] = D.snap;
+      if (near < b && p[2] > 0.15) {
+        const to = near <= a ? 0 : (near - a) * b / (b - a), k = near > 1e-9 ? 1 - to / near : 0;
+        const q = unit([p[0] + (on[0] - p[0]) * k - C0[0], p[1] + (on[1] - p[1]) * k - C0[1], p[2] + (on[2] - p[2]) * k - C0[2]]);
+        dx = q[0]; dy = q[1]; dz = q[2];
+      }
+    }
+    const { r, depth, floor, xo, yo, zn } = folded(dx, dy, dz);
     let x = C0[0] + dx * r, y = C0[1] + dy * r, z = C0[2] + dz * r;
     // the flat medial face: the half of the sphere behind the midline is laid out as a disc on z = 0 inside the section there (its rim
     // is the surface's own edge), so that the face never hangs outside the section where the surface above or below it bulges out
@@ -747,36 +1025,34 @@ export function brainGeometry({ detail = 'high' } = {}) {
       z = 0;
       if (dz < 0 && q > 1e-9) { const rim = folded(dx / q, dy / q, 0).r * q; x = C0[0] + dx / q * rim; y = C0[1] + dy / q * rim; }
       else if (dz < 0) { x = C0[0]; y = C0[1]; }
+      else {   // flattening a vertex just above the midline must not leave it outside the section there
+        const ex = x - C0[0], ey = y - C0[1], l = Math.hypot(ex, ey), Rm = baseRadius(ex / l, ey / l, 0);
+        if (l > Rm) { x = C0[0] + ex / l * Rm; y = C0[1] + ey / l * Rm; }
+      }
     }
     P.setXYZ(i, x, y, z);
-    // fold value for the colour: the sulci dark, the open surface in the middle, the crowns light (the unfolded part of the surface is a crown),
-    // and a faint, broad mottle (the existing noise, low frequency) so the surface is not one flat tone
+    // fold value for the colour: the crowns light, the walls of the sulci darker and their floors dark (no black), with a faint, broad mottle
     const mottle = 0.14 * noise(xo * 0.33 + 7, yo * 0.33 + 2, zn * 0.33 + 4);
-    colorShade[i] = Math.max(-1, Math.min(1, Math.min(1, depth * 2.1) * 1.15 - 0.3 + mottle));
+    colorShade[i] = Math.max(-1, Math.min(1.6, -0.6 + 1.25 * Math.min(1, depth / 0.3) + 1.1 * floor * floor + mottle));
   }
   g.computeVertexNormals();
-  // medial face normals point -z
   const N = g.attributes.normal;
+  // the normals and the colour are averaged with the neighbours', twice: the walls of a groove are only a few triangles high, and unaveraged they shade in teeth
+  smoothOverMesh(g.index.array, n, [[N.array, 3]], 2);
+  smoothOverMesh(g.index.array, n, [[colorShade, 1]], 1);
+  for (let i = 0; i < n; i++) colorShade[i] = Math.min(1, colorShade[i]);
+  // medial face normals point -z
   for (let i = 0; i < n; i++) if (P.getZ(i) === 0) N.setXYZ(i, 0, 0, -1);
 
   // split the triangles into the four lobes, cutting the triangles that cross a border (step 6-0b)
   const lobes = clipLobes(P, N, colorShade, g.index.array);
   g.dispose();
 
-  // ---- the explicit sulci as thin dark lines lying in the grooves ----
-  const surfaceZ = (x, y) => {
-    let lo = 0, hi = 10;
-    for (let i = 0; i < 28; i++) {
-      const z = (lo + hi) / 2, dx = x - C0[0], dy = y - C0[1], dz = z - C0[2], l = Math.hypot(dx, dy, dz);
-      if (l < baseRadius(dx / l, dy / l, dz / l)) lo = z; else hi = z;
-    }
-    return lo;
-  };
-  const groove = (poly, rad) => {
-    const pts = smoothPoints(poly.map(([x, y]) => [x, y, surfaceZ(x, y) - 0.2]), D.groove[0]);
-    return data(tubeGeometry(pts, rad, D.groove[1], true));
-  };
-  const lateral = groove(LATERAL, 0.04), central = groove(CENTRAL, 0.036);
+  // ---- the lateral and central sulci's floors (parts of their own) ----
+  const radiusAt = (dx, dy, dz) => folded(dx, dy, dz).r;
+  // the lateral one starts a little behind the temporal pole's front, where its groove is shallow and the surface turns sharply
+  const strip = (name, from = 0) => { const p = courses.find(c => c.name === name).pts; return floorStrip(p.slice(Math.floor(from * p.length), name === 'central' ? p.length - 3 : p.length - 2).filter((_, i) => i % D.strip.every === 0), D.strip.width, D.strip.lift, radiusAt); };
+  const lateral = strip('lateral', 0.1), central = strip('central', 0.03);
 
   // ---- cerebellum (position it at CEREBELLUM_AT) ----
   const cerebellum = cerebellumData(D, noise);
