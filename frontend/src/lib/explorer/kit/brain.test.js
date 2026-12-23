@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
-import { brainGeometry, cortexSag, baseRadiusOf, insideSmooth, distToPoly, polyY, K, C0, OCCIP, LATERAL, TEMPORAL, fT, fO, fF, CORTEX_COLOUR, CEREBELLUM_AT, HEMI_CM_PER_UNIT, hippoToBrain, temporalAlpha, temporalAlphas, TEMPORAL_LOW, ENTORHINAL_AT, SX, SY, STEM_END, mainSulci } from './brain.js';
+import { brainGeometry, cortexSag, baseRadiusOf, insideSmooth, distToPoly, polyY, K, C0, OCCIP, LATERAL, TEMPORAL, fT, fO, fF, CORTEX_COLOUR, CEREBELLUM_AT, HEMI_CM_PER_UNIT, hippoToBrain, temporalAlpha, temporalAlphas, TEMPORAL_LOW, ENTORHINAL_AT, SX, SY, STEM_END, mainSulci, allSulci } from './brain.js';
 import { tubeGeometry, smoothPoints } from './tube.js';
 import { buildOrgan } from './hippoOrgan.js';
 import { BRAIN_UNITS } from './body.js';
@@ -47,7 +47,7 @@ describe('kit/brain: brainGeometry', () => {
   });
 
   it('low cortex: the triangles stay within 1 mm (0.08 units) of the smooth surface, and no vertex sticks out of it', () => {
-    expect(cortexSag(24)).toBeLessThan(0.08);
+    expect(cortexSag('low')).toBeLessThan(0.08);   // 6s46: the low mesh is its own (lowCortexMesh), no longer the icosphere of 24
     const P = Object.values(lo.lobes).map(l => l.position);
     for (const pos of P) for (let i = 0; i < pos.length; i += 3) {
       const dx = pos[i] - C0[0], dy = pos[i + 1] - C0[1], dz = pos[i + 2] - C0[2], l = Math.hypot(dx, dy, dz);
@@ -134,7 +134,7 @@ describe('kit/brain: lobe borders (6-0b)', () => {
       }
     });
     it(`${detail}: the cortex area is unchanged and the triangle count rises only by the cuts`, () => {
-      const base = detail === 'high' ? { area: 385.9276, tris: 118580 } : { area: 306.7036, tris: 12500 };   // area: with 6s44's grooves (high was 302.9848 with 95220 triangles, low 298.3957, step 6s38's outline; before that 320.1086 and 314.0585 for the ellipsoid of 6s34, 329.4510 and 323.2591 at 13.7 cm, 242.6564 and 236.4241 before 6-0c); tris: before 6-0b (centroid buckets), unchanged by the stretch
+      const base = detail === 'high' ? { area: 385.9276, tris: 118580 } : { area: 364.1378, tris: 16438 };   // area: with 6s44's grooves (high was 302.9848 with 95220 triangles, low 298.3957, step 6s38's outline; low 306.7036 with 12500 triangles until 6s46 gave it the high detail's folds on a mesh of its own; before that 320.1086 and 314.0585 for the ellipsoid of 6s34, 329.4510 and 323.2591 at 13.7 cm, 242.6564 and 236.4241 before 6-0c); tris: before 6-0b (centroid buckets), unchanged by the stretch
       expect(Math.abs(area(d) / base.area - 1)).toBeLessThan(1e-4);
       const n = tris(d);
       expect(n).toBeGreaterThan(base.tris);
@@ -144,9 +144,9 @@ describe('kit/brain: lobe borders (6-0b)', () => {
 });
 
 // ---- step 6s44: the sulci and gyri (measured on the built mesh, by rays from the middle point) ----
-describe('kit/brain: the sulci and gyri (6s44)', () => {
-  const d = brainGeometry({ detail: 'high' });
-  // the cortex's triangles (not the flat medial face) sorted by direction from C0, so that a ray meets only the few near it
+// how far the mesh of `d` lies inside the smooth surface in the direction of the point p (null where it has no cortex); the flat medial face is left out
+function depthMeter(d) {
+  // the cortex's triangles sorted by direction from C0, so that a ray meets only the few near it
   const cells = new Map(), Q = 14, key = (i, j, k) => (i + 20) * 1600 + (j + 20) * 40 + k + 20;
   for (const l of Object.values(d.lobes)) for (let t = 0; t < l.position.length; t += 9) {
     const v = [0, 3, 6].map(o => [l.position[t + o] - C0[0], l.position[t + o + 1] - C0[1], l.position[t + o + 2] - C0[2]]);
@@ -156,25 +156,28 @@ describe('kit/brain: the sulci and gyri (6s44)', () => {
     for (let i = lo[0]; i <= hi[0]; i++) for (let j = lo[1]; j <= hi[1]; j++) for (let k = lo[2]; k <= hi[2]; k++) { const id = key(i, j, k); if (!cells.has(id)) cells.set(id, []); cells.get(id).push(v); }
   }
   const ray = new THREE.Ray(), zero = new THREE.Vector3(), hit = new THREE.Vector3(), A = new THREE.Vector3(), B = new THREE.Vector3(), Cc = new THREE.Vector3();
-  // how far the mesh lies inside the smooth surface in the direction of the point p (null where it has no cortex)
-  const depthAt = p => {
+  return p => {
     const u = [p[0] - C0[0], p[1] - C0[1], p[2] - C0[2]], n = Math.hypot(...u); u.forEach((c, i) => { u[i] = c / n; });
     ray.set(zero, A.set(...u).clone());
     for (const v of cells.get(key(...u.map(c => Math.floor(c * Q)))) || []) if (ray.intersectTriangle(A.set(...v[0]), B.set(...v[1]), Cc.set(...v[2]), false, hit)) return baseRadiusOf(...u) - hit.length();
     return null;
   };
-  const add = (a, b, k) => a.map((v, i) => v + b[i] * k), sub = (a, b) => a.map((v, i) => v - b[i]), unit = a => a.map(v => v / Math.hypot(...a));
-  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-  // the point of the smooth surface under p, and the sideways direction of the course at point i (in the surface)
-  const smooth = p => { const u = unit(sub(p, C0)); return add(C0, u, baseRadiusOf(...u)); };
-  const sideways = (pts, i) => unit(cross(sub(pts[i], C0), sub(pts[Math.min(pts.length - 1, i + 1)], pts[Math.max(0, i - 1)])));
-  // the interior points of a course (0.6 units from each end: they fade out there), away from the flat medial face
-  const inner = c => {
-    const s = [0]; for (let i = 1; i < c.pts.length; i++) s.push(s[i - 1] + Math.hypot(...sub(c.pts[i], c.pts[i - 1])));
-    return c.pts.map((_, i) => i).filter(i => s[i] > 0.6 && s[i] < s[s.length - 1] - 0.6 && c.pts[i][2] > 0.8);
-  };
+}
+const add = (a, b, k) => a.map((v, i) => v + b[i] * k), sub = (a, b) => a.map((v, i) => v - b[i]), unit = a => a.map(v => v / Math.hypot(...a));
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+// the point of the smooth surface under p, and the sideways direction of the course at point i (in the surface)
+const smooth = p => { const u = unit(sub(p, C0)); return add(C0, u, baseRadiusOf(...u)); };
+const sideways = (pts, i) => unit(cross(sub(pts[i], C0), sub(pts[Math.min(pts.length - 1, i + 1)], pts[Math.max(0, i - 1)])));
+// the interior points of a course (`from` units from each end: they fade out there), away from the flat medial face
+const innerOf = (c, from) => {
+  const s = [0]; for (let i = 1; i < c.pts.length; i++) s.push(s[i - 1] + Math.hypot(...sub(c.pts[i], c.pts[i - 1])));
+  return c.pts.map((_, i) => i).filter(i => s[i] > from && s[i] < s[s.length - 1] - from && c.pts[i][2] > 0.8);
+};
+
+describe('kit/brain: the sulci and gyri (6s44)', () => {
+  const depthAt = depthMeter(brainGeometry({ detail: 'high' }));
   const MAIN = ['lateral', 'central', 'postcentral', 'precentralLow', 'precentralUp', 'frontSup', 'frontInf', 'intraparietal', 'temporalSup', 'temporalInf'];
-  const courses = mainSulci().filter(c => MAIN.includes(c.name));
+  const courses = mainSulci().filter(c => MAIN.includes(c.name)), inner = c => innerOf(c, 0.6);
 
   it('along every main sulcus the surface lies at least 0.25 units deeper than 0.4 units to either side, at 80 % of its points', () => {
     expect(courses.length).toBe(MAIN.length);
@@ -221,6 +224,56 @@ describe('kit/brain: the sulci and gyri (6s44)', () => {
       }
       expect(worst, `at x ${x}`).toBeLessThan(1.3);
     }
+  }, 120000);
+});
+
+// ---- step 6s46: the body's brain (the low detail) has the brain level's folds, on a mesh of its own ----
+describe('kit/brain: the low cortex (6s46)', () => {
+  const d = brainGeometry({ detail: 'low' });
+  // the triangles of all four lobes as vertex triples
+  const T = Object.values(d.lobes).flatMap(l => Array.from({ length: l.position.length / 9 }, (_, f) => [0, 3, 6].map(o => Array.from(l.position.subarray(f * 9 + o, f * 9 + o + 3)))));
+
+  it('the flat medial face takes under 1,000 triangles (the old mesh spent 6,894 on it), so 15,000 to 19,000 lie on the outer side', () => {
+    const flatOnes = T.filter(t => t.every(v => v[2] === 0)).length;
+    expect(flatOnes).toBeGreaterThan(100); expect(flatOnes).toBeLessThan(1000);
+    expect(T.length - flatOnes).toBeGreaterThan(15000); expect(T.length - flatOnes).toBeLessThan(19000);
+  });
+
+  it('is closed: every edge is matched by one going the other way, and it faces outward', () => {
+    const ids = new Map(), points = [], id = v => { const k = v.join(','); if (!ids.has(k)) { ids.set(k, ids.size); points.push(v); } return ids.get(k); };
+    const balance = new Map(), walk = (a, b) => { const k = a < b ? a * 1e6 + b : b * 1e6 + a, v = balance.get(k) || 0, w = v + (a < b ? 1 : -1); if (w) balance.set(k, w); else balance.delete(k); };
+    let volume = 0;
+    for (const t of T) {
+      const n = t.map(id);
+      for (let k = 0; k < 3; k++) if (n[k] !== n[(k + 1) % 3]) walk(n[k], n[(k + 1) % 3]);
+      const [a, b, c] = t; volume += (a[0] * (b[1] * c[2] - b[2] * c[1]) + a[1] * (b[2] * c[0] - b[0] * c[2]) + a[2] * (b[0] * c[1] - b[1] * c[0])) / 6;
+    }
+    // the lobe cuts may put a point on an edge that the lobe beside it has whole (a T-junction, no gap): split the edges left over at such points
+    const open = [...balance].map(([k, w]) => [Math.floor(k / 1e6), k % 1e6, w]), ends = [...new Set(open.flatMap(e => [e[0], e[1]]))];
+    balance.clear();
+    for (const [a, b, w] of open) {
+      const A = points[a], d = sub(points[b], A), l2 = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
+      const on = ends.map(v => [sub(points[v], A).reduce((s, x, c) => s + x * d[c], 0) / l2, v]).filter(([u, v]) => u > 1e-9 && u < 1 - 1e-9 && Math.hypot(...sub(points[v], add(A, d, u))) < 1e-5).sort((x, y) => x[0] - y[0]);
+      const chain = [a, ...on.map(o => o[1]), b];
+      for (let i = 0; i + 1 < chain.length; i++) for (let k = 0; k < Math.abs(w); k++) walk(chain[w > 0 ? i : i + 1], chain[w > 0 ? i + 1 : i]);
+    }
+    expect(balance.size).toBe(0);
+    expect(volume).toBeGreaterThan(0);
+  });
+
+  it('has the brain level\'s secondary sulci: at 60 % of the points along them at least, the surface lies 0.08 units deeper than the crowns 0.4 units to either side', () => {
+    const depthAt = depthMeter(d), secondary = allSulci().filter(c => c.name === 'secondary');
+    expect(secondary.length).toBeGreaterThan(100);
+    let deeper = 0, n = 0;
+    for (const c of secondary) for (const i of innerOf(c, 0.3)) {
+      const s = sideways(c.pts, i), floor = Math.max(...[-0.06, 0, 0.06].map(o => depthAt(add(c.pts[i], s, o)) ?? 0));
+      const crowns = [-0.4, 0.4].map(o => depthAt(smooth(add(c.pts[i], s, o)))).filter(v => v !== null);
+      if (!crowns.length) continue;
+      n++; if (floor - Math.max(...crowns) >= 0.08) deeper++;
+    }
+    console.log(`low cortex: ${(100 * deeper / n).toFixed(1)} % of ${n} points along the secondary sulci lie 0.08 deeper than both crowns (the mesh before 6s46: 0 %)`);
+    expect(n).toBeGreaterThan(400);
+    expect(deeper / n).toBeGreaterThan(0.6);
   }, 120000);
 });
 

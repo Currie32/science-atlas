@@ -498,8 +498,8 @@
       "title": "The brain in the body gets its real folds (6s46)",
       "plan": "plans/whole-body/6s46-brain-in-body-folds.md",
       "summary": "The brain seen through the head has the main grooves only, so it looks smooth and changes on zooming in. Half of its triangles lie on a flat hidden face: spend them on the outside and give it the same folds as the brain level.",
-      "step": "building",
-      "activity": "Being built",
+      "step": "merged",
+      "activity": "The brain seen through the head now has the brain level's own folds",
       "updated": "23 Dec 2026"
     },
     {
