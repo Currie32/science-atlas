@@ -1375,8 +1375,8 @@ export function bodySd(x, y, z, frame) {
   return smin(d, arm, armBlend(y / s) * s);
 }
 // 6s43: the arm's blend with the trunk is narrow at the armpit and under it: the side of the chest touches the inner arm just under the armpit and the gap opens below as a narrow V, which a blend of
-// 1.4 cm would fill (it bridges any gap under 0.7 cm and swells the walls of a wider one). 1.4 cm everywhere else (the shoulder, where the arm's loft runs into the girdle and the deltoid).
-const armBlend = y => 1.4 - 0.95 * sstep((y - 112) / 6) * sstep((133 - y) / 4);
+// 1.4 cm would fill (it bridges any gap under 0.7 cm and swells the walls of a wider one). 1.4 cm elsewhere, and up to 1.7 cm in the front and back folds just above the armpit (y 131 to 133), which were creases of 300 degrees per cm with the wider chest.
+const armBlend = y => 1.4 - 0.95 * sstep((y - 112) / 6) * sstep((131.5 - y) / 2.5) + 0.5 * sstep((y - 130) / 2) * sstep((134 - y) / 1.5);
 
 // the trunk alone: the torso's core with its surface anatomy and its solids and carves, without the arms, the deltoids, the shoulder girdle, the neck or the legs
 function trunkOnly(x, y, az, P) {
