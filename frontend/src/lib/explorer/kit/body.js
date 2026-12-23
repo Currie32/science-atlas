@@ -25,7 +25,7 @@ export const FIG = {
   mentonSellionLength: 12.26, vertexToEye: 11.38, headHeight: 23.64,
   // the face (step 6s7): ANSUR II columns, then the means of Caucasian men from a meta-analysis of photogrammetric studies (wen-2015, Table 2; mm in the paper)
   interpupillaryBreadth: 6.40, earLength: 6.42, earBreadth: 3.61, earProtrusion: 2.32, bitragionChinArc: 33.17, bitragionSubmandibularArc: 31.57,
-  noseWidth: 3.79, noseTipSubnasale: 2.11, noseBridgeLength: 4.98, noseAlaTip: 3.52, mouthWidth: 4.82, upperLipHeight: 2.16, lowerFaceHeight: 6.94, noseHeight: 5.11, noseTipProtrusion: 1.26,
+  noseWidth: 3.79, noseTipSubnasale: 2.11, noseBridgeLength: 4.98, noseAlaTip: 3.52, mouthWidth: 4.82, upperLipHeight: 2.16, lowerFaceHeight: 6.94, noseHeight: 5.11, noseTipProtrusion: 1.26, tragionNasion: 12.17, tragionExocanthion: 8.38,
   nasofrontalAngle: 137.9, nasolabialAngle: 100.1, labiomentalAngle: 128.6, mentocervicalAngle: 94.3,
   // the men's brain, in vivo MRI (xiang-2019, Table 1): the brain's width as built is brainWidthBuilt (below), its length and height are within 1 SD of these means
   brainWidth: 13.71, brainLength: 17.82, brainHeight: 11.95,
@@ -173,8 +173,8 @@ const FACE_JAW = { P: [-7.9, F_CHIN + 2.15, 0, -7.55, F_CHIN + 2.25, 1.0, -6.8, 
 const FACE_TEMPLE = { P: [-6.2, 163.2, 4.0, -2.5, 163.2, 4.7, 1.0, 163.1, 5.0], R: [1.9, 1.9, 1.9] };
 const FACE_ARCH = { P: [-5.0, 161.6, 5.0, -3.0, 161.9, 5.7, 0.0, 162.4, 6.1, 1.8, 162.6, 6.2], R: [0.8, 0.65, 0.55, 0.5] };
 // the nose (6s36): the dorsum, a straight wedge from the root to the tip, the tip's lobule, the columella running back from it to the base, the wings (ala) behind it and the nostrils carved under it
-const FACE_NOSE = { P: [-8.75, F_SELL - 0.15, 0, -9.45, 162.6, 0, -10.2, 161.1, 0, -10.62, 160.15, 0], R: [0.45, 0.6, 0.68, 0.72] };
-const FACE_NOSEWALL = { P: [-8.7, 163.0, 0.35, -9.4, 161.3, 0.6, -10.0, 160.2, 0.8], R: [0.45, 0.55, 0.55] };   // the sides of the bridge, down to the wings (both sides: the field is read at |z|)
+const FACE_NOSE = { k: 0.6, P: [-8.75, F_SELL - 0.15, 0, -9.45, 162.6, 0, -10.2, 161.1, 0, -10.62, 160.15, 0], R: [0.45, 0.6, 0.68, 0.72] };
+const FACE_NOSEWALL = { k: 1.0, P: [-8.7, 163.0, 0.35, -9.4, 161.3, 0.6, -10.0, 160.2, 0.8], R: [0.4, 0.48, 0.5] };   // the sides of the bridge, down to the wings (both sides: the field is read at |z|). 6s45: blended wide into the dorsum: at 0.5 there was a hollow between them and the bridge showed two ridges a side
 const FACE_TIP = [-10.72, 159.75, 0, 0.8, 0.72, 0.95];   // [cx, cy, cz, rx, ry, rz], the rounded lobule of the tip
 const FACE_COLUMELLA = { P: [-10.75, 159.35, 0, -9.65, 159.15, 0], R: [0.42, 0.34] };
 const FACE_BASE = [-10.0, 159.45, 0, 0.75, 0.55, 1.45];   // the base of the nose between the tip and the wings
@@ -186,8 +186,21 @@ const FACE_NOSTRIL = [-10.35, 158.96, 0.72, 0.56, 0.34, 0.29, 0.35];
 // Its size: bekerman-2014 (CT of 250 adults: 24.2 mm across, 23.7 mm high, 22.0 to 24.8 mm axial), so the sclera's semi-axes are 12.1 (z), 11.85 (y) and 11.5 mm (x, the front is -x) and the
 // cornea stands 1.1 mm in front of that sphere (axial length 24.1 mm); the cornea is 11.77 mm across (rufer-2005, men). What no source has is "shape": where the eye sits (the centre).
 export const EYE = { c: [-7.65, 163.95, F_PUPIL], r: [1.15, 1.185, 1.21], corneaDiameter: 1.177, corneaRadius: 0.78, irisDepth: 0.03, pupilRadius: 0.2 };
-// the lids over it (a mass of the skin): the globe and the lid's thickness (about 2 mm over the sclera)
-const FACE_LIDS = [EYE.c[0], EYE.c[1], EYE.c[2], EYE.r[0] + 0.14, EYE.r[1] + 0.17, EYE.r[2] + 0.15];
+// the lids over it (a mass of the skin): the globe and the lid's thickness (about 2 mm over the sclera). Toward the outer corner (6s45) the lid is thinner (`out`): it follows the globe back round its side; past the corner (`at`) it is blended wider (`wide`) into the set-back face, else the two made a line down the side of the face.
+const FACE_LIDS = { r: [EYE.r[0] + 0.14, EYE.r[1] + 0.17, EYE.r[2] + 0.15], out: EYE.r[2] + 0.06, blend: 0.3, wide: 0.9, at: [4.3, 5.0] };
+// (the two halves of the shell meet in the plane through the middle of the globe, where its width does not count: no seam)
+const lidsSd = (x, y, z) => ellipsoid(x, y, z, EYE.c[0], EYE.c[1], EYE.c[2], FACE_LIDS.r[0], FACE_LIDS.r[1], z > EYE.c[2] ? FACE_LIDS.out : FACE_LIDS.r[2]);
+// 6s45: the outer corner of the eye, the side of the socket, the tail of the brow and the top of the cheekbone stand farther back, so that the face turns round to the temple. In adult men the outer corner
+// (exocanthion) lies about 1.6 cm behind the nose root front to back (jayaratne-2014: tragion to nasion 12.17 cm, tragion to exocanthion 8.38 cm, straight distances; 1.0 cm before). Like faceSetback: the
+// skull and the masses (not the lids, which lie on the globe) are read at x - eyeSetback. Nothing moves inside z 3 (the nose, the midline; 0.02 cm at the pupil) nor behind x -4 (the breadth of the face and head).
+// The depth is chosen against that distance; the windows are the artist's (shape).
+export const EYE_SET = { depth: 0.8, z: [3.0, 5.0, 5.8, 7.3], y: [160.4, 163.3, 164.3, 166.8] };
+export function eyeSetback(x, y, z) {
+  if (x > -4.0) return 0;   // (first: the field is read a great many times)
+  const [z0, z1, z2, z3] = EYE_SET.z, [y0, y1, y2, y3] = EYE_SET.y;
+  if (z <= z0 || z >= z3 || y <= y0 || y >= y3) return 0;
+  return EYE_SET.depth * sstep((z - z0) / (z1 - z0)) * sstep((z3 - z) / (z3 - z2)) * sstep((y - y0) / (y1 - y0)) * sstep((y3 - y) / (y3 - y2)) * sstep((-4.0 - x) / 2);
+}
 const max2 = (a, b) => (a > b ? a : b);
 // the opening between the lids (the palpebral fissure): the front view of an almond, 2.4 cm from corner to corner (the corners are inside the globe's sides, 2.2 cm after the blend: round the corners and no flat floor shows there; 6s26 round 2) and 1.0 cm high at the middle, its outer corner 0.2 cm higher than the inner
 // (the lateral canthus). It is the meeting of two circles through the corners (the upper lid more curved than the lower); the lens is cut out of the skin from the front down to the globe.
@@ -204,7 +217,8 @@ function eyeOpening(x, y, z, dd) {
   // also cut away in a cylinder the width of the cornea, from the iris plane forward (else it would fill the space between the iris and the cornea and hide the iris)
   const limbus = Math.hypot(y - EYE.c[1], z - EYE.c[2]) - (EYE.corneaDiameter / 2 + 0.03), irisPlane = x - (EYE.c[0] - 0.93);
   const anterior = max2(limbus, irisPlane);
-  const cut = smax(smax(lens, smin(-globe, anterior, 0.05), 0.05), x - (EYE.c[0] - 0.4), 0.05);   // in the lens, outside the globe (or in front of the iris within the cornea's ring), in front of the plane 0.4 cm before its middle
+  const back = EYE.c[0] - 0.4 + 0.3 * sstep((z - EYE.c[2] - 0.5) / 0.6);   // (6s45: toward the outer corner, which now lies back round the globe, the cut reaches farther back)
+  const cut = smax(smax(lens, smin(-globe, anterior, 0.05), 0.05), x - back, 0.05);   // in the lens, outside the globe (or in front of the iris within the cornea's ring), in front of the plane 0.4 cm (0.1 outside) before its middle
   // the cut changes the field only near itself (a carve, max(dd, -cut), would also cap the depth inside the head at the cut's distance, a step where the gate ends): the weight goes from 1 within 0.6 cm
   // of the cut to 0 at 1.4 cm; the surface is the same (both fields have one sign wherever the weight is between)
   const w = 1 - sstep((cut - 0.6) / 0.8);
@@ -317,9 +331,11 @@ export function earSd(x, y, z) {
 // 6s41: the front of the upper jaw beside the nose's wings stands behind its midline (the alar curvature points of adult men are about 1.5 cm behind the base of the nose: kesterke-2016's alar crease to the
 // tip, noseAlaTip 3.52 cm, needs it). The masses (not the nose's own parts) are read at x - faceSetback: nothing on the midline moves, it is full from z 2.0 to 3.2 cm at the wings' height (y 158.8 to 160.3),
 // and fades into the cheekbone (above), the lips' corners (below) and the cheek (beyond). The size is chosen against the surveyed distance; the windows are the artist's (shape).
-export const FACE_SET = { depth: 0.92, z: [1.05, 2.0, 3.0, 6.6], y: [156.2, 158.9, 160.3, 163.2] };
+export const FACE_SET = { depth: 0.92, z: [1.05, 2.0, 3.0, 6.6], lip: [0.9, 2.0], y: [156.2, 158.9, 160.3, 163.2] };
 export function faceSetback(x, y, z) {
-  const [z0, z1, z2, z3] = FACE_SET.z, [y0, y1, y2, y3] = FACE_SET.y;
+  const [, , z2, z3] = FACE_SET.z, [y0, y1, y2, y3] = FACE_SET.y;
+  // (6s45: below the wings the set-back starts nearer the midline and more gently, `lip`: at z 1.05 to 2 its edge ran down the lip as two columns from the wings)
+  const up = sstep((y - 158.7) / 0.7), z0 = FACE_SET.lip[0] + (FACE_SET.z[0] - FACE_SET.lip[0]) * up, z1 = FACE_SET.lip[1] + (FACE_SET.z[1] - FACE_SET.lip[1]) * up;
   if (x > -3.0 || z <= z0 || z >= z3 || y <= y0 || y >= y3) return 0;
   return FACE_SET.depth * sstep((z - z0) / (z1 - z0)) * sstep((z3 - z) / (z3 - z2)) * sstep((y - y0) / (y1 - y0)) * sstep((y3 - y) / (y3 - y2)) * sstep((-3.0 - x) / 3);
 }
@@ -328,20 +344,19 @@ const nostrilSd = (x, y, z) => {
   const [cx, cy, cz, a, b, c, yaw] = FACE_NOSTRIL, co = Math.cos(yaw), si = Math.sin(yaw), dx = x - cx, dz = z - cz;
   return ellipsoid(dx * co + dz * si, y, -dx * si + dz * co, 0, cy, 0, a, b, c);
 };
-// The masses of the face united with the head's field d (the skull and scalp, from headSd), without the relief. x, y, z (z >= 0) and d are in the mean man's frame.
+// The masses of the face united with the head's field d (the skull and scalp, from headSd), without the relief and the lids. x, y, z (z >= 0) and d are in the mean man's frame.
 function faceMass(x, y, z, d) {
   const xj = x - faceSetback(x, y, z);   // (6s41: the upper jaw beside the nose)
   for (const e of FACE_MASS) d = smin(d, ellipsoid(xj, y, z, e[0], e[1], e[2], e[3], e[4], e[5]), e[6]);
   d = smin(d, tubeSd(xj, y, z, FACE_JAW.P, FACE_JAW.R), 1.6);
   d = smin(d, tubeSd(xj, y, z, FACE_TEMPLE.P, FACE_TEMPLE.R), 1.6);
   d = smin(d, tubeSd(xj, y, z, FACE_ARCH.P, FACE_ARCH.R), 1.5);
-  d = smin(d, tubeSd(x, y, z, FACE_NOSE.P, FACE_NOSE.R), 0.6);
-  d = smin(d, tubeSd(x, y, z, FACE_NOSEWALL.P, FACE_NOSEWALL.R), 0.5);
+  d = smin(d, tubeSd(x, y, z, FACE_NOSE.P, FACE_NOSE.R), FACE_NOSE.k);
+  d = smin(d, tubeSd(x, y, z, FACE_NOSEWALL.P, FACE_NOSEWALL.R), FACE_NOSEWALL.k);
   d = smin(d, ellipsoid(x, y, z, FACE_TIP[0], FACE_TIP[1], FACE_TIP[2], FACE_TIP[3], FACE_TIP[4], FACE_TIP[5]), 0.45);
   d = smin(d, tubeSd(x, y, z, FACE_COLUMELLA.P, FACE_COLUMELLA.R), 0.3);
   d = smin(d, ellipsoid(x, y, z, FACE_BASE[0], FACE_BASE[1], FACE_BASE[2], FACE_BASE[3], FACE_BASE[4], FACE_BASE[5]), 0.45);
   d = smin(d, ellipsoid(x, y, z, FACE_WING[0], FACE_WING[1], FACE_WING[2], FACE_WING[3], FACE_WING[4], FACE_WING[5]), 0.55);
-  d = smin(d, ellipsoid(x, y, z, FACE_LIDS[0], FACE_LIDS[1], FACE_LIDS[2], FACE_LIDS[3], FACE_LIDS[4], FACE_LIDS[5]), 0.4);
   return smax(d, -nostrilSd(x, y, z), 0.4);
 }
 // How far the relief moves the skin forward at (y, z) in front of x (negative: a fold). It is applied as a shift of the point along x (the field is read at x + h), so a
@@ -1420,14 +1435,15 @@ function headSd(x, y, az, P, frame, s) {
   if (x < x0g + 20 * s) {   // the face, the ear and the nape: their blends reach the head field up to 10 cm behind the nape, so the gate is far (a nearer one cut the field in a wall)
     const k = 1 / s;   // the face is built for the mean man: the point goes to his frame (the stature's scale about the feet), the distance back
     const xm = x * k, ym = y * k, zm = az * k, dm = d * k;
-    const h = faceRelief(xm, ym, zm);
+    const h = faceRelief(xm, ym, zm), shift = h - eyeSetback(xm, ym, zm);
     let dd;
-    if (h === 0) dd = faceMass(xm, ym, zm, dm);
-    else {   // the relief reads the field at the point shifted by h along x: the dome at that point is needed too (a second evaluation)
-      const xs = xm + h, rx2 = x + h * s - hd.c[0], r2 = Math.hypot(rx2, ry, az) || 1e-9, B = headRadius(rx2 / r2, ry / r2, az / r2);
+    if (shift === 0) dd = faceMass(xm, ym, zm, dm);
+    else {   // the relief and the set-back read the field at the point shifted along x: the dome at that point is needed too (a second evaluation)
+      const xs = xm + shift, rx2 = x + shift * s - hd.c[0], r2 = Math.hypot(rx2, ry, az) || 1e-9, B = headRadius(rx2 / r2, ry / r2, az / r2);
       // (the slope term of the dome is kept from the unshifted point: the shift is small)
       dd = faceMass(xs, ym, zm, (r2 - B * s) / Math.sqrt(1 + (g1 * g1 + g2 * g2) / (B * B)) * k);
     }
+    dd = smin(dd, lidsSd(xm + (h < 0 ? h * (1 - sstep((zm - EYE.c[2] - 0.3) / 0.6)) : h), ym, zm), FACE_LIDS.blend + (FACE_LIDS.wide - FACE_LIDS.blend) * sstep((zm - FACE_LIDS.at[0]) / (FACE_LIDS.at[1] - FACE_LIDS.at[0])));   // the lids lie on the globe: the relief moves them, the set-back does not (and no fold pushes them into the globe's outer side)
     d = eyeOpening(xm, ym, zm, dd) * s;
     if (xm > -3 && zm > 3.5) d = smin(d, earSd(xm, ym, zm) * s, 0.5 * s);
   }

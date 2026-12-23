@@ -3256,6 +3256,25 @@
     "verified": "2026-12-20",
     "note": "Body Explorer reference photos (body-photos.json): fig 2, the three posture views of a healthy young man. For looking only, never stored."
   },
+  "jayaratne-2014": {
+    "id": "jayaratne-2014",
+    "type": "article",
+    "authors": [
+      "Jayaratne YSN",
+      "Deutsch CK",
+      "Zwahlen RA"
+    ],
+    "title": "Stereophotogrammetry-Based Facial Depth Measurements: A Novel Method for Quantifying Facial Projection",
+    "container": "Surgical Innovation",
+    "year": 2014,
+    "volume": "21",
+    "issue": "1",
+    "pages": "59-64",
+    "doi": "10.1177/1553350613475883",
+    "url": "https://doi.org/10.1177/1553350613475883",
+    "verified": "2026-12-23",
+    "note": "Step 6s45 (the outer corner of the eye): title, authors, journal, volume, issue, pages checked on Crossref (online 18 Feb 2013), full text read from PMC3815515. 41 young Hong Kong Chinese men, 3D photographs, straight distances: tragion to nasion 122.4 mm (SD 4.0) right and 120.9 (4.3) left; tragion to exocanthion 83.6 (3.7) and 84.1 (4.6); tragion to tragion 154.5 (5.4). No such figure was found for another group of men; the nose root of European men stands out more, so the depth of the outer corner behind it is a low end for them."
+  },
   "kesterke-2016": {
     "id": "kesterke-2016",
     "type": "article",

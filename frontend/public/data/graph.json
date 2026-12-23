@@ -1868,6 +1868,25 @@
    "verified": "2026-11-12"
   },
   {
+   "id": "source:jayaratne-2014",
+   "kind": "source",
+   "label": "Jayaratne YSN et al. (2014) Stereophotogrammetry-Based Facial Depth Measurements: A Novel Method for Quantifying Facial Projection",
+   "type": "article",
+   "authors": [
+    "Jayaratne YSN",
+    "Deutsch CK",
+    "Zwahlen RA"
+   ],
+   "title": "Stereophotogrammetry-Based Facial Depth Measurements: A Novel Method for Quantifying Facial Projection",
+   "container": "Surgical Innovation",
+   "year": 2014,
+   "volume": "21",
+   "pages": "59-64",
+   "doi": "10.1177/1553350613475883",
+   "url": "https://doi.org/10.1177/1553350613475883",
+   "verified": "2026-12-23"
+  },
+  {
    "id": "source:jiang-pugh-2009",
    "kind": "source",
    "label": "Jiang C et al. (2009) Nucleosome positioning and gene regulation: advances through genomics",

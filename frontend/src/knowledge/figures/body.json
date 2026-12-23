@@ -433,6 +433,22 @@
    "where": "Additional file 1, Table S6 (adults of 22 to 25, 220 men): nasal ala length, left side, 35.15 mm (SD 2.02), from 3D surface images"
   },
   {
+   "id": "tragionNasion",
+   "name": "From the ear (tragion) to the root of the nose (nasion), straight",
+   "value": 12.17,
+   "unit": "cm",
+   "source": "jayaratne-2014",
+   "where": "41 young Hong Kong Chinese men, 3D photographs: the mean of the two sides, 122.4 mm (SD 4.0) and 120.9 mm (SD 4.3)"
+  },
+  {
+   "id": "tragionExocanthion",
+   "name": "From the ear (tragion) to the outer corner of the eye (exocanthion), straight",
+   "value": 8.38,
+   "unit": "cm",
+   "source": "jayaratne-2014",
+   "where": "41 young Hong Kong Chinese men, 3D photographs: the mean of the two sides, 83.6 mm (SD 3.7) and 84.1 mm (SD 4.6)"
+  },
+  {
    "id": "mouthWidth",
    "name": "Width of the mouth (corner to corner)",
    "value": 4.82,
