@@ -449,6 +449,30 @@
    "where": "41 young Hong Kong Chinese men, 3D photographs: the mean of the two sides, 83.6 mm (SD 3.7) and 84.1 mm (SD 4.6)"
   },
   {
+   "id": "intercanthalWidth",
+   "name": "Distance between the inner corners of the eyes",
+   "value": 3.3,
+   "unit": "cm",
+   "source": "kesterke-2016",
+   "where": "Additional file 1, Table S6 (men of 22 to 25, 221 men): intercanthal width 33.01 mm (SD 3.01), from 3D surface images"
+  },
+  {
+   "id": "outercanthalWidth",
+   "name": "Distance between the outer corners of the eyes",
+   "value": 8.89,
+   "unit": "cm",
+   "source": "kesterke-2016",
+   "where": "Additional file 1, Table S6 (men of 22 to 25, 216 men): outercanthal width 88.92 mm (SD 3.88), from 3D surface images"
+  },
+  {
+   "id": "palpebralFissureLength",
+   "name": "Length of the opening between the lids, corner to corner",
+   "value": 2.86,
+   "unit": "cm",
+   "source": "kesterke-2016",
+   "where": "Additional file 1, Table S6 (men of 22 to 25, 216 men): palpebral fissure length 28.56 mm (SD 1.80), from 3D surface images"
+  },
+  {
    "id": "mouthWidth",
    "name": "Width of the mouth (corner to corner)",
    "value": 4.82,

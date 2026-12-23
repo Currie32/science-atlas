@@ -105,7 +105,7 @@ export function eyeGeometry(EYE, { scale = 1, segments = 64 } = {}) {
 // ---- the opening between the lids, and the inner corner (6s47) ----
 // The palpebral fissure in the front plane: (u, v) about the point (open.z, open.y) turned by open.tilt, u toward the outer corner. It is the almond of the two circles through (+-a, 0)
 // (the upper lid more curved than the lower) united with the tear lake's tail: past the globe the two margins run nearly parallel to a small round end (open.tail, a capsule from
-// (u0, v0) to (u1, v1) of radius r). The skin's cut (kit/body.js eyeOpening) and the rim of the lids below both use this one outline; `grow` widens the tail only (the skin is cut a
+// (u0, v0) to (u1, v1) of radius r0 to r). The skin's cut (kit/body.js eyeOpening) and the rim of the lids below both use this one outline; `grow` widens the tail only (the skin is cut a
 // little wider there than the rim, whose tube covers the cut edge: the skin's 2.5 mm cells cannot hold a canal 3 mm wide).
 const smin = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k / 4; };
 export function openingSd(u, v, open, grow = 0) {
@@ -113,7 +113,7 @@ export function openingSd(u, v, open, grow = 0) {
   const almond = -smin(-(Math.hypot(u, v - open.hu + Ru) - Ru), -(Math.hypot(u, v + open.hl - Rl) - Rl), open.sharp);
   const t = open.tail, du = t.u1 - t.u0, dv = t.v1 - t.v0;
   let q = ((u - t.u0) * du + (v - t.v0) * dv) / (du * du + dv * dv); q = q < 0 ? 0 : q > 1 ? 1 : q;
-  return smin(almond, Math.hypot(u - t.u0 - du * q, v - t.v0 - dv * q) - t.r - grow, t.k);
+  return smin(almond, Math.hypot(u - t.u0 - du * q, v - t.v0 - dv * q) - t.r0 - (t.r - t.r0) * q - grow, t.k);   // (a little narrower toward its end: r0 to r)
 }
 
 // The margins of the lids (6s26) and the inner corner of the eye (6s47), in one mesh.
@@ -124,11 +124,14 @@ export function openingSd(u, v, open, grow = 0) {
 //    most of its height is behind the lids) and the semilunar fold, a thin paler crescent between it and the white (shape). Its lateral edge dives under the globe.
 // `open` is EYE_OPEN of kit/body.js. Returns { position, normal, color, index } in cm about the middle of the globe (the same frame as eyeGeometry's), `scale` the body's scale, and
 // { stats: { inner, outer } } the two corners (where the margins meet), { rim, lake } vertex counts and `mound` the caruncle's height over the floor per vertex of the lake.
-export const LID_COLOURS = { lash: [0.025, 0.017, 0.013], margin: [0.34, 0.13, 0.095], floor: [0.3, 0.075, 0.07], caruncle: [0.62, 0.17, 0.15], fold: [0.72, 0.42, 0.37] };
+export const LID_COLOURS = { lash: [0.025, 0.017, 0.013], margin: [0.34, 0.13, 0.095], canthus: [0.27, 0.095, 0.065], floor: [0.3, 0.075, 0.07], caruncle: [0.62, 0.17, 0.15], fold: [0.72, 0.42, 0.37] };
 export const CARUNCLE = { z: 1.95, y: -0.175, rz: 0.165, ry: 0.27, h: 0.13 };   // (z from the midline, y from the middle of the globe; the sizes: alfarhan-2025, 5 mm high and 3 mm wide)
 export function lidGeometry(EYE, open, { scale = 1, segments = 88, around = 6, radius = 0.075, surface } = {}) {
   const [X, Y, Z] = EYE.r, ct = Math.cos(open.tilt), st = Math.sin(open.tilt), tail = open.tail;
-  const uIn = tail.u1 - tail.r, uOut = open.a - 0.01, n = segments / 2;
+  const uIn = tail.u1 - tail.r, n = segments / 2;
+  // the outer end: where the almond's margins meet (its tip is a little inside a, rounded by `sharp`)
+  let lo = 0, hi = open.a; for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (openingSd(m, 0, open) < 0) lo = m; else hi = m; }
+  const uOut = lo - 0.002;
   const yz = (u, v) => [open.y + u * st + v * ct, open.z + u * ct - v * st];
   const globeX = (y, z) => { const s = 1 - ((y - EYE.c[1]) / Y) ** 2 - ((z - EYE.c[2]) / Z) ** 2; return EYE.c[0] - X * Math.sqrt(Math.max(0, s)); };
   const mid = u => u < tail.u0 ? tail.v0 + (tail.v1 - tail.v0) * Math.min(1, (u - tail.u0) / (tail.u1 - tail.u0)) : tail.v0 * Math.max(0, 1 - (u - tail.u0) / 0.3);
@@ -137,7 +140,7 @@ export function lidGeometry(EYE, open, { scale = 1, segments = 88, around = 6, r
     const c = mid(u); if (openingSd(u, c, open) >= 0) return c;
     let lo = c, hi = c + side * 0.9;
     for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (openingSd(u, m, open) < 0) lo = m; else hi = m; }
-    const v = lo - side * 0.04 * sstep((u - tail.u0) / 0.3);
+    const v = lo - side * 0.04 * sstep((u - tail.u0) / 0.3) * sstep((uOut - u) / 0.2);   // (none at the two ends, where the margins meet)
     return side * (v - c) > 0 ? v : c;
   };
   // toward the inner corner the rim comes forward from the globe to the skin's surface just past the round end (the globe has ended there): one smooth line, not the field point by point (the
@@ -163,9 +166,10 @@ export function lidGeometry(EYE, open, { scale = 1, segments = 88, around = 6, r
     const bx = ty * nz - tz * ny, by = tz * nx - tx * nz, bz = tx * ny - ty * nx;
     const { u, up } = path[i];
     // the lash line: the upper margin dark, fading out before the outer corner and, well before the tear lake, toward the inner one
-    const w = up ? (1 - Math.pow(Math.max(0, u / open.a), 6)) * sstep((u + 1.02) / 0.35) : 0, col = blend(LID_COLOURS.margin, LID_COLOURS.lash, w);
+    // (round the tear lake the margin is a little duller, nearer the skin beside it)
+    const w = up ? (1 - Math.pow(Math.max(0, u / open.a), 6)) * sstep((u + 1.02) / 0.35) : 0, soft = 1 - sstep((u + 1.3) / 0.5), col = blend(blend(LID_COLOURS.margin, LID_COLOURS.canthus, soft), LID_COLOURS.lash, w);
     // toward the outer corner (6s45) the skin is thin over the side of the globe and its cut edge is ragged: the rim is thicker there; round the tear lake it is thinner (6s47)
-    const taper = 0.78 + 0.22 * sstep((u + 1.15) / 0.6) + 0.45 * sstep((c[2] - 0.45) / 0.4) - 0.2 * Math.pow(Math.max(0, u / open.a), 4);
+    const taper = 0.62 + 0.38 * sstep((u + 1.15) / 0.6) + 0.45 * sstep((c[2] - 0.45) / 0.4) - 0.2 * Math.pow(Math.max(0, u / open.a), 4);
     for (let k = 0; k < around; k++) {
       const th = TAU * k / around, ca = Math.cos(th), sa = Math.sin(th), r = radius * taper;
       const qx = nx * ca + bx * sa, qy = ny * ca + by * sa, qz = nz * ca + bz * sa;

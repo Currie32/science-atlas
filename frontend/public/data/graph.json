@@ -44,6 +44,28 @@
    "verified": null
   },
   {
+   "id": "source:alfarhan-2025",
+   "kind": "source",
+   "label": "Alfarhan A et al. (2025) Clinicopathological correlation of caruncular lesions: a 22-year report from the Middle East",
+   "type": "article",
+   "authors": [
+    "Alfarhan A",
+    "Bajaeifer Y",
+    "Almeshari N",
+    "Alnahdi MA",
+    "Maktabi A",
+    "AlSulaiman N"
+   ],
+   "title": "Clinicopathological correlation of caruncular lesions: a 22-year report from the Middle East",
+   "container": "BMC Ophthalmology",
+   "year": 2025,
+   "volume": "25",
+   "pages": "213",
+   "doi": "10.1186/s12886-025-04036-5",
+   "url": "https://doi.org/10.1186/s12886-025-04036-5",
+   "verified": "2026-12-23"
+  },
+  {
    "id": "source:allis-jenuwein-2016",
    "kind": "source",
    "label": "Allis CD et al. (2016) The molecular hallmarks of epigenetic control",

@@ -26,7 +26,7 @@ export const FIG = {
   mentonSellionLength: 12.26, vertexToEye: 11.38, headHeight: 23.64,
   // the face (step 6s7): ANSUR II columns, then the means of Caucasian men from a meta-analysis of photogrammetric studies (wen-2015, Table 2; mm in the paper)
   interpupillaryBreadth: 6.40, earLength: 6.42, earBreadth: 3.61, earProtrusion: 2.32, bitragionChinArc: 33.17, bitragionSubmandibularArc: 31.57,
-  noseWidth: 3.79, noseTipSubnasale: 2.11, noseBridgeLength: 4.98, noseAlaTip: 3.52, mouthWidth: 4.82, upperLipHeight: 2.16, lowerFaceHeight: 6.94, noseHeight: 5.11, noseTipProtrusion: 1.26, tragionNasion: 12.17, tragionExocanthion: 8.38,
+  noseWidth: 3.79, noseTipSubnasale: 2.11, noseBridgeLength: 4.98, noseAlaTip: 3.52, mouthWidth: 4.82, upperLipHeight: 2.16, lowerFaceHeight: 6.94, noseHeight: 5.11, noseTipProtrusion: 1.26, tragionNasion: 12.17, tragionExocanthion: 8.38, intercanthalWidth: 3.3, outercanthalWidth: 8.89, palpebralFissureLength: 2.86,
   nasofrontalAngle: 137.9, nasolabialAngle: 100.1, labiomentalAngle: 128.6, mentocervicalAngle: 94.3,
   // the men's brain, in vivo MRI (xiang-2019, Table 1): the brain's width as built is brainWidthBuilt (below), its length and height are within 1 SD of these means
   brainWidth: 13.71, brainLength: 17.82, brainHeight: 11.95,
@@ -205,10 +205,10 @@ export function eyeSetback(x, y, z) {
 const max2 = (a, b) => (a > b ? a : b);
 // the opening between the lids (the palpebral fissure): the front view of an almond (two circles through the points a either side of its middle, the upper lid more curved than the lower; 1.0 cm high at
 // the middle, its outer corner higher than the inner) and, past the globe, the tear lake's tail to the inner corner (6s47; kit/eye.js openingSd). The corners are kesterke-2016's (Additional file 1,
-// Table S6, men of 22 to 25, 3D photographs): the inner corners 3.30 cm apart (z 1.65), the outer 8.89 (z 4.45), the fissure 2.86 long. The tail is 3.2 mm from margin to margin, the round end a
+// Table S6, men of 22 to 25, 3D photographs): the inner corners 3.30 cm apart (z 1.65), the outer 8.89 (z 4.45), the fissure 2.86 long. The tail is 3.4 mm from margin to margin narrowing to 2.4, the round end a
 // little lower than the outer corner (shape). The lens is cut out of the skin from the front down to the globe; past the globe to a shallow floor (a closed pocket: the tear lake and the caruncle
 // are kit/eye.js lidGeometry's).
-export const EYE_OPEN = { y: 163.85, z: EYE.c[2], a: 1.2, hu: 0.56, hl: 0.52, tilt: 0.07, sharp: 0.1, tail: { u0: -0.9, v0: 0, u1: -1.394, v1: -0.03, r: 0.16, k: 0.08, grow: 0.05 } };
+export const EYE_OPEN = { y: 163.85, z: EYE.c[2], a: 1.2, hu: 0.56, hl: 0.52, tilt: 0.07, sharp: 0.04, tail: { u0: -0.9, v0: 0, u1: -1.434, v1: -0.03, r0: 0.17, r: 0.12, k: 0.08, grow: 0.05 } };
 // the skin's field with the opening cut: dd is the field (cm, the mean man's frame), z >= 0
 function eyeOpening(x, y, z, dd) {
   if (x > EYE.c[0] + 1.3 || x < -13 || y < 161.4 || y > 166.4 || z > 6.6) return dd;   // (far enough that the cut is out of reach of the blend below: the field has no step at the gate)

@@ -9,8 +9,8 @@ import { loadLevelsForNode, levelManifests } from '../node.js';
 import { bakeLevel } from '../bake.js';
 import LEVELS from '../levels.json';
 import { createRng } from '../../rng.js';
-import { bodyFrame, bodySd, headFrame, brainAnchor, coveringAt, BRAIN_UNITS, FIG, EYE, FACE_COLOUR } from '../../kit/body.js';
-import { eyeGeometry } from '../../kit/eye.js';
+import { bodyFrame, bodySd, headFrame, brainAnchor, coveringAt, BRAIN_UNITS, FIG, EYE, EYE_OPEN, FACE_COLOUR } from '../../kit/body.js';
+import { eyeGeometry, openingSd } from '../../kit/eye.js';
 import { brainGeometry, temporalAlphas, HEMI_CM_PER_UNIT, C0, baseRadiusOf, insideSmooth, CORTEX_COLOUR, CEREBELLUM_COLOUR, BRAINSTEM_COLOUR, GROOVE_COLOUR } from '../../kit/brain.js';
 import { VIEWS } from '../../places/layout.js';
 import { CORD_LENGTH } from './anchor.js';
@@ -296,6 +296,31 @@ describe('Body: the eyes (6s26)', () => {
     for (const id of ['bekerman-2014', 'rufer-2005']) { expect(SOURCES[id].doi).toMatch(/^10\./); expect(SOURCES[id].verified).toMatch(/^2026-/); }
     expect(LEVELS.levels.body.bytes.manifest + LEVELS.levels.body.bytes.data).toBeLessThanOrEqual(400 * 1024);
   });
+  it('6s47: the opening reaches the inner corner (kesterke-2016): through every point of it a ray from the front meets the eye (the globe, the cornea, the margins or the tear lake) before the skin and before anything else, on both sides; before, the skin\'s floor showed there and the corner stopped 2.0 from the midline', () => {
+    // the eyes, and the skin's triangles round them (the whole skin would make each ray slow)
+    const targets = []; built.root.traverse(o => { if (o.isMesh && o.name.startsWith('eye:')) targets.push(o); });
+    const skin = named('skin')[0], P = skin.geometry.attributes.position, I = skin.geometry.index.array, near = [];
+    const inBox = i => P.getY(i) > 162 && P.getY(i) < 166 && Math.abs(P.getZ(i)) < 6 && P.getX(i) < -5;
+    for (let t = 0; t < I.length; t += 3) if (inBox(I[t]) || inBox(I[t + 1]) || inBox(I[t + 2])) near.push(I[t], I[t + 1], I[t + 2]);
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', P); g.setIndex(near);
+    const patch = new THREE.Mesh(g, new THREE.MeshBasicMaterial()); patch.name = 'skin'; patch.matrixWorld.copy(skin.matrixWorld); patch.matrixAutoUpdate = false; targets.push(patch);
+    const sides = targets.map(o => o.material.side); targets.forEach(o => { o.material.side = THREE.DoubleSide; });
+    const rc = new THREE.Raycaster(), { y: y0, z: z0, tilt } = EYE_OPEN, ct = Math.cos(tilt), st = Math.sin(tilt);
+    const first = (y, z) => { rc.set(new THREE.Vector3(-20, y, z), new THREE.Vector3(1, 0, 0)); const h = rc.intersectObjects(targets, false)[0]; return h ? h.object.name : null; };
+    let rays = 0; const bad = []; let zIn = 9, zOut = 0;
+    for (let y = 163.2; y <= 164.6; y += 0.04) for (let z = 1.4; z <= 4.7; z += 0.04) {
+      const u = (z - z0) * ct + (y - y0) * st, v = -(z - z0) * st + (y - y0) * ct;
+      const hit = first(y, z); if (hit && hit !== 'skin') { zIn = Math.min(zIn, z); zOut = Math.max(zOut, z); }
+      if (openingSd(u, v, EYE_OPEN) > -0.03) continue;
+      for (const s of [1, -1]) { rays++; const h = first(y, s * z); if (!h || h === 'skin') bad.push([y.toFixed(2), (s * z).toFixed(2), h]); }
+    }
+    targets.forEach((o, i) => { o.material.side = sides[i]; });
+    console.log(`6s47: ${rays} rays through the two openings, ${bad.length} not meeting the eye first${bad.length ? ` (${JSON.stringify(bad.slice(0, 6))})` : ''}; the eye shows from z ${zIn.toFixed(2)} to ${zOut.toFixed(2)}`);
+    expect(rays).toBeGreaterThan(500);
+    expect(bad.length).toBe(0);
+    expect(zIn, 'the eye shows from the inner corner').toBeGreaterThan(1.5); expect(zIn).toBeLessThan(1.75);
+    expect(zOut, 'to the outer').toBeGreaterThan(4.3); expect(zOut).toBeLessThan(4.55);
+  }, 60000);
   it('the face colours are in the package (the lips, the brows, the cheeks) and the skin paints them: the shader is the same twice (a deterministic colour by position)', () => {
     expect(manifest.extra.faceColour).toEqual(JSON.parse(JSON.stringify(FACE_COLOUR)));
     expect(FACE_COLOUR.mouth.half).toBeCloseTo(FIG.mouthWidth / 2, 6);
