@@ -46,3 +46,6 @@ So **the chest is 9.5 cm too small round and the waist 3.4 cm too big**.
 
 ## Rules
 The brief rules (the explorer-step agent type has them). Effort: high. Heavy jobs through the lock; no npm install; nothing in /tmp (TMPDIR=/home/user/science-atlas/.claude/worktrees/checks/chrome-tmp, `CHROME=/usr/bin/google-chrome`); stage named paths; `git -c core.hooksPath=/dev/null commit`. Commit after every working part and push the branch. Do not merge into main, push main or deploy; do not move the tracker. Stop every server and Chrome you start (by its own PID) before you report. Keep the report under 600 words plus tables. Port 5233, branch `cd-6s43`.
+
+## Result (coordinator, 23 Dec 2026, merged)
+Done; sent back once (the arm's new blend ran a step round the whole upper arm, and an edge across the upper back). The chest 96.4 -> 104.8 cm round (105.9), the waist 97.5 -> 95.2 (94.1), depths kept; the half width at the nipples 16.8; the armpit's top at y 129.2, the gap opening as a V below it. The shoulder-blade ellipsoid is gone (it made two oval pads on the wider back). Skin 39,106 triangles. Still: the pectoral a pointed cone in profile; the blades flat and faint; the armpit's top a thin dark line close up; the taper gentle.

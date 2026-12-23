@@ -17,7 +17,7 @@ const ANGLES = new Set(['armAbduction', 'nasofrontalAngle', 'nasolabialAngle', '
 export const FIG = {
   stature: 175.62, cervicaleHeight: 151.73, acromialHeight: 144.07, suprasternaleHeight: 143.86, chestHeight: 129.11,
   waistHeight: 105.65, iliocristaleHeight: 106.16, trochanterionHeight: 90.09, crotchHeight: 84.59, kneeHeight: 49.17, ankleHeight: 7.29,
-  biacromialBreadth: 41.57, bideltoidBreadth: 51.04, chestBreadth: 28.94, chestDepth: 25.38, waistBreadth: 32.64, waistDepth: 23.78,
+  biacromialBreadth: 41.57, bideltoidBreadth: 51.04, chestBreadth: 28.94, chestDepth: 25.38, chestCircumference: 105.9, waistBreadth: 32.64, waistDepth: 23.78, waistCircumference: 94.1,
   hipBreadth: 34.57, buttockDepth: 24.58, headLength: 19.95, headBreadth: 15.43, bizygomaticBreadth: 14.26, tragionTopOfHead: 13.11,
   neckCircumference: 39.76, upperThighCircumference: 62.51, lowerThighCircumference: 40.93, calfCircumference: 39.23, ankleCircumference: 22.93,
   bicepsCircumference: 35.81, forearmCircumference: 31.01, wristCircumference: 17.59,
@@ -1162,20 +1162,21 @@ const TORSO_RELIEF = [
   { side: 'F', poly: [133.0, 6.0, 134.0, 11.0, 131.6, 15.8, 127.0, 13.6, 124.4, 10.6, 124.0, 6.5], w: 5.0, h: 0.7, dome: 0.5 },   // (6s20: h 0.7 and its outer end 0.8 cm out (was 0.5 and 15.0): the thinner main sheet had taken 0.2 cm off the chest's breadth, 28.10 again and the fullest point 14.74 as before)
   // the belly (6s25: an average man's: no rectus panel, no intersections; 6s22's panel with its soft outer border and its three grooves are gone). One broad, soft swell from under the
   // ribs to the pubis, its edge spread wide (w 7) so the front turns gently, and a little fuller under the navel
-  { side: 'F', poly: [121.0, 0.8, 120.6, 5.0, 118.0, 8.6, 112.0, 9.6, 106.0, 9.4, 101.0, 8.2, 97.0, 6.0, 94.6, 3.0, 94.4, 0.8], w: 7.0, h: 0.42, dome: 0.5 },
+  { side: 'F', poly: [121.0, 0.8, 120.6, 5.0, 118.0, 8.6, 112.0, 9.6, 106.0, 9.4, 101.0, 8.2, 97.0, 6.0, 94.6, 3.0, 94.4, 0.8], w: 7.0, h: 0.36, dome: 0.5 },
   { side: 'F', poly: [103.0, 0.8, 102.6, 5.0, 99.0, 6.4, 96.0, 4.8, 94.4, 2.8, 94.2, 0.8], w: 5.0, h: 0.16, dome: 0.3 },
-  // latissimus dorsi: a broad sheet from the lower back up to the armpit (its edge shows as the flare under the arm)
-  { side: 'B', poly: [134.4, 14.0, 130.4, 12.0, 127.0, 8.4, 125.0, 8.0, 116.0, 8.0, 109.0, 9.0, 106.4, 11.0, 106.8, 13.2, 116.0, 14.0, 124.0, 14.4], w: 5.0, h: 1.2, dome: 0.5 },
+  // latissimus dorsi: a broad sheet from the lower back up to the armpit (its edge shows as the flare under the arm; 6s43: reaching out to the side of the wider chest and half as thick, 0.55 (was 1.2): the width is in the rows now)
+  { side: 'B', poly: [134.4, 16.6, 130.4, 14.6, 127.0, 9.6, 125.0, 9.0, 116.0, 8.6, 109.0, 9.6, 106.4, 10.8, 109.0, 13.0, 116.0, 15.2, 124.0, 16.8], w: 5.0, h: 0.55, dome: 1.0 },
   // the shoulder blade (the muscles over it), the erector muscles beside the spine
-  { side: 'B', poly: [136.8, 6.0, 138.6, 10.6, 137.2, 13.8, 131.5, 14.0, 127.6, 10.8, 126.0, 8.0, 129.5, 6.2, 133.5, 5.8], w: 5.0, h: 0.55, dome: 1.2 },
+  { side: 'B', poly: [136.8, 6.0, 138.6, 10.6, 137.2, 13.8, 131.5, 14.0, 127.6, 10.8, 126.0, 8.0, 129.5, 6.2, 133.5, 5.8], w: 5.0, h: 0.7, dome: 1.2 },
   { side: 'B', poly: [128.0, 1.8, 128.4, 3.6, 124.0, 5.6, 116.0, 7.0, 108.0, 7.6, 102.0, 6.6, 99.6, 4.6, 100.4, 2.2, 108.0, 1.4, 120.0, 1.4], w: 7.0, h: 0.45, dome: 0.9 },
 ];
 // muscles: an ellipsoid lying on the core's wall at (y, z): thin half size t (out of the wall), a along its fibres, b across them; the fibres run
 // ang degrees from lateral toward up; it sits bury cm into the wall; k = the blend with what it meets
 const TORSO_MUSCLES = [
   { side: 'F', y: 136.5, z: 9.0, t: 1.6, a: 6.4, b: 3.0, ang: 6, bury: 0.6, k: 1.8 },       // clavicular head of the pectoralis, under the collarbone
-  { side: 'B', y: 131.0, z: 9.5, t: 2.1, a: 8.2, b: 5.0, ang: 72, bury: 0.8, k: 2.0 },    // shoulder blade and its muscles
 ];
+// (6s43: the muscle ellipsoid over the shoulder blade (t 2.1, a 8.2, b 5) is gone: on the wider upper back it showed as a separate oval pad with its own outline; the blade is the soft relief above and the
+// two ridges, its spine and medial border, wider and lower than before)
 // ridges and grooves along the wall: P = [y, z, ...], r the tube's radius, h how far it stands out of (ridge) or sinks into (groove) the wall, from the
 // start to the end of the path ([h0, h1] or one number). The fibres of a fan run together at its end.
 const PEC = [134.0, 13.0], LAT = [135.0, 13.0];
@@ -1186,11 +1187,11 @@ const TORSO_RIDGES = [
   // (6s25: the three serratus slips on the side of the ribs are gone: they do not show on an average man)
   // latissimus dorsi: a fan from the lower back to the arm
   // erector spinae (each side of the spine): a round column, fullest in the loin and fading upward under the shoulder blade (step 6s12)
-  { side: 'B', P: [98.6, 4.6, 103.0, 5.4, 109.0, 5.8], r: 7.0, h: [0.12, 0.2], k: 3.5 },   // (6s25: lower, h 0.12 to 0.2, was 0.2 to 0.4)
-  { side: 'B', P: [109.0, 5.8, 117.0, 6.0, 127.0, 6.0], r: 7.0, h: [0.2, 0.03], k: 3.5 },
+  { side: 'B', P: [98.6, 4.6, 103.0, 5.4, 109.0, 5.8], r: 7.0, h: [0.12, 0.26], k: 3.5 },   // (6s25: lower; 6s43: a little higher in the loin and gone sooner under the blade (-0.12), as the rounder section at the waist and the squarer one above need)
+  { side: 'B', P: [109.0, 5.8, 117.0, 6.0, 127.0, 6.0], r: 7.0, h: [0.26, -0.12], k: 3.5 },
   // the spine of the scapula
-  { side: 'B', P: [137.6, 5.6, 138.8, 9.0, 140.0, 12.0], r: 1.6, h: [0.4, 0.05], k: 1.5 },   // (6s25: 0.4, was 0.85)
-  { side: 'B', P: [137.0, 5.8, 132.0, 6.2, 127.2, 7.4], r: 1.6, h: 0.22, k: 1.6 },     // medial border of the shoulder blade, to its lower angle
+  { side: 'B', P: [137.6, 5.6, 138.8, 9.0, 140.0, 12.0], r: 2.0, h: [0.2, 0.02], k: 2.5 },   // (6s25: 0.4, was 0.85; 6s43: 0.2 and wider)
+  { side: 'B', P: [137.0, 5.8, 132.0, 6.2, 127.2, 7.4], r: 2.4, h: 0.1, k: 1.6 },     // medial border of the shoulder blade, to its lower angle
 ];
 // (the groove's centre is moved lift cm out along the wall's normal first, to the surface of a muscle it crosses)
 const TORSO_GROOVES = [
@@ -1210,8 +1211,11 @@ const TORSO_GROOVES = [
 // the torso's data (all sizes in cm, scaled with the stature). Core knots [y, xF (front at the midline), xB (back at the midline), xW (x of the
 // widest point), half width, squareness of the front, of the back]; the front is toward -x.
 // ANSUR (figures/body.json): the heights of the rows at the navel (waistHeight), the nipples (chestHeight) and the notch of the breastbone (suprasternaleHeight),
-// the half widths at the navel (waistBreadth) and the nipples (chestBreadth, less 0.2 cm for the muscle on the side of the ribs); the depths (front, back) are
-// chosen so that the front-to-back distance on the midline is chestDepth and waistDepth (body.test.js checks them, and hipBreadth, buttockDepth). Every other number in
+// the half width at the navel (waistBreadth); the depths (front, back) are chosen so that the front-to-back distance on the midline is chestDepth and waistDepth,
+// and the chest's half width and the squareness of the rows so that a tape round the trunk without the arms is chestCircumference at the nipples and
+// waistCircumference at the navel (6s43, hsiao-2023; body.test.js checks them, and hipBreadth, buttockDepth). The survey's chestBreadth is a caliper breadth and
+// is not the skin's whole width: with the surveyed depth even a full ellipse of that breadth is only 85 cm round. The chest is a broad flattened barrel (about 34 cm wide at the
+// nipples), and the trunk's side widens in one line from the waist to the armpit (the lats), where it meets the inner arm. Every other number in
 // the rows, the muscles, the ridges and the grooves is "shape": the artist's choice from a surface-anatomy atlas, not a measurement.
 function torsoPiece(F, s) {
   const rows = [
@@ -1220,21 +1224,23 @@ function torsoPiece(F, s) {
     [88.0, -10.3, 11.0, 0.2, 15.2, 2.4, 2.4],
     [92.0, -11.2, 10.4, 0.2, 16.1, 2.4, 2.4],
     [97.0, -12.0, 10.2, 0.0, 16.4, 2.5, 2.4],
-    [101.0, -12.8, 10.3, 0.0, 16.65, 2.6, 2.4],
-    [F.waistHeight / s, -13.4, 10.6, -0.2, F.waistBreadth / 2 / s, 2.7, 2.4],
-    [107.4, -13.25, 10.8, -0.27, 15.97, 2.7, 2.4],
-    [109.1, -13.05, 11.0, -0.3, 15.45, 2.7, 2.4],
-    [110.8, -12.85, 11.2, -0.3, 14.91, 2.7, 2.4],
-    [112.5, -12.65, 11.3, -0.3, 14.48, 2.7, 2.4],
-    [114.2, -12.5, 11.35, -0.25, 14.3, 2.7, 2.4],
-    [116.0, -12.55, 11.4, -0.17, 14.43, 2.7, 2.4],
-    [117.8, -12.7, 11.5, -0.1, 14.74, 2.7, 2.4],
-    [119.5, -12.7, 11.55, -0.03, 15.01, 2.7, 2.4],
-    [121.0, -12.7, 11.7, 0.0, 15.1, 2.7, 2.4],
-    [125.0, -12.2, 11.8, 0.0, 14.6, 2.7, 2.4],
-    [F.chestHeight / s, -12.8, 12.0, 0.2, F.chestBreadth / 2 / s - 1.55, 2.7, 2.4],
-    [136.0, -10.0, 11.6, 0.5, 13.4, 2.7, 2.4],
-    [141.0, -7.6, 10.7, 0.5, 12.6, 2.5, 2.3],
+    [101.0, -12.8, 10.3, 0.0, 16.62, 2.55, 2.3],
+    [F.waistHeight / s, -13.4, 10.6, -0.2, F.waistBreadth / 2 / s - 0.2, 2.65, 2.0],
+    [107.4, -13.25, 10.8, -0.27, 15.86, 2.65, 2.05],
+    [109.1, -13.05, 11.0, -0.3, 15.6, 2.65, 2.1],
+    [110.8, -12.85, 11.2, -0.3, 15.4, 2.65, 2.15],
+    [112.5, -12.65, 11.3, -0.3, 15.26, 2.65, 2.2],
+    [114.2, -12.5, 11.35, -0.25, 15.24, 2.65, 2.25],
+    [116.0, -12.55, 11.4, -0.17, 15.33, 2.66, 2.3],
+    [117.8, -12.7, 11.5, -0.1, 15.52, 2.68, 2.35],
+    [119.5, -12.76, 11.55, -0.03, 15.65, 2.68, 2.4],
+    [121.0, -12.86, 11.7, 0.0, 15.72, 2.71, 2.4],
+    [125.0, -12.48, 11.8, 0.0, 15.9, 3.15, 2.65],
+    [F.chestHeight / s, -12.37, 12.0, 0.2, 16.52, 3.4, 2.75],
+    [132.0, -12.0, 11.95, 0.3, 16.3, 3.2, 2.55],
+    [134.5, -10.9, 11.7, 0.45, 15.7, 3.0, 2.4],   // (6s43: the back and side turn in gradually above the armpit: a row of 16.4 at 133 and 15.0 at 136 made an edge across the upper back at y 133.5)
+    [137.5, -9.3, 11.3, 0.5, 14.4, 2.7, 2.3],
+    [141.0, -7.6, 10.7, 0.5, 13.0, 2.5, 2.3],
     [F.suprasternaleHeight / s, -6.0, 10.0, 0.5, 12.0, 2.2, 2.1],
     [146.0, -3.9, 8.4, 0.5, 9.5, 2.0, 2.0],
     [149.3, -0.8, 6.8, 0.8, 5.0, 2.0, 2.0],
@@ -1343,11 +1349,7 @@ export function bodySd(x, y, z, frame) {
   if (y < frame.stature - 14 * s) d = smin(d, neckMuscleSd(x, y, az, P), 1.4 * s);
   if (y < frame.stature - 22 * s && y > frame.stature - 32 * s) d = smin(d, tubeSd(x, y, az, P.adam.P, P.adam.R), 1.2 * s);
   // the torso (core and surface anatomy), the buttocks, then the shoulder girdle
-  let tr = y < frame.figures.cervicaleHeight + 10 * s ? torsoSd(x, y, az, P.torso) : 1e9;
-  if (y < frame.figures.cervicaleHeight + 10 * s) {
-    for (const e of P.torso.solids) tr = smin(tr, ellipsoid(x, y, az, e[0], e[1], e[2], e[3], e[4], e[5]), e[6]);
-    for (const e of P.torso.carves) tr = smax(tr, -ellipsoid(x, y, az, e[0], e[1], e[2], e[3], e[4], e[5]), e[6]);
-  }
+  let tr = y < frame.figures.cervicaleHeight + 10 * s ? trunkOnly(x, y, az, P) : 1e9;
   if (y > 125 * s && y < frame.stature - 10 * s) {
     tr = smin(tr, tubeSd(x, y, az, P.trapezius.P, P.trapezius.R), 4.0 * s);
     tr = smin(tr, tubeSd(x, y, az, P.clavSlope.P, P.clavSlope.R), 1.6 * s);
@@ -1372,8 +1374,27 @@ export function bodySd(x, y, z, frame) {
     const H = P.hand, aw = ((y - H.o[1]) * H.u[1] + (az - H.o[2]) * H.u[2]) / s;
     arm = smin(arm + ARM_FADE * s * sstep((aw - ARM_FADE_A0) / ARM_FADE_LEN), handSd(x, y, az, H), 1.6 * s);
   }
-  return smin(d, arm, 1.4 * s);
+  return smin(d, arm, armBlendAt(y, az, P.arm, s) * s);
 }
+// 6s43: the arm's blend with the trunk is narrow at the armpit and under it: the side of the chest touches the inner arm just under the armpit and the gap opens below as a narrow V, which a blend of
+// 1.4 cm would fill (it bridges any gap under 0.7 cm and swells the walls of a wider one). 1.4 cm elsewhere, and up to 1.7 cm in the front and back folds just above the armpit (y 131 to 133), which were creases of 300 degrees per cm with the wider chest.
+// The change is on the arm's inner side only, the side toward the trunk: none from the arm's axis outward, all of it from 2.5 cm inside the axis. (A change by height alone also changed the arm's swell
+// where it overlaps the deltoid, on its front, outer side and back: a step round the whole upper arm at armpit height.)
+const armBlend = y => -0.95 * sstep((y - 112) / 6) * sstep((131.5 - y) / 2.5) + 0.5 * sstep((y - 130) / 2) * sstep((134 - y) / 1.5);
+function armBlendAt(y, az, A, s) {
+  const axis = A.o[2] + (y - A.o[1]) / A.dy * A.dz;   // z of the arm's axis at this height
+  return 1.4 + sstep((axis - az) / (2.5 * s)) * armBlend(y / s);
+}
+
+// the trunk alone: the torso's core with its surface anatomy and its solids and carves, without the arms, the deltoids, the shoulder girdle, the neck or the legs
+function trunkOnly(x, y, az, P) {
+  let tr = torsoSd(x, y, az, P.torso);
+  for (const e of P.torso.solids) tr = smin(tr, ellipsoid(x, y, az, e[0], e[1], e[2], e[3], e[4], e[5]), e[6]);
+  for (const e of P.torso.carves) tr = smax(tr, -ellipsoid(x, y, az, e[0], e[1], e[2], e[3], e[4], e[5]), e[6]);
+  return tr;
+}
+// the trunk alone at a point (z of either side): body.test.js tapes the chest and the waist round it, so that the arm, which touches the chest at the armpit, is not counted
+export function trunkSd(x, y, z, frame) { return trunkOnly(x, y, z < 0 ? -z : z, frame.pieces); }
 
 // 6s39 (shape, no figure gives it): the back of the head under the occiput and the top of the nape. The head's farthest back point is now level with the occipital pole, as the atlas head has it (6s38's cortex;
 // the skull alone reaches it), but under it the skull, fitted round the brain, turns in faster than the head does: the occipital bone is thick there and the neck muscles start on it. Without a fill there was a

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { bodyFrame, bodySd, legSd, headFrame, brainAnchor, FIG, BRAIN_UNITS, BRAIN_CM_PER_UNIT, coveringAt, headRadius, HEAD_SH, SH_L, SIDE_AT, EAR_C, earLocal, earSd, EYE, EYE_OPEN } from './body.js';
+import { bodyFrame, bodySd, trunkSd, legSd, headFrame, brainAnchor, FIG, BRAIN_UNITS, BRAIN_CM_PER_UNIT, coveringAt, headRadius, HEAD_SH, SH_L, SIDE_AT, EAR_C, earLocal, earSd, EYE, EYE_OPEN } from './body.js';
 import { eyeGeometry } from './eye.js';
 import { brainGeometry, HEMI_CM_PER_UNIT, CEREBELLUM_AT } from './brain.js';
 import BODY from '../../../knowledge/figures/body.json';
@@ -500,10 +500,31 @@ describe('body outline: the skin of step 6s1 (head, neck, trunk) against the sur
     for (let x = lo; x <= hi; x += 0.05) for (let z = 0; z <= zmax; z += 0.1) if (sd(x, y, z) < 0) { const v = axis === 'x' ? x : z; a = Math.min(a, v); b = Math.max(b, v); }
     return [a, b];
   };
-  it('chest breadth and depth, waist breadth and depth, hip breadth are within 1 cm of the survey at their heights', () => {
+  // a tape round the trunk alone (6s43): the length of the convex outline of the trunk's section at height y, without the arms (the arm touches the chest just under the armpit, where
+  // the real tape runs under it). The points are found along 360 rays from the middle outward.
+  const tape = y => {
+    const inside = (x, z) => trunkSd(x, y, z, frame) < 0, pts = [];
+    for (let i = 0; i < 360; i++) {
+      const c = Math.cos(i * Math.PI / 180), s = Math.sin(i * Math.PI / 180);
+      let r = 1; while (r < 40 && inside(c * r, s * r)) r += 0.1;
+      let a = r - 0.1, b = r; for (let k = 0; k < 20; k++) { const m = (a + b) / 2; if (inside(c * m, s * m)) a = m; else b = m; }
+      pts.push([a * c, a * s]);
+    }
+    pts.sort((p, q) => p[0] - q[0] || p[1] - q[1]);
+    const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+    const chain = q => { const r = []; for (const e of q) { while (r.length > 1 && cross(r[r.length - 2], r[r.length - 1], e) <= 0) r.pop(); r.push(e); } r.pop(); return r; };
+    const hull = chain(pts).concat(chain([...pts].reverse()));
+    return hull.reduce((l, p, i) => l + Math.hypot(p[0] - hull[(i + 1) % hull.length][0], p[1] - hull[(i + 1) % hull.length][1]), 0);
+  };
+  it('6s43: the chest and the waist are as big round as the survey\'s men\'s (hsiao-2023: chest circumference 105.9 cm within 1.5 cm at the nipples, waist circumference 94.1 cm within 1.2 cm at the navel; before: 96.2 and 97.3, the chest 9.7 cm too small and the waist 3.2 cm too big)', () => {
+    const chest = tape(F.chestHeight), waist = tape(F.waistHeight);
+    console.log(`6s43: chest tape ${chest.toFixed(1)} cm, waist tape ${waist.toFixed(1)} cm`);
+    expect(Math.abs(chest - F.chestCircumference), `chest ${chest.toFixed(1)}`).toBeLessThan(1.5);
+    expect(Math.abs(waist - F.waistCircumference), `waist ${waist.toFixed(1)}`).toBeLessThan(1.2);
+  });
+  it('chest depth, waist breadth and depth, hip breadth are within 1 cm of the survey at their heights (the chest\'s breadth is its circumference\'s, 6s43: the survey\'s chestBreadth is a caliper breadth, not the skin\'s whole width)', () => {
     // the trunk only: the arms hang away from it (their width is the deltoid's: see below)
     const trunkHalf = y => { let t = 0; while (sd(-0.5, y, t) < 0 && t < 60) t += 0.05; return t; };   // from the middle outward along z (stops at the arm if they touch: the arms are away from the trunk at 15 degrees)
-    expect(Math.abs(2 * trunkHalf(F.chestHeight) - F.chestBreadth), `chest breadth ${2 * trunkHalf(F.chestHeight)}`).toBeLessThan(1);
     expect(Math.abs(2 * trunkHalf(F.waistHeight) - F.waistBreadth), `waist breadth ${2 * trunkHalf(F.waistHeight)}`).toBeLessThan(1);
     expect(Math.abs(2 * trunkHalf(F.trochanterionHeight) - F.hipBreadth), `hip breadth ${2 * trunkHalf(F.trochanterionHeight)}`).toBeLessThan(1);
     const depth = y => { const [a, b] = sliceExtent(y, 'x', -30, 30, 0); return b - a; };
@@ -665,7 +686,7 @@ describe('body outline: the torso of step 6s4 (surface anatomy; 6s25: of an aver
   it('6s16: the flank is one smooth line from the armpit to the hip with the waist the one narrowest place: the trunk\'s outer line from y 100 to 121 (the arm touches the ribs above that), and the lines at x -8, -4, 0 and 4 (sampled 0.1 cm apart, found to 0.0001 cm), have one minimum, turn by under 10 degrees (the outer line) or 20 degrees (the lines) between samples 1 cm apart, and have no curvature spike (before: the lower ribs stood out by 0.9 cm in 3 cm at y 115 to 118 with a turn of 15.8 degrees and a curvature of 0.46 per cm on the outer line, and the costal groove\'s end cut a step at the front, 23.8 to 25.7 degrees and 0.70 to 0.71 per cm at x -4 and -8)', () => {
     const bis = (g, a, b) => { for (let k = 0; k < 24; k++) { const m = (a + b) / 2; if (g(m) < 0) a = m; else b = m; } return (a + b) / 2; };
     const outerAt = (y, x) => { if (sd(x, y, 0) >= 0) return 0; let z = 0; while (sd(x, y, z) < 0 && z < 30) z += 0.1; return bis(t => sd(x, y, t), z - 0.1, z); };   // from the middle outward: the first skin (stops at the arm if it touches)
-    const outer = y => { let m = 0; for (let x = -9; x <= 9; x += 1) m = Math.max(m, outerAt(y, x)); return m; };
+    const outer = y => { let m = 0; for (let x = -9; x <= 9; x += 0.25) m = Math.max(m, outerAt(y, x)); return m; };   // (6s43: x every 0.25 cm, was 1: with a rounder waist the widest x moves a little with y, and columns 1 cm apart made a false corner of 0.005 cm where the widest one changes)
     const lines = [['outer line', outer, 10, 0.3], ...[-8, -4, 0, 4].map(x => ['x ' + x, y => outerAt(y, x), 20, 0.55])];
     const report = [];
     for (const [name, f, maxTurn, maxSpike] of lines) {
@@ -755,10 +776,44 @@ describe('body outline: the torso of step 6s4 (surface anatomy; 6s25: of an aver
     expect(over(108) - over(124), 'loin fuller than the chest-level back').toBeGreaterThan(0.6);
     expect(over(124), 'still a column at the shoulder blades').toBeGreaterThan(0.3);
   }, 60000);
-  it('the sides: the ribs are widest around the lower ribs and the chest narrows toward the armpit before the shoulder girdle begins', () => {
-    expect(half(118)).toBeGreaterThan(half(F.chestHeight) - 0.2);
-    expect(half(F.waistHeight)).toBeGreaterThan(half(112) + 0.8);
+  it('6s43: the trunk\'s side widens in one line from the waist to the armpit (the barrel of the ribs and the latissimus running up to the back of the armpit): the narrowest place is at the waist, the ribs at 118 are wider than it, the chest at 125 wider again and widest under the armpit at the nipples (about 16.7 cm half width, 0.5 to 2 cm more than at 118); before 6s43 the ribs at 118 were wider than the chest (the chest built to the caliper breadth, a pear)', () => {
+    const waist = Math.min(...[108, 110, 112, 114].map(y => half(y)));
+    expect(half(F.waistHeight) - waist, 'the navel is wider than the narrowest waist').toBeGreaterThan(0.5);   // (0.75 built: the section at the navel is rounder since 6s43, so its breadth is 0.2 cm less, waist girth 95.3 against 97.3)
+    expect(half(118) - waist).toBeGreaterThan(0.3);
+    expect(half(125) - half(118)).toBeGreaterThan(0.2);
+    const armpit = half(F.chestHeight - 2);   // (at 127.1, still clear of the arm)
+    expect(armpit - half(125)).toBeGreaterThan(0);
+    expect(armpit - half(118)).toBeGreaterThan(0.5); expect(armpit - half(118)).toBeLessThan(2);
+    expect(armpit).toBeGreaterThan(16.2); expect(armpit).toBeLessThan(17.3);
   });
+  it('6s43: the arm meets the side of the chest just under the armpit (its top at y 129 to 132) and the gap under it opens steadily as a narrow V (no slit with parallel walls): at y 125 at least 0.7 cm, wider at every lower height to the hip; before 6s43 the gap was 2.5 to 2.9 cm from y 122 to 127 and its top at 135', () => {
+    // the gap seen from the front: the run of z, past the trunk, at which no x lies inside the body (the trunk and the arm)
+    const inside = (y, z) => { for (let x = -9; x <= 9; x += 0.5) if (sd(x, y, z) < 0) return true; return false; };
+    const gap = y => { let z = 10; while (z < 34 && inside(y, z)) z += 0.05; if (z >= 34) return 0; const a = z; while (z < 34 && !inside(y, z)) z += 0.05; return z >= 34 ? 0 : z - a; };
+    let top = 0; for (let y = 124; y <= 136; y += 0.25) if (gap(y) <= 0) { top = y; break; }
+    expect(top, 'the armpit\'s top (the lowest height at which the arm meets the chest)').toBeGreaterThanOrEqual(129);
+    expect(top).toBeLessThanOrEqual(132);
+    expect(gap(125), 'the gap at y 125').toBeGreaterThan(0.7);
+    let last = 0;
+    for (const y of [128, 127, 126, 125, 124, 122, 120, 118, 116, 114]) { const g = gap(y); expect(g, `gap at ${y}`).toBeGreaterThan(last); last = g; }
+    expect(gap(122), 'a V: the gap widens downward, not a slit of one width').toBeGreaterThan(gap(126) + 0.5);
+  });
+  it('6s43: no step round the upper arm or across the upper back at armpit height: the arm\'s outer outline (x -3, 0 and 3, y 122 to 136, every 0.5 cm) changes its slope by under 0.08 cm per cm between neighbours (0.055 built, as before 6s43; a blend with the trunk that changed with height on every side of the arm made 0.16), and the upper back (z 10 to 13, y 130 to 136) turns by under 14 degrees per cm (20 with the rows that narrowed the trunk at once above 133)', () => {
+    const bis = (g, a, b) => { for (let k = 0; k < 24; k++) { const m = (a + b) / 2; if (g(m) <= 0) a = m; else b = m; } return (a + b) / 2; };
+    const outerZ = (x, y) => { let z = 36; while (z > 10 && sd(x, y, z) > 0) z -= 0.05; return bis(t => sd(x, y, t), z, z + 0.05); };
+    for (const x of [-3, 0, 3]) {
+      const v = []; for (let y = 122; y <= 136.001; y += 0.5) v.push(outerZ(x, y));
+      for (let i = 1; i + 1 < v.length; i++) expect(Math.abs(v[i + 1] - 2 * v[i] + v[i - 1]) / 0.5, `arm outline at x ${x}, y ${122 + i * 0.5}`).toBeLessThan(0.08);
+    }
+    const backX = (y, z) => { let x = 20; while (x > -5 && sd(x, y, z) > 0) x -= 0.25; return bis(t => sd(t, y, z), x, x + 0.25); };
+    for (const z of [10, 11, 12, 13]) {
+      const v = []; for (let y = 129.5; y <= 136.501; y += 0.25) v.push(backX(y, z));
+      for (let i = 2; i + 2 < v.length; i++) {
+        const turn = Math.abs(Math.atan((v[i + 2] - v[i]) / 0.5) - Math.atan((v[i] - v[i - 2]) / 0.5)) * 180 / Math.PI / 0.5;
+        expect(turn, `upper back at z ${z}, y ${129.5 + i * 0.25}`).toBeLessThan(14);
+      }
+    }
+  }, 60000);
 });
 
 // Step 6s8: the arm is oval sections with the muscles and the bones, not a tube. The sections are measured on the skin (bodySd) in the plane across the

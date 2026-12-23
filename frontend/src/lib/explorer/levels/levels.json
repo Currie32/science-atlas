@@ -2,11 +2,11 @@
  "format": 1,
  "levels": {
   "body": {
-   "dir": "body.60d6057c00",
-   "hash": "60d6057c00",
+   "dir": "body.7ba6107e1f",
+   "hash": "7ba6107e1f",
    "bytes": {
     "manifest": 15932,
-    "data": 376045
+    "data": 376280
    },
    "place": {
     "id": "body",
