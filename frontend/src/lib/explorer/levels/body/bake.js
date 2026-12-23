@@ -8,7 +8,7 @@
 // Four things are drawn:
 //  - the skin: the outline of kit/body.js (the means of 4082 men, ANSUR II, `gordon-2014`), meshed (skin.js), translucent;
 //  - the brain: the brain level's own generator (kit/brain.js brainGeometry, detail 'low': the cortex within 1 mm of the smooth
-//    surface the high detail has), the left hemisphere once; the runtime draws the right one as a mirror. The brain level's origin is at
+//    surface the high detail has, with the brain level's own folds), the left hemisphere once; the runtime draws the right one as a mirror. The brain level's origin is at
 //    BRAIN_AT, one brain unit is 1.2196 cm (anchor.js). The temporal lobe's see-through alpha (kit/brain.js temporalAlpha, step 6s40) is the array `brain:temporalAlpha`;
 //  - the eyes (kit/eye.js, step 6s26): the left eyeball once (sclera, iris, pupil and a clear cornea), at EYE.c; the runtime draws the right one as a mirror. The skin is cut open over them;
 //  - the eyes (kit/eye.js, step 6s26): the left eyeball once (sclera, iris, pupil and a clear cornea) at EYE.c, with the skin cut open over it; the runtime draws the right one as a mirror;
@@ -17,6 +17,7 @@
 // Names, texts, sources and standard ids of the parts are in src/knowledge/parts/body.json; this file only says which objects each part
 // is (the bake joins the two).
 import * as THREE from 'three';
+import { MeshoptEncoder } from 'meshoptimizer/encoder';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { bodyFrame, headFrame, BRAIN_UNITS, brainAnchor, EYE, EYE_OPEN, FACE_COLOUR } from '../../kit/body.js';
 import { eyeGeometry, lidGeometry } from '../../kit/eye.js';
@@ -34,7 +35,35 @@ const meshOf = (name, a, userData) => {
   return m;
 };
 
-// the lobes are non-indexed (the clip makes each triangle its own three vertices): weld them
+// The cortex's numbers, rounded so that the package stays small (step 6s46: about 17,000 triangles a hemisphere would not fit otherwise):
+// positions to 1/64 of a brain unit (at most 0.1 mm off), colours to 1/64, normals to steps of about a degree (on the octahedron the
+// encoder stores them on, so that its low bits are zero).
+const STEP_AT = 64, STEP_COLOUR = 64, STEP_NORMAL = 128 / 4095;
+const round = (a, n) => { for (let i = 0; i < a.length; i++) a[i] = Math.round(a[i] * n) / n; };
+function roundNormals(a) {
+  const sign = v => (v >= 0 ? 1 : -1);
+  for (let i = 0; i < a.length; i += 3) {
+    const l = Math.abs(a[i]) + Math.abs(a[i + 1]) + Math.abs(a[i + 2]) || 1;
+    let u = a[i] / l, v = a[i + 1] / l;
+    if (a[i + 2] < 0) [u, v] = [(1 - Math.abs(v)) * sign(u), (1 - Math.abs(u)) * sign(v)];
+    u = Math.max(-1, Math.min(1, Math.round(u / STEP_NORMAL) * STEP_NORMAL)); v = Math.max(-1, Math.min(1, Math.round(v / STEP_NORMAL) * STEP_NORMAL));
+    let x = u, y = v;
+    const z = 1 - Math.abs(u) - Math.abs(v);
+    if (z < 0) { x = (1 - Math.abs(v)) * sign(u); y = (1 - Math.abs(u)) * sign(v); }
+    const n = Math.hypot(x, y, z);
+    a[i] = x / n; a[i + 1] = y / n; a[i + 2] = z / n;
+  }
+}
+
+// the triangles (and with them the vertices) in an order that compresses well (meshoptimizer's own)
+await MeshoptEncoder.ready;
+function ordered(m) {
+  const index = Uint32Array.from(m.index), [remap, count] = MeshoptEncoder.reorderMesh(index, true, true);
+  const move = a => { const out = new Float32Array(count * 3); for (let i = 0; i < remap.length; i++) if (remap[i] !== 0xffffffff) out.set(a.subarray(i * 3, i * 3 + 3), remap[i] * 3); return out; };
+  return { position: move(m.position), normal: move(m.normal), color: move(m.color), index: count < 65536 ? Uint16Array.from(index) : index };
+}
+
+// the lobes are non-indexed (the clip makes each triangle its own three vertices): weld them, then round and order them
 function welded(l) {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(l.position, 3));
@@ -43,7 +72,8 @@ function welded(l) {
   const w = mergeVertices(g, 1e-5);
   const out = { position: w.attributes.position.array, normal: w.attributes.normal.array, color: w.attributes.color.array, index: w.index.array };
   g.dispose(); w.dispose();
-  return out;
+  round(out.position, STEP_AT); round(out.color, STEP_COLOUR); roundNormals(out.normal);
+  return ordered(out);
 }
 
 // a part's positions moved by `at` and scaled by `scale` per axis (the normals follow the inverse scale), as the brain level places it

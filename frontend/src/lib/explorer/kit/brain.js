@@ -163,10 +163,13 @@ export function insideSmooth(x, y, z) {
 }
 
 // How finely each part is built. 'high' is the brain level's own mesh. 'low' is for the body level (1 body unit = 1 cm, so 1 mm is
-// 0.08 brain units): the cortex outline is held within 1 mm by the subdivision chosen below (see kit/brain.test.js, which measures it).
+// 0.08 brain units): the cortex outline is held within 1 mm by the mesh chosen below (see kit/brain.test.js, which measures it).
+// The high cortex is an icosphere (`cortex` subdivisions). The low one (step 6s46) is its own mesh (`rings`, lowCortexMesh below), with
+// hardly any triangles on the flat medial face, so that about 16,000 lie on the outer side, where the folds are. It has the brain level's
+// own sulci without the short side branches, each at least `groove.width` wide (the half width at 1/e), so that the mesh can hold it.
 const DETAIL = {
   high: { cortex: 76, lean: 0.3, snap: [0.03, 0.11], strip: { width: 0.055, lift: 0.09, every: 1 }, cere: [100, 128], folia: { spacing: 0.36, depth: 0.085 }, stem: [150, 112, 0.0065], hip: { organ: { ringStep: 4, pointStep: 2 }, fimbria: { ringStep: 4, angleStep: 2 } }, ento: [20, 40] },
-  low: { cortex: 24, strip: { width: 0.11, lift: 0.1, every: 2 }, cere: [44, 52], folia: { spacing: 0.72, depth: 0.07 }, stem: [34, 30, 0], hip: { organ: { ringStep: 14, pointStep: 5 }, fimbria: { ringStep: 16, angleStep: 4 } }, ento: [7, 16] },
+  low: { rings: 15, snap: [0.065, 0.2], apart: 0.07, groove: { width: 0.14, scale: 1.2, depth: 1 }, strip: { width: 0.11, lift: 0.1, every: 2 }, cere: [44, 52], folia: { spacing: 0.72, depth: 0.07 }, stem: [34, 30, 0], hip: { organ: { ringStep: 14, pointStep: 5 }, fimbria: { ringStep: 16, angleStep: 4 } }, ento: [7, 16] },
 };
 
 // the plain data of a BufferGeometry
@@ -185,10 +188,129 @@ function cortexSphere(subdivision) {
   return mergeVertices(g, 1e-4);
 }
 
-// the largest gap between the unfolded hemisphere's surface and the triangles of the cortex mesh at this subdivision, in brain units
-// (the vertices lie on the surface; each triangle's middle sags inside it), over `n` directions spread over the sphere
+// The low cortex's mesh (step 6s46), as unit directions from C0 (brainGeometry's loop puts them on the folded surface). The outer side is the
+// half of the sphere at z >= 0: rings round the side's pole (+z) down to the rim at z 0, zipped together, then twice split in four. At each size it is
+// evened out on the smooth surface (each vertex moved toward the middle of its triangles, by their areas, and edges flipped to the shorter pair),
+// since directions evenly spread from C0 are far from evenly spread on a surface 2 to 8 units from it. The flat medial face is a few coarse rings of
+// the other half (the loop lays that half out on z 0, inside the outer side's rim), so the two share the rim and the mesh is closed.
+// userData.outer is the number of the outer side's indices.
+function lowCortexMesh(rings) {
+  const step = Math.PI / 2 / rings, V = [];
+  let index = [];
+  // a ring of n directions of radius q round the z axis at height z (the medial face's are under the rim, q its radius on the disc)
+  const ring = (n, q, z, turn) => Array.from({ length: n }, (_, j) => {
+    const a = (j + turn) / n * Math.PI * 2;
+    V.push([q * Math.cos(a), q * Math.sin(a), z]);
+    return { id: V.length - 1, a };
+  });
+  // the triangles between an inner ring and an outer one, anticlockwise seen from +z (or, with `under`, from -z)
+  const zip = (A, B, under) => {
+    const tri = (a, b, c) => (under ? index.push(a, c, b) : index.push(a, b, c));
+    const na = A.length, nb = B.length, at = (R, i) => R[i % R.length].a + Math.floor(i / R.length) * Math.PI * 2;
+    let i = 0, j = 0;
+    while (j < nb || (na > 1 && i < na)) {
+      if (j < nb && (na === 1 || i >= na || at(B, j + 1) <= at(A, i + 1))) { tri(A[i % na].id, B[j % nb].id, B[(j + 1) % nb].id); j++; }
+      else { tri(A[i % na].id, B[j % nb].id, A[(i + 1) % na].id); i++; }
+    }
+  };
+  let last = ring(1, 0, 1, 0);
+  for (let k = 1; k <= rings; k++) {
+    const t = k * step, next = ring(Math.max(6, Math.round(Math.PI * 2 * Math.sin(t) / (1.1547 * step))), k === rings ? 1 : Math.sin(t), k === rings ? 0 : Math.cos(t), (k % 2) / 2);
+    zip(last, next); last = next;
+  }
+  // the rim (the section at z 0) by its own length: its points stand at equal steps along it, since the radius changes fast with the angle under
+  // the back half (the medial underside's lift) and equal angles would leave long edges there
+  const M = 4000, table = [0], at = a => onSmooth(Math.cos(a), Math.sin(a), 0);
+  for (let k = 1; k <= M; k++) table.push(table[k - 1] + dist(at(k / M * Math.PI * 2), at((k - 1) / M * Math.PI * 2)));
+  const onCurve = t => {   // the rim's point at the share t of its length
+    const want = (t % 1) * table[M];
+    let lo = 0, hi = M;
+    while (hi - lo > 1) { const m = (lo + hi) >> 1; if (table[m] <= want) lo = m; else hi = m; }
+    const a = (lo + (want - table[lo]) / (table[hi] - table[lo])) / M * Math.PI * 2;
+    return [Math.cos(a), Math.sin(a), 0];
+  };
+  let rim = last.map(r => r.id);
+  const share = new Map(rim.map((v, j) => [v, j / rim.length]));
+  rim.forEach(v => { V[v] = onCurve(share.get(v)); });
+  const P = V.map(d => onSmooth(...d));
+  // evening out, on the smooth surface: `times` moves of every vertex inside the rim
+  const even = times => {
+    const onRim = new Uint8Array(V.length); rim.forEach(v => { onRim[v] = 1; });
+    for (let it = 0; it < times; it++) {
+      const sum = new Float64Array(V.length * 3), weight = new Float64Array(V.length);
+      for (let f = 0; f < index.length; f += 3) {
+        const a = P[index[f]], b = P[index[f + 1]], c = P[index[f + 2]], w = Math.hypot(...cross(sub(b, a), sub(c, a)));
+        for (let k = 0; k < 3; k++) { const v = index[f + k]; weight[v] += w; for (let e = 0; e < 3; e++) sum[v * 3 + e] += w * (a[e] + b[e] + c[e]) / 3; }
+      }
+      for (let v = 0; v < V.length; v++) if (!onRim[v]) { V[v] = unit([0, 1, 2].map(e => sum[v * 3 + e] / weight[v] - C0[e])); P[v] = onSmooth(...V[v]); }
+      if (it % 4 === 3) flip();
+    }
+  };
+  // flip every inner edge whose other diagonal is shorter (by a margin), one flip a triangle a pass
+  const flip = () => {
+    const edges = new Map(), used = new Uint8Array(index.length / 3), key = (a, b) => (a < b ? a * 1e6 + b : b * 1e6 + a), has = new Set();
+    for (let f = 0; f < index.length; f += 3) for (let k = 0; k < 3; k++) {
+      const a = index[f + k], b = index[f + (k + 1) % 3], e = key(a, b), other = edges.get(e);
+      if (other === undefined) edges.set(e, [f, k]); else has.add(e), other.push(f, k);
+    }
+    for (const [, [f, k, h, l]] of edges) {
+      if (h === undefined || used[f / 3] || used[h / 3]) continue;
+      const a = index[f + k], b = index[f + (k + 1) % 3], c = index[f + (k + 2) % 3], d = index[h + (l + 2) % 3];
+      if (c === d || edges.has(key(c, d)) || dist(P[c], P[d]) > 0.92 * dist(P[a], P[b])) continue;
+      index.splice(f, 3, c, a, d); index.splice(h, 3, d, b, c);
+      used[f / 3] = used[h / 3] = 1;
+      edges.set(key(c, d), [f, 0]);
+    }
+  };
+  // every triangle into four, the new points on the smooth surface (between two rim points, on the rim)
+  const split = () => {
+    const mids = new Map(), next = [], onRim = new Map(rim.map((v, j) => [v, j]));
+    const after = new Map();   // the rim's new points, by the point before them
+    const mid = (a, b) => {
+      const e = a < b ? a * 1e6 + b : b * 1e6 + a;
+      let m = mids.get(e);
+      if (m === undefined) {
+        const i = onRim.get(a), j = onRim.get(b), n = rim.length;
+        let d = unit([0, 1, 2].map(c => (P[a][c] + P[b][c]) / 2 - C0[c]));
+        if (i !== undefined && j !== undefined && ((i + 1) % n === j || (j + 1) % n === i)) {
+          const from = (i + 1) % n === j ? a : b, to = from === a ? b : a, t = share.get(from) + ((share.get(to) - share.get(from) + 1) % 1) / 2;
+          d = onCurve(t); share.set(V.length, t % 1); after.set(from, V.length);
+        }
+        m = V.length; V.push(d); P.push(onSmooth(...d)); mids.set(e, m);
+      }
+      return m;
+    };
+    for (let f = 0; f < index.length; f += 3) {
+      const [a, b, c] = [index[f], index[f + 1], index[f + 2]], ab = mid(a, b), bc = mid(b, c), ca = mid(c, a);
+      next.push(a, ab, ca, ab, b, bc, ca, bc, c, ab, bc, ca);
+    }
+    index = next;
+    rim = rim.flatMap(v => [v, after.get(v)]);
+  };
+  even(200); split(); even(40); split(); even(12);
+  const outer = index.length;
+  // the medial face: from the rim inward, at these radii, each ring with a share of the rim's points
+  let above = rim.map(v => ({ id: v, a: Math.atan2(V[v][1], V[v][0]) })).sort((u, v) => u.a - v.a);
+  for (const [q, part] of [[0.94, 0.5], [0.76, 0.2], [0.45, 0.08]]) {
+    const inner = ring(Math.round(rim.length * part), q, -Math.sqrt(1 - q * q), 0);
+    for (const r of inner) if (r.a > Math.PI) r.a -= Math.PI * 2;
+    inner.sort((u, v) => u.a - v.a);
+    zip(inner, above, true); above = inner;
+  }
+  zip(ring(1, 0, -1, 0), above, true);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(Float32Array.from(V.flat()), 3));
+  g.setIndex(index);
+  g.userData.outer = outer;
+  return g;
+}
+
+// the largest gap between the unfolded hemisphere's surface and the triangles of the cortex mesh (an icosphere's subdivision, or 'low'), in brain units
+// (the vertices lie on the surface; each triangle's middle sags inside it), over `n` directions spread over the sphere (its half for 'low', whose
+// other half is the flat medial face)
 export function cortexSag(subdivision, n = 200) {
-  const g = cortexSphere(subdivision), P = g.attributes.position;
+  const low = subdivision === 'low', g = low ? lowCortexMesh(DETAIL.low.rings) : cortexSphere(subdivision), P = g.attributes.position;
+  if (low) g.setIndex(Array.from(g.index.array.subarray(0, g.userData.outer)));
   for (let i = 0; i < P.count; i++) {
     const R = baseRadiusOf(P.getX(i), P.getY(i), P.getZ(i));
     P.setXYZ(i, C0[0] + P.getX(i) * R, C0[1] + P.getY(i) * R, C0[2] + P.getZ(i) * R);
@@ -198,7 +320,7 @@ export function cortexSag(subdivision, n = 200) {
   let worst = 0;
   for (let i = 0; i < n; i++) {   // a Fibonacci spiral
     const y = 1 - 2 * (i + 0.5) / n, r = Math.sqrt(1 - y * y), a = i * 2.399963229728653;
-    d.set(r * Math.cos(a), y, r * Math.sin(a));
+    d.set(r * Math.cos(a), y, low ? Math.abs(r * Math.sin(a)) : r * Math.sin(a));
     ray.set(o, d);
     for (let f = 0; f < I.length; f += 3) {
       if (ray.intersectTriangle(A3.fromBufferAttribute(P, I[f]), B3.fromBufferAttribute(P, I[f + 1]), C3.fromBufferAttribute(P, I[f + 2]), false, hit)) {
@@ -798,17 +920,18 @@ function toSegment(s, x, y, z) {
   return [Math.sqrt(u * u + v * v + w * w), t];
 }
 
-// The sulci as courses: { pts, depth, width, joinStart, joinEnd }. 'low' has the main ones only (wider, for its coarser mesh).
+// The sulci as courses: { pts, depth, width, joinStart, joinEnd }, the same for both details (brainGeometry widens them for the low one
+// and leaves out its short side branches). `mainOnly` gives the measured ones alone.
 // The secondary and tertiary sulci are SHAPE, not measured: everybody's differ. They grow from the middle of the widest patch left without
 // a sulcus, both ways, along the direction of the nearest main sulci turned a little by noise (so the gyri run with the main ones and wind), and
 // stop near another sulcus or join it; then short side branches. This keeps the gyri about 0.8 to 1 unit wide, and no patch wider than about 1.1
 // units without a sulcus.
-function sulcalCourses(detail, noise) {
-  const main = [], high = detail === 'high';
+function sulcalCourses(noise, mainOnly = false) {
+  const main = [];
   const lateral = [...LATERAL, LATERAL_UP].map(([x, y]) => [x, y, surfaceZ(x, y)]);
   main.push({ name: 'lateral', depth: 0.7, width: 0.15, pts: course(lateral.map(toSmooth), noise, 0.07) });
   for (const [name, depth, width, dirs, joinEnd] of MAIN_SULCI) main.push({ name, depth, width, joinEnd, pts: course(dirs.map(d => onSmooth(...unit(d))), noise, name === 'central' ? 0.11 : 0.1) });
-  if (!high) return main.map(c => ({ ...c, depth: c.depth * 0.8, width: Math.max(0.2, c.width * 1.45) }));
+  if (mainOnly) return main;
 
   const rand = mulberry32(644);
   const all = main.slice(), grid = segmentGrid(0.62);
@@ -906,8 +1029,9 @@ function sulcalCourses(detail, noise) {
   return all;
 }
 
-// the main sulci's courses on the smooth surface: [{ name, depth, width, pts }] (for the tests)
-export const mainSulci = () => sulcalCourses('low', makeNoise3(11));
+// the sulci's courses on the smooth surface, [{ name, depth, width, pts }] (for the tests): the measured main ones, and all of them
+export const mainSulci = () => sulcalCourses(makeNoise3(11), true);
+export const allSulci = () => sulcalCourses(makeNoise3(11));
 
 // The depth of the grooves at a point p of the smooth surface: a narrow, steep groove with a rounded shoulder (the gyrus rolls over into it),
 // fading toward a course's free ends. Returns [depth, how much of it is the groove's floor, 0 to 1 (for the colour)].
@@ -980,10 +1104,13 @@ export function brainGeometry({ detail = 'high' } = {}) {
   const baseRadius = baseRadiusOf;
 
   // ---- cortex ----
-  let g = cortexSphere(D.cortex);
+  const g = D.rings ? lowCortexMesh(D.rings) : cortexSphere(D.cortex);
   const P = g.attributes.position, n = P.count;
   const colorShade = new Float32Array(n);   // the fold value for cortexTone
-  const courses = sulcalCourses(detail, noise), grooveAt = sulcalDepth(courses);
+  const all = sulcalCourses(noise), wide = D.groove;
+  const courses = wide ? all.filter(c => c.name !== 'branch').map(c => ({ ...c, depth: c.depth * wide.depth, width: Math.max(wide.width, c.width * wide.scale) })) : all;
+  const grooveAt = sulcalDepth(courses);
+  const index = g.index.array, outer = D.rings ? index.subarray(0, g.userData.outer) : index;   // the faces the normals and colours are evened over
   // the folded surface's radius from C0 in a unit direction: the smooth one less the grooves of the sulci (and a faint unevenness of the crowns)
   const folded = (dx, dy, dz) => {
     const R = baseRadius(dx, dy, dz);
@@ -1002,28 +1129,41 @@ export function brainGeometry({ detail = 'high' } = {}) {
     depth += 0.03 * smooth01(x - 5) * (1 - smooth01(z / 1.2));   // the occipital pole's rim on the midline lies a little in (the skull's fit)
     return { r: R - depth, depth, floor, xo, yo, zn };
   };
+  // a vertex close to a sulcus's line is drawn onto it, so that the groove's floor is a clean line of vertices and not a row of teeth
+  const snapped = (dx, dy, dz) => {
+    if (!D.snap || !(dz > 0)) return null;
+    const R = baseRadius(dx, dy, dz), p = [C0[0] + dx * R, C0[1] + dy * R, C0[2] + dz * R], [, , near, on] = grooveAt(p);
+    const [a, b] = D.snap;
+    if (!(near < b && p[2] > 0.15)) return null;
+    const to = near <= a ? 0 : (near - a) * b / (b - a), k = near > 1e-9 ? 1 - to / near : 0;
+    return unit([p[0] + (on[0] - p[0]) * k - C0[0], p[1] + (on[1] - p[1]) * k - C0[1], p[2] + (on[2] - p[2]) * k - C0[2]]);
+  };
+  // the low mesh: not where it would bring a vertex onto a neighbour (at a sulcus's end or where two meet, where many would land on one point)
+  if (D.rings) {
+    const next = Array.from({ length: n }, () => new Set());
+    for (let f = 0; f < index.length; f += 3) for (let k = 0; k < 3; k++) { next[index[f + k]].add(index[f + (k + 1) % 3]); next[index[f + (k + 1) % 3]].add(index[f + k]); }
+    const at = Array.from({ length: n }, (_, i) => onSmooth(P.getX(i), P.getY(i), P.getZ(i)));
+    for (let i = 0; i < n; i++) {
+      const q = snapped(P.getX(i), P.getY(i), P.getZ(i));
+      if (!q) continue;
+      const p = onSmooth(...q);
+      if ([...next[i]].every(j => dist(at[j], p) > D.apart)) { P.setXYZ(i, ...q); at[i] = p; }
+    }
+  }
   for (let i = 0; i < n; i++) {
     let dx = P.getX(i), dy = P.getY(i), dz = P.getZ(i);
     // the high mesh has more of its vertices on the outer side, where the sulci are, than on the flat medial face
     if (D.lean) { dz += D.lean; const l = Math.hypot(dx, dy, dz); dx /= l; dy /= l; dz /= l; }
-    // a vertex close to a sulcus's line is drawn onto it, so that the groove's floor is a clean line of vertices and not a row of teeth
-    if (D.snap && dz > 0) {
-      const R = baseRadius(dx, dy, dz), p = [C0[0] + dx * R, C0[1] + dy * R, C0[2] + dz * R], [, , near, on] = grooveAt(p);
-      const [a, b] = D.snap;
-      if (near < b && p[2] > 0.15) {
-        const to = near <= a ? 0 : (near - a) * b / (b - a), k = near > 1e-9 ? 1 - to / near : 0;
-        const q = unit([p[0] + (on[0] - p[0]) * k - C0[0], p[1] + (on[1] - p[1]) * k - C0[1], p[2] + (on[2] - p[2]) * k - C0[2]]);
-        dx = q[0]; dy = q[1]; dz = q[2];
-      }
-    }
+    const q = D.rings ? null : snapped(dx, dy, dz);
+    if (q) [dx, dy, dz] = q;
     const { r, depth, floor, xo, yo, zn } = folded(dx, dy, dz);
     let x = C0[0] + dx * r, y = C0[1] + dy * r, z = C0[2] + dz * r;
     // the flat medial face: the half of the sphere behind the midline is laid out as a disc on z = 0 inside the section there (its rim
     // is the surface's own edge), so that the face never hangs outside the section where the surface above or below it bulges out
-    const q = Math.hypot(dx, dy);
+    const across = Math.hypot(dx, dy);
     if (z < 0.02) {
       z = 0;
-      if (dz < 0 && q > 1e-9) { const rim = folded(dx / q, dy / q, 0).r * q; x = C0[0] + dx / q * rim; y = C0[1] + dy / q * rim; }
+      if (dz < 0 && across > 1e-9) { const rim = folded(dx / across, dy / across, 0).r * across; x = C0[0] + dx / across * rim; y = C0[1] + dy / across * rim; }
       else if (dz < 0) { x = C0[0]; y = C0[1]; }
       else {   // flattening a vertex just above the midline must not leave it outside the section there
         const ex = x - C0[0], ey = y - C0[1], l = Math.hypot(ex, ey), Rm = baseRadius(ex / l, ey / l, 0);
@@ -1035,17 +1175,18 @@ export function brainGeometry({ detail = 'high' } = {}) {
     const mottle = 0.14 * noise(xo * 0.33 + 7, yo * 0.33 + 2, zn * 0.33 + 4);
     colorShade[i] = Math.max(-1, Math.min(1.6, -0.6 + 1.25 * Math.min(1, depth / 0.3) + 1.1 * floor * floor + mottle));
   }
+  if (D.rings) g.setIndex(Array.from(outer));   // the low mesh: the outer side's normals are its own faces', not the big ones of the medial face
   g.computeVertexNormals();
   const N = g.attributes.normal;
   // the normals and the colour are averaged with the neighbours', twice: the walls of a groove are only a few triangles high, and unaveraged they shade in teeth
-  smoothOverMesh(g.index.array, n, [[N.array, 3]], 2);
-  smoothOverMesh(g.index.array, n, [[colorShade, 1]], 1);
+  smoothOverMesh(outer, n, [[N.array, 3]], 2);
+  smoothOverMesh(outer, n, [[colorShade, 1]], 1);
   for (let i = 0; i < n; i++) colorShade[i] = Math.min(1, colorShade[i]);
   // medial face normals point -z
   for (let i = 0; i < n; i++) if (P.getZ(i) === 0) N.setXYZ(i, 0, 0, -1);
 
   // split the triangles into the four lobes, cutting the triangles that cross a border (step 6-0b)
-  const lobes = clipLobes(P, N, colorShade, g.index.array);
+  const lobes = clipLobes(P, N, colorShade, index);
   g.dispose();
 
   // ---- the lateral and central sulci's floors (parts of their own) ----
