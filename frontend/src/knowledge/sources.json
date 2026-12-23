@@ -19,6 +19,28 @@
     "verified": null,
     "note": "A textbook, so no DOI. Chapter 10, Membrane structure."
   },
+  "alfarhan-2025": {
+    "id": "alfarhan-2025",
+    "type": "article",
+    "authors": [
+      "Alfarhan A",
+      "Bajaeifer Y",
+      "Almeshari N",
+      "Alnahdi MA",
+      "Maktabi A",
+      "AlSulaiman N"
+    ],
+    "title": "Clinicopathological correlation of caruncular lesions: a 22-year report from the Middle East",
+    "container": "BMC Ophthalmology",
+    "year": 2025,
+    "volume": "25",
+    "issue": "1",
+    "pages": "213",
+    "doi": "10.1186/s12886-025-04036-5",
+    "url": "https://doi.org/10.1186/s12886-025-04036-5",
+    "verified": "2026-12-23",
+    "note": "Step 6s47 (the inner corner of the eye): title, authors, journal, volume, issue, article number checked on Crossref, full text read from PMC12001536 (Discussion): the lacrimal caruncle, in the lacus lacrimalis at the medial angle of the eye, is a small reddish smooth structure about 5 mm high and 3 mm wide."
+  },
   "amaral-witter-1989": {
     "id": "amaral-witter-1989",
     "type": "article",

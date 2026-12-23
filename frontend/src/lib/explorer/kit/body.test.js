@@ -1093,7 +1093,7 @@ describe('the face (step 6s7): its surveyed figures, the features of a man\'s fa
   it('6s36: the nose stands off the face as an adult man\'s: the tip\'s straight distance from its base (sn to prn) and the bridge\'s length (sellion to tip) are kesterke-2016\'s to 1 SD (the tip\'s horizontal part inside wen-2015\'s interval, 0.70 to 1.81 cm), the alar crease to the tip is noseAlaTip to 1 SD (6s41; 2.88 before), and the bridge stands off the face in front of the inner corners of the eyes (0.59 cm built; 0.08 before)', () => {
     const P = prof(), d = Math.hypot(P.prn[0] - P.sn[0], P.prn[1] - P.sn[1]), len = Math.hypot(P.prn[0] - P.sell[0], P.prn[1] - P.sell[1]);
     const zac = 1.9, yac = 159.5, ac = Math.hypot(frontX(yac, zac) - P.prn[0], yac - P.prn[1], zac);   // the alar crease: the skin just behind the wing, at its height
-    const yi = EYE.c[1] - 0.1, zi = EYE_OPEN.z - EYE_OPEN.a - 0.2, up = frontX(yi, zi) - frontX(yi, 0);
+    const yi = EYE.c[1] - 0.1, zi = EYE_OPEN.z + EYE_OPEN.tail.u1 - EYE_OPEN.tail.r - 0.2, up = frontX(yi, zi) - frontX(yi, 0);
     console.log(`6s36: sn-prn ${d.toFixed(2)} cm (${F.noseTipSubnasale}), horizontal ${(P.sn[0] - P.prn[0]).toFixed(2)}, n-prn ${len.toFixed(2)} (${F.noseBridgeLength}), alar crease to tip ${ac.toFixed(2)} (${F.noseAlaTip}), dorsum ${up.toFixed(2)} cm in front of the skin beside the inner corners`);
     expect(Math.abs(d - F.noseTipSubnasale), 'sn-prn, 1 SD is 0.19').toBeLessThan(0.2);
     expect(Math.abs(len - F.noseBridgeLength), 'n-prn, 1 SD is 0.37').toBeLessThan(0.4);

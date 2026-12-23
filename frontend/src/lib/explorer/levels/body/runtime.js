@@ -137,7 +137,7 @@ export function build(ctx, pkg) {
     };
     globeMat.customProgramCacheKey = () => 'body-eye-globe';
     const corneaMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.04, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.03, transparent: true, opacity: 0.07, depthWrite: false, side: THREE.FrontSide });
-    const lidMat = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.6, metalness: 0 });
+    const lidMat = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.45, metalness: 0 });   // (moist: the margins, the tear lake and the caruncle, 6s47)
     const globe = mesh('eye:globe', globeMat, 1), cornea = mesh('eye:cornea', corneaMat, 5), lids = mesh('eye:lids', lidMat, 1);
     eyeRoot.add(globe, cornea, lids);
     const eyeMirror = new THREE.Group(); eyeMirror.scale.set(1, 1, -1); root.add(eyeMirror);   // the right eye: the mirror in z about the midline (a negative scale: three.js flips the winding itself)

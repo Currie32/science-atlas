@@ -1,6 +1,6 @@
 {
- "vertices": 19541,
- "triangles": 39078,
+ "vertices": 19566,
+ "triangles": 39128,
  "limits": {
   "facet": {
    "low": 14,
@@ -610,27 +610,27 @@
    }
   },
   "head": {
-   "triangles": 10700,
-   "vertices": 5348,
+   "triangles": 10750,
+   "vertices": 5373,
    "facet": {
     "overLow": 2,
     "overHigh": 0,
-    "worst": 94.84
+    "worst": 107.83
    },
    "crease": {
     "overLow": 0,
     "overHigh": 0,
-    "worst": 1852.31
+    "worst": 1894.74
    },
    "edge": {
     "overLow": 0,
     "overHigh": 0,
-    "worst": 112.1
+    "worst": 105.32
    },
    "flipped": {
     "overLow": 0,
     "overHigh": 0,
-    "worst": 0.92
+    "worst": 0.21
    },
    "layer": {
     "overLow": 0,
