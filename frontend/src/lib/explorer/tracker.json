@@ -516,6 +516,14 @@
       "plan": "plans/whole-body/realism-loop.md"
     },
     {
+      "id": "p6-s45",
+      "parent": "p6",
+      "area": "explore",
+      "title": "The outer eye corners set back (6s45)",
+      "summary": "In profile the eyes sit at the very front of the face. Measured on young men, the outer corner is about 1.6 cm behind the nose root; ours is 1.0. The lids follow the globe back; one ridge down the nose, not two.",
+      "plan": "plans/whole-body/6s45-eye-corners.md"
+    },
+    {
       "id": "p6-e",
       "parent": "p6",
       "area": "explore",
