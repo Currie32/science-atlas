@@ -197,4 +197,4 @@ Short dated entries, newest first within each group. Each has the decision, why,
 
 ### 2026-12-22: the cloud sessions may read the body survey's site
 - **Decision.** Asked if the cloud sessions may read the US Army body survey's own report and data at `tools.openlab.psu.edu` (question `survey-host`), the owner: "Yes". It is for the survey's chest circumference and its definitions of the chest and waist breadths (`plans/whole-body/realism-loop.md`, review 7, fault 2). The domain has to be in the environment's **Allowed domains**, which only the owner can set; right after the answer it was still refused (403 from the proxy) in the session that asked.
-- **Where.** `tracker.json` `questions` still lists `survey-host`, because a tracker change is never pushed on its own: the next run removes it with its push.
+- **Where.** The question `survey-host` was removed from `tracker.json` on 23 December. The site was still refused that day; step 6s43 took the survey's circumferences from a paper that quotes them (`hsiao-2023`), so nothing waits for the site now.
