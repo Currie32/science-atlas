@@ -135,10 +135,10 @@ describe('soft bounds', () => {
     const p = V(0, 0, 38.00000000000001);
     expect(NAV.overshoot(p, box).lengthSq()).toBeGreaterThan(0);
     expect(NAV.boundsSpring(p, box, 1 / 60)).toBeNull();
-    expect(NAV.boundsSpring(V(0, 0, 38.001), box, 1 / 60).z).toBeLessThan(0);
+    expect(NAV.boundsSpring(V(0, 0, 38.02), box, 1 / 60).z).toBeLessThan(0);
     const sph = { center: V(0, 0, 0), radius: 34 };
     expect(NAV.boundsSpring(V(34.00000000000001, 0, 0), sph, 1 / 60)).toBeNull();
-    expect(NAV.boundsSpring(V(34.001, 0, 0), sph, 1 / 60).x).toBeLessThan(0);
+    expect(NAV.boundsSpring(V(34.02, 0, 0), sph, 1 / 60).x).toBeLessThan(0);
     // and from well outside it arrives, frame by frame, and stops
     const q = V(0, 0, 50);
     let frames = 0, back;

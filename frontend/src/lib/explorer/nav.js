@@ -230,8 +230,9 @@ export function overshoot(pos, b, out = new THREE.Vector3()) {
 export const springBack = (over, dt, rate = 3) => over.clone().multiplyScalar(1 - Math.exp(-rate * dt));
 // What the spring moves the camera by this frame, or null when it is at rest. An overshoot under OVER_SLACK of the bounds' radius counts
 // as none: the spring's steps become smaller than the camera's floating-point spacing, so it would never arrive and every frame would be
-// a movement (the brain on a phone came to rest at z 38.00000000000001, max 38, and was drawn for ever).
-export const OVER_SLACK = 1e-6;
+// a movement (the brain on a phone came to rest at z 38.00000000000001, max 38, and was drawn for ever). The share is well under a pixel
+// (the brain: 0.004 units, about a tenth of a pixel on a phone), and the spring's long last part is not drawn either.
+export const OVER_SLACK = 1e-4;
 export function boundsSpring(pos, b, dt) {
   const over = overshoot(pos, b);
   return over.lengthSq() <= (OVER_SLACK * b.radius) ** 2 ? null : springBack(over, dt);
