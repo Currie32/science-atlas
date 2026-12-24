@@ -18,7 +18,7 @@ const ANGLES = new Set(['armAbduction', 'nasofrontalAngle', 'nasolabialAngle', '
 export const FIG = {
   stature: 175.62, cervicaleHeight: 151.73, acromialHeight: 144.07, suprasternaleHeight: 143.86, chestHeight: 129.11,
   waistHeight: 105.65, iliocristaleHeight: 106.16, trochanterionHeight: 90.09, crotchHeight: 84.59, kneeHeight: 49.17, ankleHeight: 7.29,
-  biacromialBreadth: 41.57, bideltoidBreadth: 51.04, chestBreadth: 28.94, chestDepth: 25.38, chestCircumference: 105.9, waistBreadth: 32.64, waistDepth: 23.78, waistCircumference: 94.1,
+  biacromialBreadth: 41.57, bideltoidBreadth: 51.04, chestBreadth: 28.94, chestDepth: 25.38, chestCircumference: 105.9, nippleFromMidline: 11.8, waistBreadth: 32.64, waistDepth: 23.78, waistCircumference: 94.1,
   hipBreadth: 34.57, buttockDepth: 24.58, headLength: 19.95, headBreadth: 15.43, bizygomaticBreadth: 14.26, tragionTopOfHead: 13.11,
   neckCircumference: 39.76, upperThighCircumference: 62.51, lowerThighCircumference: 40.93, calfCircumference: 39.23, ankleCircumference: 22.93,
   bicepsCircumference: 35.81, forearmCircumference: 31.01, wristCircumference: 17.59,
@@ -1155,7 +1155,7 @@ function buildTube(T, G, s, groove) {
 
 // small reliefs: bumps (see addRelief) on the front (F), the back (B) or all round (A); c = [y, |z|] cm, height h (negative = a dent)
 const TORSO_RELIEF = [
-  { side: 'F', h: 0.14, c: [129.11, 9.8], r: [1.5, 1.5], rot: 0, p: 2 },        // nipple (at the height of chestHeight)
+  { side: 'F', h: 0.14, c: [129.11, 11.45], r: [1.5, 1.5], rot: 0, p: 2 },       // nipple (at the height of chestHeight; 6s49: beer-2001, 11.8 cm along the skin from the midline)
   { side: 'F', h: 0.5, c: [89.0, 0], r: [5.5, 6.5], rot: 0, p: 2 },               // pubic mound
   { side: 'F', h: 0.08, c: [100.8, 12.4], r: [3.0, 3.0], rot: 0, p: 2 },         // anterior superior iliac spine (6s25: 0.08, was 0.2: an average man's does not show)
   // pectoralis major: a flat sheet from the collarbone and the breastbone to the arm; its lower border runs from the breastbone at the sixth rib up and out to
@@ -1213,6 +1213,61 @@ const TORSO_GROOVES = [
   { side: 'B', P: [93.0, 0, 90.0, 0, 86.0, 0], r: 2.0, h: [0.0, 2.0], k: 1.6 },            // cleft between the buttocks
 ];
 
+// 6s49: the outer part of the pectoral, a flat thick band from the sheet's outer edge, under the front of the deltoid, to the front of the upper arm; its lower edge is the front fold of the armpit.
+// The trunk's wall ends at z 13 to 14 and the arm starts at z 17 and out: without the band the front fell 2.5 to 5 cm under the straight line from the chest to the arm, a deep curved groove from
+// under the collarbone to the armpit. The third solid (below, the collarbone's hollow) was made broader and flatter with it: it showed as a knob beside the band. A slab 2.4 cm thick with a rounded rim (shape): `x` is its front (the table's rows are y from y0 and its columns z from z0, `step` cm apart, joined by a
+// cubic), `edge` its outline seen from the front [y, z, ...], `r` the rounding of the rim (the fold of the armpit), `kt` its blend with the trunk. Where the front lies behind the chest's own
+// surface the slab is inside it and shows nothing; the back of the slab leaves the armpit open.
+const PEC_BAND = {
+  y0: 122, z0: 7, step: 2, t: 1.2, r: 1.0, kt: 1.2,
+  x: [
+    // z 7     9     11     13     15     17    19    21    23
+    [-10.0, -9.6, -9.0, -8.4, -7.2, -5.6, -4.6, -4.0, -4.0],   // y 122
+    [-10.6, -10.2, -9.6, -9.0, -7.8, -6.0, -4.8, -4.0, -4.0],   // 124
+    [-11.8, -11.4, -10.8, -9.7, -8.2, -6.4, -5.0, -4.2, -4.0],   // 126
+    [-12.4, -12.2, -11.8, -11.0, -9.25, -7.5, -5.8, -4.8, -4.4],   // 128
+    [-12.6, -12.4, -12.1, -11.5, -9.85, -8.3, -6.4, -5.2, -4.8],   // 130
+    [-12.4, -12.3, -12.0, -11.3, -10.0, -8.6, -7.0, -5.9, -5.4],   // 132
+    [-11.6, -11.5, -11.2, -10.5, -9.4, -8.2, -7.1, -6.2, -5.6],   // 134
+    [-10.6, -10.4, -10.0, -9.4, -8.4, -7.6, -6.9, -6.3, -5.6],   // 136
+    [-9.2, -9.0, -8.5, -7.8, -7.3, -6.9, -6.5, -6.0, -5.4],   // 138
+    [-7.6, -7.4, -6.9, -6.7, -6.6, -6.2, -5.7, -5.2, -4.8],   // 140
+  ],
+  edge: [126.4, 9.0, 126.2, 12.0, 126.8, 14.0, 128.4, 15.6, 130.4, 17.2, 131.8, 18.8, 133.2, 20.2, 135.6, 20.6, 137.2, 19.0, 138.6, 16.0, 139.0, 12.0, 138.0, 9.0, 132.0, 8.0],
+};
+const cr = (p0, p1, p2, p3, t) => 0.5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (3 * p1 - p0 - 3 * p2 + p3) * t * t * t);
+function bandFront(B, y, z) {
+  const fy = Math.min(Math.max((y - B.y0) / B.step, 0), B.x.length - 1.001), fz = Math.min(Math.max((z - B.z0) / B.step, 0), B.x[0].length - 1.001);
+  const iy = Math.floor(fy), iz = Math.floor(fz), ty = fy - iy, tz = fz - iz, n = B.x.length - 1, m = B.x[0].length - 1;
+  const row = j => { const r = B.x[j < 0 ? 0 : j > n ? n : j]; return cr(r[iz > 0 ? iz - 1 : 0], r[iz], r[iz + 1], r[iz + 2 > m ? m : iz + 2], tz); };
+  return cr(row(iy - 1), row(iy), row(iy + 1), row(iy + 2), ty);
+}
+// the signed distance in the (y, z) plane to the outline (negative inside)
+function loopSd(P, y, z) {
+  let best = 1e18, inside = false;
+  for (let i = 0, j = P.length - 2; i < P.length; j = i, i += 2) {
+    const yi = P[i], zi = P[i + 1], by = P[j] - yi, bz = P[j + 1] - zi, py = y - yi, pz = z - zi;
+    let t = (py * by + pz * bz) / (by * by + bz * bz || 1e-12); t = t < 0 ? 0 : t > 1 ? 1 : t;
+    const dy = py - by * t, dz = pz - bz * t, d = dy * dy + dz * dz;
+    if (d < best) best = d;
+    if ((zi > z) !== (P[j + 1] > z) && y < (P[j] - yi) * (z - zi) / (P[j + 1] - zi) + yi) inside = !inside;
+  }
+  return inside ? -Math.sqrt(best) : Math.sqrt(best);
+}
+function pecBandSd(x, y, az, B) {
+  if (y < B.lo[0] || y > B.hi[0] || az < B.lo[1] || az > B.hi[1] || x > -1 * B.s || x < -18 * B.s) return 1e9;
+  const s = B.s, X = x / s, Y = y / s, Z = az / s;
+  const xf = bandFront(B, Y, Z), e = 0.1, gy = (bandFront(B, Y + e, Z) - xf) / e, gz = (bandFront(B, Y, Z + e) - xf) / e;
+  const a = Math.abs(X - xf - B.t) / Math.sqrt(1 + gy * gy + gz * gz) - (B.t - B.r), b = loopSd(B.loop, Y, Z) + B.r;
+  return (Math.hypot(a > 0 ? a : 0, b > 0 ? b : 0) + Math.min(a > b ? a : b, 0) - B.r) * s;
+}
+function pecBand(s) {
+  const loop = smoothLoop(PEC_BAND.edge);
+  let lo = [1e9, 1e9], hi = [-1e9, -1e9];
+  for (let i = 0; i < loop.length; i += 2) for (let c = 0; c < 2; c++) { lo[c] = Math.min(lo[c], loop[i + c]); hi[c] = Math.max(hi[c], loop[i + c]); }
+  return { ...PEC_BAND, s, loop, kt: PEC_BAND.kt * s, lo: lo.map(v => (v - 6) * s), hi: hi.map(v => (v + 6) * s) };
+}
+
 // the torso's data (all sizes in cm, scaled with the stature). Core knots [y, xF (front at the midline), xB (back at the midline), xW (x of the
 // widest point), half width, squareness of the front, of the back]; the front is toward -x.
 // ANSUR (figures/body.json): the heights of the rows at the navel (waistHeight), the nipples (chestHeight) and the notch of the breastbone (suprasternaleHeight),
@@ -1241,8 +1296,9 @@ function torsoPiece(F, s) {
     [119.5, -12.76, 11.55, -0.03, 15.65, 2.68, 2.4],
     // (6s48: the front of the rows from 121 to 141 and the half widths and squareness at 125 to 134.5: the chest in profile is full under the collarbone and nearly level from 131 to 126; no two rows share a front, which made a flat strip with a
     // shading band across the chest)
-    [121.0, -12.98, 11.7, 0.0, 15.65, 2.55, 2.4],
-    [125.0, -12.56, 11.8, 0.0, 16.08, 3.35, 2.65],
+    // (6s49: at 121 a little squarer and 0.05 wider, at 125 less square (3.0, was 3.35): the fold under the chest turns up toward the armpit past z 11 and is no level belt across the ribs at y 119 to 123)
+    [121.0, -12.98, 11.7, 0.0, 15.70, 2.66, 2.4],
+    [125.0, -12.56, 11.8, 0.0, 16.08, 3.0, 2.65],
     [F.chestHeight / s, -12.22, 11.97, 0.2, 16.57, 4.18, 3.0],
     [132.0, -11.93, 11.95, 0.3, 16.24, 3.69, 2.55],
     [134.5, -11.3, 11.7, 0.45, 15.72, 3.19, 2.4],   // (6s43: the back and side turn in gradually above the armpit: a row of 16.4 at 133 and 15.0 at 136 made an edge across the upper back at y 133.5)
@@ -1255,10 +1311,11 @@ function torsoPiece(F, s) {
   const T = {
     y0: rows[0][0], y1: rows[rows.length - 1][0], core: curveRows(rows),
     relief: prepRelief(TORSO_RELIEF, s),
+    band: pecBand(s),   // 6s49: the outer part of the pectoral (PEC_BAND)
     // ellipsoids [cx, cy, cz, rx, ry, rz, blend] united with the torso (the gluteal mass), and carved out of it (the cleft between the buttocks)
     // (6s19: the fifth is the upper outer end of the pectoralis, running out under the front of the deltoid to the arm: the trunk's wall ends at z 13 to 14, and from there to the front head of the
     // deltoid (z 20 and out) there was only the arm's loft, 1.3 to 1.8 cm behind the pectoral's surface, so the front of the shoulder had a groove 1.3 cm deep and a round knob beside it)
-    solids: [[7.4, F.trochanterionHeight + 1.5, 7.4, 5.6, 8.6, 6.6, 3.6], [3.5, 99.0, 12.6, 4.5, 5.5, 4.0, 3.0], [-4.0, 140.6, 14.0, 3.4, 3.2, 3.8, 2.2], [7.3, F.cervicaleHeight - 1.2, 0, 1.2, 2.6, 1.2, 1.8], [-2.8, 137.4, 17.5, 3.4, 3.0, 3.8, 2.6]].map(e => e.map(v => v * s)),
+    solids: [[7.4, F.trochanterionHeight + 1.5, 7.4, 5.6, 8.6, 6.6, 3.6], [3.5, 99.0, 12.6, 4.5, 5.5, 4.0, 3.0], [-3.0, 140.0, 14.0, 3.4, 3.7, 5.0, 3.0], [7.3, F.cervicaleHeight - 1.2, 0, 1.2, 2.6, 1.2, 1.8], [-2.8, 137.4, 17.5, 3.4, 3.0, 3.8, 2.6]].map(e => e.map(v => v * s)),
     carves: [[1.0, 79.7, 0, 20.0, 6.0, 3.0, 1.2]].map(e => e.map(v => v * s)),
   };
   T.ridges = TORSO_RIDGES.map(G => buildTube(T, G, s, false));
@@ -1396,6 +1453,8 @@ function armBlendAt(y, az, A, s) {
 function trunkOnly(x, y, az, P) {
   let tr = torsoSd(x, y, az, P.torso);
   for (const e of P.torso.solids) tr = smin(tr, ellipsoid(x, y, az, e[0], e[1], e[2], e[3], e[4], e[5]), e[6]);
+  const band = pecBandSd(x, y, az, P.torso.band);
+  if (band < 1e9) tr = smin(tr, band, P.torso.band.kt);
   for (const e of P.torso.carves) tr = smax(tr, -ellipsoid(x, y, az, e[0], e[1], e[2], e[3], e[4], e[5]), e[6]);
   return tr;
 }

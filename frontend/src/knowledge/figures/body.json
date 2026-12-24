@@ -136,6 +136,15 @@
    "where": "Table 7, ANSUR2 men, n 4082"
   },
   {
+   "id": "nippleFromMidline",
+   "name": "Nipple from the midline (along the skin)",
+   "value": 11.8,
+   "unit": "cm",
+   "source": "beer-2001",
+   "where": "abstract: A = 2.4 cm + 0.09 x the circumference of the thorax (cm), here the model's chest tape of 104.7 cm",
+   "note": "Measured in 100 men aged 20 to 36 from the midline of the breastbone to the nipple; kit/body.js places the nipple so that the length along the skin at chestHeight is this (body.test.js checks it)."
+  },
+  {
    "id": "waistBreadth",
    "name": "Waist breadth",
    "value": 32.64,

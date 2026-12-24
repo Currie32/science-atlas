@@ -108,6 +108,28 @@
     "verified": "2026-11-11",
     "verifiedNote": "Found in the places, not in the first Crossref pass; checked against Crossref by title and first author on 2026-11-11."
   },
+  "beer-2001": {
+    "id": "beer-2001",
+    "type": "article",
+    "authors": [
+      "Beer GM",
+      "Budi S",
+      "Seifert B",
+      "Morgenthaler W",
+      "Infanger M",
+      "Meyer VE"
+    ],
+    "title": "Configuration and Localization of the Nipple-Areola Complex in Men",
+    "container": "Plastic and Reconstructive Surgery",
+    "year": 2001,
+    "volume": "108",
+    "issue": "7",
+    "pages": "1947-1952",
+    "doi": "10.1097/00006534-200112000-00015",
+    "url": "https://doi.org/10.1097/00006534-200112000-00015",
+    "verified": "2026-12-24",
+    "note": "Step 6s49 (the nipple's place): title, authors, journal, volume, issue, pages checked on Crossref; abstract read on PubMed (11743381). 100 healthy men aged 20 to 36: the distance from the midline of the breastbone to the nipple A = 2.4 cm + 0.09 x the circumference of the thorax in cm (r 0.68). Step 6s50 (the areola): oval in 91 of 100 (mean 27 mm across by 20 mm high), round in 7 (23 mm)."
+  },
   "bourne-harris-2008": {
     "id": "bourne-harris-2008",
     "type": "article",
@@ -3603,27 +3625,6 @@
     "url": "https://doi.org/10.1177/00187208211019157",
     "verified": "2026-12-23",
     "note": "Crossref checked 2026-12-23 (title, authors, journal, volume, issue 3, pages, online 2 June 2021). Full text read (PMC11061802). Used: Table 7, the men of ANSUR II (n 4082): chest circumference 1059 mm (SD 87), waist circumference at the navel 941 mm (SD 112); the same table gives stature 1756, bideltoid breadth 510 and crotch height 846, the figures of gordon-2014 in this repo. Table 1 (three male manikins, caliper and tape: chest breadth x depth and circumference 332 x 238 and 978, 341 x 271 and 1045, 374 x 293 and 1122 mm) as a check that a chest of 1059 mm is about 34 to 35 cm wide where the arms do not press on it."
-  },
-  "beer-2001": {
-    "id": "beer-2001",
-    "type": "article",
-    "authors": [
-      "Beer GM",
-      "Budi S",
-      "Seifert B",
-      "Morgenthaler W",
-      "Infanger M",
-      "Meyer VE"
-    ],
-    "title": "Configuration and Localization of the Nipple-Areola Complex in Men",
-    "container": "Plastic and Reconstructive Surgery",
-    "year": 2001,
-    "volume": "108",
-    "pages": "1947-1952",
-    "doi": "10.1097/00006534-200112000-00015",
-    "url": "https://doi.org/10.1097/00006534-200112000-00015",
-    "verified": "2026-12-24",
-    "note": "PubMed 11743381, abstract: 100 healthy men aged 20 to 36; the nipple-areola complex was oval in 91 (mean 27 mm across by 20 mm high) and round in 7 (23 mm)."
   },
   "li-2025": {
     "id": "li-2025",
