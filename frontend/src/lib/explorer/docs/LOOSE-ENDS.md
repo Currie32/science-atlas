@@ -18,13 +18,15 @@ Format: what; where; since when (date, step); what would close it. Checked again
 - The `~/.local/bin` fallback for the `gtimeout` link may not be on PATH when `/usr/local/bin` is not writable (13 Dec); untested in a real session.
 - `/tracker` (no slash) redirect is untested on the live host; `firebase.json` rewrites exclude `tracker` (13 Dec). Closes with one `curl -I` after a deploy.
 - Phone size: the label checker runs 1440x900 and 1100x820 only; on a phone the body's labels were not checked (14 Dec); phone rotate fix untried on a real phone (14 Dec).
+- Every step that touches `sources.json` with the same new id as a sibling step makes a duplicate key that git merges without a conflict (24 Dec, `beer-2001`; JSON keeps the last one silently). Closes with a check for repeated keys in `npm run knowledge`.
+- `fetch-references.mjs` takes about a minute an entry on a fresh machine; entries can be fetched side by side (one call per id, 12 at once took under a minute, 24 Dec).
 - `ContextMap.jsx` covers the neuron levels only (13 Dec). Closes when the owner wants the body in it.
 - Paper figures from the cloud: `pmc.ncbi.nlm.nih.gov` (and its `/bin/` images) answers with a captcha page, `europepmc.org` and `doi.org` are refused by the proxy, and the PMC open-data bucket has no images for author manuscripts (PMC4293313, the average-face seed, dropped). Europe PMC's REST search gave 503 all of 20 Dec. Since 20 Dec (6s33). Closes if a route to author-manuscript figures is found; the open-access route (EBI or eutils XML, `pmc-oa-opendata.s3.amazonaws.com`) works.
 
 ## Shots
-- `plans/whole-body/realism-loop.md` line 53 still says `HIDEBRAIN` leaves its glow and edge above the brows. Since h6 (20 Dec) it hides the glow. Closes at the next review (it rewrites that caution).
 - `shoot-zoom.mjs` and `shoot-anchor-zoom.mjs` do not retake a blank frame (`shoot-body.mjs` and `shoot-steps.mjs` do, `scripts/shoot-lib.mjs`; 22 Dec, step h8). Closes if a blank frame is ever seen there.
-- The solid look (`SOLID=1`) is a dark orange-brown, not the skin's colour, and the face shows dark mottled patches in it that the see-through look does not (h6 `after-solid/h6-face.png`, 6s33 compares). Since 20 Dec (6s33). Closes when a step finds whether it is the opaque material's lighting or the skin's own shading (the flipped triangles above the brows are one candidate).
+- The solid look (`SOLID=1`) is a dark orange-brown, not the skin's colour, and shows dark patches on the face that the see-through look does not. Cause found on 24 Dec (6s50): the light on small hollows of a dark, saturated colour, not the normals. The solid look is for reviews only. Closes with a lighter colour or a softer light for it in `shoot-body.mjs`, or never.
+- `shoot-body.mjs` leaves a picture blank now and then even after two retakes (24 Dec, `hand` in the solid look). Closes if a cause is found; a second run of that view works.
 
 ## Tests
 - 6s34 loosened `kit/brain.test.js`'s high-detail lobe-border tolerance from 1e-4 to 5e-3 units (0.06 mm: one occipital vertex 0.03 mm past the temporal border, a cut triangle's chord) and regenerated `places/__snapshots__/brain.json` (20 Dec). Closes if a later brain step brings the border back under 1e-4.
@@ -64,6 +66,7 @@ Format: what; where; since when (date, step); what would close it. Checked again
 - 6s44 (23 Dec): the sulci's courses were measured from TemplateFlow files (`tpl-fsaverage`, Destrieux 2009) with scripts in the git-ignored checks folder (`research/fsavg/`); the table is in `plans/whole-body/6s44-sulci.md` and `kit/brain.js`, the scripts are not committed. Its test for the gyri's width checks the frontal lobe only (x -5.5 to -3.5).
 - 6s44 (23 Dec): the brain level builds in 1.1 to 1.3 s in headless Chrome (was 0.7 to 0.9), so arriving in the brain waits a little longer. Closes by baking the brain level as a package, or if nobody notices.
 - 6s46 (23 Dec): the low cortex is fitted to a box written in `kit/brain.js` (`DETAIL.low.box`), the same numbers as `BRAIN_UNITS` in `kit/body.js`. A refit of the head must change both. Closes with one shared constant.
+- 6s50 (24 Dec): the skin's shader costs about 10 to 25 % more frame time in headless software rendering (62 to 72 ms, now 72 to 82); not measured on a real GPU or a phone. Closes with one look on a phone, or by baking the patches into vertex colours.
 - 6s47 (23 Dec): the skin over the globe is 0.050 cm at its thinnest, on the limit of 6s45's test (over 0.05). The inner corner's depth and the shapes of the tear lake and the semilunar fold have no source. Closes when a lid step gives the skin margin there.
 - 6s40 (22 Dec): the body package carries the temporal lobe's see-through values as a separate array (`brain:temporalAlpha`), because `levels/bake.js` fixes colours at three values. Closes if the format learns four-value colours; not needed otherwise.
 - 6s40 and 6s42 (22 Dec): the hippocampus's place and the brainstem's table were measured from the TemplateFlow volume `atlas-HOSPA` with scripts in the git-ignored checks folder; the figures are in the two plans, the scripts are not committed.
