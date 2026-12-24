@@ -2,12 +2,12 @@
 //   npm run tracker:step -- <id> <status> ["done line"]
 //   status: a pipeline id (building, own-checks, screenshots, labels, review, merged, full, live, planned, brief):
 //           the item goes from the queue to "now" (or stays in "now") at that step; the optional line replaces its activity text.
-//           done: the item goes from "now" to the top of "done" with the line (required) and today's date.
-//   --file=<path>  work on another copy of tracker.json (a dry run): written there, no checks, no file list.
-// Writes tracker.json with 2-space indent, runs `node scripts/tracker-sync.mjs --check`, and prints the files under the explorer
+//           live or done: finished. The item goes from "now" to the top of the finished list (tracker-done.json) with today's date and the line (live: its activity sentence if no line is given).
+//   --file=<path>  work on another copy of tracker.json (a dry run; its finished list is <path>-done.json): written there, no checks, no file list.
+// Writes tracker.json and tracker-done.json with 2-space indent, runs `node scripts/tracker-sync.mjs --check`, and prints the files under the explorer
 // folder that changed since the last commit that touched tracker.json (what the coordinator should publish).
 import { spawnSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { stepItem } from './tracker-lib.mjs';
@@ -19,10 +19,13 @@ const file = args.find(a => a.startsWith('--file='))?.slice(7);
 const [id, status, line] = args.filter(a => !a.startsWith('--'));
 if (!id || !status) { console.error('usage: npm run tracker:step -- <id> <status|done> ["done line"] [--file=<tracker.json copy>]'); process.exit(2); }
 
-const path = file ? resolve(file) : TRACKER;
+const path = file ? resolve(file) : TRACKER, donePath = path.replace(/\.json$/, '') + '-done.json';
+const read = p => JSON.parse(readFileSync(p, 'utf8'));
 let result;
-try { result = stepItem(JSON.parse(readFileSync(path, 'utf8')), id, status, line, new Date()); } catch (e) { console.error('tracker:step: ' + e.message); process.exit(1); }
-writeFileSync(path, JSON.stringify(result.data, null, 2) + '\n');
+try { result = stepItem({ ...read(path), done: existsSync(donePath) ? read(donePath).done : [] }, id, status, line, new Date()); } catch (e) { console.error('tracker:step: ' + e.message); process.exit(1); }
+const { done, ...rest } = result.data;
+writeFileSync(path, JSON.stringify(rest, null, 2) + '\n');
+if (status === 'live' || status === 'done') writeFileSync(donePath, JSON.stringify({ done }, null, 2) + '\n');
 console.log('tracker:step: ' + result.message + (file ? ` (written to ${path}; no checks)` : ''));
 if (file) process.exit(0);
 

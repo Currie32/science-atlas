@@ -3,12 +3,12 @@
 //   node scripts/tracker-sync.mjs --check    only the checks (used by check:explorer; plain node is enough)
 //   --out=<dir>     write the folder there instead (relative to frontend/); the build uses --out=dist/tracker --write-only
 //   --write-only    skip the checks that depend on git history and the plan list (a build on a step branch may be behind); never fails on them
-// The content lives in src/lib/explorer/tracker.json (now, queue, done, docs, areas); the page is src/lib/explorer/tracker/index.html.
+// The content lives in src/lib/explorer/tracker.json (now, queue, docs, areas) and tracker-done.json (what is finished; the page gets both in one file); the page is src/lib/explorer/tracker/index.html.
 // "Live" is derived from the place registry (same source as docs/PLACES.md). The docs list is built from the files present.
 // Checks (non-zero exit when one fails):
 //   - a merge commit touched src/lib/explorer/ after the last commit that changed tracker.json (tracker is behind)
 //   - a now/queue item links a plan file that does not exist
-//   - an in-progress item whose `step` is not a `pipeline` id
+//   - an in-progress item whose `step` is not a `pipeline` id, or is `live` (it belongs in tracker-done.json)
 //   - a queue item's `parent` is not a queue item, or the parent has a parent itself (one level only)
 //   - a question for the owner ("questions") has a repeated id, a missing plan file, or an `item` that is not a queue id
 //   - a plan in plans/ (top level; step plans in plans/<topic>/ need none) has no entry in tracker.json "docs"; or a listed doc file does not exist
@@ -33,7 +33,7 @@ const explorerRel = rel(EXPLORER) + '/';
 const trackerJsonRel = explorerRel + 'tracker.json';
 const trackerDirRel = explorerRel + 'tracker/';
 
-const data = JSON.parse(readFileSync(join(EXPLORER, 'tracker.json'), 'utf8'));
+const data = { ...JSON.parse(readFileSync(join(EXPLORER, 'tracker.json'), 'utf8')), done: JSON.parse(readFileSync(join(EXPLORER, 'tracker-done.json'), 'utf8')).done };
 
 // every markdown file the tracker can show: { 'plans/PLAN-x.md': text }
 const files = {};

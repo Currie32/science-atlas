@@ -75,10 +75,10 @@ export function missingPlans(items, files) {
   return items.filter(i => i.plan && !(i.plan in files)).map(i => `"${i.title}" links ${i.plan}, which does not exist`);
 }
 
-// Every in-progress item's `step` must be a pipeline id.
+// Every in-progress item's `step` must be a pipeline id, and not "live": a finished item belongs in tracker-done.json, not in "In progress".
 export function badSteps(items, pipeline) {
   const ids = new Set((pipeline || []).map(p => p.id));
-  return items.filter(i => !ids.has(i.step)).map(i => `"${i.title}" has step "${i.step}", which is not in tracker.json "pipeline"`);
+  return items.filter(i => !ids.has(i.step) || i.step === 'live').map(i => i.step === 'live' ? `"${i.title}" is live but still in "now": npm run tracker:step -- ${i.id} live` : `"${i.title}" has step "${i.step}", which is not in tracker.json "pipeline"`);
 }
 
 // Queue structure: every `parent` must be the id of another queue item, and a parent may not itself have a parent (one level only).
@@ -112,8 +112,8 @@ export function badQuestions(questions, files, queue) {
 }
 
 // ---- tracker:step ----
-// Moves one item through tracker.json. `status` is a pipeline id (the item goes to / stays in "now" at that step) or "done"
-// (it goes from "now" to the top of "done" with `line`). Returns { data, message } (data is a changed copy) or throws Error.
+// Moves one item through the tracker. `status` is a pipeline id (the item goes to / stays in "now" at that step), or "live" or "done", which both finish it: it goes from "now" to the top of
+// "done" (its own file, tracker-done.json, so that tracker.json stays short to read), "live" with `line` or else its activity sentence, "done" with `line`. Returns { data, message } (data is a changed copy) or throws Error.
 // today: a Date. A queue item moved to "now" keeps its id, title, plan and summary; its queue entry is removed.
 export function dayText(today) { return `${today.getDate()} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][today.getMonth()]}`; }
 export function stepItem(input, id, status, line, today = new Date()) {
@@ -124,11 +124,12 @@ export function stepItem(input, id, status, line, today = new Date()) {
   if (status !== 'done' && !ids.includes(status)) throw new Error(`status "${status}" is not "done" or a pipeline id (${ids.join(', ')})`);
   const day = dayText(today), updated = `${day} ${today.getFullYear()}`;
   const ni = data.now.findIndex(i => i.id === id), qi = data.queue.findIndex(i => i.id === id);
-  if (status === 'done') {
-    if (ni < 0) throw new Error(`"${id}" is not in "now" (only an item in progress can be done)`);
-    if (!line) throw new Error('"done" needs a line: npm run tracker:step -- <id> done "what it gives now"');
+  if (status === 'done' || status === 'live') {
+    if (ni < 0) throw new Error(`"${id}" is not in "now" (only an item in progress can be ${status})`);
+    const text = line || (status === 'live' ? data.now[ni].activity : '');
+    if (!text) throw new Error(`"${status}" needs a line: npm run tracker:step -- <id> ${status} "what it gives now"`);
     const [item] = data.now.splice(ni, 1);
-    data.done.unshift({ when: day, title: item.title, d: line });
+    data.done.unshift({ when: day, title: item.title, d: text });
     return { data, message: `${id}: now -> done (${day})` };
   }
   if (ni >= 0) {

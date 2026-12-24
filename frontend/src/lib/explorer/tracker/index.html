@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Playfair+Display:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: a working board. Header with focus and counts; main column = In progress + priority queue you can reorder; side column = what is live and done; plans library below. Site palette (Dave's World). */
+/* Layout: in progress, questions for the owner, up next; then, folded, what is finished, the levels and the plans (owner, 24 Dec 2026). */
 :root {
   --bg: #faf8f5; --surface: #ffffff; --sunk: #f3efe9; --line: #e8e2da; --fg: #1a1a1a; --muted: #6b6b6b;
   --accent: #c0622f; --accent-soft: #f6e6dc;
@@ -31,7 +31,7 @@
 
 * { box-sizing: border-box; }
 body { background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 15px; line-height: 1.55; }
-.wrap { max-width: 1180px; margin: 0 auto; padding-block: 40px 72px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 40px; }
+.wrap { max-width: 860px; margin: 0 auto; padding-block: 28px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 28px; }
 h1, h2, h3 { text-wrap: balance; margin: 0; }
 h1 { font-family: var(--f-display); font-size: clamp(30px, 4.4vw, 44px); line-height: 1.1; letter-spacing: -0.01em; }
 h2 { font-family: var(--f-display); font-size: 24px; line-height: 1.2; }
@@ -47,23 +47,27 @@ button { font: inherit; color: inherit; }
 /* header */
 header.top { display: grid; gap: 18px; }
 .top-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; }
-.lede { max-width: 68ch; font-size: 16.5px; color: var(--fg); }
-.lede q { font-style: italic; }
-.scale { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12.5px; color: var(--muted); }
-.scale span.s { padding: 2px 8px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); white-space: nowrap; }
-.scale span.arrow { opacity: .6; }
-.counts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); overflow: hidden; }
+.counts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); overflow: hidden; }
 .counts div { padding: 14px 18px; display: grid; gap: 2px; border-left: 1px solid var(--line); }
 .counts div:first-child { border-left: 0; }
 .counts b { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
 .counts span { font-size: 13px; color: var(--muted); }
 .counts div[hidden] { display: none; }
-.counts.has-q { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-@media (max-width: 640px) { .counts, .counts.has-q { grid-template-columns: repeat(2, minmax(0, 1fr)); } .counts div:nth-child(odd) { border-left: 0; } .counts div:nth-child(n+3) { border-top: 1px solid var(--line); } }
+.counts.has-q { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 640px) { .counts div { padding: 8px 10px; } .counts b { font-size: 20px; } .counts span { font-size: 12px; } }
 
-/* layout */
-.cols { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 40px; align-items: start; }
-@media (max-width: 920px) { .cols { grid-template-columns: minmax(0, 1fr); } }
+/* layout: one column, what is being built and what is next first; what is finished is folded at the bottom */
+main { display: grid; gap: 36px; min-width: 0; }
+.folds { display: grid; gap: 10px; }
+.fold { border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); min-width: 0; }
+.fold summary { cursor: pointer; padding: 14px 18px; display: flex; align-items: baseline; gap: 10px; list-style: none; }
+.fold summary::-webkit-details-marker { display: none; }
+.fold summary::before { content: "›"; font-size: 20px; line-height: 1; color: var(--muted); transition: transform .15s; }
+.fold[open] summary::before { transform: rotate(90deg); }
+.fold summary h2 { font-size: 19px; }
+.fold > :not(summary) { margin: 4px 18px 18px; }
+.fold table.live { width: calc(100% - 36px); }
+.fold .tl { margin-left: 24px; }
 section { display: grid; gap: 16px; min-width: 0; }
 section[hidden] { display: none; }
 .sec-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 16px; }
@@ -175,8 +179,7 @@ form.add input, form.add select, form.add textarea { font: inherit; font-size: 1
 form.add textarea { min-height: 60px; resize: vertical; }
 form.add .row2 { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
 
-/* side */
-.side { display: grid; gap: 36px; }
+/* finished, levels */
 table.live { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 table.live td { padding: 7px 0; border-top: 1px solid var(--line); vertical-align: top; }
 table.live td:first-child { font-weight: 600; padding-right: 10px; white-space: nowrap; }
@@ -235,57 +238,40 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
       <div class="eyebrow" id="updated"></div>
     </div>
     <h1>Body Explorer roadmap</h1>
-    <p class="lede">A zoomable 3D map of the body, every shape generated by our own code from published measurements. Current focus, set on 30 November: <q>freely explore the body and see how things work at all levels</q>. Disease layers are paused until you ask.</p>
-    <div class="scale" aria-label="Zoom chain from brain to DNA">
-      <span class="s">Brain · 10 cm</span><span class="arrow">›</span><span class="s">Hippocampus</span><span class="arrow">›</span><span class="s">Neuron · 1 mm</span><span class="arrow">›</span><span class="s">Inside a neuron · 30 µm</span><span class="arrow">›</span><span class="s">Nucleus · 12 µm</span><span class="arrow">›</span><span class="s">Chromatin · 250 nm</span><span class="arrow">›</span><span class="s">Nucleosome · 25 nm</span><span class="arrow">›</span><span class="s">DNA · 6 nm</span>
-    </div>
     <div class="counts" id="counts">
-      <div><b>16</b><span>levels live</span></div>
-      <div><b id="c-work">3</b><span>in progress</span></div>
-      <div><b id="c-queue">–</b><span>in the queue</span></div>
+      <div><b id="c-work">–</b><span>in progress</span></div>
+      <div><b id="c-queue">–</b><span>up next</span></div>
+      <div><b id="c-done">–</b><span>finished</span></div>
       <div id="c-q-wrap" hidden><b id="c-q">0</b><span>questions for you</span></div>
     </div>
   </header>
 
-  <div class="cols">
-    <main style="display:grid;gap:40px;min-width:0">
-      <section aria-labelledby="h-questions" id="sec-questions" hidden>
-        <div class="sec-head"><h2 id="h-questions">Questions for you</h2><p>Decisions waiting on you. Answer in the session chat; the answer is then recorded in the repo and the question removed from this list.</p></div>
-        <div class="qs" id="questions"></div>
-              </section>
+  <main>
+    <section aria-labelledby="h-in-progress">
+      <div class="sec-head"><h2 id="h-in-progress">In progress</h2></div>
+      <div class="now" id="now"><p class="muted">Loading the roadmap…</p></div>
+    </section>
 
-      <section aria-labelledby="h-in-progress">
-        <div class="sec-head"><h2 id="h-in-progress">In progress</h2><p>What subagents are building at the moment. Each piece goes live as soon as it is merged and its checks pass.</p></div>
-        <div class="now" id="now"><p class="muted">Loading the roadmap…</p></div>
-      </section>
+    <section aria-labelledby="h-questions" id="sec-questions" hidden>
+      <div class="sec-head"><h2 id="h-questions">Questions for you</h2><p>Decisions waiting on you. Answer in the session chat.</p></div>
+      <div class="qs" id="questions"></div>
+    </section>
 
-      <section aria-labelledby="h-queue">
-        <div class="sec-head"><h2 id="h-queue">Up next</h2><p>In priority order, as set by the owner. To change the order or add an idea, say so in the session chat.</p></div>
-        <div class="queue-tools">
-          <div class="filters" role="group" aria-label="Filter by area" id="filters"></div>
-                  </div>
-        <ol class="queue" id="queue"></ol>
-      </section>
-    </main>
+    <section aria-labelledby="h-queue">
+      <div class="sec-head"><h2 id="h-queue">Up next</h2><p>In priority order. To change the order or add an idea, say so in the session chat.</p></div>
+      <div class="queue-tools"><div class="filters" role="group" aria-label="Filter by area" id="filters"></div></div>
+      <ol class="queue" id="queue"></ol>
+      <button class="chip" id="more" type="button" style="justify-self:start" hidden></button>
+    </section>
 
-    <aside class="side">
-      <section aria-labelledby="h-live">
-        <div class="sec-head"><h2 id="h-live">Live now</h2></div>
-        <table class="live"><tbody id="live"></tbody></table>
-      </section>
-      <section aria-labelledby="h-done">
-        <div class="sec-head"><h2 id="h-done">Recently completed</h2></div>
-        <ol class="tl" id="done"></ol>
-      </section>
-    </aside>
-  </div>
+    <div class="folds">
+      <details class="fold"><summary><h2>Finished</h2><span class="muted" id="n-done"></span></summary><ol class="tl" id="done"></ol></details>
+      <details class="fold"><summary><h2>Levels you can visit</h2><span class="muted" id="n-live"></span></summary><table class="live"><tbody id="live"></tbody></table></details>
+      <details class="fold"><summary><h2>Plans and docs</h2><span class="muted" id="n-lib"></span></summary><div class="lib" id="lib"></div></details>
+    </div>
+  </main>
 
-  <section aria-labelledby="h-lib">
-    <div class="sec-head"><h2 id="h-lib">Plans and docs</h2><p>The plan files subagents build from, and the developer docs. Opens here; the same files live in the repo under <span class="mono">frontend/src/lib/explorer/</span>.</p></div>
-    <div class="lib" id="lib"></div>
-  </section>
-
-  <footer><span>Principles: very realistic · our own geometry only · true size · consistent zooms · complete detail · sourced · plain words.</span><span>Rebuilt from the repo on every build.</span></footer>
+  <footer><span>A zoomable 3D map of the body, every shape generated by our own code from published measurements.</span><span>Principles: very realistic · our own geometry only · true size · consistent zooms · complete detail · sourced · plain words.</span><span>Rebuilt from the repo on every build.</span></footer>
 </div>
 
 <div class="reader" id="reader" hidden role="dialog" aria-modal="true" aria-labelledby="reader-title">
@@ -310,7 +296,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     QUESTIONS = Array.isArray(data.questions) ? data.questions.filter(q => q && q.id && q.question) : [];
     LIVE = (data.live || []).map(p => [p.name, p.scale]);
     DOCS = (data.docs || []).map(d => [d.path, d.title, d.blurb || '']);
-    { const u = [...(NOW || []).map(n => n.updated), DONE && DONE[0] && DONE[0].when].filter(Boolean)[0]; if (u) document.getElementById('updated').textContent = 'Updated ' + u; }
+    { const u = (NOW && NOW[0] && NOW[0].updated) || (DONE && DONE[0] && DONE[0].when); if (u) document.getElementById('updated').textContent = 'Updated ' + u; }
   } catch (e) {
     $('now').textContent = 'Could not load the roadmap data (tracker.json). Reload the page and try again.';
     return;
@@ -323,7 +309,10 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
   const svgArrow = up => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 12 12'); s.setAttribute('aria-hidden', 'true'); const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', up ? 'M2 8 L6 4 L10 8' : 'M2 4 L6 8 L10 4'); p.setAttribute('fill', 'none'); p.setAttribute('stroke', 'currentColor'); p.setAttribute('stroke-width', '1.8'); p.setAttribute('stroke-linecap', 'round'); p.setAttribute('stroke-linejoin', 'round'); s.append(p); return s; };
 
   // ---------- static sections ----------
+  $('c-work').textContent = NOW.length; $('c-done').textContent = DONE.length;
+  $('n-done').textContent = DONE.length + ' pieces, newest first'; $('n-live').textContent = LIVE.length + ' levels'; $('n-lib').textContent = DOCS.length + ' files';
   $('now').replaceChildren();
+  if (!NOW.length) $('now').append(el('p', { class: 'muted', text: 'Nothing is being built right now. The next run starts at the top of the list below.' }));
   for (const n of NOW) {
     const cur = PIPELINE.findIndex(p => p.id === n.step), cp = PIPELINE[cur];
     const cls = i => i < cur ? 'past' : i === cur ? 'cur' : '';
@@ -370,7 +359,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('reader').hidden) closeDoc(); });
 
   // ---------- queue (read-only: the order is the order in tracker.json) ----------
-  const state = { filter: 'all' };
+  const state = { filter: 'all', all: false }, FIRST = 8;   // the first items of the list; the rest behind a button
   // steps: queue items with a `parent`; each parent lists its own steps in file order
   const TOP = QUEUE.filter(q => !q.parent);
   const childrenOf = pid => QUEUE.filter(q => q.parent === pid);
@@ -408,7 +397,10 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     const kidsOf = Object.fromEntries(items.map(i => [i.id, childrenOf(i.id)]));
     const firstParent = (items.find(i => kidsOf[i.id].length) || {}).id;
     let any = false;
+    const short = state.filter === 'all' && !state.all && items.length > FIRST;
+    $('more').hidden = !short; $('more').textContent = 'Show all ' + items.length;
     items.forEach((it, idx) => {
+      if (short && idx >= FIRST) return;
       const kids = kidsOf[it.id], shownKids = kids.filter(match);
       if (!match(it) && !shownKids.length) return;
       any = true;
@@ -436,7 +428,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
   // ---------- questions for you (read-only: answer in the session chat) ----------
   const fmtDate = d => { const t = new Date(d + 'T12:00:00'); return isNaN(t) ? String(d) : t.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); };
   function gotoItem(id) {
-    state.filter = 'all'; renderFilters(); renderQueue();
+    state.filter = 'all'; state.all = true; renderFilters(); renderQueue();
     const li = document.querySelector(`#queue li[data-id="${CSS.escape(id)}"]`);
     if (!li) { $('h-queue').scrollIntoView({ block: 'start' }); return; }
     const kids = li.closest('.kids'); if (kids && kids.hidden) { const b = document.querySelector(`[aria-controls="${CSS.escape(kids.id)}"]`); if (b) b.click(); }
@@ -461,6 +453,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     }
   }
 
+  $('more').addEventListener('click', () => { state.all = true; renderQueue(); });
   renderFilters(); renderQueue(); renderQuestions();
 })();
 </script>

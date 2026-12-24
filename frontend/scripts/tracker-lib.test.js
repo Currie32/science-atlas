@@ -99,7 +99,7 @@ describe('questions for the owner', () => {
 
 describe('tracker:step', () => {
   const base = () => ({
-    pipeline: [{ id: 'planned', label: 'Planned' }, { id: 'building', label: 'Building' }, { id: 'review', label: 'Reviewed by Claude' }],
+    pipeline: [{ id: 'planned', label: 'Planned' }, { id: 'building', label: 'Building' }, { id: 'review', label: 'Reviewed by Claude' }, { id: 'live', label: 'Live' }],
     now: [{ id: 'a', title: 'A', plan: 'plans/a.md', summary: 'sa', step: 'building', activity: 'x', updated: '1 Dec 2026' }],
     queue: [{ id: 'b', area: 'x', title: 'B', summary: 'sb', plan: 'plans/b.md' }, { id: 'p', title: 'P', summary: 'sp' }, { id: 'c', parent: 'p', title: 'C', summary: 'sc' }],
     done: [{ when: '1 Dec', title: 'Old', d: 'old' }],
@@ -121,6 +121,15 @@ describe('tracker:step', () => {
     expect(data.now).toEqual([]);
     expect(data.done[0]).toEqual({ when: '9 Dec', title: 'A', d: 'It works.' });
     expect(data.done[1].title).toBe('Old');
+  });
+  it('live finishes an item too: out of now, to the top of done with the line or else its activity sentence', () => {
+    const { data } = stepItem(base(), 'a', 'live', 'It works.', day);
+    expect(data.now).toEqual([]); expect(data.done[0]).toEqual({ when: '9 Dec', title: 'A', d: 'It works.' });
+    expect(stepItem(base(), 'a', 'live', undefined, day).data.done[0].d).toBe('x');
+    expect(() => stepItem(base(), 'b', 'live', 'x', day)).toThrow(/not in "now"/);
+  });
+  it('a live item left in now is a fault', () => {
+    expect(badSteps([{ id: 'a', title: 'A', step: 'live' }], [{ id: 'live' }])[0]).toMatch(/still in "now"/);
   });
   it('does not change its input and refuses bad requests', () => {
     const b = base(); stepItem(b, 'a', 'done', 'x', day);

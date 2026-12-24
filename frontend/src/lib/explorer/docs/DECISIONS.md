@@ -202,3 +202,7 @@ Short dated entries, newest first within each group. Each has the decision, why,
 ### 2026-12-24: speed comes first: the first load, then every level on a phone
 - **Decision.** The owner: "The site takes a long time to load the first body level. Add speeding this up to the plan. Some levels are too slow and basically unusable on mobile. Add fixing this to the plan", and then: "just add it to the plan at the top". Both are at the top of the queue, before the body realism loop and the chest organs.
 - **Where.** `plans/performance/first-load.md`, `plans/performance/mobile-levels.md`; `tracker.json` queue `first-load`, `mobile-levels`; the note at the top of `plans/whole-body/realism-loop.md`.
+
+### 2026-12-24: the progress page shows what is next first; finished work stays out of the way
+- **Decision.** The owner: "the progress page is quite long with things that have been done. I hope this isn't filling up context. Also, put what's next at the top of the page rather than what's done. In progress items can go at the very top." The page's order is now in progress, questions, up next, then finished, levels and plans, folded. Finished items leave `tracker.json` for `tracker-done.json` when they go live (54 of them had stayed under "in progress"), so the file sessions read went from 73 to 20 KB.
+- **Where.** `tracker/index.html`, `tracker-done.json`, `frontend/scripts/tracker-*.mjs`; `CLAUDE.md` (Tracker), `docs/WORKFLOW.md` (Tracker), `docs/CLOUD.md` (rule 4).

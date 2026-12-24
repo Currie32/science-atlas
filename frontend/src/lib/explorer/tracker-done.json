@@ -1,0 +1,634 @@
+{
+  "done": [
+    {
+      "when": "24 Dec",
+      "title": "Knuckles and nails (6s51)",
+      "d": "Separate knuckles with valleys between them, and nails at their measured size"
+    },
+    {
+      "when": "24 Dec",
+      "title": "The skin's own colours (6s50)",
+      "d": "Areolae and nails at their measured sizes, redder joints, paler inner arms"
+    },
+    {
+      "when": "24 Dec",
+      "title": "The chest runs into the arm (6s49)",
+      "d": "The chest runs into the arm with a real armpit fold; nipples at their measured place"
+    },
+    {
+      "when": "23 Dec",
+      "title": "The chest in profile (6s48)",
+      "d": "The chest from the side is one long curve, not a cone, at the same girth"
+    },
+    {
+      "when": "23 Dec",
+      "title": "The inner corner of the eye (6s47)",
+      "d": "The eye's inner corner closes cleanly, with its small pink caruncle; the opening has its measured length"
+    },
+    {
+      "when": "23 Dec",
+      "title": "The brain in the body gets its real folds (6s46)",
+      "d": "The brain seen through the head now has the brain level's own folds"
+    },
+    {
+      "when": "23 Dec",
+      "title": "The outer eye corners set back (6s45)",
+      "d": "Live: the outer eye corners set back round the globe, one ridge down the nose; the inner corner still jagged"
+    },
+    {
+      "when": "23 Dec",
+      "title": "The brain's real sulci and gyri (6s44)",
+      "d": "Live: the main sulci along their real courses, winding gyri; the brain inside the body still smoother than the brain level's"
+    },
+    {
+      "when": "23 Dec",
+      "title": "A chest as big round as an average man's (6s43)",
+      "d": "Live: the chest 104.8 cm round (the survey's men 105.9), the waist 95.2 (94.1), real armpits; the pectoral still pointed in profile"
+    },
+    {
+      "when": "22 Dec",
+      "title": "A real brainstem (6s42)",
+      "d": "Live: a real brainstem, with the midbrain, the pons and the medulla to the brain atlas's sizes"
+    },
+    {
+      "when": "22 Dec",
+      "title": "The upper jaw behind the nose (6s41)",
+      "d": "Live: the cheeks beside the nose set back to the measured distance; the blotches on the cheeks gone"
+    },
+    {
+      "when": "22 Dec",
+      "title": "The real hippocampus in the brain (6s40)",
+      "d": "Live: the hippocampus in the brain is the hippocampus level's own organ, at true size and in its measured place"
+    },
+    {
+      "when": "22 Dec",
+      "title": "The skull refitted round the real brain (6s39)",
+      "d": "Merged: the skull refitted round the real brain; a round, smooth dome checked against the average head's MRI outline"
+    },
+    {
+      "when": "22 Dec",
+      "title": "Tidy tooling and docs loose ends (h8)",
+      "d": "Merged: time limits on reference downloads, blank shots retaken, the bounds check with two places, docs lines"
+    },
+    {
+      "when": "22 Dec",
+      "title": "The brain's real outline (6s38)",
+      "d": "Merged: the brain's outline, its two main grooves and the lobe borders from atlas measurements"
+    },
+    {
+      "when": "21 Dec",
+      "title": "The cerebellum's place and size, and the back of the head (6s37)",
+      "d": "Merged: the cerebellum placed and shaped from atlas measurements; the skull refitted, the back of the head rounder into the nape"
+    },
+    {
+      "when": "21 Dec",
+      "title": "Tidy small tooling and docs loose ends (h7)",
+      "d": "Merged: region slugs, port messages, the viewRegions rule, docs lines"
+    },
+    {
+      "when": "21 Dec",
+      "title": "The nose in profile (6s36)",
+      "d": "Merged: the nose stands off the face in profile (bridge, tip 2.05 cm from its base, columella); the alar crease to tip still short"
+    },
+    {
+      "when": "21 Dec",
+      "title": "The back of the head and the nape in profile (6s35)",
+      "d": "Merged: the underside of the back of the skull filled (the chamfer into the nape gone, the skull overhangs the nape); the flat vault and back plateau are the brain's (cerebellum), for a brain-level step"
+    },
+    {
+      "when": "21 Dec",
+      "title": "The fingers and knuckles (6s29)",
+      "d": "Merged: staggered fingers (middle longest), MCP knuckle bumps, joints wider than shafts, pads; fingers tier; skin 35,336 triangles"
+    },
+    {
+      "when": "21 Dec",
+      "title": "The skin's budget (6s32)",
+      "d": "Merged: the field's normals simplify the whole skin, 32,684 triangles (was 38,940), package 317 KB; budget in CHECKS.md 8d"
+    },
+    {
+      "when": "20 Dec",
+      "title": "One check for the whole skin (6s31)",
+      "d": "Whole-skin scan (facet, crease, edge, flipped, layer) by region with an allow-list of real features; a test against a baseline catches 4 of 5 old faults (not the 6s15 hips ledge); HEAT shots"
+    },
+    {
+      "when": "20 Dec",
+      "title": "The head’s breadth from the data (6s30)",
+      "d": "Head 15.65 cm wide above the ears (survey 15.43; the sourced brain and coverings alone 15.56): head fit capped at the survey, temporalis flatter; bizygomatic 14.64"
+    },
+    {
+      "when": "20 Dec",
+      "title": "The brain’s width reconciled with the head (6s34)",
+      "d": "Brain narrowed to 12.8 cm (xiang mean less about 2 SD), parietal bone at the side 0.56 cm; head dome 1.04 cm narrower (15.76 cm, survey 15.43; 6s30 part 2 fits the rest)"
+    },
+    {
+      "when": "20 Dec",
+      "title": "Review the body against real photos from papers (6s33)",
+      "d": "Live 20 Dec: 20 reference figures from 8 open-access papers; compares and grids for every review and body step"
+    },
+    {
+      "when": "20 Dec",
+      "title": "Tidy the hosted runs' loose ends (h6)",
+      "d": "Live 20 Dec: start hook unshallows and makes logs; shoot-body retakes blank shots and HIDEBRAIN hides the glow; docs/LOOSE-ENDS.md is the one list"
+    },
+    {
+      "when": "19 Dec",
+      "title": "The face, part 3: temples, cheeks and the Adam’s apple (6s28)",
+      "d": "Live 19 Dec (Action run for 48f1e2a green): the temples filled, a low cheek fullness, the Adam's apple a soft low rise, a rounder under-chin"
+    },
+    {
+      "when": "19 Dec",
+      "title": "The face, part 2: breadth, lips and chin (6s27)",
+      "d": "Live 19 Dec (Action run for c94a004 green): the lower lip a full curve, a soft fold under it, a rounded chin into a smooth jaw line, the mouth's corners"
+    },
+    {
+      "when": "19 Dec",
+      "title": "A face that looks human (6s26)",
+      "d": "Live 19 Dec: real eyes (sclera, iris, pupil, cornea) in an almond opening, lip, brow and cheek colour (Action run for 1ed1cf7 green)"
+    },
+    {
+      "when": "19 Dec",
+      "title": "Turning never jumps, wherever you press",
+      "d": "Live 19 Dec: turning the view never jumps between presses; the pivot no longer depends on what the press ray hits (Action run for 5c83a35 green)"
+    },
+    {
+      "when": "19 Dec",
+      "title": "An average man's torso, no six-pack (6s25)",
+      "d": "Live 18 Dec: an average man's torso, no six-pack (Action run for f443642 green)"
+    },
+    {
+      "when": "18 Dec",
+      "title": "The hands and feet meshed smooth (6s24)",
+      "d": "Live 18 Dec: the back of the hand and the toes smooth up close, the hand's back with no outline or wrist ridge. Still: the knuckles a soft arc, the fifth toe's outline angular"
+    },
+    {
+      "when": "18 Dec",
+      "title": "The face's surface (6s23)",
+      "d": "Live 18 Dec: the face smooth up close (no torn eyes, no facets on the chin), a round Adam's apple. Still: the lower lip and chin pad a little lozenge-like, the nostrils tiny"
+    },
+    {
+      "when": "18 Dec",
+      "title": "The front of the abdomen (6s22)",
+      "d": "Live 18 Dec: one broad rectus each side with one soft edge, intersections across it, a smooth lower belly. Still: the pads faint, a faint shading at the hip front"
+    },
+    {
+      "when": "18 Dec",
+      "title": "The inner thigh and knee (6s21)",
+      "d": "Live 18 Dec: the gap under the crotch opens steadily from a round arch; the inner back of the knee smooth. Still: the slot narrow over its top 8 cm, the thighs near-parallel below"
+    },
+    {
+      "when": "18 Dec",
+      "title": "The front of the trunk in profile (6s20)",
+      "d": "Live 18 Dec: the front of the trunk is one smooth line in profile; the rectus grooves and the pectoral's outer border still show from the front. Still: the border round near the midline, no grooves outside the inner rectus"
+    },
+    {
+      "when": "18 Dec",
+      "title": "The front of the shoulder (6s19)",
+      "d": "Live 18 Dec: the front of the shoulder is one smooth surface from the chest onto the deltoid (no knob, no groove). Still: the deltopectoral groove a broad soft band, a pinch at the collarbone's end"
+    },
+    {
+      "when": "18 Dec",
+      "title": "The scratch on the back of the elbow (6s18)",
+      "d": "Live 18 Dec: the scratch below each elbow is gone; the ulnar furrow is a soft hollow. Still: the olecranon a soft knob, a pale line along the triceps seam."
+    },
+    {
+      "when": "18 Dec",
+      "title": "The toes (6s17)",
+      "d": "Live 18 Dec: the toes lie together as one fan, run on from the ball with no front wall, shorter and arched; the big toe broad. Still: knuckles faceted up close, the fifth toe boxy."
+    },
+    {
+      "when": "18 Dec",
+      "title": "The flanks (6s16)",
+      "d": "Live 18 Dec: the flank is one smooth line from the armpit to the hip (no lump, notch or corner). Still: the lower ribs swell a little over the waist from behind, no V taper."
+    },
+    {
+      "when": "17 Dec",
+      "title": "The band across the hips (6s15)",
+      "d": "Live 17 Dec: the band across the buttocks and hips is gone (the leg's flat top at 93 cm stood out of the trunk; it now ends in a smooth dome inside it). Still: the sides of the hip a little boxy, the buttocks soft in form."
+    },
+    {
+      "when": "17 Dec",
+      "title": "The hands (6s14)",
+      "d": "Live 17 Dec: fingers close together and tapering, curving through the joints, the back of the hand a plate, the thumb along the index with a soft web. Still: mesh facets on the back of the hand, a flat thenar ball."
+    },
+    {
+      "when": "17 Dec",
+      "title": "The feet (6s13)",
+      "d": "Live 17 Dec: the shin runs into a domed instep in one sweep, the top of the foot a dome, the heel narrow above and round behind, the Achilles a smooth cord. Still: faint facets on the heel's back, toe bases a little pegged."
+    },
+    {
+      "when": "15 Dec",
+      "title": "The lower back (6s12)",
+      "d": "Lower back: soft erector columns fullest in the loin, no slot or rim; a soft latissimus"
+    },
+    {
+      "when": "15 Dec",
+      "title": "The crotch at its surveyed height (6s11)",
+      "d": "The legs part at 84.4 cm (survey 84.59; was 78.75): a carve under the crotch"
+    },
+    {
+      "when": "15 Dec",
+      "title": "Shoulder line and shoulder blades (6s10)",
+      "d": "Shoulder seam gone (its causes: a field step at the arm's cap and the relief mask's stepped slope); soft shoulder blades with a spine ridge, no rim"
+    },
+    {
+      "when": "15 Dec",
+      "title": "Real legs (6s9)",
+      "d": "Legs merged: oval loft with quadriceps, vastus medialis teardrop, hamstrings; kneecap on its tendons with hollows; both calf heads, soleus, shin crest; Achilles between hollows; circumferences within 1 cm. Still: thigh relief soft, the legs part at 79 cm (torso step), heel faceted"
+    },
+    {
+      "when": "15 Dec",
+      "title": "A real face (6s7)",
+      "d": "Face merged: a man's profile (brow, nose root, nose, lips, chin, round jaw line, space under the chin), lids over globes, downward nostrils, modelled ear, Adam's apple. Still: eyes soft and low contrast, ear faceted, neck long from the side"
+    },
+    {
+      "when": "15 Dec",
+      "title": "A real head round a real brain (6s6)",
+      "d": "Head merged: brain scaled to a measured adult man's (Xiang 2019) at both levels, skull and scalp built round it with sourced coverings. Still: 1.27 cm wider than ANSUR, a little bulb-like over the old face"
+    },
+    {
+      "when": "15 Dec",
+      "title": "Real arms (6s8)",
+      "d": "Arms merged: oval loft with biceps, triceps, elbow, forearm masses, flat wrist, three-headed deltoid; wrist ticks and shoulder-top creases fixed. Still: upper arm plain from the side, deltoid heads not visible, a few flipped-triangle specks (6s10)"
+    },
+    {
+      "when": "15 Dec",
+      "title": "Feet and ankles, second pass (6s5b)",
+      "d": "Second pass merged: lower-leg ring fixed (foot bound step at 13.5 cm); foot from oval sections with domed arch, low rolled outer border, round heel, thick curled toes, smooth nails. Still plain: lateral wall and instep relief, faint nails, subtle Achilles"
+    },
+    {
+      "when": "15 Dec",
+      "title": "Real hands and feet (6s5)",
+      "d": "Live (first pass): fingers with pads, nails, creases and a relaxed curl; thumb on the thenar pad; five separate toes; rounder heel. Feet still wedge-like: second pass 6s5b"
+    },
+    {
+      "when": "14 Dec",
+      "title": "Turning feels the same at every level",
+      "d": "Live: one turn rule for mouse and finger at every level; body, brain and cell stay centred while you turn"
+    },
+    {
+      "when": "14 Dec",
+      "title": "A real torso (6s4)",
+      "d": "Live: a lean man's torso (pectorals with a lower border, rectus pads, waist taper, shoulder blades, erectors, flat sacrum); still soft under the see-through skin"
+    },
+    {
+      "when": "14 Dec",
+      "title": "Body level: no drawing notes; a link to the tracker",
+      "d": "No labels or drawing notes on the body level; Progress link in the header"
+    },
+    {
+      "when": "14 Dec",
+      "title": "No size jump at the end of a zoom-in",
+      "d": "No size jump at the end of a zoom-in (8 % on a phone before)"
+    },
+    {
+      "when": "14 Dec",
+      "title": "A more realistic brain",
+      "d": "One real cortex colour, the folds carry the look; one brainstem on the midline"
+    },
+    {
+      "when": "14 Dec",
+      "title": "Skin: stands off the ground, no dark patches (6s3)",
+      "d": "The skin draws only its nearest surface (no dark patches) and stands off the background"
+    },
+    {
+      "when": "14 Dec",
+      "title": "Phone pinch: steady at the CA1 neurons",
+      "d": "Live: pinch zoom scaled by the nearest visible surface; at the CA1 neurons a pinch no longer jumps 4x past the cells. Not yet tried on a real phone"
+    },
+    {
+      "when": "14 Dec",
+      "title": "All development in hosted sessions",
+      "d": "All development hosted: h1-h5 merged 13 Dec; deploys by GitHub Action on every push to main; tracker page on the site; scheduled coordinator every 5 hours running since 14 Dec"
+    },
+    {
+      "when": "14 Dec",
+      "title": "Realistic skin, part 2: hands and feet (6s2)",
+      "d": "Live: hands with four fingers and a thumb, feet with heel, arch, five toes and ankle bones; skin meshed at 0.25 cm, closed. Fingers stiff, toes fused"
+    },
+    {
+      "when": "14 Dec",
+      "title": "Realistic skin, part 1: head, neck, shoulders, trunk (6s1)",
+      "d": "Live: face with nose, lips, chin and jaw; real ear; forward neck; trapezius and deltoid; chest, shoulder blades, buttocks; no crease at the hips. Head still loaf-like (brain 0.6 cm under the skin)"
+    },
+    {
+      "when": "14 Dec",
+      "title": "Phone camera: no zoom while rotating, same pinch speed everywhere",
+      "d": "Live: a touch turn keeps its distance (was zooming in at CA1 neurons), pinch zooms at one speed wherever you pinch, a brief second finger is not a pinch. Wheel still depends on the point under the cursor"
+    },
+    {
+      "when": "14 Dec",
+      "title": "Phone camera: less sensitive, moves as expected",
+      "d": "Live: phone orbit 180 deg per screen height (was 360), 6 px dead zone, turns about the view centre; pinch dollies then pans. Not yet tried on a real phone"
+    },
+    {
+      "when": "14 Dec",
+      "title": "Arrival in the brain (6d)",
+      "d": "Zoom frames both ways: the skin and right hemisphere dissolve in the cross-fade (no fade code needed); shoot-zoom fixed for body and Up. Left: a ~6% size step at arrival (engine handover)"
+    },
+    {
+      "when": "14 Dec",
+      "title": "The body becomes the top level (6c2)",
+      "d": "Body is the root: Up from the brain and Home go to the body; the page still opens on the brain"
+    },
+    {
+      "when": "14 Dec",
+      "title": "The body level package, detached (6c1)",
+      "d": "Live at #body: translucent skin, both hemispheres at true place, spinal cord to L1/L2 (detached)"
+    },
+    {
+      "when": "13 Dec",
+      "title": "A shallow parieto-occipital groove",
+      "d": "Live: a shallow notch where the parietal-occipital border crosses the top margin of the brain, fading on the side (no stripe down the side)."
+    },
+    {
+      "when": "13 Dec",
+      "title": "One-finger rotate on a phone keeps the object in view",
+      "d": "Live: one-finger rotate on a phone turns the object instead of losing it (an orbit slides toward the touched point at the camera box's walls, reversibly; the brain's box is wider)."
+    },
+    {
+      "when": "13 Dec",
+      "title": "Brain at real proportions (length and height)",
+      "d": "Live: the brain is 17.7 cm long and 12.3 cm high (Lancaster 2007), the cerebellum tucked under the occipital lobe, the default view shows the whole brain."
+    },
+    {
+      "when": "13 Dec",
+      "title": "The heavy-job lock works on Linux (h5)",
+      "d": "The heavy-job lock uses flock on Linux, so cloud workers' heavy jobs queue again"
+    },
+    {
+      "when": "13 Dec",
+      "title": "Smooth lobe borders on the brain (6-0b)",
+      "d": "Lobe borders cut along the border curves: no saw teeth at any detail (live 13 Dec)"
+    },
+    {
+      "when": "13 Dec",
+      "title": "The docs say how we work now (hosted coordinator)",
+      "d": "Docs describe the hosted coordinator, deploy by push, tracker page, handoffs and the scheduled run (cold read passed)"
+    },
+    {
+      "when": "13 Dec",
+      "title": "Deploy by GitHub Action on push to main",
+      "d": "h2: GitHub Action deploys to science-atlas-32 on push to main and runs the live check (secret set 13 Dec)"
+    },
+    {
+      "when": "13 Dec",
+      "title": "The tracker as a page on the site",
+      "d": "h3: the tracker is a page on the site (/tracker/), written by the build; no claude.ai store; queue in the owner's order"
+    },
+    {
+      "when": "13 Dec",
+      "title": "The rules travel with the repo (handoff skill and reminder, handoffs folder, gtimeout shim)",
+      "d": "h1: handoff skill and reminder hook in the repo, handoffs/ folder (committed), gtimeout shim in the cloud start hook"
+    },
+    {
+      "when": "13 Dec",
+      "title": "The brain generator moves into the kit (6b)",
+      "d": "6b: the brain generator moved into kit/brain.js (brainGeometry, detail high or low = subdivision 24, 0.06 mm sag); snapshot byte-equal, no visible change"
+    },
+    {
+      "when": "11 Dec",
+      "title": "Tour steps keep their framed point",
+      "d": "Live: in a tour step the view centre ignores a hit far behind or in front of the subject (the 10 nm reading did not reproduce)."
+    },
+    {
+      "when": "11 Dec",
+      "title": "The brain at its real width (6-0)",
+      "d": "Live: the brain is 7.0 cm wide per hemisphere (Lancaster 2007), the hippocampus 2.7 cm from the midline."
+    },
+    {
+      "when": "11 Dec",
+      "title": "Body proportions and outline (6a)",
+      "d": "Sourced adult proportions (ANSUR II men, 175.6 cm) and the body's outline as pure code (kit/body.js), with where the brain sits in the head. The brain box is a placeholder until 6-0's sourced width."
+    },
+    {
+      "when": "11 Dec",
+      "title": "M5: hosted sessions can build a step",
+      "d": "Hosted sessions can build a step: a cloud start script (install, bake), npm ci allowed only in a hosted clone's frontend/, $CHROME in every Chrome script, docs/CLOUD.md. A trial hosted step waits on the environment settings."
+    },
+    {
+      "when": "11 Dec",
+      "title": "Kit: a general packer for new cells (k5)",
+      "d": "The general cell packer: places mitochondria, lysosomes, peroxisomes and vesicles in any cell shape from counts or volume fractions, no overlaps, seeded; proved on a test cell (1,472 pieces in 0.25 s). Ready for glia."
+    },
+    {
+      "when": "11 Dec",
+      "title": "M5: this repo’s CLAUDE.md",
+      "d": "CLAUDE.md at the repository root: the owner's rules in short, with links to the docs; hosted agents are the next M5 step."
+    },
+    {
+      "when": "10 Dec",
+      "title": "M3: the Science Atlas website is live",
+      "d": "science-atlas-32.web.app: Firebase hosting with an SPA rewrite and immutable caching for level packages; all 16 places load on the live site (check-places-load.mjs)."
+    },
+    {
+      "when": "10 Dec",
+      "title": "M2b: scripts, hooks and docs point at the Science Atlas repo",
+      "d": "M2b: scripts, hooks and docs point at the Science Atlas repo (main is the integration checkout; explorer at /; ports 5231, 5233-5249)."
+    },
+    {
+      "when": "10 Dec",
+      "title": "M2a: standalone app shell",
+      "d": "M2a: standalone app shell (header, build, tests, lint)."
+    },
+    {
+      "when": "10 Dec",
+      "title": "M1: own public repo",
+      "d": "M1: extracted to its own public repo with history."
+    },
+    {
+      "when": "10 Dec",
+      "title": "Nucleosome: the chain continues as you fly (2c2)",
+      "d": "The nucleosome's chain now continues as you fly: tiles of the real chain are built around the camera, all 159 nucleosomes inside the first 64 nm are drawn (92 more than before), and the camera stays where tiles are ready."
+    },
+    {
+      "when": "10 Dec",
+      "title": "Cheaper steps (phase 0)",
+      "d": "Steps now do less repeated work: related tests during a step and the full run once at merge, new worktrees share the baked levels, bakes no longer touch a committed file, the label checker knows the long-standing failures, and the tracker updates with one command."
+    },
+    {
+      "when": "10 Dec",
+      "title": "Faster baseline shots (w7)",
+      "d": "A full refresh of the baseline pictures now takes about 12 minutes instead of 1 to 3 hours: only places whose code really changed are reshot, the pictures show the 3D view only, and one browser runs the whole set without fixed waits. Software rendering only."
+    },
+    {
+      "when": "10 Dec",
+      "title": "Kit: building moves into the kit (k4)",
+      "d": "The code that builds every organelle's meshes now lives in the cell kit. A stricter snapshot test (geometry, instance and colour fingerprints) shows nothing changed, and the pictures match within the noise. “Inside a neuron” is down to 532 lines: its surface, cut, timeline and words."
+    },
+    {
+      "when": "9 Dec",
+      "title": "Baseline shots for every place (w3)",
+      "d": "A stored set of 86 pictures of all 16 places, taken with the clock standing still, so each step compares its pictures against one baseline instead of shooting a fresh “before”. A script says which places are out of date and reshoots only those."
+    },
+    {
+      "when": "9 Dec",
+      "title": "Low-form copies start empty (2e4)",
+      "d": "The shared per-molecule detail code no longer draws every molecule twice before its first change of level. Same picture; the audit's figures for the mitochondrion, synapse and action potential now match what is drawn."
+    },
+    {
+      "when": "9 Dec",
+      "title": "The detail audit counts what is drawn (w6)",
+      "d": "The audit now runs the same detail pass as the browser and reports what is drawn, what three.js submits (which matches the browser's count within 2 triangles) and what is built, so plans quote real numbers."
+    },
+    {
+      "when": "9 Dec",
+      "title": "Kit: placing moves into the kit (k3)",
+      "d": "The code that places every organelle in “Inside a neuron” now lives in the cell kit, one module per kind, drawing the same random numbers in the same order. The snapshot test shows not a single number moved."
+    },
+    {
+      "when": "9 Dec",
+      "title": "Mitochondrion: detail by distance, drawn honestly (2e2, 2e3)",
+      "d": "Far-away molecules in the mitochondrion use a lighter form you cannot tell apart, and the GPU now draws only the copies it shows. The default view went from 3.84 million triangles to 771 thousand, which also lightens the synapse, action potential and AMPA levels."
+    },
+    {
+      "when": "9 Dec",
+      "title": "Levels change only by a button (m1)",
+      "d": "Zooming never swaps the level by itself any more: zoom as close or as far as you like, press the chip to go down, and at the zoom-out edge an “Up to …” button appears beside Pause and Take the tour. The “Change level automatically” setting is gone."
+    },
+    {
+      "when": "9 Dec",
+      "title": "Kit: the cell spec (k2)",
+      "d": "A cell is now described by a parameter file: shape, nucleus, organelle counts and sizes, clearances and random streams, each number with its source. The neuron's numbers moved into its own spec, and the snapshot test shows its picture did not change by a single number."
+    },
+    {
+      "when": "9 Dec",
+      "title": "One shared low-detail switch for the checks (w4)",
+      "d": "The engine now owns the ?detail=low setting the software check uses; every check script adds it, says which budget its pictures show, and takes --detail=full to turn it off. Nothing changes for visitors."
+    },
+    {
+      "when": "9 Dec",
+      "title": "Kit: “Inside a neuron” locked in by a snapshot test (k1)",
+      "d": "A test now records every organelle's place, every mesh and the anchors other levels use, so the cell kit can move the code without the picture changing. A parts inventory lists all 55 meshes with their numbers, sources and generators."
+    },
+    {
+      "when": "9 Dec",
+      "title": "Rules built into the harness (w2)",
+      "d": "An explorer-step agent type carries the standing rules, guard-rail hooks refuse the commands we never run (git add -A, npm install, writing to /tmp, stopping your dev server), and each session starts with a short summary of worktrees, ports, load and the lock."
+    },
+    {
+      "when": "8 Dec",
+      "title": "“Questions for you” on this page (w5)",
+      "d": "Decisions waiting on you now show at the top of this page, with option buttons and a box for your own words. I read your answers before choosing the next piece of work."
+    },
+    {
+      "when": "8 Dec",
+      "title": "One heavy job at a time (w1)",
+      "d": "Bakes, builds, full test runs and headless Chrome now queue for one lock across all agents, so they no longer pile up and break each other. The full test run uses half the memory (2.9 GB down to 1.35 GB) for 20% more time."
+    },
+    {
+      "when": "8 Dec",
+      "title": "Nucleosome: the whole chain stored for tiles (2c1, live)",
+      "d": "The nucleosome package now holds the whole chromatin chain (8,291 nucleosomes) as compact tables, and a tile generator builds any 40 nm piece of it in about 1 ms. Nothing new on screen yet: step 2c2 uses it so the chain continues wherever you fly. Neighbour shading now counts the whole chain."
+    },
+    {
+      "when": "8 Dec",
+      "title": "DNA: atoms drawn five times lighter (2e1, live)",
+      "d": "Every atom of the DNA level is now an impostor sphere (two triangles each, shaded like a real sphere): 1.48 million triangles at the default view down to 290 thousand, with the same picture (every step within 0.8% of pixels)."
+    },
+    {
+      "when": "8 Dec",
+      "title": "Nucleosome: atoms on the neighbours (2b2, live)",
+      "d": "Every neighbour nucleosome you can fly to now shows its DNA, histone and tail atoms, the same as the featured one, with the linker DNA between them in atoms too. No more smooth brown tubes up close."
+    },
+    {
+      "when": "8 Dec",
+      "title": "AMPA receptor: detail per protein (3d, live)",
+      "d": "Each part of the receptor chooses its own detail by the pixel rule, wherever you fly; the picture is unchanged because every part you can reach is already close enough for full detail. Flight limits now have automatic tests in every level."
+    },
+    {
+      "when": "8 Dec",
+      "title": "Action potential: detail per channel (3c, live)",
+      "d": "Every ion channel and pump near the camera chooses its own detail by the pixel rule, wherever you fly along the axon membrane."
+    },
+    {
+      "when": "8 Dec",
+      "title": "Nucleosome drawn ten times lighter (2b1, live)",
+      "d": "The featured nucleosome's atoms are now exact-looking impostor spheres: 1.75 million triangles down to 174 thousand at the default view, with the same picture. This makes room for atoms on the neighbours (2b2)."
+    },
+    {
+      "when": "8 Dec",
+      "title": "Explore mode and optional tours (live)",
+      "d": "Every level opens with its healthy processes running; the guided steps are now an optional \"Take the tour\". Works with the free camera; navigation buttons moved clear of the Layer toggle."
+    },
+    {
+      "when": "8 Dec",
+      "title": "Flight limits for every level (live; written by Gemini)",
+      "d": "You can no longer fly into empty space: every level stops the camera gently at the edge of what is built, and zooming out still reaches the parent."
+    },
+    {
+      "when": "8 Dec",
+      "title": "Synapse: detail chosen per protein (3b, live)",
+      "d": "Every protein near the camera is drawn at full detail, one by one, instead of one switch for the whole scene."
+    },
+    {
+      "when": "8 Dec",
+      "title": "Nucleosome: real neighbours (2a, live)",
+      "d": "68 real neighbour nucleosomes, each with its histone core and wrapped DNA, replace the faint ghosts round the featured one."
+    },
+    {
+      "when": "7 Dec",
+      "title": "Atom spheres that look exact at any size (step 1a)",
+      "d": "Shared kit: each atom or bead is 2 triangles yet looks like a real sphere (side-by-side screenshots matched); 2,000 triangles where real spheres need 9.2 million."
+    },
+    {
+      "when": "7 Dec",
+      "title": "Copies with natural variation (step 1b)",
+      "d": "Shared kit: every repeated molecule is a real copy with its own tail shapes, mark, small wobble and crowding shade, the same on every visit."
+    },
+    {
+      "when": "7 Dec",
+      "title": "Complete detail: shared pieces (step 0)",
+      "d": "Pixel rule for detail switching, per-frame detail budget, background tiles. Measured every level: the mitochondrion draws 3.65M triangles, over budget."
+    },
+    {
+      "when": "7 Dec",
+      "title": "Tracker updates from the repo",
+      "d": "This page now reads tracker.json in the repo; every deploy checks it is up to date. In progress shows a 10-step pipeline."
+    },
+    {
+      "when": "7 Dec",
+      "title": "Free camera live",
+      "d": "Orbit round the cursor, zoom to cursor, fly keys, automatic level changes, Up / Home / Reset; deployed and verified."
+    },
+    {
+      "when": "7 Dec",
+      "title": "Complete-detail audit and plan",
+      "d": "All 16 levels audited; your four choices recorded (4 px atom switch, water as a medium, tiles around the camera, real nucleosomes within 3 µm)."
+    },
+    {
+      "when": "7 Dec",
+      "title": "Free camera merged",
+      "d": "Orbit round the cursor, zoom to cursor, fly keys, automatic level changes, Up / Home / Reset."
+    },
+    {
+      "when": "6 Dec",
+      "title": "Engine split and generation timings",
+      "d": "The engine is now separate modules; one mitochondrion generates in about 0.2 s."
+    },
+    {
+      "when": "1 Dec",
+      "title": "Nucleus to DNA chain live",
+      "d": "Chromatin, the nucleosome and atom-by-atom DNA, each zooming from the one above."
+    },
+    {
+      "when": "30 Nov",
+      "title": "Free exploration plan agreed",
+      "d": "Start on the brain; true-size tissue neurons; tours on the featured instance; free fly on by default."
+    },
+    {
+      "when": "29 Nov",
+      "title": "Inside the nucleus, developer docs",
+      "d": "Envelope and pores, territories, chromatin, nucleolus; docs for adding a level, checks and workflow."
+    },
+    {
+      "when": "28 Nov",
+      "title": "Inside a mitochondrion",
+      "d": "Cristae, respiratory chain, ATP synthase and mtDNA, zoomed from the cell."
+    },
+    {
+      "when": "Earlier",
+      "title": "Brain to synapse, transport, label pins",
+      "d": "The first slice, the microtubule transport level, baked level packages and the label checker."
+    }
+  ]
+}
