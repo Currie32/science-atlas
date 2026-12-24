@@ -60,16 +60,18 @@
       "explain": "Deployed to the site and verified there."
     }
   ],
-  "now": [],
-  "queue": [
+  "now": [
     {
       "id": "perf-1",
-      "parent": "first-load",
-      "area": "platform",
       "title": "Measure the start and find what blocks it",
+      "plan": "plans/performance/perf-1-measure-start.md",
       "summary": "A script that times the first load at a phone and a laptop setting, and a processor profile that names what runs in the 14 s before the body is asked for. The next steps follow from it.",
-      "plan": "plans/performance/perf-1-measure-start.md"
-    },
+      "step": "building",
+      "activity": "A builder times the first load at a phone and a laptop setting and profiles the block before the body is asked for.",
+      "updated": "24 Dec 2026"
+    }
+  ],
+  "queue": [
     {
       "id": "first-load",
       "area": "platform",
