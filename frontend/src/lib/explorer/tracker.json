@@ -66,8 +66,8 @@
       "title": "Measure the start and find what blocks it",
       "plan": "plans/performance/perf-1-measure-start.md",
       "summary": "A script that times the first load at a phone and a laptop setting, and a processor profile that names what runs in the 14 s before the body is asked for. The next steps follow from it.",
-      "step": "building",
-      "activity": "A builder times the first load at a phone and a laptop setting and profiles the block before the body is asked for.",
+      "step": "merged",
+      "activity": "Merged: the cause is found. Almost all of the wait is the page building places that nobody is looking at yet, most of it one calculation for a single point.",
       "updated": "24 Dec 2026"
     }
   ],

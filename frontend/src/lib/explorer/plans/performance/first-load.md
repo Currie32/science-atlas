@@ -18,14 +18,52 @@ Headless Chrome as a phone (412x915, processor slowed 4 times, 9 Mbit/s, 150 ms 
 
 So the download is a small part. Most of the wait is script work before the body is even requested. **What runs in that block is not known**: suspects are the code of all 17 places and their kits loaded and started at once (one script holds them all), work done when a module loads, the knowledge data, and the software renderer itself.
 
-## Steps (one small plan each, written when it starts)
-1. **`perf-1`, measure and find the cause.** Commit a script `scripts/perf-load.mjs` (phone and laptop settings, the live site or a local production build): the time to the first picture and to a body that can be turned, bytes, the long blocks, and a processor profile of the block that names the functions. Three runs, the middle one. Write the table here and set the targets of point "Targets" from it.
-2. **Load only what the body needs.** Every other place's code, the text panels' heavy parts (formulas, models, graphs) and the knowledge data come when they are needed. The page asks for the body's package at once, beside the script and not after it.
-3. **No heavy work at start.** Whatever the profile names moves to the bake, to a worker, or to after the first picture.
-4. **Something to see at once**: a light first picture of the body (our own, made at build time) or its coarse form, replaced by the full one with no jump, and an honest progress sign.
+## Measured (step perf-1, 24 Dec 2026)
+`scripts/perf-load.mjs` on a cloud machine (4 cores, software rendering), a fresh Chrome per run, the middle of 3 runs; local = a production build with source maps under `vite preview` (same code as the live site). Phone: 412x915, processor 4 times slower, 9 Mbit/s, 150 ms. Laptop: 1440x900, 50 Mbit/s, 20 ms. The phone setting is not a real phone.
 
-## Targets (first guess, to be set by step 1)
-On the phone setting above: first picture under 3 s, a body that can be turned under 6 s. No step of a later plan may make it more than 10 % slower: step 1's script gets a limit in the full check.
+| `#body`, seconds from the start | phone, local (two calls) | phone, live | laptop, local | laptop, live |
+|---|---|---|---|---|
+| first picture (the "Loading the explorer" text) | 0.72, 0.77 | 0.98 | 0.44 | 0.62 |
+| the explorer's script loaded | 1.42, 1.47 | 1.63 | 0.56 | 0.74 |
+| body's manifest asked for | 12.50, 14.01 | 15.35 | 3.49 | 3.14 |
+| body's package loaded | 13.34, 14.86 | 16.18 | 3.66 | 3.40 |
+| first drawn frame | 16.60, 18.58 | 19.68 | 6.97 | 6.49 |
+| can be turned | **18.39, 20.12** | **21.24** | **6.97** | **6.49** |
+| longest block | 10.98, 12.44 | 13.61 | 2.88 | 2.35 |
+| bytes | 1.07 MB | 0.95 MB (brotli) | 1.07 MB | 0.95 MB |
+
+- Phone, two calls in a row: 9 % apart. Later calls the same day gave 16.25 and 17.68 s, and the same block took 9.5 to 16 s: a shared machine's speed changes, so compare runs made together. Laptop runs spread about 20 %.
+- Live against local (phone): the live site's script is smaller (479 kB against 596 kB) but its block ran slower; the code is the same, so the gap (about 1 to 3 s) is the machine's noise, not the site.
+- Nothing drawn (`--no-draw`), phone: the part after the package (package loaded to turnable) falls from about 5.1 s to 1.2 to 1.7 s; laptop: turnable 3.76 s against 6.97 s. So software drawing is about 3.5 s of the phone's figure and 3 s of the laptop's, and a real graphics chip pays much less.
+
+### The cause
+The long block is **the script's own top-level code**, run when the module loads, before React draws the page and so before `loadLevel('body')` is called (`BodyExplorer.jsx` asks for the package in an effect; every place is imported by `places/index.js`, so all of them run first). Profile of the block (12.6 s on the phone setting): 97 % in module code, 3 % garbage collection it causes, under 1 % parse and compile.
+
+| Called from the top-level code (share of the block) | Where | What it is for |
+|---|---|---|
+| `bodyFrame()` 63 % (`blur2` `kit/body/torso.js:41` 47 %, `insideLoop` `:33` 14 %, all under `torsoPiece` > `prepRelief` `:97` > `makeMask` `:50`) | `places/brain.js:89` `anchor: ... brainAnchor(bodyFrame())` | one point, the brain's place in the body; `brainAnchor` reads only `frame.brain`, which needs none of the torso masks |
+| `makeNissl` 15 % (`growNissl` `kit/nissl.js:65`) | `places/neuronCell.js:125` | "Inside a neuron", not shown |
+| mitochondrion models 7 % (`makeCrista` `kit/mitochondrion.js:244`) | `places/neuronCell.js:103` `MITO_MODELS` | the same |
+| `makeCrowd` 5.5 % (`kit/cell/organelles/crowd.js:13`) | `places/neuronCell.js:126` | the same |
+| `ca1()` 2.5 % (`growCA1` `kit/pyramidal.js:117`) | `places/neuron.js:27`, `neuronCell.js:47` | the neuron levels |
+| `layoutCell` 1.5 % (`kit/cell/layout.js:15`) | `places/neuronCell.js:99` | "Inside a neuron" |
+
+Split of the block: (a) loading and starting the script: under 1 % (the download, 0.8 s, comes before it); (b) work done when a module loads: 97 % (100 % with its garbage collection); (c) of that, building places that are not shown: about 95 % of the block (all of the table's rows); (d) shaders and drawing: 0 % (they come after the package: about 3.5 s on the phone setting, see above).
+
+### Also found (not load time, but in the way)
+- **The site opens at the brain, not the body** (`BodyExplorer.jsx:122`, `engine.js:524`: no `#level` means `brain`). The brain is built in the page: a visitor to `/` on the phone setting gets the 11 s block, then a 7 s block building the brain (`places/brain.js` `build`, `kit/brain.js`), then drawing; first frame at 22 s (laptop 5.6 to 6 s, can be turned 10.3 s). The body numbers above are for `#body`.
+- **The brain never stops drawing on a narrow screen** (phone setting): the camera comes to rest 1e-14 outside the nav bounds (z 38.00000000000001, max 38), `overshoot` in `nav.js` stays above 0 and `engine/freecam.js:353` reports movement for ever, so every frame is drawn and "can be turned" never comes. A battery fault on a real phone too. Fix: ignore an overshoot under a small fraction of the radius. Laptop size is not affected.
+- The second block after the package is shader compiling and drawing (`three` `getUniforms` waiting for the link, the environment map in `createEngine`) plus the free camera's first ray (`engine/freecam.js:120` `probe`, 0.2 to 0.5 s).
+- The script's bytes (about 1.93 MB minified, 596 kB gzip): three 781 kB, KaTeX 260 kB, places 245 kB, knowledge data about 175 kB (mostly `sources.json`; its bytes have no source map of their own), other generators 140 kB, engine 110 kB, body and brain generators 61 kB, three-mesh-bvh 49 kB.
+
+## Targets
+Phone setting, `#body`, local build, `node scripts/perf-load.mjs <url>`: first picture under 3 s (already met by the loading text; step 4 makes it a picture of the body); can be turned under **8 s drawn** (software) and **5 s with `--no-draw`** after step 2, **7 s drawn** after step 3; first drawn frame under 7 s. Laptop: under 4.5 s drawn. (Without the block, today's runs would be about 7.5 s drawn and 4 s not drawn on the phone setting; 6 s on a real phone is in reach.) No later step may make the middle time more than 10 % slower **in runs made together** (the machine's own noise is about 10 to 20 %, so a fixed limit in the full check needs a margin of 25 %, or compares with `main` on the same day).
+
+## Steps (one small plan each, written when it starts; reordered after perf-1: the start-up work is the cost)
+1. **`perf-1`, measure and find the cause.** Done (above).
+2. **No work when a module loads** (was 3). The brain's anchor without `bodyFrame()`'s torso (compute only the head's box, or bake the point), `neuronCell.js`'s layout, mitochondria, Nissl and crowd made on first use (the bakes and anchor files under `levels/` import `LAYOUT`, so keep the names), and `ca1()` lazily. Expected: the block falls from 11 s to under 1 s, the phone's figure to about 8 s. Also the brain's drawing-for-ever fault. A test that importing `places/index.js` takes under a limit keeps it fixed.
+3. **Load only what the body needs** (was 2): other places' code, KaTeX, the models and graphs and the knowledge data when they are needed; the package asked for beside the script. Saves about 0.3 to 0.5 s of download on the phone setting. If `/` stays at the brain, the brain's build (7 s) moves to the bake or a worker here.
+4. **Something to see at once**: a light first picture of the body (our own, made at build time) or its coarse form, replaced by the full one with no jump, and an honest progress sign.
 
 ## Rules
 - The body looks the same when it has loaded (shots before and after).
