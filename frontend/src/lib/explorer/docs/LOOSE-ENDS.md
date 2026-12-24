@@ -14,6 +14,7 @@ Format: what; where; since when (date, step); what would close it. Keep each ent
 - The start hook's "newest handoff" goes by file time and names an old one on a fresh clone: go by the date in the name (24 Dec). Closes by sorting on it (`scripts/hooks/session-start.mjs`, line 84).
 - The Stop hook asks to push `main` while a merge is still unchecked (15 Dec). Closes with the hook checking the run's state (`scripts/hooks/`).
 - The 47-hour gap in scheduled runs (15 to 17 Dec) was never traced. Closes by reading the scheduler's history, or by one more gap with a cause.
+- `#brain` on a phone: the default view starts outside the brain's nav bounds (z max 38), glides in and rests with the brain cropped on both sides (24 Dec, perf-2). Closes in `plans/performance/mobile-levels.md`: bounds that hold the default view at a phone's width.
 - `/tracker` (no slash) redirect is untested on the live host; `firebase.json` rewrites exclude `tracker` (13 Dec). Closes with one `curl -I` after a deploy.
 - Phone size: the label checker runs 1440x900 and 1100x820 only; the body's labels were not checked on a phone, and the phone rotate fix was not tried on a real one (14 Dec).
 - Two sibling steps adding the same new `sources.json` id make a duplicate key that git merges silently (24 Dec, `beer-2001`). Closes with a repeated-key check in `npm run knowledge`.

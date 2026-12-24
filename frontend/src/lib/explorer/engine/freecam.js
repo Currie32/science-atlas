@@ -349,8 +349,8 @@ export function createFreeCam(c, camera) {
       if (idle && vel.length() < b.radius * 1e-6) vel.set(0, 0, 0);
       else if (vel.lengthSq() > 0) { translate(vel.clone().multiplyScalar(dt)); moved = true; if (!idle) info.keyAt = now; }
       // soft bounds and solids
-      const over = NAV.overshoot(camera.position, b);
-      if (over.lengthSq() > 0 && !orbitOut) { translate(NAV.springBack(over, dt)); moved = true; }
+      const back = !orbitOut && NAV.boundsSpring(camera.position, b, dt);
+      if (back) { translate(back); moved = true; }
       const p = place();
       if (p.nav && p.nav.distance && c.mainInstance()) {
         const sd = p.nav.distance(camera.position);

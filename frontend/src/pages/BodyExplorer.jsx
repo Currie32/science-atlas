@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { createEngine } from '../lib/explorer/engine';
+import { createEngine, START_PLACE } from '../lib/explorer/engine';
 import * as registry from '../lib/explorer/registry';
 import { loadLevel, isReady } from '../lib/explorer/levels/loader';
 import Breadcrumb from '../components/explorer/Breadcrumb';
@@ -119,7 +119,7 @@ export default function BodyExplorer() {
     // #place opens the place in explore mode; #place&tour=2 opens its tour at the second stop (1-based)
     const [hashStart, ...hashRest] = (window.location.hash || '').replace('#', '').split('&');
     const hashTour = Number((hashRest.find(x => x.startsWith('tour=')) || '').slice(5)) || 0;
-    const start = registry.get(hashStart) ? hashStart : 'brain';
+    const start = registry.get(hashStart) ? hashStart : START_PLACE;
     let eng = null, off = null, onHash = null, cancelled = false, retry = null;
     const launch = () => {
       try {
