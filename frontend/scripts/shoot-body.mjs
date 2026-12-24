@@ -150,7 +150,13 @@ for (const n of names) {
     const w = await waitStill(b, 40000);
     const r = await ev('(() => { const r = document.querySelector(".bx-stage").getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height, scale: 1 }; })()');
     return { w, png: Buffer.from((await send('Page.captureScreenshot', { format: 'png', clip: r })).data, 'base64') };
-  }, { again: applyLook });
+  }, { again: async () => {
+    // 6s52: a view late in a run (kneefront, kneeback or calfback) sometimes comes out as the bare background, and stayed so through the retakes: nothing redraws a still camera. Move it a little and back, which redraws.
+    await ev(`window.__explorer.setCamera(${JSON.stringify([p[0] * 1.01, p[1], p[2]])}, ${JSON.stringify(t)}); 1`);
+    await sleep(500);
+    await ev(`window.__explorer.setCamera(${JSON.stringify(p)}, ${JSON.stringify(t)}); 1`);
+    await applyLook();
+  } });
   writeFileSync(join(outRoot, `${prefix}-${n}.png`), png);
   if (blank) blankLeft.push(n);
   if (w.capped) capped.push(n);
