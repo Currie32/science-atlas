@@ -1,6 +1,6 @@
 # Every level works on a phone
 
-Owner, 24 December 2026 (chat): "Some levels are too slow and basically unusable on mobile. Add fixing this to the plan." It goes at the top of the queue, right after the first load (`first-load.md`), before the realism loop.
+Owner, 24 December 2026 (chat): "Some levels are too slow and basically unusable on mobile. Add fixing this to the plan." It goes at the top of the queue (after `plans/context/`, owner, the same day), right after the first load (`first-load.md`), before the realism loop.
 
 ## Goal
 Every one of the 17 levels opens and turns smoothly on an ordinary phone. The owner did not name the slow levels, so step 1 finds them.

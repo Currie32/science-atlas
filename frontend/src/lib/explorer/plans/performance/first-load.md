@@ -1,6 +1,6 @@
 # The first body level opens fast
 
-Owner, 24 December 2026 (chat): "The site takes a long time to load the first body level. Add speeding this up to the plan." It goes at the top of the queue, before the realism loop.
+Owner, 24 December 2026 (chat): "The site takes a long time to load the first body level. Add speeding this up to the plan." It goes at the top of the queue (after `plans/context/`, owner, the same day), before the realism loop.
 
 ## Goal
 A person who opens the site sees the body quickly, on a laptop and on a phone, and something of it at once instead of an empty page. The look of the body does not change.

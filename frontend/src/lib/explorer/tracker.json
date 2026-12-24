@@ -63,6 +63,34 @@
   "now": [],
   "queue": [
     {
+      "id": "ctx-1",
+      "area": "platform",
+      "title": "The body's code in files by region",
+      "summary": "Owner 24 Dec: use less context, before the speed work. Each builder read large parts of two files of about 160 KB, whatever its region. Split them by region; the body does not change.",
+      "plan": "plans/context/ctx-1-split-body.md"
+    },
+    {
+      "id": "ctx-2",
+      "area": "platform",
+      "title": "Short guides, the history in an archive",
+      "summary": "A run reads about 45,000 tokens of guides at the start, much of it old history. Halve it, and lose no rule.",
+      "plan": "plans/context/ctx-2-short-docs.md"
+    },
+    {
+      "id": "ctx-3",
+      "area": "platform",
+      "title": "Quieter tools and smaller pictures",
+      "summary": "Test runs print only failures and totals; review pictures are smaller and show only what changed.",
+      "plan": "plans/context/ctx-3-quiet-tools.md"
+    },
+    {
+      "id": "ctx-4",
+      "area": "platform",
+      "title": "A helper does the whole-body review",
+      "summary": "A helper looks at all the review pictures and hands back the ranked faults and a few pictures. The coordinator still checks every before and after itself.",
+      "plan": "plans/context/ctx-4-review-helper.md"
+    },
+    {
       "id": "first-load",
       "area": "platform",
       "title": "The first body level opens fast",
