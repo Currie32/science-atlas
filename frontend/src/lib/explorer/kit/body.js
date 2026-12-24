@@ -496,7 +496,7 @@ function handPiece(wrist, u, F, s) {
   const fingers = spec.map(([name, a, b, f, lean, bd, sz, c0]) => {
     const L = Lmid * f, g = finger([a * s, b * s, c0 * s], prop.map(p => p * L * s), bd, lean, sec.map(r => k(r, sz)));
     const ch = chain(g.nodes, g.rows, [0, 0, 1]);
-    return { name, ch, creases: creasesOf(ch, [[0, 0.85, 0.18], [1, 1, 0.19], [3, 1, 0.18]]).map(cr => ({ ...cr, r: cr.r.map(v => v * s) })), a0: a * s, b0: b * s, sz };
+    return { name, ch, creases: creasesOf(ch, [[0, name === 'little' ? 1.0 : 0.85, 0.18], [1, 1, 0.19], [3, 1, 0.18]]).map(cr => ({ ...cr, r: cr.r.map(v => v * s) })), a0: a * s, b0: b * s, sz };
   });
   // the thumb: its metacarpal inside the thenar pad, rising at the side of the palm, then two visible segments; it points forward (-b) and down the hand, its pad toward the
   // fingers (+b), its nail facing sideways (-b): a quarter turn from the fingers' nails
@@ -554,7 +554,7 @@ function nailSd(a, b, c, n) {
   const [L, k0, k1] = n.back, rk = k0 + (k1 - k0) * (q < 0 ? 0 : q > L ? 1 : q / L), top = rk + n.top - n.curve * v * v;
   const rc = 0.5 * Math.min(n.hl, n.hw), ex = Math.abs(u) - n.hl + rc, ey = Math.abs(v) - n.hw + rc;
   const rr = Math.hypot(ex > 0 ? ex : 0, ey > 0 ? ey : 0) + Math.min(Math.max(ex, ey), 0) - rc;
-  return smax(smax(w - top, rr, 0.06), top - 2 * n.r[2] - w, 0.06);
+  return smax(smax(w - top, rr, 0.12), top - 2 * n.r[2] - w, 0.12);
 }
 
 const ARM_FADE = 3, ARM_FADE_A0 = -4, ARM_FADE_LEN = 6;   // 6s24: cm of penalty, cm of its length
@@ -589,12 +589,12 @@ export function handSd(x, y, az, H) {
   // 6s14: the fingers are joined to each other with a small blend (their clefts stay open) and then to the palm with a wide one (soft roots, no sharp grooves)
   let df = 1e9;
   for (const f of H.fingers) {
-    let g = smin(chainSd(a, b, c, f.ch), nailSd(a, b, c, f.nail), 0.05 * s);
+    let g = smin(chainSd(a, b, c, f.ch), nailSd(a, b, c, f.nail), 0.1 * s);
     for (const cr of f.creases) g = smax(g, -frameSd(a, b, c, cr), 0.2 * s);
     df = smin(df, g, 0.2 * s);
   }
   d = smin(d, df, 0.5 * s);
-  return smin(smin(d, chainSd(a, b, c, H.thumb), 0.5 * s), nailSd(a, b, c, H.thumbNail), 0.05 * s);
+  return smin(smin(d, chainSd(a, b, c, H.thumb), 0.5 * s), nailSd(a, b, c, H.thumbNail), 0.1 * s);
 }
 
 // ---- the arm (step 6s8) ----
