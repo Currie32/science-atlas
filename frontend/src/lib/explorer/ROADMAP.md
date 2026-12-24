@@ -1,6 +1,6 @@
 # Body Explorer roadmap
 
-The big picture for the explorer at `/` of the Science Atlas site: the goal and the rules that do not change. What is in progress, up next and finished is on the progress page, https://science-atlas-32.web.app/tracker/ (from `tracker.json`); the live places are in `docs/PLACES.md`; decisions in `docs/DECISIONS.md`; how things are built in `SPEC.md`; detailed plans in `plans/`. The roadmap as it stood on 1 December 2026 (live list, next, body-part order, later ideas) is in `docs/archive/ROADMAP.md`.
+The big picture for the explorer at `/` of the Science Atlas site: the goal and the rules that do not change. What is in progress, up next and finished is on the progress page, https://science-atlas-32.web.app/tracker/ (from `tracker.json`); the live places are in `docs/PLACES.md`; decisions in `docs/DECISIONS.md`; how things are built in `SPEC.md`; detailed plans in `plans/`. Keep this file short and current (what ships or starts is recorded on the progress page). The roadmap as it stood on 1 December 2026 (live list, next, body-part order, later ideas) is in `docs/archive/ROADMAP.md`.
 
 ## Goal
 
@@ -32,6 +32,7 @@ Education first, research later. In the long run it becomes its own open project
   3. **See it working, always:** healthy processes run live wherever you are; the guided steps become optional tours.
   4. **Cover more of the body:** a whole-body top level and more organs and cells to wander to.
 - Levels change only when you press a button (owner, 8 December 2026; step `free-exploration/m1-levels-by-button.md`); in the long run there should be no edges except the body's own surface: every level continues across the whole body (`PLAN-free-exploration.md`, "Owner decisions (8 December 2026)").
+- Agreed order of body parts and kits: `docs/DECISIONS.md`, the entries of 29 November 2026 (healthy function first, disease layers later).
 - Disease layers are paused: the existing Alzheimer's layers stay, but new work adds none until the owner asks.
 
 ## Building organs and kits
@@ -44,4 +45,4 @@ Education first, research later. In the long run it becomes its own open project
 
 ## Way of working
 
-`CLAUDE.md` and `docs/WORKFLOW.md`: plan first, one Sonnet worker per step in its own worktree, every piece reviewed by looking at its screenshots, then merged; deploys by pushing `main`.
+`CLAUDE.md` and `docs/WORKFLOW.md`: plan first (in `plans/`); Sonnet subagents build each piece in their own git worktree and branch, in parallel when the pieces don't touch the same files; every piece is reviewed by looking at its screenshots, then merged into `main`; deploy by pushing `main`; update `tracker.json` in the same commit as the work.

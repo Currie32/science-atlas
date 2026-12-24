@@ -12,6 +12,10 @@ Read your step plan whole. Then only what your kind of step names, by section, n
 | **A level step** (a new or changed place) | `ADDING-A-LEVEL.md`, whole (it is the guide); `SPEC.md` "Principles", "Level packages" (with "How to migrate a level"), "Labels", the paragraphs of your level and its parent; `SCALES.md` "The rule" and your rows; `REALISM.md` your scale in "What it should look like" and "Compare against", and "Review checklist"; `CHECKS.md` "The checks", "The browser label checker", "Related tests"; the latest plan of your topic and the model level's package |
 | **Engine, camera, tours, labels or runtime code** | `SPEC.md` "Principles" and the section you change ("Free camera", "The place format", "Explore mode and tours", "Labels", "Level packages"); `CHECKS.md` "The checks", "Related tests" |
 | **A script, tooling, test limits or docs** | `CHECKS.md` "The heavy-job lock and the vitest config", the check you touch in "The checks", "Related tests", "Gotchas" |
+| **Reviewing a level** | `REALISM.md`, `CHECKS.md` for the check you run, `SCALES.md` for the frames |
+| **Fixing a label** | `SPEC.md` "Labels", then `CHECKS.md` "The browser label checker" |
+| **New to the project** | `ROADMAP.md`, `SPEC.md` "Principles", `DECISIONS.md` by entry |
+| **Merging or deploying** | `WORKFLOW.md` "Merging into main" and "Deploying" |
 | **Any step that adds parts, sources or ids** | also `src/knowledge/KNOWLEDGE.md` and `ADDING-A-LEVEL.md` sections 10 to 12; search `sources.json` with `grep` for the keys you need, never read it whole |
 | **Every step, at the end** | the report: `ADDING-A-LEVEL.md` "Report format" |
 | **A coordinator run** | `RUN.md`, the newest `handoffs/` file, `LOOSE-ENDS.md`, `tracker.json`; `realism-loop.md` when a body step is in it; `WORKFLOW.md` (merging, tracker) and `DECISIONS.md` by entry when needed |
