@@ -798,7 +798,7 @@ describe('body outline: the torso of step 6s4 (surface anatomy; 6s25: of an aver
     let arc = 0, px = x(0), pz = 0;
     for (let z = 0.1; pz < zn - 1e-9; z += 0.1) { const zz = Math.min(z, zn), xx = x(zz); arc += Math.hypot(xx - px, zz - pz); px = xx; pz = zz; }
     console.log(`6s49: the nipple at z ${zn.toFixed(2)} (bump ${best.toFixed(3)}), ${arc.toFixed(2)} cm from the midline along the skin`);
-    expect(Math.abs(arc - 11.8), `the nipple is ${arc.toFixed(2)} cm from the midline along the skin`).toBeLessThan(0.3);
+    expect(Math.abs(arc - F.nippleFromMidline), `the nipple is ${arc.toFixed(2)} cm from the midline along the skin`).toBeLessThan(0.3);
   }, 60000);
   // 6s48: the chest from the side is a long gentle curve, not a cone. The outline is the frontmost (and rearmost) skin over z 0 to 14, every 1 cm in z (the plan's measure).
   const outline = (y, dir) => {   // dir -1: the front (the least x), +1: the back (the greatest x)

@@ -382,6 +382,28 @@
    "verified": "2026-11-29"
   },
   {
+   "id": "source:beer-2001",
+   "kind": "source",
+   "label": "Beer GM et al. (2001) Configuration and Localization of the Nipple-Areola Complex in Men",
+   "type": "article",
+   "authors": [
+    "Beer GM",
+    "Budi S",
+    "Seifert B",
+    "Morgenthaler W",
+    "Infanger M",
+    "Meyer VE"
+   ],
+   "title": "Configuration and Localization of the Nipple-Areola Complex in Men",
+   "container": "Plastic and Reconstructive Surgery",
+   "year": 2001,
+   "volume": "108",
+   "pages": "1947-1952",
+   "doi": "10.1097/00006534-200112000-00015",
+   "url": "https://doi.org/10.1097/00006534-200112000-00015",
+   "verified": "2026-12-24"
+  },
+  {
    "id": "source:bekerman-2014",
    "kind": "source",
    "label": "Bekerman I et al. (2014) Variations in eyeball diameters of the healthy adults",

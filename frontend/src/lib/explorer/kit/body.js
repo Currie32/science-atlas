@@ -18,7 +18,7 @@ const ANGLES = new Set(['armAbduction', 'nasofrontalAngle', 'nasolabialAngle', '
 export const FIG = {
   stature: 175.62, cervicaleHeight: 151.73, acromialHeight: 144.07, suprasternaleHeight: 143.86, chestHeight: 129.11,
   waistHeight: 105.65, iliocristaleHeight: 106.16, trochanterionHeight: 90.09, crotchHeight: 84.59, kneeHeight: 49.17, ankleHeight: 7.29,
-  biacromialBreadth: 41.57, bideltoidBreadth: 51.04, chestBreadth: 28.94, chestDepth: 25.38, chestCircumference: 105.9, waistBreadth: 32.64, waistDepth: 23.78, waistCircumference: 94.1,
+  biacromialBreadth: 41.57, bideltoidBreadth: 51.04, chestBreadth: 28.94, chestDepth: 25.38, chestCircumference: 105.9, nippleFromMidline: 11.8, waistBreadth: 32.64, waistDepth: 23.78, waistCircumference: 94.1,
   hipBreadth: 34.57, buttockDepth: 24.58, headLength: 19.95, headBreadth: 15.43, bizygomaticBreadth: 14.26, tragionTopOfHead: 13.11,
   neckCircumference: 39.76, upperThighCircumference: 62.51, lowerThighCircumference: 40.93, calfCircumference: 39.23, ankleCircumference: 22.93,
   bicepsCircumference: 35.81, forearmCircumference: 31.01, wristCircumference: 17.59,

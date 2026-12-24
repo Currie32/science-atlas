@@ -108,6 +108,28 @@
     "verified": "2026-11-11",
     "verifiedNote": "Found in the places, not in the first Crossref pass; checked against Crossref by title and first author on 2026-11-11."
   },
+  "beer-2001": {
+    "id": "beer-2001",
+    "type": "article",
+    "authors": [
+      "Beer GM",
+      "Budi S",
+      "Seifert B",
+      "Morgenthaler W",
+      "Infanger M",
+      "Meyer VE"
+    ],
+    "title": "Configuration and Localization of the Nipple-Areola Complex in Men",
+    "container": "Plastic and Reconstructive Surgery",
+    "year": 2001,
+    "volume": "108",
+    "issue": "7",
+    "pages": "1947-1952",
+    "doi": "10.1097/00006534-200112000-00015",
+    "url": "https://doi.org/10.1097/00006534-200112000-00015",
+    "verified": "2026-12-24",
+    "note": "Step 6s49 (the nipple's place): title, authors, journal, volume, issue, pages checked on Crossref; abstract read on PubMed (11743381). 100 healthy men aged 20 to 36: the distance from the midline of the breastbone to the nipple A = 2.4 cm + 0.09 x the circumference of the thorax in cm (r 0.68)."
+  },
   "bourne-harris-2008": {
     "id": "bourne-harris-2008",
     "type": "article",
