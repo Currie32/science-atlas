@@ -12,7 +12,7 @@
 // Needs Node 22+ (global WebSocket) and Google Chrome. Software rendering (SwiftShader), never the real GPU.
 import { spawn } from 'node:child_process';
 import { holdHeavyLock } from './heavy.mjs';
-import { explorerUrl } from './explorer-url.mjs';
+import { explorerUrl, detailMode } from './explorer-url.mjs';
 import { canCheckUrl, shootUntilNotBlank } from './shoot-lib.mjs';
 const MAIN = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (MAIN && process.argv[2] === 'shoot') await requireServer(process.argv[3]);
@@ -154,11 +154,12 @@ export async function shootPlace(b, base, placeId, outDir, W, H) {
 if (mode === 'shoot') {
   const [base, placeId, outDir, size = '1440x900'] = [a1, a2, a3, a4];
   const [W, H] = size.split('x').map(Number);
+  process.env.EXPLORER_URL_QUIET = '1';   // the summary line says which budget
   const b = await openChrome(W, H);
   const { shots, waits, blank } = await shootPlace(b, base, placeId, outDir, W, H);
   const capped = waits.filter(w => w.capped);
   if (capped.length) console.log(`${capped.length} shot(s) hit the ${process.env.SETTLE_MAX || 8} s wait cap (the picture was still moving): ${capped.map(w => w.name).join(', ')}`);
-  console.log(`${shots.length} screenshots in ${resolve(outDir)}`);
+  console.log(`${shots.length} screenshots in ${resolve(outDir)}, detail ${detailMode}`);
   if (blank.length) console.log(`STILL BLANK after 2 retakes: ${blank.join(', ')}`);
   b.chrome.kill(); process.exit(blank.length ? 2 : 0);
 }

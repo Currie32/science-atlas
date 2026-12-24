@@ -9,7 +9,9 @@
 //   usage:  ... grid regions <shotDir> [--prefix=r] [--out=<dir>] [--regions=belly,head-and-face]   output: <out>/<region>[-2].png (default out: <shotDir>/grid)
 // A region is a name of the list ("head and face") or its slug ("head-and-face"), any case.
 // Before/after grids (a body step's review): for each named region, each of its views as before | after, see-through row above the solid row.
-//   usage:  ... grid ba <beforeDir> <afterDir> --regions=belly,chest [--prefix=r] [--solid=s] [--views=a,b] [--out=<dir>]     output: <out>/ba-<region>[-2].png (default out: <afterDir>/grid)
+//   usage:  ... grid ba <beforeDir> <afterDir> --regions=belly,chest [--small] [--changed] [--prefix=r] [--solid=s] [--views=a,b] [--out=<dir>]     output: <out>/ba-<region>[-2].png (default out: <afterDir>/grid)
+//   --small (both grids) is for a first look: cells SMALL_CELL px wide instead of 380 or 440 (about 40 % of the image tokens); open the full grid where something looks off.
+//   --changed (ba) keeps only the views where before and after differ: more than --limit (percent of pixels, default 0.02) whose largest channel difference is over 12 of 255, in either look; the views left out are named with their share. Shoot both sets with the same VIEWS list: the detail tier can depend on the views shot before.
 // Never committed: the reference pictures stay in the checks folder (refs/), and nothing here copies one into the repo.
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -25,6 +27,7 @@ const MIME = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'im
 const dataUrl = p => `data:${MIME[p.split('.').pop().toLowerCase()] || 'image/png'};base64,${readFileSync(p).toString('base64')}`;
 const slug = s => s.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase();
 
+const DIFF_LEVEL = 12, DIFF_LIMIT = 0.02;   // two shoots of the same code differ by up to 11 of 255 on the see-through face
 // In the page: draw the items. item = { src (data url), crop [x,y,w,h] fractions, box [x,y,w,h] pixels, flip } | { text, x, y, font, color, align }
 const COMPOSE = `window.__compose = async (spec) => {
   const c = document.createElement('canvas'); c.width = spec.width; c.height = spec.height;
@@ -40,8 +43,21 @@ const COMPOSE = `window.__compose = async (spec) => {
   }
   return c.toDataURL('image/png');
 };
-window.__size = async (src) => { const im = new Image(); im.src = src; await im.decode(); return [im.width, im.height]; }; 1`;
+window.__size = async (src) => { const im = new Image(); im.src = src; await im.decode(); return [im.width, im.height]; };
+// the share (percent) of pixels whose largest channel difference is over ${DIFF_LEVEL}; 100 when the two pictures are not the same size
+window.__diff = async (a, b) => {
+  const [A, B] = await Promise.all([a, b].map(async s => { const im = new Image(); im.src = s; await im.decode(); return im; }));
+  if (A.width !== B.width || A.height !== B.height) return 100;
+  const c = document.createElement('canvas'); c.width = A.width; c.height = A.height; const g = c.getContext('2d', { willReadFrequently: true });
+  const data = im => { g.clearRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0); return g.getImageData(0, 0, c.width, c.height).data; };
+  const da = data(A), db = data(B);
+  let n = 0;
+  for (let i = 0; i < da.length; i += 4) if (Math.max(Math.abs(da[i] - db[i]), Math.abs(da[i + 1] - db[i + 1]), Math.abs(da[i + 2] - db[i + 2])) > ${DIFF_LEVEL}) n++;
+  return 100 * n / (da.length / 4);
+}; 1`;
 
+// a grid cell's width with --small: the narrowest at which the faults of 24 December's chest and hand grids still showed (docs/CHECKS.md, 8)
+const SMALL_CELL = 240;
 const FONT = '15px sans-serif', SMALL = '13px sans-serif', BG = '#202124', FG = '#e8eaed', DIM = '#9aa0a6';
 const sizes = new Map();
 async function size(ev, src) { if (!sizes.has(src)) sizes.set(src, await ev(`window.__size(${JSON.stringify(src)})`)); return sizes.get(src); }
@@ -71,7 +87,8 @@ async function compare(ev) {
   const prefix = flags.prefix || 'r', solidPrefix = flags.solid || 's', H = Number(flags.height) || 600, out = resolve(flags.out || join(dir, 'ref'));
   const only = flags.ids ? new Set(flags.ids.split(',')) : null;
   const GAP = 14, TOP = 44, FOOT = 70;
-  let made = 0, skipped = 0;
+  const made = [];
+  let skipped = 0;
   for (const e of list.entries.filter(x => !only || only.has(x.id))) {
     const refFile = localFile(e.id);
     const seeFile = join(dir, `${prefix}-${e.shootView}.png`), solidFile = join(dir, `${solidPrefix}-${e.shootView}.png`);
@@ -95,9 +112,9 @@ async function compare(ev) {
     wrap(`${e.who}. ${e.lookFor}`, Math.floor(textW / 6.4)).slice(0, 6).forEach((l, i) => items.push({ text: l, x: rx, y: TOP + H + 30 + i * 16, font: SMALL, color: DIM }));
     const height = TOP + H + FOOT + 60;
     await writePng(ev, { width, height, bg: BG, items }, join(out, `${slug(e.region)}-${e.id}.png`));
-    made++; console.log(`compare  ${e.id} -> ${slug(e.region)}-${e.id}.png`);
+    made.push(`${slug(e.region)}-${e.id}.png`);
   }
-  console.log(`${made} compares in ${out}${skipped ? `, ${skipped} skipped` : ''}`);
+  console.log(`${made.length} compares in ${out}${skipped ? `, ${skipped} skipped` : ''}: ${made.join(' ')}`);
 }
 
 // the grid cell: a shot at a width, its name under it
@@ -109,7 +126,7 @@ async function regionGrids(ev) {
   const [dir] = pos.slice(2);
   if (!dir) throw new Error('grid regions needs the shot folder');
   const prefix = flags.prefix || 'r', out = resolve(flags.out || join(dir, 'grid')), want = regions || Object.keys(list.viewRegions);
-  const CW = 440, CH = Math.round(440 * 820 / 1100), GAP = 10, LAB = 24, COLS = 4, ROWS = 3;
+  const CW = flags.small ? SMALL_CELL : 440, CH = Math.round(CW * 820 / 1100), GAP = 10, LAB = 24, COLS = 4, ROWS = 3, made = [];
   for (const region of want) {
     const views = (list.viewRegions[region] || []).filter(v => existsSync(join(dir, `${prefix}-${v}.png`)));
     if (!views.length) { console.log(`no shots  ${region}`); continue; }
@@ -117,27 +134,41 @@ async function regionGrids(ev) {
       const part = views.slice(p * COLS * ROWS, (p + 1) * COLS * ROWS), cols = Math.min(COLS, part.length), rows = Math.ceil(part.length / COLS);
       const items = [{ text: `${region}${views.length > COLS * ROWS ? ` (${p + 1})` : ''}: ${dir.split('/').slice(-2).join('/')}`, x: GAP, y: 8, font: 'bold 16px sans-serif', color: FG }];
       part.forEach((v, i) => items.push(...cellItems(join(dir, `${prefix}-${v}.png`), v, GAP + (i % COLS) * (CW + GAP), 34 + Math.floor(i / COLS) * (CH + LAB + GAP), CW, CH)));
-      await writePng(ev, { width: GAP + cols * (CW + GAP), height: 34 + rows * (CH + LAB + GAP), bg: BG, items }, join(out, `${slug(region)}${p ? `-${p + 1}` : ''}.png`));
-      console.log(`grid     ${region}${p ? ` (${p + 1})` : ''}: ${part.length} views`);
+      const file = `${slug(region)}${p ? `-${p + 1}` : ''}.png`;
+      await writePng(ev, { width: GAP + cols * (CW + GAP), height: 34 + rows * (CH + LAB + GAP), bg: BG, items }, join(out, file));
+      made.push(file);
     }
   }
-  console.log(`region grids in ${out}`);
+  console.log(`region grids in ${out}: ${made.join(' ')}`);
 }
 
 async function beforeAfterGrids(ev) {
   const [beforeDir, afterDir] = pos.slice(2);
   if (!beforeDir || !afterDir || !regions) throw new Error('grid ba needs <beforeDir> <afterDir> --regions=a,b');
   const prefix = flags.prefix || 'r', solidPrefix = flags.solid || 's', out = resolve(flags.out || join(afterDir, 'grid'));
-  const CW = 380, CH = Math.round(380 * 820 / 1100), GAP = 10, LAB = 24, PER_ROW = 2, MAXROWS = 3;
+  const CW = flags.small ? SMALL_CELL : 380, CH = Math.round(CW * 820 / 1100), GAP = 10, LAB = 24, PER_ROW = 2, MAXROWS = 3;
+  const limit = flags.limit !== undefined ? Number(flags.limit) : DIFF_LIMIT, made = [];
+  const looks = v => [prefix, solidPrefix].filter(pre => existsSync(join(beforeDir, `${pre}-${v}.png`)) && existsSync(join(afterDir, `${pre}-${v}.png`)));
   for (const region of regions) {
     const names = flags.views ? flags.views.split(',') : (list.viewRegions[region] || []);
-    const views = names.filter(v => [beforeDir, afterDir].every(d => existsSync(join(d, `${prefix}-${v}.png`))));
+    let views = names.filter(v => [beforeDir, afterDir].every(d => existsSync(join(d, `${prefix}-${v}.png`))));
     if (!views.length) { console.log(`no views in both folders  ${region}`); continue; }
+    const shares = new Map();
+    if (flags.changed) {
+      for (const v of views) {
+        let most = 0;
+        for (const pre of looks(v)) most = Math.max(most, await ev(`window.__diff(${JSON.stringify(dataUrl(join(beforeDir, `${pre}-${v}.png`)))}, ${JSON.stringify(dataUrl(join(afterDir, `${pre}-${v}.png`)))})`));
+        shares.set(v, most);
+      }
+      const kept = views.filter(v => shares.get(v) > limit), left = views.filter(v => shares.get(v) <= limit);
+      console.log(`changed  ${region}: ${kept.length} of ${views.length} views${kept.length ? ` (${kept.map(v => `${v} ${shares.get(v).toFixed(2)}%`).join(', ')})` : ''}; left out, ${limit}% or less: ${left.map(v => `${v} ${shares.get(v).toFixed(3)}%`).join(', ') || 'none'}`);
+      views = kept;
+    }
     for (let p = 0; p * PER_ROW * MAXROWS < views.length; p++) {
       const part = views.slice(p * PER_ROW * MAXROWS, (p + 1) * PER_ROW * MAXROWS), rows = Math.ceil(part.length / PER_ROW);
-      const BLOCK_W = 2 * CW + GAP, items = [{ text: `${region}: before (left) | after (right); see-through above, solid below`, x: GAP, y: 8, font: 'bold 16px sans-serif', color: FG }];
+      const BLOCK_W = 2 * CW + GAP, items = [{ text: `${region}: before | after, see-through over solid${flags.changed ? ', changed only' : ''}`, x: GAP, y: 8, font: 'bold 16px sans-serif', color: FG }];
       let blockH = 0;
-      const cells = part.map(v => { const ps = [prefix, solidPrefix].filter(pre => existsSync(join(beforeDir, `${pre}-${v}.png`)) && existsSync(join(afterDir, `${pre}-${v}.png`))); blockH = Math.max(blockH, ps.length * (CH + 4) + LAB); return [v, ps]; });
+      const cells = part.map(v => { const ps = looks(v); blockH = Math.max(blockH, ps.length * (CH + 4) + LAB); return [v, ps]; });
       cells.forEach(([v, ps], i) => {
         const bx = GAP + (i % PER_ROW) * (BLOCK_W + 2 * GAP), by = 34 + Math.floor(i / PER_ROW) * (blockH + GAP);
         ps.forEach((pre, r) => {
@@ -145,12 +176,13 @@ async function beforeAfterGrids(ev) {
         });
         items.push({ text: `${v}  (before | after)`, x: bx + 4, y: by + ps.length * (CH + 4), font: SMALL, color: FG });
       });
-      const width = GAP + Math.min(PER_ROW, part.length) * (BLOCK_W + 2 * GAP), height = 34 + rows * (blockH + GAP);
-      await writePng(ev, { width, height, bg: BG, items }, join(out, `ba-${slug(region)}${p ? `-${p + 1}` : ''}.png`));
-      console.log(`ba grid  ${region}${p ? ` (${p + 1})` : ''}: ${part.length} views`);
+      const width = Math.max(640, GAP + Math.min(PER_ROW, part.length) * (BLOCK_W + 2 * GAP)), height = 34 + rows * (blockH + GAP);
+      const file = `ba-${slug(region)}${p ? `-${p + 1}` : ''}.png`;
+      await writePng(ev, { width, height, bg: BG, items }, join(out, file));
+      made.push(`${file} (${width}x${height})`);
     }
   }
-  console.log(`before/after grids in ${out}`);
+  console.log(`before/after grids in ${out}: ${made.join(' ') || 'none (no view changed)'}`);
 }
 
 // --regions=a,b as the list's names; a wrong one stops the run here, before the lock is taken and Chrome is opened

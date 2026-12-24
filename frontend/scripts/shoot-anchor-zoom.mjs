@@ -6,7 +6,8 @@
 // The page runs on virtual time (a frame every `everyMs`, default 150, of page time however slow the software renderer is).
 import { spawn } from 'node:child_process';
 import { holdHeavyLock } from './heavy.mjs';
-import { explorerUrl } from './explorer-url.mjs';
+import { explorerUrl, detailMode } from './explorer-url.mjs';
+process.env.EXPLORER_URL_QUIET = '1';   // the last line says which budget
 await holdHeavyLock(); // one heavy job at a time (scripts/heavy.mjs)
 import { mkdirSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -56,6 +57,6 @@ await sleep(2500); await shot('90-arrived');
 // the child at the parent's scale (its widest view, time 0): the same vesicle, microtubule and filaments as the first picture
 await ev(`window.__explorer.pause(); window.__explorer.setTime(0); window.__explorer.setCamera([${(CHILD_DIR[0] * WIDE).toFixed(2)}, ${(CHILD_DIR[1] * WIDE).toFixed(2)}, ${(CHILD_DIR[2] * WIDE).toFixed(2)}], [0, 0, 0]); 1`);
 await sleep(3500); await shot('91-child-wide');
-console.log('done', out);
+console.log('done', out, `(detail ${detailMode})`);
 chrome.kill();
 process.exit(0);
