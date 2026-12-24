@@ -3603,5 +3603,46 @@
     "url": "https://doi.org/10.1177/00187208211019157",
     "verified": "2026-12-23",
     "note": "Crossref checked 2026-12-23 (title, authors, journal, volume, issue 3, pages, online 2 June 2021). Full text read (PMC11061802). Used: Table 7, the men of ANSUR II (n 4082): chest circumference 1059 mm (SD 87), waist circumference at the navel 941 mm (SD 112); the same table gives stature 1756, bideltoid breadth 510 and crotch height 846, the figures of gordon-2014 in this repo. Table 1 (three male manikins, caliper and tape: chest breadth x depth and circumference 332 x 238 and 978, 341 x 271 and 1045, 374 x 293 and 1122 mm) as a check that a chest of 1059 mm is about 34 to 35 cm wide where the arms do not press on it."
+  },
+  "beer-2001": {
+    "id": "beer-2001",
+    "type": "article",
+    "authors": [
+      "Beer GM",
+      "Budi S",
+      "Seifert B",
+      "Morgenthaler W",
+      "Infanger M",
+      "Meyer VE"
+    ],
+    "title": "Configuration and Localization of the Nipple-Areola Complex in Men",
+    "container": "Plastic and Reconstructive Surgery",
+    "year": 2001,
+    "volume": "108",
+    "pages": "1947-1952",
+    "doi": "10.1097/00006534-200112000-00015",
+    "url": "https://doi.org/10.1097/00006534-200112000-00015",
+    "verified": "2026-12-24",
+    "note": "PubMed 11743381, abstract: 100 healthy men aged 20 to 36; the nipple-areola complex was oval in 91 (mean 27 mm across by 20 mm high) and round in 7 (23 mm)."
+  },
+  "li-2025": {
+    "id": "li-2025",
+    "type": "article",
+    "authors": [
+      "Li G",
+      "Sun Z",
+      "Li Z",
+      "Cheng H",
+      "Liu M"
+    ],
+    "title": "Investigation and analysis of hand characteristics of Chinese Han youth in Shandong province: A cross-sectional study",
+    "container": "Medicine",
+    "year": 2025,
+    "volume": "104",
+    "pages": "e43189",
+    "doi": "10.1097/md.0000000000043189",
+    "url": "https://doi.org/10.1097/md.0000000000043189",
+    "verified": "2026-12-24",
+    "note": "Table 4, 320 men, left hand, nail width by length: index 1.00 by 1.22 cm, middle 1.03 by 1.18, ring 0.96 by 1.16. No figure for the thumb, the little finger or the toes."
   }
 }

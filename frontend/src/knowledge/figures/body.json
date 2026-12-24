@@ -640,6 +640,70 @@
    "unit": "cm",
    "source": "xiang-2019",
    "where": "Table 1, men (n = 52): 119.5 +- 4.7 mm"
+  },
+  {
+   "id": "areolaWidth",
+   "name": "Areola width (the nipple-areola complex across)",
+   "value": 2.7,
+   "unit": "cm",
+   "source": "beer-2001",
+   "where": "abstract: oval in 91 of 100 men, mean horizontal diameter 27 mm"
+  },
+  {
+   "id": "areolaHeight",
+   "name": "Areola height",
+   "value": 2.0,
+   "unit": "cm",
+   "source": "beer-2001",
+   "where": "abstract: oval in 91 of 100 men, mean vertical diameter 20 mm"
+  },
+  {
+   "id": "nailWidthIndex",
+   "name": "Fingernail width, index finger",
+   "value": 1.0,
+   "unit": "cm",
+   "source": "li-2025",
+   "where": "Table 4, 320 men, left hand"
+  },
+  {
+   "id": "nailLengthIndex",
+   "name": "Fingernail length, index finger",
+   "value": 1.22,
+   "unit": "cm",
+   "source": "li-2025",
+   "where": "Table 4, 320 men, left hand"
+  },
+  {
+   "id": "nailWidthMiddle",
+   "name": "Fingernail width, middle finger",
+   "value": 1.03,
+   "unit": "cm",
+   "source": "li-2025",
+   "where": "Table 4, 320 men, left hand"
+  },
+  {
+   "id": "nailLengthMiddle",
+   "name": "Fingernail length, middle finger",
+   "value": 1.18,
+   "unit": "cm",
+   "source": "li-2025",
+   "where": "Table 4, 320 men, left hand"
+  },
+  {
+   "id": "nailWidthRing",
+   "name": "Fingernail width, ring finger",
+   "value": 0.96,
+   "unit": "cm",
+   "source": "li-2025",
+   "where": "Table 4, 320 men, left hand"
+  },
+  {
+   "id": "nailLengthRing",
+   "name": "Fingernail length, ring finger",
+   "value": 1.16,
+   "unit": "cm",
+   "source": "li-2025",
+   "where": "Table 4, 320 men, left hand"
   }
  ],
  "noSource": [

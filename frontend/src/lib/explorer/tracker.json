@@ -534,8 +534,8 @@
       "title": "The skin's own colours (6s50)",
       "plan": "plans/whole-body/6s50-skin-colours.md",
       "summary": "The body is one flat colour from the neck down. Give it areolae and nails at their measured sizes, redder knuckles, elbows and knees, paler inner arms and pinker palms. The skin stays see-through.",
-      "step": "building",
-      "activity": "A builder is painting the areolae, the nails and the redder joints",
+      "step": "merged",
+      "activity": "Areolae and nails at their measured sizes, redder joints, paler inner arms",
       "updated": "24 Dec 2026"
     }
   ],

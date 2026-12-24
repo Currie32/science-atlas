@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { bodyFrame, bodySd, trunkSd, legSd, headFrame, brainAnchor, FIG, BRAIN_UNITS, BRAIN_CM_PER_UNIT, coveringAt, headRadius, HEAD_SH, SH_L, SIDE_AT, EAR_C, earLocal, earSd, EYE, EYE_OPEN } from './body.js';
+import { bodyFrame, bodySd, trunkSd, legSd, headFrame, brainAnchor, FIG, BRAIN_UNITS, BRAIN_CM_PER_UNIT, coveringAt, headRadius, HEAD_SH, SH_L, SIDE_AT, EAR_C, earLocal, earSd, EYE, EYE_OPEN, skinColours } from './body.js';
 import { eyeGeometry } from './eye.js';
 import { brainGeometry, HEMI_CM_PER_UNIT, CEREBELLUM_AT } from './brain.js';
 import BODY from '../../../knowledge/figures/body.json';
@@ -1431,4 +1431,57 @@ describe('6s35: the back of the head and the nape in profile (the midline, z = 0
     expect(b - a, 'not shorter than the covered brain less 0.3').toBeGreaterThan(needs - 0.3);
     expect(top - F.stature).toBeGreaterThan(-0.1); expect(top - F.stature).toBeLessThan(0.3);
   }, 60000);
+});
+
+describe('the skin\'s own colours (6s50): where the areolae, the nails and the patches are', () => {
+  const sc = skinColours(frame), digits = ['index', 'middle', 'ring', 'little', 'thumb'];
+  const at = (p, d, t) => [p[0] + d[0] * t, p[1] + d[1] * t, p[2] + d[2] * t];
+  const skinAt = (p, n) => { for (let t = -1; t < 1; t += 0.02) if (sd(...at(p, n, t)) >= 0) return t; return 9; };   // the skin along n, from p
+  it('the areola is on the skin, within 0.3 cm of the top of the nipple\'s bump, with beer-2001\'s sizes (27 by 20 mm)', () => {
+    const [x, y, z, nx, ny, nz, ha, hu] = sc.areola;
+    expect(Math.abs(skinAt([x, y, z], [nx, ny, nz]))).toBeLessThan(0.1);
+    expect([ha, hu]).toEqual([1.35, 1.0]); expect([2 * ha, 2 * hu]).toEqual([F.areolaWidth, F.areolaHeight]);
+    // the bump's top: where the front stands furthest out of the line between the skin 1.8 cm each side (across and down)
+    const front = (yy, zz) => { let v = -6; while (sd(v - 0.05, yy, zz) < 0) v -= 0.05; let lo = v - 0.05, hi = v; for (let i = 0; i < 20; i++) { const m = (lo + hi) / 2; if (sd(m, yy, zz) < 0) hi = m; else lo = m; } return hi; };   // (straight out of the chest)
+    const top = (from, to, f) => { let best = 0, b = 1e9; for (let v = from; v <= to; v += 0.1) { const r = f(v); if (r < b) { b = r; best = v; } } return best; };
+    const tz = top(z - 2, z + 2, v => front(y, v) - (front(y, v - 1.8) + front(y, v + 1.8)) / 2);
+    const ty = top(y - 2, y + 2, v => front(v, z) - (front(v - 1.8, z) + front(v + 1.8, z)) / 2);
+    console.log(`6s50: areola at y ${y} z ${z}; nipple bump top at y ${ty.toFixed(1)} z ${tz.toFixed(1)}`);
+    expect(Math.hypot(tz - z, ty - y)).toBeLessThan(0.3);
+  }, 60000);
+  it('ten nails: on the skin of the back of each digit (never the pad), the three sourced fingers at li-2025\'s sizes, the others in proportion', () => {
+    const H = frame.pieces.hand, chains = [...H.fingers.map(f => f.ch), H.thumb];
+    expect(sc.nails.hand.length).toBe(5); expect(sc.nails.foot.length).toBe(5);
+    sc.nails.hand.forEach((r, i) => {
+      const p = r.slice(0, 3), d = r.slice(3, 6), n = r.slice(6, 9), [hl, hw] = r.slice(9);
+      expect(Math.abs(skinAt(p, n)), digits[i]).toBeLessThan(0.06);
+      expect(sd(...at(p, n, -0.4)), digits[i]).toBeLessThan(0);   // inside below it
+      // the back, not the pad: n points against the digit's pad direction
+      const m = chains[i].seg[chains[i].seg.length - 1].m, mm = [m[1], m[0] * H.u[1] + m[2] * H.w[1], m[0] * H.u[2] + m[2] * H.w[2]];
+      expect(n[0] * mm[0] + n[1] * mm[1] + n[2] * mm[2], digits[i]).toBeLessThan(-0.95);
+      expect(Math.abs(d[0] * n[0] + d[1] * n[1] + d[2] * n[2]), digits[i]).toBeLessThan(0.05);
+      // the free edge is still on the digit
+      expect(sd(...at(at(p, d, hl * 0.9), n, -0.3)), digits[i]).toBeLessThan(0.05);
+      expect(2 * hl, digits[i]).toBeGreaterThan(0.8); expect(2 * hl, digits[i]).toBeLessThan(1.7); expect(2 * hw, digits[i]).toBeGreaterThan(0.7); expect(2 * hw, digits[i]).toBeLessThan(1.5);
+    });
+    for (const [i, name] of [[0, 'Index'], [1, 'Middle'], [2, 'Ring']]) {
+      expect(Math.abs(sc.nails.hand[i][9] - F['nailLength' + name] / 2)).toBeLessThan(0.0051); expect(Math.abs(sc.nails.hand[i][10] - F['nailWidth' + name] / 2)).toBeLessThan(0.0051);
+    }
+    expect(sc.nails.hand[3][10], 'the little finger\'s is narrower than the ring\'s').toBeLessThan(sc.nails.hand[2][10]);
+    sc.nails.foot.forEach((r, i) => {
+      const p = r.slice(0, 3), n = r.slice(6, 9);
+      expect(Math.abs(skinAt(p, n)), 'toe ' + i).toBeLessThan(0.06);
+      expect(n[1], 'on top of the toe ' + i).toBeGreaterThan(0.9);
+    });
+  }, 60000);
+  it('the patches lie on the skin (within 0.6 cm), the inner arm\'s face the trunk, the soles\' face down', () => {
+    for (const [g, list] of Object.entries(sc.patches)) for (const e of list) {
+      const [kind, x, y, z] = e, p = [x / 10, y / 10, z / 10];
+      expect([0, 1, 2, 3], g).toContain(kind);
+      expect(Math.abs(sd(...p)), `${g} ${e}`).toBeLessThan(0.6 + (kind === 1 ? 1.5 : 0));   // (the heel and the toes' patches are centred a little inside)
+      if (kind === 3) expect(e[7], 'toward the trunk').toBeLessThan(-0.9);
+      if (g === 'foot' && kind === 2) expect(e[6], 'down').toBe(-1);
+    }
+    expect(sc.patches.hand.filter(e => e[0] === 0).length).toBe(4 * 3 + 2);   // three joints a finger, two the thumb
+  });
 });
