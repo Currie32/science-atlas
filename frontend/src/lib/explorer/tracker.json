@@ -100,6 +100,14 @@
   ],
   "queue": [
     {
+      "id": "perf-1",
+      "parent": "first-load",
+      "area": "platform",
+      "title": "Measure the start and find what blocks it",
+      "summary": "A script that times the first load at a phone and a laptop setting, and a processor profile that names what runs in the 14 s before the body is asked for. The next steps follow from it.",
+      "plan": "plans/performance/perf-1-measure-start.md"
+    },
+    {
       "id": "first-load",
       "area": "platform",
       "title": "The first body level opens fast",
