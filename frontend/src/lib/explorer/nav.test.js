@@ -128,6 +128,24 @@ describe('soft bounds', () => {
     expect(NAV.overshoot(V(3, 0, 0.5), box).x).toBeCloseTo(-2, 12);
     expect(NAV.overshoot(V(0.5, 0.5, 0.5), box).length()).toBe(0);
   });
+  it('the spring comes to rest: an overshoot under the floating-point scale moves nothing (step perf-2)', () => {
+    // the measured case (the brain on a phone): z 38.00000000000001 with a max of 38; the spring's step was under one ulp of 38
+    const box = { min: V(-22, -17, 0), max: V(22, 17, 38) };
+    box.radius = box.min.distanceTo(box.max) / 2;   // as engine/freecam.js builds it
+    const p = V(0, 0, 38.00000000000001);
+    expect(NAV.overshoot(p, box).lengthSq()).toBeGreaterThan(0);
+    expect(NAV.boundsSpring(p, box, 1 / 60)).toBeNull();
+    expect(NAV.boundsSpring(V(0, 0, 38.001), box, 1 / 60).z).toBeLessThan(0);
+    const sph = { center: V(0, 0, 0), radius: 34 };
+    expect(NAV.boundsSpring(V(34.00000000000001, 0, 0), sph, 1 / 60)).toBeNull();
+    expect(NAV.boundsSpring(V(34.001, 0, 0), sph, 1 / 60).x).toBeLessThan(0);
+    // and from well outside it arrives, frame by frame, and stops
+    const q = V(0, 0, 50);
+    let frames = 0, back;
+    while ((back = NAV.boundsSpring(q, box, 1 / 60)) && frames < 1000) { q.add(back); frames++; }
+    expect(frames).toBeLessThan(600);   // 10 s at 60 frames a second
+    expect(q.z - 38).toBeLessThanOrEqual(NAV.OVER_SLACK * box.radius);
+  });
   it('the spring returns about 95% in a second, never overshooting', () => {
     const sph = { center: V(0, 0, 0), radius: 10 };
     let p = V(40, 0, 0);
