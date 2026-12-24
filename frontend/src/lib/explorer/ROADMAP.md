@@ -1,12 +1,6 @@
 # Body Explorer roadmap
 
-The big picture for the explorer at `/` of the Science Atlas site: what is live, what is being built, what comes next and what is still undecided. How things are
-built lives in `SPEC.md`; detailed plans for each piece of work live in `plans/`. Keep this file short and current: update it when a piece
-ships, starts or changes priority.
-
-Last updated: 1 December 2026.
-
-Developer docs (adding a level, checks, workflow, scales, realism, decisions) are indexed in `docs/README.md`.
+The big picture for the explorer at `/` of the Science Atlas site: the goal and the rules that do not change. What is in progress, up next and finished is on the progress page, https://science-atlas-32.web.app/tracker/ (from `tracker.json`); the live places are in `docs/PLACES.md`; decisions in `docs/DECISIONS.md`; how things are built in `SPEC.md`; detailed plans in `plans/`. Keep this file short and current (what ships or starts is recorded on the progress page). The roadmap as it stood on 1 December 2026 (live list, next, body-part order, later ideas) is in `docs/archive/ROADMAP.md`.
 
 ## Goal
 
@@ -29,136 +23,26 @@ Education first, research later. In the long run it becomes its own open project
   lookup. Uncertainty is stated, never hidden.
 - **Plain words.** Every technical term explained the first time it appears.
 
-## Current focus (30 November 2026): free exploration of the healthy body
+## The owner's direction
 
-The owner: "I really like the ability to freely explore the body and see how things work at all levels. I want to focus on this for now,
-then later, add in the disease states." All four of these matter:
+- The owner (30 November 2026): "I really like the ability to freely explore the body and see how things work at all levels. I want to focus on this for now,
+  then later, add in the disease states." All four of these matter (plan: `plans/PLAN-free-exploration.md`):
+  1. **Zoom into anything:** every structure you see can be zoomed into (any neuron, any mitochondrion, any nucleus, any nucleosome), not just one chosen spot per level.
+  2. **Fly around freely:** move the camera anywhere inside a level (through the cell, along the axon), not only orbit a fixed centre.
+  3. **See it working, always:** healthy processes run live wherever you are; the guided steps become optional tours.
+  4. **Cover more of the body:** a whole-body top level and more organs and cells to wander to.
+- Levels change only when you press a button (owner, 8 December 2026; step `free-exploration/m1-levels-by-button.md`); in the long run there should be no edges except the body's own surface: every level continues across the whole body (`PLAN-free-exploration.md`, "Owner decisions (8 December 2026)").
+- Agreed order of body parts and kits: `docs/DECISIONS.md`, the entries of 29 November 2026 (healthy function first, disease layers later).
+- Disease layers are paused: the existing Alzheimer's layers stay, but new work adds none until the owner asks.
 
-1. **Zoom into anything:** every structure you see can be zoomed into (any neuron, any mitochondrion, any nucleus, any nucleosome), not
-   just one chosen spot per level.
-2. **Fly around freely:** move the camera anywhere inside a level (through the cell, along the axon), not only orbit a fixed centre.
-3. **See it working, always:** healthy processes run live wherever you are; the guided steps become optional tours.
-4. **Cover more of the body:** a whole-body top level and more organs and cells to wander to.
+## Building organs and kits
 
-Progress: **Phase 2 (free camera) is built on branch `free-camera`**, the default with `?nav=orbit` as the fallback (SPEC.md "Free camera"): left drag orbits round the point under the cursor, the wheel dollies toward it, WASD and Q/E fly, double-click frames a part, and nearing a child place shows a ring and a chip and changes level (a setting turns that off). Still to do from the plan: explore mode and tours (phase 3), any instance of a child (phases 4 and 5), the whole-body root (phase 6).
-
-Progress: item 3 is in the `explore-tours` branch (explore mode is the default, "Take the tour" opens the guided steps; see `SPEC.md`, "Explore mode and tours"); items 1, 2 and 4 are not yet merged.
-
-Owner, 8 December 2026: levels change only when you press a button (step `free-exploration/m1-levels-by-button.md`); and in the long run there should be no edges except the body's own surface: every level continues across the whole body, so you can explore all of it at whatever level you are at (`PLAN-free-exploration.md`, "Owner decisions (8 December 2026)").
-
-Disease layers are paused: the existing Alzheimer's layers stay, but new work adds none until the owner asks. Plan:
-`plans/PLAN-free-exploration.md`.
-
-## Live
-
-| Level | Place id | Notes |
-|---|---|---|
-| Brain | `brain` | |
-| Hippocampus | `hippocampus` | baked level package |
-| CA1 neurons | `neurons` | |
-| A whole neuron | `neuron` | grown CA1 pyramidal cell; Realistic / Stained looks |
-| Dendrite | `dendrite` | |
-| Synapse | `synapse` | 12-step timeline; Healthy / Alzheimer's / side by side |
-| AMPA receptor | `ampa` | |
-| Action potential | `actionPotential` | tested Hodgkin–Huxley model |
-| Cell membrane | `membrane` | |
-| Inside a neuron | `neuronCell` | cut-open cell body; Nissl sheets, fenestrated Golgi, crowded cytoplasm, mitochondria with cristae |
-| Transport on a microtubule | `transport` | kinesin and dynein at true size; tau in the Alzheimer's layer |
-| Inside a mitochondrion | `mitochondrion` | cristae, respiratory chain, ATP synthase, mtDNA; Alzheimer's layer |
-| Inside the nucleus | `nucleus` | envelope and pores, lamina, chromosome territories, thin-section chromatin, nucleolus; Alzheimer's layer |
-| Chromatin | `chromatin` | the 10 nm fibre filling the view, clutches, cohesin loops with CTCF, a promoter with RNA polymerase II |
-| The nucleosome | `nucleosome` | histone octamer, 147 bp wrapped 1.65 turns, tails and marks, breathing; the +1 nucleosome beside the promoter |
-| DNA | `dna` | atom-by-atom B-DNA from the nucleosome's free DNA |
-
-## Recently finished
-
-The nucleus → DNA chain went live on 1 December 2026 (plan: `plans/PLAN-nucleus-to-dna.md`). Known gaps: the chromatin chain takes 25 to 35 s
-to generate (too slow for tests under load and for on-demand generation; speed it up or cache it); nucleosome neighbours' discs can block the
-default view; the wrapped DNA backbone is squeezed (path 0.298 nm per base pair against 0.34, stated in SPEC); zoom flights checked only at
-start and end frames.
-
-## Next
-
-1. **Finish the nucleus → DNA chain:** chromatin level, nucleosome cleanup, a review of the whole chain, then deploy.
-2. **Realism backlog for live levels:**
-   - mitochondria: still too clean compared with tomograms (flat crista lumen, no membrane leaflets, lumpy ATP synthase heads);
-   - uncut mitochondria in the cell: still capsule-like;
-   - the zoom transitions have never been seen mid-flight in automated screenshots, so check them by eye.
-3. **Side branch: the nuclear pore complex** (`npc`, a child of the nucleus level), and, if sourced, Alzheimer's layers further down the
-   chain.
-
-## Body parts to add next (agreed order, 29 November 2026; healthy function first, disease layers later)
-
-Each new part also exercises the kit plan in "Later": cells come from the cell, organelle and molecular kit; organs are built directly;
-the organ toolbox is extracted once the first few exist.
-
-1. **The brain's other cells: glia and the smallest blood vessels.** These are the first users of the cell and organelle kit, and they
-   complete the Alzheimer's story across every level.
-   - **Glia:** astrocytes (wrapped round synapses and vessels), microglia (the brain's immune cells), oligodendrocytes with myelin round
-     the axon and the nodes of Ranvier (linked to the action potential level).
-   - **A brain capillary** with the blood-brain barrier.
-   - **Alzheimer's layers:** amyloid plaques ringed by microglia, tau tangles through the whole neuron, reactive astrocytes, leaky vessels.
-2. **The heart, from the organ to the motor molecule.** This is the first new organ built directly, and the slice the body platform
-   agreed first.
-   - **The chain:** heart (chambers, valves), then the heart wall (muscle layers, fibre directions), then a cardiomyocyte (full of
-     mitochondria), then the sarcomere, then actin and myosin.
-   - **Motion from the physiology engine:** the Rust engine's tested heart cell models (`science/`), the first motion that is not scripted.
-   - **Reuse:** the filament and motor work from the transport level.
-   - **Disease links:** high blood pressure and heart failure on the disease maps.
-3. **Blood vessels and blood, which link the organs.**
-   - **What it shows:** an artery wall (its layers, and atherosclerosis), a capillary, red blood cells and haemoglobin, white blood cells
-     and platelets.
-   - **The organ toolbox:** extracted here from real uses (the heart, the brain capillary): tubes, branching trees, layered walls. It also
-     makes a coarse whole-body vessel tree possible.
-4. **The kidney.** The chain goes kidney, nephron, glomerulus, podocytes. It completes the blood-pressure story with the heart and vessels.
-5. **Later, as the toolbox matures:**
-   - lungs: the airway tree down to the alveoli, reusing branching;
-   - the gut wall: reusing layered walls;
-   - the liver lobule;
-   - skin;
-   - bone.
-
-## Later (ideas, roughly in order of value)
-
-- **Ask a question:** ask Claude about whatever you are looking at, answered from the current place and the knowledge graph, with sources.
-- **Free exploration:** move and fly freely inside a level, not only along the guided steps.
-- **A cell, organelle and molecular kit (do this one first).** Extract it from the generators we already have (`kit/mitochondrion.js`,
-  `kit/nucleus.js`, `kit/dna.js`, `kit/nucleosome.js`, `kit/chromatin.js`, `kit/pyramidal.js`, `kit/nissl.js`, `kit/golgi.js`):
-  - one parameterised cell generator plus a shared organelle library (mitochondrion, ER, Golgi, nucleus, lysosome, cytoskeleton);
-  - packing from sourced counts and sizes, in the style of cellPACK;
-  - molecules built from published geometry.
-
-  A new cell type then becomes mostly a sourced parameter file. Kits are best practice for things whose shape follows rules and repeats:
-  cells, organelles, molecules, branching trees and layered tissue.
-- **Organs: build directly, then extract a toolbox.** Whole organs (liver, heart, kidney, skull, the folds of the brain) have particular
-  shapes that rules alone render as generic. Don't build an organ kit up front:
-  - build the next one or two organs directly in code, each with a hand-authored overall shape made of sourced pieces, as the hippocampus is;
-  - then extract what they share into a toolbox: tubes and branching trees (vessels, airways, ducts), layered walls (gut, artery, skin),
-    lobes, surface detail and LODs.
-
-  The toolbox supplies the parts; each organ keeps its own authored shape. Use it to build a coarse whole body with every organ system,
-  then go deep where a story needs it. If organ shapes ever need more fidelity, the only licence-free route is meshes we build ourselves
-  from public-domain (CC0) scan data, and that is the user's call.
+- **Organs:** build directly, then extract a toolbox. Don't build an organ kit up front: build the next one or two organs directly in code, each with a hand-authored overall shape made of sourced pieces, then extract what they share (the toolbox supplies the parts; each organ keeps its own authored shape). If organ shapes ever need more fidelity, the only licence-free route is meshes we build ourselves from public-domain (CC0) scan data, and that is the user's call.
 - **Rules for every kit:**
   - Extract shared code once two or three real uses exist, never as a speculative framework.
   - Natural variation (seeded) and sources are part of every kit's contract, so kit-built things never all look the same.
   - Every kit provides LODs that coincide, so zooms stay consistent.
-- **Levels as data:** steps, labels and framing in data files that are checked automatically, so new levels are faster to write and review.
-- **Journeys:** guided stories across levels and diseases (Alzheimer's first, then heart failure and diabetes), linked to the disease maps
-  in the atlas.
-- **Merge with the atlas** at `/science`, and move to its own repo and site.
-
-## Open decisions
-
-- Which "Later" item comes after the nucleus → DNA chain. Agreed direction (29 November 2026): the cell, organelle and molecular kit
-  first; organs built directly, with their toolbox extracted afterwards.
-- When to move to its own repo and site.
 
 ## Way of working
 
-- Plan first (in `plans/`); Sonnet subagents build each piece in their own git worktree and branch, in parallel when the pieces don't
-  touch the same files.
-- Every piece is reviewed by looking at its screenshots, then merged into `main`.
-- Each finished, checked piece is deployed to https://science-atlas-32.web.app (`firebase deploy --only hosting`, standing OK from the owner). The checks are tests, lint, build, label pins
-  and the browser label checker at 1440x900 and 1100x820.
-- The roadmap tracker page reads `tracker.json`: update it in the same commit as the work (`docs/WORKFLOW.md`, Tracker); `npm run tracker:sync` before each deploy.
+`CLAUDE.md` and `docs/WORKFLOW.md`: plan first (in `plans/`); Sonnet subagents build each piece in their own git worktree and branch, in parallel when the pieces don't touch the same files; every piece is reviewed by looking at its screenshots, then merged into `main`; deploy by pushing `main`; update `tracker.json` in the same commit as the work.

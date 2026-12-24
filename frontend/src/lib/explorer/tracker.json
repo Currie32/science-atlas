@@ -75,8 +75,8 @@
       "title": "Short guides, the history in an archive",
       "plan": "plans/context/ctx-2-short-docs.md",
       "summary": "A run reads about 45,000 tokens of guides at the start, much of it old history. Halve it, and lose no rule.",
-      "step": "building",
-      "activity": "A builder shortens the guides and moves the history to archive files; no rule is dropped.",
+      "step": "merged",
+      "activity": "Merged: the guides read at the start of a run are under a third of what they were; the history is in archive files.",
       "updated": "24 Dec 2026"
     },
     {

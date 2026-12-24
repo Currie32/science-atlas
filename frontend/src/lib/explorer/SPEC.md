@@ -2,6 +2,8 @@
 
 A zoomable 3D body, "Google Maps for the body". You fly from the whole organ down to molecules. At every level you can rotate, zoom, click a part to find out what it is, and watch the mechanisms move, with pause and step controls.
 
+Read this file by section, not whole (`docs/README.md`, "What to read, by kind of step").
+
 The explorer is the main page (`/`) of the Science Atlas site. The Living Body Atlas (`/science`, `public/body-atlas/index.html`) stays in daves-world as the index of disease maps and body pages. The explorer is where things are seen.
 
 ## Principles

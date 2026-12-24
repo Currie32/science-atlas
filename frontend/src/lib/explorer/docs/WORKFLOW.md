@@ -143,7 +143,7 @@ Details and the other gotchas are in [CHECKS.md](CHECKS.md).
 
 Launch steps with `subagent_type: explorer-step` (`.claude/agents/explorer-step.md`, model Sonnet 5.6, `claude-sonnet-5-6`). Its prompt already holds every rule below, so the brief only needs the step plan path, the worktree and the port. The hooks in `.claude/settings.json` back the rules up: `scripts/hooks/guard-bash.mjs` refuses `git add -A` / `git add .`, a bare `git stash`, `npm install`, writes to `/tmp` (the harness scratchpad under `/tmp/claude-*` is allowed), killing ports 5173, 5198 and 5203, and a background command that is only `sleep`; `scripts/hooks/session-start.mjs` prints worktrees, ports, load, Chrome, the heavy lock and the newest handoff at session start; `scripts/hooks/handoff-reminder.py` (hosted only) says when the context passes 250 k tokens. For another agent type, copy these rules into the brief:
 
-- Read first: `SPEC.md` (Principles, "Consistent across levels", "Level packages", "How to migrate a level", Labels), the most recent plan, the model level's package, `KNOWLEDGE.md`, `sources.json`, and the docs in this folder.
+- Read first: the step plan, then what [README.md](README.md), "What to read, by kind of step", names for this step, by section (never `SPEC.md` or `sources.json` whole).
 - Work only in your worktree; use only your port; do not touch the main checkout, other worktrees or other ports; do not deploy; do not merge.
 - Never `npm install`. Nothing in `/tmp`.
 - Heavy jobs go through the lock (`npm run heavy -- <command>`); run only your own test files, not the full suite.
