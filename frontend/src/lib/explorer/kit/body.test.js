@@ -770,6 +770,36 @@ describe('body outline: the torso of step 6s4 (surface anatomy; 6s25: of an aver
     for (const z of [5, 7, 9, 11, 13]) { let m = 0, at = 0; for (let y = 118; y <= 130.0001; y += 0.5) { const d = dip(y, z); if (d > m) { m = d; at = y; } } expect(m, `a dent of ${m.toFixed(2)} cm at z ${z}, y ${at}`).toBeLessThan(0.45); }
     for (const z of [11, 12, 13]) { let m = 0, at = 0; for (let y = 113; y <= 123.0001; y += 0.5) { const d = dip(y, z); if (d > m) { m = d; at = y; } } expect(m, `a slip of ${m.toFixed(2)} cm at z ${z}, y ${at}`).toBeLessThan(0.45); }
   }, 60000);
+  // 6s49: the chest runs into the arm. The front is x (negative forward); the line is straight from the chest (z 9 at y 138, z 12 lower down) to the arm's fullest point (z 21 or 22).
+  it('6s49: no groove between the chest and the arm: at y 134 to 138 the front lies at most 1.2 cm under the straight line from the chest to the arm\'s front (before: 1.76, 1.81, 2.54, 3.62 and 5.17 cm at y 138 to 134)', () => {
+    const report = [];
+    for (const y of [138, 137, 136, 135, 134]) {
+      const z0 = y >= 138 ? 9 : 12, x0 = -depthAt(y, z0), za = depthAt(y, 22) > depthAt(y, 21) ? 22 : 21, xa = -depthAt(y, za);
+      let under = -Infinity, at = 0;
+      for (let z = z0 + 0.5; z < za; z += 0.25) { const u = -depthAt(y, z) - (x0 + (xa - x0) * (z - z0) / (za - z0)); if (u > under) { under = u; at = z; } }
+      report.push(`y ${y}: ${under.toFixed(2)} at z ${at}`);
+      expect(under, `y ${y}: ${under.toFixed(2)} cm under the line at z ${at}`).toBeLessThan(1.2);
+    }
+    console.log('6s49: under the line from the chest to the arm: ' + report.join('; '));
+  }, 60000);
+  it('6s49: the nipple lies 11.8 cm (within 0.3) from the midline along the skin at its own height (chestHeight): beer-2001, A = 2.4 cm + 0.09 x the chest\'s girth of 104.7 cm (before: 9.95 cm)', () => {
+    const h = F.chestHeight, x = z => -depthAt(h, z);
+    // the nipple is the most prominent bump of the vertical profile (the mean of the front 1.6 cm above and below, behind the point) along z 7 to 14
+    const v = []; for (let z = 7; z <= 14.0001; z += 0.1) v.push([z, (-depthAt(h + 1.6, z) - depthAt(h - 1.6, z)) / 2 - x(z)]);
+    let zn = 0, best = 0;
+    for (let i = 1; i + 1 < v.length; i++) {
+      if (!(v[i][1] >= v[i - 1][1] && v[i][1] > v[i + 1][1])) continue;
+      let l = v[i][1], r = v[i][1];
+      for (let j = i - 1; j >= 0 && v[j][1] <= v[i][1]; j--) l = Math.min(l, v[j][1]);
+      for (let j = i + 1; j < v.length && v[j][1] <= v[i][1]; j++) r = Math.min(r, v[j][1]);
+      const prominence = v[i][1] - Math.max(l, r);
+      if (prominence > best) { best = prominence; zn = v[i][0]; }
+    }
+    let arc = 0, px = x(0), pz = 0;
+    for (let z = 0.1; pz < zn - 1e-9; z += 0.1) { const zz = Math.min(z, zn), xx = x(zz); arc += Math.hypot(xx - px, zz - pz); px = xx; pz = zz; }
+    console.log(`6s49: the nipple at z ${zn.toFixed(2)} (bump ${best.toFixed(3)}), ${arc.toFixed(2)} cm from the midline along the skin`);
+    expect(Math.abs(arc - 11.8), `the nipple is ${arc.toFixed(2)} cm from the midline along the skin`).toBeLessThan(0.3);
+  }, 60000);
   // 6s48: the chest from the side is a long gentle curve, not a cone. The outline is the frontmost (and rearmost) skin over z 0 to 14, every 1 cm in z (the plan's measure).
   const outline = (y, dir) => {   // dir -1: the front (the least x), +1: the back (the greatest x)
     let best = -Infinity;
