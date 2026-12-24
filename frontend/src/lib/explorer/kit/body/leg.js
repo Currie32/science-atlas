@@ -34,7 +34,7 @@ export const LEG_ROWS = [
   // 6s13: the leg's lowest rows are not a pipe that runs on to y 2 inside the foot: the back stays in line with the Achilles, and from y 11 down the front runs forward and down (the front of the shin
   // curving into the instep in one long concave sweep); under y 7 these rows are inside the foot
   [26, 2.921, 7.4, 11.988, -4.007, 4.965, 2.2], [23, 3.402, 7.35, 11.492, -3.917, 4.155, 2.2], [20, 3.716, 7.3, 11.14, -3.991, 3.535, 2.2], [17, 3.852, 7.25, 10.889, -4.1, 3.3, 2.2], [14, 3.896, 7.2, 10.657, -4, 3.2, 2.2],
-  [11, 4.095, 7.2, 10.404, -4.4, 3, 2.2], [8.5, 4.05, 7.2, 10.4, -5.0, 3.1, 2.2], [6.5, 3.6, 7.1, 10.8, -6.4, 3.4, 2.2], [5, 3.4, 7.1, 10.9, -7.0, 3.6, 2.2], [2, 3.5, 7.1, 10.7, -7.0, 3.0, 2.2],
+  [11, 4.095, 7.2, 10.404, -4.4, 3, 2.2], [8.5, 3.9, 7.2, 10.55, -5.0, 3.1, 2.2], [6.5, 3.6, 7.1, 10.8, -6.4, 3.4, 2.2], [5, 3.4, 7.1, 10.9, -7.0, 3.6, 2.2], [2, 3.5, 7.1, 10.7, -7.0, 3.0, 2.2],
 ];
 export const LEG_Y_TOP = 103, LEG_Y_END = 2;
 // ellipsoids [x, y, z, half sizes x, y, z, blend, tilt]: the tilt turns the long axis in the z-y plane (a positive angle moves its top toward +z, the outside) and in the
