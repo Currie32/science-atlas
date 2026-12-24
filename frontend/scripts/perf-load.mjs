@@ -8,7 +8,8 @@
 // which a real phone's graphics chip does not pay.
 // The times are from the start of the navigation: first picture (first contentful paint); script (the explorer's script loaded); asked (the
 // package's manifest asked for); package (data.bin loaded); frame (the second animation frame after the engine exists: the first drawn one);
-// turnable (the first moment after that frame with no block over 200 ms for 1 s, the engine answering).
+// turnable (the first moment after that frame with no block over 200 ms for 1 s, the engine answering; "-" when no such second comes
+// within 60 s of the frame). The page is opened with ?still (no ambient motion).
 // Takes the heavy-job lock (scripts/heavy.mjs). The full data goes to <checks>/perf-load/<tag>.json; a picture of run 1 beside it.
 import { spawn } from 'node:child_process';
 import { mkdtempSync, mkdirSync, existsSync, rmSync, writeFileSync } from 'node:fs';
@@ -21,7 +22,7 @@ export const PROFILES = {
   phone: { width: 412, height: 915, dpr: 2, mobile: true, touch: true, cpu: 4, mbit: 9, latency: 150 },
   laptop: { width: 1440, height: 900, dpr: 1, mobile: false, touch: false, cpu: 1, mbit: 50, latency: 20 },
 };
-export const BLOCK_MS = 200, QUIET_MS = 1000;
+export const BLOCK_MS = 200, QUIET_MS = 1000, SETTLE_MS = 60000;
 
 // ---------- pure parts ----------
 export function parseArgs(argv) {
@@ -50,6 +51,12 @@ export function turnableAt(from, blocks, quiet = QUIET_MS) {
     t = start + length;
   }
   return t;
+}
+
+// turnableAt, or null when the second after it had not yet passed when the watching ended
+export function quietFrom(frame, blocks, end, quiet = QUIET_MS) {
+  const t = turnableAt(frame, blocks, quiet);
+  return t + quiet <= end ? t : null;
 }
 
 // the middle item by `key` (of an even number, the lower of the two middle ones)
@@ -152,7 +159,7 @@ export function summarize(profile, from, to, label, group = () => null) {
     const top = stack.findIndex(isTopLevel);
     if (top >= 0) add(fromTop, top ? label(stack[top - 1]) : '(the top-level code itself)', ms);
     const g = group(stack);
-    if (g) groups[g] = (groups[g] || 0) + ms;
+    if (g && ms) groups[g] = (groups[g] || 0) + ms;
     add(chains, stack.map((f, j) => (j < 12 ? label(f) : null)).filter(Boolean).join(' < '), ms);
   });
   const sorted = m => [...m].sort((a, b) => b[1] - a[1]);
@@ -176,6 +183,8 @@ export function groupOf(stack, orig) {
 }
 
 export const kB = n => `${(n / 1000).toFixed(n < 10000 ? 1 : 0)} kB`;
+// a short name for a file of the site: a level's files keep their level ("body/data.bin")
+export const fileName = path => (/\/levels\/([a-z]+)\.[0-9a-f]+\/([^/]+)$/.exec(path)?.slice(1).join('/')) || path.split('/').pop() || 'page';
 const secs = ms => (ms === null || ms === undefined ? '-' : `${(ms / 1000).toFixed(2)} s`);
 
 // ---------- the run ----------
@@ -249,7 +258,9 @@ async function oneRun(o, shot) {
     await c.send('Network.emulateNetworkConditions', net);
     await c.send('Page.addScriptToEvaluateOnNewDocument', { source: INJECT + (o.noDraw ? NO_DRAW : '') });
     if (o.cpu) { await c.send('Profiler.enable'); await c.send('Profiler.setSamplingInterval', { interval: 1000 }); await c.send('Profiler.start'); }
-    const url = `${o.base}/${o.place ? `#${o.place}` : ''}`;
+    // ?still: the ambient motion stands still. In software rendering every frame of a moving level (the brain) is a long block, so
+    // it would never have a quiet second; nothing that happens before the first frame changes.
+    const url = `${o.base}/?still${o.place ? `#${o.place}` : ''}`;
     await c.send('Page.navigate', { url });
     // wait: the engine exists, a frame was drawn, a quiet second followed, and (to see what comes after) 4 s with nothing left
     const t0 = Date.now();
@@ -264,6 +275,7 @@ async function oneRun(o, shot) {
       const lastEnd = blocks.reduce((m, b) => Math.max(m, b[0] + b[1]), perf.frame);
       const busy = [...requests.values()].some(r => r.end === null && r.url.startsWith(o.base));
       if (!busy && now - lastEnd > 4000 && now >= turnableAt(perf.frame, blocks) + QUIET_MS) break;
+      if (now - perf.frame > SETTLE_MS) break;   // long blocks that never stop: report no "turnable"
     }
     if (!perf || perf.frame === null) throw new Error(`no frame in ${(Date.now() - t0) / 1000} s ${errors.join(' ; ')}`);
     let cpu = null;
@@ -273,16 +285,18 @@ async function oneRun(o, shot) {
     const ms = t => (t === null ? null : (t - nav) * 1000);
     const list = [...requests.values()].filter(r => r.url.startsWith(o.base));
     const find = re => list.find(r => re.test(new URL(r.url).pathname));
-    const manifest = find(new RegExp(`/explorer/levels/${o.place || '[a-z]+'}\\.[0-9a-f]+/manifest\\.json$`));
-    const data = find(new RegExp(`/explorer/levels/${o.place || '[a-z]+'}\\.[0-9a-f]+/data\\.bin$`));
+    // (with no level in the address the first one is the brain, built in the page: it has no package of its own)
+    const manifest = o.place ? find(new RegExp(`/explorer/levels/${o.place}\\.[0-9a-f]+/manifest\\.json$`)) : null;
+    const data = o.place ? find(new RegExp(`/explorer/levels/${o.place}\\.[0-9a-f]+/data\\.bin$`)) : null;
     const script = find(/\/assets\/BodyExplorer-[^/]*\.js$/);
     const fcp = await c.ev("performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? null");
     const blocks = perf.blocks.filter(b => b[1] > BLOCK_MS);
     const run = {
       url,
-      times: { firstPicture: fcp, script: script ? ms(script.end) : null, asked: manifest ? ms(manifest.start) : null, package: data ? ms(data.end) : null, frame: perf.frame, turnable: turnableAt(perf.frame, blocks) },
+      times: { firstPicture: fcp, script: script ? ms(script.end) : null, asked: manifest ? ms(manifest.start) : null, package: data ? ms(data.end) : null, frame: perf.frame, turnable: quietFrom(perf.frame, blocks, now) },
       blocks,
       bytes: { total: list.reduce((s, r) => s + r.bytes, 0), files: list.map(r => ({ path: new URL(r.url).pathname, bytes: r.bytes, start: ms(r.start), end: ms(r.end) })).sort((a, b) => b.bytes - a.bytes) },
+      drawing: await c.ev('window.__explorer.info().why'), // what keeps the engine drawing when the watching ends
       errors,
     };
     if (shot) {
@@ -335,14 +349,16 @@ async function main() {
     runs.push(await oneRun(o, k === 0 ? join(out, `${tag}.png`) : null));
     console.log(`run ${k + 1}: turnable ${secs(runs[k].times.turnable)}`);
   }
-  const mid = middleBy(runs, r => r.times.turnable);
+  const mid = middleBy(runs, r => r.times.turnable ?? Infinity);
   const t = mid.times;
   console.log(`perf-load ${mid.url} ${o.profile}${o.noDraw ? ' (nothing drawn)' : ''}${o.cpu ? ' (profiled)' : ''}: middle of ${runs.length} run(s)`);
   console.log(`  first picture ${secs(t.firstPicture)} | script ${secs(t.script)} | asked ${secs(t.asked)} | package ${secs(t.package)} | first frame ${secs(t.frame)} | turnable ${secs(t.turnable)}`);
-  console.log(`  blocks over ${BLOCK_MS} ms (start +length): ${mid.blocks.map(b => `${secs(b[0])} +${secs(b[1])}`).join(', ') || 'none'}`);
-  console.log(`  bytes ${kB(mid.bytes.total)}: ${mid.bytes.files.slice(0, 10).map(f => `${f.path.split('/').slice(-1)[0] || 'page'} ${kB(f.bytes)}`).join(', ')}`);
-  const turns = runs.map(r => r.times.turnable);
-  console.log(`  turnable of all runs: ${turns.map(secs).join(', ')} (spread ${((Math.max(...turns) - Math.min(...turns)) / t.turnable * 100).toFixed(0)} %)`);
+  const shown = mid.blocks.slice(0, 8), rest = mid.blocks.slice(8);
+  console.log(`  blocks over ${BLOCK_MS} ms (start +length): ${shown.map(b => `${secs(b[0])} +${secs(b[1])}`).join(', ') || 'none'}${rest.length ? `, and ${rest.length} more (${secs(rest.reduce((n, b) => n + b[1], 0))} in all)` : ''}`);
+  console.log(`  bytes ${kB(mid.bytes.total)}: ${mid.bytes.files.slice(0, 10).map(f => `${fileName(f.path)} ${kB(f.bytes)}`).join(', ')}`);
+  const turns = runs.map(r => r.times.turnable), known = turns.filter(x => x !== null);
+  console.log(`  turnable of all runs: ${turns.map(secs).join(', ')}${known.length === turns.length ? ` (spread ${((Math.max(...known) - Math.min(...known)) / t.turnable * 100).toFixed(0)} %)` : ''}`);
+  if (t.turnable === null) console.log(`  still drawing after ${SETTLE_MS / 1000} s: ${mid.drawing}`);
   const errors = [...new Set(runs.flatMap(r => r.errors))];
   if (errors.length) console.log(`  errors: ${errors.slice(0, 5).join(' ; ')}`);
   if (o.cpu) {

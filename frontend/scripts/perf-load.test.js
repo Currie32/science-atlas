@@ -1,7 +1,7 @@
 // @vitest-environment node
 // Step perf-1: the pure parts of scripts/perf-load.mjs (arguments, the middle run, "can be turned", source maps, the profile summary).
 import { describe, it, expect } from 'vitest';
-import { parseArgs, turnableAt, middleBy, longestBlock, decodeMappings, segmentAt, originalFrame, shortSource, summarize, groupOf, frameLabel, kB } from './perf-load.mjs';
+import { parseArgs, turnableAt, quietFrom, middleBy, longestBlock, decodeMappings, segmentAt, originalFrame, shortSource, summarize, groupOf, frameLabel, fileName, kB } from './perf-load.mjs';
 
 describe('arguments', () => {
   it('has the plan\'s defaults and reads every option', () => {
@@ -26,6 +26,10 @@ describe('a level that can be turned', () => {
     expect(turnableAt(5000, [[5500, 300], [6600, 300], [9000, 500]])).toBe(6900);
     expect(turnableAt(5000, [[4800, 400]])).toBe(5200);                      // the frame fell inside a block
   });
+  it('is unknown when the watching ended before a quiet second passed', () => {
+    expect(quietFrom(5000, [[5200, 400]], 7000)).toBe(5600);
+    expect(quietFrom(5000, [[5200, 400]], 6000)).toBeNull();
+  });
   it('picks the middle run and the longest block', () => {
     expect(middleBy([{ t: 9 }, { t: 3 }, { t: 5 }], r => r.t)).toEqual({ t: 5 });
     expect(middleBy([{ t: 9 }, { t: 3 }], r => r.t)).toEqual({ t: 3 });
@@ -33,6 +37,9 @@ describe('a level that can be turned', () => {
     expect(longestBlock([])).toBeNull();
     expect(kB(596184)).toBe('596 kB');
     expect(kB(5386)).toBe('5.4 kB');
+    expect(fileName('/explorer/levels/body.2d38f9cc58/data.bin')).toBe('body/data.bin');
+    expect(fileName('/assets/index-a.js')).toBe('index-a.js');
+    expect(fileName('/')).toBe('page');
   });
 });
 
