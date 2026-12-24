@@ -237,6 +237,12 @@ Opens every place of the registry (ids read from the code by `scripts/places-ids
 gtimeout 1500 npx -y node@22 scripts/check-places-load.mjs <baseUrl> [--only=a,b]
 ```
 
+## 11. Load time (step perf-1)
+
+`npx -y node@22 scripts/perf-load.mjs <baseUrl> [--profile=phone|laptop] [--place=body|none] [--cpu] [--no-draw]`: time to the first picture and to a level that can be turned, bytes and long blocks, the middle of 3 fresh Chromes; takes the lock itself.
+`<baseUrl>` is the live site or a local build: `npx vite build --sourcemap` (needed for the names `--cpu` prints), then `npx vite preview --port <port> --strictPort --host 127.0.0.1`. The full data is in `<checks>/perf-load/`.
+The machine's speed changes (the same block took 9.5 to 16 s in one day): compare runs made together. The table and targets are in [plans/performance/first-load.md](../plans/performance/first-load.md).
+
 ## Gotchas
 
 - **Node 22.** The headless scripts need Node 22 (global `WebSocket`). The shell's Node may be older (20 here). Run them as `npx -y node@22 scripts/<name>.mjs`. `vite-node`, vitest, eslint, bake and build run on the default Node.
