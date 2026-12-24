@@ -1,6 +1,6 @@
 {
- "vertices": 19558,
- "triangles": 39112,
+ "vertices": 19632,
+ "triangles": 39260,
  "limits": {
   "facet": {
    "low": 14,
@@ -59,7 +59,7 @@
    }
   },
   "ankle_R": {
-   "triangles": 263,
+   "triangles": 260,
    "vertices": 128,
    "facet": {
     "overLow": 0,
@@ -88,8 +88,8 @@
    }
   },
   "back_L": {
-   "triangles": 558,
-   "vertices": 281,
+   "triangles": 562,
+   "vertices": 284,
    "facet": {
     "overLow": 0,
     "overHigh": 0,
@@ -117,8 +117,8 @@
    }
   },
   "back_R": {
-   "triangles": 578,
-   "vertices": 295,
+   "triangles": 556,
+   "vertices": 282,
    "facet": {
     "overLow": 0,
     "overHigh": 0,
@@ -132,7 +132,7 @@
    "edge": {
     "overLow": 0,
     "overHigh": 0,
-    "worst": 47.16
+    "worst": 40.29
    },
    "flipped": {
     "overLow": 0,
@@ -147,7 +147,7 @@
   },
   "belly_L": {
    "triangles": 257,
-   "vertices": 123,
+   "vertices": 125,
    "facet": {
     "overLow": 0,
     "overHigh": 0,
@@ -175,7 +175,7 @@
    }
   },
   "belly_R": {
-   "triangles": 265,
+   "triangles": 267,
    "vertices": 128,
    "facet": {
     "overLow": 0,
@@ -204,8 +204,8 @@
    }
   },
   "calf_L": {
-   "triangles": 851,
-   "vertices": 425,
+   "triangles": 857,
+   "vertices": 428,
    "facet": {
     "overLow": 0,
     "overHigh": 0,
@@ -233,8 +233,8 @@
    }
   },
   "calf_R": {
-   "triangles": 866,
-   "vertices": 432,
+   "triangles": 860,
+   "vertices": 428,
    "facet": {
     "overLow": 0,
     "overHigh": 0,
@@ -262,22 +262,22 @@
    }
   },
   "chest_L": {
-   "triangles": 327,
-   "vertices": 168,
+   "triangles": 373,
+   "vertices": 191,
    "facet": {
     "overLow": 0,
     "overHigh": 0,
-    "worst": 8.13
+    "worst": 12.87
    },
    "crease": {
     "overLow": 0,
     "overHigh": 0,
-    "worst": 150.24
+    "worst": 160.04
    },
    "edge": {
     "overLow": 0,
     "overHigh": 0,
-    "worst": 32.11
+    "worst": 68.34
    },
    "flipped": {
     "overLow": 0,
@@ -291,22 +291,22 @@
    }
   },
   "chest_R": {
-   "triangles": 342,
-   "vertices": 170,
+   "triangles": 376,
+   "vertices": 189,
    "facet": {
-    "overLow": 0,
+    "overLow": 2,
     "overHigh": 0,
-    "worst": 7.68
+    "worst": 14.52
    },
    "crease": {
     "overLow": 0,
     "overHigh": 0,
-    "worst": 91.17
+    "worst": 180.56
    },
    "edge": {
     "overLow": 0,
     "overHigh": 0,
-    "worst": 25.55
+    "worst": 57.99
    },
    "flipped": {
     "overLow": 0,
@@ -436,12 +436,12 @@
    }
   },
   "foot_L": {
-   "triangles": 610,
-   "vertices": 257,
+   "triangles": 620,
+   "vertices": 262,
    "facet": {
     "overLow": 0,
     "overHigh": 0,
-    "worst": 9.7
+    "worst": 10.03
    },
    "crease": {
     "overLow": 0,
@@ -465,8 +465,8 @@
    }
   },
   "foot_R": {
-   "triangles": 605,
-   "vertices": 253,
+   "triangles": 615,
+   "vertices": 258,
    "facet": {
     "overLow": 0,
     "overHigh": 0,
@@ -480,7 +480,7 @@
    "edge": {
     "overLow": 0,
     "overHigh": 0,
-    "worst": 73.12
+    "worst": 57.19
    },
    "flipped": {
     "overLow": 0,
@@ -610,8 +610,8 @@
    }
   },
   "head": {
-   "triangles": 10748,
-   "vertices": 5372,
+   "triangles": 10746,
+   "vertices": 5371,
    "facet": {
     "overLow": 2,
     "overHigh": 0,
@@ -697,7 +697,7 @@
    }
   },
   "knee_L": {
-   "triangles": 485,
+   "triangles": 486,
    "vertices": 247,
    "facet": {
     "overLow": 0,
@@ -726,7 +726,7 @@
    }
   },
   "knee_R": {
-   "triangles": 476,
+   "triangles": 477,
    "vertices": 246,
    "facet": {
     "overLow": 0,
@@ -755,8 +755,8 @@
    }
   },
   "neck": {
-   "triangles": 1349,
-   "vertices": 678,
+   "triangles": 1351,
+   "vertices": 675,
    "facet": {
     "overLow": 0,
     "overHigh": 0,
@@ -770,7 +770,7 @@
    "edge": {
     "overLow": 0,
     "overHigh": 0,
-    "worst": 55.42
+    "worst": 51.72
    },
    "flipped": {
     "overLow": 0,
@@ -784,27 +784,27 @@
    }
   },
   "shoulder_L": {
-   "triangles": 810,
-   "vertices": 407,
+   "triangles": 826,
+   "vertices": 416,
    "facet": {
-    "overLow": 5,
+    "overLow": 6,
     "overHigh": 0,
-    "worst": 16.24
+    "worst": 14.93
    },
    "crease": {
-    "overLow": 5,
+    "overLow": 6,
     "overHigh": 0,
     "worst": 343.01
    },
    "edge": {
-    "overLow": 0,
+    "overLow": 3,
     "overHigh": 0,
-    "worst": 72.66
+    "worst": 94.78
    },
    "flipped": {
     "overLow": 0,
     "overHigh": 0,
-    "worst": 0
+    "worst": 0.01
    },
    "layer": {
     "overLow": 0,
@@ -813,20 +813,20 @@
    }
   },
   "shoulder_R": {
-   "triangles": 797,
-   "vertices": 400,
+   "triangles": 820,
+   "vertices": 415,
    "facet": {
-    "overLow": 6,
+    "overLow": 0,
     "overHigh": 0,
-    "worst": 20.7
+    "worst": 13.91
    },
    "crease": {
-    "overLow": 6,
+    "overLow": 5,
     "overHigh": 0,
     "worst": 315.29
    },
    "edge": {
-    "overLow": 2,
+    "overLow": 4,
     "overHigh": 0,
     "worst": 90.53
    },
@@ -842,8 +842,8 @@
    }
   },
   "thigh_L": {
-   "triangles": 637,
-   "vertices": 316,
+   "triangles": 634,
+   "vertices": 315,
    "facet": {
     "overLow": 0,
     "overHigh": 0,
@@ -958,27 +958,27 @@
    }
   },
   "upperArm_L": {
-   "triangles": 547,
-   "vertices": 274,
+   "triangles": 554,
+   "vertices": 276,
    "facet": {
     "overLow": 0,
     "overHigh": 0,
-    "worst": 66.47
+    "worst": 63.89
    },
    "crease": {
     "overLow": 0,
     "overHigh": 0,
-    "worst": 820.59
+    "worst": 789.69
    },
    "edge": {
     "overLow": 0,
     "overHigh": 0,
-    "worst": 177.23
+    "worst": 176.84
    },
    "flipped": {
-    "overLow": 5,
+    "overLow": 3,
     "overHigh": 2,
-    "worst": 5.52
+    "worst": 12.35
    },
    "layer": {
     "overLow": 0,
@@ -987,27 +987,27 @@
    }
   },
   "upperArm_R": {
-   "triangles": 502,
-   "vertices": 249,
+   "triangles": 524,
+   "vertices": 259,
    "facet": {
     "overLow": 0,
     "overHigh": 0,
-    "worst": 40.87
+    "worst": 40.77
    },
    "crease": {
     "overLow": 0,
     "overHigh": 0,
-    "worst": 793.46
+    "worst": 791.62
    },
    "edge": {
     "overLow": 0,
     "overHigh": 0,
-    "worst": 163.25
+    "worst": 161.82
    },
    "flipped": {
-    "overLow": 2,
+    "overLow": 1,
     "overHigh": 1,
-    "worst": 5.85
+    "worst": 5.9
    },
    "layer": {
     "overLow": 0,
