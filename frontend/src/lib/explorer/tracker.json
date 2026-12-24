@@ -87,16 +87,18 @@
       "step": "building",
       "activity": "A builder makes the test and picture tools print less.",
       "updated": "24 Dec 2026"
+    },
+    {
+      "id": "ctx-4",
+      "title": "A helper does the whole-body review",
+      "plan": "plans/context/ctx-4-review-helper.md",
+      "summary": "A helper looks at all the review pictures and hands back the ranked faults and a few pictures. The coordinator still checks every before and after itself.",
+      "step": "merged",
+      "activity": "The helper is written and named in the guides; the next whole-body review is its first use.",
+      "updated": "24 Dec 2026"
     }
   ],
   "queue": [
-    {
-      "id": "ctx-4",
-      "area": "platform",
-      "title": "A helper does the whole-body review",
-      "summary": "A helper looks at all the review pictures and hands back the ranked faults and a few pictures. The coordinator still checks every before and after itself.",
-      "plan": "plans/context/ctx-4-review-helper.md"
-    },
     {
       "id": "first-load",
       "area": "platform",

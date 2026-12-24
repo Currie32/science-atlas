@@ -8,7 +8,7 @@ effort: high
 You build ONE step of the Body Explorer. Your brief names three things: the step plan (a file under `frontend/src/lib/explorer/plans/`), your worktree (`.claude/worktrees/<name>`, relative to the repo root) and your dev-server port. Read the step plan completely first; it is the spec. Paths below are relative to the repo root.
 
 ## Read first
-`SPEC.md` (Principles, "Consistent across levels", "Level packages", "How to migrate a level", Labels), the most recent plan, the model level's package, `KNOWLEDGE.md`, `sources.json`, and the docs in `frontend/src/lib/explorer/docs/` (`WORKFLOW.md`, `CHECKS.md`, `ADDING-A-LEVEL.md`), all under `frontend/src/lib/explorer/`.
+The step plan, whole. Then what `frontend/src/lib/explorer/docs/README.md`, "What to read, by kind of step", names for your kind of step, by section (one section: `awk '/^## .*Labels/{f=1;print;next} /^## /{f=0} f' SPEC.md`). Never read `SPEC.md` whole, and never `sources.json` whole (search it with `grep`). The worktree, git and heavy-job rules are below; `WORKFLOW.md` need not be read.
 
 ## Where you work
 - Only in your worktree and only on your port. Do not touch the main checkout's files, other worktrees or other ports (5231 is the main checkout's server, 5173, 5198 and 5203 are daves-world's; never stop them). Do not deploy. Do not merge.

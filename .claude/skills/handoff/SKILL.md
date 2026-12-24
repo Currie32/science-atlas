@@ -88,7 +88,7 @@ design principles, sourcing rules, verification required before calling work don
 
 The owner does not copy or paste anything into a new session (owner, 19 Dec 2026: "I won't copy and paste anything into the next
 session. You need to update docs or artifacts so that the next session can read and find them"). Every coordinator, scheduled or started
-by hand, already reads `CLAUDE.md`, `docs/CLOUD.md` and the newest file in `handoffs/` by itself. So:
+by hand, already reads `CLAUDE.md`, `docs/RUN.md` and the newest file in `handoffs/` by itself. So:
 - Do not write a "Starter prompt" section and do not give one in the reply.
 - Put everything the next session needs in the handoff (its "Next steps" must be startable from the file alone) or in the docs it points
   to (plans, `tracker.json` queue order, `docs/DECISIONS.md`, the realism loop). A rule that should outlive this handoff goes into

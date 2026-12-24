@@ -6,19 +6,18 @@ Read this first. It points to the detailed docs; it does not copy them.
 The Science Atlas is the Body Explorer: a zoomable, very realistic 3D human body (body down to synapse, DNA and beyond), all our own geometry, with sourced facts. Live site: https://science-atlas-32.web.app. The explorer code and its docs are in `frontend/src/lib/explorer/`: `docs/` (how we work), `plans/` (big plans and per-step plans), `SPEC.md` (the spec), `ROADMAP.md` (what is live and next), `tracker.json` (the roadmap data).
 
 ## Read first
-In `frontend/src/lib/explorer/`:
-- `docs/WORKFLOW.md` (worktrees, ports, commits, merges, deploys, headless runs)
-- `docs/CHECKS.md` (every check and its command)
-- `docs/ADDING-A-LEVEL.md` (how a step is built and the report format)
-- `docs/CLOUD.md` (the hosted coordinator: start, self-check, scheduled runs, what a reclaimed machine loses)
-- `SPEC.md`: Principles, "Consistent across levels", "Level packages", "How to migrate a level", Labels
-- `docs/DECISIONS.md` (what the owner has decided)
+In `frontend/src/lib/explorer/`, at the start of a run read only these, whole:
+- `docs/RUN.md` (a run in order: start, lock, steps, merge, check, push, handoff)
+- the newest `handoffs/HANDOFF-*.md` (committed; the newest date in the name wins; the folder is at the repo root)
 - `docs/LOOSE-ENDS.md` (every known small fault and open end, in one list; handoffs change it, they do not repeat it)
-- the newest `handoffs/HANDOFF-*.md` (committed; the newest file wins)
+- `tracker.json`
+
+Read the rest only when a task needs it, by section: `docs/README.md`, "What to read, by kind of step", says which (`docs/WORKFLOW.md`, `docs/CHECKS.md`, `docs/ADDING-A-LEVEL.md`, `docs/CLOUD.md`, `docs/REALISM.md`; `docs/DECISIONS.md` by entry; `SPEC.md` by section, never whole).
 
 ## Who does what
 - All work is hosted. The coordinator is an Opus session at high effort on claude.ai/code (`.claude/settings.json` `model`/`effortLevel`; a scheduled task's own model and effort selector should say the same) (environment **Default**, branch `main`; a scheduled run is the same role). It plans, briefs, reviews (it looks at the screenshots itself), merges and pushes `main`. It does not write most code. The owner talks to it in the session chat.
 - Sonnet 5.6 subagents at high effort (owner, 22 Dec 2026: Sonnet 5.6, not 5.5; `.claude/agents/explorer-step.md` frontmatter `model: claude-sonnet-5-6`, `effort: high`, and `.claude/settings.json` `env` `ANTHROPIC_DEFAULT_SONNET_MODEL` so the `sonnet` alias means 5.6 too; needs Claude Code v2.1.354 or later; `subagent_type: explorer-step`) write the code, one per worktree, inside the coordinator's own machine. Small, easy jobs can go to Haiku.
+- The whole-body review is done by an `explorer-review` subagent (Opus; `.claude/agents/explorer-review.md`; owner, 24 Dec 2026: less context): it looks at every picture and hands back the ranked faults and three or four pictures. The coordinator opens those, decides and writes the step plans. It still looks itself at the before/after pictures of every step before merging, and at the merged body.
 - Keep the coordinator for planning, reviewing and merging. Run slow mechanical jobs (a check run, a shot run, waiting for a deploy) as ONE background command that exits when the job ends, not as a subagent: a subagent starts cold and re-reads the rules, which costs far more. Use subagents for work that needs judgment (owner, 20 Dec 2026: cheaper runs).
 - Effort by kind of step (owner, 20 Dec 2026): `explorer-step` at its default high effort for geometry, kit, level and runtime code; at **medium** effort (the Agent tool's `effort: "medium"`) for steps that only touch scripts, tooling, tests' limits or docs (`h6`, the tracker or docs steps). Haiku for small mechanical jobs that need an agent.
 - Run independent steps in parallel (2 to 3 agents); the heavy-job lock queues the heavy jobs.
@@ -47,7 +46,7 @@ In `frontend/src/lib/explorer/`:
 - `.claude/settings.json` hooks (`scripts/hooks/`) back several of these up.
 
 ## Checks
-Test only what a change can break, with the cheapest check for each risk (`npx vitest related`, the step's own tests, a place's shots). Run the full `npm run check:explorer` once per run, after the run's last merge (owner, 20 Dec 2026: one full check, one push, one deploy per run; `docs/CLOUD.md` run rule 4), never repeatedly on unchanged code. Say in the report which checks were dropped and why. Details: `docs/CHECKS.md`.
+Test only what a change can break, with the cheapest check for each risk (`npx vitest related`, the step's own tests, a place's shots). Run the full `npm run check:explorer` once per run, after the run's last merge (owner, 20 Dec 2026: one full check, one push, one deploy per run; `docs/RUN.md` run rule 4), never repeatedly on unchanged code. Say in the report which checks were dropped and why. Details: `docs/CHECKS.md`.
 
 ## Content rules
 - Very realistic: like EM/tomography and real tissue; every plan and review has a realism pass. A new part is realistic from its first build, never a mannequin, diagram or primitives "made realistic later" (`docs/REALISM.md`, "Realistic from the first build").
@@ -70,4 +69,4 @@ The `handoff` skill (`.claude/skills/handoff/`) writes `handoffs/HANDOFF-<topic>
 
 ## Cloud facts
 - The machine pauses when idle and a reclaimed one loses background jobs and subagents: commit every working part and push each step's `cd-<step>` branch. `main` is pushed once per run, after the full check; a reclaimed machine loses only the unpushed merges, which the next run redoes from the pushed branches (the handoff names them).
-- The start hook (`scripts/cloud-session-start.sh`) installs, bakes and links `gtimeout`; its `[cloud-start]` lines show what it did. Scheduled runs and the first-minute self-check: `docs/CLOUD.md`.
+- The start hook (`scripts/cloud-session-start.sh`) installs, bakes and links `gtimeout`; its `[cloud-start]` lines show what it did. Scheduled runs and the first-minute self-check: `docs/RUN.md`; the environment: `docs/CLOUD.md`.

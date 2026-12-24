@@ -14,7 +14,7 @@ claude --version                                                 # 2.1.354 or la
 Anything that fails: say so to the owner before starting work.
 
 ## 2. Read, then plan
-The newest file in `handoffs/` (by the date in its name, not the file time), `LOOSE-ENDS.md`, `tracker.json`. For a body step also `plans/whole-body/realism-loop.md`.
+The newest file in `handoffs/` (by the date in its name, not the file time), `LOOSE-ENDS.md`, `tracker.json`. For a body step also `plans/whole-body/realism-loop.md`. A whole-body review goes to an `explorer-review` subagent (that plan, step 2), not to the coordinator.
 
 ## 3. Steps
 One step plan per agent; `scripts/new-step.sh <step> <port>`; agent type `explorer-step` (brief: plan path, worktree, port). Commit every working part and push each `cd-<step>` branch. A dev server on 5231 for workers runs in the background with `timeout` 7200000 ms (the default stops it after 30 minutes).
