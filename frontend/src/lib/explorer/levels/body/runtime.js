@@ -29,11 +29,124 @@ export const SKIN = { colour: 0xa65a3c, opacity: 0.42, rim: 0x9c4a2a };
 // 6s26: the face has its own colours, painted by position (FACE_COLOUR of kit/body.js, in the package as extra.faceColour): the vermilion of the lips (a darker red-brown with a soft border),
 // the band of the brows (dark brown hair) and a little more colour on the cheeks. They change the colour only, not the opacity or the shape.
 export const LIP_COLOUR = [0.30, 0.055, 0.045], BROW_COLOUR = [0.035, 0.016, 0.008], CHEEK_COLOUR = [0.47, 0.11, 0.07];   // (linear colour: the lips a darker red-brown than the skin, the brows dark brown)
-function skinMaterial(face) {
+// 6s50: the skin's own colours beyond the face, painted by position from extra.skinColours (kit/body.js skinColours: the places; the tints are shape, no source gives colours
+// for this lit, see-through skin; linear colours). Opacity is unchanged.
+export const AREOLA_COLOUR = [0.15, 0.036, 0.026], NIPPLE_COLOUR = [0.11, 0.024, 0.018];   // a muted red-brown, the nipple a little darker
+export const NAIL_COLOUR = [0.58, 0.24, 0.22], LUNULA_COLOUR = [0.70, 0.45, 0.38], NAIL_EDGE_COLOUR = [0.74, 0.60, 0.50];   // a paler, pinker plate; the half moon; the free edge
+// the soft patches by kind (0 knuckle, 1 elbow/knee/heel/toes, 2 palm/sole/fingertips, 3 inner arm): [colour, strength]
+export const PATCH_TINTS = [[[0.27, 0.042, 0.028], 0.55], [[0.28, 0.048, 0.030], 0.45], [[0.50, 0.095, 0.085], 0.42], [[0.50, 0.19, 0.11], 0.38]];
+const GROUPS = ['hand', 'arm', 'knee', 'foot'];
+
+// the arrays of the shader: for each group a box (y from, y to, |z| from, |z| to) with its patches and nails, three vec4 each
+function skinPlaces(sc) {
+  const areola = sc ? sc.areola : [0, -1e4, 0, 1, 0, 0, 1, 1];
+  const patch = [], nail = [], range = [], box = [];
+  for (const g of GROUPS) {
+    const p0 = patch.length / 3, n0 = nail.length / 3, lo = [1e4, 1e4], hi = [-1e4, -1e4];
+    const grow = (p, r) => { for (let k = 0; k < 2; k++) { const v = k ? Math.abs(p[2]) : p[1]; lo[k] = Math.min(lo[k], v - r); hi[k] = Math.max(hi[k], v + r); } };
+    for (const e of (sc && sc.patches[g]) || []) {
+      const kind = e[0], [x, y, z, r] = e.slice(1, 5).map(v => v / 10), n = e.length > 5 ? e.slice(5, 8) : [0, 0, 0], q = e.length > 8 ? e.slice(8, 11).map(v => v / 10) : [x, y, z];   // (patches are in mm)
+      patch.push(new THREE.Vector4(x, y, z, r), new THREE.Vector4(q[0], q[1], q[2], kind), new THREE.Vector4(n[0], n[1], n[2], 0));
+      grow([x, y, z], 1.5 * r); grow(q, 1.5 * r);
+    }
+    for (const e of (sc && sc.nails[g]) || []) {
+      const [x, y, z, dx, dy, dz, nx, ny, nz, hl, hw] = e;
+      nail.push(new THREE.Vector4(x, y, z, hl), new THREE.Vector4(dx, dy, dz, hw), new THREE.Vector4(nx, ny, nz, 0));
+      grow([x, y, z], hl + 0.6);
+    }
+    box.push(new THREE.Vector4(lo[0], hi[0], lo[1], hi[1]));
+    range.push(new THREE.Vector4(p0, patch.length / 3, n0, nail.length / 3));
+  }
+  return { areola, patch, nail, range, box };
+}
+
+// the shader's part: skinNail is the weight of a nail here (it also makes the skin glossier there)
+const PLACES_GLSL = (np, nn) => `
+uniform vec4 uAreolaC, uAreolaN; uniform vec4 uPatch[${3 * np}]; uniform vec4 uNail[${3 * nn}]; uniform vec4 uRange[4], uBox[4];
+uniform vec3 uAreola, uNipple, uNailCol, uLunula, uNailEdge; uniform vec4 uTint[4];
+float skinHash(vec3 p) { p = fract(p * 0.1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
+float skinNoise(vec3 p) {
+  vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(skinHash(i), skinHash(i + vec3(1, 0, 0)), f.x), mix(skinHash(i + vec3(0, 1, 0)), skinHash(i + vec3(1, 1, 0)), f.x), f.y),
+    mix(mix(skinHash(i + vec3(0, 0, 1)), skinHash(i + vec3(1, 0, 1)), f.x), mix(skinHash(i + vec3(0, 1, 1)), skinHash(i + vec3(1)), f.x), f.y), f.z);
+}
+// the colours of the skin at a point pos (body cm); px is about the size of a pixel there
+vec3 skinPaint(vec3 base, vec3 pos, float px, out float nailW) {
+  nailW = 0.0;
+  vec3 c = base;
+  // a broad, very soft unevenness of tone (a few percent): no pattern, no freckles
+  float n1 = skinNoise(pos * 0.13) - 0.5, n2 = skinNoise(pos * 0.42 + 17.0) - 0.5, n3 = skinNoise(pos * 0.21 + 41.0) - 0.5;
+  c *= 1.0 + 0.16 * n1 + 0.07 * n2;
+  c.r *= 1.0 + 0.08 * n3;
+  vec3 p = vec3(pos.xy, abs(pos.z));   // the places are for the left side
+  vec4 w = vec4(0.0);
+  float plate = 0.0, lunula = 0.0, edge = 0.0;
+  for (int g = 0; g < 4; g++) {
+    vec4 b = uBox[g];
+    if (p.y < b.x || p.y > b.y || p.z < b.z || p.z > b.w) continue;
+    ivec4 r = ivec4(uRange[g] + 0.5);
+    for (int i = r.x; i < r.y; i++) {
+      vec4 a = uPatch[3 * i], e = uPatch[3 * i + 1]; vec3 n = uPatch[3 * i + 2].xyz;
+      vec3 ab = e.xyz - a.xyz, q = p - a.xyz;
+      float t = clamp(dot(q, ab) / max(dot(ab, ab), 1e-6), 0.0, 1.0);
+      q -= ab * t;
+      float k = 1.0 - smoothstep(0.0, 1.4, length(q) / a.w);
+      if (dot(n, n) > 0.5) k *= smoothstep(-0.7 * a.w, 0.15 * a.w, dot(q, n));
+      int kind = int(e.w + 0.5);
+      if (kind == 0) w.x = max(w.x, k); else if (kind == 1) w.y = max(w.y, k); else if (kind == 2) w.z = max(w.z, k); else w.w = max(w.w, k);
+    }
+    for (int i = r.z; i < r.w; i++) {
+      vec4 o = uNail[3 * i], d = uNail[3 * i + 1]; vec3 n = uNail[3 * i + 2].xyz, q = p - o.xyz;
+      float u = dot(q, d.xyz), h = dot(q, n), v = dot(q, cross(n, d.xyz)), hl = o.w, hw = d.w;
+      if (abs(u) > hl + 0.3 || abs(v) > hw + 0.3 || h < -0.6 || h > 0.5) continue;   // the back of the digit only: the pad is far below
+      float au = abs(u / hl), av = abs(v / hw), sd = (pow(au * au * au + av * av * av, 1.0 / 3.0) - 1.0) * min(hl, hw), aa = clamp(px, 0.015, 0.12);
+      float k = (1.0 - smoothstep(-aa, aa, sd)) * smoothstep(-0.6, -0.45, h);
+      if (k > plate) {
+        plate = k;
+        lunula = 1.0 - smoothstep(0.8, 1.15, length(vec2((u + hl) / (0.55 * hl), v / (0.7 * hw))));
+        edge = smoothstep(-aa, aa, sd + 0.15) * smoothstep(0.35 * hl, 0.55 * hl, u);   // the thin pale free edge at the far end
+      }
+    }
+  }
+  c = mix(c, uTint[3].rgb, uTint[3].a * w.w);
+  c = mix(c, uTint[1].rgb, uTint[1].a * w.y);
+  c = mix(c, uTint[0].rgb, uTint[0].a * w.x);
+  c = mix(c, uTint[2].rgb, uTint[2].a * w.z);
+  if (plate > 0.0) {
+    vec3 nc = mix(mix(uNailCol, uLunula, 0.7 * lunula), uNailEdge, 0.8 * edge);
+    c = mix(c, nc, 0.9 * plate);
+    nailW = plate;
+  }
+  // the areolae: an ellipse on the chest's own tangent plane, its border soft and irregular; the nipple darker
+  vec3 q = p - uAreolaC.xyz;
+  if (abs(q.y) < 2.5 && abs(q.z) < 3.0 && abs(q.x) < 3.0) {
+    vec3 n = normalize(uAreolaN.xyz), e1 = normalize(cross(n, vec3(0.0, 1.0, 0.0))), e2 = cross(e1, n);
+    vec2 a = vec2(dot(q, e1) / uAreolaC.w, dot(q, e2) / uAreolaN.w);
+    float ragged = 0.22 * (skinNoise(pos * 3.1) - 0.5) + 0.12 * (skinNoise(pos * 8.0 + 5.0) - 0.5);
+    float k = (1.0 - smoothstep(0.75, 1.15, length(a) + ragged)) * (1.0 - smoothstep(1.2, 2.0, abs(dot(q, n))));
+    c = mix(c, uAreola, 0.88 * k);
+    float nip = 1.0 - smoothstep(0.22, 0.42, length(vec2(dot(q, e1), dot(q, e2))));
+    c = mix(c, uNipple, 0.85 * nip * k);
+    c *= 1.0 + 0.3 * k * (skinNoise(pos * 6.0 + 9.0) - 0.5);   // the small bumps of the areola
+  }
+  return c;
+}
+`;
+
+function skinMaterial(face, colours) {
   const m = new THREE.MeshStandardMaterial({ color: SKIN.colour, roughness: 0.55, metalness: 0, transparent: true, opacity: SKIN.opacity, depthWrite: false, depthFunc: THREE.LessEqualDepth, side: THREE.FrontSide });
   const rim = new THREE.Color(SKIN.rim);
   const fc = face || { mouth: { y: 0, half: 1, up: 0, down: 0 }, brow: { P: [[0, 0], [0, 1], [0, 2], [0, 3]], half: 0 }, cheek: [0, 0, 1, 1] };
+  const places = skinPlaces(colours), np = Math.max(1, places.patch.length / 3), nn = Math.max(1, places.nail.length / 3);
+  const linear = c => new THREE.Color().setRGB(...c), pad = (list, n) => list.length ? list : Array.from({ length: n }, () => new THREE.Vector4());
   m.onBeforeCompile = sh => {
+    const a = places.areola;
+    Object.assign(sh.uniforms, {
+      uAreolaC: { value: new THREE.Vector4(a[0], a[1], a[2], a[6]) }, uAreolaN: { value: new THREE.Vector4(a[3], a[4], a[5], a[7]) },
+      uPatch: { value: pad(places.patch, 3) }, uNail: { value: pad(places.nail, 3) }, uRange: { value: places.range }, uBox: { value: places.box },
+      uAreola: { value: linear(AREOLA_COLOUR) }, uNipple: { value: linear(NIPPLE_COLOUR) }, uNailCol: { value: linear(NAIL_COLOUR) }, uLunula: { value: linear(LUNULA_COLOUR) }, uNailEdge: { value: linear(NAIL_EDGE_COLOUR) },
+      uTint: { value: PATCH_TINTS.map(([c, s]) => { const l = linear(c); return new THREE.Vector4(l.r, l.g, l.b, s); }) },
+    });
     sh.uniforms.uRim = { value: rim };
     sh.uniforms.uMouth = { value: new THREE.Vector4(fc.mouth.y, fc.mouth.half, fc.mouth.up, fc.mouth.down) };
     sh.uniforms.uBrow = { value: fc.brow.P.map(q => new THREE.Vector2(q[0], q[1])) };
@@ -45,7 +158,10 @@ function skinMaterial(face) {
     sh.vertexShader = sh.vertexShader.replace('void main() {', 'varying vec3 vObj;\nvoid main() {').replace('#include <begin_vertex>', '#include <begin_vertex>\n      vObj = position;');
     sh.fragmentShader = sh.fragmentShader.replace('void main() {', `uniform vec3 uRim; uniform vec4 uMouth, uCheek; uniform vec2 uBrow[4]; uniform float uBrowHalf; uniform vec3 uLip, uBrowCol, uCheekCol;
       varying vec3 vObj;
-      void main() {`).replace('#include <color_fragment>', `#include <color_fragment>
+      ${PLACES_GLSL(np, nn)}
+      void main() {
+      float skinNail = 0.0;`).replace('#include <color_fragment>', `#include <color_fragment>
+      diffuseColor.rgb = skinPaint(diffuseColor.rgb, vObj, length(fwidth(vObj)), skinNail);
       if (vObj.x < -5.0 && vObj.y > 150.0 && vObj.y < 168.0) {
         float az = abs(vObj.z), front = smoothstep(-5.0, -7.5, vObj.x);
         // the lips: a band round the line of the mouth, thinner toward the corners, with a soft border
@@ -62,13 +178,15 @@ function skinMaterial(face) {
         // the cheeks: a faint flush
         vec2 q = vec2((vObj.y - uCheek.x) / uCheek.z, (az - uCheek.y) / uCheek.w);
         diffuseColor.rgb = mix(diffuseColor.rgb, uCheekCol, 0.22 * (1.0 - smoothstep(0.0, 1.0, length(q))) * front);
-      }`).replace('#include <opaque_fragment>', `
+      }`).replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+      roughnessFactor = mix(roughnessFactor, 0.24, skinNail);   // a nail is glossier than skin
+      `).replace('#include <opaque_fragment>', `
       float rimK = pow(1.0 - clamp(abs(dot(normalize(normal), normalize(vViewPosition))), 0.0, 1.0), 2.6);
       outgoingLight = mix(outgoingLight, uRim, rimK * 0.75);
       diffuseColor.a = clamp(diffuseColor.a + rimK * 0.55, 0.0, 1.0);
       #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => 'body-skin-rim-face';
+  m.customProgramCacheKey = () => `body-skin-rim-face-places-${np}-${nn}`;
   return m;
 }
 
@@ -154,7 +272,7 @@ export function build(ctx, pkg) {
   // list, after the opaque brain and cord, at renderOrder 9, just before the skin). It is not in any part: it is never picked, never tinted and
   // not faded. It is pushed a little back so the skin (LessEqual) always passes on the nearest surface, whatever the two shaders do to depth.
   // The skin's own opacity fades with the focus fade, but a depth-only mesh draws nothing, so it can never hide the brain.
-  const skin = mesh('skin', skinMaterial(pkg.manifest.extra.faceColour), 10);
+  const skin = mesh('skin', skinMaterial(pkg.manifest.extra.faceColour, pkg.manifest.extra.skinColours), 10);
   const depth = new THREE.Mesh(skin.geometry, new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: true, transparent: true, side: THREE.FrontSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }));
   depth.name = 'skin:depth'; depth.renderOrder = 9; depth.raycast = () => {};
   root.add(depth, skin);

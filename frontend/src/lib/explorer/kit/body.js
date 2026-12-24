@@ -30,6 +30,8 @@ export const FIG = {
   nasofrontalAngle: 137.9, nasolabialAngle: 100.1, labiomentalAngle: 128.6, mentocervicalAngle: 94.3,
   // the men's brain, in vivo MRI (xiang-2019, Table 1): the brain's width as built is brainWidthBuilt (below), its length and height are within 1 SD of these means
   brainWidth: 13.71, brainLength: 17.82, brainHeight: 11.95,
+  // step 6s50: the areola (beer-2001) and the fingernails (li-2025), painted on the skin (skinColours, at the end)
+  areolaWidth: 2.7, areolaHeight: 2.0, nailWidthIndex: 1.0, nailLengthIndex: 1.22, nailWidthMiddle: 1.03, nailLengthMiddle: 1.18, nailWidthRing: 0.96, nailLengthRing: 1.16,
   // step 6s34: the values built where the sources' means do not fit together (plans/whole-body/6s34-brain-width.md): the brain's width and the parietal bone at the side, each its mean less about 1 to 2 SD
   brainWidthBuilt: 12.8, skullThicknessParietalSide: 0.56,
   // the coverings of the brain (step 6s6): the scalp, the skull by bone, and the dura, arachnoid and CSF between the skull and the brain
@@ -1468,4 +1470,93 @@ export function headFrame(frame) {
 export function brainAnchor(frame) {
   const { center, cmPerUnit } = frame.brain, bu = BRAIN_UNITS;
   return [center[0] - (bu.min[0] + bu.max[0]) / 2 * cmPerUnit, center[1] - (bu.min[1] + bu.max[1]) / 2 * cmPerUnit, center[2]];
+}
+
+// ---- where the skin has its own colour (step 6s50) ----
+// The places the runtime's shader paints, in body cm for the left side (+z; the runtime mirrors by |z|), all taken from the frame: the areola from the nipple bump of
+// TORSO_RELIEF, the fingernails from the hand's nail frames with the sourced sizes (beer-2001, li-2025; the thumb and the little finger in proportion to the digit's width),
+// the toenails from the foot's raised plates, and the soft patches (knuckles, elbow, knee, heel, sole, toes, palm, fingertips, inner arm). The places are anatomy; the tints
+// and their strengths are shape (no source gives colours for this lit, see-through skin), and they are in levels/body/runtime.js.
+// Patch kinds: 0 knuckle, 1 elbow/knee/heel/toes (redder and a little darker), 2 pink (palm, sole, fingertips), 3 pale (inner arm). A patch is
+// [kind, x, y, z, radius] (whole millimetres, to keep the package small), or with its outward normal [.., nx, ny, nz] (only that side), or a capsule [.., nx, ny, nz, x2, y2, z2].
+export function skinColours(frame) {
+  const s = frame.scale, F = frame.figures, P = frame.pieces, sd = p => bodySd(p[0], p[1], p[2], frame);
+  const r2 = v => Math.round(v * 100) / 100;
+  const add = (p, d, t) => [p[0] + d[0] * t, p[1] + d[1] * t, p[2] + d[2] * t];
+  const unit = d => { const l = Math.hypot(d[0], d[1], d[2]); return [d[0] / l, d[1] / l, d[2] / l]; };
+  // the point of the skin reached from p (inside it) going along d
+  const out = (p, d) => {
+    let t = 0; while (t < 12 && sd(add(p, d, t + 0.1)) < 0) t += 0.1;
+    let lo = t, hi = t + 0.1; for (let i = 0; i < 16; i++) { const m = (lo + hi) / 2; if (sd(add(p, d, m)) < 0) lo = m; else hi = m; }
+    return add(p, d, hi);
+  };
+  const mm = v => Math.round(v * 10);
+  const patch = (kind, p, r, n, p2) => [kind, ...p.map(mm), mm(r * s), ...(n ? n.map(r2) : []), ...(p2 ? p2.map(mm) : [])];
+
+  // the areola: the nipple's bump is the one small round bump on the front of the trunk
+  const nip = TORSO_RELIEF.find(e => e.side === 'F' && e.c && e.r[0] <= 2);
+  const at = [skinFrontX(nip.c[0], nip.c[1], frame) * s, nip.c[0] * s, nip.c[1] * s];
+  const grad = unit([0, 1, 2].map(k => { const d = [0, 0, 0]; d[k] = 0.4; return sd(add(at, d, 1)) - sd(add(at, d, -1)); }));   // (over 0.8 cm, so the nipple's own point does not tip it)
+  const areola = [...at.map(r2), ...grad.map(r2), r2(F.areolaWidth / 2), r2(F.areolaHeight / 2)];
+
+  // the hand: a point (a, b, c) of its frame and a direction of it, in the body
+  const H = P.hand, hp = q => [H.o[0] + q[1], H.o[1] + q[0] * H.u[1] + q[2] * H.w[1], H.o[2] + q[0] * H.u[2] + q[2] * H.w[2]];
+  const hv = v => [v[1], v[0] * H.u[1] + v[2] * H.w[1], v[0] * H.u[2] + v[2] * H.w[2]];
+  const digits = [...H.fingers.map(f => ({ name: f.name, ch: f.ch, nail: f.nail })), { name: 'thumb', ch: H.thumb, nail: H.thumbNail }];
+  // the plate's width over the digit's at its station, and its length over its width: the means of the three sourced fingers (li-2025), for the thumb and the little finger
+  const SIZED = { index: 'Index', middle: 'Middle', ring: 'Ring' };
+  const halfWidthAt = d => { const g = d.ch.seg[d.ch.seg.length - 1], o = d.nail.o, t = Math.max(0, Math.min(1, ((o[0] - g.A[0]) * g.d[0] + (o[1] - g.A[1]) * g.d[1] + (o[2] - g.A[2]) * g.d[2]) / g.L)); return g.r0[0] + (g.r1[0] - g.r0[0]) * t; };
+  let kw = 0, kl = 0;
+  for (const d of digits) if (SIZED[d.name]) { kw += F['nailWidth' + SIZED[d.name]] / 2 / halfWidthAt(d) / 3; kl += F['nailLength' + SIZED[d.name]] / F['nailWidth' + SIZED[d.name]] / 3; }
+  const hand = [], handNails = [];
+  for (const d of digits) {
+    const S = d.ch.seg, g = S[S.length - 1], n = d.nail;
+    const hw = SIZED[d.name] ? F['nailWidth' + SIZED[d.name]] / 2 : kw * halfWidthAt(d), hl = SIZED[d.name] ? F['nailLength' + SIZED[d.name]] / 2 : kl * hw;
+    // where the plate lies along the digit: its free edge 0.2 cm short of the finger's end (the pulp shows beyond it; shape), on the nail frame's own axis
+    const end = (d.ch.tip[0] - n.o[0]) * g.d[0] + (d.ch.tip[1] - n.o[1]) * g.d[1] + (d.ch.tip[2] - n.o[2]) * g.d[2] + 0.85 * g.r1[0] + 0.2 * g.r1[2];
+    const centre = add(n.o, g.d, end - 0.2 * s - hl), back = unit(hv(n.m.map(v => -v)));
+    handNails.push([...out(hp(centre), back).map(r2), ...unit(hv(n.d)).map(r2), ...back.map(r2), r2(hl), r2(hw)]);
+    const spine = S.map(q => q.A).concat([d.ch.tip]), thumb = d.name === 'thumb';
+    // the knuckles: the joints of the digit, on its back (the thumb's: the bend at the base of its two visible bones)
+    for (const [i, r] of thumb ? [[3, 1.1], [5, 0.95]] : [[0, 1.15], [2, 0.95], [4, 0.75]]) {
+      const b = thumb ? back : unit(hv(S[i].m.map(v => -v))), p = out(hp(spine[i]), b);
+      hand.push(patch(0, add(p, b, 0.2), r));
+    }
+    // the fingertip's pad and end
+    const pad = unit(hv(g.m));
+    hand.push(patch(2, out(hp(add(d.ch.tip, g.d, -0.2 * s)), pad), 1.0));
+  }
+  // the palm, the thumb's ball and the little finger's
+  const palm = unit(hv([0, 0, 1]));
+  for (const [a, b, r] of [[5.6, 0.2, 3.2], [3.8, -2.5, 2.2], [4.4, 2.9, 2.0]]) hand.push(patch(2, out(hp([a * s, b * s, 0]), palm), r, palm));
+
+  // the arm: a point (t, u, q) of its frame, in the body
+  const A = P.arm, ap = (t, u, q) => [-q, A.o[1] + t * A.dy + u * A.dz, A.o[2] + t * A.dz - u * A.dy];
+  const inner = unit([0, -A.dz, A.dy]);   // toward the trunk (-u)
+  const arm = [
+    patch(1, out(ap(A.tE + 0.8 * s, 0, 0), [1, 0, 0]), 2.4),   // the olecranon
+    patch(3, out(ap(A.tE + 6 * s, 0, 0), inner), 2.6, inner, out(ap(A.tE + 20 * s, 0, 0), inner)),
+    patch(3, out(ap(12 * s, 0, 0), inner), 3.0, inner, out(ap(A.tE - 7 * s, 0, 0), inner)),
+  ];
+
+  // the knee: the kneecap
+  const K = frame.landmarks.knee, knee = [patch(1, out([K[0], K[1] + 0.4 * s, K[2] + 0.3 * s], [-1, 0, 0]), 3.6)];
+
+  // the foot: a point (f, y, g) of its frame, in the body
+  const Ft = P.foot, fp = q => [Ft.heelX - q[0], q[1], Ft.z0 + q[2]], fv = v => [-v[0], v[1], v[2]];
+  const down = [0, -1, 0];
+  const footNails = Ft.toes.map(t => {
+    const n = t.nail, up = unit(fv(n.m.map(v => -v)));
+    return [...out(fp(n.o), up).map(r2), ...unit(fv(n.d)).map(r2), ...up.map(r2), r2(n.r[0]), r2(n.r[1])];
+  });
+  const big = Ft.toes[0], small = Ft.toes[4];
+  const foot = [
+    patch(1, fp([2.0 * s, 2.0 * s, 0]), 3.3),   // the heel
+    patch(2, out(fp([5 * s, 2 * s, 0.3 * s]), down), 3.6, down, out(fp([14 * s, 2.5 * s, 1.8 * s]), down)),   // the sole, along its outer border
+    patch(2, out(fp([18.6 * s, 2 * s, -2.6 * s]), down), 3.4, down, out(fp([17.8 * s, 1.5 * s, 2.4 * s]), down)),   // the ball of the foot
+    // the toes' joints and tips
+    patch(1, fp(big.ch.seg[2].A), 1.5), patch(1, fp(big.ch.tip), 1.2),
+    patch(1, fp(Ft.toes[1].ch.seg[2].A), 1.0), patch(1, fp(Ft.toes[2].ch.seg[2].A), 0.9), patch(1, fp(Ft.toes[3].ch.seg[2].A), 0.85), patch(1, fp(small.ch.seg[2].A), 0.8),
+  ];
+  return { areola, nails: { hand: handNails, foot: footNails }, patches: { hand, arm, knee, foot } };
 }
