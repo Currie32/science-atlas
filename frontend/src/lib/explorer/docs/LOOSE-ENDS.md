@@ -63,4 +63,5 @@ Format: what; where; since when (date, step); what would close it. Keep each ent
 
 ## Process
 - `.claude/agents/explorer-step.md` names a fixed model version in its `Co-Authored-By` line; a worker may not change agent configuration (22 Dec). Closes when the owner agrees: use the harness's line, the present one only if there is none.
+- `CLAUDE.md` asks for `effort: "medium"` on steps that touch only scripts or docs, but the Agent tool of the 24 Dec evening run had no effort setting, so ctx-2 and ctx-3 ran at the agent's own high effort. Closes with a second agent type at medium effort, if the owner wants it.
 - Pull before every push; another session pushed to `main` during a run on 15 Dec.
