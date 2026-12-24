@@ -462,7 +462,7 @@ function finger(p0, lens, bendsDeg, lean, sec) {
 }
 
 // 6s51: the knuckles (depth of each metacarpal head's middle back of the hand's middle plane, index to little) and the valleys between them [the finger before it, depth, a of full depth, a of the fade, a of the end]
-const HEADS = [-0.84, -0.805, -0.82, -0.82], VALLEY_W = 0.6, VALLEYS = [[0, 0.22, 8.6, 9.0, 9.75], [1, 0.37, 9.0, 9.4, 10.8], [2, 0.44, 8.4, 8.4, 9.45]];
+const HEADS = [-0.84, -0.805, -0.82, -0.82], VALLEY_W = 0.72, VALLEYS = [[0, 0.22, 8.6, 9.0, 9.75], [1, 0.37, 9.0, 9.4, 10.8], [2, 0.44, 8.4, 8.4, 9.45]];
 // how far back of the hand's true surface the field is read at (a, b) (cm; positive sinks the back)
 function valleyDepth(a, b, H) {
   let v = 0;
