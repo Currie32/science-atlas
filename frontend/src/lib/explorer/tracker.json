@@ -60,17 +60,7 @@
       "explain": "Deployed to the site and verified there."
     }
   ],
-  "now": [
-    {
-      "id": "perf-1",
-      "title": "Measure the start and find what blocks it",
-      "plan": "plans/performance/perf-1-measure-start.md",
-      "summary": "A script that times the first load at a phone and a laptop setting, and a processor profile that names what runs in the 14 s before the body is asked for. The next steps follow from it.",
-      "step": "merged",
-      "activity": "Merged: the cause is found. Almost all of the wait is the page building places that nobody is looking at yet, most of it one calculation for a single point.",
-      "updated": "24 Dec 2026"
-    }
-  ],
+  "now": [],
   "queue": [
     {
       "id": "perf-2",
@@ -535,5 +525,18 @@
       "blurb": "Moving the whole working pattern (Opus coordinator, Sonnet workers, deploys, tracker, handoffs) to claude.ai/code sessions."
     }
   ],
-  "questions": []
+  "questions": [
+    {
+      "id": "start-at-body",
+      "asked": "2026-12-24",
+      "question": "Should the site open on the body instead of the brain?",
+      "context": "The plain address opens on the brain (an earlier plan kept it so). At a simulated phone setting the first picture of the brain takes about 22 s; the body is a ready-made file, the brain is built in the browser. The coordinator recommends the body.",
+      "plan": "plans/performance/first-load.md",
+      "item": "first-load",
+      "options": [
+        "Open on the body",
+        "Stay on the brain"
+      ]
+    }
+  ]
 }

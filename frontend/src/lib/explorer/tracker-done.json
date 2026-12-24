@@ -2,6 +2,11 @@
   "done": [
     {
       "when": "24 Dec",
+      "title": "Measure the start and find what blocks it",
+      "d": "The cause of the slow start is known: the page builds places that nobody is looking at yet, two thirds of it for one point. A script times the start at a phone and a laptop setting."
+    },
+    {
+      "when": "24 Dec",
       "title": "A helper does the whole-body review",
       "d": "The helper for the whole-body review is written and in the guides; its first use is the next review."
     },
