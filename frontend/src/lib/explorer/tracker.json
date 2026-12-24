@@ -519,6 +519,24 @@
       "step": "live",
       "activity": "The chest from the side is one long curve, not a cone, at the same girth",
       "updated": "23 Dec 2026"
+    },
+    {
+      "id": "p6-s49",
+      "title": "The chest runs into the arm (6s49)",
+      "plan": "plans/whole-body/6s49-chest-to-arm.md",
+      "summary": "From the front the chest is an egg with the arms hung beside it. Build the outer part of the chest muscle that crosses to the arm and makes the front fold of the armpit; the nipples at their measured distance.",
+      "step": "building",
+      "activity": "A builder is joining the chest muscle to the arm",
+      "updated": "24 Dec 2026"
+    },
+    {
+      "id": "p6-s50",
+      "title": "The skin's own colours (6s50)",
+      "plan": "plans/whole-body/6s50-skin-colours.md",
+      "summary": "The body is one flat colour from the neck down. Give it areolae and nails at their measured sizes, redder knuckles, elbows and knees, paler inner arms and pinker palms. The skin stays see-through.",
+      "step": "building",
+      "activity": "A builder is painting the areolae, the nails and the redder joints",
+      "updated": "24 Dec 2026"
     }
   ],
   "queue": [
@@ -550,6 +568,14 @@
       "title": "The body realism loop",
       "summary": "Owner 15 Dec: keep making the body look realistic. After 6s5b, 6s6 and 6s7, each run reviews the whole body from every side, logs the faults and turns the worst into small steps (6s8, 6s9, ...) until nothing looks unrealistic. Before the chest organs.",
       "plan": "plans/whole-body/realism-loop.md"
+    },
+    {
+      "id": "p6-s51",
+      "parent": "p6",
+      "area": "explore",
+      "title": "Knuckles and nails (6s51)",
+      "summary": "The back of the hand ends in a ledge and the nails cannot be seen. Separate knuckles with valleys between them, and nails at their measured size.",
+      "plan": "plans/whole-body/6s51-knuckles-nails.md"
     },
     {
       "id": "p6-e",
