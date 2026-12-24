@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { createHash } from 'node:crypto';
 import * as THREE from 'three';
-import { LAYOUT, makeNissl, cellSd, nucOuterPoint, TRANSPORT_CARGO } from '../places/neuronCell.js';
+import { neuronCellData, makeNissl, cellSd, nucOuterPoint } from '../places/neuronCell.js';
 import { bridgeGeometry, golgiPlateGeometry } from './organelles.js';
 import { golgiHoles, golgiRimTubules } from './golgi.js';
 import { createRng } from '../rng.js';
@@ -9,6 +9,7 @@ import { sheetAt, inStack, SHEET } from './nissl.js';
 import { SOMA } from './pyramidal.js';
 import { nucleusScale } from './neuronMesh.js';
 
+const { LAYOUT, TRANSPORT_CARGO } = neuronCellData();
 const NUC = SOMA.nucleus;
 function nucDist(x, y, z) {
   const px = x - NUC.c[0], py = y - NUC.c[1], pz = z - NUC.c[2], L = Math.hypot(px, py, pz) || 1e-9, dx = px / L, dy = py / L, dz = pz / L, m = nucleusScale(dx, dy, dz);

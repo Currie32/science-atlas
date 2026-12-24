@@ -103,9 +103,13 @@ export function createInstances(c) {
       for (const m of Array.isArray(o.material) ? o.material : [o.material]) if (m.map && m.map.isTexture) renderer.initTexture(m.map);
     });
   }
+  // A place built in the page can make its heavy data ahead of time: `place.prepare()` does one stage and says whether all is made. A
+  // stage at a time, one in each idle moment, while the reader is one level away ("Inside a neuron", plans/performance/perf-3-neuron-lazy.md).
+  const prepare = (here, step) => idle(() => { if (!c.disposed && c.current.id === here && !c.tr && !step()) prepare(here, step); });
   function prefetch() {
     const here = c.current.id;
     for (const n of neighbours()) {
+      if (registry.get(n).prepare) prepare(here, registry.get(n).prepare);
       if (!registry.get(n).pkg) continue;
       idle(() => {
         if (c.disposed || c.current.id !== here) return;

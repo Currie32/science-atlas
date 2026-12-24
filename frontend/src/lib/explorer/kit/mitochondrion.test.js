@@ -3,7 +3,9 @@ import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import { mitoModel, surfacePoint, axisX, radiusAt, insideInner, cristaPoint, mitoFrame, cutPlaneOf, NM, MEMB, SHEET, NECK_OPENING, IMS } from './mitochondrion.js';
 import { mitoMeshes, FLARE } from './mitochondrionMesh.js';
-import { LAYOUT, MITO_MODELS } from '../places/neuronCell.js';
+import { neuronCellData } from '../places/neuronCell.js';
+
+const { LAYOUT, MITO_MODELS } = neuronCellData();
 
 const SIZES = [[0.5, 1.5], [0.4, 1.0], [0.6, 2.0], [0.45, 1.2]];
 const models = SIZES.map(([w, L], i) => mitoModel('mito-' + i, { w, L }));

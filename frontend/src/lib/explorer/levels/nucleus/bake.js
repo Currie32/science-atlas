@@ -23,7 +23,7 @@ import { createRng } from '../../rng.js';
 import { makeNoise3 } from '../../kit/noise.js';
 import { attachKnowledge } from '../../../../knowledge/steps.js';
 import { VIEWS, anchorFor } from '../../places/layout.js';
-import { COL as PARENT, LAYOUT } from '../../places/neuronCell.js';
+import { COL as PARENT, neuronCellData } from '../../places/neuronCell.js';
 import { cutSegments, mottle } from '../../kit/sdf.js';
 import { bridgeGeometry } from '../../kit/organelles.js';
 import * as N from '../../kit/nucleus.js';
@@ -33,6 +33,8 @@ import * as PORE from './pores.js';
 import { invaginations, foldProximity, tubeGeometry } from './invagination.js';
 import { fibrillarCentres } from './nucleolus.js';
 import { bakeSection, SECTION_SIZE, SECTION_HALF } from './section.js';
+
+const { LAYOUT } = neuronCellData();
 
 const U = 0.1;                         // scene units per nm
 const DURATION = 30;
