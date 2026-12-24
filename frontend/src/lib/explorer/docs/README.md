@@ -2,18 +2,37 @@
 
 The Body Explorer is the zoomable 3D "Google Maps for the body" at `/` of the Science Atlas site (this repo). Start here to find the right file. All paths are under `frontend/src/lib/explorer/` unless noted.
 
+## What to read, by kind of step
+
+Read your step plan whole. Then only what your kind of step names, by section, never a whole long file unless it says so. `SPEC.md` is never read whole.
+
+| Your step | Read |
+|---|---|
+| **A body step** (skin, `kit/body`, the body level) | `SPEC.md` "Principles"; `REALISM.md` "Realistic from the first build" and "Review checklist"; `CHECKS.md` "Related tests", "Step screenshots", "Reference photos and review grids", "The skin scan", "The skin's budget"; `SCALES.md`, the `body` row of "The table"; the code files of your region |
+| **A level step** (a new or changed place) | `ADDING-A-LEVEL.md`, whole (it is the guide); `SPEC.md` "Principles", "Level packages" (with "How to migrate a level"), "Labels", the paragraphs of your level and its parent; `SCALES.md` "The rule" and your rows; `REALISM.md` your scale in "What it should look like" and "Compare against", and "Review checklist"; `CHECKS.md` "The checks", "The browser label checker", "Related tests"; the latest plan of your topic and the model level's package |
+| **Engine, camera, tours, labels or runtime code** | `SPEC.md` "Principles" and the section you change ("Free camera", "The place format", "Explore mode and tours", "Labels", "Level packages"); `CHECKS.md` "The checks", "Related tests" |
+| **A script, tooling, test limits or docs** | `CHECKS.md` "The heavy-job lock and the vitest config", the check you touch in "The checks", "Related tests", "Gotchas" |
+| **Any step that adds parts, sources or ids** | also `src/knowledge/KNOWLEDGE.md` and `ADDING-A-LEVEL.md` sections 10 to 12; search `sources.json` with `grep` for the keys you need, never read it whole |
+| **Every step, at the end** | the report: `ADDING-A-LEVEL.md` "Report format" |
+| **A coordinator run** | `RUN.md`, the newest `handoffs/` file, `LOOSE-ENDS.md`, `tracker.json`; `realism-loop.md` when a body step is in it; `WORKFLOW.md` (merging, tracker) and `DECISIONS.md` by entry when needed |
+
+To print one section: `awk '/^## .*Labels/{f=1;print;next} /^## /{f=0} f' SPEC.md` (any file, any heading). A level's paragraph in `SPEC.md` is one long line: `grep -n '^\*\*Level 3f' SPEC.md`, then read that line only. The brief rules (worktree, commits, heavy lock) are already in the worker's own instructions; `WORKFLOW.md` is for the coordinator and for unusual cases.
+
 ## The big picture
 
 | File | Read it when |
 |---|---|
-| `ROADMAP.md` | You want to know what is live, in progress, next, later and undecided. Update it when a piece ships or starts. |
-| `SPEC.md` | You need to know how the explorer is built: principles, code layout, the place format, labels and pins, level packages ("How to migrate a level"), every level's paragraph, the quality bar, the reuse rules. It is long; the docs below link into it instead of repeating it. |
+| `ROADMAP.md` | You want the goal, the fixed principles and the owner's direction. What is in progress and next is on the progress page (link there). |
+| `SPEC.md` | You need to know how the explorer is built: code layout, free camera, the place format, explore mode, labels and pins, level packages, every level's paragraph, the quality bar, the reuse rules. By section (above). |
 | `docs/DECISIONS.md` | You wonder why something is the way it is (own geometry, true size, packages, pins, no 30 nm fibre, deploy rule, body-part order). |
+| `docs/LOOSE-ENDS.md` | You want the known small faults and open ends. |
 
 ## Doing the work
 
 | File | Read it when |
 |---|---|
+| `docs/RUN.md` | You are a coordinator starting or ending a run (start, lock, steps, merge, check, push, handoff). |
+| `docs/CLOUD.md` | You are setting up or debugging the cloud environment or the scheduled task. |
 | `docs/ADDING-A-LEVEL.md` | You are adding a level, from plan to merged: package layout, anchoring to the parent with a shared generator, tests, labels and pins, layers, sources, ontology ids, definition of done, report format. |
 | `docs/CHECKS.md` | You need the exact command for a check (tests, lint, bake, knowledge, build, pins, browser label checker, screenshots, zoom frames) and the gotchas. |
 | `docs/WORKFLOW.md` | You are creating a worktree, picking a port, committing, merging into `main` or deploying. |
@@ -43,10 +62,4 @@ One plan per piece of work. Read the ones that match your task; copy the shape o
 | `PLAN-mitochondrion-level.md` | Realistic mitochondria and "Inside a mitochondrion": the model for rules, checks and report format. |
 | `PLAN-nucleus-to-dna.md` | The chain nucleus, chromatin, nucleosome, DNA; the current standing rules. |
 
-## Which to read first
-
-- **New to the project:** ROADMAP.md, then the SPEC.md Principles, then DECISIONS.md.
-- **Adding a level:** ADDING-A-LEVEL.md, the latest plan, the mitochondrion package, then CHECKS.md and WORKFLOW.md.
-- **Reviewing a level:** REALISM.md, CHECKS.md, then SCALES.md for the frames.
-- **Fixing a label:** SPEC.md "Labels", then CHECKS.md.
-- **Merging or deploying:** WORKFLOW.md.
+Old versions of shortened docs are in `docs/archive/`; nobody needs to read them to work.
