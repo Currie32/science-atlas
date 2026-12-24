@@ -210,3 +210,7 @@ Short dated entries, newest first within each group. Each has the decision, why,
 ### 2026-12-24: use less context, before the speed work; a helper may do the whole-body review
 - **Decision.** The owner asked "Where else are we wasting context or could use it better?". The coordinator measured the day's sessions and offered five fixes (split the body's code, a helper for the review, short guides, smaller pictures, quieter tests). The owner: "Do them before the two speed items." So the coordinator no longer has to look at every review picture itself; it still looks at every step's before and after.
 - **Where.** `plans/context/ctx-1` to `ctx-4`; `tracker.json` queue, ahead of `first-load` and `mobile-levels`.
+
+### 2026-12-24: the site opens on the body, and every level comes ready-made
+- **Decision.** Asked whether the plain address should open on the body instead of the brain, the owner: "Open in the body, but why does the brain and other levels have to be built in the browser? Why can't they be ready to go immediately? I'd like everything to feel as instant as possible." So the start is the body, and the nine levels that are still built in the browser become baked packages, loaded ahead of the zoom.
+- **Where.** `plans/performance/perf-2-brain-anchor.md` (the start), `plans/performance/instant-levels.md` (the packages); `tracker.json` queue.

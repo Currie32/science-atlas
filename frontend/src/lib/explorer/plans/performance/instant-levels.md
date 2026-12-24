@@ -1,0 +1,37 @@
+# Every level ready to go
+
+Owner, 24 December 2026 (chat): "Open in the body, but why does the brain and other levels have to be built in the browser? Why can't they be ready to go immediately? I'd like everything to feel as instant as possible."
+
+## Goal
+No level is built in the visitor's browser. Every level is made once, by the bake, and comes as a ready file; the levels next to the one on screen are already loaded when the visitor zooms.
+
+## What is known (24 December 2026)
+- **Nothing stops it.** Eight levels are baked packages (`body`, `hippocampus`, `mitochondrion`, `nucleus`, `chromatin`, `nucleosome`, `dna`, `transport`; 96 KB to 2.1 MB each). The other nine are older than the package format: the pilot (`plans/PLAN-explorer-packages.md`) moved one level and left "all other nine levels" for later. The recipe is in `SPEC.md`, "How to migrate a level".
+- **Loading ahead exists, for packages only**: `engine/instances.js` `prefetch()` loads, builds and warms up the parent and the children of the level on screen while the page is idle, but skips a level without a package (`if (!registry.get(n).pkg) continue`).
+- Measured in Node on the cloud machine (one run; the buffers as they are, not yet packed):
+
+| Level | Build | Raw | gzip |
+|---|---|---|---|
+| `brain` | 1,503 ms | 15.6 MB | 4.0 MB |
+| `neuron` | 550 ms | 8.6 MB | 2.8 MB |
+| `neuronCell` | 693 ms, and about 1.4 s when the module loads | 18.5 MB | 8.5 MB (49,226 instances) |
+| `neurons`, `dendrite`, `synapse`, `actionPotential`, `membrane`, `ampa` | not measured (they need the engine's context) | | |
+
+  On the phone setting the brain's build is a block of about 7 s (`perf-1`).
+- **What a package cannot take away**: the download the first time, the shaders compiled by the visitor's graphics chip, and the drawing itself. Loading ahead hides the first two.
+- **The risk is size**: a phone should not download 8 MB to look inside a neuron. The package format packs positions and normals (meshopt, quantised), so the real size is known only after baking. Instances can be sent as a short recipe that the decoding worker unfolds.
+
+## Steps (one small plan each, written when it starts)
+1. `perf-2` and `perf-3` first: they clear the start for every level.
+2. **`brain` as a package.** First, because it is the next zoom from the body. It fits this step to also drop `kit/brain.js` and `kit/body/` from the page's script.
+3. **`neurons` and `neuron`**, then **`neuronCell`** (the largest; its anchors are already data after `perf-3`).
+4. **`dendrite`, `synapse`, `actionPotential`, `membrane`, `ampa`**, one or two a step. Several are moving scenes: the geometry is baked, the motion stays in `runtime.js`.
+5. **Loading ahead for the whole way down**: with every level a package, `prefetch()` covers all neighbours. Then: the body's package asked for by the page itself, beside the script; the likeliest next level first; nothing ahead of time when the visitor's browser asks to save data.
+6. A check that keeps it so: no level has a `build` in the page's script, and a size limit per package.
+
+## Targets (first guess, to be set by step 2)
+A zoom to a neighbour starts at once: no "Loading" and no block over 0.2 s on the phone setting, when the visitor has stayed on a level for a few seconds. A package under 2.5 MB, or the plan of its step says why not.
+
+## Rules
+- Each level looks the same as before (before and after shots) and the generators keep the same seeds in the same order.
+- `mobile-levels.md` measures the levels: use its numbers to order steps 3 and 4 if they are there first.

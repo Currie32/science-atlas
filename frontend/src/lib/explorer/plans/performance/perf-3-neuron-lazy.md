@@ -10,6 +10,7 @@ Second part of step 2 of [first-load.md](first-load.md), after `perf-2`. It remo
    - `levels/mitochondrion/anchor.js` and `levels/transport/anchor.js` compute `MITO_ANCHOR`, `MITO_MODEL` and `TRANSPORT_ANCHOR` from `LAYOUT` when they load, and the page needs the anchors to register the places;
    - `CARGO_PATH`, the marked spine and the label points in `neuronCell.js` itself;
    - the bakes and tests of the mitochondrion, nucleus and transport levels, `kit/nissl.test.js`, `kit/mitochondrion.test.js`, `kit/cytoplasm.test.js` and `neuronCell.snapshot.test.js` import the names.
+   `neuronCell` becomes a package later ([instant-levels.md](instant-levels.md)): shape the data so that it can move into the package's `place`.
    Preferred way: the numbers that registration needs (anchors, label points) are written by the bake or committed as data, with a test that they equal the computed ones; everything else sits behind a function. Choose another way if the code shows a simpler one, and say why.
 2. **The order of random draws does not change**: every seeded stream gives the same cell. The snapshot test and the package bytes prove it.
 3. The counter test of `perf-2` also covers `layoutCell`, `makeNissl`, `makeCrowd` and `ca1`.

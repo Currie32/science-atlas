@@ -12,9 +12,9 @@ Every one of the 17 levels opens and turns smoothly on an ordinary phone. The ow
 - The body's skin shader got 10 to 25 % slower in software rendering with 6s50 (`docs/LOOSE-ENDS.md`).
 
 ## Steps (one small plan each, written when it starts)
-1. **`perf-2`, measure all levels.** With `perf-1`'s script at the phone setting, one table for all 17: time to open, longest block, triangles, draw calls, memory, frame time. Rank them. The cloud has no real graphics chip, so frame times only rank the levels; a short list of what to look at on a real phone goes to the owner as one checklist.
+1. **Measure all levels.** With `perf-1`'s script at the phone setting, one table for all 17: time to open, longest block, triangles, draw calls, memory, frame time. Rank them. The cloud has no real graphics chip, so frame times only rank the levels; a short list of what to look at on a real phone goes to the owner as one checklist.
 2. **A phone budget**: the engine chooses a budget from the device and from the measured frame time, and lowers it (triangles, draw calls, far forms sooner) before it blurs the picture. What is near the camera keeps its full detail as far as the budget allows.
-3. **The worst levels, one step each, worst first**: baked packages instead of building in the browser, building in a worker, fewer draw calls, cheaper shaders, less memory.
+3. **The worst levels, one step each, worst first**: baked packages instead of building in the browser (all nine: [instant-levels.md](instant-levels.md)), building in a worker, fewer draw calls, cheaper shaders, less memory.
 4. **A limit per level** in the full check, so that a later step cannot make one slow again.
 
 ## Targets (first guess, to be set by step 1)

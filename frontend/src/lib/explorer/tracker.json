@@ -66,8 +66,8 @@
       "id": "perf-2",
       "parent": "first-load",
       "area": "platform",
-      "title": "The brain's place without building the whole body",
-      "summary": "One calculation for a single point takes about two thirds of the wait before the body is asked for. Also stops the brain drawing for ever on a narrow screen, which would drain a phone.",
+      "title": "Open on the body, and place the brain without building the whole body",
+      "summary": "Owner 24 Dec: the site opens on the body. One calculation for a single point takes about two thirds of the wait before the body is asked for. Also stops the brain drawing for ever on a narrow screen, which would drain a phone.",
       "plan": "plans/performance/perf-2-brain-anchor.md"
     },
     {
@@ -77,6 +77,13 @@
       "title": "“Inside a neuron” is built when it is opened",
       "summary": "Today the page builds the inside of a neuron at every start, whatever level is shown: about a third of the wait.",
       "plan": "plans/performance/perf-3-neuron-lazy.md"
+    },
+    {
+      "id": "instant-levels",
+      "area": "platform",
+      "title": "Every level ready to go",
+      "summary": "Owner 24 Dec: everything should feel as instant as possible. Nine of the 17 levels are still built in the browser. Make them ready files, the brain first, and load the next levels before the visitor zooms.",
+      "plan": "plans/performance/instant-levels.md"
     },
     {
       "id": "first-load",
@@ -525,18 +532,5 @@
       "blurb": "Moving the whole working pattern (Opus coordinator, Sonnet workers, deploys, tracker, handoffs) to claude.ai/code sessions."
     }
   ],
-  "questions": [
-    {
-      "id": "start-at-body",
-      "asked": "2026-12-24",
-      "question": "Should the site open on the body instead of the brain?",
-      "context": "The plain address opens on the brain (an earlier plan kept it so). At a simulated phone setting the first picture of the brain takes about 22 s; the body is a ready-made file, the brain is built in the browser. The coordinator recommends the body.",
-      "plan": "plans/performance/first-load.md",
-      "item": "first-load",
-      "options": [
-        "Open on the body",
-        "Stay on the brain"
-      ]
-    }
-  ]
+  "questions": []
 }
