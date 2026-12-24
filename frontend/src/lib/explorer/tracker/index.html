@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Playfair+Display:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: in progress, questions for the owner, up next; then, folded, what is finished, the levels and the plans (owner, 24 Dec 2026). */
+/* Layout: questions for the owner, in progress, up next; then, folded, what is finished, the levels and the plans (owner, 24 Dec 2026). */
 :root {
   --bg: #faf8f5; --surface: #ffffff; --sunk: #f3efe9; --line: #e8e2da; --fg: #1a1a1a; --muted: #6b6b6b;
   --accent: #c0622f; --accent-soft: #f6e6dc;
@@ -56,7 +56,7 @@ header.top { display: grid; gap: 18px; }
 .counts.has-q { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 @media (max-width: 640px) { .counts div { padding: 8px 10px; } .counts b { font-size: 20px; } .counts span { font-size: 12px; } }
 
-/* layout: one column, what is being built and what is next first; what is finished is folded at the bottom */
+/* layout: one column, questions, then what is being built and what is next; what is finished is folded at the bottom */
 main { display: grid; gap: 36px; min-width: 0; }
 .folds { display: grid; gap: 10px; }
 .fold { border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); min-width: 0; }
@@ -247,14 +247,14 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
   </header>
 
   <main>
-    <section aria-labelledby="h-in-progress">
-      <div class="sec-head"><h2 id="h-in-progress">In progress</h2></div>
-      <div class="now" id="now"><p class="muted">Loading the roadmap…</p></div>
-    </section>
-
     <section aria-labelledby="h-questions" id="sec-questions" hidden>
       <div class="sec-head"><h2 id="h-questions">Questions for you</h2><p>Decisions waiting on you. Answer in the session chat.</p></div>
       <div class="qs" id="questions"></div>
+    </section>
+
+    <section aria-labelledby="h-in-progress">
+      <div class="sec-head"><h2 id="h-in-progress">In progress</h2></div>
+      <div class="now" id="now"><p class="muted">Loading the roadmap…</p></div>
     </section>
 
     <section aria-labelledby="h-queue">
