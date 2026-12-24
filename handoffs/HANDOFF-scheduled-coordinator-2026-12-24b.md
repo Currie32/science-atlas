@@ -31,7 +31,7 @@ The full `check:explorer --browser http://127.0.0.1:5231 --only=body,brain` ran 
 | labels, body and brain | 2 views each, 0 problems |
 | bake, tracker, knowledge | pass |
 
-- `main` was pushed once with code, at `5029cc5`. Deploy: Action run for `5029cc5` was still running when this was first committed; the line is updated when it ends.
+- `main` was pushed once with code, at `5029cc5`. Deploy: Action run 51664785460 green (build, deploy, live check of every place), checked by the coordinator.
 - Tracker queue (top): `perf-1`, `first-load`, `mobile-levels`, then the older items with `p6-real`, `p6-e`, `remove-disease`. No open questions.
 
 ## Running right now
