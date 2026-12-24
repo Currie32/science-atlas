@@ -1481,7 +1481,7 @@ export function brainAnchor(frame) {
 // [kind, x, y, z, radius] (whole millimetres, to keep the package small), or with its outward normal [.., nx, ny, nz] (only that side), or a capsule [.., nx, ny, nz, x2, y2, z2].
 export function skinColours(frame) {
   const s = frame.scale, F = frame.figures, P = frame.pieces, sd = p => bodySd(p[0], p[1], p[2], frame);
-  const r2 = v => Math.round(v * 100) / 100;
+  const r2 = v => Math.round(v * 100) / 100 + 0;   // (+ 0: no minus zero, which JSON writes as 0)
   const add = (p, d, t) => [p[0] + d[0] * t, p[1] + d[1] * t, p[2] + d[2] * t];
   const unit = d => { const l = Math.hypot(d[0], d[1], d[2]); return [d[0] / l, d[1] / l, d[2] / l]; };
   // the point of the skin reached from p (inside it) going along d
@@ -1490,12 +1490,12 @@ export function skinColours(frame) {
     let lo = t, hi = t + 0.1; for (let i = 0; i < 16; i++) { const m = (lo + hi) / 2; if (sd(add(p, d, m)) < 0) lo = m; else hi = m; }
     return add(p, d, hi);
   };
-  const mm = v => Math.round(v * 10);
+  const mm = v => Math.round(v * 10) + 0;
   const patch = (kind, p, r, n, p2) => [kind, ...p.map(mm), mm(r * s), ...(n ? n.map(r2) : []), ...(p2 ? p2.map(mm) : [])];
 
   // the areola: the nipple's bump is the one small round bump on the front of the trunk
   const nip = TORSO_RELIEF.find(e => e.side === 'F' && e.c && e.r[0] <= 2);
-  const at = [skinFrontX(nip.c[0], nip.c[1], frame) * s, nip.c[0] * s, nip.c[1] * s];
+  const at = out([-6 * s, nip.c[0] * s, nip.c[1] * s], [-1, 0, 0]);   // (straight out of the chest)
   const grad = unit([0, 1, 2].map(k => { const d = [0, 0, 0]; d[k] = 0.4; return sd(add(at, d, 1)) - sd(add(at, d, -1)); }));   // (over 0.8 cm, so the nipple's own point does not tip it)
   const areola = [...at.map(r2), ...grad.map(r2), r2(F.areolaWidth / 2), r2(F.areolaHeight / 2)];
 

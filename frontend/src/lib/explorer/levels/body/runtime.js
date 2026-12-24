@@ -31,10 +31,10 @@ export const SKIN = { colour: 0xa65a3c, opacity: 0.42, rim: 0x9c4a2a };
 export const LIP_COLOUR = [0.30, 0.055, 0.045], BROW_COLOUR = [0.035, 0.016, 0.008], CHEEK_COLOUR = [0.47, 0.11, 0.07];   // (linear colour: the lips a darker red-brown than the skin, the brows dark brown)
 // 6s50: the skin's own colours beyond the face, painted by position from extra.skinColours (kit/body.js skinColours: the places; the tints are shape, no source gives colours
 // for this lit, see-through skin; linear colours). Opacity is unchanged.
-export const AREOLA_COLOUR = [0.15, 0.036, 0.026], NIPPLE_COLOUR = [0.11, 0.024, 0.018];   // a muted red-brown, the nipple a little darker
-export const NAIL_COLOUR = [0.58, 0.24, 0.22], LUNULA_COLOUR = [0.70, 0.45, 0.38], NAIL_EDGE_COLOUR = [0.74, 0.60, 0.50];   // a paler, pinker plate; the half moon; the free edge
+export const AREOLA_COLOUR = [0.26, 0.040, 0.022], NIPPLE_COLOUR = [0.19, 0.028, 0.017];   // a muted red-brown, the nipple a little darker
+export const NAIL_COLOUR = [0.58, 0.24, 0.22], LUNULA_COLOUR = [0.70, 0.45, 0.38], NAIL_EDGE_COLOUR = [0.66, 0.50, 0.40];   // a paler, pinker plate; the half moon; the free edge
 // the soft patches by kind (0 knuckle, 1 elbow/knee/heel/toes, 2 palm/sole/fingertips, 3 inner arm): [colour, strength]
-export const PATCH_TINTS = [[[0.27, 0.042, 0.028], 0.55], [[0.28, 0.048, 0.030], 0.45], [[0.50, 0.095, 0.085], 0.42], [[0.50, 0.19, 0.11], 0.38]];
+export const PATCH_TINTS = [[[0.30, 0.034, 0.022], 0.65], [[0.30, 0.040, 0.026], 0.65], [[0.54, 0.095, 0.065], 0.5], [[0.54, 0.21, 0.115], 0.42]];
 const GROUPS = ['hand', 'arm', 'knee', 'foot'];
 
 // the arrays of the shader: for each group a box (y from, y to, |z| from, |z| to) with its patches and nails, three vec4 each
@@ -90,7 +90,7 @@ vec3 skinPaint(vec3 base, vec3 pos, float px, out float nailW) {
       vec3 ab = e.xyz - a.xyz, q = p - a.xyz;
       float t = clamp(dot(q, ab) / max(dot(ab, ab), 1e-6), 0.0, 1.0);
       q -= ab * t;
-      float k = 1.0 - smoothstep(0.0, 1.4, length(q) / a.w);
+      float k = 1.0 - smoothstep(0.3, 1.4, length(q) / a.w);   // (a soft fade over more than the radius: no outline)
       if (dot(n, n) > 0.5) k *= smoothstep(-0.7 * a.w, 0.15 * a.w, dot(q, n));
       int kind = int(e.w + 0.5);
       if (kind == 0) w.x = max(w.x, k); else if (kind == 1) w.y = max(w.y, k); else if (kind == 2) w.z = max(w.z, k); else w.w = max(w.w, k);
@@ -104,7 +104,7 @@ vec3 skinPaint(vec3 base, vec3 pos, float px, out float nailW) {
       if (k > plate) {
         plate = k;
         lunula = 1.0 - smoothstep(0.8, 1.15, length(vec2((u + hl) / (0.55 * hl), v / (0.7 * hw))));
-        edge = smoothstep(-aa, aa, sd + 0.15) * smoothstep(0.35 * hl, 0.55 * hl, u);   // the thin pale free edge at the far end
+        edge = smoothstep(-aa, aa, sd + 0.11) * smoothstep(0.35 * hl, 0.55 * hl, u);   // the thin pale free edge at the far end
       }
     }
   }
@@ -124,7 +124,7 @@ vec3 skinPaint(vec3 base, vec3 pos, float px, out float nailW) {
     vec2 a = vec2(dot(q, e1) / uAreolaC.w, dot(q, e2) / uAreolaN.w);
     float ragged = 0.22 * (skinNoise(pos * 3.1) - 0.5) + 0.12 * (skinNoise(pos * 8.0 + 5.0) - 0.5);
     float k = (1.0 - smoothstep(0.75, 1.15, length(a) + ragged)) * (1.0 - smoothstep(1.2, 2.0, abs(dot(q, n))));
-    c = mix(c, uAreola, 0.88 * k);
+    c = mix(c, uAreola, 0.92 * k);
     float nip = 1.0 - smoothstep(0.22, 0.42, length(vec2(dot(q, e1), dot(q, e2))));
     c = mix(c, uNipple, 0.85 * nip * k);
     c *= 1.0 + 0.3 * k * (skinNoise(pos * 6.0 + 9.0) - 0.5);   // the small bumps of the areola

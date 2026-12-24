@@ -9,7 +9,7 @@ import { loadLevelsForNode, levelManifests } from '../node.js';
 import { bakeLevel } from '../bake.js';
 import LEVELS from '../levels.json';
 import { createRng } from '../../rng.js';
-import { bodyFrame, bodySd, headFrame, brainAnchor, coveringAt, BRAIN_UNITS, FIG, EYE, EYE_OPEN, FACE_COLOUR } from '../../kit/body.js';
+import { bodyFrame, bodySd, headFrame, brainAnchor, coveringAt, BRAIN_UNITS, FIG, EYE, EYE_OPEN, FACE_COLOUR, skinColours } from '../../kit/body.js';
 import { eyeGeometry, openingSd } from '../../kit/eye.js';
 import { brainGeometry, temporalAlphas, HEMI_CM_PER_UNIT, C0, baseRadiusOf, insideSmooth, CORTEX_COLOUR, CEREBELLUM_COLOUR, BRAINSTEM_COLOUR, GROOVE_COLOUR } from '../../kit/brain.js';
 import { VIEWS } from '../../places/layout.js';
@@ -330,6 +330,17 @@ describe('Body: the eyes (6s26)', () => {
     skin.material.onBeforeCompile(sh); skin.material.onBeforeCompile(sh2);
     expect(sh.fragmentShader).toBe(sh2.fragmentShader); expect(sh.fragmentShader).toContain('uLip'); expect(sh.fragmentShader).toContain('uBrowCol');
     expect(sh.uniforms.uMouth.value.x).toBeCloseTo(FACE_COLOUR.mouth.y, 6);
+  });
+  it('6s50: the areolae, the nails and the patches are in the package and the skin paints them by position: the shader is the same twice and takes their places, and the skin\'s opacity stays', () => {
+    expect(manifest.extra.skinColours).toEqual(skinColours(frame));
+    const src = { uniforms: {}, vertexShader: 'void main() {\n#include <begin_vertex>', fragmentShader: 'void main() {\n#include <color_fragment>\n#include <roughnessmap_fragment>\n#include <opaque_fragment>' };
+    const a = JSON.parse(JSON.stringify(src)), b = JSON.parse(JSON.stringify(src)), skin = named('skin')[0];
+    skin.material.onBeforeCompile(a); skin.material.onBeforeCompile(b);
+    expect(a.fragmentShader).toBe(b.fragmentShader); expect(a.fragmentShader).toContain('skinPaint'); expect(a.fragmentShader).toContain('roughnessFactor = mix(roughnessFactor');
+    const sc = manifest.extra.skinColours, n = Object.values(sc.patches).reduce((t, l) => t + l.length, 0), nails = sc.nails.hand.length + sc.nails.foot.length;
+    expect(a.uniforms.uPatch.value.length).toBe(3 * n); expect(a.uniforms.uNail.value.length).toBe(3 * nails);
+    expect(a.uniforms.uAreolaC.value.x).toBeCloseTo(sc.areola[0], 6);
+    expect(skin.material.opacity).toBe(SKIN.opacity); expect(SKIN.opacity).toBe(0.42);
   });
 });
 
