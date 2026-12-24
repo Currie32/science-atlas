@@ -537,6 +537,15 @@
       "step": "merged",
       "activity": "Areolae and nails at their measured sizes, redder joints, paler inner arms",
       "updated": "24 Dec 2026"
+    },
+    {
+      "id": "p6-s51",
+      "title": "Knuckles and nails (6s51)",
+      "plan": "plans/whole-body/6s51-knuckles-nails.md",
+      "summary": "The back of the hand ends in a ledge and the nails cannot be seen. Separate knuckles with valleys between them, and nails at their measured size.",
+      "step": "building",
+      "activity": "A builder is shaping the knuckles and the nails",
+      "updated": "24 Dec 2026"
     }
   ],
   "queue": [
@@ -568,14 +577,6 @@
       "title": "The body realism loop",
       "summary": "Owner 15 Dec: keep making the body look realistic. After 6s5b, 6s6 and 6s7, each run reviews the whole body from every side, logs the faults and turns the worst into small steps (6s8, 6s9, ...) until nothing looks unrealistic. Before the chest organs.",
       "plan": "plans/whole-body/realism-loop.md"
-    },
-    {
-      "id": "p6-s51",
-      "parent": "p6",
-      "area": "explore",
-      "title": "Knuckles and nails (6s51)",
-      "summary": "The back of the hand ends in a ledge and the nails cannot be seen. Separate knuckles with valleys between them, and nails at their measured size.",
-      "plan": "plans/whole-body/6s51-knuckles-nails.md"
     },
     {
       "id": "p6-e",
