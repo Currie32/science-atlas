@@ -16,11 +16,13 @@ import { ellipsoid, curveRows, superEllipse2, smax } from './math.js';
 //    hamstrings behind (the biceps femoris outside, the semitendinosus and the semimembranosus inside) parting above the knee;
 //  - the knee: the kneecap a rounded plate, the patellar tendon below it down to the tibial tuberosity with a soft hollow on each side, the head of the fibula a
 //    knob on the outer side below the joint, the hollow behind the knee (the popliteal fossa) between the hamstring tendons;
-//  - the calf: the two heads of the gastrocnemius (the inner lower and bigger), the soleus showing at the sides below them, the belly narrowing into the Achilles
+//  - the calf: the two heads of the gastrocnemius (the inner lower and bigger), the soleus (in the loft's rows since 6s52: its ellipsoids ended in a step above the ankle) showing at the sides below them, the belly narrowing into the Achilles
 //    tendon (a cord; its hollows each side, behind the ankle bones, are the foot's: a hollow beside the calf's bulge higher up makes a surface that a ray from the leg's axis crosses twice, which the ankle test of leg.test.js reads as a ring); in front the shin's sharp edge (the tibial crest) with the tibialis anterior on its outer side.
 // A section: [height, inner edge z, z of the apex (the deepest front to back), outer edge z, front x, back x, exponent]. z is across (the leg at +z), x front-back
 // (the front is -x). The legs' axis runs from the hip (z 8.0) through the knee (z 7.6) to the ankle (z 7.2).
 export const LEG_ROWS = [
+  // 6s52: the outline from the front is shape (no measured widths or depths of men's thighs, calves and ankles were found): the girths are the surveyed ones, the section is fitted to the reference photos:
+  // wide across and shallower front to back in the thigh, narrow at the knee, the calf swelling below it, a slim ankle deeper from the side than across
   // 6s15: the leg runs on above the buttock's fullest part (y 89) inside the trunk and its section shrinks as 1 - t^2 (t = the height over y 89 in 14 cm) to a speck at y 103, so its top is never
   // on the skin and its blend with the trunk fades smoothly.
   [103, 7.0, 8.26, 8.8, 0.74, 2.06, 2.3], [101, 6.2, 9.0, 10.5, -1.52, 4.32, 2.3], [99, 5.1, 9.0, 12.37, -3.99, 6.79, 2.3], [97, 4.4, 9.0, 13.89, -6.01, 8.81, 2.3],
@@ -76,7 +78,7 @@ export const LEG_SOLIDS = [
   // the knee: the kneecap, the patellar tendon, the tibial tuberosity, the head of the fibula, the two condyles of the thigh bone
   legOn('F', 49.6, 7.9, 1.5, 2.9, 2.7, 1.8, 0.8), legOn('F', 45.4, 7.9, 1.2, 3.2, 1.9, 1.6, 0.5), legOn('F', 42.8, 8.0, 1.3, 2.0, 1.6, 1.5, 0.5),
   legOn('O', 44.3, 0.5, 1.4, 1.5, 1.1, 1.0, 0.6), legOn('I', 50.0, 0.2, 3.4, 3.2, 1.5, 2.0, 0.4), legOn('O', 50.0, 0.8, 3.2, 3.2, 1.5, 2.0, 0.4),
-  // the calf: the gastrocnemius' inner head (bigger, lower) and outer head, the soleus below showing at both sides
+  // the calf: the gastrocnemius' inner head (bigger, lower) and outer head (the soleus is in the rows below them)
   legOn('B', 35.5, 5.3, 3.4, 8.5, 2.9, 2.5, 1.0), legOn('B', 38.5, 10.3, 3.0, 8.0, 2.8, 2.5, 0.8),
   // the shin: the tibialis anterior on the outer side of the crest, the tibial crest (the front edge, on the inner side of the front)
   legOn('F', 30, 10.0, 1.8, 10, 1.9, 1.4, 0.7), legOn('F', 27, 6.6, 1.0, 15, 1.2, 1.4, 0.4, 5),
