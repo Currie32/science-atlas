@@ -32,7 +32,7 @@ const FACE_MASS = [
   [-5.6, F_CHIN + 1.2, 0, 2.6, 1.4, 2.2, 2.2],                // the floor of the mouth under the jaw: the skin from the chin back to the neck, not a hollow behind the chin
   [-2.3, 166.3, 2.4, 4.5, 3.7, 4.5, 2.0],                      // the temporalis (6s28, shape: no source gives its thickness): a broad flat lobe in the temple, behind the orbit and above the arch (it stays under y 163 in the cheekbone's breadth), so that the head's outline runs from the arch up to the dome in one curve, not a plateau and a shoulder
   [-2.4, 157.4, 4.2, 2.6, 2.4, 1.5, 1.6],                      // the cheek (6s28, shape): the soft fullness over the buccal fat and the masseter, under the cheekbone and behind the nasolabial fold (z 4.2 and more at the middle: never near the nose)
-  [3.65, 158.12, 0, 3.6, 3.4, 4.2, 3.0],                       // the muscles of the nape (reach x0 + 6.8: it was x0 + 8.2 but cut at x0 + 5 by a gate, which made a wall; the gate is now x0 + 12)
+  [3.65, 158.12, 0, 3.6, 3.4, 4.2, 3.0],                       // the muscles of the nape (reach x0 + 6.8)
 ];
 // tubes [points..., radii...]: the body of the lower jaw from the chin to the angle and up the ramus, and the zygomatic arch from the cheekbone back to the ear
 const FACE_JAW = { P: [-7.9, F_CHIN + 2.15, 0, -7.55, F_CHIN + 2.25, 1.0, -6.8, F_CHIN + 2.3, 2.0, -5.5, F_CHIN + 2.35, 3.0, -3.6, F_CHIN + 2.45, 3.7, -1.5, F_CHIN + 2.6, 4.0, 1.6, F_CHIN + 3.0, 4.3, 2.3, F_CHIN + 6.3, 4.6, 2.0, F_CHIN + 9.3, 4.8, 1.6, F_CHIN + 11.3, 4.9], R: [1.5, 1.5, 1.5, 1.45, 1.45, 1.4, 1.3, 1.3, 1.15, 1.0] };
@@ -58,7 +58,7 @@ export const FACE_LIDS = { r: [EYE.r[0] + 0.14, EYE.r[1] + 0.17, EYE.r[2] + 0.15
 // (the two halves of the shell meet in the plane through the middle of the globe, where its width does not count: no seam)
 export const lidsSd = (x, y, z) => ellipsoid(x, y, z, EYE.c[0], EYE.c[1], EYE.c[2], FACE_LIDS.r[0], FACE_LIDS.r[1], z > EYE.c[2] ? FACE_LIDS.out : FACE_LIDS.r[2]);
 // 6s45: the outer corner of the eye, the side of the socket, the tail of the brow and the top of the cheekbone stand farther back, so that the face turns round to the temple. In adult men the outer corner
-// (exocanthion) lies about 1.6 cm behind the nose root front to back (jayaratne-2014: tragion to nasion 12.17 cm, tragion to exocanthion 8.38 cm, straight distances; 1.0 cm before). Like faceSetback: the
+// (exocanthion) lies about 1.6 cm behind the nose root front to back (jayaratne-2014: tragion to nasion 12.17 cm, tragion to exocanthion 8.38 cm, straight distances). Like faceSetback: the
 // skull and the masses (not the lids, which lie on the globe) are read at x - eyeSetback. Nothing moves inside z 3 (the nose, the midline; 0.02 cm at the pupil) nor behind x -4 (the breadth of the face and head).
 // The depth is chosen against that distance; the windows are the artist's (shape).
 export const EYE_SET = { depth: 0.8, z: [3.0, 5.0, 5.8, 7.3], y: [160.4, 163.3, 164.3, 166.8] };
@@ -102,7 +102,7 @@ const FACE_RELIEF = [
   ['l', [[165.35, 1.7], [165.6, 3.0], [165.35, 4.5], [164.6, 5.2]], 1.3, -0.17],                           // the broad shallow fold over the upper lid
   ['l', [[164.5, 1.9], [165.0, 3.0], [164.9, 4.2], [164.4, 4.9]], 0.9, 0.16],                                // the convex upper lid over the globe
   ['e', 163.6, 3.3, 2.1, 3.0, -0.22],                                                                      // the orbit: a hollow between the brow and the cheek, the globe sits in it (6s41: shallower, it made a dark patch under the eye)
-  ['l', [[162.8, 2.1], [162.6, 3.2], [162.75, 4.5]], 1.0, -0.06],                                          // the soft hollow under the lower lid (6s41: shallower)
+  ['l', [[162.8, 2.1], [162.6, 3.2], [162.75, 4.5]], 1.0, -0.06],                                          // the soft hollow under the lower lid
   ['l', [[166.0, 0.9], [166.4, 2.2], [166.5, 3.5], [166.0, 4.9]], 1.5, 0.32, 0],                              // the brow ridge
   ['e', 165.5, 0, 1.0, 1.3, 0.1],                                                                          // the glabella (6s39: 0.2 before; the skull itself came 0.34 cm forward here with 6s38's low frontal pole, and 0.2 on top of it brought the nasofrontal angle to 133 degrees against the source's 137.9; now 137.6)
   ['e', 164.4, 0, 1.2, 1.3, -0.3],                                                                           // the dip at the root of the nose
@@ -114,15 +114,15 @@ const FACE_RELIEF = [
   ['l', [[160.45, 1.3], [160.15, 1.85], [159.45, 2.05], [158.9, 1.75]], 0.68, -0.14],                              // the alar crease, curving round the wing
   ['l', [[159.8, 2.3], [158.6, 2.9], [157.4, 3.4], [156.5, 3.6]], 1.4, -0.11],  // the nasolabial fold, softly, from the wing to the mouth's corner (it fades before the jaw; 6s41: the set-back upper jaw carries the wing's side, so it is shallower)
   ['l', [[158.65, 0], [157.95, 0]], 0.5, -0.2],                                                           // the philtrum
-  ['l', [[F_STO + 0.02, 0], [F_STO + 0.07, 0.9], [F_STO + 0.01, 1.7], [F_STO - 0.14, F_MOUTH - 0.1]], 0.62, -0.34, 0.25],   // the line of the mouth, a soft curve to its corner (6s27: the corner a little lower than the middle, not a bar that ends 0.35 down)
+  ['l', [[F_STO + 0.02, 0], [F_STO + 0.07, 0.9], [F_STO + 0.01, 1.7], [F_STO - 0.14, F_MOUTH - 0.1]], 0.62, -0.34, 0.25],   // the line of the mouth, a soft curve to its corner (6s27: the corner a little lower than the middle)
   ['e', F_STO - 0.1, F_MOUTH + 0.25, 0.9, 0.7, -0.1],                                                  // the small hollow at the corner of the mouth (6s27)
-  ['l', [[154.6, 0], [154.6, 0.7], [154.64, 1.3]], 1.05, -0.52, 0.6],                            // the mentolabial fold under the lower lip: a soft curved groove (6s27; it was an oval 2.3 wide, a ring round the chin pad)
+  ['l', [[154.6, 0], [154.6, 0.7], [154.64, 1.3]], 1.05, -0.52, 0.6],                            // the mentolabial fold under the lower lip: a soft curved groove (6s27)
   ['e', F_SN - 0.1, 0, 0.42, 1.15, -0.24],                                                              // (6s41: broader, the same depth on the midline: the nostril sills stood out of it as two bumps)
   ['e', F_STO + 0.95, 0.55, 0.55, 0.9, 0.07],                                                              // the cupid's bow: the two peaks of the upper lip                                                                   // the corner under the nose, between the base of the nose and the upper lip
 ];
 // Each relief is turned once into a smooth bump field (6s23). An oval is one round bump. A line is a SUM of round bumps spaced along a smooth curve through its points
 // (a Catmull-Rom spline, the bumps w / 5 apart): a sum of round bumps has no crease anywhere, where the distance to a polyline (used before) has a crease along the
-// middle of every bend (the polygonal lids) and its cut at the edge of the field was not matched (the old gate at y 153.5 cut the fold under the lip in a straight line).
+// middle of every bend (the polygonal lids) and its cut at the edge of the field was not matched.
 // The amplitude of each bump is set so that the ridge or groove along the line has the stated height h: the integral of (1 - t^2 / w^2)^2 over the line is 16 w / 15.
 const reliefBumps = f => {
   if (f[0] === 'e') return { c: [f[1], f[2]], r: [f[3], f[4]], h: f[5], oval: true, box: [f[1] - f[3], f[1] + f[3], f[2] - f[4], f[2] + f[4]] };

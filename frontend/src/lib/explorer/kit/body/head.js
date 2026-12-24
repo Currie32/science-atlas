@@ -20,7 +20,7 @@ export function headCover(F) {
   };
 }
 // Where the side's covering passes from the temporal figures (below) to the parietal ones (above), in half heights of the brain's box from its middle: the brain's widest level (shape, no source says where
-// the thin temporal squama gives way to the parietal bone). Since 6s38 the cortex is widest low (-0.36, as the atlas has it; 0.01 before), and the middle of the blend goes with it: the head is then the
+// the thin temporal squama gives way to the parietal bone). Since 6s38 the cortex is widest low (-0.36, as the atlas has it), and the middle of the blend goes with it: the head is then the
 // survey's breadth above the ears, as the width was reconciled for in 6s34 (a covering of the temporal figures alone there would make it 0.3 cm wider than the survey).
 export const SIDE_AT = -0.36;
 // The covering at a direction from the middle of the brain's box (the point q, in cm, relative to it; half = the brain's half sizes): the figures above,
@@ -76,7 +76,7 @@ export function headRadius(ux, uy, uz, sh = HEAD_SH) {
 // The box of the brain level's built CORTEX (kit/brain.js brainGeometry({ detail: 'low' }), the left hemisphere), in brain units: x front-back (front is -x), y up, z from the midline (0) to the left.
 // The right hemisphere is its mirror in z. Measured (frontal pole x, temporal lobe y lowest, frontal lobe y highest, occipital pole x highest, parietal z widest); head.test.js measures it again and fails
 // if brain.js changes it. It places the brain in the head (the head is built round it), so it is the cortex's box only: since step 6s37 the cerebellum reaches below it (y -6.4 against -5.39)
-// and stays inside it in x and z. The skull's fit (scripts/fit-head.mjs) covers the cerebellum's own vertices. Measured again in 6s39 after 6s38's cortex: unchanged to 0.001 unit (6s38 kept the box).
+// and stays inside it in x and z. The skull's fit (scripts/fit-head.mjs) covers the cerebellum's own vertices.
 export const BRAIN_UNITS = { min: [-7.1215, -5.3860, 0], max: [6.9915, 4.4282, 5.2494] };
 export const BRAIN_CM_PER_UNIT = 1.2196;   // = HEMI_CM_PER_UNIT of kit/brain.js and VIEWS.brain.unit * 100 (checked by head.test.js); the brain's width 2 * BRAIN_UNITS.max[2] units is then FIG.brainWidthBuilt (12.8 cm: xiang-2019's mean of 13.71 less about 2 SD, step 6s34; FIG.brainWidth keeps the mean)
 // 6s39 (shape, no figure gives it): the back of the head under the occiput and the top of the nape. The head's farthest back point is now level with the occipital pole, as the atlas head has it (6s38's cortex;

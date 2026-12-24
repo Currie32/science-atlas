@@ -33,7 +33,7 @@ function creasesOf(ch, at) {
 // a finger: its MCP joint at (a0, b0, c0), segments lens, each segment turned from the one before by bends (degrees, toward the palm), the whole drifting sideways
 // by `lean` per unit length; sec = rows [half width, pad depth, back depth] for the 4 joints (MCP, PIP, DIP, tip); the shaft between two joints is thinner than its joints.
 // 6s29: shaft[k] = [width, pad depth, back depth] of the shaft of segment k, each a factor of its two joints' mean (width, back) or the larger pad depth (shape): the PIP and DIP
-// joints are knuckles a little wider and higher on the back than the shafts either side of them (the fingers were equal tubes), the pads between the creases full.
+// joints are knuckles a little wider and higher on the back than the shafts either side of them, the pads between the creases full.
 const SHAFT = [[0.90, 1.0, 0.90], [0.88, 1.0, 0.90], [0.94, 1.0, 0.95]];
 function finger(p0, lens, bendsDeg, lean, sec) {
   const nodes = [p0], rows = [sec[0]];
@@ -78,7 +78,7 @@ export function handPiece(wrist, u, F, s) {
     ['index', 9.25, -3.30, 0.885, -0.01, [11, 29, 12], 0.97, -0.30],
     ['middle', 9.70, -1.12, 1.00, 0.0, [13, 32, 13], 1.00, -0.30],
     ['ring', 9.20, 1.06, 0.975, 0.01, [14, 34, 14], 0.93, -0.25],
-    ['little', 8.40, 3.15, 0.81, 0.0, [17, 40, 14], 0.80, -0.4],   // 6s51: the little finger's knuckle 0.25 cm farther back and bent 17 (not 21) degrees at it, so the back falls from its knuckle in one line (0.26 cm per half cm, was 0.37)
+    ['little', 8.40, 3.15, 0.81, 0.0, [17, 40, 14], 0.80, -0.4],   // 6s51: the little finger's knuckle 0.25 cm farther back and bent 17 degrees at it, so the back falls from its knuckle in one line (0.26 cm per half cm)
   ];
   const prop = [0.47, 0.30, 0.23];
   // the middle finger's length: its tip (the end of the last section, with the extent of its cap along the arm) is handLength from the wrist along the arm
@@ -148,7 +148,7 @@ function nailSd(a, b, c, n) {
   const rr = Math.hypot(ex > 0 ? ex : 0, ey > 0 ? ey : 0) + Math.min(Math.max(ex, ey), 0) - rc;
   return smax(smax(w - top, rr, 0.12), top - 2 * n.r[2] - w, 0.12);
 }
-const HAND_DOME = 0.45, HAND_N = 2.8, HAND_DOME_A0 = -3, HAND_DOME_RAMP = 7, HAND_START = 3.5, HAND_END_R = 2.6, HAND_WRIST_W = 0.8;   // HAND_WRIST_W: the plate is this much wider at the wrist (the forearm's breadth, with the ulna's head) and the same from 1.5 cm along the hand   // HAND_START: cm before the wrist (was 0.8) where the plate ends, so it runs into the forearm   // cm of the plate's dome; how much wider than thick the plate's rounded edges are
+const HAND_DOME = 0.45, HAND_N = 2.8, HAND_DOME_A0 = -3, HAND_DOME_RAMP = 7, HAND_START = 3.5, HAND_END_R = 2.6, HAND_WRIST_W = 0.8;   // HAND_WRIST_W: the plate is this much wider at the wrist (the forearm's breadth, with the ulna's head) and the same from 1.5 cm along the hand   // HAND_START: cm before the wrist where the plate ends, so it runs into the forearm   // cm of the plate's dome; how much wider than thick the plate's rounded edges are
 export function handSd(x, y, az, H) {
   const dy = y - H.o[1], dz = az - H.o[2], a = dy * H.u[1] + dz * H.u[2], b = x - H.o[0], cw = dy * H.w[1] + dz * H.w[2], s = H.s;
   // 6s51: on the back of the hand (cw < 0) the field is read a little farther back between the knuckles, so the skin sinks there

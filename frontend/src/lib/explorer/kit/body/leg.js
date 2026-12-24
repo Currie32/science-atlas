@@ -22,12 +22,10 @@ import { ellipsoid, curveRows, superEllipse2, smax } from './math.js';
 // (the front is -x). The legs' axis runs from the hip (z 8.0) through the knee (z 7.6) to the ankle (z 7.2).
 export const LEG_ROWS = [
   // 6s15: the leg runs on above the buttock's fullest part (y 89) inside the trunk and its section shrinks as 1 - t^2 (t = the height over y 89 in 14 cm) to a speck at y 103, so its top is never
-  // on the skin and its blend with the trunk fades smoothly. A top at y 93 (a flat cap, a section narrower than the one below it) left a ledge across the buttocks and the hips, and rows that bent
-  // at y 89 printed a line of sudden curvature there (the surface turned 13 degrees per cm after running straight for 2 cm)
+  // on the skin and its blend with the trunk fades smoothly.
   [103, 7.0, 8.26, 8.8, 0.74, 2.06, 2.3], [101, 6.2, 9.0, 10.5, -1.52, 4.32, 2.3], [99, 5.1, 9.0, 12.37, -3.99, 6.79, 2.3], [97, 4.4, 9.0, 13.89, -6.01, 8.81, 2.3],
   [95, 3.7, 9.0, 15.08, -7.58, 10.38, 2.3], [93, 2.8, 9.0, 15.92, -8.7, 11.5, 2.3], [91, 1.4, 9.0, 16.43, -9.38, 12.18, 2.3],
-  // 6s21: the inner thighs part in an inverted V that opens steadily from the crotch (the narrowest gap across the midline: 1.6 cm at y 82, 2.8 at 74, 3.5 at 66, 4.0 at 60; it was two walls 1.4 to 1.6 cm apart from y 83 to 77
-  // and 2.1 to 2.4 from y 74 to 62). The inner edge (2nd number) is the loft's own; the torso's blend (to y 77), the adductors and the inner hamstring bulk also pull the surface in, so the rows are fitted
+  // 6s21: the inner thighs part in an inverted V that opens steadily from the crotch (the narrowest gap across the midline: 1.6 cm at y 82, 2.8 at 74, 3.5 at 66, 4.0 at 60). The inner edge (2nd number) is the loft's own; the torso's blend (to y 77), the adductors and the inner hamstring bulk also pull the surface in, so the rows are fitted
   // against the gap measured on the skin (leg.test.js, 6s21). The outer edge is a little wider from y 81 to 72 to keep the upper thigh's girth (the inner wall moved out).
   [89, 0.0, 8.8, 16.6, -9.6, 12.4, 2.3], [86, 0.4, 8.7, 16.6, -9.8, 12.3, 2.3], [83.5, 0.900, 8.70, 16.70, -10.00, 11.60, 2.3], [81, 0.930, 8.63, 16.85, -10.21, 11.46, 2.3], [78, 0.930, 8.50, 16.65, -10.15, 11.05, 2.3], [75, 1.190, 8.38, 16.30, -9.85, 10.50, 2.3], [72, 1.732, 8.30, 15.85, -9.40, 9.90, 2.3], [68, 2.461, 8.17, 14.60, -8.60, 8.77, 2.3], [64, 2.916, 8.03, 13.90, -7.80, 7.87, 2.3], [60, 2.818, 7.90, 13.30, -7.00, 7.20, 2.25], [57, 2.515, 7.84, 12.76, -6.28, 6.48, 2.25],
   [55, 2.5, 7.8, 12.4, -5.8, 6.0, 2.2], [51, 2.9, 7.7, 12.1, -5.4, 5.5, 2.2],
@@ -73,7 +71,7 @@ export const LEG_SOLIDS = [
   legOn('I', 75, -0.5, 6.5, 9.0, 3.0, 2.0, -1.2),
   // behind: the biceps femoris (outer) and the semitendinosus and semimembranosus (inner; 6s21: further out and broader, its ridge turned the surface 40 degrees per cm and it narrowed the gap between the thighs by up to 1 cm)
   legOn('B', 66, 11.4, 3.4, 14, 3.4, 3.5, 1.5), legOn('B', 66, 7.0, 4.2, 15, 5.0, 3.0, 0.9),
-  // the hamstring tendons either side of the hollow behind the knee (6s21: broad low ridges, 3.2 cm across and 0.3 high; they were rods 1.8 across and 0.8 high with the hollow cutting their flank, a cut down the inner back of the knee)
+  // the hamstring tendons either side of the hollow behind the knee (6s21: broad low ridges, 3.2 cm across and 0.3 high)
   legOn('B', 52, 11.0, 1.6, 6.5, 2.0, 1.6, 0.3), legOn('B', 52, 4.8, 1.6, 6.5, 2.0, 1.6, 0.3),
   // the knee: the kneecap, the patellar tendon, the tibial tuberosity, the head of the fibula, the two condyles of the thigh bone
   legOn('F', 49.6, 7.9, 1.5, 2.9, 2.7, 1.8, 0.8), legOn('F', 45.4, 7.9, 1.2, 3.2, 1.9, 1.6, 0.5), legOn('F', 42.8, 8.0, 1.3, 2.0, 1.6, 1.5, 0.5),
@@ -84,7 +82,7 @@ export const LEG_SOLIDS = [
   legOn('F', 30, 10.0, 1.8, 10, 1.9, 1.4, 0.7), legOn('F', 27, 6.6, 1.0, 15, 1.2, 1.4, 0.4, 5),
 ];
 export const LEG_CARVES = [
-  // the hollows beside the patellar tendon (6s21: shallower and narrower, the strip between them was a ridge turning 100 degrees per cm), the hollow and the crease behind the knee (6s21: wider, shallower), the groove of the iliotibial band down the outside
+  // the hollows beside the patellar tendon (6s21: shallower and narrower, the strip between them was a ridge turning 100 degrees per cm), the hollow and the crease behind the knee, the groove of the iliotibial band down the outside
   legCut('F', 45.8, 4.6, 2.0, 2.6, 1.6, 3.4, 0.25), legCut('F', 45.8, 11.2, 2.0, 2.6, 1.6, 3.4, 0.25), legCut('B', 48.6, 7.6, 1.6, 4.0, 1.6, 3.0, 0.4),
   legEl(1.5, 66, 18.6, 2.4, 16, 2.4, 2.0),
   // the fold under the buttock (back, 83 cm), the furrow between the gastrocnemius' heads

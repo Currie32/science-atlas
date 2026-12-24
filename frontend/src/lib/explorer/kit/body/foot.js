@@ -23,7 +23,7 @@ function vault(x, y, z, cx, cy, cz, rx, ry, rz, n, nLow) {
 // tip), the pad on the sole side, the nail plate on top.
 // The body of the foot is a loft: at each f an oval section (a half ellipse on the inner side, another on the outer side, joined at the crest of the
 // instep), cut by the sole, whose inner part is lifted by the arch. Nothing of the foot acts above FOOT_TOP: there the leg is the leg (a field that
-// stops short at a height leaves a step in the skin, a ring round the ankle: the cause of the ring the first foot had at about 13.5 cm).
+// stops short at a height leaves a step in the skin, a ring round the ankle).
 export const FOOT_TOP = 17;
 export const FOOT_FADE = 2.2;   // cm above FOOT_TOP, outside which the far bound is returned (the leg joins the foot with a blend of 1 cm: farther than this the foot cannot reach it)
 // the Achilles tendon as one smooth cord: its middle line f(y) and its radius r(y) are natural cubic splines through the key points (a polyline tube has a joint at every key point, a line of sudden curvature across the heel).
@@ -62,7 +62,7 @@ export function footPiece(ankle, F, s) {
   // toes, from the big toe: [f of the first joint, g, f of the tip, size, the lift of the middle joints above the straight line, the turn of the tip toward the big toe, half width at the base, the height of the
   // sections (1 = the second toe's), the roll about the toe's own axis (the nail turns toward the outer side)]
   // The first joints lie on an oblique line (the second toe's furthest forward, the fifth's furthest back); the toes lie side by side, touching over their first halves and with a cleft of 0.2 to 0.45 cm
-  // over their front halves (6s17: it was 0.5 to 1 cm); each is shorter, narrower and lower than the one inside it, and the fifth is low, turned in and rolled.
+  // over their front halves; each is shorter, narrower and lower than the one inside it, and the fifth is low, turned in and rolled.
   const spec = [
     [21.2, -3.85, FL / s, 1.00, 0.08, 0, 1.30, 1, 0],
     [20.9, -1.42, FL / s - 1.2, 1.00, 0.35, 0, 0.93, 1.0, 0],

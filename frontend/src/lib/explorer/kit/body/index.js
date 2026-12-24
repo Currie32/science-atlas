@@ -89,8 +89,7 @@ export function bodyFrame(params = {}) {
 // The signed distance (negative inside) from (x, y, z) to the body outline, in cm. frame = bodyFrame(...). Symmetric in z.
 // 6s21: the slot between the thighs under the crotch, carved on the finished body (below y 88, so the hips and buttocks are untouched): an ellipsoid [x, y, rx, ry, rz, blend, bend] about the midline, 1.42 cm
 // half width at its widest (y 76.5) and its top at y 84.8, so the gap's top is a round arch (0.7 cm half width 1 cm under the roof, 1.0 at 2 cm) and its sides open as a narrow inverted V; `bend` lifts the roof
-// toward the front and the back (0.016 cm per cm squared: 85.2 at x -8) so the tunnel is an arch along x, not a flat ceiling. The torso's own carve under the pelvis is the first (it was alone before: its dome made
-// the roof a ridge along x, 84.2 at the middle, and the cusp)
+// toward the front and the back (0.016 cm per cm squared: 85.2 at x -8) so the tunnel is an arch along x, not a flat ceiling. The torso's own carve under the pelvis is the first
 const CROTCH_SLOT = [1.0, 76.5, 20.0, 8.2, 1.42, 0.8, 0.016];
 export function bodySd(x, y, z, frame) {
   const P = frame.pieces, s = frame.scale, az = z < 0 ? -z : z;
