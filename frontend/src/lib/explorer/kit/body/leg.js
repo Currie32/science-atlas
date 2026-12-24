@@ -16,25 +16,27 @@ import { ellipsoid, curveRows, superEllipse2, smax } from './math.js';
 //    hamstrings behind (the biceps femoris outside, the semitendinosus and the semimembranosus inside) parting above the knee;
 //  - the knee: the kneecap a rounded plate, the patellar tendon below it down to the tibial tuberosity with a soft hollow on each side, the head of the fibula a
 //    knob on the outer side below the joint, the hollow behind the knee (the popliteal fossa) between the hamstring tendons;
-//  - the calf: the two heads of the gastrocnemius (the inner lower and bigger), the soleus showing at the sides below them, the belly narrowing into the Achilles
+//  - the calf: the two heads of the gastrocnemius (the inner lower and bigger), the soleus (in the loft's rows since 6s52: its ellipsoids ended in a step above the ankle) showing at the sides below them, the belly narrowing into the Achilles
 //    tendon (a cord; its hollows each side, behind the ankle bones, are the foot's: a hollow beside the calf's bulge higher up makes a surface that a ray from the leg's axis crosses twice, which the ankle test of leg.test.js reads as a ring); in front the shin's sharp edge (the tibial crest) with the tibialis anterior on its outer side.
 // A section: [height, inner edge z, z of the apex (the deepest front to back), outer edge z, front x, back x, exponent]. z is across (the leg at +z), x front-back
 // (the front is -x). The legs' axis runs from the hip (z 8.0) through the knee (z 7.6) to the ankle (z 7.2).
 export const LEG_ROWS = [
+  // 6s52: the outline from the front is shape (no measured widths or depths of men's thighs, calves and ankles were found): the girths are the surveyed ones, the section is fitted to the reference photos:
+  // wide across and shallower front to back in the thigh, narrow at the knee, the calf swelling below it, a slim ankle deeper from the side than across
   // 6s15: the leg runs on above the buttock's fullest part (y 89) inside the trunk and its section shrinks as 1 - t^2 (t = the height over y 89 in 14 cm) to a speck at y 103, so its top is never
   // on the skin and its blend with the trunk fades smoothly.
   [103, 7.0, 8.26, 8.8, 0.74, 2.06, 2.3], [101, 6.2, 9.0, 10.5, -1.52, 4.32, 2.3], [99, 5.1, 9.0, 12.37, -3.99, 6.79, 2.3], [97, 4.4, 9.0, 13.89, -6.01, 8.81, 2.3],
   [95, 3.7, 9.0, 15.08, -7.58, 10.38, 2.3], [93, 2.8, 9.0, 15.92, -8.7, 11.5, 2.3], [91, 1.4, 9.0, 16.43, -9.38, 12.18, 2.3],
   // 6s21: the inner thighs part in an inverted V that opens steadily from the crotch (the narrowest gap across the midline: 1.6 cm at y 82, 2.8 at 74, 3.5 at 66, 4.0 at 60). The inner edge (2nd number) is the loft's own; the torso's blend (to y 77), the adductors and the inner hamstring bulk also pull the surface in, so the rows are fitted
   // against the gap measured on the skin (leg.test.js, 6s21). The outer edge is a little wider from y 81 to 72 to keep the upper thigh's girth (the inner wall moved out).
-  [89, 0.0, 8.8, 16.6, -9.6, 12.4, 2.3], [86, 0.4, 8.7, 16.6, -9.8, 12.3, 2.3], [83.5, 0.900, 8.70, 16.70, -10.00, 11.60, 2.3], [81, 0.930, 8.63, 16.85, -10.21, 11.46, 2.3], [78, 0.930, 8.50, 16.65, -10.15, 11.05, 2.3], [75, 1.190, 8.38, 16.30, -9.85, 10.50, 2.3], [72, 1.732, 8.30, 15.85, -9.40, 9.90, 2.3], [68, 2.461, 8.17, 14.60, -8.60, 8.77, 2.3], [64, 2.916, 8.03, 13.90, -7.80, 7.87, 2.3], [60, 2.818, 7.90, 13.30, -7.00, 7.20, 2.25], [57, 2.515, 7.84, 12.76, -6.28, 6.48, 2.25],
-  [55, 2.5, 7.8, 12.4, -5.8, 6.0, 2.2], [51, 2.9, 7.7, 12.1, -5.4, 5.5, 2.2],
-  [48, 2.5, 7.6, 12.5, -5.3, 5.5, 2.2], [45, 2.6, 7.6, 12.4, -5.0, 5.6, 2.2],
-  [41, 3.0, 7.6, 12.1, -4.8, 6.0, 2.2], [36, 3.6, 7.6, 11.6, -4.9, 7.4, 2.2], [32, 3.6, 7.5, 11.6, -4.6, 7.0, 2.2], [27, 3.3, 7.45, 11.8, -4.3, 5.9, 2.2],
+  [89, 0.0, 8.8, 16.6, -9.6, 12.4, 2.3], [86, 0.4, 8.7, 16.6, -9.8, 12.3, 2.3], [83.5, 0.9, 8.7, 16.7, -10.0, 11.6, 2.3], [81, 1.066, 8.65, 16.94, -10.097, 11.391, 2.3], [78, 1.079, 8.55, 17.166, -9.935, 10.964, 2.3], [75, 1.267, 8.45, 17.221, -9.602, 10.366, 2.3], [72, 1.761, 8.4, 17.15, -9.079, 9.516, 2.3], [68, 2.57, 8.25, 16.888, -8.189, 8.032, 2.3], [64, 2.896, 8.1, 16.339, -7.191, 6.46, 2.3], [60, 2.736, 7.95, 15.409, -6.322, 5.675, 2.25], [57, 2.584, 7.85, 14.347, -5.966, 5.53, 2.25],
+  [55, 2.609, 7.8, 13.591, -5.769, 5.545, 2.2], [51, 2.855, 7.7, 12.408, -5.4, 5.581, 2.2],
+  [48, 2.716, 7.6, 12.383, -5.206, 5.61, 2.2], [45, 2.515, 7.6, 12.362, -5.096, 5.662, 2.2],
+  [41, 2.556, 7.6, 12.263, -4.709, 6.261, 2.2], [38, 2.399, 7.6, 12.574, -4.83, 6.698, 2.2], [36, 2.193, 7.6, 12.736, -4.757, 6.676, 2.2], [33, 1.938, 7.5, 12.871, -4.542, 6.101, 2.2], [29, 2.311, 7.45, 12.474, -4.214, 5.395, 2.2],
   // 6s13: the leg's lowest rows are not a pipe that runs on to y 2 inside the foot: the back stays in line with the Achilles, and from y 11 down the front runs forward and down (the front of the shin
   // curving into the instep in one long concave sweep); under y 7 these rows are inside the foot
-  [22, 3.7, 7.4, 11.3, -4.0, 4.9, 2.2], [17, 3.7, 7.3, 11.1, -3.8, 3.4, 2.2], [14, 3.5, 7.2, 11.0, -3.7, 3.0, 2.2],
-  [11, 3.6, 7.15, 10.8, -3.9, 2.9, 2.2], [8.5, 3.6, 7.1, 10.8, -5.0, 3.1, 2.2], [6.5, 3.4, 7.1, 10.9, -6.4, 3.4, 2.2], [5, 3.4, 7.1, 10.9, -7.0, 3.6, 2.2], [2, 3.5, 7.1, 10.7, -7.0, 3.0, 2.2],
+  [26, 2.921, 7.4, 11.988, -4.007, 4.965, 2.2], [23, 3.402, 7.35, 11.492, -3.917, 4.155, 2.2], [20, 3.716, 7.3, 11.14, -3.991, 3.535, 2.2], [17, 3.852, 7.25, 10.889, -4.1, 3.3, 2.2], [14, 3.896, 7.2, 10.657, -4, 3.2, 2.2],
+  [11, 4.095, 7.2, 10.404, -4.4, 3, 2.2], [8.5, 3.9, 7.2, 10.55, -5.0, 3.1, 2.2], [6.5, 3.6, 7.1, 10.8, -6.4, 3.4, 2.2], [5, 3.4, 7.1, 10.9, -7.0, 3.6, 2.2], [2, 3.5, 7.1, 10.7, -7.0, 3.0, 2.2],
 ];
 export const LEG_Y_TOP = 103, LEG_Y_END = 2;
 // ellipsoids [x, y, z, half sizes x, y, z, blend, tilt]: the tilt turns the long axis in the z-y plane (a positive angle moves its top toward +z, the outside) and in the
@@ -70,28 +72,28 @@ export const LEG_SOLIDS = [
   // the adductors fill the inner thigh high up (the sartorius, a diagonal ridge, is left out: its pointed ends left tick marks near the groin); 6s21: sunk 1.5 cm deeper, so they no longer narrow the gap at y 77 to 84
   legOn('I', 75, -0.5, 6.5, 9.0, 3.0, 2.0, -1.2),
   // behind: the biceps femoris (outer) and the semitendinosus and semimembranosus (inner; 6s21: further out and broader, its ridge turned the surface 40 degrees per cm and it narrowed the gap between the thighs by up to 1 cm)
-  legOn('B', 66, 11.4, 3.4, 14, 3.4, 3.5, 1.5), legOn('B', 66, 7.0, 4.2, 15, 5.0, 3.0, 0.9),
+  legOn('B', 66, 11.4, 3.4, 14, 3.4, 3.5, 1.1), legOn('B', 66, 7.0, 4.2, 15, 5.0, 3.0, 0.9),
   // the hamstring tendons either side of the hollow behind the knee (6s21: broad low ridges, 3.2 cm across and 0.3 high)
   legOn('B', 52, 11.0, 1.6, 6.5, 2.0, 1.6, 0.3), legOn('B', 52, 4.8, 1.6, 6.5, 2.0, 1.6, 0.3),
   // the knee: the kneecap, the patellar tendon, the tibial tuberosity, the head of the fibula, the two condyles of the thigh bone
   legOn('F', 49.6, 7.9, 1.5, 2.9, 2.7, 1.8, 0.8), legOn('F', 45.4, 7.9, 1.2, 3.2, 1.9, 1.6, 0.5), legOn('F', 42.8, 8.0, 1.3, 2.0, 1.6, 1.5, 0.5),
   legOn('O', 44.3, 0.5, 1.4, 1.5, 1.1, 1.0, 0.6), legOn('I', 50.0, 0.2, 3.4, 3.2, 1.5, 2.0, 0.4), legOn('O', 50.0, 0.8, 3.2, 3.2, 1.5, 2.0, 0.4),
-  // the calf: the gastrocnemius' inner head (bigger, lower) and outer head, the soleus below showing at both sides
-  legOn('B', 37.5, 5.0, 3.4, 8.5, 3.0, 2.5, 1.6), legOn('B', 38.5, 10.3, 3.0, 8.0, 2.8, 2.5, 1.3), legOn('O', 26, 2.0, 3.0, 9.0, 1.7, 1.6, 0.8), legOn('I', 25, 2.2, 3.0, 8.5, 1.7, 1.6, 0.8),
+  // the calf: the gastrocnemius' inner head (bigger, lower) and outer head (the soleus is in the rows below them)
+  legOn('B', 35.5, 5.3, 3.4, 8.5, 2.9, 2.5, 1.0), legOn('B', 38.5, 10.3, 3.0, 8.0, 2.8, 2.5, 0.8),
   // the shin: the tibialis anterior on the outer side of the crest, the tibial crest (the front edge, on the inner side of the front)
   legOn('F', 30, 10.0, 1.8, 10, 1.9, 1.4, 0.7), legOn('F', 27, 6.6, 1.0, 15, 1.2, 1.4, 0.4, 5),
 ];
 export const LEG_CARVES = [
   // the hollows beside the patellar tendon (6s21: shallower and narrower, the strip between them was a ridge turning 100 degrees per cm), the hollow and the crease behind the knee, the groove of the iliotibial band down the outside
   legCut('F', 45.8, 4.6, 2.0, 2.6, 1.6, 3.4, 0.25), legCut('F', 45.8, 11.2, 2.0, 2.6, 1.6, 3.4, 0.25), legCut('B', 48.6, 7.6, 1.6, 4.0, 1.6, 3.0, 0.4),
-  legEl(1.5, 66, 18.6, 2.4, 16, 2.4, 2.0),
-  // the fold under the buttock (back, 83 cm), the furrow between the gastrocnemius' heads
-  legCut('B', 83.0, 8.5, 2.5, 2.4, 8.0, 2.6, 1.0), legCut('B', 60, 8.0, 2.0, 9, 2.4, 2.6, 0.5), legCut('B', 37, 7.4, 1.0, 7, 1.2, 1.6, 0.5),
+  legCut('O', 66, 1.5, 2.4, 14, 2.4, 2.0, 0.2),
+  // the fold under the buttock (back, 83 cm), the furrow between the gastrocnemius' heads (6s52: the furrow at 60 cm between the hamstrings is gone; on the narrower loft its rounded end read as a hook-shaped crease on the back of the thigh)
+  legCut('B', 83.0, 8.5, 2.5, 2.4, 8.0, 2.6, 1.0), legCut('B', 37, 7.4, 1.0, 7, 1.2, 1.6, 0.2),
   // the hollows each side of the Achilles tendon above the heel: broad and shallow (the foot's own, behind the ankle bones, are below)
-  legCut('B', 12.5, 5.0, 2.6, 6.5, 2.4, 3.0, 0.3, 6), legCut('B', 12.5, 9.4, 2.6, 6.5, 2.4, 3.0, 0.3, -6),
+  legCut('B', 12.5, 4.6, 2.2, 6.5, 1.6, 2.0, 0.25, 6), legCut('B', 12.5, 9.8, 2.2, 6.5, 1.6, 2.0, 0.25, -6),
 ];
 // the Achilles tendon: a cord from the gastrocnemius' end down to the heel's (the foot's own starts at y 17)
-export const LEG_ACHILLES = { P: [3.6, 27.0, 7.4, 3.0, 21.0, 7.3, 2.3, 17.0, 7.2, 2.2, 12.0, 7.2, 2.4, 8.0, 7.2], R: [1.2, 1.1, 0.95, 1.05, 1.15] };
+export const LEG_ACHILLES = { P: [3.7, 27.0, 7.4, 3.0, 21.0, 7.3, 2.7, 17.0, 7.2, 2.6, 12.0, 7.2, 2.45, 8.0, 7.2], R: [1.2, 1.1, 1.0, 1.05, 1.15] };
 // the leg and the foot's meeting: the loft, the muscles and hollows, the tendon, in the mean man's frame; the point is (x, y, az) in the body's scale s
 export function legSd(x, y, az, s) {
   const X = x / s, Y = y / s, Z = az / s;

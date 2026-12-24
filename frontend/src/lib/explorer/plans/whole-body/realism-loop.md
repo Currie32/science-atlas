@@ -39,7 +39,7 @@ Only what is wrong now. Causes, old numbers and the full 24 Dec list are in [rea
 - **Belly, flanks:** pads faint and a little knobby (`side3q`), no linea semilunaris; vertical lines at the rectus edges (solid, `abdomen`); belly not as full as BMI 27; soft knob at y 107 and faint band at y 108 (`elbowback`, `flankb`); navel a smooth dent, not a pit with a fold (`fofung-2025` f5).
 - **Back:** erectors subtle columns with hard grooves beside them (solid, `backclose`); lats and trapezius not separate; shoulder blades flat and faint; sacral triangle flat.
 - **Hips, buttocks, crotch:** level fold across both thighs under the buttocks (`backlow`, `crotchupb`, solid); hip sides near vertical and boxy; thigh gap a slit at the top (`crotchup`); thin bright line across the groin fold; dark crease at the arch's top.
-- **Thighs, knees, legs:** near-straight columns from the front, ankles thick, knees as wide as calves (`refFront`; `trovato-2022` f2a); thigh relief soft, no sartorius; no crease behind the knee; bump under the kneecap; shin crest ridge-like.
+- **Thighs, knees, legs:** (after 6s52) inner thigh line smooth and straight; thigh relief soft, no sartorius; a dark dimple and groove beside the kneecap, small knobs of the condyles inside (`kneefront`); no crease behind the knee; calf a little lean from the side (`calfside`); shin crest ridge-like. Widths and depths have no source (searched 24 Dec); the girths are the survey's.
 - **Arms, elbows:** upper arm uniform in depth from the side; deltoid one smooth cap; olecranon a separate button (`elbowback`); cubital fossa faint; ulnar head a small abrupt bump (`wristback`).
 - **Hands, fingers:** valleys narrow and corrugated (`handrefback`); smooth tubes, no joint creases, veins or tendons (`black-2013` f2, f4a); nails squarish, rims and tips hot in the scan (`handtips`); thumb short and wide; thenar ball flat; lighter band across the wrist.
 - **Look of the skin:** at the default distance one orange-pink; 0.5 to 1.5 cm relief barely shows; no hair or texture. The skin stays see-through (owner, 15 Dec).
@@ -49,6 +49,6 @@ Only what is wrong now. Causes, old numbers and the full 24 Dec list are in [rea
 (Newest first. Each entry: date, run, the shots folder, the ranked faults, the steps made from them.)
 
 ### 24 Dec 2026, review 8, morning scheduled run (`main` at `14164ad`)
-Full text in [the archive](realism-loop-archive.md). Faults 1 (chest), 2 (hand) and 3 (skin colours) became 6s49, 6s51 and 6s50, merged. Still open: 4 (glow at the brain), 5 (legs as columns), 6 (eyes, see-through), 7 (face blotchy, solid), 8 (buttock fold, navel, groin line, elbow point, toes). Belly, calf, thigh, forearm, upper arm and neck grids were not opened (open them at review 9).
+Full text in [the archive](realism-loop-archive.md). Faults 1 (chest), 2 (hand) and 3 (skin colours) became 6s49, 6s51 and 6s50, merged. Fault 5 (legs as columns) became 6s52, merged. Still open: 4 (glow at the brain), 6 (eyes, see-through), 7 (face blotchy, solid), 8 (buttock fold, navel, groin line, elbow point, toes). Belly, calf, thigh, forearm, upper arm and neck grids were not opened (open them at review 9).
 
 Older reviews and superseded fault entries: [realism-loop-archive.md](realism-loop-archive.md). Keep only the newest review here; move the one before it to the archive when a new one is written.

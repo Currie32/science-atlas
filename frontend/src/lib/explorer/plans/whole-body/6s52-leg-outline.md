@@ -65,3 +65,6 @@ Aim (shape; a guide, the eye against the references decides):
 
 ## Rules
 The brief rules (the explorer-step agent type has them). `export TMPDIR=/home/user/science-atlas/.claude/worktrees/checks/chrome-tmp` (absolute, no `..`). Make measuring scripts that finish within a minute. Commit after every working part, push the branch; do not merge, push main or move the tracker. Report under 600 words plus tables.
+
+## Result (coordinator, 24 Dec 2026, merged)
+Done, first round. Widths (y 71, 65, 35, 20, 12): 13.86, 13.27, 10.82, 8.87, 7.31 became 15.39, 14.61, 11.50, 7.43, 6.50 cm; depths moved the other way, so the girths stay the survey's (upper thigh 62.1, lower 41.2, calf 39.6, ankle 22.0 against 22.93, just inside 1 cm). The step above the ankle is gone. The thigh is 0.5 to 0.8 cm deeper than the aim (at the aim a ridge showed under the groin). Skin 38,796 triangles, package 395,609 bytes. Still: the knee's dimple and groove, a smooth inner thigh, a leaner calf from the side, the level fold under the buttocks (old).

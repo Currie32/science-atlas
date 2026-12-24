@@ -24,7 +24,7 @@ Format: what; where; since when (date, step); what would close it. Keep each ent
 
 ## Shots
 - The solid look (`SOLID=1`) is a dark orange-brown with dark patches on the face (light on small hollows of a dark colour, 6s50, 24 Dec). For reviews only. Closes with a lighter colour or softer light in `shoot-body.mjs`, or never.
-- `shoot-body.mjs` leaves a picture blank now and then even after two retakes (24 Dec, `hand`, solid): run that view again. Closes if a cause is found.
+- `shoot-body.mjs` leaves a late picture blank now and then even after two retakes (24 Dec, `hand`, `kneeback`): since 6s52 a retake moves the camera and back, untested because no blank came since. Closes at the first blank that a retake repairs.
 - `grid ba` squashes the shots by about 4 % (its cells assume 1100x820, `shoot-body.mjs` gives 736x572; 24 Dec, ctx-3). Closes by taking the cell's shape from the shot (`scripts/compare-references.mjs`).
 
 ## Tests
@@ -55,7 +55,8 @@ Format: what; where; since when (date, step); what would close it. Keep each ent
 - 6s37's cerebellum test allows 0.45 into the lobes' rim and 0.6 beyond the cortex's side; not remeasured since 6s38 lifted the occipital underside (22 Dec). Closes by measuring and tightening.
 - MNI space against the upright head: the atlas's axes are used as they are; the Frankfurt plane's tilt (about 5 degrees, by eye) is not applied (22 Dec). Closes by measuring it and deciding if the brain is pitched.
 - 6s39 left one 26 degree facet at the back of the right shoulder (4.4, 140.0, -16.8; `axilla`); under four triangles, scan passes (22 Dec). Closes at the next skin step.
-- Skin budget: 39,388 of 40,000 triangles, package 399,805 of 409,600 bytes (24 Dec, 6s51). The next step that adds detail must save some first or argue the limit.
+- Skin budget: 38,796 of 40,000 triangles, package 395,609 of 409,600 bytes (24 Dec, 6s52). The next step that adds detail must save some first or argue the limit.
+- 6s52: the ankle's girth is 22.0 cm against the survey's 22.93, just inside the 1 cm test; more depth breaks the foot's heel test (24 Dec). Closes in a step that changes `leg.js` and `foot.js` together.
 - 6s48: chest depth at the nipples 26.98 cm, on its limit (27.0); shoulder scan low counts rose a little, 5 flipped slivers at the left armpit top (23 Dec). Closes at the next shoulder or armpit step.
 - The survey's own definitions of chest and waist breadths are unread (site refused by the network); built chest and waist near the tests' edge (23 Dec). Closes when read, or never.
 - 6s46: the low cortex is fitted to a box in `kit/brain.js` (`DETAIL.low.box`) with the same numbers as `BRAIN_UNITS` in `kit/body/head.js` (23 Dec). A head refit must change both; closes with one shared constant.

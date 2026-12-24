@@ -88,12 +88,14 @@ describe('the leg: sections, circumferences and surface anatomy', () => {
     expect(depth - width, 'depth minus width at 68 cm').toBeGreaterThan(2);
     expect(ext(y, Math.PI / 2) - ext(y, -Math.PI / 2), `the outer half is wider than the inner (centre ${cz})`).toBeGreaterThan(0.5);
   });
-  it('the knee: the kneecap stands out in front, the patellar tendon runs down from it with a hollow on each side, the knee is wider than the leg above and below, and behind it is hollow (the popliteal fossa)', () => {
+  it('the knee: the kneecap stands out in front, the patellar tendon runs down from it with a hollow on each side, the knee is narrower than the thigh above it and wider than the leg just below it, and behind it is hollow (the popliteal fossa)', () => {
     const cap = front(F.kneeHeight + 0.2, 0.3);
     expect(front(44, 0.3) - cap, 'the kneecap stands in front of the tibia below it').toBeGreaterThan(0.8);
     expect(front(45.5, 2.2) - front(45.5, 0.3), 'the patellar tendon stands in front of the leg beside it').toBeGreaterThan(1);
     const w = y => ext(y, Math.PI / 2) + ext(y, -Math.PI / 2);
-    expect(w(F.kneeHeight) - w(58), 'the knee against the lower thigh').toBeGreaterThan(-0.5);
+    // (6s52: was w(knee) - w(58) > -0.5, which guarded the old column-like leg; on a lean man the thigh is wider than the knee)
+    expect(w(58) - w(F.kneeHeight), 'the knee against the lower thigh').toBeGreaterThan(1);
+    expect(w(F.kneeHeight) - w(44), 'the knee against the leg just below it').toBeGreaterThan(0.4);
     expect(back(56) - back(F.kneeHeight - 1.2), 'the hamstrings against the popliteal fossa').toBeGreaterThan(0.3);
     expect(back(38) - back(F.kneeHeight - 1.2), 'the calf against the popliteal fossa').toBeGreaterThan(0.5);
   });
@@ -103,5 +105,39 @@ describe('the leg: sections, circumferences and surface anatomy', () => {
     expect(mid - side, 'the Achilles tendon against the leg beside it').toBeGreaterThan(0.5);
     expect(Math.min(back(36, -2.4), back(36, 2.6)), 'both heads of the gastrocnemius stand out behind at 36 cm').toBeGreaterThan(6.5);
     expect(Math.abs(front(40) - front(12)), 'the shin runs nearly straight (front edge, 40 cm against 12 cm)').toBeLessThan(2.5);
+  });
+  // 6s52: the outline from the front (the silhouette: the outermost and innermost skin over the whole depth of the leg, at a height), widths in cm. Before: 13.86 at y 71, 13.27 at 65, 10.82 at the calf (35), 7.4 at the ankle (13),
+  // and the girth fell by 1.85 cm in one cm of height at y 17 to 20 (the ends of the soleus ellipsoids). Widths are shape, not sourced.
+  const silhouette = y => {
+    let lo = Infinity, hi = -Infinity;
+    const cz = axisZ(y), inside = (x, z) => sd(x, y, z) < 0;
+    for (let x = -12; x <= 12; x += 0.25) {
+      let z = 0.02; while (z < cz + 2 && !inside(x, z)) z += 0.25;
+      if (inside(x, z)) { let a = z - 0.25, b = z; for (let k = 0; k < 14; k++) { const m = (a + b) / 2; if (inside(x, m)) b = m; else a = m; } lo = Math.min(lo, b); }
+      z = 21; while (z > cz - 2 && !inside(x, z)) z -= 0.25;
+      if (inside(x, z)) { let a = z, b = z + 0.25; for (let k = 0; k < 14; k++) { const m = (a + b) / 2; if (inside(x, m)) a = m; else b = m; } hi = Math.max(hi, a); }
+    }
+    return hi - lo;
+  };
+  it('6s52: from the front the thigh is wide and tapers to a narrow knee, the calf swells below it and the leg narrows to a slim ankle', () => {
+    const w = {}; for (const y of [71, 65, 50, 44, 35, 26, 13]) w[y] = silhouette(y);
+    const list = Object.entries(w).map(([y, v]) => `${y}: ${v.toFixed(2)}`).join(', ');
+    console.log('6s52 the leg\'s width from the front (cm), by height: ' + list);
+    for (const [y, lo, hi] of [[71, 15.0, 16.0], [65, 14.2, 15.2], [50, 10.9, 11.8], [35, 11.2, 12.0], [13, 6.2, 7.0]]) {
+      expect(w[y], `width at ${y}: ${list}`).toBeGreaterThan(lo); expect(w[y], `width at ${y}: ${list}`).toBeLessThan(hi);
+    }
+    expect(w[65] - w[50], `the thigh against the knee: ${list}`).toBeGreaterThan(2.5);
+    expect(w[35] - w[44], `the calf against the leg above it: ${list}`).toBeGreaterThan(0.6);
+    expect(w[35] - w[26], `the calf against the leg below it: ${list}`).toBeGreaterThan(1.8);
+  });
+  it('6s52: one taper from the calf to the ankle: the girth never rises going down from y 30 to 14 and never falls by more than 1.35 cm in any cm of height', () => {
+    const P = []; for (let y = 30; y >= 14; y -= 1) P.push([y, perim(y, 120)]);
+    const list = P.map(([y, p]) => `${y}: ${p.toFixed(2)}`).join(', ');
+    console.log('6s52 the girth from y 30 to 14 (cm): ' + list);
+    for (let i = 1; i < P.length; i++) {
+      const fall = P[i - 1][1] - P[i][1];
+      expect(fall, `the girth rises going down at y ${P[i][0]}: ${list}`).toBeGreaterThan(-0.02);
+      expect(fall, `the girth falls ${fall.toFixed(2)} cm between y ${P[i - 1][0]} and ${P[i][0]}: ${list}`).toBeLessThan(1.35);
+    }
   });
 });
