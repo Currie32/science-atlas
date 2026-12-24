@@ -46,7 +46,7 @@ Read the rest only when a task needs it, by section: `docs/README.md`, "What to 
 - `.claude/settings.json` hooks (`scripts/hooks/`) back several of these up.
 
 ## Checks
-Test only what a change can break, with the cheapest check for each risk (`npx vitest related`, the step's own tests, a place's shots). Run the full `npm run check:explorer` once per run, after the run's last merge (owner, 20 Dec 2026: one full check, one push, one deploy per run; `docs/RUN.md` run rule 4), never repeatedly on unchanged code. Say in the report which checks were dropped and why. Details: `docs/CHECKS.md`.
+Test only what a change can break, with the cheapest check for each risk (`npm run -s test:quiet -- related <files>`, the step's own tests, a place's shots). Run the full `npm run check:explorer` once per run, after the run's last merge (owner, 20 Dec 2026: one full check, one push, one deploy per run; `docs/RUN.md` run rule 4), never repeatedly on unchanged code. Say in the report which checks were dropped and why. Details: `docs/CHECKS.md`.
 
 ## Content rules
 - Very realistic: like EM/tomography and real tissue; every plan and review has a realism pass. A new part is realistic from its first build, never a mannequin, diagram or primitives "made realistic later" (`docs/REALISM.md`, "Realistic from the first build").

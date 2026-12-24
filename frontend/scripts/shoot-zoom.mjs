@@ -7,7 +7,8 @@
 // screenshot after the first frame: the capture waits for a frame the paused page never draws.)
 import { spawn } from 'node:child_process';
 import { holdHeavyLock } from './heavy.mjs';
-import { explorerUrl } from './explorer-url.mjs';
+import { explorerUrl, detailMode } from './explorer-url.mjs';
+process.env.EXPLORER_URL_QUIET = '1';   // the last line says which budget
 await holdHeavyLock(); // one heavy job at a time (scripts/heavy.mjs)
 import { mkdirSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -56,6 +57,6 @@ for (let k = 0; k < 600; k++) {
   await shot(); dbg('shot', n);
   if (arrivedAt && vt - arrivedAt > Number(afterMs)) break;
 }
-console.log(`${n} frames in ${out}; arrived after ${arrivedAt || 'never'} ms of page time`);
+console.log(`${n} frames in ${out}; arrived after ${arrivedAt || 'never'} ms of page time, detail ${detailMode}`);
 chrome.kill();
 process.exit(0);

@@ -17,7 +17,7 @@ The point of this job is that the coordinator does not have to look at every pic
 ## What to do
 1. Shoot every view of `#body` with `frontend/scripts/shoot-body.mjs`, see-through and solid, from the server you were given.
 2. Run the skin scan and its heat shots; fetch the references.
-3. Look at **every** region's grid and reference compare, and at the default view and the whole-body views. Open a full-size shot where a grid, the scan or a reference shows something to judge closely. A blank or broken shot is retaken, never judged.
+3. Look at **every** region's grid (`--small` first) and reference compare, and at the default view and the whole-body views. Open a full-size shot where a grid, the scan or a reference shows something to judge closely. A blank or broken shot is retaken, never judged.
 4. Compare with the average adult man, not a lean model: size and fullness against `frontend/src/knowledge/figures/body.json`, form against the reference entries (name the `id`).
 5. For the worst faults, measure what a step plan needs (a short read-only Node script in the checks folder), and find the file and lines that make the fault.
 6. Write the dated review at the top of the "Review log" in `realism-loop.md`, one line per fault; move the previous review to `realism-loop-archive.md`; bring "Known faults" up to date (what is wrong now, one or two lines a region).

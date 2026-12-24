@@ -99,7 +99,7 @@ Expect conflicts in generated and shared files. Resolve them like this:
 After the merge, in the main checkout:
 
 1. `npm run bake:levels` twice, then `npm run knowledge`; revert the `hodgkin-huxley.results.json` timestamp diff.
-2. Run only what the merge itself can break (`npx vitest related --run` on the files both sides changed, the step's own tests).
+2. Run only what the merge itself can break (`npm run -s heavy -- npm run -s test:quiet -- related <files>` on the files both sides changed, the step's own tests).
 3. Commit the merge, the regenerated files and the tracker move (`npm run tracker:step -- <id> merged`). Do not push yet.
 4. Look at the merged result in a browser, not only at the branch's screenshots.
 
@@ -134,7 +134,7 @@ To move an item, use the command instead of hand-editing: `npm run tracker:step 
 - A dev server started with `npx vite ... &` is stopped by vite's own PID, not the `npx` wrapper's (stopping the wrapper leaves vite running): find it with `lsof -iTCP:<port> -sTCP:LISTEN`.
 - Set `TMPDIR` to `.claude/worktrees/checks/chrome-tmp` for Chrome. Nothing goes in `/tmp`.
 - **Heavy jobs run one at a time.** Run them through the lock: `npm run heavy -- <command>` (for example `npm run heavy -- npm run bake:levels`, `npm run heavy -- npx vitest run`). The lock is `.claude/worktrees/checks/heavy.lock`; a job that finds it taken prints one waiting line and waits. The heavy jobs are `bake:levels`, `build`, a full vitest run and every headless Chrome run. `check:explorer` and the Chrome scripts (`shoot-*`, `check-explorer-labels`, `check-explorer-bounds`, `check-impostor`, `explorer-mem`, `explorer-prof`) take the lock themselves, so do not wrap those. `npm run dev` never waits on a lock.
-- Tests during a step: `npm run heavy -- npx vitest related --run <the files you changed>`, plus your own new or changed test files (`npx vitest run <files>`). Not the full explorer suite: `npm run check:explorer` once per run, after the last merge, is the full run (in the main checkout). `vitest related` follows static imports, so it finds the tests of a kit file, a level's runtime or a place file; see "Related tests" in [CHECKS.md](CHECKS.md) for what it misses and the rule for those.
+- Tests during a step: `npm run -s heavy -- npm run -s test:quiet -- related <the files you changed>`, plus your own new or changed test files (`npm run -s test:quiet -- <files>`). Not the full explorer suite: `npm run check:explorer` once per run, after the last merge, is the full run (in the main checkout). `vitest related` follows static imports, so it finds the tests of a kit file, a level's runtime or a place file; see "Related tests" in [CHECKS.md](CHECKS.md) for what it misses and the rule for those.
 - To wait for a job (the lock, a bake, a shot run), start ONE background command that exits when the job ends (for example `until <done>; do sleep 5; done`) and wait to be told when it exits. Never start repeated background `sleep`s or wait loops: on 8 December 2026 one agent piled up about 55 of them, which had to be killed.
 
 Details and the other gotchas are in [CHECKS.md](CHECKS.md).

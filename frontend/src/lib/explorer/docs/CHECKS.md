@@ -2,6 +2,25 @@
 
 Every check for the Body Explorer, with the exact command and what passing looks like. Run them from `frontend/` in your own worktree (see [WORKFLOW.md](WORKFLOW.md)).
 
+## Short commands (use these first)
+
+They print only what needs reading, so a session's context is not spent on test names and passing lines (ctx-3, 24 December 2026: a passing run of the body's tests printed 46,733 characters with `vitest run` and prints 8,764 with `test:quiet`, nearly all of it the numbers the tests log on purpose). Use the long commands only to debug what these leave out. `npm run -s` drops npm's own header lines.
+
+```bash
+npm run -s heavy -- npm run -s test:quiet -- <files or folders>     # tests: failures, the lines the tests log, totals (a small run needs no heavy)
+npm run -s heavy -- npm run -s test:quiet -- related <changed files>   # the same for vitest related; -t "name" picks some tests
+npm run -s lint:quiet -- [files]                                    # eslint (default: src/lib src/knowledge scripts)
+npm run -s bake:levels                                              # one line (-- --verbose: a line per level)
+npx -y node@22 scripts/compare-references.mjs grid ba <beforeDir> <afterDir> --regions=chest --small --changed   # first look at a before/after (8b)
+```
+
+| Command | All well | Something wrong |
+|---|---|---|
+| `test:quiet` | the logged lines, then `test files 3 passed (3); tests 145 passed (145); 226.0 s` and the path of the whole output (`<checks>/logs/test-quiet-<worktree>.log`, every test name) | `FAIL  file > suite > test`, the message, the place with its code, the diff (cut after 80 lines, the rest is in the whole output); exit code of vitest |
+| `lint:quiet` | `eslint: 0 problems in N files` | one line per problem, `file:line:column  error  rule  message` |
+| `bake:levels` | `levels: N baked, M up to date (x s): <folders baked>` | the lines for each level, then the error |
+| `shoot-*.mjs` | one line: the number of shots or frames, the folder, the detail budget | the blank or still-moving views named (`shoot-body.mjs` with `VERBOSE=1`: a line per view) |
+
 **One command runs the automatic ones:**
 
 ```bash
@@ -40,9 +59,9 @@ Measured 8 December 2026 (step w1), at a load of about 4 to 6, peak memory sampl
 
 | # | Check | Command | Passing looks like |
 |---|---|---|---|
-| 1 | Bake the level packages | `npm run bake:levels` | `levels: N baked, M up to date (x s)`. **Run it twice**: the second run says `levels: 0 baked, <all> up to date`. At this commit that is `0 baked, 6 up to date` (6 packages: dna, hippocampus, mitochondrion, nucleosome, nucleus, transport). |
-| 2 | Unit tests | `npm test` (runs the bake first through `pretest`) or `npx vitest run` | `Test Files N passed`, `Tests N passed`, no failed. At commit 0062ef7: 41 files, 541 tests. |
-| 3 | Lint | `npx eslint src/lib src/knowledge scripts` | No output, exit 0. (`.jsx` files are linted with the React compiler rules.) |
+| 1 | Bake the level packages | `npm run -s bake:levels` | `levels: N baked, M up to date (x s)` (and the folders baked). **Run it twice**: the second run says `levels: 0 baked, <all> up to date`. At this commit that is `0 baked, 6 up to date` (6 packages: dna, hippocampus, mitochondrion, nucleosome, nucleus, transport). |
+| 2 | Unit tests | `npm run -s heavy -- npm run -s test:quiet` (bake first: it does not). The long form: `npm test` (bakes through `pretest`) or `npx vitest run` | `test files N passed (N); tests N passed (N)`, no `FAIL` line. At commit 0062ef7: 41 files, 541 tests. |
+| 3 | Lint | `npm run -s lint:quiet` (the long form: `npx eslint src/lib src/knowledge scripts`) | `eslint: 0 problems in N files`, exit 0. (`.jsx` files are linted with the React compiler rules.) |
 | 3b | Roadmap tracker | `node scripts/tracker-sync.mjs --check` (part of `check:explorer`; skip with `--skip=tracker`) | `tracker: checks passed`. Fails when a merge touched `src/lib/explorer/` after the last change to `tracker.json`, a now/queue item links a missing plan, or a plan has no `docs` entry (see WORKFLOW.md, Tracker). |
 | 4 | Knowledge graph | `npm run knowledge` | Exit 0. Then `git status` shows no generated file changed except the timestamp in `src/knowledge/models/hodgkin-huxley.results.json`, which you revert (see Gotchas). `parts-index.json` and `public/data/*` change only when you changed a part or step file. |
 | 5 | Production build | `npm run build` | Exit 0 (`prebuild` runs `export-graph` and `bake:levels`). Report the `BodyExplorer-*.js` gzip size (about 529 kB at 0062ef7). No generator may be in a browser chunk: `grep -l <a name only the generator uses> dist/assets/*.js` finds nothing (SPEC.md, "How to migrate a level", step 8). |
@@ -84,7 +103,7 @@ gtimeout 2400 npx -y node@22 scripts/check-explorer-labels.mjs http://127.0.0.1:
 
 ## 7b. Related tests
 
-During a step run `npm run heavy -- npx vitest related --run <the files you changed>` and your own new or changed test files; `npm run check:explorer` once per run, after the run's last merge, is the full run (owner, 20 Dec 2026). Measured on 9 December 2026 (w8), in a worktree with the full explorer suite:
+During a step run `npm run -s heavy -- npm run -s test:quiet -- related <the files you changed>` and your own new or changed test files (`test:quiet -- <files>`; `npx vitest related --run` is the long form, with every test name); `npm run check:explorer` once per run, after the run's last merge, is the full run (owner, 20 Dec 2026). Measured on 9 December 2026 (w8), in a worktree with the full explorer suite:
 
 | Changed file | Tests picked |
 |---|---|
@@ -94,7 +113,7 @@ During a step run `npm run heavy -- npx vitest related --run <the files you chan
 | `levels/nucleosome/tileGen.js` | 2 files, 45 tests: `nucleosome`, `instances` |
 | `kit/hippoSection.js` | 18 files, 398 tests |
 
-It follows static imports and `import.meta.glob`, so the level registry (`levels/index.js`, `bake.js`) pulls in the registry-level tests: it did not miss one of them in these cases, and no fallback is needed for a level, kit or place file. It can miss what is reached only at run time (a `fetch` of a baked package, a path built from a string, a script run as a child process). For such a change, add the test by hand: `npx vitest run <that test file>`. A change to `scripts/*.mjs` is covered by `scripts/*.test.js`: run that file by name. One case is easy to miss: a step that adds a view to `shoot-body.mjs` also groups it in `src/knowledge/references/body-photos.json` `viewRegions` and runs `npx vitest run scripts/references-lib.test.js` (that test reads the script as text, so `vitest related` does not pick it).
+It follows static imports and `import.meta.glob`, so the level registry (`levels/index.js`, `bake.js`) pulls in the registry-level tests: it did not miss one of them in these cases, and no fallback is needed for a level, kit or place file. It can miss what is reached only at run time (a `fetch` of a baked package, a path built from a string, a script run as a child process). For such a change, add the test by hand: `npm run -s test:quiet -- <that test file>`. A change to `scripts/*.mjs` is covered by `scripts/*.test.js`: run that file by name. One case is easy to miss: a step that adds a view to `shoot-body.mjs` also groups it in `src/knowledge/references/body-photos.json` `viewRegions` and runs `npm run -s test:quiet -- scripts/references-lib.test.js` (that test reads the script as text, so `vitest related` does not pick it).
 
 ## 8. Step screenshots
 
@@ -141,12 +160,16 @@ npx -y node@22 scripts/fetch-references.mjs [id,id]     # fetches every entry in
 npx -y node@22 scripts/compare-references.mjs views      # prints the two shoot-body.mjs commands (see-through prefix r, solid prefix s) for the views the list needs
 npx -y node@22 scripts/compare-references.mjs compare <shotDir> [--prefix=r] [--solid=s] [--out=<dir>] [--ids=a,b]
 npx -y node@22 scripts/compare-references.mjs grid regions <shotDir> [--prefix=r] [--regions=belly,head-and-face] [--out=<dir>]
-npx -y node@22 scripts/compare-references.mjs grid ba <beforeDir> <afterDir> --regions=belly,head-and-face [--prefix=r] [--solid=s] [--views=a,b] [--out=<dir>]
+npx -y node@22 scripts/compare-references.mjs grid ba <beforeDir> <afterDir> --regions=belly,head-and-face --small --changed   # first look
+npx -y node@22 scripts/compare-references.mjs grid ba <beforeDir> <afterDir> --regions=belly,head-and-face [--prefix=r] [--solid=s] [--views=a,b] [--out=<dir>]   # full size
 ```
 
 - **Route** (the cloud's PMC article pages answer with a captcha): the figure's file name comes from the article's full-text XML (`www.ebi.ac.uk` Europe PMC, else `eutils.ncbi.nlm.nih.gov`), the image from the PMC Open Access dataset on AWS (`pmc-oa-opendata.s3.amazonaws.com`). Author manuscripts have no images there, so they cannot be used from the cloud (the first seed, PMC4293313, is one). Hosts: `docs/CLOUD.md`.
 - `compare` writes one picture per entry, `<shotDir>/ref/<region>-<id>.png`: our shot (see-through, then solid) and the reference cut to the same region and scaled to the same height, the citation under the reference (`<source> fig <n> (<panel>), <licence>`), then who it shows and what to look for. It needs the entry's `shootView` shot in `<shotDir>` (`<prefix>-<view>.png`); a missing one is skipped and said. The entry's `ourFrame` (centre x, top y, height, as fractions of our shot) or `ourCrop` picks the part of our shot that matches the photo's frame; `crop` picks the panel of the figure; `flip` mirrors a right hand to our left one.
-- `grid regions` makes one image per region (`<shotDir>/grid/<region>.png`; 4 columns of 440 px cells, the view named under each; more than 12 views go to `<region>-2.png`), using the `viewRegions` of the list (the shoot views grouped by the review's regions). `grid ba` makes, per region, each view as before | after, the see-through row above the solid row (cells 380 px wide, 2 views a row), from two shot folders with the same view names: `<afterDir>/grid/ba-<region>.png`. Both take the heavy-job lock and use the headless Chrome the shoot scripts use (a canvas), no package. A region in `--regions=` is a name of the list (`"head and face"`, quoted) or its slug (`head-and-face`), any case; a name that matches none stops the run and lists the valid ones.
+- `grid regions` makes one image per region (`<shotDir>/grid/<region>.png`; 4 columns of 440 px cells, the view named under each; more than 12 views go to `<region>-2.png`), using the `viewRegions` of the list (the shoot views grouped by the review's regions). `grid ba` makes, per region, each view as before | after, the see-through row above the solid row (cells 380 px wide, 2 views a row; `--small` 240), from two shot folders with the same view names: `<afterDir>/grid/ba-<region>.png`. Both take the heavy-job lock and use the headless Chrome the shoot scripts use (a canvas), no package. A region in `--regions=` is a name of the list (`"head and face"`, quoted) or its slug (`head-and-face`), any case; a name that matches none stops the run and lists the valid ones.
+- **First look: `--small --changed`** (ctx-3, 24 December 2026). Open the full grid, or the shot itself, only where something looks off.
+  - `--small` (both grids) makes the cells 240 px wide instead of 380 (`ba`) or 440 (`regions`): a full page of six views before and after is 1030 x 1234 px instead of 1590 x 1858. An image costs ceil(width/28) x ceil(height/28) visual tokens and is only scaled down above the model's limit (4,784 tokens or a 2,576 px side for Claude 4.7 and later; 1,568 and 1,568 for older ones; Anthropic's [vision docs](https://platform.claude.com/docs/en/build-with-claude/vision), "Resolution and token cost"): so about 1,665 tokens instead of 3,819. Below the limit the cost follows the area, with no side at which it stops rising. On 24 December's chest and hand pair the chest's front fold and nipples and the hand's knuckles and thumbnail still showed at 240 px; at 180 px the knuckles and the fold began to be lost.
+  - `--changed` (`ba`) keeps a view when more than 0.02 % of its pixels (`--limit=`) differ by more than 12 of 255 in either look, and names the others with their share. The same code shot twice with the same view list gives 0.000 % (the see-through face differs by up to 11 of 255, so 12). Shoot both sets with the same `VIEWS=`: a view's detail tier can depend on the views shot before it (`handtips` differed by 0.5 % between two lists).
 - Shots for a before/after: shoot the "before" views from `main`'s server and the "after" views from the step's server, the same `VIEWS=` and prefixes, into two folders.
 - To add a reference: find the figure in an open-access paper (`FIG:` search in Europe PMC, `OPEN_ACCESS:y`), look at it, check the DOI on Crossref and add the paper to `sources.json`, then the entry. Keep it only if it shows a healthy adult (no disease, deformity, surgery result or child) in a known view.
 
@@ -223,7 +246,7 @@ gtimeout 1500 npx -y node@22 scripts/check-places-load.mjs <baseUrl> [--only=a,b
 - **Chrome's temp folder.** Set `TMPDIR` to `.claude/worktrees/checks/chrome-tmp` (the absolute path of that folder) so profiles do not land in the system temp folder. `check:explorer` sets it if the `checks` worktree exists.
 - **Bake before testing.** The packages are generated and not committed. `npm test`, `npm run dev` and `npm run build` bake first (`pretest`, `predev`, `prebuild`). `npx vitest run` does not, so run `npm run bake:levels` first. A test fails if `levels.json` is not what a fresh bake gives.
 - **Revert the timestamp-only diff** in `src/knowledge/models/hodgkin-huxley.results.json` after `npm run knowledge` (`git checkout -- src/knowledge/models/hodgkin-huxley.results.json`). Only the `"ranAt"` line changes. If anything else in the file changed, look at it.
-- **Vitest noise under load.** With the heavy-job lock a full run should no longer share the machine with another heavy job, so timeouts are rarer; they can still happen with the owner's own browser or dev server busy. `Timeout calling onTaskUpdate` lines under CPU load are not failures. A single test near 5 s can time out while headless Chrome or another agent is running: rerun that file alone (`npx vitest run <file> --no-file-parallelism`). `check:explorer` does this once automatically.
+- **Vitest noise under load.** With the heavy-job lock a full run should no longer share the machine with another heavy job, so timeouts are rarer; they can still happen with the owner's own browser or dev server busy. `Timeout calling onTaskUpdate` lines under CPU load are not failures. A single test near 5 s can time out while headless Chrome or another agent is running: rerun that file alone (`npm run -s test:quiet -- <file> --no-file-parallelism`). `check:explorer` does this once automatically.
 - **Software rendering usually misses mid-flight zoom frames.** Compare the parent's close-up on the anchor with the child's arrival instead, and ask the owner to check the flight by eye.
 - **Shoot after the focus fade settles.** After a step jump wait about 2 s before a screenshot (the scripts wait and then poll until nothing moves, but a hand-written script must).
 - **`shoot-steps` side-by-side output is healthy-only.** Its pictures of the side-by-side layer show only the healthy view (known from earlier runs; not investigated). Shoot `healthy` and `alzheimers` separately and look at both.
@@ -231,4 +254,4 @@ gtimeout 1500 npx -y node@22 scripts/check-places-load.mjs <baseUrl> [--only=a,b
 - **`shoot-anchor-zoom` hard-codes `neuronCell` as the parent.** For another parent use `shoot-zoom.mjs`.
 - **Ports.** Use only your own port ([WORKFLOW.md](WORKFLOW.md)). Never stop 5173, 5198 or 5203 (daves-world's) or 5231 (the main checkout's server).
 - **Nothing in `/tmp`.** Screenshots go under `.claude/worktrees/checks/shots/<name>/`.
-- **`?detail=low` (software budget).** SwiftShader cannot draw the laptop budget of 3 M triangles in reasonable time, so the check scripts open every explorer URL with `?detail=low`, which `engine/detail.js` (`budgetFromUrl`, applied when the detail owner is created) turns into the software budget of 400 k triangles and 100 draw calls; levels only read `detail.getBudget()`. It is for checks only and is not offered to users. Each run prints `detail: low (software budget 400k triangles)` or `detail: full` first, so a report says which budget its pictures show. Pass `--detail=full` to any of `shoot-steps`, `shoot-zoom`, `shoot-anchor-zoom`, `check-explorer-labels`, `check-explorer-bounds`, `explorer-mem` and `explorer-prof` to use the laptop budget instead; `explorer-detail-audit.mjs --detail=low|full` reports against the matching budget. The URL building lives in `scripts/explorer-url.mjs`.
+- **`?detail=low` (software budget).** SwiftShader cannot draw the laptop budget of 3 M triangles in reasonable time, so the check scripts open every explorer URL with `?detail=low`, which `engine/detail.js` (`budgetFromUrl`, applied when the detail owner is created) turns into the software budget of 400 k triangles and 100 draw calls; levels only read `detail.getBudget()`. It is for checks only and is not offered to users. Each run says which budget it used, so a report says what its pictures show (the shoot scripts in their one closing line, `detail low`; the others print `detail: low (software budget 400k triangles)` or `detail: full` first). Pass `--detail=full` to any of `shoot-steps`, `shoot-zoom`, `shoot-anchor-zoom`, `check-explorer-labels`, `check-explorer-bounds`, `explorer-mem` and `explorer-prof` to use the laptop budget instead; `explorer-detail-audit.mjs --detail=low|full` reports against the matching budget. The URL building lives in `scripts/explorer-url.mjs`.

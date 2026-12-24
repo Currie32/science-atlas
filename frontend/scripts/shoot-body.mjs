@@ -3,6 +3,7 @@
 // A relative <outDir> is resolved against the MAIN checkout's frontend/ folder (the owner of the shared checks folder), not the working directory: from a worktree, `../.claude/worktrees/checks/shots/x` lands in <main>/.claude/worktrees/checks/shots/x. An absolute <outDir> is used as given.
 // A shot that comes out blank (under 15 KB, which a one-colour picture always is; BLANK_KB=n changes the limit) is retaken (up to two more times, after the page settles); one still blank is named at the end and the exit code is 2.
 // HEAT=<scan.json of scripts/scan-skin.mjs> (6s31) paints the skin by the scan's score (implies SOLID=1): grey where nothing is wrong, yellow from the low limit to red at the high limit, blue inside the allow-list; the baked package must have the scan's vertices (the count and a spread of positions, within the package's 16-bit quantisation, are checked; the run stops if not).
+// It prints one line (the number of shots, the folder, the detail budget), naming any view still moving at the wait cap or still blank; VERBOSE=1 prints a line per view.
 // VIEWS=a,b picks views (default: all). The body faces -x; camera = window.__explorer.setCamera(position, target), cm.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
@@ -10,8 +11,9 @@ import { checksDir } from './checks-dir.mjs';
 import { openChrome, waitStill, requireServer } from './shoot-steps.mjs';
 import { holdHeavyLock } from './heavy.mjs';
 import { shootUntilNotBlank } from './shoot-lib.mjs';
-import { explorerUrl } from './explorer-url.mjs';
+import { explorerUrl, detailMode } from './explorer-url.mjs';
 await requireServer(process.argv[2]);
+process.env.EXPLORER_URL_QUIET = '1';   // the summary line says which budget
 await holdHeavyLock();
 const [base, outDir, prefix] = process.argv.slice(2);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -139,7 +141,7 @@ if (PAINT) {
 }
 await applyLook();
 mkdirSync(outRoot, { recursive: true });
-const blankLeft = [];
+const blankLeft = [], capped = [];
 for (const n of names) {
   const [p, t] = V[n];
   await ev(`window.__explorer.setCamera(${JSON.stringify(p)}, ${JSON.stringify(t)}); 1`);
@@ -151,7 +153,9 @@ for (const n of names) {
   }, { again: applyLook });
   writeFileSync(join(outRoot, `${prefix}-${n}.png`), png);
   if (blank) blankLeft.push(n);
-  console.log(n, w.ms, w.capped ? 'CAPPED' : '', blank ? `STILL BLANK (${png.length} bytes)` : '');
+  if (w.capped) capped.push(n);
+  if (process.env.VERBOSE) console.log(n, w.ms, w.capped ? 'CAPPED' : '', blank ? `STILL BLANK (${png.length} bytes)` : '');
 }
+console.log(`${names.length} shots in ${outRoot} (${prefix}-<view>.png), detail ${detailMode}${capped.length ? `; still moving at the wait cap: ${capped.join(', ')}` : ''}`);
 if (blankLeft.length) console.log(`STILL BLANK after 2 retakes: ${blankLeft.join(', ')}`);
 b.chrome.kill(); process.exit(blankLeft.length ? 2 : 0);

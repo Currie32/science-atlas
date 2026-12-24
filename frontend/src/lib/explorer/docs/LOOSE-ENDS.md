@@ -24,6 +24,7 @@ Format: what; where; since when (date, step); what would close it. Keep each ent
 ## Shots
 - The solid look (`SOLID=1`) is a dark orange-brown with dark patches on the face (light on small hollows of a dark colour, 6s50, 24 Dec). For reviews only. Closes with a lighter colour or softer light in `shoot-body.mjs`, or never.
 - `shoot-body.mjs` leaves a picture blank now and then even after two retakes (24 Dec, `hand`, solid): run that view again. Closes if a cause is found.
+- `grid ba` squashes the shots by about 4 % (its cells assume 1100x820, `shoot-body.mjs` gives 736x572; 24 Dec, ctx-3). Closes by taking the cell's shape from the shot (`scripts/compare-references.mjs`).
 
 ## Tests
 - Thin margins: 6s24's hand back, 6s22's profile notch, chest breadth (0.84 of 1 cm), 6s21's gap windows, bizygomatic breadth (0.46 of 1.0 cm) (18 Dec on). Each closes when the shape has margin or the limit is argued.

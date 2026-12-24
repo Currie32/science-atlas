@@ -84,8 +84,8 @@
       "title": "Quieter tools and smaller pictures",
       "plan": "plans/context/ctx-3-quiet-tools.md",
       "summary": "Test runs print only failures and totals; review pictures are smaller and show only what changed.",
-      "step": "building",
-      "activity": "A builder makes the test and picture tools print less.",
+      "step": "merged",
+      "activity": "Merged: a passing test run prints a fifth of what it did, and a first look at the review pictures costs less than half.",
       "updated": "24 Dec 2026"
     },
     {
