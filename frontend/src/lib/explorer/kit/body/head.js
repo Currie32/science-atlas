@@ -3,6 +3,7 @@
 // The brain is not a figure: its size is the extent of the brain level's own built brain. HEAD_SH is written by scripts/fit-head.mjs.
 // Tests: head.test.js.
 import { smin, tubeSd } from '../sdf.js';
+import { FIG } from './figures.js';
 import { sstep, ellipsoid } from './math.js';
 import { faceRelief, eyeSetback, faceMass, lidsSd, EYE, FACE_LIDS, eyeOpening, earSd } from './face.js';
 
@@ -119,6 +120,22 @@ export function headSd(x, y, az, P, frame, s) {
 }
 // the sternocleidomastoid: from behind the ear to the notch of the breastbone
 export function neckMuscleSd(x, y, az, P) { return tubeSd(x, y, az, P.sternocleidomastoid.P, P.sternocleidomastoid.R); }
+// x of the top of the head in the midline (the vertex), the mean man's, in cm (shape): bodyFrame's vertex and the brain's box stand on it
+export const VERTEX_X = 0.45;
+// frame.brain: the built brain's box in the body (bodyFrame), from the figures scaled to the stature (F) and the scale (s); the mean man without
+// arguments. The only part of the frame that the brain's place needs, and it prepares none of the outline (places/brain.js, step perf-2).
+// The head is built round this box (step 6s6): its top is the covering over the top (scalp, parietal bone, CSF layer) under the top of the head,
+// and its front is the covering over the front behind where the ANSUR head length puts the brow (half the head length in front of the vertex). The
+// back of the head is then where the brain's back and its covering put it: the head is a little longer than the survey's mean.
+export function brainBox(F = FIG, s = 1) {
+  const x0 = VERTEX_X * s, headTop = F.stature;
+  const cmu = BRAIN_CM_PER_UNIT * s, bu = BRAIN_UNITS, cover = headCover(F);
+  const size = [(bu.max[0] - bu.min[0]) * cmu, (bu.max[1] - bu.min[1]) * cmu, 2 * bu.max[2] * cmu];
+  return {
+    center: [x0 - F.headLength / 2 + cover.front + size[0] / 2, headTop - cover.top - size[1] / 2, 0],
+    size, cmPerUnit: cmu, cover, half: size.map(v => v / 2),
+  };
+}
 // Where the brain sits: the centre and size (x = front-back, y = height, z = left-right) of the box the brain fills, in cm, in the body's axes,
 // and the same as a bounding box. The brain fills the box like an ellipsoid: its corners and edges are empty (in life, too).
 export function headFrame(frame) {

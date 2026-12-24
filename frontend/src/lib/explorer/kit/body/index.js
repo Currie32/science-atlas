@@ -4,7 +4,7 @@
 import { smin, tubeSd } from '../sdf.js';
 import { FIG, ANGLES } from './figures.js';
 import { TAU, smax, ellipsoid, sstep } from './math.js';
-import { BRAIN_CM_PER_UNIT, BRAIN_UNITS, headCover, headSd, neckMuscleSd } from './head.js';
+import { brainBox, VERTEX_X, headSd, neckMuscleSd } from './head.js';
 import { EAR_C, EAR_TILT } from './face.js';
 import { handPiece, handSd } from './hand.js';
 import { armPiece, deltoidSd, armSd, ARM_FADE, ARM_FADE_A0, ARM_FADE_LEN, armBlendAt } from './arm.js';
@@ -36,20 +36,11 @@ export function bodyFrame(params = {}) {
   const hip = [0, F.trochanterionHeight, 8.0 * s], knee = [0.3 * s, F.kneeHeight, 7.6 * s], ankle = [0.4 * s, F.ankleHeight + 1.2 * s, 7.2 * s];
 
   // the head: its length (brow to back) and breadth are the skull's; the chin is the head height below the top of the head
-  const vertex = [0.45 * s, stature, 0];
+  const vertex = [VERTEX_X * s, stature, 0];
   const x0 = vertex[0], T = stature;
-  const headTop = stature, chinY = stature - F.headHeight;
+  const chinY = stature - F.headHeight;
 
-  // the brain's box: the built brain's extent (BRAIN_UNITS, both hemispheres). The head is built round it (step 6s6): its top is the covering over the
-  // top (scalp, parietal bone, CSF layer) under the top of the head, and its front is the covering over the front behind where the ANSUR head length
-  // puts the brow (half the head length in front of the vertex). The back of the head is then where the brain's back and its covering put it: the head
-  // is a little longer than the survey's mean. It grows with the stature like the head.
-  const cmu = BRAIN_CM_PER_UNIT * s, bu = BRAIN_UNITS, cover = headCover(F);
-  const brainSize = [(bu.max[0] - bu.min[0]) * cmu, (bu.max[1] - bu.min[1]) * cmu, 2 * bu.max[2] * cmu];
-  const brain = {
-    center: [x0 - F.headLength / 2 + cover.front + brainSize[0] / 2, headTop - cover.top - brainSize[1] / 2, 0],
-    size: brainSize, cmPerUnit: cmu, cover, half: brainSize.map(v => v / 2),
-  };
+  const brain = brainBox(F, s);   // the built brain's box (head.js): the head is built round it
 
   const pieces = {
     torso: torsoPiece(F, s),
