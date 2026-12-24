@@ -1,0 +1,111 @@
+// The leg from the buttock fold to the ankle: loft of sections, muscles, bones, hollows (legSd).
+// Frame: cm in the mean man's frame (legSd takes the body's scale s), the leg at +z, front -x.
+// Tests: leg.test.js.
+import { smin, tubeSd } from '../sdf.js';
+import { ellipsoid, curveRows, superEllipse2, smax } from './math.js';
+
+// ---- the leg (step 6s9) ----
+// The leg from the buttock fold to the ankle is built for the mean man (FIG) in his frame and evaluated at the point taken into it (the stature's scale about
+// the feet), like the face; every number below is in cm. It is a loft of sections along the height (each section two half ellipses across, sharing the
+// front-back depth at the apex, so the inner side can be flatter than the outer), with the bones and the muscles added as ellipsoids united with it (smin) and
+// the hollows carved out (smax), as the arm is. The joints are the surveyed ones (FIG: hip at the trochanter's height, the kneecap's middle at kneeHeight,
+// the ankle); the circumferences of the upper thigh (under the buttock fold), the lower thigh, the calf and the ankle are surveyed (ANSUR II) and leg.test.js
+// measures them on the skin. Every other number is shape: a lean adult man's leg from the bones and muscles:
+//  - the thigh: the quadriceps in front (the rectus femoris down the middle, the vastus lateralis broad on the outside, the vastus medialis a teardrop above the
+//    inner knee), the adductors filling the inner thigh high up, the iliotibial band a groove down the outside, the
+//    hamstrings behind (the biceps femoris outside, the semitendinosus and the semimembranosus inside) parting above the knee;
+//  - the knee: the kneecap a rounded plate, the patellar tendon below it down to the tibial tuberosity with a soft hollow on each side, the head of the fibula a
+//    knob on the outer side below the joint, the hollow behind the knee (the popliteal fossa) between the hamstring tendons;
+//  - the calf: the two heads of the gastrocnemius (the inner lower and bigger), the soleus showing at the sides below them, the belly narrowing into the Achilles
+//    tendon (a cord; its hollows each side, behind the ankle bones, are the foot's: a hollow beside the calf's bulge higher up makes a surface that a ray from the leg's axis crosses twice, which the ankle test of leg.test.js reads as a ring); in front the shin's sharp edge (the tibial crest) with the tibialis anterior on its outer side.
+// A section: [height, inner edge z, z of the apex (the deepest front to back), outer edge z, front x, back x, exponent]. z is across (the leg at +z), x front-back
+// (the front is -x). The legs' axis runs from the hip (z 8.0) through the knee (z 7.6) to the ankle (z 7.2).
+export const LEG_ROWS = [
+  // 6s15: the leg runs on above the buttock's fullest part (y 89) inside the trunk and its section shrinks as 1 - t^2 (t = the height over y 89 in 14 cm) to a speck at y 103, so its top is never
+  // on the skin and its blend with the trunk fades smoothly. A top at y 93 (a flat cap, a section narrower than the one below it) left a ledge across the buttocks and the hips, and rows that bent
+  // at y 89 printed a line of sudden curvature there (the surface turned 13 degrees per cm after running straight for 2 cm)
+  [103, 7.0, 8.26, 8.8, 0.74, 2.06, 2.3], [101, 6.2, 9.0, 10.5, -1.52, 4.32, 2.3], [99, 5.1, 9.0, 12.37, -3.99, 6.79, 2.3], [97, 4.4, 9.0, 13.89, -6.01, 8.81, 2.3],
+  [95, 3.7, 9.0, 15.08, -7.58, 10.38, 2.3], [93, 2.8, 9.0, 15.92, -8.7, 11.5, 2.3], [91, 1.4, 9.0, 16.43, -9.38, 12.18, 2.3],
+  // 6s21: the inner thighs part in an inverted V that opens steadily from the crotch (the narrowest gap across the midline: 1.6 cm at y 82, 2.8 at 74, 3.5 at 66, 4.0 at 60; it was two walls 1.4 to 1.6 cm apart from y 83 to 77
+  // and 2.1 to 2.4 from y 74 to 62). The inner edge (2nd number) is the loft's own; the torso's blend (to y 77), the adductors and the inner hamstring bulk also pull the surface in, so the rows are fitted
+  // against the gap measured on the skin (leg.test.js, 6s21). The outer edge is a little wider from y 81 to 72 to keep the upper thigh's girth (the inner wall moved out).
+  [89, 0.0, 8.8, 16.6, -9.6, 12.4, 2.3], [86, 0.4, 8.7, 16.6, -9.8, 12.3, 2.3], [83.5, 0.900, 8.70, 16.70, -10.00, 11.60, 2.3], [81, 0.930, 8.63, 16.85, -10.21, 11.46, 2.3], [78, 0.930, 8.50, 16.65, -10.15, 11.05, 2.3], [75, 1.190, 8.38, 16.30, -9.85, 10.50, 2.3], [72, 1.732, 8.30, 15.85, -9.40, 9.90, 2.3], [68, 2.461, 8.17, 14.60, -8.60, 8.77, 2.3], [64, 2.916, 8.03, 13.90, -7.80, 7.87, 2.3], [60, 2.818, 7.90, 13.30, -7.00, 7.20, 2.25], [57, 2.515, 7.84, 12.76, -6.28, 6.48, 2.25],
+  [55, 2.5, 7.8, 12.4, -5.8, 6.0, 2.2], [51, 2.9, 7.7, 12.1, -5.4, 5.5, 2.2],
+  [48, 2.5, 7.6, 12.5, -5.3, 5.5, 2.2], [45, 2.6, 7.6, 12.4, -5.0, 5.6, 2.2],
+  [41, 3.0, 7.6, 12.1, -4.8, 6.0, 2.2], [36, 3.6, 7.6, 11.6, -4.9, 7.4, 2.2], [32, 3.6, 7.5, 11.6, -4.6, 7.0, 2.2], [27, 3.3, 7.45, 11.8, -4.3, 5.9, 2.2],
+  // 6s13: the leg's lowest rows are not a pipe that runs on to y 2 inside the foot: the back stays in line with the Achilles, and from y 11 down the front runs forward and down (the front of the shin
+  // curving into the instep in one long concave sweep); under y 7 these rows are inside the foot
+  [22, 3.7, 7.4, 11.3, -4.0, 4.9, 2.2], [17, 3.7, 7.3, 11.1, -3.8, 3.4, 2.2], [14, 3.5, 7.2, 11.0, -3.7, 3.0, 2.2],
+  [11, 3.6, 7.15, 10.8, -3.9, 2.9, 2.2], [8.5, 3.6, 7.1, 10.8, -5.0, 3.1, 2.2], [6.5, 3.4, 7.1, 10.9, -6.4, 3.4, 2.2], [5, 3.4, 7.1, 10.9, -7.0, 3.6, 2.2], [2, 3.5, 7.1, 10.7, -7.0, 3.0, 2.2],
+];
+export const LEG_Y_TOP = 103, LEG_Y_END = 2;
+// ellipsoids [x, y, z, half sizes x, y, z, blend, tilt]: the tilt turns the long axis in the z-y plane (a positive angle moves its top toward +z, the outside) and in the
+// x-y plane (tx positive: its top toward +x, the back)
+const legEl = (x, y, z, rx, ry, rz, k, tz = 0, tx = 0) => ({ c: [x, y, z], r: [rx, ry, rz], k, tz: tz * Math.PI / 180, tx: tx * Math.PI / 180, ct: [Math.cos(tz * Math.PI / 180), Math.sin(tz * Math.PI / 180), Math.cos(tx * Math.PI / 180), Math.sin(tx * Math.PI / 180)] });
+function legEllSd(x, y, z, e) {
+  let dx = x - e.c[0], dy = y - e.c[1], dz = z - e.c[2];
+  if (e.tz) { const a = dz * e.ct[0] - dy * e.ct[1]; dy = dz * e.ct[1] + dy * e.ct[0]; dz = a; }
+  if (e.tx) { const a = dx * e.ct[2] - dy * e.ct[3]; dy = dx * e.ct[3] + dy * e.ct[2]; dx = a; }
+  return ellipsoid(dx, dy, dz, 0, 0, 0, e.r[0], e.r[1], e.r[2]);
+}
+const _lr = [0, 0, 0, 0, 0, 0];
+const LEG_CURVE = curveRows([...LEG_ROWS].sort((a, b) => a[0] - b[0]));   // (rows from the foot up)
+// a muscle or a bone knob placed on the loft's surface: side F (front), B (back), I (inner) or O (outer); at height y, across (z for F and B, x for I and O) at `at`,
+// the ellipsoid standing out of the loft by `prot` cm at its middle
+function legOn(side, y, at, rx, ry, rz, k, prot, tz = 0, tx = 0) {
+  let o = _lr; LEG_CURVE(y, _lr); const k0 = side === 'F' ? 3 : side === 'B' ? 4 : side === 'O' ? 2 : 0, h = 0.7 * ry;
+  const e1 = LEG_CURVE(y + h, _lr)[k0], e0 = LEG_CURVE(y - h, _lr)[k0], tilt = Math.atan2(e1 - e0, 2 * h) * 180 / Math.PI;   // the muscle follows the loft's own slope
+  if (k0 === 3 || k0 === 4) tx += tilt; else tz += tilt;
+  LEG_CURVE(y, _lr); o = _lr;
+  // where the loft's surface is at that place across (the section's two half ellipses)
+  const q = (t, n) => Math.pow(1 - Math.pow(Math.min(Math.abs(t), 0.97), n), 1 / n), xm = (o[3] + o[4]) / 2, rq = (o[4] - o[3]) / 2, n = o[5];
+  let c;
+  if (side === 'F' || side === 'B') { const du = at - o[1], ru = du < 0 ? o[1] - o[0] : o[2] - o[1], xs = side === 'F' ? xm - rq * q(du / ru, n) : xm + rq * q(du / ru, n); c = [side === 'F' ? xs - prot + rx : xs + prot - rx, y, at]; }
+  else { const dq = (at - xm) / rq, zs = side === 'O' ? o[1] + (o[2] - o[1]) * q(dq, n) : o[1] - (o[1] - o[0]) * q(dq, n); c = [at, y, side === 'O' ? zs + prot - rz : zs - prot + rz]; }
+  return legEl(c[0], c[1], c[2], rx, ry, rz, k, tz, tx);
+}
+// a hollow cut into the loft's surface (a groove or a crease), `depth` cm deep at its middle: the same placement, from outside
+const legCut = (side, y, at, rx, ry, rz, k, depth, tz = 0, tx = 0) => legOn(side, y, at, rx, ry, rz, k, 2 * (side === 'F' || side === 'B' ? rx : rz) - depth, tz, tx);
+export const LEG_SOLIDS = [
+  // the thigh, in front: the rectus femoris down the middle, the vastus lateralis (broad, outer), the vastus medialis (a teardrop low on the inner side)
+  legOn('F', 67, 8.3, 2.6, 13, 3.0, 3.5, 1.4), legOn('F', 62, 11.0, 3.4, 13, 3.4, 3.5, 1.7), legOn('F', 54.5, 4.8, 2.5, 5.5, 2.6, 2.4, 1.5, 14), legOn('F', 53.5, 7.9, 1.6, 5.0, 2.6, 2.0, 0.9),
+  // the adductors fill the inner thigh high up (the sartorius, a diagonal ridge, is left out: its pointed ends left tick marks near the groin); 6s21: sunk 1.5 cm deeper, so they no longer narrow the gap at y 77 to 84
+  legOn('I', 75, -0.5, 6.5, 9.0, 3.0, 2.0, -1.2),
+  // behind: the biceps femoris (outer) and the semitendinosus and semimembranosus (inner; 6s21: further out and broader, its ridge turned the surface 40 degrees per cm and it narrowed the gap between the thighs by up to 1 cm)
+  legOn('B', 66, 11.4, 3.4, 14, 3.4, 3.5, 1.5), legOn('B', 66, 7.0, 4.2, 15, 5.0, 3.0, 0.9),
+  // the hamstring tendons either side of the hollow behind the knee (6s21: broad low ridges, 3.2 cm across and 0.3 high; they were rods 1.8 across and 0.8 high with the hollow cutting their flank, a cut down the inner back of the knee)
+  legOn('B', 52, 11.0, 1.6, 6.5, 2.0, 1.6, 0.3), legOn('B', 52, 4.8, 1.6, 6.5, 2.0, 1.6, 0.3),
+  // the knee: the kneecap, the patellar tendon, the tibial tuberosity, the head of the fibula, the two condyles of the thigh bone
+  legOn('F', 49.6, 7.9, 1.5, 2.9, 2.7, 1.8, 0.8), legOn('F', 45.4, 7.9, 1.2, 3.2, 1.9, 1.6, 0.5), legOn('F', 42.8, 8.0, 1.3, 2.0, 1.6, 1.5, 0.5),
+  legOn('O', 44.3, 0.5, 1.4, 1.5, 1.1, 1.0, 0.6), legOn('I', 50.0, 0.2, 3.4, 3.2, 1.5, 2.0, 0.4), legOn('O', 50.0, 0.8, 3.2, 3.2, 1.5, 2.0, 0.4),
+  // the calf: the gastrocnemius' inner head (bigger, lower) and outer head, the soleus below showing at both sides
+  legOn('B', 37.5, 5.0, 3.4, 8.5, 3.0, 2.5, 1.6), legOn('B', 38.5, 10.3, 3.0, 8.0, 2.8, 2.5, 1.3), legOn('O', 26, 2.0, 3.0, 9.0, 1.7, 1.6, 0.8), legOn('I', 25, 2.2, 3.0, 8.5, 1.7, 1.6, 0.8),
+  // the shin: the tibialis anterior on the outer side of the crest, the tibial crest (the front edge, on the inner side of the front)
+  legOn('F', 30, 10.0, 1.8, 10, 1.9, 1.4, 0.7), legOn('F', 27, 6.6, 1.0, 15, 1.2, 1.4, 0.4, 5),
+];
+export const LEG_CARVES = [
+  // the hollows beside the patellar tendon (6s21: shallower and narrower, the strip between them was a ridge turning 100 degrees per cm), the hollow and the crease behind the knee (6s21: wider, shallower), the groove of the iliotibial band down the outside
+  legCut('F', 45.8, 4.6, 2.0, 2.6, 1.6, 3.4, 0.25), legCut('F', 45.8, 11.2, 2.0, 2.6, 1.6, 3.4, 0.25), legCut('B', 48.6, 7.6, 1.6, 4.0, 1.6, 3.0, 0.4),
+  legEl(1.5, 66, 18.6, 2.4, 16, 2.4, 2.0),
+  // the fold under the buttock (back, 83 cm), the furrow between the gastrocnemius' heads
+  legCut('B', 83.0, 8.5, 2.5, 2.4, 8.0, 2.6, 1.0), legCut('B', 60, 8.0, 2.0, 9, 2.4, 2.6, 0.5), legCut('B', 37, 7.4, 1.0, 7, 1.2, 1.6, 0.5),
+  // the hollows each side of the Achilles tendon above the heel: broad and shallow (the foot's own, behind the ankle bones, are below)
+  legCut('B', 12.5, 5.0, 2.6, 6.5, 2.4, 3.0, 0.3, 6), legCut('B', 12.5, 9.4, 2.6, 6.5, 2.4, 3.0, 0.3, -6),
+];
+// the Achilles tendon: a cord from the gastrocnemius' end down to the heel's (the foot's own starts at y 17)
+export const LEG_ACHILLES = { P: [3.6, 27.0, 7.4, 3.0, 21.0, 7.3, 2.3, 17.0, 7.2, 2.2, 12.0, 7.2, 2.4, 8.0, 7.2], R: [1.2, 1.1, 0.95, 1.05, 1.15] };
+// the leg and the foot's meeting: the loft, the muscles and hollows, the tendon, in the mean man's frame; the point is (x, y, az) in the body's scale s
+export function legSd(x, y, az, s) {
+  const X = x / s, Y = y / s, Z = az / s;
+  if (Y > LEG_Y_TOP + 6 || Y < -6 || Z > 24 || X < -16 || X > 16) return 1e9;
+  const yc = Y < LEG_Y_END ? LEG_Y_END : Y > LEG_Y_TOP ? LEG_Y_TOP : Y, o = LEG_CURVE(yc, _lr);
+  const ru = Z < o[1] ? o[1] - o[0] : o[2] - o[1], xm = (o[3] + o[4]) / 2, rq = (o[4] - o[3]) / 2;
+  let d = superEllipse2(Z - o[1], X - xm, ru, rq, o[5]);
+  const dy = Y < LEG_Y_END ? LEG_Y_END - Y : Y > LEG_Y_TOP ? Y - LEG_Y_TOP : 0;
+  if (dy > 0) d = d > 0 ? Math.hypot(d, dy) : Math.max(d, dy);   // past the ends: flat caps
+  if (d > 8) return d * s;
+  for (const e of LEG_SOLIDS) if (Math.abs(Y - e.c[1]) < e.r[1] + 6) d = smin(d, legEllSd(X, Y, Z, e), e.k);
+  d = smin(d, tubeSd(X, Y, Z, LEG_ACHILLES.P, LEG_ACHILLES.R), 1.0);
+  for (const e of LEG_CARVES) if (Math.abs(Y - e.c[1]) < e.r[1] + 4) d = smax(d, -legEllSd(X, Y, Z, e), e.k);
+  return d * s;
+}

@@ -1,5 +1,5 @@
-// Fits the skull's outer surface (HEAD_SH in src/lib/explorer/kit/body.js) to the built brain (step 6s6).
-// Usage: node scripts/fit-head.mjs [--write]   (prints the coefficients; --write puts them into kit/body.js)
+// Fits the skull's outer surface (HEAD_SH in src/lib/explorer/kit/body/head.js) to the built brain (step 6s6).
+// Usage: node scripts/fit-head.mjs [--write]   (prints the coefficients; --write puts them into kit/body/head.js)
 //
 // The skull and scalp surface is the brain's outer surface offset by the sourced covering (kit/body.js headCover, coveringAt): the surface of the union
 // of spheres of that radius round every vertex of the built brain (kit/brain.js brainGeometry low: the cortex and the cerebellum, both hemispheres), seen as a radius from the middle
@@ -153,7 +153,7 @@ console.log(`radius ${rmin.toFixed(2)} .. ${rmax.toFixed(2)} cm`);
 const text = '[' + Array.from(x, v => +v.toFixed(5)).join(', ') + ']';
 console.log(text);
 if (process.argv.includes('--write')) {
-  const f = new URL('../src/lib/explorer/kit/body.js', import.meta.url), s = fs.readFileSync(f, 'utf8');
+  const f = new URL('../src/lib/explorer/kit/body/head.js', import.meta.url), s = fs.readFileSync(f, 'utf8');
   const out = s.replace(/export const HEAD_SH = \[[^\]]*\];/, `export const HEAD_SH = ${text};`);
   if (out === s) console.log('unchanged'); else fs.writeFileSync(f, out);
 }
