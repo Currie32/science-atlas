@@ -184,10 +184,10 @@ curl -s 'https://www.ebi.ac.uk/ols4/api/search?q=mitochondrial%20crista&exact=tr
 - No exact term means **no xref**. Say so in the part file's `note` (as `parts/nucleosome.json` does: no exact term for the histone octamer, the tails, the minor groove or the histone marks).
 - Save the lookups in `.claude/worktrees/checks/research/ols-<level>.json` (label to `[obo_id, label]` pairs; an empty list for a label with no exact term).
 
-## 13. The SPEC paragraph and the ROADMAP
+## 13. The SPEC paragraph and the tracker
 
 - **SPEC.md:** add a paragraph for the level after the existing "Level 3x" paragraphs (what is drawn, the frame, the anchor, the shared generator, the tests that tie it to the parent, the stand-ins). Add or change the parent's paragraph if its picture changed. Other branches edit SPEC.md too: on a merge keep both sides' paragraphs.
-- **ROADMAP.md:** move the level between "Live", "In progress" and "Next" and update "Last updated". Keep it short.
+- **The tracker:** the level's item is moved with `npm run tracker:step` (`WORKFLOW.md`, "Tracker"). `ROADMAP.md` changes only when the direction changes.
 - **docs:** `npm run docs:places`; update [SCALES.md](SCALES.md) with the new row and [DECISIONS.md](DECISIONS.md) if you decided something new.
 
 ## 14. Definition of done
@@ -203,7 +203,7 @@ A level is done when all of this is true:
 - [ ] `npm run check:explorer` passes ([CHECKS.md](CHECKS.md)), and `bake:levels` run twice says up to date.
 - [ ] You looked at every step screenshot in every layer and look, and at the zoom frames, against [REALISM.md](REALISM.md); what still looks unrealistic is written down honestly.
 - [ ] The new part meets the first-build bar ([REALISM.md](REALISM.md), "Realistic from the first build"): it reads as the real thing next to its reference image; no mannequin, diagram colours or primitives merged for "later".
-- [ ] SPEC.md has the paragraph, ROADMAP.md is current, `docs/PLACES.md` and `docs/SCALES.md` are updated.
+- [ ] SPEC.md has the paragraph, the tracker item is current, `docs/PLACES.md` and `docs/SCALES.md` are updated.
 - [ ] Everything is committed (specific paths, `git -c core.hooksPath=/dev/null commit`), the timestamp diff reverted, the dev server stopped, no headless Chrome left running.
 - [ ] After review and merge into `main`, the merged result passes the checks again, then deploys under the standing rule ([WORKFLOW.md](WORKFLOW.md)).
 

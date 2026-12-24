@@ -10,7 +10,7 @@ Format: what; where; since when (date, step); what would close it. Keep each ent
 - Chrome never answers when `TMPDIR` holds a `..` ("Cannot read ... 'webSocketDebuggerUrl'"): use the absolute path (23 Dec). Closes when `openChrome` (`scripts/shoot-steps.mjs`) resolves it or says Chrome did not start.
 - `check-explorer-bounds.mjs`: "wheel out ... OUTSIDE after release" fails for the brain (159 units against 3.4; 14 to 22 Dec, h8). Closes with a small step (soft wheel-out limit).
 - `shoot-zoom.mjs` stalls brain to hippocampus under software rendering, `brain 0 ..` gave 600 identical frames; `shoot-anchor-zoom` follows the neuron chain only (13, 14 Dec). Closes with a tour of the pair or a note that it cannot be shot here.
-- Heavy work in parallel slows vitest (17 to 24 Dec). `kit/body.test.js` has a 60 s limit. If a test of another file times out under load, give it the same limit, never a skip.
+- Heavy work in parallel slows vitest (17 to 24 Dec). The files of `kit/body/*.test.js` have a 60 s limit. If a test of another file times out under load, give it the same limit, never a skip.
 - The start hook's "newest handoff" goes by file time and names an old one on a fresh clone: go by the date in the name (24 Dec). Closes by sorting on it (`scripts/hooks/session-start.mjs`, line 84).
 - The Stop hook asks to push `main` while a merge is still unchecked (15 Dec). Closes with the hook checking the run's state (`scripts/hooks/`).
 - The 47-hour gap in scheduled runs (15 to 17 Dec) was never traced. Closes by reading the scheduler's history, or by one more gap with a cause.
@@ -27,13 +27,14 @@ Format: what; where; since when (date, step); what would close it. Keep each ent
 
 ## Tests
 - Thin margins: 6s24's hand back, 6s22's profile notch, chest breadth (0.84 of 1 cm), 6s21's gap windows, bizygomatic breadth (0.46 of 1.0 cm) (18 Dec on). Each closes when the shape has margin or the limit is argued.
-- The fifth toe cannot curl under the fourth: the five-runs toe test caps its turn at 0.5 cm (`kit/body.test.js` near line 286; 18 Dec, 6s17). Closes by relaxing that test with a reason in the toe step.
+- The fifth toe cannot curl under the fourth: the five-runs toe test caps its turn at 0.5 cm (`kit/body/foot.test.js`; 18 Dec, 6s17). Closes by relaxing that test with a reason in the toe step.
 - 6s26 loosened the visible globe width limit (over 1.7 cm, was 2.0; measures 2.08) and `levels/body/runtime.js` tolerates a package with no `extra.eye` (19 Dec). Closes by restoring 2.0 or arguing 1.7, and requiring `extra.eye`.
 
 ## Body and data
 - Flipped triangles and folded pairs appear at new places with every bake (2 to 5 flipped, 5 to 12 edge folds; 20, 21 Dec, 6s31, 6s32). The scan test gates them by region counts; the way out is in the mesh (`orient()` in `levels/body/skin.js`), not the shape.
 - Field step of 0.1 to 0.18 cm under the chin and jaw at y 153.5 (15 Dec; not rechecked since 6s28 changed the under-chin). Closes with a face step that smooths the relief's cut there.
 - A tiny dark notch at the top back of the dome in the `profile` shot (15 Dec, 6s6). Closes by a close shot of the dome's back and a fix or a "not there".
+- `scripts/fit-head.mjs` does not give the committed `HEAD_SH` (first term 30.350 against 30.536; 24 Dec, ctx-1): `--write` today would change the head. Closes by finding what the committed fit used, before any head refit.
 - The head is 0.2 cm wider than ANSUR (15.65 against 15.43; 20 Dec, 6s30): brain plus coverings make a floor of 15.56 cm. Closes with a source measuring skull, scalp and brain at the widest place on the same men.
 - The CSF layer of 2 mm comes from a head model (another paper, `deng-2015`, uses 3 mm; 15 Dec, 6s6). Closes by a measured source.
 - The cord's depth under the skin, the width places and the 3.7 cm vertebra spacing have no source (cord numbers from abstracts; 14 Dec, 6-0d). Closes by a full-text source.
@@ -55,7 +56,7 @@ Format: what; where; since when (date, step); what would close it. Keep each ent
 - Skin budget: 39,388 of 40,000 triangles, package 399,805 of 409,600 bytes (24 Dec, 6s51). The next step that adds detail must save some first or argue the limit.
 - 6s48: chest depth at the nipples 26.98 cm, on its limit (27.0); shoulder scan low counts rose a little, 5 flipped slivers at the left armpit top (23 Dec). Closes at the next shoulder or armpit step.
 - The survey's own definitions of chest and waist breadths are unread (site refused by the network); built chest and waist near the tests' edge (23 Dec). Closes when read, or never.
-- 6s46: the low cortex is fitted to a box in `kit/brain.js` (`DETAIL.low.box`) with the same numbers as `BRAIN_UNITS` in `kit/body.js` (23 Dec). A head refit must change both; closes with one shared constant.
+- 6s46: the low cortex is fitted to a box in `kit/brain.js` (`DETAIL.low.box`) with the same numbers as `BRAIN_UNITS` in `kit/body/head.js` (23 Dec). A head refit must change both; closes with one shared constant.
 - 6s47: the skin over the globe is 0.050 cm at its thinnest, on 6s45's limit (over 0.05); the inner corner and tear lake shapes have no source (23 Dec). Closes when a lid step gives the skin margin.
 - 6s50's shader costs 10 to 25 % more frame time in software rendering; not measured on a GPU or phone (24 Dec). Closes with one look on a phone, or by baking the patches into vertex colours.
 
