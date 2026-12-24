@@ -1153,6 +1153,7 @@ function buildTube(T, G, s, groove) {
 
 // small reliefs: bumps (see addRelief) on the front (F), the back (B) or all round (A); c = [y, |z|] cm, height h (negative = a dent)
 const TORSO_RELIEF = [
+  // 6s49: the ribs beside the chest, under the armpit: the fold under the pectoral fades past z 11 and turns up toward the armpit; without this fill it ran on across the side as a level belt at y 121
   { side: 'F', h: 0.14, c: [129.11, 11.45], r: [1.5, 1.5], rot: 0, p: 2 },       // nipple (at the height of chestHeight; 6s49: beer-2001, 11.8 cm along the skin from the midline)
   { side: 'F', h: 0.5, c: [89.0, 0], r: [5.5, 6.5], rot: 0, p: 2 },               // pubic mound
   { side: 'F', h: 0.08, c: [100.8, 12.4], r: [3.0, 3.0], rot: 0, p: 2 },         // anterior superior iliac spine (6s25: 0.08, was 0.2: an average man's does not show)
@@ -1222,9 +1223,9 @@ const PEC_BAND = {
     // z 7     9     11     13     15     17    19    21    23
     [-10.0, -9.6, -9.0, -8.4, -7.2, -5.6, -4.6, -4.0, -4.0],   // y 122
     [-10.6, -10.2, -9.6, -9.0, -7.8, -6.0, -4.8, -4.0, -4.0],   // 124
-    [-11.8, -11.4, -10.8, -10.0, -8.6, -6.6, -5.0, -4.2, -4.0],   // 126
-    [-12.4, -12.2, -11.8, -11.2, -9.6, -7.6, -5.8, -4.8, -4.4],   // 128
-    [-12.6, -12.4, -12.1, -11.5, -10.0, -8.4, -6.4, -5.2, -4.8],   // 130
+    [-11.8, -11.4, -10.8, -9.7, -8.2, -6.4, -5.0, -4.2, -4.0],   // 126
+    [-12.4, -12.2, -11.8, -11.0, -9.25, -7.5, -5.8, -4.8, -4.4],   // 128
+    [-12.6, -12.4, -12.1, -11.5, -9.85, -8.3, -6.4, -5.2, -4.8],   // 130
     [-12.4, -12.3, -12.0, -11.3, -10.0, -8.6, -7.0, -5.9, -5.4],   // 132
     [-11.6, -11.5, -11.2, -10.5, -9.4, -8.2, -7.1, -6.2, -5.6],   // 134
     [-10.6, -10.4, -10.0, -9.4, -8.4, -7.6, -6.9, -6.3, -5.6],   // 136
@@ -1294,8 +1295,8 @@ function torsoPiece(F, s) {
     [119.5, -12.76, 11.55, -0.03, 15.65, 2.68, 2.4],
     // (6s48: the front of the rows from 121 to 141 and the half widths and squareness at 125 to 134.5: the chest in profile is full under the collarbone and nearly level from 131 to 126; no two rows share a front, which made a flat strip with a
     // shading band across the chest)
-    [121.0, -12.98, 11.7, 0.0, 15.65, 2.55, 2.4],
-    [125.0, -12.56, 11.8, 0.0, 16.08, 3.35, 2.65],
+    [121.0, -12.98, 11.7, 0.0, 15.70, 2.66, 2.4],
+    [125.0, -12.56, 11.8, 0.0, 16.08, 3.0, 2.65],
     [F.chestHeight / s, -12.22, 11.97, 0.2, 16.57, 4.18, 3.0],
     [132.0, -11.93, 11.95, 0.3, 16.24, 3.69, 2.55],
     [134.5, -11.3, 11.7, 0.45, 15.72, 3.19, 2.4],   // (6s43: the back and side turn in gradually above the armpit: a row of 16.4 at 133 and 15.0 at 136 made an edge across the upper back at y 133.5)
@@ -1312,7 +1313,7 @@ function torsoPiece(F, s) {
     band: pecBand(s),
     // (6s19: the fifth is the upper outer end of the pectoralis, running out under the front of the deltoid to the arm: the trunk's wall ends at z 13 to 14, and from there to the front head of the
     // deltoid (z 20 and out) there was only the arm's loft, 1.3 to 1.8 cm behind the pectoral's surface, so the front of the shoulder had a groove 1.3 cm deep and a round knob beside it)
-    solids: [[7.4, F.trochanterionHeight + 1.5, 7.4, 5.6, 8.6, 6.6, 3.6], [3.5, 99.0, 12.6, 4.5, 5.5, 4.0, 3.0], [-3.0, 140.2, 14.5, 3.4, 4.0, 5.5, 3.0], [7.3, F.cervicaleHeight - 1.2, 0, 1.2, 2.6, 1.2, 1.8], [-2.8, 137.4, 17.5, 3.4, 3.0, 3.8, 2.6]].map(e => e.map(v => v * s)),
+    solids: [[7.4, F.trochanterionHeight + 1.5, 7.4, 5.6, 8.6, 6.6, 3.6], [3.5, 99.0, 12.6, 4.5, 5.5, 4.0, 3.0], [-3.0, 140.0, 14.0, 3.4, 3.8, 5.0, 3.0], [7.3, F.cervicaleHeight - 1.2, 0, 1.2, 2.6, 1.2, 1.8]].map(e => e.map(v => v * s)),
     carves: [[1.0, 79.7, 0, 20.0, 6.0, 3.0, 1.2]].map(e => e.map(v => v * s)),
   };
   T.ridges = TORSO_RIDGES.map(G => buildTube(T, G, s, false));
