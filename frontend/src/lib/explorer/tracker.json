@@ -543,8 +543,8 @@
       "title": "Knuckles and nails (6s51)",
       "plan": "plans/whole-body/6s51-knuckles-nails.md",
       "summary": "The back of the hand ends in a ledge and the nails cannot be seen. Separate knuckles with valleys between them, and nails at their measured size.",
-      "step": "building",
-      "activity": "A builder is shaping the knuckles and the nails",
+      "step": "merged",
+      "activity": "Separate knuckles with valleys between them, and nails at their measured size",
       "updated": "24 Dec 2026"
     }
   ],

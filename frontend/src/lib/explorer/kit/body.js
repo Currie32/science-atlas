@@ -414,11 +414,18 @@ function chainSd(a, b, c, ch, blend = 0) {
   }
   return best;
 }
-// the nail plate of a digit: a flat ellipsoid lying on the back of its last segment, [centre a, b, c, d, s, m (the frame), half sizes along d, s, m]
-function nailOf(ch, s, sink = 0.96) {
-  const g = ch.seg[ch.seg.length - 1], q = 0.46, rb = g.r0[0] + (g.r1[0] - g.r0[0]) * q, rk = g.r0[2] + (g.r1[2] - g.r0[2]) * q;
-  const o = [0, 1, 2].map(k => g.A[k] + g.d[k] * g.L * q - g.m[k] * (rk * sink));
-  return { o, d: g.d, s: g.s, m: g.m, r: [Math.min(0.9 * s, g.L * 0.3), rb * 0.78, 0.12 * s] };
+// the nail plate of a digit (step 6s51): a thin rounded rectangle on the back of its last segment, a little flatter across than the finger, so it stands proud at its sides and its free edge by
+// about 0.05 to 0.1 cm (the grid's cell is 0.25 cm: the step is soft). hl, hw: the half length and half width (the sourced sizes, see handPiece). The plate lies with its free edge 0.2 cm short of
+// the finger's end (the pulp shows beyond it; shape), and the paint of skinColours reads this place. `o` is the middle of the plate's top, `end` the finger's end along the segment.
+const NAIL_PROUD = 0.03, NAIL_CURVE = 0.55, NAIL_THICK = 0.32;
+function nailOf(ch, hl, hw, s) {
+  const g = ch.seg[ch.seg.length - 1];
+  const tip = (ch.tip[0] - g.A[0]) * g.d[0] + (ch.tip[1] - g.A[1]) * g.d[1] + (ch.tip[2] - g.A[2]) * g.d[2];
+  const t = tip + 0.85 * g.r1[0] + 0.2 * g.r1[2] - 0.2 * s - hl;   // the plate's middle along the last segment
+  const at = q => { const k = Math.max(0, Math.min(1, q / g.L)); return [g.r0[0] + (g.r1[0] - g.r0[0]) * k, g.r0[2] + (g.r1[2] - g.r0[2]) * k]; };
+  const [rb, rk] = at(t), drop = rk * (1 - Math.sqrt(1 - Math.min(0.9, (hw / rb) ** 2)));   // how far the finger's own section has fallen at the plate's side
+  const top = rk + NAIL_PROUD * s;
+  return { o: [0, 1, 2].map(k => g.A[k] + g.d[k] * t - g.m[k] * top), d: g.d, s: g.s, m: g.m, A: g.A, t, hl, hw, curve: NAIL_CURVE * drop / (hw * hw), top: NAIL_PROUD * s, back: [g.L, g.r0[2], g.r1[2]], r: [hl, hw, NAIL_THICK * s / 2] };
 }
 // the creases across the pad side of a digit: thin ellipsoids [centre, frame d, s, m, half sizes] carved out. `at` lists [segment, fraction along it, depth of the cut]:
 // the fingers' creases at the PIP and DIP joints (the end of segment 1 and of segment 3) and the digit-base crease (6s29: a little way along the first segment)
@@ -454,6 +461,19 @@ function finger(p0, lens, bendsDeg, lean, sec) {
   return { nodes, rows, ang };
 }
 
+// 6s51: the knuckles (depth of each metacarpal head's middle back of the hand's middle plane, index to little) and the valleys between them [the finger before it, depth, a of full depth, a of the fade, a of the end]
+const HEADS = [-0.84, -0.805, -0.82, -0.82], VALLEY_W = 0.72, VALLEYS = [[0, 0.22, 8.6, 9.0, 9.75], [1, 0.37, 9.0, 9.4, 10.8], [2, 0.44, 8.4, 8.4, 9.45]];
+// how far back of the hand's true surface the field is read at (a, b) (cm; positive sinks the back)
+function valleyDepth(a, b, H) {
+  let v = 0;
+  for (const [bv, dep, w, a0, a1, a2, a3] of H.valleys) {
+    if (a <= a0 || a >= a3) continue;
+    const t = (b - bv) / w;
+    v += dep * sstep((a - a0) / (a1 - a0)) * (1 - sstep((a - a2) / (a3 - a2))) * Math.exp(-t * t);
+  }
+  return v;
+}
+
 function handPiece(wrist, u, F, s) {
   const HL = F.handLength, HB = F.handBreadth, w = [0, -u[2], u[1]];
   const k = (r, f) => r.map(v => v * f * s);
@@ -465,7 +485,7 @@ function handPiece(wrist, u, F, s) {
     ['index', 9.25, -3.30, 0.885, -0.01, [11, 29, 12], 0.97, -0.30],
     ['middle', 9.70, -1.12, 1.00, 0.0, [13, 32, 13], 1.00, -0.30],
     ['ring', 9.20, 1.06, 0.975, 0.01, [14, 34, 14], 0.93, -0.25],
-    ['little', 8.40, 3.15, 0.81, 0.02, [21, 38, 14], 0.80, -0.15],
+    ['little', 8.40, 3.15, 0.81, 0.0, [17, 40, 14], 0.80, -0.4],   // 6s51: the little finger's knuckle 0.25 cm farther back and bent 17 (not 21) degrees at it, so the back falls from its knuckle in one line (0.26 cm per half cm, was 0.37)
   ];
   const prop = [0.47, 0.30, 0.23];
   // the middle finger's length: its tip (the end of the last section, with the extent of its cap along the arm) is handLength from the wrist along the arm
@@ -476,13 +496,21 @@ function handPiece(wrist, u, F, s) {
   const fingers = spec.map(([name, a, b, f, lean, bd, sz, c0]) => {
     const L = Lmid * f, g = finger([a * s, b * s, c0 * s], prop.map(p => p * L * s), bd, lean, sec.map(r => k(r, sz)));
     const ch = chain(g.nodes, g.rows, [0, 0, 1]);
-    return { name, ch, nail: nailOf(ch, s * sz), creases: creasesOf(ch, [[0, 0.85, 0.18], [1, 1, 0.19], [3, 1, 0.18]]).map(cr => ({ ...cr, r: cr.r.map(v => v * s) })), a0: a * s, b0: b * s, sz };
+    return { name, ch, creases: creasesOf(ch, [[0, name === 'little' ? 1.0 : 0.85, 0.18], [1, 1, 0.19], [3, 1, 0.18]]).map(cr => ({ ...cr, r: cr.r.map(v => v * s) })), a0: a * s, b0: b * s, sz };
   });
   // the thumb: its metacarpal inside the thenar pad, rising at the side of the palm, then two visible segments; it points forward (-b) and down the hand, its pad toward the
   // fingers (+b), its nail facing sideways (-b): a quarter turn from the fingers' nails
   const tn = [[1.7, -1.3, 0.9], [3.5, -2.2, 1.4], [5.5, -3.9, 1.7], [7.4, -4.8, 1.9], [9.5, -5.35, 1.6], [11.6, -5.4, 1.6], [13.6, -5.4, 1.5]].map(p => p.map(v => v * s));
   const tr = [[1.3, 1.2, 1.1], [1.3, 1.15, 1.05], [1.25, 1.1, 1.0], [1.12, 1.0, 0.9], [1.06, 0.98, 0.9], [1.0, 0.98, 0.72], [0.74, 0.84, 0.46]].map(r => r.map(v => v * s));
   const thumbCh = chain(tn, tr, [0, 0.92, 0.38]);
+  // 6s51 (6s50): the nail plates have the sourced half widths and lengths (li-2025) on the index, middle and ring; the thumb and the little finger have the three fingers' mean share of the
+  // digit's width (at 0.46 along its last segment) and mean length over width
+  const SIZED = { index: 'Index', middle: 'Middle', ring: 'Ring' };
+  const widthAt = ch => { const g = ch.seg[ch.seg.length - 1]; return g.r0[0] + (g.r1[0] - g.r0[0]) * 0.46; };
+  let kw = 0, kl = 0;
+  for (const f of fingers) if (SIZED[f.name]) { kw += F['nailWidth' + SIZED[f.name]] / 2 / widthAt(f.ch) / 3; kl += F['nailLength' + SIZED[f.name]] / F['nailWidth' + SIZED[f.name]] / 3; }
+  const plate = (ch, name) => { const hw = SIZED[name] ? F['nailWidth' + SIZED[name]] / 2 : kw * widthAt(ch); return nailOf(ch, SIZED[name] ? F['nailLength' + SIZED[name]] / 2 : kl * hw, hw, s); };
+  for (const f of fingers) f.nail = plate(f.ch, f.name);
   return {
     o: [...wrist], u: [...u], w, HL, HB, s, yTop: wrist[1] + 5.0 * s,   // 6s8: above this height the hand is left out (it is more than 2 cm from the palm there, so the forearm's blend does not see it)
     // the palm: knots [a, half breadth, half thickness]; it is widest (handBreadth) at the knuckles
@@ -496,8 +524,12 @@ function handPiece(wrist, u, F, s) {
       [7.4 * s, -4.0 * s, 1.0 * s, 2.3 * s, 1.2 * s, 1.1 * s, 0.8 * s],
       ...spec.map(([, a, b]) => [(a - 0.8) * s, b * s, -0.2 * s, 1.0 * s, 1.0 * s, 0.7 * s, 1.0 * s]),
       // 6s29: the heads of the metacarpals, a soft bump over each MCP joint on the back of the hand's far edge (low when the fingers hang relaxed; they stand out as a row of knuckles, not one arc)
-      ...spec.map(([, a, b, , , , sz]) => [(a - 0.2) * s, b * s, (-1.0 + 0.3 * (b / 3.3) ** 2) * s, 1.1 * s, 0.9 * sz * s, 0.64 * s, 0.4 * s]),
+      // 6s51: each head's depth is its own (HEADS: cm back of the hand's middle plane), so the knuckles stand 0.28 to 0.45 cm above the valleys beside them
+      ...spec.map(([, a, b, , , , sz], i) => [(a - 0.2) * s, b * s, HEADS[i] * s, 1.1 * s, 0.9 * sz * s, 0.64 * s, 0.4 * s]),
     ],
+    // 6s51: the valleys between the metacarpal heads: along the back of the hand the skin sinks between two knuckles (at the mean of their b), from 6.5 cm on, deepest near the knuckles,
+    // and fades where the fingers part. [b of the valley, depth cm, width cm, a where it starts, a of full depth, a where it starts to fade, a where it ends] (shape)
+    valleys: VALLEYS.map(([i, dep, a1, a2, a3]) => [(spec[i][2] + spec[i + 1][2]) / 2 * s, dep * s, VALLEY_W * s, 6.5 * s, a1 * s, a2 * s, a3 * s]),
     // the hollow of the palm (carved) between the two balls
     hollow: [5.2 * s, 0.2 * s, 3.1 * s, 2.7 * s, 1.9 * s, 1.5 * s],
     // the extensor tendons on the back of the hand: from the wrist to each knuckle (tubes [a, b, c, ...] and radii)
@@ -506,19 +538,31 @@ function handPiece(wrist, u, F, s) {
     webs: [...[0, 1, 2].map(i => { const A = spec[i], B = spec[i + 1]; return [(Math.min(A[1], B[1]) + 1.0) * s, (A[2] + B[2]) / 2 * s, 0.05 * s, 1.8 * s, 1.0 * s, 0.85 * s, 0.6 * s]; }),
       // 6s14: the web between the thumb and the index (the first dorsal interosseous and the adductor): it fills the space beside the index up to about the thumb's MCP joint, so the free thumb starts level with the index knuckle and the cleft is short and rounded
       [9.5 * s, -4.55 * s, 0.95 * s, 1.5 * s, 1.2 * s, 1.35 * s, 0.9 * s]],
-    fingers, thumb: thumbCh, thumbNail: nailOf(thumbCh, s * 1.15),
+    fingers, thumb: thumbCh, thumbNail: plate(thumbCh, 'thumb'),
   };
 }
 
-function nailSd(a, b, c, n) {
+// an ellipsoid in the frame of a crease or a plate: [o (centre), d, s, m, r (half sizes along d, s, m)]
+function frameSd(a, b, c, n) {
   const x = a - n.o[0], y = b - n.o[1], z = c - n.o[2];
   return ellipsoid(x * n.d[0] + y * n.d[1] + z * n.d[2], x * n.s[0] + y * n.s[1] + z * n.s[2], x * n.m[0] + y * n.m[1] + z * n.m[2], 0, 0, 0, n.r[0], n.r[1], n.r[2]);
+}
+// the nail plate (nailOf): under its top (which follows the finger's back along the segment and curves a little across), inside a rounded rectangle, and no thicker than NAIL_THICK
+function nailSd(a, b, c, n) {
+  const x = a - n.A[0], y = b - n.A[1], z = c - n.A[2];
+  const q = x * n.d[0] + y * n.d[1] + z * n.d[2], u = q - n.t, v = x * n.s[0] + y * n.s[1] + z * n.s[2], w = -(x * n.m[0] + y * n.m[1] + z * n.m[2]);
+  const [L, k0, k1] = n.back, rk = k0 + (k1 - k0) * (q < 0 ? 0 : q > L ? 1 : q / L), top = rk + n.top - n.curve * v * v;
+  const rc = 0.5 * Math.min(n.hl, n.hw), ex = Math.abs(u) - n.hl + rc, ey = Math.abs(v) - n.hw + rc;
+  const rr = Math.hypot(ex > 0 ? ex : 0, ey > 0 ? ey : 0) + Math.min(Math.max(ex, ey), 0) - rc;
+  return smax(smax(w - top, rr, 0.12), top - 2 * n.r[2] - w, 0.12);
 }
 
 const ARM_FADE = 3, ARM_FADE_A0 = -4, ARM_FADE_LEN = 6;   // 6s24: cm of penalty, cm of its length
 const HAND_DOME = 0.45, HAND_N = 2.8, HAND_DOME_A0 = -3, HAND_DOME_RAMP = 7, HAND_START = 3.5, HAND_END_R = 2.6, HAND_WRIST_W = 0.8;   // HAND_WRIST_W: the plate is this much wider at the wrist (the forearm's breadth, with the ulna's head) and the same from 1.5 cm along the hand   // HAND_START: cm before the wrist (was 0.8) where the plate ends, so it runs into the forearm   // cm of the plate's dome; how much wider than thick the plate's rounded edges are
 export function handSd(x, y, az, H) {
-  const dy = y - H.o[1], dz = az - H.o[2], a = dy * H.u[1] + dz * H.u[2], b = x - H.o[0], c = dy * H.w[1] + dz * H.w[2], s = H.s;
+  const dy = y - H.o[1], dz = az - H.o[2], a = dy * H.u[1] + dz * H.u[2], b = x - H.o[0], cw = dy * H.w[1] + dz * H.w[2], s = H.s;
+  // 6s51: on the back of the hand (cw < 0) the field is read a little farther back between the knuckles, so the skin sinks there
+  const c = cw < 0 ? cw - valleyDepth(a, b, H) * sstep(-cw / (0.7 * s)) : cw;
   const e = Math.max(-(HAND_START + 0.5) * s - a, a - H.HL - 2 * s, -9 * s - b, b - 9 * s, -7 * s - c, c - 8 * s);
   // far from the hand: the nearest point of the hand is at least this far (the hand lies inside this box). 6s8: only beyond 2 cm, so the pop between this bound and the
   // true distance (a jump of up to a centimetre) lies where the forearm's blend (1.6 cm) cannot see it: with the limit at 0.5 cm it made a dark ring round the wrist.
@@ -545,12 +589,12 @@ export function handSd(x, y, az, H) {
   // 6s14: the fingers are joined to each other with a small blend (their clefts stay open) and then to the palm with a wide one (soft roots, no sharp grooves)
   let df = 1e9;
   for (const f of H.fingers) {
-    let g = smin(chainSd(a, b, c, f.ch), nailSd(a, b, c, f.nail), 0.2 * s);
-    for (const cr of f.creases) g = smax(g, -nailSd(a, b, c, cr), 0.2 * s);
+    let g = smin(chainSd(a, b, c, f.ch), nailSd(a, b, c, f.nail), 0.1 * s);
+    for (const cr of f.creases) g = smax(g, -frameSd(a, b, c, cr), 0.2 * s);
     df = smin(df, g, 0.2 * s);
   }
   d = smin(d, df, 0.5 * s);
-  return smin(smin(d, chainSd(a, b, c, H.thumb), 0.5 * s), nailSd(a, b, c, H.thumbNail), 0.35 * s);
+  return smin(smin(d, chainSd(a, b, c, H.thumb), 0.5 * s), nailSd(a, b, c, H.thumbNail), 0.1 * s);
 }
 
 // ---- the arm (step 6s8) ----
@@ -1562,19 +1606,11 @@ export function skinColours(frame) {
   const H = P.hand, hp = q => [H.o[0] + q[1], H.o[1] + q[0] * H.u[1] + q[2] * H.w[1], H.o[2] + q[0] * H.u[2] + q[2] * H.w[2]];
   const hv = v => [v[1], v[0] * H.u[1] + v[2] * H.w[1], v[0] * H.u[2] + v[2] * H.w[2]];
   const digits = [...H.fingers.map(f => ({ name: f.name, ch: f.ch, nail: f.nail })), { name: 'thumb', ch: H.thumb, nail: H.thumbNail }];
-  // the plate's width over the digit's at its station, and its length over its width: the means of the three sourced fingers (li-2025), for the thumb and the little finger
-  const SIZED = { index: 'Index', middle: 'Middle', ring: 'Ring' };
-  const halfWidthAt = d => { const g = d.ch.seg[d.ch.seg.length - 1], o = d.nail.o, t = Math.max(0, Math.min(1, ((o[0] - g.A[0]) * g.d[0] + (o[1] - g.A[1]) * g.d[1] + (o[2] - g.A[2]) * g.d[2]) / g.L)); return g.r0[0] + (g.r1[0] - g.r0[0]) * t; };
-  let kw = 0, kl = 0;
-  for (const d of digits) if (SIZED[d.name]) { kw += F['nailWidth' + SIZED[d.name]] / 2 / halfWidthAt(d) / 3; kl += F['nailLength' + SIZED[d.name]] / F['nailWidth' + SIZED[d.name]] / 3; }
   const hand = [], handNails = [];
   for (const d of digits) {
-    const S = d.ch.seg, g = S[S.length - 1], n = d.nail;
-    const hw = SIZED[d.name] ? F['nailWidth' + SIZED[d.name]] / 2 : kw * halfWidthAt(d), hl = SIZED[d.name] ? F['nailLength' + SIZED[d.name]] / 2 : kl * hw;
-    // where the plate lies along the digit: its free edge 0.2 cm short of the finger's end (the pulp shows beyond it; shape), on the nail frame's own axis
-    const end = (d.ch.tip[0] - n.o[0]) * g.d[0] + (d.ch.tip[1] - n.o[1]) * g.d[1] + (d.ch.tip[2] - n.o[2]) * g.d[2] + 0.85 * g.r1[0] + 0.2 * g.r1[2];
-    const centre = add(n.o, g.d, end - 0.2 * s - hl), back = unit(hv(n.m.map(v => -v)));
-    handNails.push([...out(hp(centre), back).map(r2), ...unit(hv(n.d)).map(r2), ...back.map(r2), r2(hl), r2(hw)]);
+    const S = d.ch.seg, g = S[S.length - 1], n = d.nail, back = unit(hv(n.m.map(v => -v)));
+    // the plate's own middle and size (nailOf): the point of the skin over its middle
+    handNails.push([...out(hp(add(n.o, n.m, 0.35)), back).map(r2), ...unit(hv(n.d)).map(r2), ...back.map(r2), r2(n.hl), r2(n.hw)]);
     const spine = S.map(q => q.A).concat([d.ch.tip]), thumb = d.name === 'thumb';
     // the knuckles: the joints of the digit, on its back (the thumb's: the bend at the base of its two visible bones)
     for (const [i, r] of thumb ? [[3, 1.1], [5, 0.95]] : [[0, 1.15], [2, 0.95], [4, 0.75]]) {

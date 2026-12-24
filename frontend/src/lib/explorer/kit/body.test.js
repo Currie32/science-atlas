@@ -1,8 +1,10 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { bodyFrame, bodySd, trunkSd, legSd, headFrame, brainAnchor, FIG, BRAIN_UNITS, BRAIN_CM_PER_UNIT, coveringAt, headRadius, HEAD_SH, SH_L, SIDE_AT, EAR_C, earLocal, earSd, EYE, EYE_OPEN, skinColours } from './body.js';
 import { eyeGeometry } from './eye.js';
 import { brainGeometry, HEMI_CM_PER_UNIT, CEREBELLUM_AT } from './brain.js';
 import BODY from '../../../knowledge/figures/body.json';
+
+vi.setConfig({ testTimeout: 60000 });   // (many tests here read the body's field thousands of times, 2 to 14 s each: under a parallel load the slower ones passed the default 5 s, 17, 23 and 24 Dec 2026)
 
 const frame = bodyFrame();
 const sd = (x, y, z) => bodySd(x, y, z, frame);
@@ -253,6 +255,56 @@ describe('body outline', () => {
       expect(dip, `${f.name}: DIP ${dip} against the shaft after it ${shaft3}`).toBeGreaterThan(shaft3 + 0.04);
       expect(pip, `${f.name}: PIP ${pip} against the DIP ${dip}`).toBeGreaterThan(dip);   // the tapering finger
     }
+  });
+  // 6s51: the height of the back of the hand over its middle plane (−c of the hand's frame) at (a along the hand, b across it)
+  const backHeight = (a, b, fr = frame) => {
+    const H = frame.pieces.hand, at = c => [H.o[0] + b, H.o[1] + a * H.u[1] + c * H.w[1], H.o[2] + a * H.u[2] + c * H.w[2]];
+    let c = -4.5; while (c < 3 && bodySd(...at(c), fr) >= 0) c += 0.05;
+    let out = c - 0.05, inn = c; for (let i = 0; i < 16; i++) { const m = (out + inn) / 2; if (bodySd(...at(m), fr) < 0) inn = m; else out = m; }
+    return -inn;
+  };
+  it('6s51: each knuckle is its own head: at its MCP joint the back of the hand stands 0.25 to 0.45 cm above the valley between it and each neighbour (the mean of their b), the back of the hand sinking between the metacarpal heads (before 6s51: 0.14, 0.53 and 0.11, 0.03 and 0.39, and -0.21 cm, the valleys as high as the knuckles)', () => {
+    const F4 = frame.pieces.hand.fingers, mcp = F4.map(f => f.ch.seg[0].A), seen = [];
+    F4.forEach((f, i) => {
+      const [a, b] = mcp[i], top = backHeight(a, b);
+      for (const j of [i - 1, i + 1]) if (j >= 0 && j < 4) {
+        const d = top - backHeight(a, (b + mcp[j][1]) / 2);
+        seen.push(`${f.name}/${F4[j].name} ${d.toFixed(2)}`);
+        expect(d, `${f.name} over the valley beside the ${F4[j].name}`).toBeGreaterThanOrEqual(0.25);
+        expect(d, `${f.name} over the valley beside the ${F4[j].name}`).toBeLessThanOrEqual(0.45);
+      }
+    });
+    console.log(`6s51: knuckle over valley ${seen.join(', ')} cm`);
+  });
+  it('6s51: no ledge at the knuckles: along each finger\'s own line the back falls from the knuckle to the first shaft by at most 0.30 cm in any 0.5 cm (before: the little finger 0.37, the ring finger 0.33)', () => {
+    for (const f of frame.pieces.hand.fingers) {
+      const [a0, b] = f.ch.seg[0].A, end = a0 + f.ch.seg[0].L;   // (the middle of the first segment)
+      let most = 0;
+      for (let a = a0 - 0.5; a <= end - 0.5 + 1e-9; a += 0.1) most = Math.max(most, backHeight(a, b) - backHeight(a + 0.5, b));
+      expect(most, f.name).toBeLessThanOrEqual(0.30);
+    }
+  });
+  it('6s51: the nail plates have the sourced lengths and widths (li-2025; the thumb and the little finger in proportion) and stand out of the finger: at their sides and free edge by 0.04 to 0.13 cm, at their middle by under 0.05 (before: flat ellipsoids 0.67 to 0.76 cm long that could not be seen)', () => {
+    const H = frame.pieces.hand, flat = bodyFrame(), list = fr => [...fr.pieces.hand.fingers.map(f => f.nail), fr.pieces.hand.thumbNail];
+    for (const n of list(flat)) n.top = -2;   // (the plate under the skin: the finger alone)
+    for (const [i, name] of [[0, 'Index'], [1, 'Middle'], [2, 'Ring']]) {
+      expect(2 * H.fingers[i].nail.hl, name).toBeCloseTo(F['nailLength' + name], 6);
+      expect(2 * H.fingers[i].nail.hw, name).toBeCloseTo(F['nailWidth' + name], 6);
+    }
+    expect(H.fingers[3].nail.hw, 'the little finger\'s is narrower than the ring\'s').toBeLessThan(H.fingers[2].nail.hw);
+    // the skin's height over a point of the plate, along its normal (the hand's frame)
+    const hp = q => [H.o[0] + q[1], H.o[1] + q[0] * H.u[1] + q[2] * H.w[1], H.o[2] + q[0] * H.u[2] + q[2] * H.w[2]];
+    const height = (fr, n, u, v) => {
+      const base = [0, 1, 2].map(k => n.o[k] + n.d[k] * u + n.s[k] * v + n.m[k] * 0.45), at = t => hp(base.map((x, k) => x - n.m[k] * t));
+      let t = 0; while (t < 2 && bodySd(...at(t + 0.02), fr) < 0) t += 0.02;
+      let inn = t, out = t + 0.02; for (let i = 0; i < 16; i++) { const m = (inn + out) / 2; if (bodySd(...at(m), fr) < 0) inn = m; else out = m; }
+      return out - 0.45;
+    };
+    list(frame).forEach((n, i) => {
+      const step = (u, v) => height(frame, n, u, v) - height(flat, n, u, v), who = ['index', 'middle', 'ring', 'little', 'thumb'][i];
+      expect(step(0, 0), `${who} middle`).toBeGreaterThan(0); expect(step(0, 0), `${who} middle`).toBeLessThan(0.05);
+      for (const [u, v] of [[0, n.hw - 0.1], [0, 0.1 - n.hw], [n.hl - 0.12, 0]]) { expect(step(u, v), `${who} edge`).toBeGreaterThan(0.04); expect(step(u, v), `${who} edge`).toBeLessThan(0.13); }
+    });
   });
   it('6s14: the thumb reaches about the index finger\'s PIP joint along the hand (its tip node is not short of it by more than 0.5 cm: the cap of the tip reaches 0.7 cm past the node, and 6s14 round 2 shortened the thumb so the web fills the slot), lies beside the index (in front of it, a cleft between them) and its tip is inside the skin', () => {
     const H = frame.pieces.hand, index = H.fingers[0], pip = index.ch.seg[2].A, tp = H.thumb.tip;
