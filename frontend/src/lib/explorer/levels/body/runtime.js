@@ -34,7 +34,7 @@ export const LIP_COLOUR = [0.30, 0.055, 0.045], BROW_COLOUR = [0.035, 0.016, 0.0
 export const AREOLA_COLOUR = [0.26, 0.040, 0.022], NIPPLE_COLOUR = [0.19, 0.028, 0.017];   // a muted red-brown, the nipple a little darker
 export const NAIL_COLOUR = [0.58, 0.24, 0.22], LUNULA_COLOUR = [0.70, 0.45, 0.38], NAIL_EDGE_COLOUR = [0.66, 0.50, 0.40];   // a paler, pinker plate; the half moon; the free edge
 // the soft patches by kind (0 knuckle, 1 elbow/knee/heel/toes, 2 palm/sole/fingertips, 3 inner arm): [colour, strength]
-export const PATCH_TINTS = [[[0.30, 0.034, 0.022], 0.65], [[0.30, 0.040, 0.026], 0.65], [[0.54, 0.095, 0.065], 0.5], [[0.54, 0.21, 0.115], 0.42]];
+export const PATCH_TINTS = [[[0.30, 0.036, 0.022], 0.52], [[0.30, 0.040, 0.026], 0.65], [[0.54, 0.095, 0.065], 0.5], [[0.54, 0.21, 0.115], 0.42]];
 const GROUPS = ['hand', 'arm', 'knee', 'foot'];
 
 // the arrays of the shader: for each group a box (y from, y to, |z| from, |z| to) with its patches and nails, three vec4 each
