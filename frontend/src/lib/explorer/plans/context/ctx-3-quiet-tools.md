@@ -16,5 +16,13 @@ A passing test run can print over 4,000 tokens of test names (they are long sent
 - A failing test still shows everything needed to fix it (break one on purpose, show the output, put it back).
 - `--changed` shows every view that changed in 6s49's shots, if they still exist, or in a made-up pair.
 
+## Numbers checked (24 December 2026, on `main`)
+- The shots of 24 December (`r9/`, `6s49/`, `6s50/`, `6s51/`) were git-ignored and are gone with their machine. Make a real pair instead: the body before 6s49 (commit `14164ad4`, in a throwaway worktree) against `main`, only the chest and hand views, in the see-through and the solid look. That pair serves items 3 and the `--changed` acceptance.
+- `kit/body.test.js` has 112 `it(` lines; it runs under a 60 s limit.
+- What a picture costs: take the rule from Anthropic's own documentation (the `claude-api` skill, or platform.claude.com if the network allows it) and name the source. If neither can be read, say so and choose the size by what can still be seen; never guess a figure.
+
+## Shared files
+`ctx-1` and `ctx-2` run at the same time. `docs/CHECKS.md` and `package.json` are yours. Do not edit `docs/WORKFLOW.md`, `docs/README.md`, `docs/CLOUD.md`, `docs/ADDING-A-LEVEL.md`, `kit/body.js` or `kit/body.test.js` (`ctx-1` is splitting the last two: name tests by a path that will still work, such as `src/lib/explorer/kit/body`).
+
 ## Rules
 The brief rules (the explorer-step agent type has them). Commit after every working part, push the branch; do not merge, push main or move the tracker. Effort: medium.

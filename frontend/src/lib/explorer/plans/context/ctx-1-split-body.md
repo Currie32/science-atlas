@@ -20,5 +20,16 @@ Owner, 24 December 2026 (chat): asked "Where else are we wasting context or coul
 ## Files it may touch
 `kit/body.js`, `kit/body/`, `kit/body.test.js` and its parts, `levels/levels.json`, the docs named above, and any script or test that names the file's path (`levels/bake.js`'s input list, for one: check it still sees every part).
 
+## Numbers checked (24 December 2026, on `main`)
+- `kit/body.js` 154,800 bytes, `kit/body.test.js` 165,327 bytes, 112 `it(` lines (count the tests vitest reports, before and after).
+- `main`'s package is `body.2d38f9cc58`: `data.bin` sha256 starts `a22fd217c1c3`, `manifest.json` starts `bd307c9a472e`.
+- `scripts/fit-head.mjs --write` rewrites `HEAD_SH` inside `kit/body.js` by its path: point it at the file that holds `HEAD_SH` afterwards, and try it on a scratch copy.
+- `scripts/scan-skin.mjs` imports `kit/body.js` from the checkout given by `--root` (old commits too): the short `kit/body.js` that exports the same names keeps this working.
+- The build's bundle check looks for kit code in the page by file name: make sure that it also sees `kit/body/*`.
+- The mentions of `kit/body.js` in `sources.json` and old plans stay as they are (`sources.json` is an input of every level).
+
+## Shared files
+`ctx-2` and `ctx-3` run at the same time. Item 5 goes in `docs/ADDING-A-LEVEL.md` only. Do not edit `docs/WORKFLOW.md`, `docs/README.md`, `docs/CHECKS.md` or `package.json`. No body shots are needed: the package is the same byte for byte.
+
 ## Rules
 The brief rules (the explorer-step agent type has them). Commit after every working part, push the branch; do not merge, push main or move the tracker.

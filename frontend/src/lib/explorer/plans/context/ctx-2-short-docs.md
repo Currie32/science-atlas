@@ -19,5 +19,11 @@ The guides and lists a coordinator reads at the start of a run are about 45,000 
 - A table: file, KB, before and after, and the sum a coordinator and a builder read at the start. Target: half.
 - `npm run tracker:sync` passes; no broken links between the docs.
 
+## Numbers checked (24 December 2026, on `main`)
+Bytes: `CLAUDE.md` 10,293; `docs/CLOUD.md` 15,705; `docs/WORKFLOW.md` 21,468; `docs/CHECKS.md` 37,433; `docs/ADDING-A-LEVEL.md` 21,915; `docs/LOOSE-ENDS.md` 18,279; `docs/DECISIONS.md` 34,981; `SPEC.md` 88,485; `ROADMAP.md` 12,370; `realism-loop.md` 34,110 (its archive 17,205); `tracker.json` 21,109; the newest handoff about 7,000.
+
+## Shared files
+`ctx-1` and `ctx-3` run at the same time. `docs/CHECKS.md` belongs to `ctx-3` and `docs/ADDING-A-LEVEL.md` to `ctx-1`: do not edit them; put wording you want there in the report. A script or test may read a doc by its headings: search `scripts/` and `src/` for the name of each doc before moving a heading.
+
 ## Rules
 The brief rules (the explorer-step agent type has them). Commit after every working part, push the branch; do not merge, push main or move the tracker. Effort: medium.

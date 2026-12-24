@@ -60,29 +60,36 @@
       "explain": "Deployed to the site and verified there."
     }
   ],
-  "now": [],
-  "queue": [
+  "now": [
     {
       "id": "ctx-1",
-      "area": "platform",
       "title": "The body's code in files by region",
+      "plan": "plans/context/ctx-1-split-body.md",
       "summary": "Owner 24 Dec: use less context, before the speed work. Each builder read large parts of two files of about 160 KB, whatever its region. Split them by region; the body does not change.",
-      "plan": "plans/context/ctx-1-split-body.md"
+      "step": "building",
+      "activity": "A builder splits the body's code and its tests into one file per region; the body must come out the same byte for byte.",
+      "updated": "24 Dec 2026"
     },
     {
       "id": "ctx-2",
-      "area": "platform",
       "title": "Short guides, the history in an archive",
+      "plan": "plans/context/ctx-2-short-docs.md",
       "summary": "A run reads about 45,000 tokens of guides at the start, much of it old history. Halve it, and lose no rule.",
-      "plan": "plans/context/ctx-2-short-docs.md"
+      "step": "building",
+      "activity": "A builder shortens the guides and moves the history to archive files; no rule is dropped.",
+      "updated": "24 Dec 2026"
     },
     {
       "id": "ctx-3",
-      "area": "platform",
       "title": "Quieter tools and smaller pictures",
+      "plan": "plans/context/ctx-3-quiet-tools.md",
       "summary": "Test runs print only failures and totals; review pictures are smaller and show only what changed.",
-      "plan": "plans/context/ctx-3-quiet-tools.md"
-    },
+      "step": "building",
+      "activity": "A builder makes the test and picture tools print less.",
+      "updated": "24 Dec 2026"
+    }
+  ],
+  "queue": [
     {
       "id": "ctx-4",
       "area": "platform",
