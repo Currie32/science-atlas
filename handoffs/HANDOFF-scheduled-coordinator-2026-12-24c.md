@@ -22,7 +22,7 @@ The owner asked in the chat to go on with the next step of the plan. The lock wa
 ## Current state
 The full `check:explorer` ran on 24 Dec on the merged code (`30eeccf`): all 6 steps passed (vitest 72 files, 1112 tests; eslint 0; BodyExplorer chunk gzip 595.31 kB). The browser label checks were left out: no file of the page changed (they passed for body and brain earlier the same evening).
 
-- `main` was pushed once with code, at `d30fccc`. Deploy: Action run still going when this was first committed; the line is updated when it ends.
+- `main` was pushed once with code, at `d30fccc`. Deploy: Action run 51676930521 green (build, deploy, live check of every place).
 - Tracker queue (top): `perf-2`, `perf-3`, `first-load`, `mobile-levels`, then the older items. One open question: `start-at-body`.
 
 ## Running right now
