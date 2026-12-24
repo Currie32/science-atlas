@@ -36,7 +36,7 @@ All development runs in hosted sessions on claude.ai/code, on a fresh clone of t
 
 ### Starter prompt (a coordinator started by hand; fill in the goal)
 ```text
-You are the Science Atlas coordinator in a cloud session. Check out main (git checkout main && git pull). Read CLAUDE.md, frontend/src/lib/explorer/docs/CLOUD.md, the newest file in handoffs/ and frontend/src/lib/explorer/tracker.json. Run the first-minute self-check from CLOUD.md. Then: <goal>. You only orchestrate: Sonnet explorer-step workers write the code, one worktree each. Review their shots yourself, merge, push main, check the Action run, update the tracker, write a handoff in handoffs/ and tell me in one line what went live. Never guess a decision that is mine: ask me here.
+You are the Science Atlas coordinator in a cloud session. Check out main (git checkout main && git pull). Read CLAUDE.md, frontend/src/lib/explorer/docs/RUN.md, the newest file in handoffs/ and frontend/src/lib/explorer/tracker.json. Run the first-minute self-check from RUN.md. Then: <goal>. You only orchestrate: Sonnet explorer-step workers write the code, one worktree each. Review their shots yourself, merge, push main, check the Action run, update the tracker, write a handoff in handoffs/ and tell me in one line what went live. Never guess a decision that is mine: ask me here.
 ```
 
 ## What happens at session start
@@ -51,16 +51,8 @@ You are the Science Atlas coordinator in a cloud session. Check out main (git ch
 
 Timings measured in the trial (13 December 2026): `npm ci` about 10 s, cold bake about 55 s, dev server under 2 s, label checker 1.5 to 3 minutes per place per size. The machine has about 4 vCPU, 16 GB RAM and 30 GB disk.
 
-## First-minute self-check (the coordinator runs it before anything else)
-```bash
-git checkout main && git pull                                   # the clone starts on a claude/... branch
-echo "$CHROME"                                                   # /usr/bin/google-chrome; if empty: export CHROME=/usr/bin/google-chrome
-curl -sI "https://api.crossref.org/works?rows=0" | head -1       # HTTP/2 200 (the network allow-list works)
-git push --dry-run origin HEAD:refs/heads/check-push             # shows "[new branch]"; nothing is pushed. Do not push it for real.
-command -v gtimeout                                              # the link from the start hook
-claude --version                                                 # 2.1.354 or later (Sonnet 5.6 for the workers); older: say so, workers would not get 5.6
-```
-Anything that fails: say so to the owner before starting work.
+## First-minute self-check
+The coordinator runs it before anything else: [RUN.md](RUN.md), "Start".
 
 ## What is lost when the machine is reclaimed
 The machine pauses after a few minutes idle. A reclaimed one is rebuilt and the conversation restored, but **background jobs, dev servers, headless Chrome and subagents are gone**, and so is everything git-ignored that is not rebuilt by the start hook: the checks folder (shots, the baseline store, the heavy lock, research records), and any worktree that was never committed. So: commit every working part (a WIP commit is fine), push each step's `cd-<step>` branch (`main` is pushed once per run, after the full check: rule 4), write the handoff before a long wait, and restart dev servers before each shot run. Nothing important lives only in a running process or in the checks folder.
@@ -75,7 +67,7 @@ The machine pauses after a few minutes idle. A reclaimed one is rebuilt and the 
 - The coordinator pushes `main`; workers never merge, push `main` or deploy.
 
 ## The scheduled coordinator
-A cloud scheduled task starts a coordinator session **every 12 hours** (the task's own name and prompt, 22 December 2026; earlier intervals: 5 and 8 hours; the coordinator set it up with the owner's OK on the prompt). Its prompt is short; the rules are here.
+A cloud scheduled task starts a coordinator session **every 12 hours** (the task's own name and prompt, 22 December 2026; earlier intervals: 5 and 8 hours; the coordinator set it up with the owner's OK on the prompt). Its prompt is short; the rules are in [RUN.md](RUN.md).
 
 **Model and effort** (owner, 14 December 2026): the coordinator runs on **Opus at high effort**, the `explorer-step` workers on **Sonnet 5.6 at high effort** (owner, 22 Dec 2026: Sonnet 5.6, `claude-sonnet-5-6`, not 5.5). The repo sets both (`.claude/settings.json` `"model": "opus"`, `"effortLevel": "high"`, and `env` `ANTHROPIC_DEFAULT_SONNET_MODEL=claude-sonnet-5-6` so every use of the `sonnet` alias, including the Agent tool's `model: "sonnet"`, is 5.6; `.claude/agents/explorer-step.md` `model: claude-sonnet-5-6`, `effort: high`). Sonnet 5.6 needs **Claude Code v2.1.354 or later** (code.claude.com/docs/en/model-config); the self-check above checks it. The scheduled task also has its own model selector (claude.ai/code/routines, the task's Edit dialog): set it to Opus. It has no effort setting (owner, 14 Dec), so the effort comes from the repo's `effortLevel` and, as a backup, the environment variable `CLAUDE_CODE_EFFORT_LEVEL=high` on the Default environment (checklist above, step 4).
 
@@ -85,17 +77,7 @@ You are the scheduled Science Atlas coordinator. Check out main (git checkout ma
 ```
 
 ### Run rules
-1. **One coordinator at a time.** The marker is the file `handoffs/coordinator-lock` on `main` (the cloud git proxy refuses branch deletions, so a lock branch cannot be released; `handoffs/**` never triggers a deploy). It holds one line: `running since <UTC time> <session link>` or `free since <UTC time>`.
-   - Start of a run: `git checkout main && git pull`. If the file says `running` and that time is **under 12 hours old**, exit at once with one line. Otherwise write `running since $(date -u +%FT%TZ) <this session's link>`, commit it alone ("coordinator lock: taken") and `git push origin main`; if the push is refused because `main` moved, pull, read the file again and decide again.
-   - Last act of a run, also when it ends early: write `free since <UTC time>`, commit ("coordinator lock: released") and push.
-2. **Owner decisions are never guessed, and realism is never a question** (owner, 19 Dec 2026: "the body should be created at all levels to be realistic"): a choice about looking real, or between sources that disagree, is settled from real data by the coordinator (the direct measurement of what is seen wins), written into the plan and built; only a decision that is not about realism (scope, priorities, accounts) is a question. For those, add the question to `tracker.json` `questions` (id, asked, question, context, options; see [WORKFLOW.md](WORKFLOW.md), Tracker), commit it (it goes out with the run's one push, rule 4), and work on something else or stop. Settled answers arrive in a session's chat or in `questions` answers that a coordinator writes in (then record them in the plan or [DECISIONS.md](DECISIONS.md) and remove the question).
-3. **At most three small steps per run** (one plan each, [WORKFLOW.md](WORKFLOW.md), "Small steps"), taken from the top of the queue in `tracker.json` that needs no owner decision. No long agents started late: a run has about five hours and must end clean.
-4. **Each run ends clean, with one push that deploys** (owner, 20 Dec 2026: one full check, one push, one deploy per run):
-   - Each finished step is reviewed and merged into `main` **locally**, its tracker move in the merge commit (`npm run tracker:step -- <id> merged`), with only the checks the merge itself can break (`npx vitest related --run` on the files both sides changed, the step's own tests). No push yet; the step's `cd-<step>` branch is already pushed, so a reclaimed machine loses nothing but the merge.
-   - After the run's last merge: **one** `npm run check:explorer` (with `--browser --only=` every place the run touched). If it fails, find the merge that broke it (run the failing tests at each merge commit), fix or revert that merge, and run the full check again.
-   - Then move each merged item to `live` in one commit (`npm run tracker:step -- <id> live "what it gives now"`: it leaves `now` for `tracker-done.json`, so commit both files; the Action's live check is the alarm: a red run is fixed forward in the same run) and push `main` **once**. Never push a tracker move or a question on its own: every push of `tracker.json` deploys.
-   - Then: the Action's run checked and green, `tracker.json` updated, `docs/LOOSE-ENDS.md` updated (new loose ends added, closed ones removed, in the same commit as the handoff), a handoff committed and pushed (`handoffs/HANDOFF-<topic>-<date>.md`), no subagent, dev server or Chrome still running, the lock file set to `free`. An unfinished step is committed on its `cd-<step>` branch (pushed) and named in the handoff.
-5. The normal rules of [CLAUDE.md](../../../../../CLAUDE.md) apply: test only what a change can break, the full `check:explorer` once per run after the last merge, the realism pass, never push unchecked work to `main`.
+The run rules are in [RUN.md](RUN.md): read it and follow it exactly (rules 1 to 5, same numbers).
 
 ## A single hosted step (still works)
 The older route: one hosted session builds one step and a coordinator takes it back. Use it when a step should run on its own machine.
