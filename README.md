@@ -12,7 +12,7 @@ npm install
 npm run dev     # bakes the level packages first, then serves http://127.0.0.1:5173
 ```
 
-Open a place directly with a hash, for example `/#brain` or `/#synapse`.
+The site opens on the whole body. Open another place directly with a hash, for example `/#brain` or `/#synapse`.
 
 ## Test
 

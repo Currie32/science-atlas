@@ -23,4 +23,10 @@ describe('start-up', () => {
     expect(brainBox()).toEqual(frame.brain);
     expect(anchor).toEqual(brainAnchor(frame));
   });
+  it('opens on the body when the address names no place (owner, 24 December 2026)', { timeout: 120000 }, async () => {
+    const { START_PLACE } = await import('../engine.js');
+    const registry = await import('../registry.js');
+    expect(START_PLACE).toBe('body');
+    expect(registry.get(START_PLACE)).toBeDefined();
+  });
 });

@@ -2,7 +2,7 @@
 // the figures printed are those of the middle run (by the time until the level can be turned).
 //   npx -y node@22 scripts/perf-load.mjs <baseUrl> [--profile=phone|laptop] [--runs=3] [--place=body|none] [--cpu] [--no-draw]
 // <baseUrl> is the live site (https://science-atlas-32.web.app) or a local production build (`npx vite build` then `npx vite preview`).
-// --place=none opens the site with no #level, as a visitor does (it starts at the brain). --cpu takes a processor profile of the longest
+// --place=none opens the site with no #level, as a visitor does (it starts at the body; before perf-2 at the brain). --cpu takes a processor profile of the longest
 // block (needs source maps: `npx vite build --sourcemap`; without them the names are the minified ones). --no-draw replaces the WebGL draw
 // calls with nothing (shaders still compile and textures still upload): the difference from a normal run is the software renderer's drawing,
 // which a real phone's graphics chip does not pay.
@@ -285,9 +285,10 @@ async function oneRun(o, shot) {
     const ms = t => (t === null ? null : (t - nav) * 1000);
     const list = [...requests.values()].filter(r => r.url.startsWith(o.base));
     const find = re => list.find(r => re.test(new URL(r.url).pathname));
-    // (with no level in the address the first one is the brain, built in the page: it has no package of its own)
-    const manifest = o.place ? find(new RegExp(`/explorer/levels/${o.place}\\.[0-9a-f]+/manifest\\.json$`)) : null;
-    const data = o.place ? find(new RegExp(`/explorer/levels/${o.place}\\.[0-9a-f]+/data\\.bin$`)) : null;
+    // (with no level in the address the first one is the body; a build before perf-2 starts at the brain and asks for no package: '-')
+    const level = o.place || 'body';
+    const manifest = find(new RegExp(`/explorer/levels/${level}\\.[0-9a-f]+/manifest\\.json$`));
+    const data = find(new RegExp(`/explorer/levels/${level}\\.[0-9a-f]+/data\\.bin$`));
     const script = find(/\/assets\/BodyExplorer-[^/]*\.js$/);
     const fcp = await c.ev("performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? null");
     const blocks = perf.blocks.filter(b => b[1] > BLOCK_MS);

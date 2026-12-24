@@ -27,6 +27,10 @@ import { createTour, hasMotion, ambientT, windowOf, AMBIENT_FPS } from './engine
 import { V3, arr } from './engine/util.js';
 import { detail } from './engine/detail.js';
 
+// The place the site opens on with no #place in the address, or an unknown one (owner, 24 December 2026: "Open in the body").
+// It is a package: the page loads it before it starts the engine (pages/BodyExplorer.jsx).
+export const START_PLACE = 'body';
+
 installFastRaycast();
 
 const HOVER = new THREE.Color(0xffc690), SELECT = new THREE.Color(0xffffff), STEP = new THREE.Color(0xfff0b8);
@@ -521,7 +525,7 @@ export function createEngine(container, opts = {}) {
     },
   };
 
-  const start = opts.start && registry.get(opts.start) ? opts.start : 'brain';
+  const start = opts.start && registry.get(opts.start) ? opts.start : START_PLACE;
   enter(start, { paused: opts.paused });
   raf = requestAnimationFrame(loop);
   return api;
