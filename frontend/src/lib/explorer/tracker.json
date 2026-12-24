@@ -79,6 +79,14 @@
       "plan": "plans/performance/perf-3-neuron-lazy.md"
     },
     {
+      "id": "perf-4",
+      "parent": "instant-levels",
+      "area": "platform",
+      "title": "The brain is a ready file",
+      "summary": "The first level under the body is no longer built in the browser (about 7 s on a slow phone). It becomes a file of about 0.85 MB, loaded while you look at the body, and looks the same.",
+      "plan": "plans/performance/perf-4-brain-package.md"
+    },
+    {
       "id": "instant-levels",
       "area": "platform",
       "title": "Every level ready to go",
@@ -127,6 +135,14 @@
       "title": "The body realism loop",
       "summary": "Owner 15 Dec: keep making the body look realistic. After 6s5b, 6s6 and 6s7, each run reviews the whole body from every side, logs the faults and turns the worst into small steps (6s8, 6s9, ...) until nothing looks unrealistic. Before the chest organs.",
       "plan": "plans/whole-body/realism-loop.md"
+    },
+    {
+      "id": "p6-s52",
+      "parent": "p6",
+      "area": "realism",
+      "title": "Legs with a real outline (6s52)",
+      "summary": "From the front the legs are near-straight columns. The thigh will swing out from the hip and taper to the knee, the calf swell, and the leg run in one line to a slim ankle, with the measured girths kept.",
+      "plan": "plans/whole-body/6s52-leg-outline.md"
     },
     {
       "id": "p6-e",
