@@ -51,10 +51,27 @@ The long block is **the script's own top-level code**, run when the module loads
 Split of the block: (a) loading and starting the script: under 1 % (the download, 0.8 s, comes before it); (b) work done when a module loads: 97 % (100 % with its garbage collection); (c) of that, building places that are not shown: about 95 % of the block (all of the table's rows); (d) shaders and drawing: 0 % (they come after the package: about 3.5 s on the phone setting, see above).
 
 ### Also found (not load time, but in the way)
-- **The site opens at the brain, not the body** (`BodyExplorer.jsx:122`, `engine.js:524`: no `#level` means `brain`). The brain is built in the page: a visitor to `/` on the phone setting gets the 11 s block, then a 7 s block building the brain (`places/brain.js` `build`, `kit/brain.js`), then drawing; first frame at 22 s (laptop 5.6 to 6 s, can be turned 10.3 s). The body numbers above are for `#body`.
-- **The brain never stops drawing on a narrow screen** (phone setting): the camera comes to rest 1e-14 outside the nav bounds (z 38.00000000000001, max 38), `overshoot` in `nav.js` stays above 0 and `engine/freecam.js:353` reports movement for ever, so every frame is drawn and "can be turned" never comes. A battery fault on a real phone too. Fix: ignore an overshoot under a small fraction of the radius. Laptop size is not affected.
+- **The site opened at the brain, not the body** (fixed in `perf-2`; `BodyExplorer.jsx:122`, `engine.js:524`: no `#level` means `brain`). The brain is built in the page: a visitor to `/` on the phone setting gets the 11 s block, then a 7 s block building the brain (`places/brain.js` `build`, `kit/brain.js`), then drawing; first frame at 22 s (laptop 5.6 to 6 s, can be turned 10.3 s). The body numbers above are for `#body`.
+- **The brain never stopped drawing on a narrow screen** (fixed in `perf-2`; phone setting): the camera comes to rest 1e-14 outside the nav bounds (z 38.00000000000001, max 38), `overshoot` in `nav.js` stays above 0 and `engine/freecam.js:353` reports movement for ever, so every frame is drawn and "can be turned" never comes. A battery fault on a real phone too. Fix: ignore an overshoot under a small fraction of the radius. Laptop size is not affected.
 - The second block after the package is shader compiling and drawing (`three` `getUniforms` waiting for the link, the environment map in `createEngine`) plus the free camera's first ray (`engine/freecam.js:120` `probe`, 0.2 to 0.5 s).
 - The script's bytes (about 1.93 MB minified, 596 kB gzip): three 781 kB, KaTeX 260 kB, places 245 kB, knowledge data about 175 kB (mostly `sources.json`; its bytes have no source map of their own), other generators 140 kB, engine 110 kB, body and brain generators 61 kB, three-mesh-bvh 49 kB.
+
+## Step perf-2 (the brain's place, the drawing for ever, opening on the body; 24 Dec 2026)
+`main` (`169bc51`) and the step, local production builds, the same hour on the same cloud machine, the middle of 3 runs; seconds from the start.
+
+| | turnable, `main` | turnable, step | first drawn frame | longest block |
+|---|---|---|---|---|
+| phone, `#body` | 21.80 | **12.38** | 20.04 to 10.44 | 14.00 to 4.35 |
+| phone, `#body`, nothing drawn | 13.78 | **8.13** | 13.78 to 8.13 | 10.20 to 4.38 |
+| phone, no `#` (brain to body) | never | **11.00** | 24.01 to 9.44 | 11.31 to 4.10 |
+| phone, `#brain` | never | 28.44 | 18.70 to 14.94 | 9.01 to 7.11 |
+| laptop, `#body` | 6.00 | **4.33** | 6.00 to 4.33 | 2.96 to 2.49 |
+| laptop, no `#` (brain to body) | 11.96 | **4.46** | 7.13 to 4.46 | 3.20 to 2.56 |
+| laptop, `#brain` | 9.62 | 8.86 | 5.31 to 4.35 | 1.93 to 1.59 |
+
+- `places/brain.js` takes the brain's box from `brainBox` (`kit/body/head.js`), which `bodyFrame` calls too. The torso, arm, hand, foot and leg files leave the page's script: 1,939.68 to 1,916.79 kB (595.35 to 585.53 kB gzip). The body package is the same byte for byte.
+- What is left of the block on the phone setting (4.4 to 4.7 s, profiled) is `places/neuronCell.js`: Nissl 41 %, mitochondria 23 %, crowd 13 %, then `ca1()` 7 % and the cell layout 4 %. All of it is `perf-3`.
+- The drawing for ever is gone: the spring rests within 1e-4 of the bounds' radius (`nav.js` `boundsSpring`). The phone's `#brain` still takes long after its first frame, because its default view starts outside the bounds and glides in, about 0.35 s a frame in software drawing (an open end, not changed here: once at rest the brain is cropped at both sides on a phone).
 
 ## Targets
 Phone setting, `#body`, local build, `node scripts/perf-load.mjs <url>`: first picture under 3 s (already met by the loading text; step 4 makes it a picture of the body); can be turned under **8 s drawn** (software) and **5 s with `--no-draw`** after step 2, **7 s drawn** after step 3; first drawn frame under 7 s. Laptop: under 4.5 s drawn. (Without the block, today's runs would be about 7.5 s drawn and 4 s not drawn on the phone setting; 6 s on a real phone is in reach.) No later step may make the middle time more than 10 % slower **in runs made together** (the machine's own noise is about 10 to 20 %, so a fixed limit in the full check needs a margin of 25 %, or compares with `main` on the same day).
