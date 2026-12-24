@@ -75,6 +75,10 @@ The permanent rule: a child shows **the same object** as its parent, made by **o
    Instance ids that appear in links (`#place@id`) are append-only too: never renumber one and never reuse one for a different object, even if the layout is regenerated. A new instance gets a new id.
 5. `anchorFor(parentId, childId, at)` in `places/layout.js` gives the registered `anchor` (`at` and `radius`); use it in `generate()`'s place descriptor.
 
+**Body kit:** the body's code is `kit/body/`, a file per region with its test beside it (`<region>.test.js`); `kit/body.js` only re-exports the public names, so other code imports from there.
+Open the region's file: `head.js` (coverings, skull, brain box, nape), `face.js`, `hand.js`, `arm.js`, `foot.js`, `leg.js`, `torso.js`, `colours.js` (painted skin), `figures.js` (`FIG`);
+`index.js` joins them (`bodyFrame`, `bodySd`) and `math.js` has the shared distance functions. Dropped values and fixed faults: `docs/BODY-HISTORY.md` (only when you need it).
+
 ## 5. Colours shared with the parent
 
 Import the parent's palette; do not retype hex values.

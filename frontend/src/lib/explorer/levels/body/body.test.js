@@ -126,7 +126,7 @@ describe('Body: the brain', () => {
       }
     }
     console.log(`cortex and cerebellum, gap to the skin over the sourced covering: least ${worst.toFixed(3)} cm at (${at.map(x => x.toFixed(1))}); the rest of the brain: least gap ${rest.toFixed(2)} cm at (${restAt.map(x => x.toFixed(1))})`);
-    expect(worst).toBeGreaterThanOrEqual(-0.1);   // the distance field is a first-order distance (kit/body.test.js tests the true distance, to 0.04 cm)
+    expect(worst).toBeGreaterThanOrEqual(-0.1);   // the distance field is a first-order distance (kit/body/head.test.js tests the true distance, to 0.04 cm)
     expect(rest).toBeGreaterThanOrEqual(1.0);
     // straight up from the middle of the brain
     const up = frame.stature - Math.max(...brainVerts.map(v => v[1])), x0 = box.center[0];
@@ -345,7 +345,7 @@ describe('Body: the eyes (6s26)', () => {
 });
 
 describe('Body: the figures', () => {
-  it('the brain\'s box is the built brain\'s extent (BRAIN_UNITS, measured by kit/body.test.js), at the scale of the brain unit, which makes it the reconciled width (FIG.brainWidthBuilt: xiang-2019\'s mean less about 2 SD, 6s34)', () => {
+  it('the brain\'s box is the built brain\'s extent (BRAIN_UNITS, measured by kit/body/head.test.js), at the scale of the brain unit, which makes it the reconciled width (FIG.brainWidthBuilt: xiang-2019\'s mean less about 2 SD, 6s34)', () => {
     expect(Math.abs(box.size[2] - FIG.brainWidthBuilt)).toBeLessThan(0.1);
     expect(BRAIN_UNITS.max[2] * 2 * HEMI_CM_PER_UNIT).toBeCloseTo(box.size[2], 6);
   });
