@@ -198,3 +198,7 @@ Short dated entries, newest first within each group. Each has the decision, why,
 ### 2026-12-22: the cloud sessions may read the body survey's site
 - **Decision.** Asked if the cloud sessions may read the US Army body survey's own report and data at `tools.openlab.psu.edu` (question `survey-host`), the owner: "Yes". It is for the survey's chest circumference and its definitions of the chest and waist breadths (`plans/whole-body/realism-loop.md`, review 7, fault 2). The domain has to be in the environment's **Allowed domains**, which only the owner can set; right after the answer it was still refused (403 from the proxy) in the session that asked.
 - **Where.** The question `survey-host` was removed from `tracker.json` on 23 December. The site was still refused that day; step 6s43 took the survey's circumferences from a paper that quotes them (`hsiao-2023`), so nothing waits for the site now.
+
+### 2026-12-24: speed comes first: the first load, then every level on a phone
+- **Decision.** The owner: "The site takes a long time to load the first body level. Add speeding this up to the plan. Some levels are too slow and basically unusable on mobile. Add fixing this to the plan", and then: "just add it to the plan at the top". Both are at the top of the queue, before the body realism loop and the chest organs.
+- **Where.** `plans/performance/first-load.md`, `plans/performance/mobile-levels.md`; `tracker.json` queue `first-load`, `mobile-levels`; the note at the top of `plans/whole-body/realism-loop.md`.

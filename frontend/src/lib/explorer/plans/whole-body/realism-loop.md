@@ -2,6 +2,8 @@
 
 The owner (15 Dec 2026, chat): "Update the plan and handoff to continue trying to make the body look realistic" (`docs/DECISIONS.md`, 2026-12-15). Earlier (14 Dec): "The body still isn't very realistic ... You should verify work more before calling it done." So making `#body` look like a real adult man is ongoing work, not a list of steps that ends. It runs before the chest organs (6e) and keeps running until a review finds nothing a person would call unrealistic from any direction.
 
+**Speed comes first** (owner, 24 Dec 2026): `plans/performance/first-load.md` and then `mobile-levels.md` are ahead of this loop in the queue. The loop goes on after them; a skin step may run beside a speed step when they share no files.
+
 ## How each coordinator run uses this plan
 1. **Finish the queued body steps first**, in queue order: 6s5b feet and ankles, 6s6 head, 6s7 face. Their plans have the details.
 2. **When none is queued (or a run has time for one more step), do a whole-body review** (coordinator, about 20 minutes):

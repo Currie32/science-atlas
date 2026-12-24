@@ -550,6 +550,20 @@
   ],
   "queue": [
     {
+      "id": "first-load",
+      "area": "platform",
+      "title": "The first body level opens fast",
+      "summary": "Owner 24 Dec: the site takes a long time to load the first body level. First find what the browser does before it asks for the body (about 14 s of script work in one phone-like test), then load only what the body needs, move heavy work out of the start, and show something at once.",
+      "plan": "plans/performance/first-load.md"
+    },
+    {
+      "id": "mobile-levels",
+      "area": "platform",
+      "title": "Every level works on a phone",
+      "summary": "Owner 24 Dec: some levels are too slow and basically unusable on mobile. Measure all 17 levels at a phone setting, give phones their own detail budget (they get a laptop's now), then fix the worst levels one by one.",
+      "plan": "plans/performance/mobile-levels.md"
+    },
+    {
       "id": "v1",
       "area": "body",
       "title": "Body Explorer v1",

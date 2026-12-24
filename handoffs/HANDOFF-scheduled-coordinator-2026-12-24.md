@@ -32,7 +32,7 @@ The full `check:explorer --browser http://127.0.0.1:5231 --only=body` ran on the
 | bake, tracker, knowledge | pass |
 
 - `main` was pushed once with code, at `5428ceb` (p6-s49, p6-s50 and p6-s51 live). Deploy: Action run 51564845853 green (build, deploy, live check of every place), checked by the coordinator.
-- Tracker queue (top): `p6-real`, `p6-e`, `remove-disease`. No open questions.
+- Tracker queue (top): `first-load`, `mobile-levels` (added after the run, on the owner's word), then the older items with `p6-real`, `p6-e`, `remove-disease`. No open questions.
 
 ## Running right now
 Nothing: no subagent, dev server or Chrome. The lock file is set to `free` in this handoff's push.
@@ -46,13 +46,14 @@ Nothing: no subagent, dev server or Chrome. The lock file is set to `free` in th
 
 ## Next steps
 1. Take the lock. Check that the last deploy run is green: `gh api 'repos/Currie32/science-atlas/actions/runs?per_page=3'`.
-2. No new review is needed: turn the next faults of review 8 into step plans (`realism-loop.md`, "Review log", 4 to 8). In order:
+2. **Speed comes first** (owner, 24 Dec, in the chat after this run: "just add it to the plan at the top"; `docs/DECISIONS.md`). Start with `frontend/src/lib/explorer/plans/performance/first-load.md`, step 1 (`perf-1`: a committed measuring script and the cause of the 14 s block), then its next steps, then `plans/performance/mobile-levels.md`. Write the small step plan first, as usual.
+3. After those (or beside them, when no file is shared): No new review is needed: turn the next faults of review 8 into step plans (`realism-loop.md`, "Review log", 4 to 8). In order:
    - **4, the glow at the brain** washes its folds out from the default distance. It is the marker of the child place, not the brain's material: find where the engine draws it before planning, because other levels use it too. No skin mesh, so it can run beside a body step.
    - **5, the legs** are near-straight columns from the front. The circumferences are the survey's: the step is about where the width sits (thigh, knee, calf, ankle), measured first.
    - **6, the eyes** in the see-through look (dark balls behind the lids, an even tube round the opening).
    - Then 8 (the level fold under the buttocks, the navel, the elbow's point) and the toenails, which sit too far back on the toes.
-3. Read the skin's budget before any step that adds detail (below).
-4. After about three more steps, review 9. It should open the belly, calf, thigh, forearm, upper arm and neck grids, which review 8 made without opening.
+4. Read the skin's budget before any step that adds detail (below).
+5. After about three more steps, review 9. It should open the belly, calf, thigh, forearm, upper arm and neck grids, which review 8 made without opening.
 
 ## Loose ends and open questions
 Changed in `docs/LOOSE-ENDS.md` in this run:
