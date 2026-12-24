@@ -1153,7 +1153,6 @@ function buildTube(T, G, s, groove) {
 
 // small reliefs: bumps (see addRelief) on the front (F), the back (B) or all round (A); c = [y, |z|] cm, height h (negative = a dent)
 const TORSO_RELIEF = [
-  // 6s49: the ribs beside the chest, under the armpit: the fold under the pectoral fades past z 11 and turns up toward the armpit; without this fill it ran on across the side as a level belt at y 121
   { side: 'F', h: 0.14, c: [129.11, 11.45], r: [1.5, 1.5], rot: 0, p: 2 },       // nipple (at the height of chestHeight; 6s49: beer-2001, 11.8 cm along the skin from the midline)
   { side: 'F', h: 0.5, c: [89.0, 0], r: [5.5, 6.5], rot: 0, p: 2 },               // pubic mound
   { side: 'F', h: 0.08, c: [100.8, 12.4], r: [3.0, 3.0], rot: 0, p: 2 },         // anterior superior iliac spine (6s25: 0.08, was 0.2: an average man's does not show)
@@ -1214,7 +1213,7 @@ const TORSO_GROOVES = [
 
 // 6s49: the outer part of the pectoral, a flat thick band from the sheet's outer edge, under the front of the deltoid, to the front of the upper arm; its lower edge is the front fold of the armpit.
 // The trunk's wall ends at z 13 to 14 and the arm starts at z 17 and out: without the band the front fell 2.5 to 5 cm under the straight line from the chest to the arm, a deep curved groove from
-// under the collarbone to the armpit. A slab 2.4 cm thick with a rounded rim (shape): `x` is its front (the table's rows are y from y0 and its columns z from z0, `step` cm apart, joined by a
+// under the collarbone to the armpit. The third solid (below, the collarbone's hollow) was made broader and flatter with it: it showed as a knob beside the band. A slab 2.4 cm thick with a rounded rim (shape): `x` is its front (the table's rows are y from y0 and its columns z from z0, `step` cm apart, joined by a
 // cubic), `edge` its outline seen from the front [y, z, ...], `r` the rounding of the rim (the fold of the armpit), `kt` its blend with the trunk. Where the front lies behind the chest's own
 // surface the slab is inside it and shows nothing; the back of the slab leaves the armpit open.
 const PEC_BAND = {
@@ -1295,6 +1294,7 @@ function torsoPiece(F, s) {
     [119.5, -12.76, 11.55, -0.03, 15.65, 2.68, 2.4],
     // (6s48: the front of the rows from 121 to 141 and the half widths and squareness at 125 to 134.5: the chest in profile is full under the collarbone and nearly level from 131 to 126; no two rows share a front, which made a flat strip with a
     // shading band across the chest)
+    // (6s49: at 121 a little squarer and 0.05 wider, at 125 less square (3.0, was 3.35): the fold under the chest turns up toward the armpit past z 11 and is no level belt across the ribs at y 119 to 123)
     [121.0, -12.98, 11.7, 0.0, 15.70, 2.66, 2.4],
     [125.0, -12.56, 11.8, 0.0, 16.08, 3.0, 2.65],
     [F.chestHeight / s, -12.22, 11.97, 0.2, 16.57, 4.18, 3.0],
@@ -1309,8 +1309,8 @@ function torsoPiece(F, s) {
   const T = {
     y0: rows[0][0], y1: rows[rows.length - 1][0], core: curveRows(rows),
     relief: prepRelief(TORSO_RELIEF, s),
+    band: pecBand(s),   // 6s49: the outer part of the pectoral (PEC_BAND)
     // ellipsoids [cx, cy, cz, rx, ry, rz, blend] united with the torso (the gluteal mass), and carved out of it (the cleft between the buttocks)
-    band: pecBand(s),
     // (6s19: the fifth is the upper outer end of the pectoralis, running out under the front of the deltoid to the arm: the trunk's wall ends at z 13 to 14, and from there to the front head of the
     // deltoid (z 20 and out) there was only the arm's loft, 1.3 to 1.8 cm behind the pectoral's surface, so the front of the shoulder had a groove 1.3 cm deep and a round knob beside it)
     solids: [[7.4, F.trochanterionHeight + 1.5, 7.4, 5.6, 8.6, 6.6, 3.6], [3.5, 99.0, 12.6, 4.5, 5.5, 4.0, 3.0], [-3.0, 140.0, 14.0, 3.4, 3.7, 5.0, 3.0], [7.3, F.cervicaleHeight - 1.2, 0, 1.2, 2.6, 1.2, 1.8], [-2.8, 137.4, 17.5, 3.4, 3.0, 3.8, 2.6]].map(e => e.map(v => v * s)),
