@@ -2,6 +2,26 @@
   "done": [
     {
       "when": "24 Dec",
+      "title": "A helper does the whole-body review",
+      "d": "The helper for the whole-body review is written and in the guides; its first use is the next review."
+    },
+    {
+      "when": "24 Dec",
+      "title": "Quieter tools and smaller pictures",
+      "d": "A passing test run prints a fifth of what it did; a first look at the before and after pictures costs less than half."
+    },
+    {
+      "when": "24 Dec",
+      "title": "Short guides, the history in an archive",
+      "d": "The guides a run reads at its start are about 69 KB instead of 237 KB; the history is in archive files and no rule was dropped."
+    },
+    {
+      "when": "24 Dec",
+      "title": "The body's code in files by region",
+      "d": "The body's code is in one file per region: a builder of one region reads about 40 KB instead of 320 KB. The body is the same byte for byte."
+    },
+    {
+      "when": "24 Dec",
       "title": "Knuckles and nails (6s51)",
       "d": "Separate knuckles with valleys between them, and nails at their measured size"
     },

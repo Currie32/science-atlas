@@ -60,44 +60,7 @@
       "explain": "Deployed to the site and verified there."
     }
   ],
-  "now": [
-    {
-      "id": "ctx-1",
-      "title": "The body's code in files by region",
-      "plan": "plans/context/ctx-1-split-body.md",
-      "summary": "Owner 24 Dec: use less context, before the speed work. Each builder read large parts of two files of about 160 KB, whatever its region. Split them by region; the body does not change.",
-      "step": "merged",
-      "activity": "Merged: a builder working on a hand reads 40 KB instead of 320 KB; the body is the same byte for byte.",
-      "updated": "24 Dec 2026"
-    },
-    {
-      "id": "ctx-2",
-      "title": "Short guides, the history in an archive",
-      "plan": "plans/context/ctx-2-short-docs.md",
-      "summary": "A run reads about 45,000 tokens of guides at the start, much of it old history. Halve it, and lose no rule.",
-      "step": "merged",
-      "activity": "Merged: the guides read at the start of a run are under a third of what they were; the history is in archive files.",
-      "updated": "24 Dec 2026"
-    },
-    {
-      "id": "ctx-3",
-      "title": "Quieter tools and smaller pictures",
-      "plan": "plans/context/ctx-3-quiet-tools.md",
-      "summary": "Test runs print only failures and totals; review pictures are smaller and show only what changed.",
-      "step": "merged",
-      "activity": "Merged: a passing test run prints a fifth of what it did, and a first look at the review pictures costs less than half.",
-      "updated": "24 Dec 2026"
-    },
-    {
-      "id": "ctx-4",
-      "title": "A helper does the whole-body review",
-      "plan": "plans/context/ctx-4-review-helper.md",
-      "summary": "A helper looks at all the review pictures and hands back the ranked faults and a few pictures. The coordinator still checks every before and after itself.",
-      "step": "merged",
-      "activity": "The helper is written and named in the guides; the next whole-body review is its first use.",
-      "updated": "24 Dec 2026"
-    }
-  ],
+  "now": [],
   "queue": [
     {
       "id": "perf-1",
