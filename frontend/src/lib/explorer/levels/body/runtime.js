@@ -60,24 +60,26 @@ function skinPlaces(sc) {
   return { areola, patch, nail, range, box };
 }
 
-// the shader's part: skinNail is the weight of a nail here (it also makes the skin glossier there)
-const PLACES_GLSL = (np, nn) => `
-uniform vec4 uAreolaC, uAreolaN; uniform vec4 uPatch[${3 * np}]; uniform vec4 uNail[${3 * nn}]; uniform vec4 uRange[4], uBox[4];
-uniform vec3 uAreola, uNipple, uNailCol, uLunula, uNailEdge; uniform vec4 uTint[4];
-float skinHash(vec3 p) { p = fract(p * 0.1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
+// a smooth value noise (no pattern, no freckles); the broad unevenness of tone is taken at the vertices, where it is nearly free
+const NOISE_GLSL = `float skinHash(vec3 p) { p = fract(p * 0.1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
 float skinNoise(vec3 p) {
   vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(mix(skinHash(i), skinHash(i + vec3(1, 0, 0)), f.x), mix(skinHash(i + vec3(0, 1, 0)), skinHash(i + vec3(1, 1, 0)), f.x), f.y),
     mix(mix(skinHash(i + vec3(0, 0, 1)), skinHash(i + vec3(1, 0, 1)), f.x), mix(skinHash(i + vec3(0, 1, 1)), skinHash(i + vec3(1)), f.x), f.y), f.z);
-}
+}`;
+// the broad, very soft unevenness of tone (a few percent) and of redness, at a vertex
+const TONE_GLSL = `vTone = vec2(0.16 * (skinNoise(position * 0.13) - 0.5) + 0.07 * (skinNoise(position * 0.32 + 17.0) - 0.5), 0.08 * (skinNoise(position * 0.21 + 41.0) - 0.5));`;
+
+// the shader's part: skinNail is the weight of a nail here (it also makes the skin glossier there)
+const PLACES_GLSL = (np, nn) => `
+uniform vec4 uAreolaC, uAreolaN; uniform vec4 uPatch[${3 * np}]; uniform vec4 uNail[${3 * nn}]; uniform vec4 uRange[4], uBox[4];
+uniform vec3 uAreola, uNipple, uNailCol, uLunula, uNailEdge; uniform vec4 uTint[4];
+${NOISE_GLSL}
 // the colours of the skin at a point pos (body cm); px is about the size of a pixel there
 vec3 skinPaint(vec3 base, vec3 pos, float px, out float nailW) {
   nailW = 0.0;
-  vec3 c = base;
-  // a broad, very soft unevenness of tone (a few percent): no pattern, no freckles
-  float n1 = skinNoise(pos * 0.13) - 0.5, n2 = skinNoise(pos * 0.42 + 17.0) - 0.5, n3 = skinNoise(pos * 0.21 + 41.0) - 0.5;
-  c *= 1.0 + 0.16 * n1 + 0.07 * n2;
-  c.r *= 1.0 + 0.08 * n3;
+  vec3 c = base * (1.0 + vTone.x);
+  c.r *= 1.0 + vTone.y;
   vec3 p = vec3(pos.xy, abs(pos.z));   // the places are for the left side
   vec4 w = vec4(0.0);
   float plate = 0.0, lunula = 0.0, edge = 0.0;
@@ -155,9 +157,9 @@ function skinMaterial(face, colours) {
     sh.uniforms.uLip = { value: new THREE.Color().setRGB(...LIP_COLOUR) };
     sh.uniforms.uBrowCol = { value: new THREE.Color().setRGB(...BROW_COLOUR) };
     sh.uniforms.uCheekCol = { value: new THREE.Color().setRGB(...CHEEK_COLOUR) };
-    sh.vertexShader = sh.vertexShader.replace('void main() {', 'varying vec3 vObj;\nvoid main() {').replace('#include <begin_vertex>', '#include <begin_vertex>\n      vObj = position;');
+    sh.vertexShader = sh.vertexShader.replace('void main() {', `varying vec3 vObj; varying vec2 vTone;\n${NOISE_GLSL}\nvoid main() {`).replace('#include <begin_vertex>', `#include <begin_vertex>\n      vObj = position;\n      ${TONE_GLSL}`);
     sh.fragmentShader = sh.fragmentShader.replace('void main() {', `uniform vec3 uRim; uniform vec4 uMouth, uCheek; uniform vec2 uBrow[4]; uniform float uBrowHalf; uniform vec3 uLip, uBrowCol, uCheekCol;
-      varying vec3 vObj;
+      varying vec3 vObj; varying vec2 vTone;
       ${PLACES_GLSL(np, nn)}
       void main() {
       float skinNail = 0.0;`).replace('#include <color_fragment>', `#include <color_fragment>
