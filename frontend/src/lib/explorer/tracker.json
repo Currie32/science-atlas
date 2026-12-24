@@ -73,6 +73,22 @@
   ],
   "queue": [
     {
+      "id": "perf-2",
+      "parent": "first-load",
+      "area": "platform",
+      "title": "The brain's place without building the whole body",
+      "summary": "One calculation for a single point takes about two thirds of the wait before the body is asked for. Also stops the brain drawing for ever on a narrow screen, which would drain a phone.",
+      "plan": "plans/performance/perf-2-brain-anchor.md"
+    },
+    {
+      "id": "perf-3",
+      "parent": "first-load",
+      "area": "platform",
+      "title": "“Inside a neuron” is built when it is opened",
+      "summary": "Today the page builds the inside of a neuron at every start, whatever level is shown: about a third of the wait.",
+      "plan": "plans/performance/perf-3-neuron-lazy.md"
+    },
+    {
       "id": "first-load",
       "area": "platform",
       "title": "The first body level opens fast",
