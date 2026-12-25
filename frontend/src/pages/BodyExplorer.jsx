@@ -135,7 +135,10 @@ export default function BodyExplorer() {
     const launch = () => {
       try {
         const sp = new URLSearchParams(window.location.search);
-        eng = createEngine(holder.current, { start, nav: sp.get('nav'), paused: sp.has('still') });   // ?still: the ambient clock stands still (deterministic pictures)
+        // ?still: the ambient clock stands still (deterministic pictures). onFirstFrame: the live view is drawn, so in the next frame it is on the
+        // screen: the still picture of the body (index.html) gives way, and the "Loading" note goes (the body can be turned)
+        const onFirstFrame = () => { drawn = requestAnimationFrame(() => { setStartName(null); hideFirstPicture({ fade: true }); }); };
+        eng = createEngine(holder.current, { start, nav: sp.get('nav'), paused: sp.has('still'), onFirstFrame });
       } catch (e) {
         hideFirstPicture();
         setStartName(null);
@@ -153,9 +156,6 @@ export default function BodyExplorer() {
       onHash = () => { const h = window.location.hash.replace('#', '').split('&')[0]; if (h && h !== eng.getState().placeId) eng.goTo(h); };
       window.addEventListener('hashchange', onHash);
       listen('addEventListener');
-      // The engine draws the first frame in its own animation frame; the frame after that has it on the screen. Then the still picture of
-      // the body (index.html) gives way, and the "Loading" note goes: the body can be turned.
-      drawn = requestAnimationFrame(() => { drawn = requestAnimationFrame(() => { setStartName(null); hideFirstPicture({ fade: true }); }); });
     };
     if (isReady(start)) launch();
     else {
