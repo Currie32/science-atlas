@@ -69,6 +69,15 @@
       "step": "merged",
       "activity": "Merged; the run's full check is next.",
       "updated": "25 Dec 2026"
+    },
+    {
+      "id": "syn-labels",
+      "title": "Every label of the synapse points at something you can see",
+      "plan": "plans/performance/syn-labels.md",
+      "summary": "Labels in four steps of the synapse pointed at something hidden, or vanished while being read.",
+      "step": "merged",
+      "activity": "Merged; the run's full check is next.",
+      "updated": "25 Dec 2026"
     }
   ],
   "queue": [
