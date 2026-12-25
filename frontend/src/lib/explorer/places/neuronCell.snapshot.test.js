@@ -11,7 +11,7 @@ import * as kit from '../kit/index.js';
 import { createRng } from '../rng.js';
 import * as registry from '../registry.js';
 import { vesicleStartY } from '../levels/transport/anchorMath.js';
-import { LAYOUT, MITO_HOT, REF, MARKED, SPINE_AT, CROWD_N, TRANSPORT_CARGO, TRANSPORT_T, CONTENT_BRANCHES } from './neuronCell.js';
+import { neuronCellData, contentBranches, MITO_HOT, REF, MARKED, SPINE_AT, CROWD_N, TRANSPORT_T } from './neuronCell.js';
 
 const FIXTURE = new URL('./__snapshots__/neuronCell.layout.json', import.meta.url);
 const r6 = x => { const v = Math.round(x * 1e6) / 1e6; return Object.is(v, -0) ? 0 : v; };
@@ -64,7 +64,7 @@ function snapshot() {
     const ms = []; for (const o of p.objects) o.traverse(m => { if (m.isMesh || m.isPoints) ms.push(meshes.indexOf(m)); });
     return { id: p.id, name: p.name, meshes: ms, sources: (p.sources || []).map(s => s.cite) };
   });
-  const L = LAYOUT;
+  const { LAYOUT: L, TRANSPORT_CARGO } = neuronCellData();
   const layout = {};
   for (const k of ['stacks', 'mitos', 'lyso', 'vesicles', 'golgiVes', 'ser', 'mts', 'nfs', 'cargo']) layout[k] = canon(L[k]);
   layout.er2 = canon(L.er2);
@@ -73,7 +73,7 @@ function snapshot() {
   const anchors = {
     MITO_HOT: canon(MITO_HOT), REF: canon(REF), MARKED: canon(MARKED), SPINE_AT: canon(SPINE_AT),
     CROWD_N, TRANSPORT_T, transportCargoIndex: TRANSPORT_CARGO.index, transportAnchor: canon(A), vesicleStartY: r6(vesicleStartY(A.radius * 1000)),
-    contentBranches: CONTENT_BRANCHES.length,
+    contentBranches: contentBranches().length,
   };
   const total = rows.reduce((s, r) => s + r.trianglesDrawn, 0);
   return { layout, build: { meshCount: rows.length, totalTriangles: total, totalInstances: rows.reduce((s, r) => s + (r.instances || 0), 0), meshes: rows, parts }, anchors };

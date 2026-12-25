@@ -1,12 +1,25 @@
 // What the page does when it loads (plans/performance/first-load.md): no clock, so a busy machine cannot make these fail.
 import { describe, it, expect, vi } from 'vitest';
 
-const calls = vi.hoisted(() => ({ bodyFrame: 0 }));
+const calls = vi.hoisted(() => ({ bodyFrame: 0, ca1: 0, growCA1: 0, layoutCell: 0, mitoModel: 0, makeNisslStages: 0, makeCrowd: 0 }));
+// the real module with these exports counted
+const counted = vi.hoisted(() => (names, rename = {}) => async importOriginal => {
+  const real = await importOriginal(), out = { ...real };
+  for (const n of names) out[n] = (...args) => { calls[rename[n] || n]++; return real[n](...args); };
+  return out;
+});
 // counts every call of bodyFrame, whoever imports it (kit/body.js re-exports it from here)
 vi.mock('../kit/body/index.js', async importOriginal => {
   const real = await importOriginal();
   return { ...real, bodyFrame: (...args) => { calls.bodyFrame++; return real.bodyFrame(...args); } };
 });
+
+vi.mock('../kit/pyramidal.js', counted(['ca1', 'growCA1']));
+vi.mock('../kit/cell/layout.js', counted(['layoutCell']));
+vi.mock('../kit/mitochondrion.js', counted(['mitoModel']));
+vi.mock('../kit/cell/organelles/nissl.js', counted(['makeNisslStages']));
+vi.mock('../kit/cell/organelles/crowd.js', counted(['makeCrowd']));
+const NEURON = ['ca1', 'growCA1', 'layoutCell', 'mitoModel', 'makeNisslStages', 'makeCrowd'];
 
 describe('start-up', () => {
   it('loads every place without building the body outline (step perf-2)', { timeout: 120000 }, async () => {
@@ -22,6 +35,22 @@ describe('start-up', () => {
     expect(calls.bodyFrame).toBe(1);
     expect(brainBox()).toEqual(frame.brain);
     expect(anchor).toEqual(brainAnchor(frame));
+  });
+  it('loads every place without growing a neuron or laying out its inside (step perf-3)', { timeout: 120000 }, async () => {
+    await import('./index.js');
+    for (const n of NEURON) expect(calls[n], n).toBe(0);
+    const registry = await import('../registry.js');
+    // made a stage at a time, as the engine does it in idle moments one level away
+    const prepare = registry.get('neuronCell').prepare;
+    let stages = 1;
+    while (!prepare()) stages++;
+    expect(stages).toBeGreaterThan(4);
+    for (const n of NEURON.filter(x => x !== 'growCA1')) expect(calls[n], n).toBeGreaterThan(0);   // the counters are wired (growCA1 is called inside its own module)
+    const once = { ...calls };
+    expect(prepare()).toBe(true);   // made once and kept
+    const { neuronCellData } = await import('./neuronCell.js');
+    expect(neuronCellData()).toBe(neuronCellData());
+    expect(calls).toEqual(once);
   });
   it('opens on the body when the address names no place (owner, 24 December 2026)', { timeout: 120000 }, async () => {
     const { START_PLACE } = await import('../engine.js');

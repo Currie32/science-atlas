@@ -28,13 +28,15 @@ import { blobGeometry, ellipsoid } from '../../kit/blobs.js';
 import { createRng } from '../../rng.js';
 import { attachKnowledge } from '../../../../knowledge/steps.js';
 import { VIEWS, anchorFor } from '../../places/layout.js';
-import { COL as PARENT, LAYOUT } from '../../places/neuronCell.js';
+import { COL as PARENT, neuronCellData } from '../../places/neuronCell.js';
 import { ca1, DS } from '../../kit/pyramidal.js';
 import { PAL } from '../../kit/neuronMesh.js';
 import { kinesinAt, kinesinSiteAt, dyneinAt, siteY, SLOW } from '../../models/kinesin.js';
 import { sourceRefs } from '../refs.js';
 import { TRANSPORT_ANCHOR } from './anchor.js';
 import { vesicleLean, clearOfMotors } from './anchorMath.js';
+
+const { LAYOUT } = neuronCellData();
 
 const U = 0.1;                       // scene units per nm
 const DURATION = 30;

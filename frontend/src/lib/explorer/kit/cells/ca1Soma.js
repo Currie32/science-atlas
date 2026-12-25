@@ -6,13 +6,17 @@ import { ca1, SOMA } from '../pyramidal.js';
 import { somaSd } from '../neuronMesh.js';
 import { GAP, NUCLEOLUS } from '../nucleus.js';
 
+// The soma's distance field grows the cell and its noise, so it is made at the first call, not when this file loads (perf-3)
+let field = null;
+const somaField = (x, y, z) => (field || (field = somaSd(ca1())))(x, y, z);
+
 const nrm = (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
 
 export const CA1_SOMA = {
   id: 'ca1Soma',
   name: 'CA1 pyramidal neuron, cell body',
   shape: {
-    sd: somaSd(ca1()),
+    sd: somaField,
     branches: () => ca1().branches,
     // what lives in each kind of branch: [microtubules, neurofilaments], mitochondria, smooth-ER tubes, and where along it (um) mitochondria may sit
     branchContent: {

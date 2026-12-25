@@ -10,7 +10,7 @@ import { Buffer } from 'node:buffer';
 import { createRng } from '../../rng.js';
 import * as kit from '../../kit/index.js';
 import * as N from '../../kit/nucleus.js';
-import { COL, LAYOUT } from '../../places/neuronCell.js';
+import { COL, neuronCellData } from '../../places/neuronCell.js';
 import { VIEWS } from '../../places/layout.js';
 import { stateAt } from '../../timeline.js';
 import { childScale, viewHeight } from '../../transition.js';
@@ -20,6 +20,8 @@ import * as PORE from './pores.js';
 import { invaginations, MAX_Z, FOLDS } from './invagination.js';
 import { fibrillarCentres, FC } from './nucleolus.js';
 import { exclusionAt } from './section.js';
+
+const { LAYOUT } = neuronCellData();
 
 await loadLevelsForNode();
 const place = registry.get('nucleus');

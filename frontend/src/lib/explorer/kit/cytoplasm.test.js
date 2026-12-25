@@ -1,8 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import { createRng } from '../rng.js';
 import { growPolysomes, grainPoints, ballGrid, segmentGrid, RIBO_R, POLY_SPACING } from './cytoplasm.js';
-import { LAYOUT, CROWD_N, makeCrowd, cellSd } from '../places/neuronCell.js';
+import { neuronCellData, CROWD_N, makeCrowd, cellSd } from '../places/neuronCell.js';
 import { SOMA } from './pyramidal.js';
+
+const { LAYOUT } = neuronCellData();
 
 const dist = (a, i, b, j) => Math.hypot(a[i] - b[j], a[i + 1] - b[j + 1], a[i + 2] - b[j + 2]);
 

@@ -8,7 +8,7 @@ import * as registry from '../../registry.js';
 import { loadLevelsForNode, levelManifests } from '../node.js';
 import { createRng } from '../../rng.js';
 import * as kit from '../../kit/index.js';
-import { COL, LAYOUT, TRANSPORT_CARGO, TRANSPORT_T } from '../../places/neuronCell.js';
+import { COL, neuronCellData, TRANSPORT_T } from '../../places/neuronCell.js';
 import { VIEWS } from '../../places/layout.js';
 import { matrixHidden } from '../../labels.js';
 import { TRANSPORT_ANCHOR, transportAnchor } from './anchor.js';
@@ -16,6 +16,8 @@ import { clearOfMotors } from './anchorMath.js';
 import { kinesinAt, dyneinAt, SLOW } from '../../models/kinesin.js';
 import { childScale, viewHeight } from '../../transition.js';
 import { stateAt } from '../../timeline.js';
+
+const { LAYOUT, TRANSPORT_CARGO } = neuronCellData();
 
 await loadLevelsForNode();
 const place = registry.get('transport');

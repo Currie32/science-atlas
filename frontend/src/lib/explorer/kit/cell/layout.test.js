@@ -3,7 +3,7 @@ import { layoutCell } from './layout.js';
 import { layoutHelpers } from './geom.js';
 import { createRng } from '../../rng.js';
 import { CA1_SOMA } from '../cells/ca1Soma.js';
-import { CELL } from '../../places/neuronCell.js';
+import { cellGeom } from '../../places/neuronCell.js';
 import { placeRoughER } from './organelles/roughER.js';
 import { placeMitochondria } from './organelles/mitochondria.js';
 import { placeLysosomes } from './organelles/lysosomes.js';
@@ -11,6 +11,8 @@ import { placeVesicles } from './organelles/vesicles.js';
 import { placeSmoothER } from './organelles/smoothER.js';
 import { placeFilaments } from './organelles/filaments.js';
 import { placeCargo } from './organelles/cargo.js';
+
+const CELL = cellGeom();
 
 describe('layoutCell', () => {
   it('is pure: twice gives the same layout', () => {

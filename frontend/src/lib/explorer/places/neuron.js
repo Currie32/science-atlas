@@ -23,46 +23,54 @@ import {
 } from '../kit/neuronMesh.js';
 import { VIEWS, anchorFor } from './layout.js';
 import { NEURON_ANCHOR } from './neurons.js';
+import POINTS from './neuron.points.json';   // the points registration needs, made by computePoints() below (places/points.test.js)
 
-const cell = ca1();
-const pt = (b, s) => { const i = Math.min(b.n - 1, Math.max(0, Math.round(s / DS))); return [b.P[i * 3], b.P[i * 3 + 1], b.P[i * 3 + 2]]; };
 const r2 = p => p.map(x => Math.round(x * 10) / 10);
 
 // where the child places hang: the middle of the cell body, and a stretch of an oblique branch whose axis runs along x
 export const SOMA_ANCHOR = [0, 0, 0];
-export const OBLIQUE_ANCHOR = r2(cell.anchors.designated);
+export const OBLIQUE_ANCHOR = POINTS.oblique;
 
-// ---------- points the labels and the camera use ----------
-const basals = cell.branches.filter(b => b.kind === 'basal' && b.parent === null);
-const tuftKids = cell.branches.filter(b => b.kind === 'tuft' && b.parent === cell.trunk.id);
-const coll = cell.branches.filter(b => b.kind === 'collateral');
-const P = {
-  trunk: r2(pt(cell.trunk, 190)),
-  tuft: r2(pt(tuftKids.slice().sort((a, b) => Math.abs(pt(a, 40)[2]) - Math.abs(pt(b, 40)[2]))[0], 45)),
-  basal: r2(pt(basals.slice().sort((a, b) => pt(a, 30)[0] - pt(b, 30)[0])[0], 30)),
-  oblique: r2(pt(cell.branches.find(b => b.kind === 'oblique' && b.parent === cell.trunk.id && pt(b, 40)[1] > 215 && Math.abs(pt(b, 40)[2]) < 12) || cell.branches.find(b => b.kind === 'oblique'), 50)),
-  basalNear: r2(pt(basals.slice().sort((a, b) => pt(a, 14)[0] - pt(b, 14)[0])[0], 12)),
-  hillock: r2([1.7, -11, 0]),
-  ais: r2(pt(cell.axon, 30)),
-  axon: r2(pt(cell.axon, 330)),
-  collateral: r2(pt(coll[1], 80)),
-};
-const boutonSample = (() => { const bt = cell.boutonsAt.find(q => q.branch === coll[0].id && q.s > 90) || cell.boutonsAt[0]; return r2(pt(cell.branches[bt.branch], bt.s)); })();
-// spines beside the designated oblique branch, facing the viewer: one mushroom, one thin
-const nearSpines = (() => {
-  const S = cell.spines, a = cell.anchors.designated, out = {};
-  for (let i = 0; i < S.n; i++) {
-    if (S.branch[i] !== cell.anchors.oblique.branch) continue;
-    const x = S.pos[i * 3], y = S.pos[i * 3 + 1], z = S.pos[i * 3 + 2];
-    if (Math.abs(x - a[0]) > 9 || S.dir[i * 3 + 2] < 0.6 || z < a[2]) continue;
-    const k = S.kind[i], h = [0.98, 1.2, 0.3][k] * S.scale[i];
-    if (k < 2 && (!out[k] || (x > a[0] + (k ? 1 : -3) && Math.abs(x - a[0] - (k ? 1 : -3)) < Math.abs(out[k].at[0] - a[0] - (k ? 1 : -3))))) out[k] = { at: r2([x + S.dir[i * 3] * h, y + S.dir[i * 3 + 1] * h, z + S.dir[i * 3 + 2] * h]) };
-  }
-  return out;
-})();
+// ---------- the points the labels and the camera use ----------
+// Committed in neuron.points.json, so that importing this file grows no cell (perf-3). Computed here only by places/points.test.js,
+// which checks that the file says the same.
+export function computePoints() {
+  const cell = ca1();
+  const pt = (b, s) => { const i = Math.min(b.n - 1, Math.max(0, Math.round(s / DS))); return [b.P[i * 3], b.P[i * 3 + 1], b.P[i * 3 + 2]]; };
+  const oblique = r2(cell.anchors.designated);
+  const basals = cell.branches.filter(b => b.kind === 'basal' && b.parent === null);
+  const tuftKids = cell.branches.filter(b => b.kind === 'tuft' && b.parent === cell.trunk.id);
+  const coll = cell.branches.filter(b => b.kind === 'collateral');
+  const labels = {
+    trunk: r2(pt(cell.trunk, 190)),
+    tuft: r2(pt(tuftKids.slice().sort((a, b) => Math.abs(pt(a, 40)[2]) - Math.abs(pt(b, 40)[2]))[0], 45)),
+    basal: r2(pt(basals.slice().sort((a, b) => pt(a, 30)[0] - pt(b, 30)[0])[0], 30)),
+    basalNear: r2(pt(basals.slice().sort((a, b) => pt(a, 14)[0] - pt(b, 14)[0])[0], 12)),
+    hillock: r2([1.7, -11, 0]),
+    ais: r2(pt(cell.axon, 30)),
+    axon: r2(pt(cell.axon, 330)),
+    collateral: r2(pt(coll[1], 80)),
+  };
+  const bouton = (() => { const bt = cell.boutonsAt.find(q => q.branch === coll[0].id && q.s > 90) || cell.boutonsAt[0]; return r2(pt(cell.branches[bt.branch], bt.s)); })();
+  // spines beside the designated oblique branch, facing the viewer: one mushroom, one thin
+  const spines = (() => {
+    const S = cell.spines, a = cell.anchors.designated, out = {};
+    for (let i = 0; i < S.n; i++) {
+      if (S.branch[i] !== cell.anchors.oblique.branch) continue;
+      const x = S.pos[i * 3], y = S.pos[i * 3 + 1], z = S.pos[i * 3 + 2];
+      if (Math.abs(x - a[0]) > 9 || S.dir[i * 3 + 2] < 0.6 || z < a[2]) continue;
+      const k = S.kind[i], h = [0.98, 1.2, 0.3][k] * S.scale[i];
+      if (k < 2 && (!out[k] || (x > a[0] + (k ? 1 : -3) && Math.abs(x - a[0] - (k ? 1 : -3)) < Math.abs(out[k].at[0] - a[0] - (k ? 1 : -3))))) out[k] = { at: r2([x + S.dir[i * 3] * h, y + S.dir[i * 3 + 1] * h, z + S.dir[i * 3 + 2] * h]) };
+    }
+    return out;
+  })();
+  return { oblique, labels, bouton, spines };
+}
+const P = POINTS.labels, boutonSample = POINTS.bouton, nearSpines = POINTS.spines;
 const SPINE_ON_SHAFT = r2([OBLIQUE_ANCHOR[0] + 5, OBLIQUE_ANCHOR[1] - 0.3, OBLIQUE_ANCHOR[2] + 0.45]);
 
 function build() {
+  const cell = ca1();
   const root = new THREE.Group();
   const parts = [];
   const shared = makeShared();

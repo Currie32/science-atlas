@@ -78,17 +78,18 @@
       "step": "merged",
       "activity": "The legs have a real outline: the thigh swings out from the hip and tapers to the knee, the calf swells, and the leg runs in one line to a slim ankle; the step above the ankle is gone. The measured girths are kept.",
       "updated": "24 Dec 2026"
+    },
+    {
+      "id": "perf-3",
+      "title": "“Inside a neuron” is built when it is opened",
+      "plan": "plans/performance/perf-3-neuron-lazy.md",
+      "summary": "Today the page builds the inside of a neuron at every start, whatever level is shown: about a third of the wait.",
+      "step": "merged",
+      "activity": "“Inside a neuron” is built when it is opened, not at every start: on the phone setting the body can be turned after 8 s instead of 12.",
+      "updated": "25 Dec 2026"
     }
   ],
   "queue": [
-    {
-      "id": "perf-3",
-      "parent": "first-load",
-      "area": "platform",
-      "title": "“Inside a neuron” is built when it is opened",
-      "summary": "Today the page builds the inside of a neuron at every start, whatever level is shown: about a third of the wait.",
-      "plan": "plans/performance/perf-3-neuron-lazy.md"
-    },
     {
       "id": "perf-4",
       "parent": "instant-levels",

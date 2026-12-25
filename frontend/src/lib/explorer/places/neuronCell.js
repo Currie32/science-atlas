@@ -32,6 +32,7 @@ import {
   buildSpines, attachTubePick, spansOf, layerBands, cellView, setLookOn, PAL, LOOKS,
 } from '../kit/neuronMesh.js';
 import PINS from '../pins/neuronCell.json';
+import POINTS from './neuronCell.points.json';   // the numbers registration needs, made by computePoints() below (places/points.test.js)
 import { VIEWS, anchorFor } from './layout.js';
 import { AMB_SPEED } from '../timeline.js';
 import { SOMA_ANCHOR } from './neuron.js';
@@ -41,10 +42,9 @@ import { layoutCell } from '../kit/cell/layout.js';
 import { buildCell } from '../kit/cell/build.js';
 import { mat, BIG } from '../kit/cell/build/util.js';
 import { layoutHelpers } from '../kit/cell/geom.js';
-import { makeNissl as makeNissl_ } from '../kit/cell/organelles/nissl.js';
+import { makeNissl as makeNissl_, makeNisslStages } from '../kit/cell/organelles/nissl.js';
 import { makeCrowd as makeCrowd_ } from '../kit/cell/organelles/crowd.js';
 
-const cell = ca1();
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const Z = V3(0, 0, 1);
 const SP = 0.5;                                  // spacing of the points along filaments and ER tubes (µm)
@@ -77,129 +77,179 @@ function frameAt(b, s) {
 }
 // the part of a branch's first 60 µm that lies in the far half (z <= 2): branches that leave towards the viewer are cut away with the front half
 const behind = b => { let s = 0, m = 0; for (let i = 0; i < b.n && i * DS < 60; i++) { s += b.P[i * 3 + 2]; m++; } return s / m <= 2; };
-const trunk = cell.trunk, axon = cell.axon;
-const obliques = cell.branches.filter(b => b.kind === 'oblique' && b.parent === trunk.id && b.P[1] < 90 && behind(b));
-const prims = cell.branches.filter(b => b.kind === 'basal' && b.parent === null && behind(b));
-const forks = cell.branches.filter(b => b.kind === 'basal' && prims.some(q => q.id === b.parent) && behind(b) && inNear([b.P[0], b.P[1], b.P[2]]));
-// what lives in each branch: [microtubules, neurofilaments], mitochondria, smooth-ER tubes, and where along it (µm) mitochondria may sit
-const BR = [
-  { key: 'apical', b: trunk, ...SPEC.shape.branchContent.apical },
-  ...obliques.map(b => ({ key: 'oblique', b, ...SPEC.shape.branchContent.oblique })),
-  ...prims.map(b => ({ key: 'basal', b, ...SPEC.shape.branchContent.basal })),
-  ...forks.map(b => ({ key: 'fork', b, ...SPEC.shape.branchContent.fork })),
-  { key: 'axon', b: axon, ...SPEC.shape.branchContent.axon },
-];
 
-export const CONTENT_BRANCHES = BR.map(x => x.b);   // the cell's own branches that carry organelles and filaments
+// ---------- everything that takes work is made on first use and kept (perf-3) ----------
+// Importing this file grows no cell and lays nothing out: the grown cell, the layout, the mitochondria, the Nissl sheets and the crowd are
+// made by cellGeom() and neuronCellData(). The seeded streams are the same, in the same order. The few numbers the place needs when it is
+// registered (the label points) are committed in neuronCell.points.json.
 
-// ---------- layout of everything inside (pure, seeded, computed once; kit/cell/layout.js and its organelle modules) ----------
+let geom = null;
+// The cell's own geometry that the organelles are placed in: { sd, nucPoint, nucDist, frameAt, BR, trunk, obliques, prims, axon }.
+export function cellGeom() {
+  if (geom) return geom;
+  const cell = ca1(), trunk = cell.trunk, axon = cell.axon;
+  const obliques = cell.branches.filter(b => b.kind === 'oblique' && b.parent === trunk.id && b.P[1] < 90 && behind(b));
+  const prims = cell.branches.filter(b => b.kind === 'basal' && b.parent === null && behind(b));
+  const forks = cell.branches.filter(b => b.kind === 'basal' && prims.some(q => q.id === b.parent) && behind(b) && inNear([b.P[0], b.P[1], b.P[2]]));
+  // what lives in each branch: [microtubules, neurofilaments], mitochondria, smooth-ER tubes, and where along it (µm) mitochondria may sit
+  const BR = [
+    { key: 'apical', b: trunk, ...SPEC.shape.branchContent.apical },
+    ...obliques.map(b => ({ key: 'oblique', b, ...SPEC.shape.branchContent.oblique })),
+    ...prims.map(b => ({ key: 'basal', b, ...SPEC.shape.branchContent.basal })),
+    ...forks.map(b => ({ key: 'fork', b, ...SPEC.shape.branchContent.fork })),
+    { key: 'axon', b: axon, ...SPEC.shape.branchContent.axon },
+  ];
+  return (geom = { sd: cellSd, nucPoint, nucDist, frameAt, BR, trunk, obliques, prims, axon });
+}
+
+// the cell's own branches that carry organelles and filaments
+export const contentBranches = () => cellGeom().BR.map(x => x.b);
+
+// ---------- layout of everything inside (pure, seeded; kit/cell/layout.js and its organelle modules) ----------
 const GOLGI_BEND = SO.golgi.bend;   // how far the rim of a plate lifts above its middle (µm): a bowl
 const GOLGI = SO.golgi;
-export const CELL = { sd: cellSd, nucPoint, nucDist, frameAt, BR, trunk, obliques, prims, axon };
-export const LAYOUT = layoutCell(SPEC, CELL);
 // Each mitochondrion has its own shape and its own cristae (kit/mitochondrion.js), made from its seed name 'mito-<index>' and its width and
 // length. "Inside a mitochondrion" calls the same function with the same names, so the child shows exactly the parent's mitochondrion.
-export const mitoModelOf = i => mitoModel('mito-' + i, { w: LAYOUT.mitos[i].w, L: LAYOUT.mitos[i].L }, { cut: cutPlaneOf(LAYOUT.mitos[i]) });
-export const MITO_MODELS = LAYOUT.mitos.map((m, i) => mitoModelOf(i));
+const modelOf = (L, i) => mitoModel('mito-' + i, { w: L.mitos[i].w, L: L.mitos[i].L }, { cut: cutPlaneOf(L.mitos[i]) });
+export const mitoModelOf = i => modelOf(neuronCellData().LAYOUT, i);
 
 // ---------- more rough ER and the crowd (appendices to the layout above: their own random streams, computed after it, so nothing above moves) ----------
 // More rough ER and the crowd: kit/cell/organelles/nissl.js and crowd.js (same names and streams as before; thin wrappers here).
-const addonHelpers = L => ({ ...layoutHelpers(L, SPEC, CELL), transportAnchor });
-export const makeNissl = L => makeNissl_(L, SPEC, CELL, addonHelpers(L));
+const addonHelpers = L => ({ ...layoutHelpers(L, SPEC, cellGeom()), transportAnchor });
+export const makeNissl = L => makeNissl_(L, SPEC, cellGeom(), addonHelpers(L));
 export const CROWD_N = SO.crowd.ribosomes;   // free ribosomes drawn (a sample, fewer than in life; each costs 20 triangles)
-export const makeCrowd = L => makeCrowd_(L, SPEC, CELL, addonHelpers(L));
+export const makeCrowd = L => makeCrowd_(L, SPEC, cellGeom(), addonHelpers(L));
 // The cargo the zoom into "Transport on a microtubule" continues: one more vesicle, appended after all the others (their indexes and the
 // random draws are unchanged), on the microtubule the child is anchored on, where the child's kinesin carries its vesicle when its
 // timeline starts. Same radius, colour and distance off the microtubule as the child's. It hangs along the child's x axis and moves very
 // slowly (under 60 nm during the "cytoskeleton" step, t = 24 to 30 s, where the link to the child is), so it is where the child shows it.
 export const TRANSPORT_T = 27;
-export const TRANSPORT_CARGO = (() => {
-  const A = transportAnchor(LAYOUT), pts = LAYOUT.mts[A.mt].pts;
+function addTransportCargo(L) {
+  const A = transportAnchor(L), pts = L.mts[A.mt].pts;
   let s = 0; for (let i = 1; i <= A.seg; i++) s += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1], pts[i][2] - pts[i - 1][2]);
   const seg = Math.hypot(pts[A.seg + 1][0] - pts[A.seg][0], pts[A.seg + 1][1] - pts[A.seg][1], pts[A.seg + 1][2] - pts[A.seg][2]);
   const c = { mt: A.mt, s0: s + seg / 2 + vesicleStartY(A.radius * 1000) / 1000, amp: 0.5, cycles: 1, ph: 0, psi: A.cargoPsi, side: A.cargoSide, r: A.radius, extra: true, up: A.frame[0], T0: TRANSPORT_T };
-  LAYOUT.cargo.push(c);
-  return { index: LAYOUT.cargo.length - 1, anchor: A };
-})();
-// After the transport cargo above, so the sheets and the crowd see it and its microtubule as obstacles.
-LAYOUT.er2 = makeNissl(LAYOUT);   // before the crowd, which keeps clear of these sheets and bridges
-LAYOUT.crowd = makeCrowd(LAYOUT);
-
-// The marked spine: one of the cell's own spines (the instanced ones the whole-neuron place draws), a mushroom spine on a basal dendrite, in
-// the far half and facing sideways, so it shows whole beside its dendrite. It stands for the spine whose membrane the Cell membrane place shows.
-export const MARKED = (() => {
-  const S = cell.spines;
-  let best = -1, score = Infinity;
-  for (let i = 0; i < S.n; i++) {
-    const b = cell.branches[S.branch[i]];
-    if (S.kind[i] !== 0 || b.kind !== 'basal' || b.parent !== null || !behind(b)) continue;
-    const k = S.scale[i], h = [0, 1, 2].map(a => S.pos[i * 3 + a] + S.dir[i * 3 + a] * 0.98 * k), dz = S.dir[i * 3 + 2];
-    if (h[2] > -0.3 || h[2] < -1.5 || dz > -0.3 || dz < -0.75 || Math.abs(S.dir[i * 3]) < 0.5 || Math.hypot(h[0], h[1]) < 20 || Math.abs(h[0]) > 45) continue;
-    const sc = Math.abs(h[2] + 0.8) + 0.02 * Math.hypot(h[0], h[1]);
-    if (sc < score) { score = sc; best = i; }
-  }
-  if (best < 0) throw new Error('no spine for the marked spine');
-  const k = S.scale[best];
-  return { index: best, branch: S.branch[best], at: [0, 1, 2].map(a => Math.round((S.pos[best * 3 + a] + S.dir[best * 3 + a] * 0.98 * k) * 100) / 100) };
-})();
-// the head of the marked spine, where the "membrane patch you saw" label points
-export const SPINE_AT = MARKED.at;
-// the middle of the busiest group of mitochondria, framed by step 4
-export const MITO_HOT = (() => {
-  let best = null, bn = -1;
-  for (const m of LAYOUT.mitos) { const n = LAYOUT.mitos.filter(o => Math.hypot(o.p[0] - m.p[0], o.p[1] - m.p[1]) < 3).length; if (n > bn) { bn = n; best = m; } }
-  const near = LAYOUT.mitos.filter(o => Math.hypot(o.p[0] - best.p[0], o.p[1] - best.p[1]) < 3);
-  return [near.reduce((s, o) => s + o.p[0], 0) / near.length, near.reduce((s, o) => s + o.p[1], 0) / near.length, -0.6];
-})();
-
-// a mitochondrion wholly behind the cut plane (drawn whole, as an orange rod) near the busiest group: where step 4's label "mitochondrion" points
-const MITO_LABEL = (() => {
-  let best = null, bd = Infinity;
-  for (const m of LAYOUT.mitos) {
-    const zhi = m.p[2] + m.w / 2 + m.L / 2 * Math.abs(m.dir[2]);
-    if (zhi > -0.08) continue;
-    const d = Math.hypot(m.p[0] - MITO_HOT[0], m.p[1] - MITO_HOT[1]);
-    if (d < bd) { bd = d; best = m; }
-  }
-  return [best.p[0], best.p[1], best.p[2] + best.w / 2 * 0.5].map(x => Math.round(x * 100) / 100);
-})();
+  L.cargo.push(c);
+  return { index: L.cargo.length - 1, anchor: A };
+}
 
 // cargo: where vesicle i is at time t (a pure function of t): it rides its microtubule back and forth, sitting on the side of it
-const CARGO_PATH = LAYOUT.cargo.map(c => {
-  const pts = LAYOUT.mts[c.mt].pts, cum = [0];
-  for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1], pts[i][2] - pts[i - 1][2]));
-  return { pts, cum, len: cum[cum.length - 1] };
-});
 const _tg = V3(0, 0, 0), _nn = V3(0, 0, 0), _up = V3(0, 0, 0);
-function cargoPose(i, t) {
-  const c = LAYOUT.cargo[i], m = CARGO_PATH[i];
-  // the transport cargo (c.extra) rests at s0 at t = T0 and eases away: (1 - cos) / 2 has no speed there
-  const s = c.extra ? c.s0 + c.amp * (1 - Math.cos(2 * Math.PI * (t - c.T0) / DURATION)) / 2
-    : Math.max(0.5, Math.min(m.len - 0.5, c.s0 + c.amp * Math.sin(2 * Math.PI * c.cycles * t / DURATION + c.ph)));
-  let lo = 0, hi = m.cum.length - 1; while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (m.cum[mid] <= s) lo = mid; else hi = mid; }
-  const u = (s - m.cum[lo]) / Math.max(1e-9, m.cum[hi] - m.cum[lo]), a = m.pts[lo], b = m.pts[hi];
-  _tg.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]).normalize();
-  _nn.crossVectors(_tg, Z).normalize().multiplyScalar(c.side * Math.cos(c.psi));
-  _up.copy(_nn).addScaledVector(Z, -Math.sin(c.psi)).normalize();
-  if (c.up) _up.set(c.up[0], c.up[1], c.up[2]);   // the transport cargo hangs along the child's x axis, exactly
-  return { at: [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u], up: [_up.x, _up.y, _up.z] };
+function cargoPoser(LAYOUT) {
+  const CARGO_PATH = LAYOUT.cargo.map(c => {
+    const pts = LAYOUT.mts[c.mt].pts, cum = [0];
+    for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1], pts[i][2] - pts[i - 1][2]));
+    return { pts, cum, len: cum[cum.length - 1] };
+  });
+  return function cargoPose(i, t) {
+    const c = LAYOUT.cargo[i], m = CARGO_PATH[i];
+    // the transport cargo (c.extra) rests at s0 at t = T0 and eases away: (1 - cos) / 2 has no speed there
+    const s = c.extra ? c.s0 + c.amp * (1 - Math.cos(2 * Math.PI * (t - c.T0) / DURATION)) / 2
+      : Math.max(0.5, Math.min(m.len - 0.5, c.s0 + c.amp * Math.sin(2 * Math.PI * c.cycles * t / DURATION + c.ph)));
+    let lo = 0, hi = m.cum.length - 1; while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (m.cum[mid] <= s) lo = mid; else hi = mid; }
+    const u = (s - m.cum[lo]) / Math.max(1e-9, m.cum[hi] - m.cum[lo]), a = m.pts[lo], b = m.pts[hi];
+    _tg.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]).normalize();
+    _nn.crossVectors(_tg, Z).normalize().multiplyScalar(c.side * Math.cos(c.psi));
+    _up.copy(_nn).addScaledVector(Z, -Math.sin(c.psi)).normalize();
+    if (c.up) _up.set(c.up[0], c.up[1], c.up[2]);   // the transport cargo hangs along the child's x axis, exactly
+    return { at: [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u], up: [_up.x, _up.y, _up.z] };
+  };
 }
-// the middle of the busiest few micrometres of the apical dendrite, halfway through step 5 (t = 27 s)
-const CARGO_HOT = (() => {
-  const P = LAYOUT.cargo.map((c, i) => cargoPose(i, 27).at).filter(p => Math.abs(p[0]) < 4 && p[1] > 8 && p[1] < 40);
-  let best = [0.3, 14, -0.8], bn = -1;
-  for (const p of P) { const near = P.filter(q => Math.abs(q[1] - p[1]) < 3.2); if (near.length > bn) { bn = near.length; best = [near.reduce((s, q) => s + q[0], 0) / near.length, near.reduce((s, q) => s + q[1], 0) / near.length, -0.7]; } }
-  return best;
-})();
+
+// The layout of everything inside the cell, made in stages so that a page can make it a little at a time (prepareNeuronCell) while the
+// reader is one level above. Returns { CELL, LAYOUT, MITO_MODELS, TRANSPORT_CARGO, cargoPose }.
+function* stages() {
+  const CELL = cellGeom();
+  yield;
+  const LAYOUT = layoutCell(SPEC, CELL);
+  yield;
+  const MITO_MODELS = [];
+  for (let i = 0; i < LAYOUT.mitos.length; i++) { MITO_MODELS.push(modelOf(LAYOUT, i)); if (i % 16 === 15) yield; }
+  yield;
+  const TRANSPORT_CARGO = addTransportCargo(LAYOUT);
+  // After the transport cargo above, so the sheets and the crowd see it and its microtubule as obstacles.
+  LAYOUT.er2 = yield* makeNisslStages(LAYOUT, SPEC, CELL, addonHelpers(LAYOUT));   // before the crowd, which keeps clear of these sheets and bridges
+  yield;
+  LAYOUT.crowd = makeCrowd(LAYOUT);
+  return { CELL, LAYOUT, MITO_MODELS, TRANSPORT_CARGO, cargoPose: cargoPoser(LAYOUT) };
+}
+let making = null, made = null;
+// does one stage of the work; true once everything is made
+export function prepareNeuronCell() {
+  if (made) return true;
+  making = making || stages();
+  let r;
+  try { r = making.next(); } catch (e) { making = null; throw e; }
+  if (r.done) { made = r.value; making = null; }
+  return r.done;
+}
+export function neuronCellData() {
+  while (!prepareNeuronCell()) { /* the stages left */ }
+  return made;
+}
+
+// ---------- the points registration needs (the label points and the framing of the steps), committed in neuronCell.points.json ----------
+// Computed here only by places/points.test.js, which checks that the file says the same.
+export function computePoints() {
+  const { CELL, LAYOUT, cargoPose } = neuronCellData(), cell = ca1(), { trunk, axon, prims } = CELL;
+  // The marked spine: one of the cell's own spines (the instanced ones the whole-neuron place draws), a mushroom spine on a basal dendrite, in
+  // the far half and facing sideways, so it shows whole beside its dendrite. It stands for the spine whose membrane the Cell membrane place shows.
+  const marked = (() => {
+    const S = cell.spines;
+    let best = -1, score = Infinity;
+    for (let i = 0; i < S.n; i++) {
+      const b = cell.branches[S.branch[i]];
+      if (S.kind[i] !== 0 || b.kind !== 'basal' || b.parent !== null || !behind(b)) continue;
+      const k = S.scale[i], h = [0, 1, 2].map(a => S.pos[i * 3 + a] + S.dir[i * 3 + a] * 0.98 * k), dz = S.dir[i * 3 + 2];
+      if (h[2] > -0.3 || h[2] < -1.5 || dz > -0.3 || dz < -0.75 || Math.abs(S.dir[i * 3]) < 0.5 || Math.hypot(h[0], h[1]) < 20 || Math.abs(h[0]) > 45) continue;
+      const sc = Math.abs(h[2] + 0.8) + 0.02 * Math.hypot(h[0], h[1]);
+      if (sc < score) { score = sc; best = i; }
+    }
+    if (best < 0) throw new Error('no spine for the marked spine');
+    const k = S.scale[best];
+    return { index: best, branch: S.branch[best], at: [0, 1, 2].map(a => Math.round((S.pos[best * 3 + a] + S.dir[best * 3 + a] * 0.98 * k) * 100) / 100) };
+  })();
+  // the middle of the busiest group of mitochondria, framed by step 4
+  const mitoHot = (() => {
+    let best = null, bn = -1;
+    for (const m of LAYOUT.mitos) { const n = LAYOUT.mitos.filter(o => Math.hypot(o.p[0] - m.p[0], o.p[1] - m.p[1]) < 3).length; if (n > bn) { bn = n; best = m; } }
+    const near = LAYOUT.mitos.filter(o => Math.hypot(o.p[0] - best.p[0], o.p[1] - best.p[1]) < 3);
+    return [near.reduce((s, o) => s + o.p[0], 0) / near.length, near.reduce((s, o) => s + o.p[1], 0) / near.length, -0.6];
+  })();
+  // a mitochondrion wholly behind the cut plane (drawn whole, as an orange rod) near the busiest group: where step 4's label "mitochondrion" points
+  const mitoLabel = (() => {
+    let best = null, bd = Infinity;
+    for (const m of LAYOUT.mitos) {
+      const zhi = m.p[2] + m.w / 2 + m.L / 2 * Math.abs(m.dir[2]);
+      if (zhi > -0.08) continue;
+      const d = Math.hypot(m.p[0] - mitoHot[0], m.p[1] - mitoHot[1]);
+      if (d < bd) { bd = d; best = m; }
+    }
+    return [best.p[0], best.p[1], best.p[2] + best.w / 2 * 0.5].map(x => Math.round(x * 100) / 100);
+  })();
+  // the middle of the busiest few micrometres of the apical dendrite, halfway through step 5 (t = 27 s)
+  const cargoHot = (() => {
+    const P = LAYOUT.cargo.map((c, i) => cargoPose(i, 27).at).filter(p => Math.abs(p[0]) < 4 && p[1] > 8 && p[1] < 40);
+    let best = [0.3, 14, -0.8], bn = -1;
+    for (const p of P) { const near = P.filter(q => Math.abs(q[1] - p[1]) < 3.2); if (near.length > bn) { bn = near.length; best = [near.reduce((s, q) => s + q[0], 0) / near.length, near.reduce((s, q) => s + q[1], 0) / near.length, -0.7]; } }
+    return best;
+  })();
+  // points on the cell's own branches, for the labels: on the cut edge of the branch (where the cut plane meets its membrane), not in the
+  // lumen, where filaments would hide them (rounded to 0.1 µm)
+  const r1 = p => p.map(x => Math.round(x * 10) / 10);
+  const edgeOf = (b, s, side = 1) => { const f = frameAt(b, s); return r1([f.p[0] + side * f.n[0] * f.r * 0.9, f.p[1] + side * f.n[1] * f.r * 0.9, 0]); };
+  const labelAt = { apical: edgeOf(trunk, 14, -1), basal: edgeOf(prims[0], 14, 1), axon: edgeOf(axon, 11, 1) };
+  return { marked, mitoHot, mitoLabel, cargoHot, labelAt };
+}
+
+export const MARKED = POINTS.marked;
+// the head of the marked spine, where the "membrane patch you saw" label points
+export const SPINE_AT = MARKED.at;
+export const MITO_HOT = POINTS.mitoHot;
+const { mitoLabel: MITO_LABEL, cargoHot: CARGO_HOT, labelAt: LABEL_AT } = POINTS;
 
 // where each step's labels should ring (the label ring prefers copies of a part near these points)
 export const REF = { rer: [-2.55, 6.1], ribo: [-3.65, 5.3, -0.9], ves: [0.6, 8.0], mito: MITO_HOT, crista: MITO_HOT };
-
-// points on the cell's own branches, for the labels: on the cut edge of the branch (where the cut plane meets its membrane), not in the
-// lumen, where filaments would hide them (rounded to 0.1 µm)
-const r1 = p => p.map(x => Math.round(x * 10) / 10);
-const edgeOf = (b, s, side = 1) => { const f = frameAt(b, s); return r1([f.p[0] + side * f.n[0] * f.r * 0.9, f.p[1] + side * f.n[1] * f.r * 0.9, 0]); };
-const LABEL_AT = { apical: edgeOf(trunk, 14, -1), basal: edgeOf(prims[0], 14, 1), axon: edgeOf(axon, 11, 1) };
 
 // ---------- text ----------
 const ALBERTS = (chapter) => ({ cite: 'Alberts et al., Molecular Biology of the Cell, 6th ed., Garland Science, 2014', note: chapter });
@@ -348,6 +398,7 @@ const CUT0 = 30, CUT_DELAY = 0.25, CUT_TIME = 2.2, ORGANELLES_BELOW = 5.5;
 const clamp01 = x => Math.min(1, Math.max(0, x));
 
 function build() {
+  const { CELL, LAYOUT, MITO_MODELS, cargoPose } = neuronCellData(), cell = ca1(), axon = cell.axon;
   const root = new THREE.Group();
   const within = new THREE.Group();   // everything that only shows once the cell is cut open: lining, cut lines, organelles
   within.visible = false;
@@ -528,5 +579,8 @@ register({
   anchor: anchorFor('neuron', 'neuronCell', SOMA_ANCHOR),
   fitWidth: 36,
   build,
+  // the engine makes the data a stage at a time in idle moments one level away, or while it shows "Loading" (engine/instances.js)
+  prepare: prepareNeuronCell,
+  prepared: () => !!made,
   timeline: neuronCellTimeline,
 });

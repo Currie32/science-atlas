@@ -28,12 +28,14 @@ import { blobGeometry, ellipsoid } from '../../kit/blobs.js';
 import { createRng } from '../../rng.js';
 import { attachKnowledge } from '../../../../knowledge/steps.js';
 import { VIEWS, anchorFor } from '../../places/layout.js';
-import { COL as PARENT, LAYOUT } from '../../places/neuronCell.js';
+import { COL as PARENT, neuronCellData } from '../../places/neuronCell.js';
 import { mitoModel, mitoFrame, cutPlaneOf, surfacePoint, axisX, radiusAt, cristaPoint, inCrista, insideInner, MEMB, LUMEN, SHEET } from '../../kit/mitochondrion.js';
 import { mitoMeshes } from '../../kit/mitochondrionMesh.js';
 import { cutSegments } from '../../kit/sdf.js';
 import { sourceRefs } from '../refs.js';
 import { MITO_ANCHOR, MITO_MODEL } from './anchor.js';
+
+const { LAYOUT } = neuronCellData();
 
 const U = 0.1;                        // scene units per nm
 const UM = 100;                       // scene units per µm
