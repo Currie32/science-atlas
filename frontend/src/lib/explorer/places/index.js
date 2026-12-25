@@ -1,6 +1,5 @@
 // Importing this file registers every place.
-import './brain.js';
-import '../levels/index.js';   // the hippocampus, as a level package
+import '../levels/index.js';   // the level packages (the brain first, then the body and the others)
 import './neurons.js';
 import './neuron.js';
 import './dendrite.js';

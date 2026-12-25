@@ -12,7 +12,7 @@
 import * as THREE from 'three';
 import { phys } from '../../kit/materials.js';
 
-// the brain's materials, as in places/brain.js and the constants of kit/brain.js (body.test.js checks they agree; this file may not import kit/brain.js). The cortex's colour is in the package as vertex colours.
+// the brain's materials, as in levels/brain/runtime.js and the constants of kit/brain.js (body.test.js checks they agree; this file may not import kit/brain.js). The cortex's colour is in the package as vertex colours.
 const LOBES = ['frontal', 'parietal', 'temporal', 'occipital'];
 const COL = { groove: 0x7d6256, cerebellum: 0xb39d90, brainstem: 0xe2d2bb };
 // the temporal lobe's colours with the package's alpha as a fourth value (new arrays: the package's are shared)
