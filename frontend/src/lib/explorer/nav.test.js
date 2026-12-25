@@ -116,6 +116,11 @@ describe('scale-adaptive speed and clip planes', () => {
       expect(a.far).toBeGreaterThan(a.near * 10);
     }
   });
+  it('the near plane goes by the smallest distance that is known', () => {
+    expect(NAV.nearestOf(497, 24, null)).toBe(24);
+    expect(NAV.nearestOf(497, 24, 3)).toBe(3);
+    expect(NAV.nearestOf(5, undefined, NaN, 0)).toBe(5);
+  });
 });
 
 describe('soft bounds', () => {

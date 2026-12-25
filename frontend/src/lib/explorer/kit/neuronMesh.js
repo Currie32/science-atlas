@@ -344,7 +344,7 @@ export function buildSpines(cell, material) {
   const pmat = new THREE.PointsMaterial({ size: 1.7, sizeAttenuation: false, color: 0xe9a9cd, transparent: true, opacity: 0.0, depthWrite: false });
   const points = new THREE.Points(pg, pmat); points.raycast = () => {}; points.visible = false; points.frustumCulled = false;
   group.add(points);
-  return { group, meshes, hi, mid, low, points, pmat, mHi, mLo, n, S, dist: new Float32Array(n), last: new Float32Array(8).fill(NaN), bins: new Int32Array(200), frus: new THREE.Frustum(), pm: new THREE.Matrix4() };
+  return { group, meshes, hi, mid, low, points, pmat, mHi, mLo, n, S, dist: new Float32Array(n), last: new Float64Array(9).fill(NaN), bins: new Int32Array(200), frus: new THREE.Frustum(), pm: new THREE.Matrix4() };
 }
 
 // per frame: keep the spines inside the view, at the detail that suits their distance; returns what is drawn
@@ -352,7 +352,7 @@ export function updateSpineLod(sp, camera, zoomDist, fade = 1) {
   const { S, n, dist, bins } = sp, L = SPINE_LOD, cp = camera.position, qa = camera.quaternion;
   const [a, b] = L.points, o = clamp((zoomDist - a) / (b - a));
   sp.points.visible = o * fade > 0.01; sp.pmat.opacity = 0.85 * o * fade;
-  const sig = [cp.x, cp.y, cp.z, qa.x, qa.y, qa.z, qa.w, camera.projectionMatrix.elements[5]];
+  const sig = [cp.x, cp.y, cp.z, qa.x, qa.y, qa.z, qa.w, camera.projectionMatrix.elements[5], camera.near];   // the near plane too: spines in front of it are left out below
   if (sig.every((x, i) => x === sp.last[i])) return sp.counts || { hi: 0, mid: 0, low: 0 };
   sig.forEach((x, i) => { sp.last[i] = x; });
   camera.updateMatrixWorld();
@@ -392,6 +392,18 @@ export function updateSpineLod(sp, camera, zoomDist, fade = 1) {
   sp.low.count = cnt.low; sp.low.instanceMatrix.needsUpdate = true;
   sp.counts = { hi: cnt.hi[0] + cnt.hi[1] + cnt.hi[2], mid: cnt.mid[0] + cnt.mid[1] + cnt.mid[2], low: cnt.low };
   return sp.counts;
+}
+
+// (position) -> the distance to the nearest branch of the cell, for the camera's near plane: the points the branches are grown from (one every DS = 2 µm).
+export function nearestBranch(cell) {
+  const pts = [];
+  for (const b of cell.branches) for (let i = 0; i < b.n; i++) pts.push(b.P[i * 3], b.P[i * 3 + 1], b.P[i * 3 + 2]);
+  const A = new Float32Array(pts);
+  return p => {
+    let best = Infinity;
+    for (let i = 0; i < A.length; i += 3) { const x = A[i] - p.x, y = A[i + 1] - p.y, z = A[i + 2] - p.z, d = x * x + y * y + z * z; if (d < best) best = d; }
+    return Math.sqrt(best);
+  };
 }
 
 // ---------- picking ----------

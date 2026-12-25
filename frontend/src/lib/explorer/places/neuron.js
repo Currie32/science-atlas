@@ -19,7 +19,7 @@ import { attachKnowledge } from '../../../knowledge/steps.js';
 import { ca1, DS } from '../kit/pyramidal.js';
 import {
   makeShared, cellMaterial, setLookOn, dendriteGeometries, axonGeometries, somaGeometry, nucleusGeometry,
-  buildSpines, attachTubePick, spansOf, PAL, LOOKS, layerBands, cellView,
+  buildSpines, attachTubePick, spansOf, PAL, LOOKS, layerBands, cellView, nearestBranch,
 } from '../kit/neuronMesh.js';
 import { VIEWS, anchorFor } from './layout.js';
 import { NEURON_ANCHOR } from './neurons.js';
@@ -142,7 +142,7 @@ function build() {
   }
 
   return {
-    root, parts, stats, view, setLook, getLook: () => look,
+    root, parts, stats, view, nearest: nearestBranch(cell), setLook, getLook: () => look,
     update(t, dt, state, camera) { view(camera); const scene = root.parent; if (scene && look !== 'realistic' && !(scene.background && scene.background.isColor)) setLook(look); },
     setLayer() {},
   };
