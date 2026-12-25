@@ -3,11 +3,12 @@ import * as THREE from 'three';
 import * as NAV from '../nav.js';
 import { ca1 } from './pyramidal.js';
 import { cellMaterial, makeShared, PAL, buildSpines, updateSpineLod, nearestBranch } from './neuronMesh.js';
-import { neuronTimeline } from '../places/neuron.js';
+import '../places/index.js';
+import * as registry from '../registry.js';
 
 // near-1: the camera's probe rays miss a branch 1 µm wide, and the near plane then cut it away ("spines float in the air")
 describe('close to a thin branch', () => {
-  const cell = ca1(), at = neuronTimeline.steps.find(s => s.id === 'dendrites').focusOn[0].at, dist = 24;
+  const cell = ca1(), at = registry.get('neuron').timeline.steps.find(s => s.id === 'dendrites').focusOn[0].at, dist = 24;
   const camAt = near => {
     const c = new THREE.PerspectiveCamera(35, 1.34, near, 3400);
     c.position.set(at[0], at[1], at[2] + dist); c.lookAt(...at); c.updateMatrixWorld(); c.updateProjectionMatrix();

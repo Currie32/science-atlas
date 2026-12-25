@@ -1,0 +1,650 @@
+{
+ "meshes": [
+  {
+   "kind": "mesh",
+   "triangles": 2160,
+   "material": {
+    "type": "MeshStandardMaterial",
+    "color": "#ffffff",
+    "opacity": 1,
+    "transparent": false,
+    "side": 0,
+    "roughness": 0.55,
+    "depthWrite": true,
+    "pal": "nucleus",
+    "alpha": 1,
+    "minK": 1
+   },
+   "renderOrder": 0,
+   "visible": true,
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "kind": "mesh",
+   "triangles": 17940,
+   "material": {
+    "type": "MeshStandardMaterial",
+    "color": "#ffffff",
+    "opacity": 1,
+    "transparent": true,
+    "side": 0,
+    "roughness": 0.62,
+    "depthWrite": true,
+    "pal": "soma",
+    "alpha": 0.82,
+    "minK": 1
+   },
+   "renderOrder": 2,
+   "visible": true,
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "kind": "mesh",
+   "triangles": 4436,
+   "material": {
+    "type": "MeshStandardMaterial",
+    "color": "#ffffff",
+    "opacity": 1,
+    "transparent": false,
+    "side": 0,
+    "roughness": 0.62,
+    "depthWrite": true,
+    "pal": "apical",
+    "alpha": 1,
+    "minK": 1
+   },
+   "renderOrder": 0,
+   "visible": true,
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "kind": "mesh",
+   "triangles": 59012,
+   "material": {
+    "type": "MeshStandardMaterial",
+    "color": "#ffffff",
+    "opacity": 1,
+    "transparent": false,
+    "side": 0,
+    "roughness": 0.62,
+    "depthWrite": true,
+    "pal": "oblique",
+    "alpha": 1,
+    "minK": 1
+   },
+   "renderOrder": 0,
+   "visible": true,
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "kind": "mesh",
+   "triangles": 14384,
+   "material": {
+    "type": "MeshStandardMaterial",
+    "color": "#ffffff",
+    "opacity": 1,
+    "transparent": false,
+    "side": 0,
+    "roughness": 0.62,
+    "depthWrite": true,
+    "pal": "tuft",
+    "alpha": 1,
+    "minK": 1
+   },
+   "renderOrder": 0,
+   "visible": true,
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "kind": "mesh",
+   "triangles": 48060,
+   "material": {
+    "type": "MeshStandardMaterial",
+    "color": "#ffffff",
+    "opacity": 1,
+    "transparent": false,
+    "side": 0,
+    "roughness": 0.62,
+    "depthWrite": true,
+    "pal": "basal",
+    "alpha": 1,
+    "minK": 1
+   },
+   "renderOrder": 0,
+   "visible": true,
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "kind": "mesh",
+   "triangles": 456,
+   "material": {
+    "type": "MeshStandardMaterial",
+    "color": "#ffffff",
+    "opacity": 1,
+    "transparent": false,
+    "side": 0,
+    "roughness": 0.62,
+    "depthWrite": true,
+    "pal": "ais",
+    "alpha": 1,
+    "minK": 1.3
+   },
+   "renderOrder": 0,
+   "visible": true,
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "kind": "mesh",
+   "triangles": 15472,
+   "material": {
+    "type": "MeshStandardMaterial",
+    "color": "#ffffff",
+    "opacity": 1,
+    "transparent": false,
+    "side": 0,
+    "roughness": 0.62,
+    "depthWrite": true,
+    "pal": "axon",
+    "alpha": 1,
+    "minK": 1.3
+   },
+   "renderOrder": 0,
+   "visible": true,
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "kind": "instanced",
+   "triangles": 162,
+   "capacity": 1500,
+   "count": 0,
+   "matrices": [],
+   "material": {
+    "type": "MeshStandardMaterial",
+    "color": "#ffffff",
+    "opacity": 1,
+    "transparent": false,
+    "side": 2,
+    "roughness": 0.6,
+    "depthWrite": true,
+    "pal": "spines",
+    "alpha": 1,
+    "minK": 1
+   },
+   "renderOrder": 0,
+   "visible": true,
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "kind": "instanced",
+   "triangles": 162,
+   "capacity": 1500,
+   "count": 0,
+   "matrices": [],
+   "material": {
+    "type": "MeshStandardMaterial",
+    "color": "#ffffff",
+    "opacity": 1,
+    "transparent": false,
+    "side": 2,
+    "roughness": 0.6,
+    "depthWrite": true,
+    "pal": "spines",
+    "alpha": 1,
+    "minK": 1
+   },
+   "renderOrder": 0,
+   "visible": true,
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "kind": "instanced",
+   "triangles": 162,
+   "capacity": 1500,
+   "count": 0,
+   "matrices": [],
+   "material": {
+    "type": "MeshStandardMaterial",
+    "color": "#ffffff",
+    "opacity": 1,
+    "transparent": false,
+    "side": 2,
+    "roughness": 0.6,
+    "depthWrite": true,
+    "pal": "spines",
+    "alpha": 1,
+    "minK": 1
+   },
+   "renderOrder": 0,
+   "visible": true,
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "kind": "instanced",
+   "triangles": 60,
+   "capacity": 6000,
+   "count": 0,
+   "matrices": [],
+   "material": {
+    "type": "MeshStandardMaterial",
+    "color": "#ffffff",
+    "opacity": 1,
+    "transparent": false,
+    "side": 2,
+    "roughness": 0.6,
+    "depthWrite": true,
+    "pal": "spines",
+    "alpha": 1,
+    "minK": 1
+   },
+   "renderOrder": 0,
+   "visible": true,
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "kind": "instanced",
+   "triangles": 60,
+   "capacity": 6000,
+   "count": 0,
+   "matrices": [],
+   "material": {
+    "type": "MeshStandardMaterial",
+    "color": "#ffffff",
+    "opacity": 1,
+    "transparent": false,
+    "side": 2,
+    "roughness": 0.6,
+    "depthWrite": true,
+    "pal": "spines",
+    "alpha": 1,
+    "minK": 1
+   },
+   "renderOrder": 0,
+   "visible": true,
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "kind": "instanced",
+   "triangles": 40,
+   "capacity": 6000,
+   "count": 0,
+   "matrices": [],
+   "material": {
+    "type": "MeshStandardMaterial",
+    "color": "#ffffff",
+    "opacity": 1,
+    "transparent": false,
+    "side": 2,
+    "roughness": 0.6,
+    "depthWrite": true,
+    "pal": "spines",
+    "alpha": 1,
+    "minK": 1
+   },
+   "renderOrder": 0,
+   "visible": true,
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "kind": "instanced",
+   "triangles": 18,
+   "capacity": 27442,
+   "count": 0,
+   "matrices": [],
+   "material": {
+    "type": "MeshStandardMaterial",
+    "color": "#ffffff",
+    "opacity": 1,
+    "transparent": false,
+    "side": 2,
+    "roughness": 0.6,
+    "depthWrite": true,
+    "pal": "spines",
+    "alpha": 1,
+    "minK": 1
+   },
+   "renderOrder": 0,
+   "visible": true,
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "kind": "points",
+   "triangles": 9147.333333333334,
+   "material": {
+    "type": "PointsMaterial",
+    "color": "#e9a9cd",
+    "opacity": 0.85,
+    "transparent": true,
+    "side": 0,
+    "roughness": 0,
+    "depthWrite": false
+   },
+   "renderOrder": 0,
+   "visible": true,
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "kind": "mesh",
+   "triangles": 2,
+   "material": {
+    "type": "MeshBasicMaterial",
+    "color": "#d9cfe6",
+    "opacity": 0.14,
+    "transparent": true,
+    "side": 0,
+    "roughness": 0,
+    "depthWrite": false
+   },
+   "renderOrder": -5,
+   "visible": true,
+   "position": [
+    180,
+    -114.5,
+    -170
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "kind": "mesh",
+   "triangles": 2,
+   "material": {
+    "type": "MeshBasicMaterial",
+    "color": "#e6d3dc",
+    "opacity": 0.55,
+    "transparent": true,
+    "side": 0,
+    "roughness": 0,
+    "depthWrite": false
+   },
+   "renderOrder": -5,
+   "visible": true,
+   "position": [
+    180,
+    5,
+    -170
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "kind": "mesh",
+   "triangles": 2,
+   "material": {
+    "type": "MeshBasicMaterial",
+    "color": "#e9e1ea",
+    "opacity": 0.14,
+    "transparent": true,
+    "side": 0,
+    "roughness": 0,
+    "depthWrite": false
+   },
+   "renderOrder": -5,
+   "visible": true,
+   "position": [
+    180,
+    168,
+    -170
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "kind": "mesh",
+   "triangles": 2,
+   "material": {
+    "type": "MeshBasicMaterial",
+    "color": "#ddd6e8",
+    "opacity": 0.22,
+    "transparent": true,
+    "side": 0,
+    "roughness": 0,
+    "depthWrite": false
+   },
+   "renderOrder": -5,
+   "visible": true,
+   "position": [
+    180,
+    391,
+    -170
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  }
+ ],
+ "parts": [
+  {
+   "id": "soma",
+   "name": "Cell body (soma)",
+   "body": null,
+   "meshes": [
+    1
+   ]
+  },
+  {
+   "id": "nucleus",
+   "name": "Nucleus",
+   "body": null,
+   "meshes": [
+    0
+   ]
+  },
+  {
+   "id": "apical",
+   "name": "Apical dendrite (trunk)",
+   "body": null,
+   "meshes": [
+    2
+   ]
+  },
+  {
+   "id": "oblique",
+   "name": "Oblique branches",
+   "body": null,
+   "meshes": [
+    3
+   ]
+  },
+  {
+   "id": "tuft",
+   "name": "Apical tuft",
+   "body": null,
+   "meshes": [
+    4
+   ]
+  },
+  {
+   "id": "basal",
+   "name": "Basal dendrites",
+   "body": null,
+   "meshes": [
+    5
+   ]
+  },
+  {
+   "id": "spines",
+   "name": "Dendritic spines",
+   "body": null,
+   "meshes": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ]
+  },
+  {
+   "id": "ais",
+   "name": "Axon initial segment",
+   "body": null,
+   "meshes": [
+    6
+   ]
+  },
+  {
+   "id": "axon",
+   "name": "Axon and collaterals",
+   "body": null,
+   "meshes": [
+    7
+   ]
+  }
+ ]
+}

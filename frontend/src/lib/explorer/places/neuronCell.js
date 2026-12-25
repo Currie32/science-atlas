@@ -35,7 +35,7 @@ import PINS from '../pins/neuronCell.json';
 import POINTS from './neuronCell.points.json';   // the numbers registration needs, made by computePoints() below (places/points.test.js)
 import { VIEWS, anchorFor } from './layout.js';
 import { AMB_SPEED } from '../timeline.js';
-import { SOMA_ANCHOR } from './neuron.js';
+import { levelPoint } from '../levels/index.js';
 import { transportAnchor, vesicleStartY } from '../levels/transport/anchorMath.js';
 import { CA1_SOMA as SPEC } from '../kit/cells/ca1Soma.js';
 import { layoutCell } from '../kit/cell/layout.js';
@@ -159,7 +159,11 @@ function cargoPoser(LAYOUT) {
 // The layout of everything inside the cell, made in stages so that a page can make it a little at a time (prepareNeuronCell) while the
 // reader is one level above. Returns { CELL, LAYOUT, MITO_MODELS, TRANSPORT_CARGO, cargoPose }.
 function* stages() {
-  const CELL = cellGeom();
+  const CELL = cellGeom();   // grows the cell
+  yield;
+  // the cell body's surface (a marching-cubes mesh, about half a second): build() takes a copy of it. "A whole neuron" is a level
+  // package (perf-6), so nothing above has made it before.
+  somaGeometry(ca1());
   yield;
   const LAYOUT = layoutCell(SPEC, CELL);
   yield;
@@ -576,7 +580,7 @@ register({
     bounds: { min: [-58, -87, -35], max: [58, 87, 88] },
   },
   limits: { minAzimuth: -1.25, maxAzimuth: 1.25, minPolar: 0.55, maxPolar: 2.4 },
-  anchor: anchorFor('neuron', 'neuronCell', SOMA_ANCHOR),
+  anchor: anchorFor('neuron', 'neuronCell', levelPoint('neuron', 'somaAnchor')),
   fitWidth: 36,
   build,
   // the engine makes the data a stage at a time in idle moments one level away, or while it shows "Loading" (engine/instances.js)

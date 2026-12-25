@@ -1,0 +1,14 @@
+{
+ "place": "neurons",
+ "note": "The parts of the CA1 neurons place: names, texts and standard ids (the place never cited a source per part). The level package (levels/neurons/bake.js) lists which 3D objects each part is; the bake joins the two and fails if a part has no node here or a node here has no part. Standard ids (xrefs) were looked up in the EBI OLS by exact label (2026-11-10); no standard id is given for the dendrites or the red blood cells. Parts stay draft until a person has checked each claim against its sources.",
+ "parts": [
+  {"id":"neuron","name":"CA1 pyramidal neuron","body":"neuron","text":"A CA1 pyramidal neuron: a triangular cell body about 15 to 20 µm across, one long apical dendrite, several basal dendrites and a thin axon. One cell receives of the order of 30,000 synaptic inputs. Here the neurons are shortened so that they fit in view.","sources":[],"xrefs":[["CL:0000598","pyramidal neuron"]],"status":"draft"},
+  {"id":"apical","name":"Apical dendrite","text":"The apical dendrite climbs from the top of the cell body through stratum radiatum to a tuft in stratum lacunosum-moleculare. Dendrites receive signals and are covered in tiny dendritic spines (too small to draw at this scale).","sources":[],"xrefs":[],"status":"draft"},
+  {"id":"oblique","name":"Oblique branches","text":"Oblique branches leave the apical dendrite in stratum radiatum. They are studded with dendritic spines that receive input from CA3 neurons. Zoom into the whole neuron to see them.","sources":[],"xrefs":[],"status":"draft"},
+  {"id":"basal","name":"Basal dendrites","text":"Basal dendrites spread from the base of the cell body into stratum oriens and receive input from neighbouring cells.","sources":[],"xrefs":[],"status":"draft"},
+  {"id":"axon","name":"Axon","body":"axon","text":"The axon is a thin cable that carries the neuron's output away from the cell body, here down towards the white matter and on to its targets. Only its start is drawn; the lower edge of the view cuts it off.","sources":[],"xrefs":[["GO:0030424","axon"]],"status":"draft"},
+  {"id":"astrocyte","name":"Astrocyte","body":"astrocyte","text":"Astrocytes are star-shaped support cells. Their fine processes wrap synapses and touch capillaries, linking neurons to the blood supply.","sources":[],"xrefs":[["CL:0000127","astrocyte"]],"status":"draft"},
+  {"id":"capillary","name":"Capillary","body":"bbb","text":"A capillary, the smallest kind of blood vessel. It is about 6 µm wide, so red blood cells pass through nearly in single file. Its wall forms the blood-brain barrier.","sources":[],"xrefs":[["UBERON:0001982","capillary"]],"status":"draft"},
+  {"id":"rbc","name":"Red blood cells","text":"Red blood cells carry oxygen to the neurons. Each is a biconcave disc about 7.5 µm across, drawn at life size, and they flow along the capillary.","sources":[],"xrefs":[],"status":"draft"}
+ ]
+}
