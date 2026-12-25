@@ -2,6 +2,21 @@
   "done": [
     {
       "when": "25 Dec",
+      "title": "Thin branches near the camera are drawn",
+      "d": "In A whole neuron, step 2, the branch is drawn again under its spines."
+    },
+    {
+      "when": "25 Dec",
+      "title": "The body is there at once",
+      "d": "The body is on the screen as soon as the page opens; the live 3D body takes over in the same place."
+    },
+    {
+      "when": "25 Dec",
+      "title": "The brain is a ready file",
+      "d": "The brain is a ready file: from the body it opens in under a second, where a slow phone froze for about 8 seconds."
+    },
+    {
+      "when": "25 Dec",
       "title": "Legs with a real outline (6s52)",
       "d": "The legs have a real outline: the thigh swings out from the hip and tapers to the knee, the calf swells, and the leg runs in one line to a slim ankle."
     },
