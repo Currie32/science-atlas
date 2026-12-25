@@ -60,35 +60,7 @@
       "explain": "Deployed to the site and verified there."
     }
   ],
-  "now": [
-    {
-      "id": "perf-6",
-      "title": "CA1 neurons and A whole neuron are ready files",
-      "plan": "plans/performance/perf-6-neuron-packages.md",
-      "summary": "Both levels come as ready files instead of being built in the browser, and are loaded before the visitor zooms.",
-      "step": "merged",
-      "activity": "Merged; the run's full check is next.",
-      "updated": "25 Dec 2026"
-    },
-    {
-      "id": "syn-labels",
-      "title": "Every label of the synapse points at something you can see",
-      "plan": "plans/performance/syn-labels.md",
-      "summary": "Labels in four steps of the synapse pointed at something hidden, or vanished while being read.",
-      "step": "merged",
-      "activity": "Merged; the run's full check is next.",
-      "updated": "25 Dec 2026"
-    },
-    {
-      "id": "glow-1",
-      "title": "The brain's folds show from the first view",
-      "plan": "plans/whole-body/glow-1.md",
-      "summary": "The glow that marks a level to open no longer hides the thing it marks.",
-      "step": "merged",
-      "activity": "Merged; the run's full check is next.",
-      "updated": "25 Dec 2026"
-    }
-  ],
+  "now": [],
   "queue": [
     {
       "id": "instant-levels",
