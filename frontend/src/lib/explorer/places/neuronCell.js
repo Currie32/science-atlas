@@ -28,7 +28,7 @@ import { mitoModel, cutPlaneOf } from '../kit/mitochondrion.js';
 import { NUC, GAP, NUCLEOLUS, nucDist, nucOuterPoint } from '../kit/nucleus.js';
 import { ca1, DS, SOMA, frames } from '../kit/pyramidal.js';
 import {
-  makeShared, cellMaterial, somaGeometry, stripStemCaps, dendriteGeometries, axonGeometries, nucleusGeometry, nucleusPoint,
+  makeShared, cellMaterial, somaGeometry, somaStages, stripStemCaps, dendriteGeometries, axonGeometries, nucleusGeometry, nucleusPoint,
   buildSpines, attachTubePick, spansOf, layerBands, cellView, setLookOn, PAL, LOOKS,
 } from '../kit/neuronMesh.js';
 import PINS from '../pins/neuronCell.json';
@@ -161,9 +161,9 @@ function cargoPoser(LAYOUT) {
 function* stages() {
   const CELL = cellGeom();   // grows the cell
   yield;
-  // the cell body's surface (a marching-cubes mesh, about half a second): build() takes a copy of it. "A whole neuron" is a level
-  // package (perf-6), so nothing above has made it before.
-  somaGeometry(ca1());
+  // the cell body's surface (a marching-cubes mesh, a second on a phone, so in several stages): build() takes a copy of it. "A whole
+  // neuron" is a level package (perf-6), so nothing above has made it before.
+  yield* somaStages(ca1());
   yield;
   const LAYOUT = layoutCell(SPEC, CELL);
   yield;

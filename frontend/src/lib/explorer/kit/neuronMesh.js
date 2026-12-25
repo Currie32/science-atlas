@@ -140,13 +140,30 @@ export function somaSd(cell) {
 }
 // the marching-cubes mesh takes about a second, so it is computed once per cell and every caller gets its own copy
 const somaMemo = new WeakMap();
+const somaOf = cell => { let m = somaMemo.get(cell); if (!m) somaMemo.set(cell, m = new Map()); return m; };
 export function somaGeometry(cell, cellSize = 0.45) {
-  let m = somaMemo.get(cell); if (!m) somaMemo.set(cell, m = new Map());
-  if (!m.has(cellSize)) m.set(cellSize, buildSomaGeometry(cell, cellSize));
+  const m = somaOf(cell);
+  if (!m.has(cellSize)) m.set(cellSize, buildSomaGeometry(cell, cellSize, somaSd(cell)));
   return m.get(cellSize).clone();
 }
-function buildSomaGeometry(cell, cellSize) {
-  const g = sdfGeometry(somaSd(cell), SOMA_BOX.min, SOMA_BOX.max, cellSize);
+// The same mesh, made a part at a time so that a page can make it in idle moments (nearly all the time goes into sampling the
+// signed-distance field): each step samples a quarter of the grid's layers, the last one meshes the samples. The grid is the one
+// sdfGeometry walks, and the samples are kept at the precision it keeps them, so the mesh is the same to the bit.
+export function* somaStages(cell, cellSize = 0.45, parts = 4) {
+  const m = somaOf(cell);
+  if (m.has(cellSize)) return;
+  const sd = somaSd(cell), { min, max } = SOMA_BOX;
+  const [nx, ny, nz] = [0, 1, 2].map(k => Math.ceil((max[k] - min[k]) / cellSize) + 1);
+  const F = new Float32Array(nx * ny * nz), layers = Math.ceil(nz / parts);
+  for (let z = 0; z < nz; z++) {
+    for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) F[x + y * nx + z * nx * ny] = sd(min[0] + x * cellSize, min[1] + y * cellSize, min[2] + z * cellSize);
+    if (z % layers === layers - 1 || z === nz - 1) yield;
+  }
+  const i = (v, k) => Math.round((v - min[k]) / cellSize);
+  if (!m.has(cellSize)) m.set(cellSize, buildSomaGeometry(cell, cellSize, (x, y, z) => F[i(x, 0) + i(y, 1) * nx + i(z, 2) * nx * ny]));
+}
+function buildSomaGeometry(cell, cellSize, sd) {
+  const g = sdfGeometry(sd, SOMA_BOX.min, SOMA_BOX.max, cellSize);
   const P = g.attributes.position, n = P.count, noise = makeNoise3('neuron-soma-shade');
   const R = new Float32Array(n).fill(100), S = new Float32Array(n), F = new Float32Array(n).fill(1);
   const sm = t => t * t * (3 - 2 * t);

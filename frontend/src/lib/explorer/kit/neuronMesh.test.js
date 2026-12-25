@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import * as NAV from '../nav.js';
-import { ca1 } from './pyramidal.js';
-import { cellMaterial, makeShared, PAL, buildSpines, updateSpineLod, nearestBranch } from './neuronMesh.js';
+import { ca1, growCA1 } from './pyramidal.js';
+import { cellMaterial, makeShared, PAL, buildSpines, updateSpineLod, nearestBranch, somaGeometry, somaStages } from './neuronMesh.js';
 import '../places/index.js';
 import * as registry from '../registry.js';
 
@@ -24,5 +24,17 @@ describe('close to a thin branch', () => {
     const sp = buildSpines(cell, cellMaterial(makeShared(), PAL.spines)), all = c => c.hi + c.mid + c.low;
     const behind = all(updateSpineLod(sp, camAt(24.9), 100)), full = all(updateSpineLod(sp, camAt(1.2), 100));
     expect(full).toBeGreaterThan(behind);
+  });
+});
+
+describe('the soma surface made in stages (step perf-6: "Inside a neuron" meshes it in idle moments)', () => {
+  it('is the same mesh to the bit as made at once, in several steps', { timeout: 60000 }, () => {
+    const a = growCA1(), b = growCA1();   // two cells that grow the same, so that each is meshed once
+    let steps = 0;
+    for (const s = somaStages(b); !s.next().done; steps++);
+    expect(steps).toBeGreaterThanOrEqual(4);
+    const want = somaGeometry(a), got = somaGeometry(b);
+    for (const name of ['position', 'normal', 'aR', 'aShade', 'aFade']) expect(got.attributes[name].array, name).toEqual(want.attributes[name].array);
+    expect(got.index.array).toEqual(want.index.array);
   });
 });
