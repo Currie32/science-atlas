@@ -91,6 +91,20 @@ The branch point (`91cb1da`, perf-2 merged) and the step, local production build
 ## Live after perf-2 and perf-3 (25 December 2026, `4e94245`)
 Plain address, phone setting, 3 runs: package asked for at 1.69 s, first frame 5.16 s, can be turned at **6.67 s** (7.33, 6.67, 6.59), 936 kB. The live `#body` was 21.24 s on 24 December (another day, so only roughly comparable). The longest block left is 2.15 s, right after the package arrives (shaders, the environment map, drawing).
 
+## Step perf-4 (the brain is a ready file; 25 Dec 2026)
+The branch point (`55da22b5`) and the step, local production builds served in turn on the same cloud machine, the middle of 3 runs; seconds from the start. The page's script is 1,915.37 to 1,866.56 kB (585.22 to 563.59 kB gzip): `kit/brain.js`, `kit/body/` and the hippocampus kit have left it. The brain's package is 854 KB and a 10.6 KB manifest.
+
+| | turnable, before | turnable, step | first drawn frame | longest block |
+|---|---|---|---|---|
+| phone, `#body` | 8.11 | 7.85 | 6.52 to 5.50 | 3.09 to 2.47 |
+| phone, `#brain` | 25.49 | **18.89** | 11.37 to 5.73 | 7.22 to 2.17 |
+| laptop, `#body` | 3.85 | 3.47 | 3.85 to 3.47 | 2.70 to 2.37 |
+| laptop, `#brain` | 8.32 | 6.93 | 3.84 to 3.00 | 1.61 to 1.80 |
+
+- `#body` now loads the brain ahead once it is idle (875 kB more, after the body can be turned or while it waits).
+- From `#body` after a rest, the zoom to the brain: before, the click froze the page 7.7 s on the phone setting (1.4 s on the laptop, then 2.4 s of shaders) and arrived 8.5 s (4.3 s) after it; with the step there is no "Loading", the click returns at once and the brain has arrived 0.6 to 0.7 s later. The blocks of 0.25 to 0.45 s that follow are software drawing. With nothing drawn (phone) three are left: 0.27 s of shaders, 0.62 s on arrival, mostly the tree for picking that `kit/raycast.js` builds at the first ray (as before this step), and 0.37 s as the hippocampus is built ahead.
+- `#brain` on a phone is still slow to settle: its default view starts outside the bounds and glides in (the open end above).
+
 ## Targets
 Phone setting, `#body`, local build, `node scripts/perf-load.mjs <url>`: first picture under 3 s (already met by the loading text; step 4 makes it a picture of the body); can be turned under **8 s drawn** (software) and **5 s with `--no-draw`** after step 2, **7 s drawn** after step 3; first drawn frame under 7 s. Laptop: under 4.5 s drawn. (Without the block, today's runs would be about 7.5 s drawn and 4 s not drawn on the phone setting; 6 s on a real phone is in reach.) No later step may make the middle time more than 10 % slower **in runs made together** (the machine's own noise is about 10 to 20 %, so a fixed limit in the full check needs a margin of 25 %, or compares with `main` on the same day).
 

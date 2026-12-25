@@ -50,8 +50,8 @@ src/lib/explorer/
                      marching cubes on a summed Gaussian field, soft occlusion in vertex colours, pastel rim-light material),
                      proteins.js (the protein shapes written as envelopes, in nm, at two levels of detail; LodSwitch swaps
                      them by camera distance), lipids.js (lipid tails, cholesterol, water, sugar chains)
-  places/            brain.js, neurons.js, neuron.js, dendrite.js, neuronCell.js, synapse.js, actionPotential.js, membrane.js, ampa.js
-  levels/            level packages (see "Level packages"): the hippocampus is the first, "Transport on a microtubule" the second; format.js, bake.js, loader.js, hippocampus/{bake,runtime}.js, transport/{anchor,bake,runtime}.js
+  places/            neurons.js, neuron.js, dendrite.js, neuronCell.js, synapse.js, actionPotential.js, membrane.js, ampa.js
+  levels/            level packages (see "Level packages"): the hippocampus was the first; format.js, bake.js, loader.js, <id>/{bake,runtime}.js (body, brain, hippocampus, transport and the chain below the mitochondrion)
 src/components/explorer/   React UI: Breadcrumb, ScaleBar, PartCard, Timeline, StepList, LayerToggle
 src/pages/BodyExplorer.jsx full-viewport page; lazy-loaded (React.lazy) so three.js stays out of the main bundle
 ```
@@ -142,7 +142,7 @@ A step's `labels` (or a place's `labels`) each ring one target. Where the ring l
 
 ## Level packages
 
-A level package is a level (a place) whose geometry is made ahead of time. The code that generates it runs once, in Node, at build time. The browser downloads the result, decodes it in a Web Worker and builds the three.js objects from it. The hippocampus and "Transport on a microtubule" are packages so far; the other places still build in the browser. Both kinds sit in the same registry.
+A level package is a level (a place) whose geometry is made ahead of time. The code that generates it runs once, in Node, at build time. The browser downloads the result, decodes it in a Web Worker and builds the three.js objects from it. The body, the brain, the hippocampus, "Transport on a microtubule", the mitochondrion, the nucleus, chromatin, the nucleosome and DNA are packages; the other places still build in the browser. Both kinds sit in the same registry.
 
 **Files** (`src/lib/explorer/levels/`)
 - `format.js`: the decoder. Pure: no three.js, no Node modules. The meshopt decoder is handed in.
