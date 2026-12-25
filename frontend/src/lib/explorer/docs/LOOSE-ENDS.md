@@ -20,7 +20,8 @@ Format: what; where; since when (date, step); what would close it. Keep each ent
 - Live, phone setting, the body can be turned at 8.12 s (25 Dec 04:33 UTC, after perf-4 and perf-5) against 6.67 s the night before; a dozen blocks of 0.2 to 0.3 s follow the first frame. Machine noise, or the brain made ready ahead too early. Closes with old and new builds run together, and if real a later start of `prefetch()` (`engine/instances.js`).
 - First ray on arrival in a level: `kit/raycast.js` builds the tree for picking then, a block of 0.62 s for the brain on the phone setting (25 Dec, perf-4). Closes by building it during the load-ahead (`plans/performance/instant-levels.md`, step 5).
 - The first picture of the body (perf-5, 25 Dec) was seen in Chrome only: Safari 16 and Firefox 110 have the CSS it needs but were not tried, nor a real phone; a blocked `data.bin` was not tried either. Closes with one look on a phone.
-- On a phone at the nucleus the scale bar lies partly under the Layer bar (25 Dec, perf-5). Closes in `plans/performance/mobile-levels.md`.
+- On a phone the scale bar lies partly under the Layer bar at the nucleus and under the Look bar at a whole neuron (25 Dec, perf-5 and perf-6). Closes in `plans/performance/mobile-levels.md`.
+- `#neurons` and `#neuron` opened straight from a link can be turned 0.5 to 0.8 s later on the phone setting than before perf-6 (the file must come first; 25 Dec). Closes by asking for the package beside the script (`plans/performance/instant-levels.md`, step 5).
 - Phone size: the label checker runs 1440x900 and 1100x820 only; the body's labels were not checked on a phone, and the phone rotate fix was not tried on a real one (14 Dec).
 - Two sibling steps adding the same new `sources.json` id make a duplicate key that git merges silently (24 Dec, `beer-2001`). Closes with a repeated-key check in `npm run knowledge`.
 - `fetch-references.mjs` is slow (about a minute an entry, one call per id can run side by side) and asks for an article's XML again for every entry; PMC4841054 gets a 500 after a minute (22, 24 Dec). Closes by keeping the XML per article within a run.
@@ -73,6 +74,7 @@ Format: what; where; since when (date, step); what would close it. Keep each ent
 - 6s50's shader costs 10 to 25 % more frame time in software rendering; not measured on a GPU or phone (24 Dec). Closes with one look on a phone, or by baking the patches into vertex colours.
 
 ## Process
+- The scheduled task's stored prompt says to stop if another run is under 3 hours old; `docs/RUN.md` and the prompt in `docs/CLOUD.md` say 12 (25 Dec). Closes when the owner changes the prompt at claude.ai/code/routines, or the docs.
 - `.claude/agents/explorer-step.md` names a fixed model version in its `Co-Authored-By` line; a worker may not change agent configuration (22 Dec). Closes when the owner agrees: use the harness's line, the present one only if there is none.
 - `CLAUDE.md` asks for `effort: "medium"` on steps that touch only scripts or docs, but the Agent tool of the 24 Dec evening run had no effort setting, so ctx-2 and ctx-3 ran at the agent's own high effort. Closes with a second agent type at medium effort, if the owner wants it.
 - Pull before every push; another session pushed to `main` during a run on 15 Dec.
