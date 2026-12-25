@@ -88,6 +88,9 @@ The branch point (`91cb1da`, perf-2 merged) and the step, local production build
 - The cost moved to the first visit. From "A whole neuron" the engine makes the data a stage at a time in idle moments (`place.prepare`, `engine/instances.js`; no stage over 0.7 s on the phone setting). Zoom after 20 s on that level: the click freezes for 2.5 to 3.2 s, before 2.4 to 3.0 s (the scene's `build()`, not changed). Zoom at once: "Loading Inside a neuron…" shows while the stages run, then the same freeze; 8.5 to 10.4 s after the click against 3 s before. What is left of that freeze goes when `neuronCell` is a package (`instant-levels.md` step 3).
 - The target "phone, can be turned under 8 s drawn" is met in two of the three middle runs (the third, on a slower spell, was 8.03 s); "under 5 s with nothing drawn" is met.
 
+## Live after perf-2 and perf-3 (25 December 2026, `4e94245`)
+Plain address, phone setting, 3 runs: package asked for at 1.69 s, first frame 5.16 s, can be turned at **6.67 s** (7.33, 6.67, 6.59), 936 kB. The live `#body` was 21.24 s on 24 December (another day, so only roughly comparable). The longest block left is 2.15 s, right after the package arrives (shaders, the environment map, drawing).
+
 ## Targets
 Phone setting, `#body`, local build, `node scripts/perf-load.mjs <url>`: first picture under 3 s (already met by the loading text; step 4 makes it a picture of the body); can be turned under **8 s drawn** (software) and **5 s with `--no-draw`** after step 2, **7 s drawn** after step 3; first drawn frame under 7 s. Laptop: under 4.5 s drawn. (Without the block, today's runs would be about 7.5 s drawn and 4 s not drawn on the phone setting; 6 s on a real phone is in reach.) No later step may make the middle time more than 10 % slower **in runs made together** (the machine's own noise is about 10 to 20 %, so a fixed limit in the full check needs a margin of 25 %, or compares with `main` on the same day).
 
