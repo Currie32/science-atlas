@@ -30,6 +30,8 @@ const NMDA_XZ = { healthy: [[0.0, -0.38], [-0.04, -0.06]], ad: [[0.06, -0.42]] }
 // Where the first magnesium plug leaves its receptor, part way along the path in update() below. The plug itself passes behind the
 // receptor's own domains for a moment (no viewing side the camera can take sees it), so the label of step 7 marks this fixed spot.
 const mgSpot = ([x, z]) => [x + 0.003, TOP + 0.021, z + 0.0175];
+// a point on the head of a receptor: the Alzheimer's scene has one membrane NMDA receptor, so its two step-7 rings need two places
+const nmdaHead = ([x, z]) => [x - 0.012, TOP + 0.06, z];
 
 // [healthy text, Alzheimer's text]
 const TXT = {
@@ -128,8 +130,8 @@ export const synapseTimeline = {
     { id: 'mg-out', t0: 6.6, t1: 7.6, title: 'The magnesium block lifts',
       text: 'At rest a magnesium ion plugs each NMDA receptor, even with glutamate bound. The depolarisation (positive charge arriving in the dendritic spine) pushes the plug out of the pore.',
       ad: 'Some NMDA receptors have been pulled inside the dendritic spine.',
-      highlight: ['mg', 'nmda'], focusOn: [HERO.mg], labels: [{ at: mgSpot(NMDA_XZ.healthy[0]), text: 'Mg²⁺ plug pushed out ↑', layer: 'healthy' }, { part: 'nmda', text: 'NMDA receptor (was blocked)', side: 1, up: 1 },
-        { at: mgSpot(NMDA_XZ.ad[0]), text: 'Mg²⁺ plug pushed out ↑', layer: 'alzheimers' }], sources: [{ cite: 'Nowak et al., Nature, 1984' }] },
+      highlight: ['mg', 'nmda'], focusOn: [HERO.mg], labels: [{ at: mgSpot(NMDA_XZ.healthy[0]), text: 'Mg²⁺ plug pushed out ↑', layer: 'healthy' }, { part: 'nmda', text: 'NMDA receptor (was blocked)', side: 1, up: 1, layer: 'healthy' },
+        { at: mgSpot(NMDA_XZ.ad[0]), text: 'Mg²⁺ plug pushed out ↑', layer: 'alzheimers' }, { part: 'nmda', at: nmdaHead(NMDA_XZ.ad[0]), text: 'NMDA receptor (was blocked)', layer: 'alzheimers' }], sources: [{ cite: 'Nowak et al., Nature, 1984' }] },
     { id: 'nmda-ca', t0: 7.6, t1: 8.6, title: 'Calcium enters the dendritic spine',
       text: 'The NMDA receptor opens only when both things happen: glutamate bound and the dendritic spine depolarised. That makes it a detector for the two cells being active together.',
       ad: 'Less calcium enters.',
@@ -402,6 +404,7 @@ function build(ctx) {
   part('ca').anchorPenalty = v => 3 * Math.abs(v.y - (BOT + 0.08));
   part('caSp').anchorPenalty = v => 3 * Math.abs(v.y - (TOP - 0.1));
   part('na').anchorPenalty = v => 3 * Math.abs(v.y - (TOP - 0.1));
+  part('nmda').anchorOk = i => i < nmdaXZ.length;   // never the Alzheimer's receptor pulled inside the spine: it is neither open nor blocked
   part('glu').anchorPenalty = v => 3 * Math.max(0, Math.abs(v.y) - 0.07);
   const cleftPos = [];
   while (cleftPos.length < nGlu) {
