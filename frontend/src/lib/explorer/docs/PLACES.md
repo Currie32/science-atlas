@@ -13,8 +13,8 @@ A place with no parent that is not the root is `detached` (a temporary state, se
 | 1 | 0 | `body` | Body | (root) | 1 cm | yes | none | 0 |
 | 2 | 1 | `brain` | Brain | `body` | 1.22 cm | yes | none | 0 |
 | 3 | 2 | `hippocampus` | Hippocampus | `brain` | 1.2 mm | yes | looks: nissl, natural | 5 |
-| 4 | 3 | `neurons` | CA1 neurons | `hippocampus` | 30 µm | no | none | 0 |
-| 5 | 4 | `neuron` | A whole neuron | `neurons` | 1 µm | no | looks: realistic, stained | 5 |
+| 4 | 3 | `neurons` | CA1 neurons | `hippocampus` | 30 µm | yes | none | 0 |
+| 5 | 4 | `neuron` | A whole neuron | `neurons` | 1 µm | yes | looks: realistic, stained | 5 |
 | 6 | 5 | `dendrite` | Dendrite | `neuron` | 1 µm | no | none | 0 |
 | 7 | 6 | `synapse` | Synapse | `dendrite` | 150 nm | no | Healthy / Alzheimer's / side by side | 12 |
 | 8 | 7 | `actionPotential` | Action potential | `synapse` | 100 nm | no | none | 6 |

@@ -640,9 +640,9 @@ describe('a whole neuron place', () => {
     // true size: the view is about 0.8 mm across, one scene unit is a micrometre
     expect(p.span).toBeGreaterThan(0.5e-3); expect(p.span).toBeLessThan(1.2e-3);
     // the cell body of the "Inside a neuron" place and the dendrite place hang on this cell, at the same scale (1 unit = 1 µm)
-    const { SOMA_ANCHOR, OBLIQUE_ANCHOR } = await import('./places/neuron.js');
-    expect(registry.get('neuronCell').anchor.at).toEqual(SOMA_ANCHOR);
-    expect(registry.get('dendrite').anchor.at).toEqual(OBLIQUE_ANCHOR);
+    const { somaAnchor, obliqueAnchor } = registry.get('neuron').points;
+    expect(registry.get('neuronCell').anchor.at).toEqual(somaAnchor);
+    expect(registry.get('dendrite').anchor.at).toEqual(obliqueAnchor);
     expect(registry.get('neuronCell').anchor.radius).toBeCloseTo(registry.get('neuronCell').span / 2 / 1e-6, 3);
     expect(registry.get('dendrite').anchor.radius).toBeCloseTo(registry.get('dendrite').span / 2 / 1e-6, 3);
     // the big child needs a tighter zoom trigger than the default, so it does not open as soon as the tissue is nudged

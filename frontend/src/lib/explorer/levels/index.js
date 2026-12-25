@@ -5,8 +5,11 @@ import { register } from '../registry.js';
 import LEVELS from './levels.json';
 
 // The registry keeps the order of registration (the knowledge index and the places' list follow it). The brain was the first place
-// of the registry when it was built in the page, so it is still registered first.
-const order = Object.keys(LEVELS.levels).sort((a, b) => (b === 'brain') - (a === 'brain'));
+// of the registry when it was built in the page, so it is still registered first; "CA1 neurons" and "A whole neuron" were registered
+// after all the packaged ones, so they are still last.
+const LATE = ['neurons', 'neuron'];   // in this order
+const rank = id => (id === 'brain' ? -1 : LATE.indexOf(id) + 1);
+const order = Object.keys(LEVELS.levels).sort((a, b) => rank(a) - rank(b));
 for (const [id, e] of order.map(k => [k, LEVELS.levels[k]])) register({ ...e.place, id, pkg: { dir: e.dir, hash: e.hash } });
 
 // a named point of a packaged level (e.g. 'ca1Anchor' of the hippocampus), for the places that hang something on it

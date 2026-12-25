@@ -8,7 +8,7 @@ import { smooth } from '../kit/membrane.js';
 import { tubeGeometry, smoothPoints, mergeGeos } from '../kit/tube.js';
 import { InstSet } from '../kit/instances.js';
 import { VIEWS, anchorFor } from './layout.js';
-import { OBLIQUE_ANCHOR } from './neuron.js';
+import { levelPoint } from '../levels/index.js';
 
 const R = 0.5;                       // shaft radius
 const SHAFT_Y = (x) => 0.18 * Math.sin(x * 0.35);
@@ -118,7 +118,7 @@ register({
     // built extent from shaft axis (-10..10 µm), passing axons (-11..11 µm, rad 2.5..2.8) and spines (~22 x 5.4 x 5.6 µm), +z extended to 1.7x zoom-out
     bounds: { min: [-12.7, -3.2, -3.3], max: [12.7, 3.2, 28] },
   },
-  anchor: anchorFor('neuron', 'dendrite', OBLIQUE_ANCHOR),
+  anchor: anchorFor('neuron', 'dendrite', levelPoint('neuron', 'obliqueAnchor')),
   fitWidth: 16,
   build,
 });
