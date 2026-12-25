@@ -25,6 +25,11 @@ export const MEMBRANE_ANCHOR = [0.02, TOP - MID, -0.02];
 // where the AMPA receptor level hangs: on one receptor in the spine membrane (the third healthy receptor, present in both variants)
 export const AMPA_ANCHOR = [-0.14, TOP - MID, -0.1];
 const VR = 0.133;                  // vesicle radius (about 40 nm)
+// the NMDA receptors in the spine membrane (x, z), for the healthy and the Alzheimer's scene
+const NMDA_XZ = { healthy: [[0.0, -0.38], [-0.04, -0.06]], ad: [[0.06, -0.42]] };
+// Where the first magnesium plug leaves its receptor, part way along the path in update() below. The plug itself passes behind the
+// receptor's own domains for a moment (no viewing side the camera can take sees it), so the label of step 7 marks this fixed spot.
+const mgSpot = ([x, z]) => [x + 0.003, TOP + 0.021, z + 0.0175];
 
 // [healthy text, Alzheimer's text]
 const TXT = {
@@ -104,7 +109,8 @@ export const synapseTimeline = {
     { id: 'fuse', t0: 2.2, t1: 3.2, title: 'A vesicle fuses',
       text: 'Calcium binds a sensor protein (synaptotagmin, not drawn) on a docked vesicle. The SNARE proteins then zip up and pull the vesicle membrane into the cell membrane, which opens like a pore.',
       ad: 'Fewer vesicles are docked and ready.',
-      highlight: ['snare', 'vesicles', 'glu'], focusOn: [HERO.fuse], labels: [{ part: 'snare', text: 'SNARE proteins zip up' }, { part: 'vesicles', text: 'vesicle merging with the membrane', side: 1, up: -1 }, { part: 'glu', text: 'glutamate (green) escaping ↓', side: -1, up: 1 }], sources: [{ cite: 'Südhof, Annual Review of Neuroscience, 2004' }] },
+      // the SNARE label is healthy only: the Alzheimer's scene has one docked vesicle, and its SNAREs are inside it as it flattens
+      highlight: ['snare', 'vesicles', 'glu'], focusOn: [HERO.fuse], labels: [{ part: 'snare', text: 'SNARE proteins zip up', layer: 'healthy' }, { part: 'vesicles', text: 'vesicle merging with the membrane', side: 1, up: -1 }, { part: 'glu', text: 'glutamate (green) escaping ↓', side: -1, up: 1 }], sources: [{ cite: 'Südhof, Annual Review of Neuroscience, 2004' }] },
     { id: 'cross', t0: 3.2, t1: 4.6, title: 'Glutamate crosses the cleft',
       text: 'Thousands of glutamate molecules spill out and spread across the 20 nm gap. In life this takes about a microsecond; here it is slowed down enormously.',
       ad: 'Less glutamate is released, and amyloid-β oligomers (red) sit in the cleft.',
@@ -122,7 +128,8 @@ export const synapseTimeline = {
     { id: 'mg-out', t0: 6.6, t1: 7.6, title: 'The magnesium block lifts',
       text: 'At rest a magnesium ion plugs each NMDA receptor, even with glutamate bound. The depolarisation (positive charge arriving in the dendritic spine) pushes the plug out of the pore.',
       ad: 'Some NMDA receptors have been pulled inside the dendritic spine.',
-      highlight: ['mg', 'nmda'], focusOn: [HERO.mg], labels: [{ part: 'mg', text: 'Mg²⁺ plug pushed out ↑' }, { part: 'nmda', text: 'NMDA receptor (was blocked)', side: 1, up: 1 }], sources: [{ cite: 'Nowak et al., Nature, 1984' }] },
+      highlight: ['mg', 'nmda'], focusOn: [HERO.mg], labels: [{ at: mgSpot(NMDA_XZ.healthy[0]), text: 'Mg²⁺ plug pushed out ↑', layer: 'healthy' }, { part: 'nmda', text: 'NMDA receptor (was blocked)', side: 1, up: 1 },
+        { at: mgSpot(NMDA_XZ.ad[0]), text: 'Mg²⁺ plug pushed out ↑', layer: 'alzheimers' }], sources: [{ cite: 'Nowak et al., Nature, 1984' }] },
     { id: 'nmda-ca', t0: 7.6, t1: 8.6, title: 'Calcium enters the dendritic spine',
       text: 'The NMDA receptor opens only when both things happen: glutamate bound and the dendritic spine depolarised. That makes it a detector for the two cells being active together.',
       ad: 'Less calcium enters.',
@@ -134,7 +141,8 @@ export const synapseTimeline = {
     { id: 'insert', t0: 9.4, t1: 10.5, title: 'New AMPA receptors are added',
       text: 'Active CaMKII triggers the endosome to deliver spare receptors into the membrane, so the next signal will be stronger (long-term potentiation, LTP). Real added receptors stay; the loop removes them so it can replay.',
       ad: 'No receptors are added, so there is no strengthening.',
-      highlight: ['endo', 'ampaNew'], focusOn: [{ at: [0.05, TOP - 0.35, -0.2], r: 0.3 }], labels: [{ part: 'endo', text: 'recycling endosome:\na store of spare receptors' }, { part: 'ampaNew', text: 'new AMPA receptor delivered ↑', side: 1, up: 1 }], sources: [{ cite: 'Malenka & Bear, Neuron, 2004', note: 'LTP and LTD: an embarrassment of riches' }] },
+      // the delivered-receptor label is healthy only: in the Alzheimer's scene none is delivered
+      highlight: ['endo', 'ampaNew'], focusOn: [{ at: [0.05, TOP - 0.35, -0.2], r: 0.3 }], labels: [{ part: 'endo', text: 'recycling endosome:\na store of spare receptors' }, { part: 'ampaNew', text: 'new AMPA receptor delivered ↑', side: 1, up: 1, layer: 'healthy' }], sources: [{ cite: 'Malenka & Bear, Neuron, 2004', note: 'LTP and LTD: an embarrassment of riches' }] },
     { id: 'uptake', t0: 10.5, t1: 11.3, title: 'The astrocyte clears glutamate',
       text: 'Ending the signal matters: left alone, glutamate would keep the receptors firing and spill over to neighbouring synapses. Transporters on the astrocyte pull it in.',
       ad: 'Amyloid-β is thought to slow glutamate uptake (uncertain; drawn the same here).',
@@ -318,7 +326,7 @@ function build(ctx) {
   root.add(ampa.mesh, ampaN.mesh);
   mkPart('ampa', 'AMPA receptors', 'ampa', [ampa.mesh], 'synapse');
   mkPart('ampaNew', 'Newly delivered AMPA receptor', 'ampaNew', [ampaN.mesh], 'synapse');
-  const nmdaXZ = ad ? [[0.06, -0.42]] : [[0.0, -0.38], [-0.04, -0.06]];
+  const nmdaXZ = ad ? NMDA_XZ.ad : NMDA_XZ.healthy;
   const nNmda = nmdaXZ.length;
   const NMDA_A = 0xb494e4, NMDA_B = 0xdcc4ff;
   const nmda = lodSet('nmda', pastel(0xffffff), nNmda + (ad ? 1 : 0));
