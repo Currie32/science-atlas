@@ -73,6 +73,21 @@ Split of the block: (a) loading and starting the script: under 1 % (the download
 - What is left of the block on the phone setting (4.4 to 4.7 s, profiled) is `places/neuronCell.js`: Nissl 41 %, mitochondria 23 %, crowd 13 %, then `ca1()` 7 % and the cell layout 4 %. All of it is `perf-3`.
 - The drawing for ever is gone: the spring rests within 1e-4 of the bounds' radius (`nav.js` `boundsSpring`). The phone's `#brain` still takes long after its first frame, because its default view starts outside the bounds and glides in, about 0.35 s a frame in software drawing (an open end, not changed here: once at rest the brain is cropped at both sides on a phone).
 
+## Step perf-3 ("Inside a neuron" made on first use; 25 Dec 2026)
+The branch point (`91cb1da`, perf-2 merged) and the step, local production builds, back to back on the same cloud machine, the middle of 3 runs; seconds from the start. The machine's speed drifted, so the phone's `#body` row gives the range of the three middle runs.
+
+| | turnable, before | turnable, step | longest block before the body is asked for |
+|---|---|---|---|
+| phone, `#body` | 10.3 to 12.2 | **7.0 to 8.0** | 3.5 to 4.6 to **0.2** |
+| phone, `#body`, nothing drawn | 8.66 | **4.18** | |
+| phone, no `#` | 12.20 | **7.95** | |
+| laptop, `#body` | 3.97 and 4.55 | **3.50 and 3.41** | 0.8 to none over 0.2 |
+| phone, `#neuronCell` (direct link) | 30.87 | 29.75 | |
+
+- Importing the places grows no cell and lays nothing out (`places/startup.test.js` counts `ca1`, `layoutCell`, the mitochondrion models, the Nissl sheets and the crowd). The label points are committed (`places/neuron.points.json`, `places/neuronCell.points.json`); `places/points.test.js` proves they equal the computed ones. The registration data of all 17 places and every package are unchanged.
+- The cost moved to the first visit. From "A whole neuron" the engine makes the data a stage at a time in idle moments (`place.prepare`, `engine/instances.js`; no stage over 0.7 s on the phone setting). Zoom after 20 s on that level: the click freezes for 2.5 to 3.2 s, before 2.4 to 3.0 s (the scene's `build()`, not changed). Zoom at once: "Loading Inside a neuron…" shows while the stages run, then the same freeze; 8.5 to 10.4 s after the click against 3 s before. What is left of that freeze goes when `neuronCell` is a package (`instant-levels.md` step 3).
+- The target "phone, can be turned under 8 s drawn" is met in two of the three middle runs (the third, on a slower spell, was 8.03 s); "under 5 s with nothing drawn" is met.
+
 ## Targets
 Phone setting, `#body`, local build, `node scripts/perf-load.mjs <url>`: first picture under 3 s (already met by the loading text; step 4 makes it a picture of the body); can be turned under **8 s drawn** (software) and **5 s with `--no-draw`** after step 2, **7 s drawn** after step 3; first drawn frame under 7 s. Laptop: under 4.5 s drawn. (Without the block, today's runs would be about 7.5 s drawn and 4 s not drawn on the phone setting; 6 s on a real phone is in reach.) No later step may make the middle time more than 10 % slower **in runs made together** (the machine's own noise is about 10 to 20 %, so a fixed limit in the full check needs a margin of 25 %, or compares with `main` on the same day).
 
