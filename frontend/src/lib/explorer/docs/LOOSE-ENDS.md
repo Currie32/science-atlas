@@ -17,7 +17,9 @@ Format: what; where; since when (date, step); what would close it. Keep each ent
 - `#brain` on a phone: the default view starts outside the brain's nav bounds (z max 38), glides in and rests with the brain cropped on both sides (24 Dec, perf-2). Closes in `plans/performance/mobile-levels.md`: bounds that hold the default view at a phone's width.
 - A bake in the main checkout deletes the old package folder that a step's worktree links to, and breaks that worktree (24 Dec, after the 6s52 merge). Until fixed: remove the dead link there and bake again. Closes when `writeLevel` (`levels/bake.js`) keeps a folder that a worktree links to, or `new-step.sh` copies.
 - "Inside a neuron", phone setting: a click right after arriving on "A whole neuron" waits 8.5 to 10 s under "Loading" (was 3 s frozen), and `build()` still freezes 2.5 to 3 s (24 Dec, perf-3). Closes with its package (`plans/performance/instant-levels.md`, step 3).
-- On a phone the "Loading ..." note lies over the first button of the Look bar (24 Dec, perf-3). Closes by placing it under the bar (`pages/BodyExplorer.jsx`).
+- First ray on arrival in a level: `kit/raycast.js` builds the tree for picking then, a block of 0.62 s for the brain on the phone setting (25 Dec, perf-4). Closes by building it during the load-ahead (`plans/performance/instant-levels.md`, step 5).
+- The first picture of the body (perf-5, 25 Dec) was seen in Chrome only: Safari 16 and Firefox 110 have the CSS it needs but were not tried, nor a real phone; a blocked `data.bin` was not tried either. Closes with one look on a phone.
+- On a phone at the nucleus the scale bar lies partly under the Layer bar (25 Dec, perf-5). Closes in `plans/performance/mobile-levels.md`.
 - Phone size: the label checker runs 1440x900 and 1100x820 only; the body's labels were not checked on a phone, and the phone rotate fix was not tried on a real one (14 Dec).
 - Two sibling steps adding the same new `sources.json` id make a duplicate key that git merges silently (24 Dec, `beer-2001`). Closes with a repeated-key check in `npm run knowledge`.
 - `fetch-references.mjs` is slow (about a minute an entry, one call per id can run side by side) and asks for an article's XML again for every entry; PMC4841054 gets a 500 after a minute (22, 24 Dec). Closes by keeping the XML per article within a run.
@@ -27,10 +29,10 @@ Format: what; where; since when (date, step); what would close it. Keep each ent
 ## Shots
 - The solid look (`SOLID=1`) is a dark orange-brown with dark patches on the face (light on small hollows of a dark colour, 6s50, 24 Dec). For reviews only. Closes with a lighter colour or softer light in `shoot-body.mjs`, or never.
 - `shoot-body.mjs` leaves a late picture blank now and then even after two retakes (24 Dec, `hand`, `kneeback`): since 6s52 a retake moves the camera and back, untested because no blank came since. Closes at the first blank that a retake repairs.
+- In "Inside a neuron" and other places without a `nearest()` of their own, a thin thing in front of the camera and off its five rays can still be cut away when the camera's target is far behind it (25 Dec, near-1; not seen in any tour step). Closes by giving that place a `nearest()` as `places/neuron.js` has.
+- The label checker fails on `mitochondrion`, Alzheimer's step 1, at 1100x820: two labels' targets are covered (25 Dec; not rerun after near-1). Closes with a small label step.
 - `grid ba` squashes the shots by about 4 % (its cells assume 1100x820, `shoot-body.mjs` gives 736x572; 24 Dec, ctx-3). Closes by taking the cell's shape from the shot (`scripts/compare-references.mjs`).
 
-- **"A whole neuron", tour step 2: spines float in the air** where the nearest dendrite is not drawn, so three labels point at nothing (both sizes, `detail=low`; not tried on a graphics chip). The label checker fails on it, and on covered targets at 1100x820: `neuron` step 5 ("collateral"), `mitochondrion` Alzheimer's step 1 (two labels). The live version `169bc51` gives the same 12 lines at 1100x820 (25 Dec). Closes with a small neuron step; so far not in `label-known.json`, since the first is a real fault.
-- `label-known.json`'s entry for `neuronCell` step 1 no longer occurs (25 Dec). Closes by removing it.
 
 ## Tests
 - Thin margins: 6s24's hand back, 6s22's profile notch, chest breadth (0.84 of 1 cm), 6s21's gap windows, bizygomatic breadth (0.46 of 1.0 cm) (18 Dec on). Each closes when the shape has margin or the limit is argued.
