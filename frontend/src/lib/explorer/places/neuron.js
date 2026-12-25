@@ -49,7 +49,7 @@ export function computePoints() {
     hillock: r2([1.7, -11, 0]),
     ais: r2(pt(cell.axon, 30)),
     axon: r2(pt(cell.axon, 330)),
-    collateral: r2(pt(coll[1], 80)),
+    collateral: r2(pt(coll[2], 100)),   // the one that climbs alone to the right of the cell, clear of the page's controls
   };
   const bouton = (() => { const bt = cell.boutonsAt.find(q => q.branch === coll[0].id && q.s > 90) || cell.boutonsAt[0]; return r2(pt(cell.branches[bt.branch], bt.s)); })();
   // spines beside the designated oblique branch, facing the viewer: one mushroom, one thin

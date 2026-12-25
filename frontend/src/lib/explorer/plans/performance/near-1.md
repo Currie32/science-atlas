@@ -14,7 +14,7 @@ The near plane of the camera lies behind the branch. `engine/freecam.js` `probe`
 3. `updateSpineLod` refills the spines when the near plane changes, not only when the camera moves (it leaves out spines in front of the near plane).
 
 ## Files it may touch
-`nav.js`, `nav.test.js`, `engine/camera.js`, `kit/neuronMesh.js`, a test beside it, `places/neuron.js`, `scripts/label-known.json` (the outdated `neuronCell` entry), this plan.
+`nav.js`, `nav.test.js`, `engine/camera.js`, `kit/neuronMesh.js`, a test beside it, `places/neuron.js`, `places/neuron.points.json` (the "collateral" label of step 5 sat under the page's controls at 1100x820: it now names the collateral that climbs to the right of the cell), `scripts/label-known.json` (the outdated `neuronCell` entry), this plan.
 
 ## Acceptance
 - Step 2 of `neuron` shows the branch with its spines, in both looks; its three labels pass the label checker.
