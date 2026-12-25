@@ -207,7 +207,7 @@ export default function BodyExplorer() {
         )}
       </div>
       {(startName || (st && st.loading)) && (
-        <div className="bx-card" style={{ position: 'absolute', left: 12, top: 92, padding: '0.25rem 0.7rem', fontSize: '0.8rem', color: 'var(--color-text-muted)', zIndex: 3 }} role="status">
+        <div className="bx-card" style={{ position: 'absolute', left: 12, top: 92, padding: '0.25rem 0.7rem', fontSize: '0.8rem', color: 'var(--color-text-muted)', zIndex: 4 /* over the Look bar, which lies on it on a phone */ }} role="status">
           Loading {startName || st.loadingName}…
         </div>
       )}
