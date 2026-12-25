@@ -12,6 +12,8 @@ import { HEADER_H, ROOT_MIN_H, NARROW_MAX, PANEL_SPACE, STAGE_BG } from '../src/
 const FRONTEND = resolve(fileURLToPath(import.meta.url), '../..');
 const IMAGE = 'src/assets/first-body.webp', DATA = 'src/assets/first-body.json';
 
+// The canvas waits at opacity .01, not 0: a canvas that is not shown at all is not held back by the screen, so the engine's frames pile up on
+// the GPU and land as one long block when the fade starts (seen on the phone setting: a 1.7 s block after the body seemed ready).
 // The box of the stage, and the picture in it. The engine's default view is scaled by the stage's size only: one centimetre at the target is
 // min(stage height / visibleCm, stage width / fitWidthCm) pixels (labels.js defaultPose), and the view's middle is the stage's middle.
 export function pictureCss({ box, view }) {
@@ -24,7 +26,7 @@ html.bx-first-on #bx-first{display:block}
 @media (max-width:${NARROW_MAX}px){#bx-first .bx-first-stage{right:0}}
 #bx-first img{position:absolute;--cm:min(calc(100cqh / ${n(view.visibleCm)}),calc(100cqw / ${n(view.fitWidthCm)}));left:calc(50cqw + var(--cm) * ${n(box.x)});top:calc(50cqh - var(--cm) * ${n(box.y)});width:calc(var(--cm) * ${n(box.width)});height:calc(var(--cm) * ${n(box.height)});max-width:none}
 html.bx-first-on .bx-root{background:transparent}
-html.bx-first-on .bx-canvas{opacity:0}
+html.bx-first-on .bx-canvas{opacity:.01}
 html.bx-first-on.bx-first-go .bx-canvas{opacity:1;transition:opacity .2s linear}`;
 }
 
