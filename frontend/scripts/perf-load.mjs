@@ -6,7 +6,8 @@
 // block (needs source maps: `npx vite build --sourcemap`; without them the names are the minified ones). --no-draw replaces the WebGL draw
 // calls with nothing (shaders still compile and textures still upload): the difference from a normal run is the software renderer's drawing,
 // which a real phone's graphics chip does not pay.
-// The times are from the start of the navigation: first picture (first contentful paint); script (the explorer's script loaded); asked (the
+// The times are from the start of the navigation: first picture (first contentful paint); body picture (the still picture of the body that
+// index.html shows, painted; "-" where the page has none); script (the explorer's script loaded); asked (the
 // package's manifest asked for); package (data.bin loaded); frame (the second animation frame after the engine exists: the first drawn one);
 // turnable (the first moment after that frame with no block over 200 ms for 1 s, the engine answering; "-" when no such second comes
 // within 60 s of the frame). The page is opened with ?still (no ambient motion).
@@ -192,7 +193,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 // runs before any script of the page: long blocks, and the frame after the engine appears
 const INJECT = `(() => {
-  window.__perf = { blocks: [], frame: null };
+  window.__perf = { blocks: [], frame: null, picture: null };
+  new PerformanceObserver(l => { for (const e of l.getEntries()) if (e.identifier === 'bx-first' && window.__perf.picture === null) window.__perf.picture = e.renderTime || e.loadTime; }).observe({ type: 'element', buffered: true });
   new PerformanceObserver(l => { for (const e of l.getEntries()) window.__perf.blocks.push([e.startTime, e.duration]); }).observe({ type: 'longtask', buffered: true });
   let engine;
   Object.defineProperty(window, '__explorer', { configurable: true, get: () => engine, set: v => { engine = v; requestAnimationFrame(() => requestAnimationFrame(() => { if (window.__perf.frame === null) window.__perf.frame = performance.now(); })); } });
@@ -294,7 +296,7 @@ async function oneRun(o, shot) {
     const blocks = perf.blocks.filter(b => b[1] > BLOCK_MS);
     const run = {
       url,
-      times: { firstPicture: fcp, script: script ? ms(script.end) : null, asked: manifest ? ms(manifest.start) : null, package: data ? ms(data.end) : null, frame: perf.frame, turnable: quietFrom(perf.frame, blocks, now) },
+      times: { firstPicture: fcp, bodyPicture: perf.picture, script: script ? ms(script.end) : null, asked: manifest ? ms(manifest.start) : null, package: data ? ms(data.end) : null, frame: perf.frame, turnable: quietFrom(perf.frame, blocks, now) },
       blocks,
       bytes: { total: list.reduce((s, r) => s + r.bytes, 0), files: list.map(r => ({ path: new URL(r.url).pathname, bytes: r.bytes, start: ms(r.start), end: ms(r.end) })).sort((a, b) => b.bytes - a.bytes) },
       drawing: await c.ev('window.__explorer.info().why'), // what keeps the engine drawing when the watching ends
@@ -353,7 +355,7 @@ async function main() {
   const mid = middleBy(runs, r => r.times.turnable ?? Infinity);
   const t = mid.times;
   console.log(`perf-load ${mid.url} ${o.profile}${o.noDraw ? ' (nothing drawn)' : ''}${o.cpu ? ' (profiled)' : ''}: middle of ${runs.length} run(s)`);
-  console.log(`  first picture ${secs(t.firstPicture)} | script ${secs(t.script)} | asked ${secs(t.asked)} | package ${secs(t.package)} | first frame ${secs(t.frame)} | turnable ${secs(t.turnable)}`);
+  console.log(`  first picture ${secs(t.firstPicture)} | body picture ${secs(t.bodyPicture)} | script ${secs(t.script)} | asked ${secs(t.asked)} | package ${secs(t.package)} | first frame ${secs(t.frame)} | turnable ${secs(t.turnable)}`);
   const shown = mid.blocks.slice(0, 8), rest = mid.blocks.slice(8);
   console.log(`  blocks over ${BLOCK_MS} ms (start +length): ${shown.map(b => `${secs(b[0])} +${secs(b[1])}`).join(', ') || 'none'}${rest.length ? `, and ${rest.length} more (${secs(rest.reduce((n, b) => n + b[1], 0))} in all)` : ''}`);
   console.log(`  bytes ${kB(mid.bytes.total)}: ${mid.bytes.files.slice(0, 10).map(f => `${fileName(f.path)} ${kB(f.bytes)}`).join(', ')}`);

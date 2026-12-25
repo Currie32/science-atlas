@@ -20,6 +20,7 @@ The owner (15 Dec 2026, chat): "Update the plan and handoff to continue trying t
 - One skin mesh: body steps that change `kit/body/` or `levels/body/skin.js` run one at a time.
 - **The skin stays see-through** (owner, 15 Dec: "Keep the skin see through"), with the brain and cord visible inside. Steps may tune its tone, rim and the light so the body's form reads better, but never make it solid or hide what is inside. The body's shape must read through form, silhouette and shading, not by an opaque skin.
 - **Run the skin scan before and after** (6s31; `docs/CHECKS.md`, "The skin scan"): `npm run heavy -- node scripts/scan-skin.mjs --name=<step>` scores the whole skin (facets, creases, sharp mesh edges, flipped triangles, two layers close together) by region; the committed baseline is the scan of `main`. A review starts from the heat shots (`HEAT=... SOLID=1 shoot-body.mjs`: grey where nothing is wrong, yellow and red where the scan found a spot, blue inside the allow-list of real sharp places), then looks at what the scan did not see.
+- **A body step makes the first picture again** (perf-5): `npx -y node@22 scripts/make-first-picture.mjs` and commit `src/assets/first-body.*` (`docs/CHECKS.md`, section 12).
 - Package size: body data under 400 KB; skin triangles under the test's limit (raise the limit only with a reason in the plan).
 
 ## Known faults (what is still wrong; each review rewrites this list, see step 2)

@@ -1,9 +1,12 @@
 import { lazy, Suspense } from 'react';
+import { hideFirstPicture } from './lib/explorer/firstPicture';
+import { HEADER_H } from './lib/explorer/pageLayout';
 
-const BodyExplorer = lazy(() => import('./pages/BodyExplorer'));
+// (a script that does not load leaves a blank page: the still picture of the body must not stay on it)
+const BodyExplorer = lazy(() => import('./pages/BodyExplorer').catch(e => { hideFirstPicture(); throw e; }));
 
 const HEADER_STYLE = {
-  height: 48,
+  height: HEADER_H,
   display: 'flex',
   alignItems: 'center',
   gap: 16,

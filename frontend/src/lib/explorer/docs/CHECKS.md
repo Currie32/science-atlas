@@ -243,6 +243,10 @@ gtimeout 1500 npx -y node@22 scripts/check-places-load.mjs <baseUrl> [--only=a,b
 `<baseUrl>` is the live site or a local build: `npx vite build --sourcemap` (needed for the names `--cpu` prints), then `npx vite preview --port <port> --strictPort --host 127.0.0.1`. The full data is in `<checks>/perf-load/`.
 The machine's speed changes (the same block took 9.5 to 16 s in one day): compare runs made together. The table and targets are in [plans/performance/first-load.md](../plans/performance/first-load.md).
 
+## 12. The first picture of the body (step perf-5)
+
+`index.html` shows a still picture of the body before any script has run (`src/assets/first-body.webp`, with its box in body cm in `first-body.json`; `scripts/first-picture-plugin.mjs` puts it in the page, the live view fades in over it). **After a step that changes how `#body` looks**, make it again, from `frontend/`: `npx -y node@22 scripts/make-first-picture.mjs` (bakes, starts its own dev server, about a minute; takes the lock itself), then commit both files. `levels/body/firstPicture.test.js` fails until you do: it compares what the picture was made from (the body package's hash, the default view, `levels/body/runtime.js`, the background) with the code.
+
 ## Gotchas
 
 - **Node 22.** The headless scripts need Node 22 (global `WebSocket`). The shell's Node may be older (20 here). Run them as `npx -y node@22 scripts/<name>.mjs`. `vite-node`, vitest, eslint, bake and build run on the default Node.
