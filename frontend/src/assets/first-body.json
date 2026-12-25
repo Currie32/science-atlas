@@ -1,0 +1,36 @@
+{
+ "note": "the first picture of the body; made by scripts/make-first-picture.mjs, do not edit",
+ "image": {
+  "width": 327,
+  "height": 1542,
+  "bytes": 38532
+ },
+ "box": {
+  "x": -22.02,
+  "y": 88.549,
+  "width": 38.301,
+  "height": 180.611
+ },
+ "view": {
+  "visibleCm": 204.974,
+  "fitWidthCm": 90
+ },
+ "source": {
+  "bodyHash": "ebd7101950",
+  "camera": {
+   "pos": [
+    -93.4,
+    97.3,
+    311.2
+   ],
+   "target": [
+    0,
+    88,
+    0
+   ]
+  },
+  "fitWidth": 90,
+  "background": "linear-gradient(#f4f1ec,#d8d2c8)",
+  "runtime": "006c27d41e"
+ }
+}

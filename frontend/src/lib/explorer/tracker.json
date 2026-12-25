@@ -84,7 +84,7 @@
       "title": "The body is there at once",
       "plan": "plans/performance/perf-5-first-picture.md",
       "summary": "A still picture of the body, in the same place, shows as soon as the page opens; the live 3D body takes over when it is ready, with no jump.",
-      "step": "building",
+      "step": "merged",
       "activity": "An explorer-step agent is building it in its own worktree.",
       "updated": "25 Dec 2026"
     }
