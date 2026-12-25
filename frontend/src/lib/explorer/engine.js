@@ -362,10 +362,24 @@ export function createEngine(container, opts = {}) {
     pr = next; renderer.setPixelRatio(pr); renderer.setSize(c.size.w, c.size.h, false);
     qHoldUntil = now + 3000;
   }
+  // opts.onFirstFrame: called once, when the first frame has been drawn and the GPU has done it (a fence at the end of its queue): a page
+  // on a slow machine must not take the frame for drawn while the GPU is still at work (the still picture of the body would go too early)
+  let fence = null, told = !opts.onFirstFrame;
+  function fenceFirstFrame() {
+    const gl = renderer.getContext();
+    fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush();
+  }
+  function watchFirstFrame() {
+    if (told || !fence) return;
+    const gl = renderer.getContext();
+    if (!gl.isContextLost() && gl.getSyncParameter(fence, gl.SYNC_STATUS) !== gl.SIGNALED) return;
+    gl.deleteSync(fence); fence = null; told = true; opts.onFirstFrame();
+  }
   let lastFps = 0, activeWhy = '', busyMs = 0, busyFrames = 0, lastRendered = 0, framesDrawn = 0, framesAt = performance.now(), drawFps = 0;
   function loop(now) {
     raf = requestAnimationFrame(loop);
     if (!running) { last = now; return; }
+    watchFirstFrame();
     const dtRaw = Math.max(0, Math.min((now - lastCd) / 1000, 0.1)); lastCd = now;
     c.cooldown = Math.max(0, c.cooldown - dtRaw);
     if (c.hold > 0) { c.hold -= dtRaw; if (c.hold <= 0 && !c.tr) c.nextInQueue(); }
@@ -407,6 +421,7 @@ export function createEngine(container, opts = {}) {
       c.scaleFor(place(), camera);
     }
     renderFrame(now);
+    if (!told && !fence) fenceFirstFrame();
     if (busy) tuneQuality(now); else qLast = 0;   // frames limited to AMBIENT_FPS must not read as a slow machine
     if (c.dirty) emit(false);
     busyMs += performance.now() - t0; busyFrames++; framesDrawn++;

@@ -117,3 +117,15 @@ Phone setting, `#body`, local build, `node scripts/perf-load.mjs <url>`: first p
 ## Rules
 - The body looks the same when it has loaded (shots before and after).
 - The label and live checks of every place still pass: loading late must not break a direct link to any level.
+
+## Step perf-5 (the body is there at once; 25 Dec 2026)
+A still picture of the body (our own render, `src/assets/first-body.webp`, 37.6 KB, 327x1542) is in `index.html` from the start and the live view fades in over it when its first frame is drawn (`docs/CHECKS.md`, section 12). `main` (`fe15fed4`) and the step, local production builds, the same hour on the same cloud machine, the middle of 3 runs; seconds from the start.
+
+| | body on screen, `main` | body on screen, step | turnable, `main` | turnable, step |
+|---|---|---|---|---|
+| phone, `#body` | 6.84 | **0.65** (with the first paint) | 8.73 | **7.98** |
+| laptop, `#body` | 4.00 | **0.46** (with the first paint) | 4.16 | **4.02** |
+
+- ("Body on screen" for `main` is its first drawn frame.) Two more pairs in another hour: phone turnable 7.30 and 7.42 against `main`'s 7.01 and 7.57. The page is 39 kB bigger (1,091 kB).
+- The canvas waits at opacity .01, not 0: a canvas that is not shown at all is not held back by the screen, so the engine's frames piled up on the GPU and landed as one block of about 1.7 s after the body seemed ready (and `perf-load` then reported a turnable time about 2.5 s too early). The picture goes on `transitionend`, not after a time: on the phone setting a timer took it away before the fade had started, and the body flashed.
+- Picture and live view lie within 1.5 device pixels (under 1 CSS px) at head, hand and toes at 1440x900, 1100x820, 820x1180, 412x915 and 915x412.

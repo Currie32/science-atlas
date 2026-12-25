@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createEngine, START_PLACE } from '../lib/explorer/engine';
 import * as registry from '../lib/explorer/registry';
 import { loadLevel, isReady } from '../lib/explorer/levels/loader';
+import { hideFirstPicture } from '../lib/explorer/firstPicture';
+import { HEADER_H, ROOT_MIN_H, NARROW_MAX, PANEL_SPACE, STAGE_BG } from '../lib/explorer/pageLayout';
 import Breadcrumb from '../components/explorer/Breadcrumb';
 import PlacesMap from '../components/explorer/PlacesMap';
 import ScaleBar from '../components/explorer/ScaleBar';
@@ -20,11 +22,12 @@ import { modelsForStep } from '../knowledge';
 import { splitStepId } from '../knowledge/steps.js';
 
 const CSS = `
-.bx-root{position:relative;width:100%;height:calc(100dvh - 48px);min-height:460px;overflow:hidden;background:linear-gradient(#f4f1ec,#d8d2c8);font-family:var(--font-body);color:var(--color-text);}
-.bx-stage{position:absolute;top:0;bottom:var(--dock,0px);left:0;right:min(364px,calc(38vw + 24px));}
+.bx-root{position:relative;width:100%;height:calc(100dvh - ${HEADER_H}px);min-height:${ROOT_MIN_H}px;overflow:hidden;background:${STAGE_BG};font-family:var(--font-body);color:var(--color-text);}
+.bx-stage{position:absolute;top:0;bottom:var(--dock,0px);left:0;right:${PANEL_SPACE};}
 .bx-dock{position:absolute;left:12px;bottom:12px;right:min(364px,calc(38vw + 24px));z-index:3;display:flex;flex-direction:column;gap:8px;pointer-events:none;}
 .bx-dock > *{pointer-events:auto;}
 .bx-canvas{position:absolute;inset:0;}
+.bx-loading{position:absolute;left:12px;top:92px;padding:0.25rem 0.7rem;font-size:0.8rem;color:var(--color-text-muted);z-index:4;}   /* over the Look bar */
 .bx-card{background:rgba(255,255,255,0.92);border:1px solid var(--color-border);border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,0.08);backdrop-filter:blur(4px);}
 .bx-crumbs{position:absolute;left:12px;top:12px;padding:0.4rem 0.7rem;font-size:0.85rem;max-width:calc(100% - 200px);z-index:3;}
 .bx-link{background:none;border:none;padding:0;font:inherit;color:var(--color-accent);cursor:pointer;}
@@ -69,8 +72,8 @@ const CSS = `
 @media (max-width:1250px) and (min-width:701px){
   .bx-layers{left:12px;transform:none;top:52px;}
 }
-@media (max-width:700px){
-  .bx-root{height:calc(100dvh - 48px);}
+@media (max-width:${NARROW_MAX}px){
+  .bx-root{height:calc(100dvh - ${HEADER_H}px);}
   .bx-stage{right:0;bottom:0;}
   .bx-dock{left:8px;right:8px;bottom:calc(46px + 8px);}
   .bx-dock.sheetopen{bottom:calc(44% + 8px);}
@@ -120,12 +123,25 @@ export default function BodyExplorer() {
     const [hashStart, ...hashRest] = (window.location.hash || '').replace('#', '').split('&');
     const hashTour = Number((hashRest.find(x => x.startsWith('tour=')) || '').slice(5)) || 0;
     const start = registry.get(hashStart) ? hashStart : START_PLACE;
-    let eng = null, off = null, onHash = null, cancelled = false, retry = null;
+    let eng = null, off = null, onHash = null, cancelled = false, retry = null, drawn = 0;
+    if (start !== START_PLACE || hashTour > 0) hideFirstPicture();
+    // once there is a camera, a press, the wheel or a key may move it: the still picture no longer lies where the body is
+    const moved = () => hideFirstPicture();
+    const el = holder.current;
+    const listen = on => {
+      for (const t of ['pointerdown', 'wheel']) el[on](t, moved, { passive: true });
+      window[on]('keydown', moved);
+    };
     const launch = () => {
       try {
         const sp = new URLSearchParams(window.location.search);
-        eng = createEngine(holder.current, { start, nav: sp.get('nav'), paused: sp.has('still') });   // ?still: the ambient clock stands still (deterministic pictures)
+        // ?still: the ambient clock stands still (deterministic pictures). onFirstFrame: the live view is drawn, so in the next frame it is on the
+        // screen: the still picture of the body (index.html) gives way, and the "Loading" note goes (the body can be turned)
+        const onFirstFrame = () => { drawn = requestAnimationFrame(() => { setStartName(null); hideFirstPicture({ fade: true }); }); };
+        eng = createEngine(holder.current, { start, nav: sp.get('nav'), paused: sp.has('still'), onFirstFrame });
       } catch (e) {
+        hideFirstPicture();
+        setStartName(null);
         // The browser refused a 3D context (too many open, or the GPU was reset). Retry on our own a few
         // times, a little later each time, before asking the reader to do anything.
         setError(e.message || 'Could not start 3D graphics.');
@@ -133,23 +149,25 @@ export default function BodyExplorer() {
         return;
       }
       setError(null);
-      setStartName(null);
       window.__explorer = eng;
       if (hashTour > 0) eng.startTour(hashTour - 1, { play: false });
       setApi(eng);
-      off = eng.onState(s => setSt(s));
+      off = eng.onState(s => { setSt(s); if (s.placeId !== START_PLACE || s.transitioning || s.mode === 'tour') hideFirstPicture(); });
       onHash = () => { const h = window.location.hash.replace('#', '').split('&')[0]; if (h && h !== eng.getState().placeId) eng.goTo(h); };
       window.addEventListener('hashchange', onHash);
+      listen('addEventListener');
     };
     if (isReady(start)) launch();
     else {
       // a packaged level (levels/loader.js): fetch and decode it before the engine starts
       setStartName(registry.get(start).name);   // eslint-disable-line react-hooks/set-state-in-effect
-      loadLevel(start).then(() => { if (!cancelled) launch(); }, e => { if (!cancelled) { setStartName(null); setLoadError(e.message || 'Could not load this level.'); } });
+      loadLevel(start).then(() => { if (!cancelled) launch(); }, e => { if (!cancelled) { hideFirstPicture(); setStartName(null); setLoadError(e.message || 'Could not load this level.'); } });
     }
     return () => {
       cancelled = true;
       clearTimeout(retry);
+      cancelAnimationFrame(drawn);
+      listen('removeEventListener');
       if (off) off();
       if (onHash) window.removeEventListener('hashchange', onHash);
       if (eng) {
@@ -194,6 +212,15 @@ export default function BodyExplorer() {
   // the 3D view narrows when the panel opens or closes: re-frame the current step for the new width
   useEffect(() => { if (!api) return undefined; const id = setTimeout(() => api.setFocus(api.getState().focus), 450); return () => clearTimeout(id); }, [howOpen, api]);
 
+  // On a phone the Look bar is where the "Loading ..." note would be (the bar wraps to more rows): put the note under it
+  const note = useRef(null);
+  useLayoutEffect(() => {
+    const n = note.current;
+    if (!n) return;
+    const bar = root.current.querySelector('.bx-layers');
+    n.style.top = bar && window.matchMedia(`(max-width:${NARROW_MAX}px)`).matches ? `${bar.offsetTop + bar.offsetHeight + 6}px` : '';
+  });
+
   return (
     <div className={`bx-root${howOpen ? ' how' : ''}`} ref={root} role="application" aria-label="Body Explorer: a zoomable 3D body">
       <style>{CSS}</style>
@@ -207,7 +234,7 @@ export default function BodyExplorer() {
         )}
       </div>
       {(startName || (st && st.loading)) && (
-        <div className="bx-card" style={{ position: 'absolute', left: 12, top: 92, padding: '0.25rem 0.7rem', fontSize: '0.8rem', color: 'var(--color-text-muted)', zIndex: 4 /* over the Look bar, which lies on it on a phone */ }} role="status">
+        <div className="bx-card bx-loading" ref={note} role="status">
           Loading {startName || st.loadingName}…
         </div>
       )}
