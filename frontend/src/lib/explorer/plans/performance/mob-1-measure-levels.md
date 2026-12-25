@@ -8,7 +8,7 @@ One table of all 17 levels at the phone setting, ranked worst first, with the li
 ## Numbers checked (25 December 2026)
 - `scripts/perf-load.mjs --profile=phone` (412x915 at 2 pixels a point, processor slowed 4 times, 9 Mbit/s) opens any level with `--place=<id>` and gives first frame, time to turnable, blocks over 0.2 s and bytes. It has no triangles, draw calls, memory or frame time yet. `--no-draw` takes the software renderer's drawing away, which a real phone does not pay.
 - The engine's hooks: `window.__explorer.info()`, `.detail()`, `.setCamera()`, `.getState()`. `engine/detail.js` gives everyone 3,000,000 triangles and 300 draw calls; `?detail=low` gives 400,000 and 100.
-- Seven levels take under 0.3 s each to build in Node (`membrane` 148 ms, `ampa` 35, `dendrite` 7, `actionPotential` 170, `synapse` 277); the two heavy ones, `neuron` and `neuronCell`, are being changed on another branch (`cd-perf-6`), so mark them "measured before perf-6".
+- Five levels take under 0.3 s each to build in Node (`membrane` 148 ms, `ampa` 35, `dendrite` 7, `actionPotential` 170, `synapse` 277); the two heavy ones, `neuron` and `neuronCell`, are being changed on another branch (`cd-perf-6`), so mark them "measured before perf-6".
 - The cloud has no graphics chip: frame times only rank the levels. Triangles, draw calls, shaded pixels, texture and buffer sizes and the blocks with `--no-draw` say more about a phone.
 
 ## What to build
