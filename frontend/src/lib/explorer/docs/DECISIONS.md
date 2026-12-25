@@ -222,3 +222,8 @@ Short dated entries, newest first within each group. Each has the decision, why,
 ### 2026-12-28: a more realistic hippocampus is second in the plan
 - **Decision.** The owner: "Also add to the plan to make the hippocampus more relastic.. priority 2". It is second in the queue, after `mitral-valve` and before `mobile-levels`. The owner named no fault; the ones in the queue item come from the CA1 tissue plan (25 December) and `plans/PLAN-complete-detail.md` (5.9).
 - **Where.** `tracker.json` queue `hippo-real`; no plan file yet. The CA1 tissue plan, whose first step corrects the slice's layers, is not on `main`: it is on the branch `claude/exciting-lamport-dlabc7`.
+
+### 2026-12-25: a block of CA1 tissue replaces "CA1 neurons"
+- **Decision.** The owner: "Do you think there should be another level between the hippocampus and CA1 neurons? It feels like quite the jump from part of the brain to a cell". The answer was to replace the level, not add one, because "CA1 neurons" is smaller than the whole neuron below it. The owner: "yes, write the plan and add it to the roadmap", after the phone work.
+- **Realism, decided from the data.** Human CA1's cell-body layer is about 1.1 mm thick in two direct measurements (Montero-Crespo 2020; Mertens 2024), not the 0.29 mm drawn, and the whole neuron has a rat's size. Both become human.
+- **Where.** `plans/PLAN-ca1-tissue.md`; `tracker.json` queue `ca1-tissue`.
