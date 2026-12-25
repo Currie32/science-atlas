@@ -89,9 +89,16 @@ export function createCamera(c) {
   function setCamera(pos, target) { setCam(V3(pos), V3(target)); c.userMoved = true; c.manual = true; c.dirty = true; }
   function fitAspect() { return c.isSide() ? c.size.w / 2 / c.size.h : c.size.w / c.size.h; }
 
+  // how close the nearest thing is, for the near plane. The probe's rays (freecam.js) miss thin branches; a place with an exact nav.distance needs no more.
+  function nearestSurface(cam) {
+    const p = c.place(), d = controls.info.dNear;
+    if (p.nav && p.nav.distance) return d;
+    const inst = c.current && !c.tr ? c.mainInstance() : null, own = inst && inst.built.nearest;
+    return NAV.nearestOf(d, cam.position.distanceTo(controls.target), own ? own(cam.position) : null);
+  }
   function updateCameraPlanes(cam, dist) {
     if (free && dist === undefined) {   // no orbit target when flying: near follows the nearest surface
-      const b = controls.bounds(), pl = NAV.clipPlanes(controls.info.dNear, cam.position.distanceTo(b.center), b.radius);
+      const b = controls.bounds(), pl = NAV.clipPlanes(nearestSurface(cam), cam.position.distanceTo(b.center), b.radius);
       cam.near = pl.near; cam.far = pl.far; cam.updateProjectionMatrix();
       return;
     }

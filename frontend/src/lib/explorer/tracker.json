@@ -75,7 +75,7 @@
       "title": "Thin branches near the camera are drawn",
       "plan": "plans/performance/near-1.md",
       "summary": "In A whole neuron, step 2, the spines seemed to float: the camera cut away the thin branch they sit on. The branch is there again.",
-      "step": "building",
+      "step": "merged",
       "activity": "An explorer-step agent is building it in its own worktree.",
       "updated": "25 Dec 2026"
     },

@@ -209,6 +209,13 @@ export function flySpeed(dNear, boundsR, shift = false) {
 // near follows the nearest surface (there is no orbit target when flying); far reaches the far side of the place's bounds, and never
 // more than `MAX_RATIO` times near, so the depth buffer keeps its precision when the camera is very close to something.
 export const MAX_RATIO = 3e5;
+// The distance the near plane goes by: the smallest of what is known about how close things are. The camera's few rays miss a thin branch
+// altogether, so the distance to the camera's target and the place's own answer count too. Unknown ones (null, NaN, not above 0) are left out.
+export function nearestOf(...dists) {
+  let best = Infinity;
+  for (const d of dists) if (d > 0 && d < best) best = d;
+  return best;
+}
 export function clipPlanes(dNear, distToCentre, boundsR) {
   const near = Math.max(dNear * 0.05, 1e-30);
   let far = distToCentre + boundsR * 1.5 + 60;
