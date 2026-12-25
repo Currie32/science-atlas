@@ -105,7 +105,7 @@ function build(ctx) {
 
 register({
   id: 'dendrite', name: 'Dendrite', parent: 'neuron',
-  text: 'About 10 micrometres of dendrite with about 30 dendritic spines of three kinds (a dendritic spine is a tiny bump on a dendrite where one synapse sits; nothing to do with the spinal column). Axons pass by and touch dendritic spine heads at synapses. Zoom into the marker on the mushroom dendritic spine that points straight up.',
+  text: 'About 10 micrometres of dendrite with about 30 dendritic spines of three kinds (a dendritic spine is a tiny bump on a dendrite where one synapse sits; nothing to do with the spinal column). Axons pass by and touch dendritic spine heads at synapses. The mushroom dendritic spine that points straight up is the one to zoom into: press “Synapse ›”.',
   what: 'about 10 µm of dendrite (the thick lilac shaft) covered in tiny bumps called dendritic spines, where signals arrive (nothing to do with the spinal column). Thin axons (blue-purple) from other neurons pass along it and touch dendritic spine heads at synapses.',
   legend: { title: 'Colours', items: [['#d495c4', 'dendrite shaft'], ['#e3a2cf', 'dendritic spines'], ['#b8a0dc', 'passing axons'], ['#c9b2ea', 'presynaptic boutons (axon terminals)']] },
   labels: [

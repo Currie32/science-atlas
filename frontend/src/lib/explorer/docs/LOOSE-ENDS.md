@@ -32,7 +32,7 @@ Format: what; where; since when (date, step); what would close it. Keep each ent
 - `shoot-body.mjs` leaves a late picture blank now and then even after two retakes (24 Dec, `hand`, `kneeback`): since 6s52 a retake moves the camera and back, untested because no blank came since. Closes at the first blank that a retake repairs.
 - In "Inside a neuron" and other places without a `nearest()` of their own, a thin thing in front of the camera and off its five rays can still be cut away when the camera's target is far behind it (25 Dec, near-1; not seen in any tour step). Closes by giving that place a `nearest()` as `places/neuron.js` has.
 - The label checker fails on `mitochondrion`, Alzheimer's step 1, at 1100x820: two labels' targets are covered (25 Dec; not rerun after near-1). Closes with a small label step.
-- The label checker fails on `synapse` (25 Dec): at 1440x900 seven problems (steps 3, 7, 8, 10; boxes that disappear while the step plays, targets not in view), the same seven on the live version before this run; at 1100x820 the calcium label of step 8 and "SNARE proteins zip up" at t 2.7. Known entries cover 1100x820 only. Closes with a small synapse label step.
+- Brain, first view, 1100x820, explore mode: the temporal lobe's label covers most of the "Hippocampus ›" button (a click on it still works), and "All places" covers the start of the frontal lobe's label (25 Dec, seen at glow-1, older than it). The label checker walks tours only. Closes when the labels of explore mode keep clear of the child buttons.
 - `grid ba` squashes the shots by about 4 % (its cells assume 1100x820, `shoot-body.mjs` gives 736x572; 24 Dec, ctx-3). Closes by taking the cell's shape from the shot (`scripts/compare-references.mjs`).
 
 

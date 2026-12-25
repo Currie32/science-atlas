@@ -30,7 +30,7 @@ Only what is wrong now. Causes, old numbers and the full 24 Dec list are in [rea
 - **Feet, ankles:** faint facets on the heel's back (`heelclose`); ankle a little thick; no extensor tendons; toe clefts very regular; the far foot's forefoot a wedge from behind.
 - **Back of the head:** a short, fairly straight run from occiput to nape (`occiput`, `headsider`); cerebellum less tall than the atlas's.
 - **Head:** forehead leans too much, 0.3 to 0.6 cm in front of the MRI scalp at y 164 to 168; temples' sides near vertical; head a little large over a thin neck (ratio about 1.3, ANSUR 1.22).
-- **Brain:** the child place's glow washes out the folds from the default distance (`defaultview`, `side`, `headtop`); gyri even and worm-like, central sulcus not standing out; one flat colour, no vessels or pia; medial face a flat cut; folia very regular.
+- **Brain:** gyri even and worm-like, central sulcus not standing out; one flat colour, no vessels or pia; medial face a flat cut; folia very regular.
 - **Eyes:** see-through look: dark brown balls behind the lids, an even tube round the opening, keyhole-like inner corner (`eyeclose3q`, `nostrilside`, `face3q`); iris pale and flat; brows smooth bands with no hair.
 - **Nose:** two soft columns from the wings to the lip; nostrils shallow hollows; nasolabial angle 104.5 (wen-2015 100.1); mouth 5.30 cm wide (4.82).
 - **Mouth, chin, jaw:** dark band under the lower lip, no cupid's bow; lower face a little square, jaw's under edge undefined and under-chin heavy (`jaw3q`, `facebelow`).
@@ -50,6 +50,6 @@ Only what is wrong now. Causes, old numbers and the full 24 Dec list are in [rea
 (Newest first. Each entry: date, run, the shots folder, the ranked faults, the steps made from them.)
 
 ### 24 Dec 2026, review 8, morning scheduled run (`main` at `14164ad`)
-Full text in [the archive](realism-loop-archive.md). Faults 1 (chest), 2 (hand) and 3 (skin colours) became 6s49, 6s51 and 6s50, merged. Fault 5 (legs as columns) became 6s52, merged. Still open: 4 (glow at the brain), 6 (eyes, see-through), 7 (face blotchy, solid), 8 (buttock fold, navel, groin line, elbow point, toes). Belly, calf, thigh, forearm, upper arm and neck grids were not opened (open them at review 9).
+Full text in [the archive](realism-loop-archive.md). Faults 1 (chest), 2 (hand) and 3 (skin colours) became 6s49, 6s51 and 6s50, merged. Fault 5 (legs as columns) became 6s52, merged. Fault 4 (glow at the brain) became `glow-1`, merged 25 Dec. Still open: 6 (eyes, see-through), 7 (face blotchy, solid), 8 (buttock fold, navel, groin line, elbow point, toes). Belly, calf, thigh, forearm, upper arm and neck grids were not opened (open them at review 9).
 
 Older reviews and superseded fault entries: [realism-loop-archive.md](realism-loop-archive.md). Keep only the newest review here; move the one before it to the archive when a new one is written.
