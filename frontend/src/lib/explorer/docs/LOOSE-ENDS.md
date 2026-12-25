@@ -30,6 +30,9 @@ Format: what; where; since when (date, step); what would close it. Keep each ent
 - `shoot-body.mjs` leaves a late picture blank now and then even after two retakes (24 Dec, `hand`, `kneeback`): since 6s52 a retake moves the camera and back, untested because no blank came since. Closes at the first blank that a retake repairs.
 - `grid ba` squashes the shots by about 4 % (its cells assume 1100x820, `shoot-body.mjs` gives 736x572; 24 Dec, ctx-3). Closes by taking the cell's shape from the shot (`scripts/compare-references.mjs`).
 
+- **"A whole neuron", tour step 2: spines float in the air** where the nearest dendrite is not drawn, so three labels point at nothing (both sizes, `detail=low`; not tried on a graphics chip). The label checker fails on it, and on covered targets at 1100x820: `neuron` step 5 ("collateral"), `mitochondrion` Alzheimer's step 1 (two labels). The live version `169bc51` gives the same 12 lines at 1100x820 (25 Dec). Closes with a small neuron step; so far not in `label-known.json`, since the first is a real fault.
+- `label-known.json`'s entry for `neuronCell` step 1 no longer occurs (25 Dec). Closes by removing it.
+
 ## Tests
 - Thin margins: 6s24's hand back, 6s22's profile notch, chest breadth (0.84 of 1 cm), 6s21's gap windows, bizygomatic breadth (0.46 of 1.0 cm) (18 Dec on). Each closes when the shape has margin or the limit is argued.
 - The fifth toe cannot curl under the fourth: the five-runs toe test caps its turn at 0.5 cm (`kit/body/foot.test.js`; 18 Dec, 6s17). Closes by relaxing that test with a reason in the toe step.

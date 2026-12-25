@@ -1,6 +1,21 @@
 {
   "done": [
     {
+      "when": "25 Dec",
+      "title": "Legs with a real outline (6s52)",
+      "d": "The legs have a real outline: the thigh swings out from the hip and tapers to the knee, the calf swells, and the leg runs in one line to a slim ankle."
+    },
+    {
+      "when": "25 Dec",
+      "title": "“Inside a neuron” is built when it is opened",
+      "d": "“Inside a neuron” is built when it is opened. With the step before it, the body can be turned after about 8 s instead of 22 on the slow-phone test, and 3.4 s instead of 6 on the laptop test."
+    },
+    {
+      "when": "25 Dec",
+      "title": "Open on the body, and place the brain without building the whole body",
+      "d": "The site opens on the body, and the brain is placed without building the whole body."
+    },
+    {
       "when": "24 Dec",
       "title": "Measure the start and find what blocks it",
       "d": "The cause of the slow start is known: the page builds places that nobody is looking at yet, two thirds of it for one point. A script times the start at a phone and a laptop setting."

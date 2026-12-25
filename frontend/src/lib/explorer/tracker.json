@@ -60,35 +60,7 @@
       "explain": "Deployed to the site and verified there."
     }
   ],
-  "now": [
-    {
-      "id": "perf-2",
-      "title": "Open on the body, and place the brain without building the whole body",
-      "plan": "plans/performance/perf-2-brain-anchor.md",
-      "summary": "Owner 24 Dec: the site opens on the body. One calculation for a single point takes about two thirds of the wait before the body is asked for. Also stops the brain drawing for ever on a narrow screen, which would drain a phone.",
-      "step": "merged",
-      "activity": "The site opens on the body, and the brain is placed without building the whole body: on the phone setting the body can be turned after 12.4 s instead of 21.8.",
-      "updated": "24 Dec 2026"
-    },
-    {
-      "id": "p6-s52",
-      "title": "Legs with a real outline (6s52)",
-      "plan": "plans/whole-body/6s52-leg-outline.md",
-      "summary": "From the front the legs are near-straight columns. The thigh will swing out from the hip and taper to the knee, the calf swell, and the leg run in one line to a slim ankle, with the measured girths kept.",
-      "step": "merged",
-      "activity": "The legs have a real outline: the thigh swings out from the hip and tapers to the knee, the calf swells, and the leg runs in one line to a slim ankle; the step above the ankle is gone. The measured girths are kept.",
-      "updated": "24 Dec 2026"
-    },
-    {
-      "id": "perf-3",
-      "title": "“Inside a neuron” is built when it is opened",
-      "plan": "plans/performance/perf-3-neuron-lazy.md",
-      "summary": "Today the page builds the inside of a neuron at every start, whatever level is shown: about a third of the wait.",
-      "step": "merged",
-      "activity": "“Inside a neuron” is built when it is opened, not at every start: on the phone setting the body can be turned after 8 s instead of 12.",
-      "updated": "25 Dec 2026"
-    }
-  ],
+  "now": [],
   "queue": [
     {
       "id": "perf-4",
