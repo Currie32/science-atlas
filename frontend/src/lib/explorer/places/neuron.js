@@ -19,7 +19,7 @@ import { attachKnowledge } from '../../../knowledge/steps.js';
 import { ca1, DS } from '../kit/pyramidal.js';
 import {
   makeShared, cellMaterial, setLookOn, dendriteGeometries, axonGeometries, somaGeometry, nucleusGeometry,
-  buildSpines, attachTubePick, spansOf, PAL, LOOKS, layerBands, cellView,
+  buildSpines, attachTubePick, spansOf, PAL, LOOKS, layerBands, cellView, nearestBranch,
 } from '../kit/neuronMesh.js';
 import { VIEWS, anchorFor } from './layout.js';
 import { NEURON_ANCHOR } from './neurons.js';
@@ -49,7 +49,7 @@ export function computePoints() {
     hillock: r2([1.7, -11, 0]),
     ais: r2(pt(cell.axon, 30)),
     axon: r2(pt(cell.axon, 330)),
-    collateral: r2(pt(coll[1], 80)),
+    collateral: r2(pt(coll[2], 100)),   // the one that climbs alone to the right of the cell, clear of the page's controls
   };
   const bouton = (() => { const bt = cell.boutonsAt.find(q => q.branch === coll[0].id && q.s > 90) || cell.boutonsAt[0]; return r2(pt(cell.branches[bt.branch], bt.s)); })();
   // spines beside the designated oblique branch, facing the viewer: one mushroom, one thin
@@ -142,7 +142,7 @@ function build() {
   }
 
   return {
-    root, parts, stats, view, setLook, getLook: () => look,
+    root, parts, stats, view, nearest: nearestBranch(cell), setLook, getLook: () => look,
     update(t, dt, state, camera) { view(camera); const scene = root.parent; if (scene && look !== 'realistic' && !(scene.background && scene.background.isColor)) setLook(look); },
     setLayer() {},
   };
