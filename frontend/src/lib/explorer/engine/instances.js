@@ -77,13 +77,21 @@ export function createInstances(c) {
   // that is not there, the move waits (the page shows "Loading ..."), then carries on exactly as it was asked. Neighbours
   // of the current place are loaded, built and compiled ahead of time while the page is idle, so a zoom is usually only
   // the animation.
+  // A place built in the page whose data is not made yet (place.prepare, see above) is made the same way when the reader moves there before
+  // the idle moments have finished it: a stage in each task, so the page shows "Loading ..." and still answers. The first place of a visit
+  // is not held back: there is nothing to show yet.
+  const makeInStages = place => new Promise((resolve, reject) => {
+    const next = () => { if (c.disposed) return; try { if (place.prepare()) resolve(); else setTimeout(next, 30); } catch (e) { reject(e); } };
+    setTimeout(next, 30);
+  });
   function whenReady(id, resume) {
-    if (isReady(id)) return true;
+    const place = registry.get(id), unmade = !!(c.current && place.prepare && !place.prepared());
+    if (isReady(id) && !unmade) return true;
     if (c.loading) return false;   // one at a time; the caller's move is dropped (checkTriggers also waits while loading)
     c.loading = id;
     const mine = c.ask;
     c.emit(true);
-    loadLevel(id).then(() => {
+    (unmade ? makeInStages(place) : loadLevel(id)).then(() => {
       if (c.disposed) return;
       c.loading = null; c.emit(true);
       if (mine === c.ask) resume();
@@ -103,8 +111,8 @@ export function createInstances(c) {
       for (const m of Array.isArray(o.material) ? o.material : [o.material]) if (m.map && m.map.isTexture) renderer.initTexture(m.map);
     });
   }
-  // A place built in the page can make its heavy data ahead of time: `place.prepare()` does one stage and says whether all is made. A
-  // stage at a time, one in each idle moment, while the reader is one level away ("Inside a neuron", plans/performance/perf-3-neuron-lazy.md).
+  // A place built in the page can make its heavy data ahead of time: `place.prepare()` does one stage and says whether all is made
+  // (`place.prepared()` says so without doing one). A stage at a time, one in each idle moment, while the reader is one level away ("Inside a neuron", plans/performance/perf-3-neuron-lazy.md).
   const prepare = (here, step) => idle(() => { if (!c.disposed && c.current.id === here && !c.tr && !step()) prepare(here, step); });
   function prefetch() {
     const here = c.current.id;

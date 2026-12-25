@@ -42,7 +42,7 @@ import { layoutCell } from '../kit/cell/layout.js';
 import { buildCell } from '../kit/cell/build.js';
 import { mat, BIG } from '../kit/cell/build/util.js';
 import { layoutHelpers } from '../kit/cell/geom.js';
-import { makeNissl as makeNissl_ } from '../kit/cell/organelles/nissl.js';
+import { makeNissl as makeNissl_, makeNisslStages } from '../kit/cell/organelles/nissl.js';
 import { makeCrowd as makeCrowd_ } from '../kit/cell/organelles/crowd.js';
 
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -168,7 +168,7 @@ function* stages() {
   yield;
   const TRANSPORT_CARGO = addTransportCargo(LAYOUT);
   // After the transport cargo above, so the sheets and the crowd see it and its microtubule as obstacles.
-  LAYOUT.er2 = makeNissl(LAYOUT);   // before the crowd, which keeps clear of these sheets and bridges
+  LAYOUT.er2 = yield* makeNisslStages(LAYOUT, SPEC, CELL, addonHelpers(LAYOUT));   // before the crowd, which keeps clear of these sheets and bridges
   yield;
   LAYOUT.crowd = makeCrowd(LAYOUT);
   return { CELL, LAYOUT, MITO_MODELS, TRANSPORT_CARGO, cargoPose: cargoPoser(LAYOUT) };
@@ -579,6 +579,8 @@ register({
   anchor: anchorFor('neuron', 'neuronCell', SOMA_ANCHOR),
   fitWidth: 36,
   build,
-  prepare: prepareNeuronCell,   // the engine calls it in idle moments one level away, a stage at a time (engine/instances.js)
+  // the engine makes the data a stage at a time in idle moments one level away, or while it shows "Loading" (engine/instances.js)
+  prepare: prepareNeuronCell,
+  prepared: () => !!made,
   timeline: neuronCellTimeline,
 });

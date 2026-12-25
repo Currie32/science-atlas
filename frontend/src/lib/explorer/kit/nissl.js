@@ -62,7 +62,16 @@ function samplesOf(st) {
 // wall(q): the cell's signed distance (negative inside); clear(q, m): a ball of radius m at q touches no mitochondrion, lysosome, Golgi,
 // filament, smooth ER or vesicle; old: the stacks that already exist.
 // showBridge(p0): true where a bridge mouth can be seen from the front (the caller knows the view: near the outline of the nucleus, not hidden behind its far half)
-export function growNissl({ rng, nuc, wall, clear, old, nRadial = 4, nWrap = 7, showBridge = () => true }) {
+export function growNissl(options) {
+  const g = growNisslStages(options);
+  let r = g.next();
+  while (!r.done) r = g.next();
+  return r.value;
+}
+// The same, pausing (yield) every PAUSE_TRIES tries so that a page can grow the sheets a part at a time. A pause draws nothing from the
+// stream, so the sheets are the same however it is run.
+const PAUSE_TRIES = 480;
+export function* growNisslStages({ rng, nuc, wall, clear, old, nRadial = 4, nWrap = 7, showBridge = () => true }) {
   const stacks = [], nC = nuc.c;
   const pool = [...old];   // every stack so far, the first nine included
   const quick = st => {   // the middle sheet's rim only: cheap, rejects most candidates before the full check
@@ -90,6 +99,7 @@ export function growNissl({ rng, nuc, wall, clear, old, nRadial = 4, nWrap = 7, 
   const sheetsOf = (nSh, kLo, kHi) => Array.from({ length: nSh }, () => ({ asp: rng.range(0.74, 1), k: rng.range(kLo, kHi), ph: rng.range(0, 6.28) }));
   // radial stacks, with a bridge from every sheet to the nuclear envelope; the bridge mouths show from the front: round the outline of the nucleus, near its middle level (z)
   for (let tries = 0; tries < 3000 && stacks.filter(s => s.kind === 'radial').length < nRadial; tries++) {
+    if (tries % PAUSE_TRIES === PAUSE_TRIES - 1) yield;
     const th = rng.range(-Math.PI, Math.PI), dir = [Math.cos(th), Math.sin(th), 0], t = [-dir[1], dir[0], 0], phi = rng.range(-0.2, 0.2);
     const n = nrm([t[0] * Math.cos(phi), t[1] * Math.cos(phi), Math.sin(phi)]), x = [-dir[0], -dir[1], 0];
     const nSh = rng.int(3, 4), R = rng.range(0.6, 0.95), gapE = rng.range(0.4, 0.65), zc = -rng.range(R + 0.1, 1.4), bend = BEND_CLASSES[0];
@@ -118,6 +128,7 @@ export function growNissl({ rng, nuc, wall, clear, old, nRadial = 4, nWrap = 7, 
   }
   // wrapping stacks, bowed to follow the nucleus
   for (let tries = 0; tries < 1450 && stacks.filter(s => s.kind === 'wrap').length < nWrap; tries++) {
+    if (tries % PAUSE_TRIES === PAUSE_TRIES - 1) yield;
     const th = rng.range(-Math.PI, Math.PI), dir = [Math.cos(th), Math.sin(th), 0];
     const nSh = rng.int(3, 5), gap = 0.2, R = rng.range(0.9, 1.4), sR = rayOut(dir), zc = -rng.range(R * 0.8 + 0.1, 3.8);
     const lean = rng.chance(0.25) ? rng.range(-0.5, 0.5) : 0, n = nrm([dir[0], dir[1], lean]);

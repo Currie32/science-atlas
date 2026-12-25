@@ -1,6 +1,6 @@
 import { createRng } from '../../../rng.js';
 import { segmentGrid } from '../../cytoplasm.js';
-import { growNissl } from '../../nissl.js';
+import { growNisslStages } from '../../nissl.js';
 import { NUC, nucOuterPoint } from '../../nucleus.js';
 import { transportKeepOut } from './transportKeepOut.js';
 
@@ -9,6 +9,13 @@ import { transportKeepOut } from './transportKeepOut.js';
 // the filaments (0.05 µm of space; more round the microtubules that carry cargo), the cell wall, and the piece of microtubule and the vesicle the zoom into
 // "Transport on a microtubule" continues (0.45 µm round that piece, see `transportKeepOut`).
 export function makeNissl(L, spec, cell, helpers) {
+  const g = makeNisslStages(L, spec, cell, helpers);
+  let r = g.next();
+  while (!r.done) r = g.next();
+  return r.value;
+}
+// the same, pausing between parts of the growth (kit/nissl.js growNisslStages)
+export function* makeNisslStages(L, spec, cell, helpers) {
   const SO = spec.organelles, CL = spec.clearances, SN = Object.fromEntries(spec.streams.map(x => [x.key, x.name]));
   const { sd: cellSd, nucDist } = cell, { segDist, nearGolgiVol } = helpers;
   const rng = createRng(SN.er2);
@@ -26,6 +33,6 @@ export function makeNissl(L, spec, cell, helpers) {
     for (const o of caps) if (Math.abs(q[0] - o.c[0]) < o.reach && Math.abs(q[1] - o.c[1]) < o.reach && segDist(q, o.a, o.b) < o.w + m) return false;
     return gMt.gap(q[0], q[1], q[2], 0) > CL.nissl.cargoMt && gOther.gap(q[0], q[1], q[2], 0) > CL.nissl.other;
   };
-  return growNissl({ rng, nuc: { c: NUC.c, point: nucOuterPoint, dist: nucDist }, wall: q => cellSd(q[0], q[1], q[2]), clear, old: L.stacks, showBridge: p => ((p[0] - NUC.c[0]) / NUC.r[0]) ** 2 + ((p[1] - NUC.c[1]) / NUC.r[1]) ** 2 > 0.93 });
+  return yield* growNisslStages({ rng, nuc: { c: NUC.c, point: nucOuterPoint, dist: nucDist }, wall: q => cellSd(q[0], q[1], q[2]), clear, old: L.stacks, showBridge: p => ((p[0] - NUC.c[0]) / NUC.r[0]) ** 2 + ((p[1] - NUC.c[1]) / NUC.r[1]) ** 2 > 0.93 });
 
 }

@@ -1,7 +1,7 @@
 // What the page does when it loads (plans/performance/first-load.md): no clock, so a busy machine cannot make these fail.
 import { describe, it, expect, vi } from 'vitest';
 
-const calls = vi.hoisted(() => ({ bodyFrame: 0, ca1: 0, growCA1: 0, layoutCell: 0, mitoModel: 0, makeNissl: 0, makeCrowd: 0 }));
+const calls = vi.hoisted(() => ({ bodyFrame: 0, ca1: 0, growCA1: 0, layoutCell: 0, mitoModel: 0, makeNisslStages: 0, makeCrowd: 0 }));
 // the real module with these exports counted
 const counted = vi.hoisted(() => (names, rename = {}) => async importOriginal => {
   const real = await importOriginal(), out = { ...real };
@@ -17,9 +17,9 @@ vi.mock('../kit/body/index.js', async importOriginal => {
 vi.mock('../kit/pyramidal.js', counted(['ca1', 'growCA1']));
 vi.mock('../kit/cell/layout.js', counted(['layoutCell']));
 vi.mock('../kit/mitochondrion.js', counted(['mitoModel']));
-vi.mock('../kit/cell/organelles/nissl.js', counted(['makeNissl']));
+vi.mock('../kit/cell/organelles/nissl.js', counted(['makeNisslStages']));
 vi.mock('../kit/cell/organelles/crowd.js', counted(['makeCrowd']));
-const NEURON = ['ca1', 'growCA1', 'layoutCell', 'mitoModel', 'makeNissl', 'makeCrowd'];
+const NEURON = ['ca1', 'growCA1', 'layoutCell', 'mitoModel', 'makeNisslStages', 'makeCrowd'];
 
 describe('start-up', () => {
   it('loads every place without building the body outline (step perf-2)', { timeout: 120000 }, async () => {
