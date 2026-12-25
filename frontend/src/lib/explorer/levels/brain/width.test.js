@@ -2,13 +2,15 @@
 // and height within one standard deviation of the measured men's brain (xiang-2019), the same scale as the body's brain and the view, and the hippocampus
 // package's anchor at the brain's hippocampus (the organ's own place is checked in kit/brain.test.js, step 6s40).
 import { describe, it, expect } from 'vitest';
-import * as registry from '../registry.js';
-import { HEMI_CM_PER_UNIT, HIPPO, hippoToBrain } from '../kit/brain.js';
-import LEVELS from '../levels/levels.json';
-import { VIEWS } from './layout.js';
-import BODY from '../../../knowledge/figures/body.json';
-import { BRAIN_CM_PER_UNIT } from '../kit/body.js';
-import './brain.js';   // registers the place
+import * as registry from '../../registry.js';
+import { HEMI_CM_PER_UNIT, HIPPO, hippoToBrain } from '../../kit/brain.js';
+import LEVELS from '../levels.json';
+import { VIEWS } from '../../places/layout.js';
+import BODY from '../../../../knowledge/figures/body.json';
+import { BRAIN_CM_PER_UNIT } from '../../kit/body.js';
+import { loadLevelsForNode } from '../node.js';
+
+await loadLevelsForNode();   // the brain is a level package: it builds from its baked files
 
 // Xiang et al. 2019 (xiang-2019), Table 1, men (n = 52, in vivo MRI, the smooth outer surface of the cerebrum): width 137.1 +- 4.6 mm, length
 // 178.2 +- 7.1 mm, height 119.5 +- 4.7 mm.

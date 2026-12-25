@@ -134,7 +134,7 @@ describe('Body: the brain', () => {
     console.log(`top of the cortex to the top of the head: ${up.toFixed(2)} cm; up from the middle of the box to the skin: ${(y - box.max[1]).toFixed(2)} cm`);
     expect(up).toBeGreaterThan(box.cover.top - 0.05);
   });
-  it('is the brain level\'s own colours: one cortex colour for all four lobes (kit/brain.js, as vertex colours), the other materials as kit/brain.js and places/brain.js', () => {
+  it('is the brain level\'s own colours: one cortex colour for all four lobes (kit/brain.js, as vertex colours), the other materials as kit/brain.js and levels/brain/runtime.js', () => {
     const rt = readFileSync(new URL('./runtime.js', import.meta.url), 'utf8');
     const lit = c => '0x' + c.toString(16).padStart(6, '0');
     for (const c of [GROOVE_COLOUR, CEREBELLUM_COLOUR, BRAINSTEM_COLOUR]) expect(rt, lit(c)).toContain(lit(c));   // runtime.js may not import kit/brain.js: its copies must agree

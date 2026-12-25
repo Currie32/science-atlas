@@ -11,7 +11,7 @@ A place with no parent that is not the root is `detached` (a temporary state, se
 | # | depth | id | title | parent | 1 unit = | package | layers or looks | steps |
 |---|---|---|---|---|---|---|---|---|
 | 1 | 0 | `body` | Body | (root) | 1 cm | yes | none | 0 |
-| 2 | 1 | `brain` | Brain | `body` | 1.2196 cm | no | none | 0 |
+| 2 | 1 | `brain` | Brain | `body` | 1.22 cm | yes | none | 0 |
 | 3 | 2 | `hippocampus` | Hippocampus | `brain` | 1.2 mm | yes | looks: nissl, natural | 5 |
 | 4 | 3 | `neurons` | CA1 neurons | `hippocampus` | 30 µm | no | none | 0 |
 | 5 | 4 | `neuron` | A whole neuron | `neurons` | 1 µm | no | looks: realistic, stained | 5 |

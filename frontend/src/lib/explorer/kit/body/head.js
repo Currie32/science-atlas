@@ -123,7 +123,7 @@ export function neckMuscleSd(x, y, az, P) { return tubeSd(x, y, az, P.sternoclei
 // x of the top of the head in the midline (the vertex), the mean man's, in cm (shape): bodyFrame's vertex and the brain's box stand on it
 export const VERTEX_X = 0.45;
 // frame.brain: the built brain's box in the body (bodyFrame), from the figures scaled to the stature (F) and the scale (s); the mean man without
-// arguments. The only part of the frame that the brain's place needs, and it prepares none of the outline (places/brain.js, step perf-2).
+// arguments. The only part of the frame that the brain's place needs, and it prepares none of the outline (levels/brain/bake.js, step perf-4; perf-2).
 // The head is built round this box (step 6s6): its top is the covering over the top (scalp, parietal bone, CSF layer) under the top of the head,
 // and its front is the covering over the front behind where the ANSUR head length puts the brow (half the head length in front of the vertex). The
 // back of the head is then where the brain's back and its covering put it: the head is a little longer than the survey's mean.

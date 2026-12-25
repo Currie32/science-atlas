@@ -1,0 +1,16 @@
+{
+ "place": "brain",
+ "note": "The parts of the brain place: names, texts, sources and standard ids. The level package (levels/brain/bake.js) lists which 3D objects each part is; the bake joins the two and fails if a part has no node here or a node here has no part. Standard ids (xrefs) were looked up in the EBI OLS by exact label (2026-11-10); the two sulci have none. Parts stay draft until a person has checked each claim against its sources.",
+ "parts": [
+  {"id":"frontal","name":"Frontal lobe","body":"neocortex","text":"The frontal lobe handles planning, decisions, movement and, usually on the left side, speech production. It is the largest lobe.","sources":[],"xrefs":[["UBERON:0016525","frontal lobe"]],"status":"draft"},
+  {"id":"parietal","name":"Parietal lobe","body":"neocortex","text":"The parietal lobe processes touch and the position of the body, and builds our sense of space. It sits behind the central sulcus.","sources":[],"xrefs":[["UBERON:0001872","parietal lobe"]],"status":"draft"},
+  {"id":"temporal","name":"Temporal lobe","body":"neocortex","text":"The temporal lobe handles hearing, understanding language and memory. The hippocampus and the entorhinal cortex lie in its inner (medial) part, shown here through a see-through part of its surface.","sources":[],"xrefs":[["UBERON:0001871","temporal lobe"]],"status":"draft"},
+  {"id":"occipital","name":"Occipital lobe","body":"neocortex","text":"The occipital lobe holds the visual cortex, at the back of the brain.","sources":[],"xrefs":[["UBERON:0002021","occipital lobe"]],"status":"draft"},
+  {"id":"cerebellum","name":"Cerebellum","text":"The cerebellum coordinates movement and balance. It holds roughly four fifths of all the neurons in the brain, packed into fine folds (folia).","sources":[],"xrefs":[["UBERON:0002037","cerebellum"]],"status":"draft"},
+  {"id":"brainstem","name":"Brainstem","text":"The brainstem (midbrain, pons and medulla) joins the brain to the spinal cord. It controls breathing, heart rate and alertness.","sources":[],"xrefs":[["UBERON:0002298","brainstem"]],"status":"draft"},
+  {"id":"hippocampus","name":"Hippocampus","body":"hippocampus","text":"The hippocampus forms new memories. It is a curved structure about 4 to 4.5 cm long, deep in the medial temporal lobe, and one of the first regions affected in Alzheimer's disease. Zoom in.","sources":["amaral-witter-1989"],"xrefs":[["UBERON:0002421","hippocampal formation"]],"status":"draft"},
+  {"id":"entorhinal","name":"Entorhinal cortex","body":"entorhinal","text":"The entorhinal cortex is the gateway between the cortex and the hippocampus. It is among the first places where Alzheimer's tau tangles appear. Its size and exact outline here are schematic.","sources":["braak-braak-1991"],"xrefs":[["UBERON:0002728","entorhinal cortex"]],"status":"draft"},
+  {"id":"lateral-sulcus","name":"Lateral sulcus","text":"The lateral sulcus (Sylvian fissure) is the deep groove that separates the temporal lobe from the frontal and parietal lobes.","sources":["destrieux-2010"],"xrefs":[],"status":"draft"},
+  {"id":"central-sulcus","name":"Central sulcus","text":"The central sulcus is the groove between the frontal lobe (movement, in front) and the parietal lobe (touch, behind).","sources":["destrieux-2010"],"xrefs":[],"status":"draft"}
+ ]
+}

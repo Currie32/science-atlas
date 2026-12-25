@@ -26,16 +26,7 @@ const BASE = {
   'neuron/ais': [['GO:0043194', 'axon initial segment']],
   'neuron/axon': [['GO:0030424', 'axon'], ['GO:0043203', 'axon hillock']],
 
-  // brain
-  'brain/frontal': [['UBERON:0016525', 'frontal lobe']],
-  'brain/parietal': [['UBERON:0001872', 'parietal lobe']],
-  'brain/temporal': [['UBERON:0001871', 'temporal lobe']],
-  'brain/occipital': [['UBERON:0002021', 'occipital lobe']],
-  'brain/cerebellum': [['UBERON:0002037', 'cerebellum']],
-  'brain/brainstem': [['UBERON:0002298', 'brainstem']],
-  'brain/hippocampus': [['UBERON:0002421', 'hippocampal formation']],
-  'brain/entorhinal': [['UBERON:0002728', 'entorhinal cortex']],
-
+  // the parts of the brain (the lobes, ...) are in src/knowledge/parts/brain.json
   // the parts of the hippocampus (dentate, CA1, fimbria, ...) are in src/knowledge/parts/hippocampus.json
 
   // neurons

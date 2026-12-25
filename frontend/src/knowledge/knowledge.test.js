@@ -114,7 +114,7 @@ describe('the checker catches each kind of mistake', () => {
   it('a part node citing a source that is not in the registry', () => broken(d => { partNode(d, 'ca1').sources.push('nobody-1900'); }, /part hippocampus\/ca1: source nobody-1900 is not in the registry/));
   it('a part node with a malformed standard id', () => broken(d => { partNode(d, 'ca1').xrefs.push(['UBERON-1', 'x']); }, /part hippocampus\/ca1: malformed standard id UBERON-1/));
   it('a part file for a place that does not exist', () => broken(d => { hipParts(d).place = 'nowhere'; }, /part file nowhere.json: there is no place nowhere/));
-  it('a part file for a place that has no level package', () => broken(d => { d.partFiles.push({ place: 'brain', parts: [] }); }, /part file brain.json: place brain has no level package/));
+  it('a part file for a place that has no level package', () => broken(d => { d.partFiles.push({ place: 'neurons', parts: [] }); }, /part file neurons.json: place neurons has no level package/));
   it('a level package with no part file', () => broken(d => { d.partFiles = []; }, /level package hippocampus: there is no part file/));
   it('a part node whose body page is not in the atlas', () => broken(d => { partNode(d, 'ca1').body = 'no_such_page'; }, /part hippocampus\/ca1: body page no_such_page is not in the atlas/));
   it('a part node defined twice', () => broken(d => { hipParts(d).parts.push({ ...partNode(d, 'ca1') }); }, /part hippocampus\/ca1: defined twice/));

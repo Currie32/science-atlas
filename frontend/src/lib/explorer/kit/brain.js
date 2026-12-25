@@ -1,4 +1,4 @@
-// The brain's shape and geometry as pure data (step 6b): the places/brain.js level and, from step 6c, the body level both build the
+// The brain's shape and geometry as pure data (step 6b): the brain level (levels/brain/) and, from step 6c, the body level both build the
 // brain from this module, so zooming from the body into the brain shows the same object. It makes typed arrays only, no Mesh and no
 // material. 1 unit is 1.2196 cm (HEMI_CM_PER_UNIT).
 // The cortex's smooth shape, the two drawn sulci and the lobe borders (step 6s38) are measured from the atlas volumes (TemplateFlow), 22 Dec 2026:
@@ -130,7 +130,7 @@ export function baseRadiusOf(dx, dy, dz) {
 // Colours (step brain-realism). A fresh brain's cortex is one colour all over, a pinkish grey-beige; the folds carry the look: the
 // crowns of the gyri are a little lighter, the sulci deeper and more grey-brown. The four lobes share it (told apart by their
 // borders and, when picked, by the highlight). The cerebellum is a little darker and greyer; the brainstem a paler, creamier beige (its vertex colours only darken it in the grooves)
-// (white matter shows on its surface). places/brain.js and levels/body/runtime.js use these same constants.
+// (white matter shows on its surface). levels/brain/bake.js and levels/body/runtime.js use these same constants.
 export const CORTEX_COLOUR = { crown: 0xdac4b8, mid: 0xcdb3a6, sulcus: 0x7d6256 };
 export const CEREBELLUM_COLOUR = 0xb39d90;
 export const BRAINSTEM_COLOUR = 0xe2d2bb;
