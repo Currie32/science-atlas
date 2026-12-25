@@ -647,7 +647,7 @@ Done: **0** (shared machinery), **3a** (flight limits for every place), **1a**, 
 | 9b | Dendrite: longer shaft, interior | 9a | screenshots |
 | 9c | Synapse: cytoplasm and neighbours | 3b, 5c, 6a | screenshots, label check |
 | 10a | Neuron: axon and interior | 6a | screenshots |
-| 10b | Tissue at true size | 10a | screenshots |
+| 10b | Tissue at true size (now `plans/PLAN-ca1-tissue.md`, 25 Dec 2026) | 10a | screenshots |
 | 11 | Hippocampus cells and brain bounds | 0 | screenshots |
 
 Step 3d: bounds-contract test measured; 14 of 16 places fail as worded (camera side beyond the cut); listed as known exceptions in `engine/detail.test.js`.

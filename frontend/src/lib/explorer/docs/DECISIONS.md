@@ -214,3 +214,8 @@ Short dated entries, newest first within each group. Each has the decision, why,
 ### 2026-12-24: the site opens on the body, and every level comes ready-made
 - **Decision.** Asked whether the plain address should open on the body instead of the brain, the owner: "Open in the body, but why does the brain and other levels have to be built in the browser? Why can't they be ready to go immediately? I'd like everything to feel as instant as possible." So the start is the body, and the nine levels that are still built in the browser become baked packages, loaded ahead of the zoom.
 - **Where.** `plans/performance/perf-2-brain-anchor.md` (the start), `plans/performance/instant-levels.md` (the packages); `tracker.json` queue.
+
+### 2026-12-25: a block of CA1 tissue replaces "CA1 neurons"
+- **Decision.** The owner: "Do you think there should be another level between the hippocampus and CA1 neurons? It feels like quite the jump from part of the brain to a cell". The answer was to replace the level, not add one, because "CA1 neurons" is smaller than the whole neuron below it. The owner: "yes, write the plan and add it to the roadmap", after the phone work.
+- **Realism, decided from the data.** Human CA1's cell-body layer is about 1.1 mm thick in two direct measurements (Montero-Crespo 2020; Mertens 2024), not the 0.29 mm drawn, and the whole neuron has a rat's size. Both become human.
+- **Where.** `plans/PLAN-ca1-tissue.md`; `tracker.json` queue `ca1-tissue`.

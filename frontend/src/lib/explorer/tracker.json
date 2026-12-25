@@ -84,6 +84,13 @@
       "plan": "plans/performance/mobile-levels.md"
     },
     {
+      "id": "ca1-tissue",
+      "area": "explore",
+      "title": "CA1 tissue: a real block between the hippocampus and a neuron",
+      "summary": "Owner 25 Dec: the step from the hippocampus to a few cells is too big a jump. A true-size block cut from the slice, through all the layers of CA1, replaces “CA1 neurons”; the whole neuron becomes one of its cells. First the slice's own layers are put right from human measurements.",
+      "plan": "plans/PLAN-ca1-tissue.md"
+    },
+    {
       "id": "v1",
       "area": "body",
       "title": "Body Explorer v1",
@@ -241,10 +248,11 @@
     },
     {
       "id": "p5c",
+      "parent": "ca1-tissue",
       "area": "explore",
       "title": "Zoom into any neuron in the tissue (phase 5c)",
       "summary": "Every CA1 neuron grown at true size from the same generator; each one opens into its own cell and nucleus.",
-      "plan": "plans/PLAN-free-exploration.md"
+      "plan": "plans/PLAN-ca1-tissue.md"
     },
     {
       "id": "v1-pass",
@@ -383,7 +391,7 @@
     {
       "id": "cd-10",
       "area": "detail",
-      "title": "Neuron interior and tissue at true size (10a-10b)",
+      "title": "Neuron interior (10a)",
       "summary": "",
       "plan": "plans/PLAN-complete-detail.md",
       "parent": "detail-v2"
@@ -504,6 +512,11 @@
       "title": "Science Atlas: own repo and website",
       "blurb": "How the Body Explorer moves to its own public repo and Firebase site, as the start of the Science Atlas project.",
       "path": "plans/PLAN-science-atlas-repo.md"
+    },
+    {
+      "path": "plans/PLAN-ca1-tissue.md",
+      "title": "CA1 tissue",
+      "blurb": "A true-size block of the hippocampus slice in place of “CA1 neurons”, with human layers and human cells; agreed 25 December."
     },
     {
       "path": "plans/PLAN-whole-body.md",
