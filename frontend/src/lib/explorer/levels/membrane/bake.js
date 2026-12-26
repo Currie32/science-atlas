@@ -159,7 +159,6 @@ export function sources() {
     if (glyco.some(g => Math.hypot(g.x - s.x, g.z - s.z) < 3.4)) continue;
     s.glyco = true; glyco.push(s);
   }
-  const phos = sites.filter(s => s.type !== 'CH' && !s.flip), chol = sites.filter(s => s.type === 'CH');
   for (const [k, s] of sites.entries()) { s.k = k; s.psi = rng.range(0, 6.283); s.ph = [rng.range(0, 6.283), rng.range(0, 6.283), rng.range(0, 6.283), rng.range(0, 6.283)]; s.kj = rng.int(16, 44); s.kt = rng.int(9, 26); s.calm = calmness(s.x, s.z); }
 
   const pick = (name, at, test, count, sep) => {
@@ -200,7 +199,7 @@ export function sources() {
 export function meshSources() {
   const scaled = g => { g.scale(K, K, K); return g; };
   const chol = cholesterolGeometry(); chol.scale(0.85 * K, 0.85 * K, 0.85 * K);
-  const bx = X_MIN - 0.9, bz = 0.25, hy = 2.5 + 0.02;
+  const bx = X_MIN - 0.9, hy = 2.5 + 0.02;
   const rod = (x0, y0, x1, y1, r = 0.07) => { const g = new THREE.CylinderGeometry(r * K, r * K, Math.hypot(x1 - x0, y1 - y0) * K, 6); g.rotateZ(Math.atan2(-(x1 - x0), y1 - y0)); g.translate((x0 + x1) / 2 * K, (y0 + y1) / 2 * K, 0); return g; };
   const bracketG = mergeGeometries([rod(bx, -hy, bx, hy), rod(bx - 0.5, hy, bx + 0.5, hy), rod(bx - 0.5, -hy, bx + 0.5, -hy)].map(g => g.toNonIndexed()));
   return {

@@ -123,7 +123,6 @@ export function sources() {
     const q = rng.next();
     s.type = s.leaf > 0 ? (q < 0.66 ? 'PC' : 'SM') : (q < 0.34 ? 'PS' : q < 0.8 ? 'PE' : 'PC');
   }
-  const phos = sites.filter(s => s.type !== 'CH'), chol = sites.filter(s => s.type === 'CH');
   sites.forEach((s, k) => { s.k = k; s.psi = rng.range(0, 6.283); s.ph = [rng.range(0, 6.283), rng.range(0, 6.283), rng.range(0, 6.283), rng.range(0, 6.283)]; s.kj = rng.int(16, 44); s.kt = rng.int(9, 26); s.calm = Math.min(1, Math.max(0, dProt(s.x, s.z) / 1.3)); });
   return { sites };
 }
