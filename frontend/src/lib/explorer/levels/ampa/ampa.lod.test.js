@@ -1,13 +1,15 @@
 // The AMPA receptor's protein meshes choose their detail one by one by the pixel rule (plans/complete-detail/3d-ampa-lod.md).
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
-import * as kit from '../kit/index.js';
-import { createRng } from '../rng.js';
-import * as registry from '../registry.js';
-import { detail, evaluate } from '../engine/detail.js';
-import { switchDistance, ERROR_PX } from '../kit/lod.js';
-import { FOV } from '../transition.js';
-import './ampa.js';
+import * as kit from '../../kit/index.js';
+import { createRng } from '../../rng.js';
+import * as registry from '../../registry.js';
+import { detail, evaluate } from '../../engine/detail.js';
+import { switchDistance, ERROR_PX } from '../../kit/lod.js';
+import { FOV } from '../../transition.js';
+import { loadLevelsForNode } from '../node.js';
+
+await loadLevelsForNode();   // the AMPA receptor is a level package: it builds from its baked files
 
 const CTX = { fov: FOV, viewPx: 820 };
 const place = registry.get('ampa');
