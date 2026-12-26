@@ -24,6 +24,11 @@ describe('level loader', () => {
     expect(registry.path('neurons')).toEqual(['body', 'brain', 'hippocampus', 'neurons']);
   });
 
+  it('keeps the places in the order they were registered when the cell membrane and the AMPA receptor were built in the page', () => {
+    expect(registry.all().map(p => p.id).slice(-4)).toEqual(['synapse', 'actionPotential', 'membrane', 'ampa']);
+    for (const id of ['membrane', 'ampa']) expect(registry.get(id).pkg, id).toEqual({ dir: LEVELS.levels[id].dir, hash: LEVELS.levels[id].hash });
+  });
+
   it('loads the hippocampus in Node (no Worker) and builds it through the runtime', async () => {
     await loadLevelsForNode();
     expect(isReady('hippocampus')).toBe(true);

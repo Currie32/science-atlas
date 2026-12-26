@@ -54,11 +54,11 @@ describe('baseline staleness', () => {
     expect(run([EX + 'levels/dna/bake.js'])).toEqual({});
   });
   it('a place file change makes that place stale and no other (what imports it follows)', () => {
-    expect(Object.keys(run([EX + 'places/synapse.js'])).sort()).toEqual(['ampa', 'membrane', 'synapse']);   // ampa and membrane import synapse
+    expect(Object.keys(run([EX + 'places/synapse.js'])).sort()).toEqual(['synapse']);   // the packaged levels beside it import only their anchors, in their bakes
     expect(Object.keys(run([EX + 'levels/brain/runtime.js']))).toEqual(['brain']);
   });
   it('kit/instancedLod.js stales exactly the places that import it, through what they import', () => {
-    expect(Object.keys(run([EX + 'kit/instancedLod.js'])).sort()).toEqual(['actionPotential', 'ampa', 'membrane', 'mitochondrion', 'synapse']);   // membrane through kit/proteins.js
+    expect(Object.keys(run([EX + 'kit/instancedLod.js'])).sort()).toEqual(['actionPotential', 'mitochondrion', 'synapse']);
   });
   it('kit/dna.js stales the DNA places only', () => {
     expect(Object.keys(run([EX + 'kit/dna.js'])).sort()).toEqual(['chromatin', 'dna', 'nucleosome']);
@@ -91,7 +91,7 @@ describe('baseline staleness', () => {
   it('affects() answers all, a list of places, or null', () => {
     expect(affects(EX + 'kit/materials.js', deps)).toBe('all');
     expect(affects(EX + 'levels/transport/runtime.js', deps)).toEqual(['transport']);
-    expect(affects(EX + 'places/ampa.js', deps)).toEqual(['ampa']);
+    expect(affects(EX + 'levels/ampa/runtime.js', deps)).toEqual(['ampa']);
     expect(affects('frontend/src/other.js', deps)).toBe(null);
   });
 });

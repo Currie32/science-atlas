@@ -60,7 +60,17 @@
       "explain": "Deployed to the site and verified there."
     }
   ],
-  "now": [],
+  "now": [
+    {
+      "id": "perf-7",
+      "title": "The cell membrane and the AMPA receptor are ready files",
+      "plan": "plans/performance/perf-7-membrane-ampa-packages.md",
+      "summary": "Both levels come as ready files instead of being built in the browser, and are loaded before the visitor zooms.",
+      "step": "merged",
+      "activity": "Merged; the run's full check is next.",
+      "updated": "26 Dec 2026"
+    }
+  ],
   "queue": [
     {
       "id": "instant-levels",

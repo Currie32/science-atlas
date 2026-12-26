@@ -104,25 +104,9 @@ const BASE = {
   'neuronCell/nf': [['GO:0005883', 'neurofilament']],
   'neuronCell/cargo': [['GO:0030133', 'transport vesicle'], ['GO:0005871', 'kinesin complex']],
 
-  // membrane (in progress)
-  'membrane/chol': [['CHEBI:16113', 'cholesterol']],
-  'membrane/pc': [['CHEBI:64482', 'phosphatidylcholine']],
-  'membrane/ps': [['CHEBI:18303', 'phosphatidyl-L-serine']],
-  'membrane/glyco': [['GO:0030112', 'glycocalyx']],
-  'membrane/bilayer': [['GO:0005886', 'plasma membrane']],
-
   // AMPA receptor (every id looked up in the EBI OLS by exact label, 2026-11-10)
   ampa: [['GO:0032281', 'AMPA glutamate receptor complex'], ['GO:0004971', 'AMPA glutamate receptor activity'], ['GO:0099094', 'ligand-gated monoatomic cation channel activity']],
-  'ampa/site': [['GO:0016595', 'glutamate binding']],
-  'ampa/m3': [['GO:0022836', 'gated channel activity']],
-  'ampa/m2': [['GO:0005261', 'monoatomic cation channel activity']],
-  'ampa/tmd': [['GO:0034702', 'monoatomic ion channel complex']],
-  'ampa/ctail': [['GO:0009898', 'cytoplasmic side of plasma membrane']],
-  'ampa/tarp': [['PR:000004951', 'voltage-dependent calcium channel gamma-2 subunit']],
-  'ampa/glu': [['CHEBI:29985', 'L-glutamate(1-)'], ['CHEBI:14321', 'glutamate(1-)']],
-  'ampa/na': [['CHEBI:29101', 'sodium(1+)']],
-  'ampa/k': [['CHEBI:29103', 'potassium(1+)']],
-  'ampa/bilayer': [['GO:0005886', 'plasma membrane']],
+  // the parts of the cell membrane and the AMPA receptor are in src/knowledge/parts/{membrane,ampa}.json
 
   // disease layers and processes
   'layer/alzheimers': [['MONDO:0004975', 'Alzheimer disease']],
