@@ -14,7 +14,7 @@ Owner, 24 December (chat): "I'd like everything to feel as instant as possible."
 The integration checkout is the clone's root, on `main`. No other worktrees. On origin and merged: `cd-mob-5`, `cd-perf-10`, `cd-perf-11`. No unfinished branch.
 
 ## Current state
-- Live: pushed as `691cad75`; Action run 52026042852 was still running when this was written (check it first). This handoff's commits change docs only and do not deploy.
+- Live: `691cad75`, Action run 52026042852 green, with its live check of every place. This handoff's commits change docs only and do not deploy.
 - Full check on `afe10198` (26 Dec, 23:35 UTC): all 9 steps pass (1,286 tests, eslint, tracker, knowledge, build, labels of `synapse`, `actionPotential`, `nucleosome` at both sizes, 0 problems). The commit after it changes the tracker only. Not label-checked in this run: the other 14 places; `nucleus` and `mitochondrion` have known label failures (`docs/LOOSE-ENDS.md`).
 - Tracker queue (top): `instant-levels`, `first-load`, `mobile-levels`. No open questions.
 
