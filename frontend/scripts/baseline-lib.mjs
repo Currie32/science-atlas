@@ -16,10 +16,9 @@ const X = 'lib/explorer/';   // the same, relative to src/ (the graph's paths)
 
 // the files under places/ of the places that are not packaged levels (a packaged level's code is the folder levels/<id>/)
 export const PLACE_FILES = {
-  actionPotential: ['places/actionPotential.js'],
 };
 // the places that are baked level packages: their id is a key of levels/levels.json
-export const PACKAGED = ['ampa', 'body', 'brain', 'chromatin', 'dendrite', 'dna', 'hippocampus', 'membrane', 'mitochondrion', 'neuron', 'neuronCell', 'neurons', 'nucleosome', 'nucleus', 'synapse', 'transport'];
+export const PACKAGED = ['actionPotential', 'ampa', 'body', 'brain', 'chromatin', 'dendrite', 'dna', 'hippocampus', 'membrane', 'mitochondrion', 'neuron', 'neuronCell', 'neurons', 'nucleosome', 'nucleus', 'synapse', 'transport'];
 export const ALL_PLACES = [...Object.keys(PLACE_FILES), ...PACKAGED].sort();
 
 // a change to any of these makes every place stale (how the shots are taken, how the app is built)

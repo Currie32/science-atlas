@@ -51,7 +51,7 @@ src/lib/explorer/
                      marching cubes on a summed Gaussian field, soft occlusion in vertex colours, pastel rim-light material),
                      proteins.js (the protein shapes written as envelopes, in nm, at two levels of detail; LodSwitch swaps
                      them by camera distance), lipids.js (lipid tails, cholesterol, water, sugar chains)
-  places/            actionPotential.js (the place still built in the browser); layout.js and small files of anchors with no generator
+  places/            index.js (registers every place, in order); layout.js and small files of anchors with no generator
   levels/            level packages (see "Level packages"): the hippocampus was the first; format.js, bake.js, loader.js, <id>/{bake,runtime}.js (body, brain, hippocampus, transport and the chain below the mitochondrion)
 src/components/explorer/   React UI: Breadcrumb, ScaleBar, PartCard, Timeline, StepList, LayerToggle
 src/pages/BodyExplorer.jsx full-viewport page; lazy-loaded (React.lazy) so three.js stays out of the main bundle
@@ -143,7 +143,7 @@ A step's `labels` (or a place's `labels`) each ring one target. Where the ring l
 
 ## Level packages
 
-A level package is a level (a place) whose geometry is made ahead of time. The code that generates it runs once, in Node, at build time. The browser downloads the result, decodes it in a Web Worker and builds the three.js objects from it. The body, the brain, the hippocampus, "CA1 neurons", "A whole neuron", the dendrite, the synapse, "Inside a neuron", the cell membrane, the AMPA receptor, "Transport on a microtubule", the mitochondrion, the nucleus, chromatin, the nucleosome and DNA are packages; the other places still build in the browser. Both kinds sit in the same registry.
+A level package is a level (a place) whose geometry is made ahead of time. The code that generates it runs once, in Node, at build time. The browser downloads the result, decodes it in a Web Worker and builds the three.js objects from it. The body, the brain, the hippocampus, "CA1 neurons", "A whole neuron", the dendrite, the synapse, "Inside a neuron", "Action potential", the cell membrane, the AMPA receptor, "Transport on a microtubule", the mitochondrion, the nucleus, chromatin, the nucleosome and DNA are packages: every place is one, and none is built in the browser (the registry still takes a place with a `build` of its own; the tests use one).
 
 **Files** (`src/lib/explorer/levels/`)
 - `format.js`: the decoder. Pure: no three.js, no Node modules. The meshopt decoder is handed in.
@@ -160,7 +160,7 @@ A level package is a level (a place) whose geometry is made ahead of time. The c
 - `attr-oct`: normals. Octahedral filter, 13 bits (12 bits leave 0.052 degrees). Error below 0.05 degrees.
 - `attr-color`: colours. Colour filter, 12 bits. A colour above 1 is divided by `scale` and multiplied back. Error below 1/2000.
 - `index`: triangle lists, meshopt index codec. Same triangles in the same order with the same winding; the codec may start a triangle at another corner.
-- `image`: RGBA8 with the PNG "Sub" filter per row. Exact.
+- `image`: RGBA8 with the PNG "Sub" filter per row. Exact. A picture one pixel wide carries numbers that must not be rounded (the filter does nothing to it): the action potential's cable and channel draws.
 - `webp`: RGBA8 as a lossy WebP (`@jsquash/webp`, Apache-2.0; libwebp is BSD), quality 90, alpha exact, the colour under alpha 0 kept. Used for the hippocampus cut faces: colour within about 2/255 on average, and about 1.6 MB smaller than `image`. Alpha must stay exact (the stained face is drawn transparent over the natural one) and the colour under alpha 0 must stay (linear filtering at the section edge reads it), so it is decoded with the package's own WASM decoder (`webpDecode.js`), never through a canvas, which premultiplies. Small textures such as the cell sprites stay `image`.
 - `raw`: the bytes as they are.
 

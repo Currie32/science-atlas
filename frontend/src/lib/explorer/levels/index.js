@@ -9,9 +9,9 @@ import LEVELS from './levels.json';
 // after all the packaged ones, so they are still last.
 const LATE = ['neurons', 'neuron'];   // in this order
 const rank = id => (id === 'brain' ? -1 : LATE.indexOf(id) + 1);
-// The dendrite, "Inside a neuron", the cell membrane and the AMPA receptor stand among the places built in the page: places/index.js registers
-// them there (levels/dendrite/register.js and levels/neuronCell/register.js for the first two; levels/synapse/register.js).
-const ELSEWHERE = ['dendrite', 'neuronCell', 'synapse', 'membrane', 'ampa'];
+// The dendrite, "Inside a neuron", the synapse, "Action potential", the cell membrane and the AMPA receptor are registered by places/index.js, in
+// their order (the first four each by a register.js in their level's folder).
+const ELSEWHERE = ['dendrite', 'neuronCell', 'synapse', 'actionPotential', 'membrane', 'ampa'];
 export function registerLevel(id) {
   const e = LEVELS.levels[id];
   register({ ...e.place, id, pkg: { dir: e.dir, hash: e.hash } });
