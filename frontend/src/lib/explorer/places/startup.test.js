@@ -41,11 +41,16 @@ describe('start-up', () => {
     await import('./index.js');
     for (const n of NEURON) expect(calls[n], n).toBe(0);
     const registry = await import('../registry.js');
-    // made once, at the first build (the generator itself is kit/cells/ca1Inside.js, which the level package will run in Node)
-    registry.get('neuronCell').build();
-    for (const n of NEURON.filter(x => x !== 'growCA1' && x !== 'makeNisslStages')) expect(calls[n], n).toBeGreaterThan(0);   // the counters are wired (growCA1 is called inside its own module)
-    const once = { ...calls };
+    // "Inside a neuron" is a ready file (step perf-8): the page builds nothing of it and makes nothing ahead of time
+    const place = registry.get('neuronCell');
+    expect(place.pkg).toBeDefined();
+    expect(place.build).toBeUndefined();
+    expect(place.prepare).toBeUndefined();
+    // the counters are wired: the generator (run by the bake and the tests only) is counted
     const { neuronCellData } = await import('../kit/cells/ca1Inside.js');
+    neuronCellData();
+    for (const n of NEURON.filter(x => x !== 'growCA1' && x !== 'makeNisslStages' && x !== 'sdfGeometry')) expect(calls[n], n).toBeGreaterThan(0);
+    const once = { ...calls };
     expect(neuronCellData()).toBe(neuronCellData());
     expect(calls).toEqual(once);
   });

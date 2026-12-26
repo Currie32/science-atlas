@@ -6597,10 +6597,6 @@
      0,
      20,
      27
-    ],
-    "sources": [
-     "Alberts et al., Molecular Biology of the Cell, 6th ed., Garland Science, 2014",
-     "Spruston, Nature Reviews Neuroscience 2008;9:206-221"
     ]
    },
    {
@@ -6613,10 +6609,6 @@
      22,
      3,
      23
-    ],
-    "sources": [
-     "Spruston, Nature Reviews Neuroscience 2008;9:206-221",
-     "Ishizuka, Cowan & Amaral, Journal of Comparative Neurology 1995;362:17-45"
     ]
    },
    {
@@ -6625,10 +6617,6 @@
     "meshes": [
      4,
      24
-    ],
-    "sources": [
-     "Spruston, Nature Reviews Neuroscience 2008;9:206-221",
-     "Ishizuka, Cowan & Amaral, Journal of Comparative Neurology 1995;362:17-45"
     ]
    },
    {
@@ -6639,9 +6627,6 @@
      25,
      6,
      26
-    ],
-    "sources": [
-     "Kole & Stuart, Neuron 2012;73:235-247"
     ]
    },
    {
@@ -6655,9 +6640,6 @@
      11,
      12,
      13
-    ],
-    "sources": [
-     "Bourne & Harris, Annual Review of Neuroscience 2008;31:47-67"
     ]
    },
    {
@@ -6665,10 +6647,6 @@
     "name": "Nucleus",
     "meshes": [
      29
-    ],
-    "sources": [
-     "Alberts et al., Molecular Biology of the Cell, 6th ed., Garland Science, 2014",
-     "Palay & Palade, Journal of Biophysical and Biochemical Cytology 1955;1:69-88"
     ]
    },
    {
@@ -6677,9 +6655,6 @@
     "meshes": [
      28,
      30
-    ],
-    "sources": [
-     "Alberts et al., Molecular Biology of the Cell, 6th ed., Garland Science, 2014"
     ]
    },
    {
@@ -6687,10 +6662,6 @@
     "name": "Nuclear pores",
     "meshes": [
      31
-    ],
-    "sources": [
-     "Beck & Hurt, Nature Reviews Molecular Cell Biology 2017;18:73-89",
-     "Alberts et al., Molecular Biology of the Cell, 6th ed., Garland Science, 2014"
     ]
    },
    {
@@ -6698,9 +6669,6 @@
     "name": "Chromatin (DNA and protein)",
     "meshes": [
      32
-    ],
-    "sources": [
-     "Alberts et al., Molecular Biology of the Cell, 6th ed., Garland Science, 2014"
     ]
    },
    {
@@ -6708,9 +6676,6 @@
     "name": "Nucleolus",
     "meshes": [
      33
-    ],
-    "sources": [
-     "Alberts et al., Molecular Biology of the Cell, 6th ed., Garland Science, 2014"
     ]
    },
    {
@@ -6721,11 +6686,6 @@
      35,
      36,
      37
-    ],
-    "sources": [
-     "Palay & Palade, Journal of Biophysical and Biochemical Cytology 1955;1:69-88",
-     "Alberts et al., Molecular Biology of the Cell, 6th ed., Garland Science, 2014",
-     "Friedman & Voeltz, Trends in Cell Biology 2011;21:709-717"
     ]
    },
    {
@@ -6733,9 +6693,6 @@
     "name": "Ribosomes",
     "meshes": [
      38
-    ],
-    "sources": [
-     "Alberts et al., Molecular Biology of the Cell, 6th ed., Garland Science, 2014"
     ]
    },
    {
@@ -6743,10 +6700,6 @@
     "name": "Smooth endoplasmic reticulum",
     "meshes": [
      39
-    ],
-    "sources": [
-     "Berridge, Cell Calcium 2002;32:235-249",
-     "Alberts et al., Molecular Biology of the Cell, 6th ed., Garland Science, 2014"
     ]
    },
    {
@@ -6755,10 +6708,6 @@
     "meshes": [
      40,
      41
-    ],
-    "sources": [
-     "Farquhar & Palade, Trends in Cell Biology 1998;8:2-10",
-     "Hanus & Ehlers, Traffic 2008;9:1437-1445"
     ]
    },
    {
@@ -6766,10 +6715,6 @@
     "name": "Vesicles",
     "meshes": [
      42
-    ],
-    "sources": [
-     "Alberts et al., Molecular Biology of the Cell, 6th ed., Garland Science, 2014",
-     "Hanus & Ehlers, Traffic 2008;9:1437-1445"
     ]
    },
    {
@@ -6778,12 +6723,6 @@
     "meshes": [
      43,
      44
-    ],
-    "sources": [
-     "Attwell & Laughlin, Journal of Cerebral Blood Flow and Metabolism 2001;21:1133-1145",
-     "Alberts et al., Molecular Biology of the Cell, 6th ed., Garland Science, 2014",
-     "Palade, Anatomical Record 1952;114:427-451",
-     "Perkins et al., Journal of Structural Biology 1997;119:260-272"
     ]
    },
    {
@@ -6792,12 +6731,6 @@
     "meshes": [
      45,
      46
-    ],
-    "sources": [
-     "Perkins et al., Journal of Structural Biology 1997;119:260-272",
-     "Frey & Mannella, Trends in Biochemical Sciences 2000;25:319-324",
-     "Palade, Anatomical Record 1952;114:427-451",
-     "Cogliati et al., Cell 2013;155:160-171"
     ]
    },
    {
@@ -6805,10 +6738,6 @@
     "name": "Lysosomes",
     "meshes": [
      48
-    ],
-    "sources": [
-     "Ferguson, Current Opinion in Neurobiology 2018;51:45-51",
-     "Alberts et al., Molecular Biology of the Cell, 6th ed., Garland Science, 2014"
     ]
    },
    {
@@ -6816,10 +6745,6 @@
     "name": "Microtubules",
     "meshes": [
      49
-    ],
-    "sources": [
-     "Kapitein & Hoogenraad, Neuron 2015;87:492-506",
-     "Baas et al., PNAS 1988;85:8335-8339"
     ]
    },
    {
@@ -6827,9 +6752,6 @@
     "name": "Neurofilaments",
     "meshes": [
      50
-    ],
-    "sources": [
-     "Yuan et al., Cold Spring Harbor Perspectives in Biology 2017;9:a018309"
     ]
    },
    {
@@ -6838,10 +6760,6 @@
     "meshes": [
      51,
      52
-    ],
-    "sources": [
-     "Hirokawa, Niwa & Tanaka, Neuron 2010;68:610-638",
-     "Vale, Reese & Sheetz, Cell 1985;42:39-50"
     ]
    },
    {
@@ -6849,12 +6767,6 @@
     "name": "Free ribosomes and polysomes (cytoplasm)",
     "meshes": [
      53
-    ],
-    "sources": [
-     "Alberts et al., Molecular Biology of the Cell, 6th ed., Garland Science, 2014",
-     "Fulton, Cell 1982;30:345-347",
-     "Ellis, Trends in Biochemical Sciences 2001;26:597-604",
-     "Milo, BioEssays 2013;35:1050-1055"
     ]
    }
   ]

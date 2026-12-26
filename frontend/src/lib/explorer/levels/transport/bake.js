@@ -6,7 +6,7 @@
 // microtubule towards its plus end, x the way the parent hangs the cargo vesicle off it, z along the viewing axis. The runtime puts
 // that frame into the scene with one matrix; here everything is in frame coordinates (nanometres while generating, units in the buffers).
 //
-// What is the same as in the parent ("Inside a neuron", places/neuronCell.js): the microtubule (25 nm wide, the parent's green),
+// What is the same as in the parent ("Inside a neuron", levels/neuronCell/): the microtubule (25 nm wide, the parent's green),
 // a cargo vesicle (the radius of the parent's axon cargo, the parent's pink, hung the parent's distance off the microtubule:
 // 12.5 nm + 60 nm + its radius), the kinesin (the parent's purple), the neurofilaments (the parent's own filaments that pass through
 // this box, the parent's lilac), the anchor point on the parent's microtubule, the orientation and the viewing direction.

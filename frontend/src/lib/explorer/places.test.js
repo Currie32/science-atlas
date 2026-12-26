@@ -11,7 +11,7 @@ import { glutamateGeometry } from './kit/ampaParts.js';
 import * as TR from './transition.js';
 import { ca1 } from './kit/pyramidal.js';
 import { detail } from './engine/detail.js';
-import { PAL, somaGeometry, dendriteGeometries, somaSd } from './kit/neuronMesh.js';
+import { PAL, somaSd } from './kit/neuronMesh.js';
 import { tubeSd } from './kit/sdf.js';
 
 await loadLevelsForNode();   // the hippocampus is a level package: it builds from its baked files
@@ -505,15 +505,17 @@ describe('inside a neuron is the same cell as the whole neuron, cut open', () =>
   const cell = ca1();
   const key = (x, y, z) => `${x.toFixed(3)},${y.toFixed(3)},${z.toFixed(3)}`;
   afterEach(() => { vi.restoreAllMocks(); });
+  // "A whole neuron" as it is drawn: its own package, made from the same generators (kit/neuronMesh.js) as this level's, so the same numbers
+  const whole = () => registry.get('neuron').build({ THREE, rng: createRng('neuron'), kit, layer: null });
   it('the soma surface has exactly the vertices of the whole neuron soma', () => {
-    const b = build(), outer = part(b, 'membrane').objects[0], ref = somaGeometry(cell).attributes.position.array, got = outer.geometry.attributes.position.array;
+    const b = build(), outer = part(b, 'membrane').objects[0], soma = part(whole(), 'soma').objects[0].geometry, ref = soma.attributes.position.array, got = outer.geometry.attributes.position.array;
     expect(got.length).toBe(ref.length);
     for (let i = 0; i < ref.length; i++) if (got[i] !== ref[i]) { expect(got[i]).toBe(ref[i]); break; }
-    expect(outer.geometry.index.count).toBeLessThan(somaGeometry(cell).index.count);   // only the domes that would close the branches off are left out
-    expect(outer.geometry.index.count).toBeGreaterThan(0.9 * somaGeometry(cell).index.count);
+    expect(outer.geometry.index.count).toBeLessThan(soma.index.count);   // only the domes that would close the branches off are left out
+    expect(outer.geometry.index.count).toBeGreaterThan(0.9 * soma.index.count);
   });
   it('every vertex of every branch tube is a vertex of the whole neuron tubes, and the centrelines used are the cell\'s own branches', async () => {
-    const b = build(), parent = dendriteGeometries(cell);
+    const b = build(), w = whole(), parent = Object.fromEntries(['apical', 'oblique', 'tuft', 'basal'].map(k => [k, part(w, k).objects[0].geometry]));
     // find the child's tube meshes through the parts: each outer (front-side) mesh of the apical / basal parts
     const mine = [...part(b, 'apical').objects, ...part(b, 'basal').objects].filter(o => o.material.side === THREE.FrontSide);
     expect(mine.length).toBe(4);
@@ -527,8 +529,11 @@ describe('inside a neuron is the same cell as the whole neuron, cut open', () =>
     const b = build(), sp = part(b, 'spines');
     const cam = new THREE.PerspectiveCamera(35, 1.6, 0.1, 1e4); cam.position.set(-27, -16, 20); cam.lookAt(-27, -16, 0); cam.updateMatrixWorld();
     b.update(0, 0, null, cam);
-    const S = cell.spines, pos = new Set(); for (let i = 0; i < S.n; i++) pos.add(key(S.pos[i * 3], S.pos[i * 3 + 1], S.pos[i * 3 + 2]));
+    // the whole neuron's own spines in the same view (its package holds the cell's spines: levels/neuron/neuron.test.js)
+    const w = whole(); w.view(cam);
     const m4 = new THREE.Matrix4(), v = new THREE.Vector3(); let n = 0;
+    const pos = new Set();
+    for (const o of part(w, 'spines').objects) for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m4); v.setFromMatrixPosition(m4); pos.add(key(v.x, v.y, v.z)); }
     for (const o of sp.objects) for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m4); v.setFromMatrixPosition(m4); expect(pos.has(key(v.x, v.y, v.z))).toBe(true); n++; }
     expect(n).toBeGreaterThan(5);
     expect(sp.objects[0].material.userData.pal).toBe(PAL.spines);

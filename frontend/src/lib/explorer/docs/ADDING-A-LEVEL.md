@@ -84,7 +84,7 @@ Open the region's file: `head.js` (coverings, skull, brain box, nape), `face.js`
 Import the parent's palette; do not retype hex values.
 
 ```js
-import { COL as PARENT } from '../../places/neuronCell.js';
+import { COL as PARENT } from '../../kit/cells/ca1Colors.js';
 const COLORS = { out: PARENT.mitoOut, matrix: PARENT.mitoMatrix, crista: PARENT.crista, /* new parts: muted, natural */ };
 ```
 
@@ -108,7 +108,7 @@ In `levels/<id>/<id>.test.js` (model: `mitochondrion.test.js`, `transport.test.j
 
 1. `places/layout.js`: add `VIEWS.<id>` (step 3).
 2. `levels/<id>/bake.js`: the place descriptor has `id`, `name`, `body` (atlas body-page id), `parent`, `layers: true` if it has them, `text`, `what`, `legend`, `span: VIEWS.<id>.span`, `camera: { ...VIEWS.<id>.camera, minDist, maxDist }`, `anchor: anchorFor(...)`, `timeline`, and `link: { id: '<parent>', label: 'See the whole cell ›' }` (a way back up).
-3. The **parent's step** gets `goTo: '<id>', goToLabel: 'See inside a mitochondrion ›'` (keep the step's other fields). Example: `places/neuronCell.js` steps with `goTo: 'mitochondrion'`, `'nucleus'`, `'transport'`. Keep this edit to the parent minimal.
+3. The **parent's step** gets `goTo: '<id>', goToLabel: 'See inside a mitochondrion ›'` (keep the step's other fields). Example: `levels/neuronCell/bake.js` steps with `goTo: 'mitochondrion'`, `'nucleus'`, `'transport'`. Keep this edit to the parent minimal.
 4. `npm run bake:levels` writes `public/explorer/levels/<id>.<hash>/` and `levels/levels.json` (committed). Run it twice; the second must say up to date.
 5. `npm run docs:places` regenerates [PLACES.md](PLACES.md).
 6. Add the new ports, if any, to the table in [WORKFLOW.md](WORKFLOW.md).

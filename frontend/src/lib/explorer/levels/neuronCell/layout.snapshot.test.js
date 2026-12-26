@@ -1,18 +1,16 @@
-// Snapshot of "Inside a neuron" (step k1 of the cell kit, plans/v1/kit-k1.md): what the place places and builds, recorded to
-// __snapshots__/neuronCell.layout.json. It is the referee while the cell code moves into kit/cell/ (k2 to k4): nothing may move by more
-// than 1e-6 µm and no count may change. Floats are rounded to 1e-6, long point sets are stored as a count and a sha256 of the rounded
-// coordinates, order is kept wherever it is an index (pins, instances). To accept an intended change: UPDATE_SNAPSHOT=1 npx vitest run <this file>.
+// Snapshot of "Inside a neuron" (step k1 of the cell kit, plans/v1/kit-k1.md; moved here by perf-8, when the level became a package): what the
+// generator places and builds, recorded to __snapshots__/neuronCell.layout.json. It is the referee while the cell code moves (nothing may
+// move by more than 1e-6 µm and no count may change), and it proves the bake's scene (bake.js buildSource) is the one the page built. Floats
+// are rounded to 1e-6, long point sets are stored as a count and a sha256 of the rounded coordinates, order is kept wherever it is an index
+// (pins, instances). To accept an intended change: UPDATE_SNAPSHOT=1 npx vitest run <this file>.
 import { describe, it, expect } from 'vitest';
 /* global process */
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
-import * as THREE from 'three';
-import * as kit from '../kit/index.js';
-import { createRng } from '../rng.js';
-import * as registry from '../registry.js';
-import { vesicleStartY } from '../levels/transport/anchorMath.js';
-import { neuronCellData, contentBranches, cellPoints, refPoints, CROWD_N, TRANSPORT_T } from '../kit/cells/ca1Inside.js';
-import './neuronCell.js';
+import { vesicleStartY } from '../transport/anchorMath.js';
+import { neuronCellData, contentBranches, cellPoints, refPoints, CROWD_N, TRANSPORT_T } from '../../kit/cells/ca1Inside.js';
+import GRAPH from '../../../../knowledge/parts/neuronCell.json';
+import { buildSource } from './bake.js';
 
 const FIXTURE = new URL('./__snapshots__/neuronCell.layout.json', import.meta.url);
 const r6 = x => { const v = Math.round(x * 1e6) / 1e6; return Object.is(v, -0) ? 0 : v; };
@@ -55,15 +53,14 @@ function meshInfo(o) {
 }
 
 function snapshot() {
-  const place = registry.get('neuronCell');
-  const b = place.build({ THREE, rng: createRng(place.id), kit, layer: null });
+  const b = buildSource();
   const meshes = [];
   b.root.updateMatrixWorld(true);
   b.root.traverse(o => { if (o.isMesh || o.isPoints) meshes.push(o); });
   const rows = meshes.map(meshInfo);
   const parts = b.parts.map(p => {
     const ms = []; for (const o of p.objects) o.traverse(m => { if (m.isMesh || m.isPoints) ms.push(meshes.indexOf(m)); });
-    return { id: p.id, name: p.name, meshes: ms, sources: (p.sources || []).map(s => s.cite) };
+    return { id: p.id, name: GRAPH.parts.find(n => n.id === p.id).name, meshes: ms };
   });
   const { LAYOUT: L, TRANSPORT_CARGO } = neuronCellData();
   const layout = {};

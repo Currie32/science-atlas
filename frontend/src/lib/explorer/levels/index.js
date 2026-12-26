@@ -9,8 +9,11 @@ import LEVELS from './levels.json';
 // after all the packaged ones, so they are still last.
 const LATE = ['neurons', 'neuron'];   // in this order
 const rank = id => (id === 'brain' ? -1 : LATE.indexOf(id) + 1);
-const order = Object.keys(LEVELS.levels).sort((a, b) => rank(a) - rank(b));
-for (const [id, e] of order.map(k => [k, LEVELS.levels[k]])) register({ ...e.place, id, pkg: { dir: e.dir, hash: e.hash } });
+// "Inside a neuron" stands among the places built in the page: places/index.js registers it there (levels/neuronCell/register.js).
+const ELSEWHERE = ['neuronCell'];
+export const registerLevel = id => { const e = LEVELS.levels[id]; register({ ...e.place, id, pkg: { dir: e.dir, hash: e.hash } }); };
+const order = Object.keys(LEVELS.levels).filter(id => !ELSEWHERE.includes(id)).sort((a, b) => rank(a) - rank(b));
+for (const id of order) registerLevel(id);
 
 // a named point of a packaged level (e.g. 'ca1Anchor' of the hippocampus), for the places that hang something on it
 export const levelPoint = (id, name) => {

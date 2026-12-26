@@ -18,10 +18,9 @@ const X = 'lib/explorer/';   // the same, relative to src/ (the graph's paths)
 export const PLACE_FILES = {
   dendrite: ['places/dendrite.js'],
   synapse: ['places/synapse.js'], actionPotential: ['places/actionPotential.js'], membrane: ['places/membrane.js'], ampa: ['places/ampa.js'],
-  neuronCell: ['places/neuronCell.js'],
 };
 // the places that are baked level packages: their id is a key of levels/levels.json
-export const PACKAGED = ['body', 'brain', 'chromatin', 'dna', 'hippocampus', 'mitochondrion', 'neuron', 'neurons', 'nucleosome', 'nucleus', 'transport'];
+export const PACKAGED = ['body', 'brain', 'chromatin', 'dna', 'hippocampus', 'mitochondrion', 'neuron', 'neuronCell', 'neurons', 'nucleosome', 'nucleus', 'transport'];
 export const ALL_PLACES = [...Object.keys(PLACE_FILES), ...PACKAGED].sort();
 
 // a change to any of these makes every place stale (how the shots are taken, how the app is built)
