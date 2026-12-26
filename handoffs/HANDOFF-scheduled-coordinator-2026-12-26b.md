@@ -16,7 +16,7 @@ Owner, 24 December (chat): "I'd like everything to feel as instant as possible."
 The integration checkout is the clone's root, on `main`. No other worktrees. On origin and merged: `cd-mob-2`, `cd-mob-3`, `cd-perf-9`. No unfinished branch.
 
 ## Current state
-- Live: `b5c54bf5`, pushed 26 Dec, 10:25 UTC; Action run 51934220987 was still running when this was written. This handoff's commits change docs only and do not deploy.
+- Live: `b5c54bf5`, Action run 51934220987 green, with its live check of every place. This handoff's commits change docs only and do not deploy.
 - Full check on `5079ecea` (26 Dec, 10:20 UTC): 14 of 16 steps pass (1,244 tests, eslint, tracker, knowledge, build, labels of `dendrite`, `synapse`, `actionPotential`, `neuronCell`, `transport`, `chromatin`, `nucleosome`, `dna` at both sizes). **`labels:nucleus` (14 problems) and `labels:mitochondrion` (4 lines, two labels) fail** at 1100x820, Alzheimer's layer, exactly as listed in `docs/LOOSE-ENDS.md` before this run, so it was pushed. The commit after `5079ecea` changes the tracker and the loose ends only. Not label-checked: `body`, `brain`, `hippocampus`, `neurons`, `neuron`, `membrane`, `ampa`.
 - Tracker queue (top): `instant-levels`, `first-load`, `mobile-levels`. No open questions.
 
