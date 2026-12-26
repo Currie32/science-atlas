@@ -21,7 +21,9 @@ import { NUC, AT, toScene, rotate, DISC_AXIS, A0, N_ENTRY, N_EXIT, REPEAT_BP, LI
 import { COLORS as NUC_COLORS, chainTable } from './bake.js';
 import * as tileGenModule from './tileGen.js';
 import { setChainSource } from './tileGen.js';
-import { handleTileMessage } from '../genWorker.js';
+import { handleTileMessage, handleLinkMessage } from '../genWorker.js';
+import { dnaAlong, pathFromPoints, randomSequence, PARAMS } from '../../kit/dna.js';
+import { shade as atomShade } from '../../kit/atomStyle.js';
 import { tilesNeeded, tileBox, tileOf, keyOf, parseKey } from '../../tiles.js';
 import { getChain as getFieldChain } from '../chromatin/anchor.js';
 import { COLORS as DNA_COLORS_, model as dnaModel, sequence as dnaSequence } from '../dna/bake.js';
@@ -102,7 +104,8 @@ describe('nucleosome place: the drawn atoms and beads are the kit\'s', () => {
     });
     expect(n).toBe(D.atoms.length);
     expect(worst).toBeLessThan(0.05);   // the package's 16-bit float quantisation, in units (0.005 nm at 40 nm from the origin)
-    // (the lazy import('../../kit/dna.js') in runtime.js is deliberate: it keeps kit/dna off the level's first load, and this regex does not see it)
+    // (the lazy import('./linkGen.js') in runtime.js is deliberate: it is for Node, and the browser build drops it, so no page chunk holds kit/dna;
+    // this regex does not see it)
     const src = readFileSync(fileURLToPath(new URL('./runtime.js', import.meta.url)), 'utf8');
     expect(src).not.toMatch(/from\s+['"][^'"]*(kit\/dna|dnaModel|kit\/nucleosome|blobs|tube|rng)/);
   });
@@ -350,15 +353,16 @@ describe('nucleosome place: atoms on the neighbours near the camera (step 2b2)',
   // the impostor triangles actually drawn: spheres inside mesh.count whose matrix has a radius
   const drawn = () => {
     let tri = 0;
-    for (const nm of IMPOSTOR) { const m = b.root.getObjectByName(nm), a = m.instanceMatrix.array; for (let i = 0; i < m.count; i++) if (a[i * 16] > 0) tri += 2; }
+    for (const nm of IMPOSTOR) { const m = b.root.getObjectByName(nm), a = m.instanceMatrix.array; for (let i = 0; i < m.count; i++) if (Math.hypot(a[i * 16], a[i * 16 + 1], a[i * 16 + 2]) > 0) tri += 2; }   // a radius: the length of a column (nbtails holds a rotation times it)
     return tri;
   };
   const cam = (x, y, z) => ({ position: { x, y, z }, fov: FOV });
-  const frame = (x, y, z) => { const c = cam(x, y, z); b.view(c); detail.view(c, { ...CTX, owner: b }); return nr.state(); };
+  // a settled frame: copies arrive a few a frame (step mob-5), so look until none waits
+  const frame = (x, y, z) => { const c = cam(x, y, z); b.view(c); detail.view(c, { ...CTX, owner: b }); for (let i = 0; i < 20 && nr.state().waiting; i++) b.view(c); return nr.state(); };
   const threshold = switchDistance(3.4, ERROR_PX_ATOMS, FOV, 900);
   const tcent = k => [...(function* () { yield* [0, 1, 2]; })()].map(i => nbT[k * 3 + i]);
   let nbT;
-  it('the DNA generator arrives as its own chunk, on demand (the static-import guard above stays as it is)', async () => {
+  it('in Node the links can be drawn once the generator has arrived (the static-import guard above stays as it is)', async () => {
     await nr.ready;
   });
   it('the switch is 4 px of a 0.34 nm atom: about 121 nm at 900 px and 243 nm at pixel ratio 2', async () => {
@@ -409,12 +413,14 @@ describe('nucleosome place: atoms on the neighbours near the camera (step 2b2)',
     expect(st.linkAtoms).toBeGreaterThan(1000);
     // the link atoms lie along the link's path
     const m = b.root.getObjectByName('nblatoms'), a = m.instanceMatrix.array;
-    expect(m.count).toBe(st.linkAtoms);
+    // the set may hold holes (zero radius) where a link left it: the atoms drawn are those with a radius
+    const atomsAt = []; for (let i = 0; i < m.count; i++) if (a[i * 16] > 0) atomsAt.push(i);
+    expect(atomsAt.length).toBe(st.linkAtoms);
     let worst = 0;
     const pts = [];
     for (const i of both) { const L = X.chain.links[i]; for (let j = 0; j < L.n; j++) pts.push(j); }
     expect(pts.length).toBeGreaterThan(0);
-    for (let i = 0; i < m.count; i += 97) { expect(a[i * 16]).toBeGreaterThan(0); worst = Math.max(worst, Math.hypot(a[i * 16 + 12], a[i * 16 + 13], a[i * 16 + 14])); }
+    for (let k = 0; k < atomsAt.length; k += 97) { const i = atomsAt[k]; worst = Math.max(worst, Math.hypot(a[i * 16 + 12], a[i * 16 + 13], a[i * 16 + 14])); }
     expect(worst).toBeLessThan(700);   // inside the bounds, give or take a link
   });
   it('with a 400 k budget the nearest copies are atoms, the cap is reported through detail.overBudget, and the impostor triangles stay at or under 400 k', () => {
@@ -446,20 +452,66 @@ describe('nucleosome place: atoms on the neighbours near the camera (step 2b2)',
   });
   it('linker atoms (assumed occlusion) are as bright as the +1 nucleosome\'s own entry linker atoms, within 10 percent', () => {
     detail.setBudget({ triangles: 3e6 });
-    const st = frame(0, 0, 300), lum = (name, n) => { const a = b.root.getObjectByName(name).instanceColor.array; let q = 0; for (let i = 0; i < n; i++) q += 0.2126 * a[i * 3] + 0.7152 * a[i * 3 + 1] + 0.0722 * a[i * 3 + 2]; return q / n; };
+    const st = frame(0, 0, 300), lum = name => { const o = b.root.getObjectByName(name), a = o.instanceColor.array, m = o.instanceMatrix.array; let q = 0, n = 0; for (let i = 0; i < o.count; i++) if (m[i * 16] > 0) { q += 0.2126 * a[i * 3] + 0.7152 * a[i * 3 + 1] + 0.0722 * a[i * 3 + 2]; n++; } return q / n; };
     expect(st.linkAtoms).toBeGreaterThan(1000);
-    const ratio = lum('nblatoms', st.linkAtoms) / lum('dna:entry', X.counts.entry);
+    const ratio = lum('nblatoms') / lum('dna:entry');
     expect(ratio).toBeGreaterThan(0.9); expect(ratio).toBeLessThan(1.1);
+  });
+  it('many copies arriving at once are filled a few a frame, nearest first; meanwhile the others are coarse, so each is drawn once', () => {
+    detail.setBudget({ triangles: 3e6 });
+    const c = place.build({ THREE, rng: createRng('nucleosome'), kit, layer: null, tileStore: null }), r = c.info.near, at = cam(0, 0, 300);
+    const beads = c.root.getObjectByName('nbbeads').instanceMatrix.array, seen = [];
+    c.view(at); detail.view(at, { ...CTX, owner: c });
+    for (let f = 0; f < 6; f++) {
+      const st = r.state(); seen.push(st.atomCopies.length);
+      for (let k = 0; k < N; k++) expect(beads[k * 538 * 16] > 0, `frame ${f} copy ${k}`).toBe(!st.atomCopies.includes(k));
+      expect(st.atomCopies.length + st.waiting).toBe(st.desired);
+      const d = k => Math.hypot(...tcent(k).map((v, i) => v - [0, 0, 300][i]));
+      if (st.waiting) expect(Math.max(...st.atomCopies.map(d))).toBeLessThanOrEqual(Math.min(...Array.from({ length: N }, (_, k) => k).filter(k => !st.atomCopies.includes(k)).map(d)));
+      if (!st.waiting) break;
+      c.view(at);
+    }
+    expect(seen).toEqual([34, 67]);
+    c.dispose();
   });
   it('each atom copy has its own tail phases, and its tails move', () => {
     detail.setBudget({ triangles: 3e6 });
     const st = frame(0, 0, 300); expect(st.atomCopies.length).toBeGreaterThan(3);
     const ids = X.chain.ids, a = tailPhases(variation('nucleosome', ids[st.atomCopies[0]], 4).tailSeed, 8), c = tailPhases(variation('nucleosome', ids[st.atomCopies[1]], 4).tailSeed, 8);
     expect(Array.from(a)).not.toEqual(Array.from(c));
-    const t = b.root.getObjectByName('nbtails'), at = i => new THREE.Vector3().setFromMatrixPosition(new THREE.Matrix4().fromArray(t.instanceMatrix.array, i * 16));
-    b.update(2, 0.016, {}); const p0 = at(100).clone(); b.update(5, 0.016, {});
-    expect(at(100).distanceTo(p0)).toBeGreaterThan(0);
-    expect(at(100).distanceTo(p0)).toBeLessThan(25);   // a few angstrom: the sway is only a hint
+    // the shader moves them; the instance matrices keep the resting place, so ask the set where a bead is drawn (the JavaScript of the shader's formula)
+    const at = (i, time) => nr.tailSet.centre(i, time, new THREE.Vector3());
+    b.update(2, 0.016, {}); const p0 = at(100, 2); b.update(5, 0.016, {});
+    expect(at(100, 5).distanceTo(p0)).toBeGreaterThan(0);
+    expect(at(100, 5).distanceTo(p0)).toBeLessThan(25);   // a few angstrom: the sway is only a hint
+  });
+  it('the sway in the shader puts every bead of every atom copy where the old loop on the processor put it (1e-3 units, several times)', async () => {
+    detail.setBudget({ triangles: 3e6 });
+    const st = frame(0, 0, 300), get = await arrays();
+    const tpos = get('tails:pos'), tf = get('tails:f'), tph = get('tails:ph'), rot = get('nb:rot'), tr = get('nb:t'), nT = tpos.length / 3;
+    const tIdx = new Uint8Array(nT); let nTails = 0;
+    for (let i = 0; i < nT; i++) { if (i && tf[i] < tf[i - 1]) nTails++; tIdx[i] = nTails; } nTails++;
+    expect(st.atomCopies.length).toBeGreaterThan(30);
+    const m = b.root.getObjectByName('nbtails'), want = new THREE.Vector3(), got = new THREE.Vector3();
+    let worst = 0, checked = 0;
+    // the old updateTails, slot by slot: the copy in slot s is atomCopies[s] (state() lists the slots in order, none empty here)
+    for (const t of [0, 0.4, 3.3, 17, 95]) {
+      b.update(t, 0.016, {});
+      for (let s = 0; s < st.atomCopies.length; s++) {
+        const k = st.atomCopies[s], ph = tailPhases(variation('nucleosome', X.chain.ids[k], 1).tailSeed, nTails), R = k * 9, T = k * 3;
+        for (let i = 0; i < nT; i++) {
+          const f = tf[i], p = tph[i] + ph[tIdx[i]];
+          const x = tpos[i * 3] + f * Math.sin(0.9 * t + p), y = tpos[i * 3 + 1] + f * Math.sin(0.7 * t + p * 1.7 + 1), z = tpos[i * 3 + 2] + f * Math.sin(0.8 * t + p * 0.6 + 2);
+          want.set(rot[R] * x + rot[R + 1] * y + rot[R + 2] * z + tr[T], rot[R + 3] * x + rot[R + 4] * y + rot[R + 5] * z + tr[T + 1], rot[R + 6] * x + rot[R + 7] * y + rot[R + 8] * z + tr[T + 2]);
+          worst = Math.max(worst, nr.tailSet.centre(s * nT + i, t, got).distanceTo(want)); checked++;
+        }
+        const q = (s * nT + 5) * 16, a = m.instanceMatrix.array;   // a column of the matrix is still the radius
+        expect(Math.hypot(a[q], a[q + 1], a[q + 2])).toBeCloseTo(X.tailRadius, 3);
+      }
+    }
+    expect(checked).toBeGreaterThan(40000);
+    expect(worst).toBeLessThan(1e-3);
+    b.update(5, 0.016, {});
   });
   it('reads the detail budget and never sets it (engine/detail.js owns ?detail=low)', () => {
     detail.setBudget({ triangles: 4e5, drawCalls: 100 });
@@ -469,6 +521,119 @@ describe('nucleosome place: atoms on the neighbours near the camera (step 2b2)',
     b.dispose();
     const names = detail.stats().groups.map(g => g.name);
     for (const g of nr.groups) expect(names).not.toContain(g.name);
+  });
+});
+
+describe('nucleosome linker atoms from the worker (step mob-5)', () => {
+  const CTX = { fov: FOV, viewPx: 900 };
+  // the link generator's worker, held: the test lets the answers go when it wants
+  const heldWorker = () => {
+    const w = { onmessage: null, onerror: null, sent: [], postMessage(msg) { w.sent.push(msg); }, async answer() { for (const msg of w.sent.splice(0)) { const { reply } = await handleLinkMessage(msg); w.onmessage({ data: reply }); } } };
+    return w;
+  };
+  const open = async (worker, budget = 3e6) => {
+    detail.setBudget({ triangles: budget });
+    const b = place.build({ THREE, rng: createRng('nucleosome'), kit, layer: null, tileStore: null, linkWorker: worker });
+    const frame = (x, y, z) => { const c = { position: { x, y, z }, fov: FOV }; b.view(c); detail.view(c, { ...CTX, owner: b }); for (let i = 0; i < 20 && b.info.near.state().waiting; i++) b.view(c); return b.info.near.state(); };
+    return { b, nr: b.info.near, frame };
+  };
+  // the drawn spheres of a set, sorted (which run a link sits in depends on the order the links arrived in; what is drawn does not)
+  const drawnSpheres = (b, name) => { const m = b.root.getObjectByName(name), a = m.instanceMatrix.array, c = m.instanceColor.array, out = []; for (let i = 0; i < m.count; i++) { const q = i * 16; if (a[q] > 0) out.push(`${a[q + 12]},${a[q + 13]},${a[q + 14]},${a[q]}:${c[i * 3]},${c[i * 3 + 1]},${c[i * 3 + 2]}`); } return out.sort(); };
+
+  it('the worker\'s handler gives the atoms the page made before, bit for bit, for all the package\'s links, and never more than the estimate', async () => {
+    const get = await arrays(), pts = get('nbl:pts'), ids = X.chain.ids, links = X.chain.links;
+    const sent = links.map((L, li) => ({ li, pts: pts.slice(L.off * 3, (L.off + L.n) * 3), seed: `nucleosome-link-${ids[L.a]}-${ids[L.b]}` }));
+    const { reply, transfer } = await handleLinkMessage({ kind: 'links', id: 7, level: 'nucleosome', links: sent, colors: X.colors, occ: 0.45 });
+    expect(reply.ok, reply.error).toBe(true); expect(reply.id).toBe(7); expect(reply.links.length).toBe(links.length); expect(transfer.length).toBe(links.length * 3);
+    let atomsTotal = 0;
+    links.forEach((L, i) => {
+      // the old in-place way (runtime.js getLink before step mob-5)
+      const p = []; for (let j = 0; j < L.n; j++) p.push([pts[(L.off + j) * 3] / 10, pts[(L.off + j) * 3 + 1] / 10, pts[(L.off + j) * 3 + 2] / 10]);
+      const path = pathFromPoints(p), rise = PARAMS.rise, n = Math.max(2, Math.floor((path.length - 2 * rise) / rise));
+      const { atoms } = dnaAlong(path, { seq: randomSequence(n, `nucleosome-link-${ids[L.a]}-${ids[L.b]}`), s0: rise }).atoms();
+      const pos = new Float32Array(atoms.length * 3), rad = new Float32Array(atoms.length), col = new Float32Array(atoms.length * 3);
+      atoms.forEach((a, k) => {
+        pos.set([a.p[0] * 10, a.p[1] * 10, a.p[2] * 10], k * 3); rad[k] = a.r * 10;
+        const g = a.part === 'base' ? 'ATGC'[['A', 'T', 'G', 'C'].indexOf(a.base)] : (a.part === 'phosphate' ? 'phosphate' : 'sugar') + (a.strand + 1);
+        col.set(atomShade(X.colors[g], a.el, 0.45), k * 3);
+      });
+      const r = reply.links[i];
+      expect(r.li).toBe(i); expect(r.n).toBe(atoms.length);
+      expect(Buffer.from(r.pos.buffer).equals(Buffer.from(pos.buffer))).toBe(true);
+      expect(Buffer.from(r.rad.buffer).equals(Buffer.from(rad.buffer))).toBe(true);
+      expect(Buffer.from(r.col.buffer).equals(Buffer.from(col.buffer))).toBe(true);
+      expect(r.n).toBeLessThanOrEqual(Math.ceil((L.n - 1) * 43));
+      atomsTotal += r.n;
+    });
+    expect(atomsTotal).toBeGreaterThan(20000);
+    const bad = await handleLinkMessage({ kind: 'links', id: 8, level: 'nope', links: [] });
+    expect(bad.reply.ok).toBe(false); expect(bad.reply.error).toMatch(/no link generator/);
+  });
+
+  it('asks for the package\'s links as soon as the scene is built, draws tubes until they arrive, then the same scene as when made in place; the choice of copies does not flicker', async () => {
+    for (const budget of [3e6, 4e5]) {
+      const ref = await open(undefined, budget);
+      await ref.nr.ready;
+      const want = ref.frame(0, 0, 300), wantAtoms = drawnSpheres(ref.b, 'nblatoms'), tubes = ref.b.root.getObjectByName('nblinkers').geometry.drawRange.count;
+      ref.b.dispose();
+      const w = heldWorker(), t = await open(w, budget);
+      expect(w.sent.length).toBe(1); expect(w.sent[0].kind).toBe('links'); expect(w.sent[0].links.length).toBe(X.chain.links.length);
+      const before = t.frame(0, 0, 300);
+      expect(before.linkAtoms).toBe(0); expect(before.activeLinks).toEqual([]);
+      expect(t.b.root.getObjectByName('nblinkers').geometry.drawRange.count).toBe(t.b.root.getObjectByName('nblinkers').geometry.index.count);
+      for (let i = 0; i < 3; i++) t.frame(0, 0, 300);
+      expect(w.sent.length).toBe(1);                                             // not asked twice
+      await w.answer(); await t.nr.ready;
+      const after = t.frame(0, 0, 300);
+      expect(after.activeLinks).toEqual(want.activeLinks); expect(after.linkAtoms).toBe(want.linkAtoms); expect(after.atomCopies).toEqual(want.atomCopies);
+      expect(t.b.root.getObjectByName('nblinkers').geometry.drawRange.count).toBe(tubes);
+      const got = drawnSpheres(t.b, 'nblatoms');
+      expect(got.length).toBe(wantAtoms.length);
+      expect(got.join('|') === wantAtoms.join('|'), 'the same spheres, bit for bit').toBe(true);
+      // the estimate reserved their room: the atoms that arrive do not take a copy away
+      for (const k of before.atomCopies) expect(after.atomCopies).toContain(k);
+      t.b.dispose();
+    }
+    detail.setBudget({ triangles: 3e6 });
+  });
+
+  it('as links come and go the set draws exactly the atoms of the links that are active (runs are reused, holes are not drawn)', async () => {
+    const get = await arrays(), pts = get('nbl:pts'), ids = X.chain.ids, links = X.chain.links;
+    const { reply } = await handleLinkMessage({ kind: 'links', id: 1, level: 'nucleosome', colors: X.colors, occ: 0.45, links: links.map((L, li) => ({ li, pts: pts.slice(L.off * 3, (L.off + L.n) * 3), seed: `nucleosome-link-${ids[L.a]}-${ids[L.b]}` })) });
+    const t = await open(undefined, 4e5);
+    await t.nr.ready;
+    const m = t.b.root.getObjectByName('nblatoms'), shade = get('nb:shade'), key = (x, y, z, r) => `${x},${y},${z},${r}`;
+    let seed = 3; const rnd = () => (seed = (Math.imul(seed, 1103515245) + 12345) & 0x7fffffff) / 0x7fffffff;
+    let changes = 0, holes = 0, last = '';
+    for (let s = 0; s < 80; s++) {
+      const st = t.frame(rnd() * 700 - 350, rnd() * 700 - 350, rnd() * 700 - 350);
+      const want = [], got = [];
+      for (const li of st.activeLinks) { const d = reply.links[li], sh = (shade[links[li].a] + shade[links[li].b]) / 2; for (let k = 0; k < d.n; k++) want.push(key(d.pos[k * 3], d.pos[k * 3 + 1], d.pos[k * 3 + 2], d.rad[k]) + ':' + Math.fround(d.col[k * 3] * sh)); }
+      for (let i = 0; i < m.count; i++) { const q = i * 16, a = m.instanceMatrix.array; if (a[q] > 0) got.push(key(a[q + 12], a[q + 13], a[q + 14], a[q]) + ':' + m.instanceColor.array[i * 3]); else holes++; }
+      expect(got.length).toBe(st.linkAtoms);
+      expect(got.sort()).toEqual(want.sort());
+      expect(m.count).toBeLessThanOrEqual(2 * Math.max(1, st.linkAtoms));
+      const now = st.activeLinks.join(); if (now !== last) changes++; last = now;
+    }
+    expect(changes).toBeGreaterThan(20); expect(holes).toBeGreaterThan(0);
+    t.b.dispose();
+    detail.setBudget({ triangles: 3e6 });
+  });
+
+  it('an answer that comes after the scene is gone, or after a link failed, changes nothing', async () => {
+    const w = heldWorker(), t = await open(w);
+    t.frame(0, 0, 300);
+    t.b.dispose();
+    await w.answer();
+    expect(t.nr.state().linkAtoms).toBe(0);
+    const w2 = heldWorker(), t2 = await open(w2);
+    t2.frame(0, 0, 300);
+    w2.onmessage({ data: { kind: 'links', id: w2.sent[0].id, level: 'nucleosome', ok: false, error: 'no' } });
+    await t2.nr.ready;
+    const st = t2.frame(0, 0, 300);
+    expect(st.linkAtoms).toBe(0); expect(st.activeLinks).toEqual([]);
+    expect(w2.sent.length).toBe(1);                                              // not asked again
+    t2.b.dispose();
   });
 });
 
@@ -598,7 +763,7 @@ describe('nucleosome tiles at run time: the chain continues wherever the camera 
     for (let i = 0; i < 600 && still < 3; i++) {
       bt.view(c); detail.view(c, { ...ctx, owner: bt });
       const st = nr.state(), sig = `${st.copies}/${st.tiles.pending}/${st.tilesLoaded}/${st.atomCopies.length}`;
-      if (st.tiles.pending === 0 && sig === last) still++; else still = 0;
+      if (st.tiles.pending === 0 && !st.waiting && sig === last) still++; else still = 0;
       last = sig; await tick();
     }
     return c;

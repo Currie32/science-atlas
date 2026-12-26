@@ -66,8 +66,8 @@
       "title": "The nucleosome follows a finger",
       "plan": "plans/performance/mob-5-nucleosome-finger.md",
       "summary": "The swaying tails move in the graphics chip instead of the processor, and the DNA between nucleosomes is worked out beside the page, not in it.",
-      "step": "building",
-      "activity": "An agent builds it in its own copy of the code.",
+      "step": "merged",
+      "activity": "Merged; the run's full check comes next.",
       "updated": "26 Dec 2026"
     },
     {
