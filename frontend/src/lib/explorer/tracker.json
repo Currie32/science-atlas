@@ -60,41 +60,13 @@
       "explain": "Deployed to the site and verified there."
     }
   ],
-  "now": [
-    {
-      "id": "mob-5",
-      "title": "The nucleosome follows a finger",
-      "plan": "plans/performance/mob-5-nucleosome-finger.md",
-      "summary": "The swaying tails move in the graphics chip instead of the processor, and the DNA between nucleosomes is worked out beside the page, not in it.",
-      "step": "merged",
-      "activity": "Merged; the run's full check comes next.",
-      "updated": "26 Dec 2026"
-    },
-    {
-      "id": "perf-10",
-      "title": "The synapse as a ready file",
-      "plan": "plans/performance/perf-10-synapse-package.md",
-      "summary": "The synapse, with its animation, comes as a ready file like the other levels.",
-      "step": "merged",
-      "activity": "Merged; the run's full check comes next.",
-      "updated": "26 Dec 2026"
-    },
-    {
-      "id": "perf-11",
-      "title": "The action potential as a ready file",
-      "plan": "plans/performance/perf-11-action-potential-package.md",
-      "summary": "The last level built in the browser becomes a ready file, with its nerve signal worked out ahead of time.",
-      "step": "merged",
-      "activity": "Merged; the run's full check comes next.",
-      "updated": "26 Dec 2026"
-    }
-  ],
+  "now": [],
   "queue": [
     {
       "id": "instant-levels",
       "area": "platform",
       "title": "Every level ready to go",
-      "summary": "Owner 24 Dec: everything should feel as instant as possible. 15 of the 17 levels are ready files; two are still built in the browser (synapse, action potential). Then load the next levels before the visitor zooms.",
+      "summary": "Owner 24 Dec: everything should feel as instant as possible. All 17 levels are ready files now; none is built in the browser. Next: load the next levels before the visitor zooms, and ask for a level's file at once when it is opened by its own link.",
       "plan": "plans/performance/instant-levels.md"
     },
     {
