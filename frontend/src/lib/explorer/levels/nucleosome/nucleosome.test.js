@@ -412,12 +412,14 @@ describe('nucleosome place: atoms on the neighbours near the camera (step 2b2)',
     expect(st.linkAtoms).toBeGreaterThan(1000);
     // the link atoms lie along the link's path
     const m = b.root.getObjectByName('nblatoms'), a = m.instanceMatrix.array;
-    expect(m.count).toBe(st.linkAtoms);
+    // the set may hold holes (zero radius) where a link left it: the atoms drawn are those with a radius
+    const atomsAt = []; for (let i = 0; i < m.count; i++) if (a[i * 16] > 0) atomsAt.push(i);
+    expect(atomsAt.length).toBe(st.linkAtoms);
     let worst = 0;
     const pts = [];
     for (const i of both) { const L = X.chain.links[i]; for (let j = 0; j < L.n; j++) pts.push(j); }
     expect(pts.length).toBeGreaterThan(0);
-    for (let i = 0; i < m.count; i += 97) { expect(a[i * 16]).toBeGreaterThan(0); worst = Math.max(worst, Math.hypot(a[i * 16 + 12], a[i * 16 + 13], a[i * 16 + 14])); }
+    for (let k = 0; k < atomsAt.length; k += 97) { const i = atomsAt[k]; worst = Math.max(worst, Math.hypot(a[i * 16 + 12], a[i * 16 + 13], a[i * 16 + 14])); }
     expect(worst).toBeLessThan(700);   // inside the bounds, give or take a link
   });
   it('with a 400 k budget the nearest copies are atoms, the cap is reported through detail.overBudget, and the impostor triangles stay at or under 400 k', () => {
@@ -449,9 +451,9 @@ describe('nucleosome place: atoms on the neighbours near the camera (step 2b2)',
   });
   it('linker atoms (assumed occlusion) are as bright as the +1 nucleosome\'s own entry linker atoms, within 10 percent', () => {
     detail.setBudget({ triangles: 3e6 });
-    const st = frame(0, 0, 300), lum = (name, n) => { const a = b.root.getObjectByName(name).instanceColor.array; let q = 0; for (let i = 0; i < n; i++) q += 0.2126 * a[i * 3] + 0.7152 * a[i * 3 + 1] + 0.0722 * a[i * 3 + 2]; return q / n; };
+    const st = frame(0, 0, 300), lum = name => { const o = b.root.getObjectByName(name), a = o.instanceColor.array, m = o.instanceMatrix.array; let q = 0, n = 0; for (let i = 0; i < o.count; i++) if (m[i * 16] > 0) { q += 0.2126 * a[i * 3] + 0.7152 * a[i * 3 + 1] + 0.0722 * a[i * 3 + 2]; n++; } return q / n; };
     expect(st.linkAtoms).toBeGreaterThan(1000);
-    const ratio = lum('nblatoms', st.linkAtoms) / lum('dna:entry', X.counts.entry);
+    const ratio = lum('nblatoms') / lum('dna:entry');
     expect(ratio).toBeGreaterThan(0.9); expect(ratio).toBeLessThan(1.1);
   });
   it('each atom copy has its own tail phases, and its tails move', () => {
@@ -572,6 +574,29 @@ describe('nucleosome linker atoms from the worker (step mob-5)', () => {
       for (const k of before.atomCopies) expect(after.atomCopies).toContain(k);
       t.b.dispose();
     }
+    detail.setBudget({ triangles: 3e6 });
+  });
+
+  it('as links come and go the set draws exactly the atoms of the links that are active (runs are reused, holes are not drawn)', async () => {
+    const get = await arrays(), pts = get('nbl:pts'), ids = X.chain.ids, links = X.chain.links;
+    const { reply } = await handleLinkMessage({ kind: 'links', id: 1, level: 'nucleosome', colors: X.colors, occ: 0.45, links: links.map((L, li) => ({ li, pts: pts.slice(L.off * 3, (L.off + L.n) * 3), seed: `nucleosome-link-${ids[L.a]}-${ids[L.b]}` })) });
+    const t = await open(undefined, 4e5);
+    await t.nr.ready;
+    const m = t.b.root.getObjectByName('nblatoms'), shade = get('nb:shade'), key = (x, y, z, r) => `${x},${y},${z},${r}`;
+    let seed = 3; const rnd = () => (seed = (Math.imul(seed, 1103515245) + 12345) & 0x7fffffff) / 0x7fffffff;
+    let changes = 0, holes = 0, last = '';
+    for (let s = 0; s < 80; s++) {
+      const st = t.frame(rnd() * 700 - 350, rnd() * 700 - 350, rnd() * 700 - 350);
+      const want = [], got = [];
+      for (const li of st.activeLinks) { const d = reply.links[li], sh = (shade[links[li].a] + shade[links[li].b]) / 2; for (let k = 0; k < d.n; k++) want.push(key(d.pos[k * 3], d.pos[k * 3 + 1], d.pos[k * 3 + 2], d.rad[k]) + ':' + Math.fround(d.col[k * 3] * sh)); }
+      for (let i = 0; i < m.count; i++) { const q = i * 16, a = m.instanceMatrix.array; if (a[q] > 0) got.push(key(a[q + 12], a[q + 13], a[q + 14], a[q]) + ':' + m.instanceColor.array[i * 3]); else holes++; }
+      expect(got.length).toBe(st.linkAtoms);
+      expect(got.sort()).toEqual(want.sort());
+      expect(m.count).toBeLessThanOrEqual(2 * Math.max(1, st.linkAtoms));
+      const now = st.activeLinks.join(); if (now !== last) changes++; last = now;
+    }
+    expect(changes).toBeGreaterThan(20); expect(holes).toBeGreaterThan(0);
+    t.b.dispose();
     detail.setBudget({ triangles: 3e6 });
   });
 

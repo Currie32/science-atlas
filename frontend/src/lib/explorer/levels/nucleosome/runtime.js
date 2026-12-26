@@ -277,19 +277,54 @@ export function build(ctx, pkg, place) {
       const tb = s * nT2; for (let i = 0; i < nT2; i++) { const q = (tb + i) * 16; tailSet.mesh.instanceMatrix.array.fill(0, q, q + 12); tailSet.radii[tb + i] = 0; }
       range(tailSet, tb, nT2, false);
     };
-    const rewriteLinks = () => {
-      let at = 0;
-      for (const li of active) {
-        const L = LINKS[li], D = linkAtoms.get(li), sh = (nbShade[L.a] + nbShade[L.b]) / 2, cl = linkSet.mesh.instanceColor.array;
-        for (let a = 0; a < D.n; a++, at++) {
-          if (at >= linkSet.count) return;
-          put(linkSet, at, D.pos[a * 3], D.pos[a * 3 + 1], D.pos[a * 3 + 2], D.rad[a]);
-          cl[at * 3] = D.col[a * 3] * sh; cl[at * 3 + 1] = D.col[a * 3 + 1] * sh; cl[at * 3 + 2] = D.col[a * 3 + 2] * sh;
-        }
+    // the link atoms in the set: each drawn link keeps its own run of spheres (at, n) while it is drawn, so a change writes only the links that
+    // come and go (each write is sent to the graphics chip and makes that part's picking boxes again). A link that leaves is zeroed and its run
+    // reused; when runs no longer fit, or holes outweigh the atoms, everything is packed again from the start.
+    const runs = new Map(), holes = [];                      // li -> { at, n, D }; holes: { at, n } in order of `at`
+    let linkEnd = 0;
+    const freeRun = (at, n) => {
+      let i = 0; while (i < holes.length && holes[i].at < at) i++;
+      holes.splice(i, 0, { at, n });
+      if (i + 1 < holes.length && at + n === holes[i + 1].at) { holes[i].n += holes[i + 1].n; holes.splice(i + 1, 1); }
+      if (i > 0 && holes[i - 1].at + holes[i - 1].n === at) { holes[i - 1].n += holes[i].n; holes.splice(i, 1); i--; }
+      if (holes[i].at + holes[i].n === linkEnd) { linkEnd = holes[i].at; holes.splice(i, 1); }
+    };
+    const takeRun = n => {
+      for (let i = 0; i < holes.length; i++) { const h = holes[i]; if (h.n < n) continue; const at = h.at; h.at += n; h.n -= n; if (!h.n) holes.splice(i, 1); return at; }
+      if (linkEnd + n > linkSet.count) return -1;
+      linkEnd += n; return linkEnd - n;
+    };
+    const writeRun = (li, at, D) => {
+      const L = LINKS[li], sh = (nbShade[L.a] + nbShade[L.b]) / 2, cl = linkSet.mesh.instanceColor.array;
+      for (let a = 0, j = at; a < D.n; a++, j++) {
+        put(linkSet, j, D.pos[a * 3], D.pos[a * 3 + 1], D.pos[a * 3 + 2], D.rad[a]);
+        cl[j * 3] = D.col[a * 3] * sh; cl[j * 3 + 1] = D.col[a * 3 + 1] * sh; cl[j * 3 + 2] = D.col[a * 3 + 2] * sh;
       }
-      for (let i = at; i < linkSphereCount; i++) linkSet.radii[i] = 0;   // spheres left over from before: not drawn (mesh.count) and not pickable
-      linkSphereCount = at; linkSet.mesh.count = at;
-      if (at) { range(linkSet, 0, at, true); }
+      range(linkSet, at, D.n, true);
+      runs.set(li, { at, n: D.n, D });
+    };
+    const zeroRun = (at, n) => {
+      const m = linkSet.mesh.instanceMatrix.array;
+      for (let j = at; j < at + n; j++) { m[j * 16] = 0; m[j * 16 + 5] = 0; m[j * 16 + 10] = 0; linkSet.radii[j] = 0; }
+      range(linkSet, at, n, false);
+    };
+    const packLinks = () => {
+      zeroRun(0, linkEnd); runs.clear(); holes.length = 0; linkEnd = 0;
+      for (const li of active) { const D = linkAtoms.get(li), at = takeRun(D.n); if (at >= 0) writeRun(li, at, D); }
+    };
+    const rewriteLinks = () => {
+      const want = new Set(active);
+      for (const [li, r] of runs) if (!want.has(li) || linkAtoms.get(li) !== r.D) { zeroRun(r.at, r.n); runs.delete(li); freeRun(r.at, r.n); }
+      let full = false;
+      for (const li of active) {
+        if (runs.has(li)) continue;
+        const D = linkAtoms.get(li), at = takeRun(D.n);
+        if (at < 0) { full = true; break; }
+        writeRun(li, at, D);
+      }
+      let live = 0; for (const r of runs.values()) live += r.n;
+      if (full || linkEnd > 2 * live) { packLinks(); live = 0; for (const r of runs.values()) live += r.n; }
+      linkSphereCount = live; linkSet.mesh.count = linkEnd;
     };
     const rewriteTubes = () => {
       let at = 0, cur = 0;
