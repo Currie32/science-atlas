@@ -2,6 +2,21 @@
   "done": [
     {
       "when": "26 Dec",
+      "title": "Memory comes back after a visit",
+      "d": "Walking through every level and back leaves 15 MB behind instead of 237, and the big cross-fade pictures are let go after each move."
+    },
+    {
+      "when": "26 Dec",
+      "title": "Following a finger on the heavy levels",
+      "d": "On a phone-like test 'Inside a neuron' follows a finger smoothly and the nucleosome no longer hitches when untouched; dragging the nucleosome is about three times smoother but not yet smooth."
+    },
+    {
+      "when": "26 Dec",
+      "title": "The dendrite as a ready file",
+      "d": "The dendrite is a ready file: the same picture, and the way back up from the synapse is about 0.6 s faster in a phone-like test."
+    },
+    {
+      "when": "26 Dec",
       "title": "Every level measured at a phone setting",
       "d": "All 17 levels timed at a phone setting: the nucleosome is the worst, and the causes and the next steps are written down."
     },
