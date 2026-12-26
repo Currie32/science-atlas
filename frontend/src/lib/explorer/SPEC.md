@@ -112,7 +112,7 @@ register({
   2. A cross-fade of about 0.5 s follows, while the child scene is shown at the matching apparent size.
   3. The child becomes current.
 - **Zoom-out trigger:** past `camera.maxDist`, the reverse happens.
-- **Only the current place and its neighbours stay in memory.** Places are built lazily and the result is cached. Dispose of any scene more than one level away.
+- **Only the current place and its neighbours stay in memory.** Places are built lazily and the result is cached. Dispose of any scene more than one level away, and keep no reference to it: a listener or cache that outlives a place holds ids, not its objects, and a level's `dispose` removes its detail groups and probes (`detail.unregister`, `detail.removeProbe`). The two cross-fade render targets (80 MB each on a phone) exist only while a move or a chain of moves runs; shaders for them are compiled ahead against a tiny target of the same kind.
 
 ## Explore mode and tours
 
