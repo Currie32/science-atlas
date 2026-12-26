@@ -11,12 +11,13 @@ export function createRayBlocks(n) {
   return { cap: n, box: new Float64Array(nb * 7), grp: new Float64Array(Math.ceil(nb / GROUP) * 7) };
 }
 
-// positions `pos` (x y z per thing, about the frame the rays are given in) and radii `rad` of the first `n` things. Cheap: one pass.
-export function fillRayBlocks(B, n, pos, rad) {
-  const { box, grp } = B, nb = Math.ceil(n / BLOCK);
-  for (let k = 0, i = 0; k < nb; k++) {
+// positions `pos` (x y z per thing, about the frame the rays are given in) and radii `rad` of the first `n` things. One pass. When only
+// the things [first, end) changed since the last fill, only their blocks (and those blocks' groups) are made again.
+export function fillRayBlocks(B, n, pos, rad, first = 0, end = n) {
+  const { box, grp } = B, nb = Math.ceil(n / BLOCK), k0 = Math.floor(first / BLOCK), k1 = Math.min(nb, Math.ceil(end / BLOCK));
+  for (let k = k0; k < k1; k++) {
     let x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity, big = -1;
-    for (const end = Math.min(n, i + BLOCK); i < end; i++) {
+    for (let i = k * BLOCK, stop = Math.min(n, i + BLOCK); i < stop; i++) {
       const r = rad[i];
       if (!(r > 0)) continue;
       const x = pos[3 * i], y = pos[3 * i + 1], z = pos[3 * i + 2];
@@ -31,11 +32,11 @@ export function fillRayBlocks(B, n, pos, rad) {
     const q = k * 7;
     box[q] = x0; box[q + 1] = y0; box[q + 2] = z0; box[q + 3] = x1; box[q + 4] = y1; box[q + 5] = z1; box[q + 6] = big;
   }
-  for (let g = 0, k = 0; k < nb; g++) {
+  for (let g = Math.floor(k0 / GROUP); g * GROUP < k1; g++) {
     const q = g * 7;
     for (let c = 0; c < 3; c++) { grp[q + c] = Infinity; grp[q + 3 + c] = -Infinity; }
     grp[q + 6] = -1;
-    for (const end = Math.min(nb, k + GROUP); k < end; k++) {
+    for (let k = g * GROUP, stop = Math.min(nb, k + GROUP); k < stop; k++) {
       const p = k * 7;
       if (box[p + 6] < 0) continue;
       for (let c = 0; c < 3; c++) { if (box[p + c] < grp[q + c]) grp[q + c] = box[p + c]; if (box[p + 3 + c] > grp[q + 3 + c]) grp[q + 3 + c] = box[p + 3 + c]; }

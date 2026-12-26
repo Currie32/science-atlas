@@ -11,7 +11,7 @@
 // Per sphere: position, radius (InstancedMesh matrix), colour (instanceColor), ambient occlusion (attribute aAo, 1 = open, 0 = dark).
 // Limits: perspective cameras only; no clipping planes (the cut-away); a camera inside a sphere sees nothing of it.
 import * as THREE from 'three';
-import { createRayBlocks, fillRayBlocks, visitRayBlocks } from './rayblocks.js';
+import { createRayBlocks, fillRayBlocks, visitRayBlocks, BLOCK } from './rayblocks.js';
 
 export const TRIANGLES_PER_SPHERE = 2;
 
@@ -126,8 +126,9 @@ export function impostorMaterial(o = {}) {
 // positions: Float32Array (x, y, z per sphere); radii: Float32Array or one number; colors: array of hex / THREE.Color, or one hex
 // (read like std(color): sRGB hex); ao: Float32Array or one number (1 = open, 0 = fully occluded), optional.
 // Returns { mesh, material, count, triangles, positions, radii, setSphere, setColor, update, dispose }. Change positions / radii in
-// place (or with setSphere), then call update() once (picking also takes `mesh.instanceMatrix.needsUpdate = true` as the word that they
-// changed; a sphere that only shrinks or is hidden, radius 0, needs no word).
+// place (or with setSphere), then call update() once. A writer of the arrays and the matrices itself says that they changed as it says it to
+// the GPU: `mesh.instanceMatrix.needsUpdate = true`, after `addUpdateRange` for each part it changed if it names parts (picking then makes
+// only those blocks again). A sphere that only shrinks or is hidden (radius 0) needs no word.
 export function createImpostorSpheres({ count, positions, radii, colors, ao, material, roughness, metal } = {}) {
   const geometry = makeGeometry(count);
   const mat = material || impostorMaterial({ r: roughness, metal });
@@ -169,13 +170,31 @@ export function createImpostorSpheres({ count, positions, radii, colors, ao, mat
   // ray after the data changed (never in update(), which runs every frame for the swaying tails).
   const inv = new THREE.Matrix4(), ray = new THREE.Ray(), P = new THREE.Vector3(), L = new THREE.Vector3();
   const blocks = createRayBlocks(count);
-  let version = -1, seen = -1;
+  // what changed since the blocks were made: the blocks of the parts the writer names (the GPU is sent only those), else everything
+  const matrices = mesh.instanceMatrix, addRange = matrices.addUpdateRange, stale = new Uint8Array(Math.ceil(count / BLOCK));
+  let version = -1, seen = 0, all = true, named = 0;
+  matrices.addUpdateRange = function (start, n) {
+    addRange.call(this, start, n);
+    named++;
+    for (let k = Math.floor(start / 16 / BLOCK), end = Math.min(stale.length, Math.ceil((start + n) / 16 / BLOCK)); k < end; k++) stale[k] = 1;
+  };
+  Object.defineProperty(matrices, 'needsUpdate', { configurable: true, set(v) { if (v !== true) return; this.version++; if (!named) all = true; named = 0; } });
+  const refresh = () => {
+    if (all || seen !== moved) fillRayBlocks(blocks, count, pos, rad);
+    else {
+      for (let k = stale.indexOf(1), end; k >= 0; k = stale.indexOf(1, end)) {
+        end = stale.indexOf(0, k); if (end < 0) end = stale.length;
+        fillRayBlocks(blocks, count, pos, rad, k * BLOCK, end * BLOCK);
+      }
+    }
+    stale.fill(0); version = matrices.version; seen = moved; all = false;
+  };
   mesh.raycast = function (raycaster, hits) {
     this.updateWorldMatrix(true, false);
     inv.copy(this.matrixWorld).invert();
     ray.copy(raycaster.ray).applyMatrix4(inv);   // direction stays unit length
     const s = this.matrixWorld.getMaxScaleOnAxis();
-    if (version !== mesh.instanceMatrix.version || seen !== moved) { fillRayBlocks(blocks, count, pos, rad); version = mesh.instanceMatrix.version; seen = moved; }
+    if (version !== matrices.version || seen !== moved) refresh();
     visitRayBlocks(blocks, count, ray, 0, (first, end) => {
       for (let i = first; i < end; i++) {
         const r = rad[i];

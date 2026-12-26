@@ -124,6 +124,23 @@ describe('sphere impostors: the same hits as the loop over every sphere', () => 
     s.radii.fill(0); s.update();
     for (const rc of rays(rng, 30, box(), R)) expect(fast(s.mesh, rc)).toEqual([]);
   });
+  it('named parts (addUpdateRange) with needsUpdate, mixed with whole changes and with many parts, overlapping', () => {
+    const { s, rng } = set('c'), M = s.mesh.instanceMatrix.array;
+    check(s, rng, 40);
+    // as the nucleosome runtime's `put` and `range`
+    const write = (first, n, at, name) => {
+      for (let i = first; i < first + n; i++) { const q = i * 16, x = at + (i - first) * 0.02; s.positions.set([x, at, -at], 3 * i); s.radii[i] = 0.6; M[q] = M[q + 5] = M[q + 10] = 0.6; M[q + 12] = x; M[q + 13] = at; M[q + 14] = -at; }
+      if (name) s.mesh.instanceMatrix.addUpdateRange(first * 16, n * 16);
+      s.mesh.instanceMatrix.needsUpdate = true;
+    };
+    for (const [first, n, at] of [[10, 5, 9], [1203, 90, -9], [3990, 10, 6]]) write(first, n, at, true);
+    check(s, rng);
+    write(2000, 100, -7, true); write(100, 300, 7, false); write(3000, 1, 11, true); check(s, rng);
+    for (let k = 0; k < 1500; k++) write((k * 7) % N, 1, 5 + (k % 9) * 0.3, true);
+    write(640, 64, -13, true); write(660, 64, 13, true); write(N - 3, 3, 4, true);
+    check(s, rng);
+    s.mesh.instanceMatrix.clearUpdateRanges(); write(500, 40, -11, true); check(s, rng);
+  });
   it('the mesh moved, turned and scaled (also by different amounts per axis)', () => {
     const { s, rng } = set('b');
     s.mesh.position.set(3, -2, 1); s.mesh.rotation.set(0.4, 1.1, -0.3); s.mesh.scale.setScalar(1.7); s.mesh.updateMatrixWorld(true);
@@ -222,7 +239,7 @@ describe('InstancedMesh: the same hits as three.js', () => {
 describe('the real scenes: the same hits', () => {
   beforeAll(async () => { await loadLevelsForNode(); }, 600000);
   for (const id of ['nucleosome', 'neuronCell']) {
-    it(`${id}: 200 seeded rays over all pickables`, () => {
+    it(`${id}: 200 seeded rays over all pickables`, async () => {
       const p = registry.get(id), built = p.build({ THREE, rng: createRng(id), kit, layer: null });
       const cam = new THREE.PerspectiveCamera(35, 0.45, 0.1, 1e6);
       cam.position.set(...p.camera.pos); cam.lookAt(new THREE.Vector3(...p.camera.target)); cam.updateMatrixWorld();
@@ -246,9 +263,16 @@ describe('the real scenes: the same hits', () => {
       for (const rc of list) { const a = flat(rc.intersectObjects(meshes, false)); expect(a).toEqual(flat(reference(rc))); hits += a.length; }
       expect(meshes.some(m => m.isInstancedMesh && m.count > 1000)).toBe(true);
       expect(hits).toBeGreaterThan(100);
-      // the scene moves (tails, carriers): still the same
-      built.update(3.7); built.root.updateMatrixWorld(true);
-      for (const rc of list.slice(-45)) expect(flat(rc.intersectObjects(meshes, false))).toEqual(flat(reference(rc)));
+      // the scene moves (tails, carriers) and the camera goes round it, which changes what is drawn in full (the nucleosome's atom slots):
+      // still the same, after each change
+      await built.info?.near?.ready;
+      for (const [k, t] of [[1, 3.7], [2, 5.1], [3, 9.4]]) {
+        cam.position.applyAxisAngle(new THREE.Vector3(0, 1, 0), 2).multiplyScalar(k === 2 ? 0.6 : 1); cam.lookAt(target); cam.updateMatrixWorld();
+        built.update(t); built.view?.(cam); built.root.updateMatrixWorld(true);
+        for (const rc of list.slice(-25)) expect(flat(rc.intersectObjects(meshes, false))).toEqual(flat(reference(rc)));
+        const at = cam.position.clone(), rc = new THREE.Raycaster(at, target.clone().sub(at).normalize());
+        expect(flat(rc.intersectObjects(meshes, false))).toEqual(flat(reference(rc)));
+      }
     }, 600000);
   }
 });
