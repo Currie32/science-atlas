@@ -1,0 +1,278 @@
+// The coarse layer of picking (kit/rayblocks.js, used by the sphere impostors and by InstancedMesh in kit/raycast.js) gives the same answer as
+// the plain loops it stands in front of: the same instance ids, in the same order, at the same distances and points. The plain loops are kept
+// here: three.js's own InstancedMesh.raycast (taken before it is replaced) and the impostor's loop over every sphere.
+import { describe, it, expect, vi, beforeAll } from 'vitest';
+import * as THREE from 'three';
+
+// the levels' impostors keep their arrays on the mesh, for the reference loop
+vi.mock('./impostor.js', async original => {
+  const m = await original();
+  return { ...m, createImpostorSpheres: o => { const r = m.createImpostorSpheres(o); r.mesh.userData.spheres = r; return r; } };
+});
+import { createImpostorSpheres } from './impostor.js';
+import { installFastRaycast } from './raycast.js';
+import { createRayBlocks, fillRayBlocks, visitRayBlocks, BLOCK, GROUP } from './rayblocks.js';
+import { InstSet } from './instances.js';
+import { InstancedLod } from './instancedLod.js';
+import { createRng } from '../rng.js';
+import { loadLevelsForNode } from '../levels/node.js';
+import * as registry from '../registry.js';
+import * as kit from './index.js';
+
+const threeInstanced = THREE.InstancedMesh.prototype.raycast;   // three.js's own, before it is replaced
+installFastRaycast();
+
+// ---------- the references ----------
+// the impostor's loop over every sphere, as it was
+function plainSpheres(mesh, raycaster, hits) {
+  const { positions: pos, radii: rad, count } = mesh.userData.spheres;
+  const inv = new THREE.Matrix4(), ray = new THREE.Ray(), P = new THREE.Vector3(), L = new THREE.Vector3();
+  mesh.updateWorldMatrix(true, false);
+  inv.copy(mesh.matrixWorld).invert();
+  ray.copy(raycaster.ray).applyMatrix4(inv);
+  const s = mesh.matrixWorld.getMaxScaleOnAxis();
+  for (let i = 0; i < count; i++) {
+    const r = rad[i];
+    if (r <= 0) continue;
+    L.set(pos[3 * i] - ray.origin.x, pos[3 * i + 1] - ray.origin.y, pos[3 * i + 2] - ray.origin.z);
+    const b = L.dot(ray.direction), disc = b * b - (L.lengthSq() - r * r);
+    if (disc < 0) continue;
+    let t = b - Math.sqrt(disc);
+    if (t < 0) t = b + Math.sqrt(disc);
+    if (t < 0) continue;
+    const dist = t * s;
+    if (dist < raycaster.near || dist > raycaster.far) continue;
+    P.copy(ray.direction).multiplyScalar(t).add(ray.origin).applyMatrix4(mesh.matrixWorld);
+    hits.push({ distance: dist, point: P.clone(), object: mesh, instanceId: i, face: null });
+  }
+  hits.sort((a, b2) => a.distance - b2.distance);
+}
+const plain = (mesh, raycaster) => {
+  const h = [];
+  if (mesh.userData.spheres) plainSpheres(mesh, raycaster, h);
+  else if (mesh.isInstancedMesh) threeInstanced.call(mesh, raycaster, h);
+  else mesh.raycast(raycaster, h);
+  return h;
+};
+const fast = (mesh, raycaster) => { const h = []; mesh.raycast(raycaster, h); return h; };
+const flat = hits => hits.map(h => [h.object.name, h.instanceId ?? -1, h.faceIndex ?? -1, h.distance, h.point.x, h.point.y, h.point.z]);
+const same = (mesh, raycaster, what) => { const a = flat(fast(mesh, raycaster)); expect(a, what).toEqual(flat(plain(mesh, raycaster))); return a.length; };
+
+// seeded rays at a ball of radius `R` round `c`: from outside, from inside (also from inside a thing), with near and far limits
+function rays(rng, n, c, R, targets) {
+  const v = () => new THREE.Vector3(rng.next() - 0.5, rng.next() - 0.5, rng.next() - 0.5);
+  return Array.from({ length: n }, (_, k) => {
+    const to = targets && k % 2 === 0 ? targets[Math.floor(rng.next() * targets.length)].clone() : v().multiplyScalar(R).add(c);
+    const from = k % 7 === 3 && targets ? targets[Math.floor(rng.next() * targets.length)].clone() : v().normalize().multiplyScalar(R * (k % 5 === 4 ? 0.3 : 2)).add(c);
+    const d = to.sub(from);
+    if (d.lengthSq() === 0) d.set(0, 0, 1);
+    const rc = new THREE.Raycaster(from, d.normalize());
+    if (k % 4 === 1) rc.near = R * rng.next();
+    if (k % 4 === 2) rc.far = R * 3 * rng.next();
+    return rc;
+  });
+}
+const box = () => new THREE.Vector3(0, 0, 0);
+
+describe('ray blocks', () => {
+  it('visits every block that holds a sphere the ray meets, in order, and no empty one', () => {
+    const rng = createRng('blocks'), n = 5 * BLOCK * GROUP + 17;
+    const pos = new Float32Array(n * 3), rad = new Float32Array(n);
+    for (let i = 0; i < n; i++) { pos.set([rng.next() * 200, rng.next() * 200, rng.next() * 200], i * 3); rad[i] = Math.floor(i / BLOCK) % 3 === 0 ? 0 : 0.2 + rng.next(); }
+    const B = createRayBlocks(n); fillRayBlocks(B, n, pos, rad);
+    for (const rc of rays(rng, 100, new THREE.Vector3(100, 100, 100), 100)) {
+      const seen = new Set(); let last = -1;
+      visitRayBlocks(B, n, rc.ray, 0, (a, b) => { expect(a).toBeGreaterThan(last); last = b - 1; for (let i = a; i < b; i++) seen.add(i); });
+      for (let i = 0; i < n; i++) if (rad[i] > 0 && rc.ray.intersectsSphere(new THREE.Sphere(new THREE.Vector3().fromArray(pos, i * 3), rad[i]))) expect(seen.has(i), `sphere ${i}`).toBe(true);
+      for (let i = 0; i < n; i++) if (seen.has(i)) expect(Math.floor(i / BLOCK) % 3 === 0 && Math.floor(i / BLOCK) * BLOCK === i).toBe(false);
+    }
+  });
+});
+
+describe('sphere impostors: the same hits as the loop over every sphere', () => {
+  const N = 4000, R = 20;
+  function set(seed) {
+    const rng = createRng(seed), positions = new Float32Array(N * 3), radii = new Float32Array(N);
+    let x = 0, y = 0, z = 0;
+    for (let i = 0; i < N; i++) {
+      // a wandering chain, so that neighbours in the list are neighbours in space, with jumps
+      if (i % 500 === 0) { x = (rng.next() - 0.5) * R; y = (rng.next() - 0.5) * R; z = (rng.next() - 0.5) * R; }
+      x += (rng.next() - 0.5) * 0.8; y += (rng.next() - 0.5) * 0.8; z += (rng.next() - 0.5) * 0.8;
+      positions.set([x, y, z], 3 * i); radii[i] = (i > 1000 && i < 1900) || rng.next() < 0.1 ? 0 : 0.05 + 0.5 * rng.next();
+    }
+    const s = createImpostorSpheres({ count: N, positions, radii, colors: 0xffffff });
+    return { s, rng };
+  }
+  const targetsOf = s => Array.from({ length: 300 }, (_, k) => new THREE.Vector3().fromArray(s.positions, ((k * 13) % N) * 3));
+  const check = (s, rng, n = 150) => {
+    let hits = 0;
+    for (const rc of rays(rng, n, box(), R, targetsOf(s))) hits += same(s.mesh, rc);
+    expect(hits).toBeGreaterThan(20);
+  };
+  it('still, then moved (update, setSphere alone, direct writes), shrunk and hidden', () => {
+    const { s, rng } = set('a');
+    check(s, rng);
+    for (let i = 0; i < N; i += 3) s.setSphere(i, s.positions[3 * i] + 4, s.positions[3 * i + 1] - 3, s.positions[3 * i + 2] + 1, 0.3);
+    s.update(); check(s, rng);
+    s.setSphere(5, R * 0.9, R * 0.9, R * 0.9, 3); check(s, rng, 60);
+    // as the nucleosome runtime does: the arrays and the matrix, then needsUpdate
+    const M = s.mesh.instanceMatrix.array;
+    for (let i = 1200; i < 1400; i++) { const q = i * 16, x = -R + i * 0.01; s.positions.set([x, 2, -2], 3 * i); s.radii[i] = 0.7; M[q] = M[q + 5] = M[q + 10] = 0.7; M[q + 12] = x; M[q + 13] = 2; M[q + 14] = -2; }
+    s.mesh.instanceMatrix.needsUpdate = true; check(s, rng);
+    for (let i = 0; i < N; i += 2) s.radii[i] = 0;   // only hidden: no word needed
+    check(s, rng);
+    s.radii.fill(0); s.update();
+    for (const rc of rays(rng, 30, box(), R)) expect(fast(s.mesh, rc)).toEqual([]);
+  });
+  it('named parts (addUpdateRange) with needsUpdate, mixed with whole changes and with many parts, overlapping', () => {
+    const { s, rng } = set('c'), M = s.mesh.instanceMatrix.array;
+    check(s, rng, 40);
+    // as the nucleosome runtime's `put` and `range`
+    const write = (first, n, at, name) => {
+      for (let i = first; i < first + n; i++) { const q = i * 16, x = at + (i - first) * 0.02; s.positions.set([x, at, -at], 3 * i); s.radii[i] = 0.6; M[q] = M[q + 5] = M[q + 10] = 0.6; M[q + 12] = x; M[q + 13] = at; M[q + 14] = -at; }
+      if (name) s.mesh.instanceMatrix.addUpdateRange(first * 16, n * 16);
+      s.mesh.instanceMatrix.needsUpdate = true;
+    };
+    for (const [first, n, at] of [[10, 5, 9], [1203, 90, -9], [3990, 10, 6]]) write(first, n, at, true);
+    check(s, rng);
+    write(2000, 100, -7, true); write(100, 300, 7, false); write(3000, 1, 11, true); check(s, rng);
+    for (let k = 0; k < 1500; k++) write((k * 7) % N, 1, 5 + (k % 9) * 0.3, true);
+    write(640, 64, -13, true); write(660, 64, 13, true); write(N - 3, 3, 4, true);
+    check(s, rng);
+    s.mesh.instanceMatrix.clearUpdateRanges(); write(500, 40, -11, true); check(s, rng);
+  });
+  it('the mesh moved, turned and scaled (also by different amounts per axis)', () => {
+    const { s, rng } = set('b');
+    s.mesh.position.set(3, -2, 1); s.mesh.rotation.set(0.4, 1.1, -0.3); s.mesh.scale.setScalar(1.7); s.mesh.updateMatrixWorld(true);
+    check(s, rng);
+    s.mesh.scale.set(2, 0.5, 1); s.mesh.updateMatrixWorld(true);
+    check(s, rng);
+  });
+});
+
+describe('InstancedMesh: the same hits as three.js', () => {
+  const N = 1500, R = 30;
+  const Q = new THREE.Quaternion(), E = new THREE.Euler(), M = new THREE.Matrix4(), P = new THREE.Vector3(), S = new THREE.Vector3();
+  function place(mesh, i, rng) {
+    P.set((rng.next() - 0.5) * R, (rng.next() - 0.5) * R, (rng.next() - 0.5) * R);
+    Q.setFromEuler(E.set(rng.next() * 6, rng.next() * 6, rng.next() * 6));
+    const s = rng.next() < 0.1 ? 0 : 0.2 + rng.next();
+    S.set(s, s * (i % 3 === 0 ? 3 : 1), s);
+    mesh.setMatrixAt(i, M.compose(P, Q, S));
+    return P.clone();
+  }
+  const geometries = {
+    'few triangles (the plain loop)': () => new THREE.BoxGeometry(1, 1.4, 0.8),
+    'many triangles (the tree)': () => new THREE.SphereGeometry(0.6, 24, 18),
+    'a geometry with its own smaller sphere': () => { const g = new THREE.TorusKnotGeometry(0.5, 0.15, 64, 8); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0.3, 0, 0), 0.25); return g; },
+  };
+  function make(geo, seed) {
+    const rng = createRng(seed), mesh = new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), N);
+    const at = Array.from({ length: N }, (_, i) => place(mesh, i, rng));
+    mesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(), R * 3);
+    mesh.instanceMatrix.needsUpdate = true;
+    return { mesh, rng, at };
+  }
+  const check = ({ mesh, rng, at }, n = 120, min = 20) => {
+    mesh.updateMatrixWorld(true);
+    let hits = 0;
+    const world = at.map(p => p.clone().applyMatrix4(mesh.matrixWorld));
+    for (const rc of rays(rng, n, mesh.position.clone(), R, world)) hits += same(mesh, rc);
+    expect(hits).toBeGreaterThanOrEqual(min);
+  };
+  for (const [name, geo] of Object.entries(geometries)) {
+    it(`${name}: still, moved, count changed, the mesh moved, turned and scaled`, () => {
+      const t = make(geo(), name), { mesh, rng, at } = t;
+      const min = name.includes('smaller') ? 1 : 20;
+      check(t, 120, min);
+      for (let i = 0; i < N; i += 4) at[i] = place(mesh, i, rng);
+      mesh.instanceMatrix.needsUpdate = true; check(t, 120, min);
+      mesh.count = 400; check(t, 80, min);
+      mesh.count = N; check(t, 80, min);
+      mesh.position.set(5, -3, 2); mesh.rotation.set(0.2, 0.9, 0.4); mesh.scale.setScalar(0.6); check(t, 120, min);
+      mesh.scale.set(1.5, 0.4, 1); check(t, 120, min);
+      // a sheared world matrix (a turned child of a stretched parent): the plain loop answers
+      const parent = new THREE.Group(); parent.scale.set(2, 1, 1); parent.add(mesh); parent.updateMatrixWorld(true);
+      check(t, 60, min);
+    });
+  }
+  it('the geometry moved (and its sphere made again), replaced, and a mesh without a sphere of its own', () => {
+    const t = make(new THREE.BoxGeometry(1, 1, 1), 'geo');
+    check(t);
+    t.mesh.geometry.translate(3, 0, 0); t.mesh.geometry.computeBoundingSphere(); t.mesh.geometry.attributes.position.needsUpdate = true; check(t);
+    t.mesh.geometry = new THREE.SphereGeometry(2, 20, 14); check(t);
+    t.mesh.boundingSphere = null; check(t);
+  });
+  it('the ray starts inside a copy, near and far cut it', () => {
+    const t = make(new THREE.BoxGeometry(2, 2, 2), 'inside'), { mesh, rng } = t;
+    let hits = 0;
+    for (let k = 0; k < 100; k++) {
+      mesh.getMatrixAt(k, M); P.setFromMatrixPosition(M);
+      const rc = new THREE.Raycaster(P.clone(), new THREE.Vector3(rng.next() - 0.5, rng.next() - 0.5, rng.next() - 0.5).normalize(), k % 3 === 0 ? 0.3 : 0, k % 3 === 1 ? 2 : Infinity);
+      hits += same(mesh, rc);
+    }
+    expect(hits).toBeGreaterThan(20);
+  });
+  it('InstancedLod gets the new test, which asks only for the copies near the ray, with their true ids', () => {
+    const lo = new THREE.BoxGeometry(1, 1, 1), hi = new THREE.SphereGeometry(0.5, 12, 8);
+    lo.computeBoundingSphere(); hi.computeBoundingSphere();
+    const set = new InstSet(lo, new THREE.MeshBasicMaterial(), N, 10000);
+    for (let i = 0; i < N; i++) set.set(i, i * 3, 0, 0, 1);
+    set.flush();
+    const il = new InstancedLod(set, { lo, hi }, 0.3);
+    il.apply(Uint8Array.from({ length: N }, (_, i) => (i % 3 === 0 ? 1 : 0)));
+    let asked = 0;
+    for (const m of [il.near, il.far]) { const get = m.getMatrixAt; m.getMatrixAt = (i, out) => { asked++; return get(i, out); }; }
+    for (const i of [0, 1, 299, 1200, N - 1]) {
+      const rc = new THREE.Raycaster(new THREE.Vector3(i * 3, 0, 10), new THREE.Vector3(0, 0, -1));
+      const hits = rc.intersectObjects([il.near, il.far], false);
+      expect([...new Set(hits.map(h => h.instanceId))]).toEqual([i]);
+    }
+    expect(asked).toBeLessThan(5 * 4);
+    // still right after an apply moved copies between the two meshes (their slots change)
+    il.apply(Uint8Array.from({ length: N }, (_, i) => (i % 2)));
+    const rc = new THREE.Raycaster(new THREE.Vector3(1199 * 3, 0, 10), new THREE.Vector3(0, 0, -1));
+    expect(rc.intersectObjects([il.near, il.far], false)[0].instanceId).toBe(1199);
+  });
+});
+
+describe('the real scenes: the same hits', () => {
+  beforeAll(async () => { await loadLevelsForNode(); }, 600000);
+  for (const id of ['nucleosome', 'neuronCell']) {
+    it(`${id}: 200 seeded rays over all pickables`, async () => {
+      const p = registry.get(id), built = p.build({ THREE, rng: createRng(id), kit, layer: null });
+      const cam = new THREE.PerspectiveCamera(35, 0.45, 0.1, 1e6);
+      cam.position.set(...p.camera.pos); cam.lookAt(new THREE.Vector3(...p.camera.target)); cam.updateMatrixWorld();
+      built.update(0); built.view?.(cam);
+      built.root.updateMatrixWorld(true);
+      const meshes = [];
+      for (const part of built.parts) for (const o of part.objects) o.traverse(m => { if (m.isMesh) { meshes.push(m); if (!m.name) m.name = `mesh${meshes.length}`; } });
+      const target = new THREE.Vector3(...p.camera.target), R = cam.position.distanceTo(target), rng = createRng(`rays-${id}`);
+      const reference = rc => { const h = []; for (const m of meshes) for (const x of plain(m, rc)) h.push(x); return h.sort((a, b) => a.distance - b.distance); };
+      // places of copies and spheres, to aim at
+      const targets = [];
+      for (const m of meshes.filter(x => x.isInstancedMesh)) {
+        for (let k = 0; k < 6; k++) {
+          const i = Math.floor(rng.next() * m.count), a = m.instanceMatrix.array;
+          if (m.count) targets.push(new THREE.Vector3(a[i * 16 + 12], a[i * 16 + 13], a[i * 16 + 14]).applyMatrix4(m.matrixWorld));
+        }
+      }
+      const list = rays(rng, 200, target, R, targets);
+      for (const [x, y] of [[0, 0], [-0.15, 0], [0.15, 0], [0, -0.3], [0, 0.3]]) { const rc = new THREE.Raycaster(); rc.setFromCamera(new THREE.Vector2(x, y), cam); list.push(rc); }
+      let hits = 0;
+      for (const rc of list) { const a = flat(rc.intersectObjects(meshes, false)); expect(a).toEqual(flat(reference(rc))); hits += a.length; }
+      expect(meshes.some(m => m.isInstancedMesh && m.count > 1000)).toBe(true);
+      expect(hits).toBeGreaterThan(100);
+      // the scene moves (tails, carriers) and the camera goes round it, which changes what is drawn in full (the nucleosome's atom slots):
+      // still the same, after each change
+      await built.info?.near?.ready;
+      for (const [k, t] of [[1, 3.7], [2, 5.1], [3, 9.4]]) {
+        cam.position.applyAxisAngle(new THREE.Vector3(0, 1, 0), 2).multiplyScalar(k === 2 ? 0.6 : 1); cam.lookAt(target); cam.updateMatrixWorld();
+        built.update(t); built.view?.(cam); built.root.updateMatrixWorld(true);
+        for (const rc of list.slice(-25)) expect(flat(rc.intersectObjects(meshes, false))).toEqual(flat(reference(rc)));
+        const at = cam.position.clone(), rc = new THREE.Raycaster(at, target.clone().sub(at).normalize());
+        expect(flat(rc.intersectObjects(meshes, false))).toEqual(flat(reference(rc)));
+      }
+    }, 600000);
+  }
+});

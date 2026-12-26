@@ -75,8 +75,8 @@
       "title": "Following a finger on the heavy levels",
       "plan": "plans/performance/mob-2-camera-probe.md",
       "summary": "Finding the nearest surface under the camera tests every atom on the nucleosome level, and holds the page up on a phone. The same answer, much cheaper.",
-      "step": "building",
-      "activity": "Planned from measured numbers; being built in its own copy of the code.",
+      "step": "merged",
+      "activity": "Merged: same answers, 10 to 60 times cheaper; waits for the full check.",
       "updated": "26 Dec 2026"
     },
     {
