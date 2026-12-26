@@ -2,6 +2,21 @@
   "done": [
     {
       "when": "25 Dec",
+      "title": "The brain's folds show from the first view",
+      "d": "The brain's folds and the cell's nucleus show from the first view: the glow that marked them no longer hides them."
+    },
+    {
+      "when": "25 Dec",
+      "title": "Every label of the synapse points at something you can see",
+      "d": "Every label in the synapse's steps points at something you can see, and none vanishes while you read it."
+    },
+    {
+      "when": "25 Dec",
+      "title": "CA1 neurons and A whole neuron are ready files",
+      "d": "CA1 neurons and A whole neuron are ready files: the zoom into a whole neuron takes 0.7 s instead of 1.8 on the slow-phone test. Opened straight from a link, the two take 0.5 to 0.8 s longer."
+    },
+    {
+      "when": "25 Dec",
       "title": "Thin branches near the camera are drawn",
       "d": "In A whole neuron, step 2, the branch is drawn again under its spines."
     },

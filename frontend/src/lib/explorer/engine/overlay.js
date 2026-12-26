@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import * as LB from '../labels.js';
 import { pinFor } from '../pins.js';
+import { markerGlow } from './marker.js';
 import { V3 } from './util.js';
 
 export function createOverlay(c) {
@@ -19,12 +20,11 @@ export function createOverlay(c) {
   function updateMarkers(inst, cam) {
     const dist = cam.position.distanceTo(controls.target);
     for (const m of inst.markers) {
-      const r = m.child.anchor.radius;
-      let s0 = Math.max(r * 3.4, dist * 0.06);
-      if (m.child.anchor.zoomK) s0 = Math.max(Math.min(s0, dist * 0.1), dist * 0.06);   // a child as big as this place's whole view: a small glow on its middle, not a haze over everything
-      const s = s0 * (1 + 0.08 * Math.sin(performance.now() / 420));
+      const { size, opacity } = markerGlow(m.child.anchor.radius, dist, guided());
+      const s = size * (1 + 0.08 * Math.sin(performance.now() / 420));
       m.sprite.scale.set(s, s, 1);
-      m.sprite.material.opacity = Math.min(0.95, Math.max(0.22, dist / (r * 14))) * (guided() ? 0.25 : 1);   // while a step is being shown the glow must not hide what it explains
+      m.sprite.material.opacity = opacity;
+      m.sprite.visible = opacity > 0;
     }
   }
   const labelEls = new Map();

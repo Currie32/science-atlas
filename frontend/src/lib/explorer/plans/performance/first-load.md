@@ -129,3 +129,14 @@ A still picture of the body (our own render, `src/assets/first-body.webp`, 37.6 
 - ("Body on screen" for `main` is its first drawn frame.) Two more pairs in another hour: phone turnable 7.30 and 7.42 against `main`'s 7.01 and 7.57. The page is 39 kB bigger (1,091 kB).
 - The canvas waits at opacity .01, not 0: a canvas that is not shown at all is not held back by the screen, so the engine's frames piled up on the GPU and landed as one block of about 1.7 s after the body seemed ready (and `perf-load` then reported a turnable time about 2.5 s too early). The picture goes on `transitionend`, not after a time: on the phone setting a timer took it away before the fade had started, and the body flashed.
 - Picture and live view lie within 1.5 device pixels (under 1 CSS px) at head, hand and toes at 1440x900, 1100x820, 820x1180, 412x915 and 915x412.
+
+## Step perf-6 ("CA1 neurons" and "A whole neuron" are ready files; 25 Dec 2026)
+`main` before the merge (`ad25d627`) and the merged tree, local production builds, phone setting, the same ten minutes on the same cloud machine; seconds. The merged tree also holds `syn-labels` and `glow-1`.
+
+| Zoom, after 20 s of rest (two runs each) | arrived, before | arrived, after | longest block, before | after |
+|---|---|---|---|---|
+| hippocampus to "CA1 neurons" | 1.71, 1.54 | 1.41, 1.32 | 0.95, 0.90 | 0.90, 0.82 |
+| to "A whole neuron" | 1.77, 1.72 | **0.68, 0.63** | 1.17, 1.13 | **0.32, 0.28** |
+| to "Inside a neuron" (still built in the page) | 2.14, 1.97 | 2.09, 2.01 | 1.58, 1.52 | 1.54, 1.53 |
+
+No "Loading" in any of them. **Opened directly by a link, both are slower**, because the file must come first (middle of 3, can be turned): `#neurons` 2.97 to 3.52, `#neuron` 3.61 to 4.39 (1,120 kB of data at 9 Mbit/s). Asking for the package beside the script (`instant-levels.md`, step 5) would win part of it back. The laptop setting was not measured.

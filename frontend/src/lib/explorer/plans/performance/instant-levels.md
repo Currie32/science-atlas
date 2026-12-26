@@ -24,7 +24,7 @@ No level is built in the visitor's browser. Every level is made once, by the bak
 ## Steps (one small plan each, written when it starts)
 1. `perf-2` and `perf-3` first: they clear the start for every level.
 2. **`brain` as a package.** First, because it is the next zoom from the body. It fits this step to also drop `kit/brain.js` and `kit/body/` from the page's script. **Done** (`perf-4`, 25 Dec 2026: 854 KB and a 10.6 KB manifest; the zoom from a rested body starts with no "Loading" and no block from the brain's build; figures in `first-load.md`). Left over, shared by every level: the picking tree is built at the first ray (`kit/raycast.js`, about 0.6 s on the phone setting for the brain); building it with the loading ahead would hide it (step 5).
-3. **`neurons` and `neuron`**, then **`neuronCell`** (the largest; its anchors are already data after `perf-3`).
+3. **`neurons` and `neuron`**, then **`neuronCell`** (the largest; its anchors are already data after `perf-3`). `neurons` and `neuron` are **done** (`perf-6`, 25 Dec 2026: 132 KB and 1.07 MB of data; figures in `first-load.md`). `neuronCell` is next.
 4. **`dendrite`, `synapse`, `actionPotential`, `membrane`, `ampa`**, one or two a step. Several are moving scenes: the geometry is baked, the motion stays in `runtime.js`.
 5. **Loading ahead for the whole way down**: with every level a package, `prefetch()` covers all neighbours. Then: the body's package asked for by the page itself, beside the script; the likeliest next level first; nothing ahead of time when the visitor's browser asks to save data.
 6. A check that keeps it so: no level has a `build` in the page's script, and a size limit per package.

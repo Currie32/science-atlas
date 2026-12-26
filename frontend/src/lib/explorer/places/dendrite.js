@@ -8,7 +8,7 @@ import { smooth } from '../kit/membrane.js';
 import { tubeGeometry, smoothPoints, mergeGeos } from '../kit/tube.js';
 import { InstSet } from '../kit/instances.js';
 import { VIEWS, anchorFor } from './layout.js';
-import { OBLIQUE_ANCHOR } from './neuron.js';
+import { levelPoint } from '../levels/index.js';
 
 const R = 0.5;                       // shaft radius
 const SHAFT_Y = (x) => 0.18 * Math.sin(x * 0.35);
@@ -105,7 +105,7 @@ function build(ctx) {
 
 register({
   id: 'dendrite', name: 'Dendrite', parent: 'neuron',
-  text: 'About 10 micrometres of dendrite with about 30 dendritic spines of three kinds (a dendritic spine is a tiny bump on a dendrite where one synapse sits; nothing to do with the spinal column). Axons pass by and touch dendritic spine heads at synapses. Zoom into the marker on the mushroom dendritic spine that points straight up.',
+  text: 'About 10 micrometres of dendrite with about 30 dendritic spines of three kinds (a dendritic spine is a tiny bump on a dendrite where one synapse sits; nothing to do with the spinal column). Axons pass by and touch dendritic spine heads at synapses. The mushroom dendritic spine that points straight up is the one to zoom into: press “Synapse ›”.',
   what: 'about 10 µm of dendrite (the thick lilac shaft) covered in tiny bumps called dendritic spines, where signals arrive (nothing to do with the spinal column). Thin axons (blue-purple) from other neurons pass along it and touch dendritic spine heads at synapses.',
   legend: { title: 'Colours', items: [['#d495c4', 'dendrite shaft'], ['#e3a2cf', 'dendritic spines'], ['#b8a0dc', 'passing axons'], ['#c9b2ea', 'presynaptic boutons (axon terminals)']] },
   labels: [
@@ -118,7 +118,7 @@ register({
     // built extent from shaft axis (-10..10 µm), passing axons (-11..11 µm, rad 2.5..2.8) and spines (~22 x 5.4 x 5.6 µm), +z extended to 1.7x zoom-out
     bounds: { min: [-12.7, -3.2, -3.3], max: [12.7, 3.2, 28] },
   },
-  anchor: anchorFor('neuron', 'dendrite', OBLIQUE_ANCHOR),
+  anchor: anchorFor('neuron', 'dendrite', levelPoint('neuron', 'obliqueAnchor')),
   fitWidth: 16,
   build,
 });

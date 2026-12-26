@@ -1,7 +1,7 @@
 // What the page does when it loads (plans/performance/first-load.md): no clock, so a busy machine cannot make these fail.
 import { describe, it, expect, vi } from 'vitest';
 
-const calls = vi.hoisted(() => ({ bodyFrame: 0, ca1: 0, growCA1: 0, layoutCell: 0, mitoModel: 0, makeNisslStages: 0, makeCrowd: 0 }));
+const calls = vi.hoisted(() => ({ bodyFrame: 0, ca1: 0, growCA1: 0, layoutCell: 0, mitoModel: 0, makeNisslStages: 0, makeCrowd: 0, sdfGeometry: 0 }));
 // the real module with these exports counted
 const counted = vi.hoisted(() => (names, rename = {}) => async importOriginal => {
   const real = await importOriginal(), out = { ...real };
@@ -19,7 +19,8 @@ vi.mock('../kit/cell/layout.js', counted(['layoutCell']));
 vi.mock('../kit/mitochondrion.js', counted(['mitoModel']));
 vi.mock('../kit/cell/organelles/nissl.js', counted(['makeNisslStages']));
 vi.mock('../kit/cell/organelles/crowd.js', counted(['makeCrowd']));
-const NEURON = ['ca1', 'growCA1', 'layoutCell', 'mitoModel', 'makeNisslStages', 'makeCrowd'];
+vi.mock('../kit/sdf.js', counted(['sdfGeometry']));
+const NEURON = ['ca1', 'growCA1', 'layoutCell', 'mitoModel', 'makeNisslStages', 'makeCrowd', 'sdfGeometry'];
 
 describe('start-up', () => {
   it('loads every place without building the body outline (step perf-2)', { timeout: 120000 }, async () => {
@@ -51,6 +52,15 @@ describe('start-up', () => {
     const { neuronCellData } = await import('./neuronCell.js');
     expect(neuronCellData()).toBe(neuronCellData());
     expect(calls).toEqual(once);
+  });
+  it('has made the cell body\'s surface in its stages, so building "Inside a neuron" does not mesh it (step perf-6)', { timeout: 120000 }, async () => {
+    await import('./index.js');
+    const registry = await import('../registry.js'), place = registry.get('neuronCell');
+    while (!place.prepare()) { /* the stages left */ }
+    const meshed = calls.sdfGeometry;
+    expect(meshed).toBeGreaterThan(0);
+    place.build();
+    expect(calls.sdfGeometry).toBe(meshed);
   });
   it('opens on the body when the address names no place (owner, 24 December 2026)', { timeout: 120000 }, async () => {
     const { START_PLACE } = await import('../engine.js');
