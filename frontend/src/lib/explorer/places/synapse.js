@@ -17,13 +17,11 @@ import { VIEWS, anchorFor } from './layout.js';
 import { SYNAPSE_ANCHOR } from './dendrite.js';
 import { attachKnowledge } from '../../../knowledge/steps.js';
 
-const BOT = 0.065, TOP = -0.065;   // presynaptic and postsynaptic membrane: cleft 0.13 units = 20 nm
+const BOT = 0.065;                 // presynaptic membrane (the postsynaptic one, TOP, is in synapseAnchors.js): cleft 0.13 units = 20 nm
 const NM = 1 / 150;                // scene units per nanometre: proteins are drawn at true size (an AMPA receptor is about 16 nm tall)
-const MID = 0.0225;                // half the drawn membrane thickness: proteins are centred on the middle of the bilayer
-// where the cell membrane level hangs: on the spine membrane, beside the receptors
-export const MEMBRANE_ANCHOR = [0.02, TOP - MID, -0.02];
-// where the AMPA receptor level hangs: on one receptor in the spine membrane (the third healthy receptor, present in both variants)
-export const AMPA_ANCHOR = [-0.14, TOP - MID, -0.1];
+// TOP, MID and where the cell membrane and AMPA receptor levels hang: synapseAnchors.js (their bakes import it without this file)
+import { TOP, MID, MEMBRANE_ANCHOR, AMPA_ANCHOR } from './synapseAnchors.js';
+export { MEMBRANE_ANCHOR, AMPA_ANCHOR };
 const VR = 0.133;                  // vesicle radius (about 40 nm)
 // the NMDA receptors in the spine membrane (x, z), for the healthy and the Alzheimer's scene
 const NMDA_XZ = { healthy: [[0.0, -0.38], [-0.04, -0.06]], ad: [[0.06, -0.42]] };
