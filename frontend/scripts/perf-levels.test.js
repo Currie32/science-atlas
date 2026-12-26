@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import * as registry from '../src/lib/explorer/registry.js';
 import '../src/lib/explorer/places/index.js';
-import { LEVELS, ROUTE, BEING_CHANGED, parseArgs, median, frameTimes, installGlMeter, holdPixelRatio, processMemory, worstOver, openTable, memoryTable, readRows, mb, sumGpu } from './perf-levels.mjs';
+import { LEVELS, ROUTE, BEING_CHANGED, parseArgs, median, frameTimes, frameSpread, touchTable, installGlMeter, holdPixelRatio, processMemory, worstOver, openTable, memoryTable, readRows, mb, sumGpu } from './perf-levels.mjs';
 
 describe('levels and the walk', () => {
   it('lists every registered place', () => {
@@ -27,7 +27,8 @@ describe('levels and the walk', () => {
 describe('arguments', () => {
   it('reads the options and keeps the whole list by default', () => {
     expect(parseArgs(['http://x/']).only).toEqual(LEVELS);
-    expect(parseArgs(['http://x', '--only=body,dna', '--tag=r2', '--walk', '--laps=2'])).toEqual({ base: 'http://x', only: ['body', 'dna'], tag: 'r2', walk: true, laps: 2, table: false });
+    expect(parseArgs(['http://x', '--only=body,dna', '--tag=r2', '--walk', '--laps=2'])).toEqual({ base: 'http://x', only: ['body', 'dna'], tag: 'r2', walk: true, drag: false, laps: 2, table: false });
+    expect(parseArgs(['http://x', '--drag']).drag).toBe(true);
     expect(parseArgs(['--table']).table).toBe(true);
   });
   it('refuses what it does not know', () => {
@@ -47,6 +48,12 @@ describe('frame times', () => {
   it('leaves the warm-up frames out, unless too few are left', () => {
     expect(frameTimes([0, 100, 200, 210, 220, 230, 240, 250])).toEqual([10, 10, 10, 10, 10]);
     expect(frameTimes([0, 500, 900])).toEqual([400]);
+  });
+  it('gives the middle, the 9-in-10 and the longest gap of a drag', () => {
+    const times = [0];
+    for (let k = 1; k <= 20; k++) times.push(times[k - 1] + (k <= 17 ? 16 : 100));
+    expect(frameSpread(times)).toEqual({ n: 20, median: 16, p90: 100, max: 100 });
+    expect(frameSpread([5])).toBe(null);
   });
 });
 
@@ -156,6 +163,12 @@ describe('the tables and the ranking', () => {
     expect(m).toContain('| 280 (100) | 17 | - |');
     expect(mb(null)).toBe('-');
   });
+  it('writes the drag and the untouched spell of the levels that have them', () => {
+    const t = touchTable([row('dna', { touch: { drag: { median: 16.4, p90: 80, max: 120 }, idle: { n: 4, longest: 181 } } }), row('body'), row('brain', { touch: { failed: 'hung' } })]);
+    expect(t).toContain('| dna | 16 / 80 / 120 | 4 (181) |');
+    expect(t).toContain('| brain | hung |');
+    expect(t).not.toContain('body');
+  });
   it('reads the saved levels of one tag in the order of the list', () => {
     const dir = mkdtempSync(join(tmpdir(), 'perf-'));
     try {
@@ -163,6 +176,8 @@ describe('the tables and the ranking', () => {
       writeFileSync(join(dir, 'body-r2.json'), JSON.stringify({ id: 'body', r2: true }));
       expect(readRows('', dir).map(r => r.id)).toEqual(['body', 'dna']);
       expect(readRows('r2', dir)).toEqual([{ id: 'body', r2: true }]);
+      writeFileSync(join(dir, 'dna-drag.json'), JSON.stringify({ id: 'dna', idle: { n: 0 } }));
+      expect(readRows('', dir).map(r => r.touch?.id)).toEqual([undefined, 'dna']);
     } finally { rmSync(dir, { recursive: true, force: true }); }
   });
 });

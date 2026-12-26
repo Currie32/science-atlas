@@ -2,6 +2,7 @@
 // turned" rule of scripts/perf-load.mjs (412x915 at 2 pixels a point, processor slowed 4 times, 9 Mbit/s; software rendering, so frame
 // times only rank the levels). One level a browser, on a production build (`npx vite build`, then `npx vite preview`).
 //   npx -y node@22 scripts/perf-levels.mjs <baseUrl> [--only=body,brain] [--tag=r2]   measure levels (a few per command: under 10 min)
+//   npx -y node@22 scripts/perf-levels.mjs <baseUrl> --drag [--only=body,brain]      a finger drag and an untouched spell per level
 //   npx -y node@22 scripts/perf-levels.mjs <baseUrl> --walk [--laps=1]               all levels in one page, down the zoom chain and up
 //   node scripts/perf-levels.mjs --table [--tag=r2]                                  print the tables from the saved data
 // Per level, drawn: time to turnable and blocks (as perf-load), bytes; then at the default view and at the nearest view its tour uses:
@@ -9,6 +10,9 @@
 // calls), JS heap and array buffers after a collection, the tab's process memory, and the middle frame time of 20 frames while the camera
 // turns (and at 0.75 pixels a point, to see how much is pixel work). The pixel ratio is held still (the engine's tuner cannot change it).
 // Then a second load with nothing drawn (perf-load --no-draw): turnable, blocks and the frame time the script itself costs.
+// The turn moves the camera with __explorer.setCamera, which makes the free camera's probe (engine/freecam.js) run on every frame; a
+// finger drag runs it at most every 100 ms. So --drag measures what a visitor does: the level opened without ?still (its motion on),
+// nothing drawn, the long tasks of an untouched spell, then one finger dragged left and right across the screen.
 // A level that does not answer within its time limit is written as hung and the rest go on. Data: <checks>/perf-levels/.
 import { mkdirSync, writeFileSync, readFileSync, existsSync, readdirSync } from 'node:fs';
 import { loadavg } from 'node:os';
@@ -25,20 +29,22 @@ export const BEING_CHANGED = ['membrane', 'ampa', 'neuronCell'];
 export const ROUTE = ['body', 'brain', 'hippocampus', 'neurons', 'neuron', 'dendrite', 'synapse', 'actionPotential', 'synapse', 'membrane', 'synapse', 'ampa', 'synapse', 'dendrite', 'neuron', 'neuronCell', 'mitochondrion', 'neuronCell', 'nucleus', 'chromatin', 'nucleosome', 'dna', 'nucleosome', 'chromatin', 'nucleus', 'neuronCell', 'transport', 'neuronCell', 'neuron', 'neurons', 'hippocampus', 'brain', 'body'];
 const FRAMES = 20, LOW_PR = 0.75, TURN_DEG = 3;
 const DRAWN_LIMIT = 480000, NODRAW_LIMIT = 300000, MOVE_LIMIT = 150000;
+const IDLE_MS = 6000, DRAG_MS = 5000;
 
 // ---------- pure parts ----------
 export function parseArgs(argv) {
-  const o = { base: '', only: LEVELS, tag: '', walk: false, laps: 1, table: false };
+  const o = { base: '', only: LEVELS, tag: '', walk: false, drag: false, laps: 1, table: false };
   for (const a of argv) {
     if (a.startsWith('--only=')) o.only = a.slice(7).split(',').filter(Boolean);
     else if (a.startsWith('--tag=')) o.tag = a.slice(6);
     else if (a === '--walk') o.walk = true;
+    else if (a === '--drag') o.drag = true;
     else if (a.startsWith('--laps=')) o.laps = Number(a.slice(7));
     else if (a === '--table') o.table = true;
     else if (a.startsWith('--')) throw new Error(`unknown option ${a}`);
     else o.base = a.replace(/\/+$/, '');
   }
-  if (!o.table && !o.base) throw new Error('usage: perf-levels.mjs <baseUrl> [--only=id,id] [--tag=x] [--walk] [--laps=1] | --table [--tag=x]');
+  if (!o.table && !o.base) throw new Error('usage: perf-levels.mjs <baseUrl> [--only=id,id] [--tag=x] [--drag | --walk [--laps=1]] | --table [--tag=x]');
   const bad = o.only.filter(id => !LEVELS.includes(id));
   if (bad.length) throw new Error(`unknown level ${bad.join(', ')}`);
   if (!Number.isInteger(o.laps) || o.laps < 1) throw new Error('--laps must be a whole number of 1 or more');
@@ -55,6 +61,12 @@ export function median(list) {
 export function frameTimes(times, skip = 2) {
   const d = times.slice(1).map((t, i) => t - times[i]);
   return d.length > skip + 2 ? d.slice(skip) : d.slice(Math.max(0, d.length - 1));
+}
+
+// the middle, the 9-in-10 and the longest of the gaps between frames
+export function frameSpread(times) {
+  const d = times.slice(1).map((t, i) => t - times[i]).sort((a, b) => a - b);
+  return d.length ? { n: d.length, median: median(d), p90: d[Math.min(d.length - 1, Math.floor(d.length * 0.9))], max: d[d.length - 1] } : null;
 }
 
 // Counts the bytes the page holds on the GPU by wrapping the calls that make them. Self-contained: it is serialised into the page
@@ -294,12 +306,46 @@ async function onePage(base, id, draw, hold) {
   } finally { c.close(); hold.c = null; }
 }
 
-async function guarded(base, id, draw, limit) {
+// one level as a visitor has it (motion on), nothing drawn: the long tasks while nobody touches it, then the frames under a finger
+async function dragPage(base, id, hold) {
+  const profile = PROFILES.phone;
+  const c = await launch(profile, base, 'perflvl-');
+  hold.c = c;
+  try {
+    const { requests, errors } = await setupPage(c, profile, INJECT + METER + NO_DRAW);
+    await c.send('Page.navigate', { url: `${base}/#${id}` });
+    const { perf, waited } = await settle(c, base, requests);
+    if (!perf || perf.frame === null) throw new Error(`no frame in ${waited / 1000} s ${errors.join(' ; ')}`);
+    await sleep(3000);
+    const from = await c.ev('performance.now()');
+    await sleep(IDLE_MS);
+    const idle = await c.ev(`JSON.stringify(window.__perf.blocks.filter(b => b[0] >= ${from}).map(b => b[1]))`).then(JSON.parse);
+    const pose = () => c.ev('JSON.stringify(window.__explorer.cameraPose().pos)').then(JSON.parse);
+    const before = await pose();
+    await c.ev('(() => { window.__raf = []; const f = t => { window.__raf.push(t); if (window.__raf.length < 4000) requestAnimationFrame(f); }; requestAnimationFrame(f); })()');
+    const touch = (type, x) => c.send('Input.dispatchTouchEvent', { type, touchPoints: x === null ? [] : [{ x, y: Math.round(profile.height / 2) }] });
+    const left = Math.round(profile.width / 4), span = Math.round(profile.width / 2), start = Date.now();
+    let moved = 0;
+    await touch('touchStart', left);
+    while (Date.now() - start < DRAG_MS) {
+      const u = (Date.now() - start) / 1000;
+      await touch('touchMove', left + span * Math.abs((u % 2) - 1));
+      if (!moved && u > 0.5) moved = Math.hypot(...(await pose()).map((v, k) => v - before[k]));
+      await sleep(16);
+    }
+    await touch('touchEnd', null);
+    const times = await c.ev('JSON.stringify(window.__raf)').then(JSON.parse);
+    if (!moved) throw new Error('the drag did not move the camera');
+    return { idle: { seconds: IDLE_MS / 1000, n: idle.length, longest: Math.max(0, ...idle) }, drag: frameSpread(times), errors: [...new Set(errors)] };
+  } finally { c.close(); hold.c = null; }
+}
+
+async function guarded(run, limit) {
   const hold = {};
   let timer;
   try {
     return await Promise.race([
-      onePage(base, id, draw, hold),
+      run(hold),
       new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(`hung: no answer in ${limit / 1000} s`)), limit); }),
     ]);
   } catch (e) {
@@ -406,8 +452,19 @@ export function memoryTable(rows) {
 const outDir = () => join(checksDir(), 'perf-levels');
 const fileOf = (id, tag) => join(outDir(), `${id}${tag ? `-${tag}` : ''}.json`);
 
+export function touchTable(rows) {
+  const out = ['| Level | Finger drag, nothing drawn, ms a frame: middle / 9 in 10 / longest | Untouched: long tasks in 6 s (longest, ms) |', '|---|---|---|'];
+  for (const r of rows) {
+    const t = r.touch;
+    if (!t) continue;
+    out.push(t.failed ? `| ${name(r)} | ${t.failed} | |` : `| ${name(r)} | ${ms0(t.drag?.median)} / ${ms0(t.drag?.p90)} / ${ms0(t.drag?.max)} | ${t.idle.n} (${ms0(t.idle.n ? t.idle.longest : null)}) |`);
+  }
+  return out.join('\n');
+}
+
 export function readRows(tag, dir = outDir()) {
-  return LEVELS.flatMap(id => { const f = join(dir, `${id}${tag ? `-${tag}` : ''}.json`); return existsSync(f) ? [JSON.parse(readFileSync(f, 'utf8'))] : []; });
+  const read = stem => { const f = join(dir, `${stem}${tag ? `-${tag}` : ''}.json`); return existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : null; };
+  return LEVELS.flatMap(id => { const row = read(id), touch = read(`${id}-drag`); return row ? [touch ? { ...row, touch } : row] : []; });
 }
 
 function printTables(tag) {
@@ -415,6 +472,8 @@ function printTables(tag) {
   console.log(openTable(rows));
   console.log('');
   console.log(memoryTable(rows));
+  console.log('');
+  console.log(touchTable(rows));
   console.log(`\n${rows.length} of ${LEVELS.length} levels; * measured before perf-7 / perf-8 change it. Data: ${outDir()}`);
 }
 
@@ -431,10 +490,20 @@ async function main() {
     console.log(`${w.rows.length} moves, context lost ${w.rows.filter(r => r.lost).length}, hung ${w.rows.filter(r => r.hung).length}${w.failed ? `, FAILED ${w.failed}` : ''}${w.errors?.length ? `, errors: ${w.errors.slice(0, 5).join(' ; ')}` : ''}. Data: ${file}`);
     return;
   }
+  if (o.drag) {
+    for (const id of o.only) {
+      const load = loadavg()[0];
+      const r = await guarded(h => dragPage(o.base, id, h), NODRAW_LIMIT);
+      writeFileSync(fileOf(`${id}-drag`, o.tag), JSON.stringify({ id, load, at: new Date().toISOString(), ...r }, null, 1));
+      console.log(`${id}: load ${load.toFixed(2)}, ${r.failed ? `FAILED: ${r.failed}` : `drag ${ms0(r.drag?.median)} / ${ms0(r.drag?.p90)} / ${ms0(r.drag?.max)} ms, untouched ${r.idle.n} long tasks in ${r.idle.seconds} s, longest ${ms0(r.idle.longest)} ms`}${r.errors?.length ? `; errors: ${r.errors.slice(0, 3).join(' ; ')}` : ''}`);
+    }
+    console.log(`data: ${outDir()}`);
+    return;
+  }
   for (const id of o.only) {
     const load = loadavg()[0], t0 = Date.now();
-    const drawn = await guarded(o.base, id, true, DRAWN_LIMIT);
-    const nodraw = await guarded(o.base, id, false, NODRAW_LIMIT);
+    const drawn = await guarded(h => onePage(o.base, id, true, h), DRAWN_LIMIT);
+    const nodraw = await guarded(h => onePage(o.base, id, false, h), NODRAW_LIMIT);
     const row = { id, tag: o.tag, load, at: new Date().toISOString(), drawn, nodraw };
     writeFileSync(fileOf(id, o.tag), JSON.stringify(row, null, 1));
     console.log(`${id}: load ${load.toFixed(2)}, took ${((Date.now() - t0) / 1000).toFixed(0)} s. open ${s2(drawn.turnable)} / ${s2(nodraw.turnable)} s, frame ${ms0(drawn.turn?.median)} / ${ms0(nodraw.turn?.median)} ms, triangles ${k0(drawn.view?.triangles)}k, calls ${num(drawn.view?.calls)}${drawn.failed ? `; drawn FAILED: ${drawn.failed}` : ''}${nodraw.failed ? `; nothing drawn FAILED: ${nodraw.failed}` : ''}${drawn.errors?.length ? `; errors: ${drawn.errors.slice(0, 3).join(' ; ')}` : ''}`);
