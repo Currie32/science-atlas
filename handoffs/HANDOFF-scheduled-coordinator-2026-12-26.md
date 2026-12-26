@@ -16,7 +16,7 @@ Owner, 24 December (chat): "I'd like everything to feel as instant as possible."
 The integration checkout is the clone's root, on `main`. No other worktrees. On origin and merged: `cd-perf-7`, `cd-perf-8`, `cd-mob-1`. No unfinished branch.
 
 ## Current state
-- Live: `3f97e384`, Action run 51897635082 (its live check was still running when this line was written; see the last commit of this file). This handoff's commits change docs only and do not deploy.
+- Live: `3f97e384`, Action run 51897635082 green, with its live check of every place. This handoff's commits change docs only and do not deploy.
 - Full check on `557b74b2` (26 Dec, 04:32 UTC): 12 of 13 steps pass (1,215 tests, eslint, tracker, knowledge, build, labels of `synapse`, `membrane`, `ampa`, `neuron`, `neuronCell`, `transport` at both sizes). **`labels:nucleus` fails** with 14 problems at 1100x820, Alzheimer's layer. The same 14 were there on `26ac9347`, the version live before this run, so it was pushed; it is in `docs/LOOSE-ENDS.md`. The commits after `557b74b2` change the tracker and the loose ends only. Not label-checked: `mitochondrion` (known failure), `chromatin`; their packages did not change.
 - Tracker queue (top): `instant-levels`, `first-load`, `mobile-levels`. No open questions. The summary of `instant-levels` still says nine levels are built in the browser: correct it (three) in the next run's own push.
 
