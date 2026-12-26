@@ -1,5 +1,6 @@
 // Rough ER sheets (nine stacks, then the later bowed sheets and bridges) and the ribosomes on them. Moved unchanged from places/neuronCell.js (k4); every random draw is where it was.
 import * as THREE from 'three';
+import { MATS } from '../../cells/ca1Materials.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { InstSet } from '../../instances.js';
 import { createRng } from '../../../rng.js';
@@ -8,7 +9,7 @@ import { sheetFrame, sheetPoint, SHEET, BEND_CLASSES } from '../../nissl.js';
 import { NUC, nucOuterPoint } from '../../nucleus.js';
 export function buildRoughER(out, layout, spec, cell, ctx) {
   const { within, mk } = out;
-  const { rngB } = out, { mat, COL, REF, BIG } = ctx;
+  const { rngB } = out, { COL, REF, BIG } = ctx;
   const SN = Object.fromEntries(spec.streams.map(x => [x.key, x.name]));
   const { put, qa, qb, vp, UP } = out.u;
   const ER2_RIBO_DENSITY = spec.organelles.roughER.later.ribosomeDensity, ER2_RIBO_MAX = spec.organelles.roughER.later.ribosomeMax;
@@ -16,7 +17,7 @@ export function buildRoughER(out, layout, spec, cell, ctx) {
   {
     const sheetG = sheetGeometry({ h: 0.04, wob: 0.13, segs: 36, phase: 0.4 });
     let nSheets = 0; for (const s of layout.stacks) nSheets += s.nSh;
-    const set = new InstSet(sheetG, mat(COL.rer, { r: 0.55, side: THREE.DoubleSide }), nSheets, BIG);
+    const set = new InstSet(sheetG, MATS.rer(COL.rer), nSheets, BIG);
     const ribo = [];
     let k = 0;
     for (const st of layout.stacks) {
@@ -48,7 +49,7 @@ export function buildRoughER(out, layout, spec, cell, ctx) {
       for (const st of layout.er2) for (let j = 0; j < st.nSh; j++) groups[BEND_CLASSES.indexOf(st.bend)].items.push([st, j]);
       for (const g of groups) {
         if (!g.items.length) continue;
-        const gs = new InstSet(sheetGeometry({ h: SHEET.h, wob: SHEET.wob, segs: 40, phase: SHEET.phase, bend: g.b }), mat(COL.rer, { r: 0.55, side: THREE.DoubleSide }), g.items.length, BIG);
+        const gs = new InstSet(sheetGeometry({ h: SHEET.h, wob: SHEET.wob, segs: 40, phase: SHEET.phase, bend: g.b }), MATS.rer(COL.rer), g.items.length, BIG);
         g.items.forEach(([st, j], i) => {
           const f = sheetFrame(st, j);
           bx.makeBasis(vx.set(...f.x), vn.set(...f.n), vz.set(...f.z)); qq.setFromRotationMatrix(bx);
@@ -74,12 +75,12 @@ export function buildRoughER(out, layout, spec, cell, ctx) {
       const snap = p => nucOuterPoint(p[0] - NUC.c[0], p[1] - NUC.c[1], p[2] - NUC.c[2]);
       const geos = layout.er2.flatMap(st => (st.bridges || []).map(b => bridgeGeometry({ ...b, snap }).geometry));
       if (geos.length) {
-        const bm = new THREE.Mesh(mergeGeometries(geos), mat(COL.rer, { r: 0.55, side: THREE.DoubleSide }));
+        const bm = new THREE.Mesh(mergeGeometries(geos), MATS.rer(COL.rer));
         geos.forEach(g => g.dispose());
         within.add(bm); rerObjs.push(bm);
       }
     }
-    const rset = new InstSet(new THREE.IcosahedronGeometry(0.014, 0), mat(COL.ribo, { r: 0.6 }), ribo.length, BIG);
+    const rset = new InstSet(new THREE.IcosahedronGeometry(0.014, 0), MATS.ribo(COL.ribo), ribo.length, BIG);
     ribo.forEach((p, i) => rset.set(i, p[0], p[1], p[2], 1));
     rset.flush(); within.add(rset.mesh);
     mk('ribosomes', 'Ribosomes', [rset.mesh], { anchorMinScale: 0.5, anchorPenalty: p => 0.4 * Math.hypot(p.x - REF.ribo[0], p.y - REF.ribo[1], p.z - REF.ribo[2]) });

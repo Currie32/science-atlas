@@ -69,6 +69,15 @@
       "step": "merged",
       "activity": "Merged; the run's full check is next.",
       "updated": "26 Dec 2026"
+    },
+    {
+      "id": "perf-8",
+      "title": "Inside a neuron is a ready file",
+      "plan": "plans/performance/perf-8-neuroncell-package.md",
+      "summary": "The largest level comes as a ready file instead of being built in the browser: no long freeze on the way into the cell.",
+      "step": "merged",
+      "activity": "Merged; the run's full check is next.",
+      "updated": "26 Dec 2026"
     }
   ],
   "queue": [

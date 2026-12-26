@@ -3,7 +3,7 @@ import { layoutCell } from './layout.js';
 import { layoutHelpers } from './geom.js';
 import { createRng } from '../../rng.js';
 import { CA1_SOMA } from '../cells/ca1Soma.js';
-import { cellGeom } from '../../places/neuronCell.js';
+import { cellGeom } from '../cells/ca1Inside.js';
 import { placeRoughER } from './organelles/roughER.js';
 import { placeMitochondria } from './organelles/mitochondria.js';
 import { placeLysosomes } from './organelles/lysosomes.js';

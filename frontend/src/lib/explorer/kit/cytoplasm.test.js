@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { createRng } from '../rng.js';
 import { growPolysomes, grainPoints, ballGrid, segmentGrid, RIBO_R, POLY_SPACING } from './cytoplasm.js';
-import { neuronCellData, CROWD_N, makeCrowd, cellSd } from '../places/neuronCell.js';
+import { neuronCellData, CROWD_N, makeCrowd, cellSd } from './cells/ca1Inside.js';
 import { SOMA } from './pyramidal.js';
 
 const { LAYOUT } = neuronCellData();

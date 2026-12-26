@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import { mitoModel, surfacePoint, axisX, radiusAt, insideInner, cristaPoint, mitoFrame, cutPlaneOf, NM, MEMB, SHEET, NECK_OPENING, IMS } from './mitochondrion.js';
 import { mitoMeshes, FLARE } from './mitochondrionMesh.js';
-import { neuronCellData } from '../places/neuronCell.js';
+import { neuronCellData } from './cells/ca1Inside.js';
 
 const { LAYOUT, MITO_MODELS } = neuronCellData();
 

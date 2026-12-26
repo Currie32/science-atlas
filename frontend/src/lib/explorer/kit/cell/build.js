@@ -5,7 +5,7 @@
 //
 //   buildCell(spec, layout, cell, ctx) -> { within, parts, rims, placeCargo }
 //
-// ctx is what the place owns and lends: `COL` (colours), `REF` (label rings), `PINS`, `cutPlane`, `GRAIN` (grain colour), `cargoPose`,
+// ctx is what the caller owns and lends: `COL` (colours), `REF` (label rings), `PINS`, `cutPlane`, `GRAIN` (grain colour), `cargoPose`,
 // `mitoModels`, `lineSet` and `nearSeg` (the cut-line builders), `priorParts` (the parts the place registered before the inside; the
 // crowd keeps clear of pinned label targets on them) and `mat`/`BIG` (from build/util.js).
 // `within` is the group of inside objects; `parts` is a list of { id, name, objects, extra } with no text (the place adds the words).

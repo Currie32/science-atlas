@@ -1,4 +1,4 @@
-// Where "Inside a mitochondrion" hangs inside "Inside a neuron". Pure maths on the parent's own layout (places/neuronCell.js: neuronCellData, no
+// Where "Inside a mitochondrion" hangs inside "Inside a neuron". Pure maths on the parent's own layout (kit/cells/ca1Inside.js: neuronCellData, no
 // randomness here), so the child can never drift from the parent.
 //
 // The parent draws about 50 mitochondria, each from the seed name 'mito-<index>' and its width and length (kit/mitochondrion.js). This
@@ -9,12 +9,12 @@
 //
 // The child scene is built in the parent's own axes (no rotation: a child's origin sits at the anchor with no rotation), 1 unit = 10 nm
 // = 0.01 µm, with its origin at the middle of that mitochondrion: a point p of the parent (µm) is at (p - at) * 100 in the child.
-import { neuronCellData, MITO_HOT, mitoModelOf } from '../../places/neuronCell.js';
+import { neuronCellData, cellPoints, mitoModelOf } from '../../kit/cells/ca1Inside.js';
 
 export const UNITS_PER_UM = 100;
 export const MIN_LENGTH = 1.4;   // µm
 
-export function mitoAnchor(layout = neuronCellData().LAYOUT, hot = MITO_HOT) {
+export function mitoAnchor(layout = neuronCellData().LAYOUT, hot = cellPoints().mitoHot) {
   let best = -1, bd = Infinity;
   const cands = [];
   for (let i = 0; i < Math.min(3, layout.mitos.length); i++) if (Math.abs(layout.mitos[i].p[2]) <= 0.12) cands.push(i);   // across the cut plane

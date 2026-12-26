@@ -3696,6 +3696,600 @@
     }
    }
   },
+  "neuronCell": {
+   "dir": "neuronCell.f99831c9d9",
+   "hash": "f99831c9d9",
+   "bytes": {
+    "manifest": 58226,
+    "data": 2612787
+   },
+   "place": {
+    "id": "neuronCell",
+    "name": "Inside a neuron",
+    "parent": "neuron",
+    "text": "The cell body of the neuron from \"A whole neuron\", about 30 µm across the view, cut open at the front so you can look in. It is the same cell, with its dendrites, axon and spines. Everything inside is at true size: the nucleus (about 10 µm), mitochondria (0.5 × 1.5 µm), ribosomes (28 nm) and microtubules (25 nm); the small proteins that crowd the cytoplasm are too small to see and show only as a faint grain. Step through the five stages, or click a part.",
+    "what": "the cell body of one neuron, cut in half. The outside is the same pink as in \"A whole neuron\"; the paler pink lining is the cell membrane seen from inside, with the dendrites leaving at the top and bottom and the axon starting at the bottom. The nucleus (violet), enclosed by the nuclear envelope, is in the middle.",
+    "legend": {
+     "title": "Colours",
+     "items": [
+      [
+       "#b45f8e",
+       "cell membrane (outside, as in \"A whole neuron\")"
+      ],
+      [
+       "#c48ea9",
+       "cell membrane (inner face)"
+      ],
+      [
+       "#7b385c",
+       "membrane cut edge"
+      ],
+      [
+       "#d9d3ea",
+       "nucleus"
+      ],
+      [
+       "#6e6395",
+       "chromatin"
+      ],
+      [
+       "#54447c",
+       "nucleolus"
+      ],
+      [
+       "#73a7b8",
+       "rough ER"
+      ],
+      [
+       "#33485a",
+       "ribosomes"
+      ],
+      [
+       "#c6d392",
+       "smooth ER"
+      ],
+      [
+       "#d6b052",
+       "Golgi"
+      ],
+      [
+       "#d48a5a",
+       "mitochondria"
+      ],
+      [
+       "#8b8444",
+       "lysosomes"
+      ],
+      [
+       "#6faf8c",
+       "microtubules"
+      ],
+      [
+       "#bba9d1",
+       "neurofilaments"
+      ],
+      [
+       "#d98fb5",
+       "cargo vesicles"
+      ],
+      [
+       "#7f6a76",
+       "faint grain: the crowd of small proteins (not molecules)"
+      ]
+     ]
+    },
+    "regions": [
+     {
+      "at": [
+       -12.5,
+       4,
+       -0.5
+      ],
+      "text": "outside the cell",
+      "steps": [
+       "wrap"
+      ]
+     },
+     {
+      "at": [
+       -3.5,
+       -6.8,
+       -0.5
+      ],
+      "text": "cytoplasm",
+      "steps": [
+       "wrap"
+      ]
+     },
+     {
+      "at": [
+       0.5,
+       1.2,
+       -0.5
+      ],
+      "text": "nucleus",
+      "steps": [
+       "wrap"
+      ]
+     },
+     {
+      "at": [
+       -8.6,
+       5.5,
+       -0.5
+      ],
+      "text": "outside the cell",
+      "steps": [
+       "nucleus",
+       "proteins"
+      ]
+     },
+     {
+      "at": [
+       7.8,
+       -5.2,
+       -0.5
+      ],
+      "text": "cytoplasm",
+      "steps": [
+       "nucleus",
+       "proteins",
+       "mito"
+      ]
+     },
+     {
+      "at": [
+       0.3,
+       -3.2,
+       -0.5
+      ],
+      "text": "nucleus",
+      "steps": [
+       "proteins"
+      ]
+     }
+    ],
+    "looks": [
+     {
+      "id": "realistic",
+      "label": "Realistic"
+     },
+     {
+      "id": "stained",
+      "label": "Stained (Golgi)",
+      "note": "The same look as in \"A whole neuron\". A real Golgi stain (silver chromate) fills a whole cell black; here it colours only the cell membrane, and the organelles are shown as in the realistic look.",
+      "sources": [
+       {
+        "cite": "Pasternak & Woolsey, Journal of Comparative Neurology 1975;160:307-312",
+        "note": "On the \"selectivity\" of the Golgi-Cox method"
+       }
+      ]
+     }
+    ],
+    "span": 0.000029834730342524863,
+    "camera": {
+     "pos": [
+      5.5,
+      2.5,
+      47
+     ],
+     "target": [
+      0.5,
+      0.4,
+      0
+     ],
+     "minDist": 1.6,
+     "maxDist": 135
+    },
+    "nav": {
+     "bounds": {
+      "min": [
+       -58,
+       -87,
+       -35
+      ],
+      "max": [
+       58,
+       87,
+       88
+      ]
+     }
+    },
+    "limits": {
+     "minAzimuth": -1.25,
+     "maxAzimuth": 1.25,
+     "minPolar": 0.55,
+     "maxPolar": 2.4
+    },
+    "anchor": {
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "radius": 14.917365171262432
+    },
+    "points": {
+     "marked": {
+      "index": 17084,
+      "branch": 107,
+      "at": [
+       -28.85,
+       -17.57,
+       -0.38
+      ]
+     },
+     "mitoHot": [
+      -4.071174922104304,
+      -5.085170597539077,
+      -0.6
+     ],
+     "mitoLabel": [
+      -5.37,
+      -5.4,
+      -1.17
+     ],
+     "cargoHot": [
+      0.0594922254617595,
+      21.828341074604626,
+      -0.7
+     ],
+     "labelAt": {
+      "apical": [
+       -0.9,
+       20.8,
+       0
+      ],
+      "basal": [
+       -17.5,
+       -10.4,
+       0
+      ],
+      "axon": [
+       1.3,
+       -17,
+       0
+      ]
+     }
+    },
+    "fitWidth": 36,
+    "timeline": {
+     "duration": 30,
+     "title": "What is inside a neuron",
+     "steps": [
+      {
+       "id": "wrap",
+       "t0": 0,
+       "t1": 6,
+       "title": "One membrane wraps the whole cell",
+       "text": "The cell membrane is a single continuous surface: it wraps the cell body (soma), runs on into the apical and basal dendrites, and narrows into the axon. The cell opens as you arrive: its front half is cut away so you can see in. The bilayer is only 5 nm thick, so it shows here as a thin line. The membrane patch you saw in \"Cell membrane\" is a patch 25 nm across on a spine far out on a dendrite: invisible at this scale, but it is the same membrane.",
+       "goTo": "membrane",
+       "goToLabel": "See the membrane patch up close ›",
+       "highlight": [
+        "membrane",
+        "apical",
+        "basal",
+        "axon",
+        "spines"
+       ],
+       "focusOn": [
+        {
+         "at": [
+          6,
+          8,
+          -1
+         ],
+         "r": 11.304347826086957
+        }
+       ],
+       "labels": [
+        {
+         "part": "membrane",
+         "text": "plasma membrane:\none surface round the whole cell",
+         "side": -1,
+         "up": 1
+        },
+        {
+         "at": [
+          -0.9,
+          20.8,
+          0
+         ],
+         "text": "apical dendrite",
+         "side": -1,
+         "up": -1
+        },
+        {
+         "at": [
+          -17.5,
+          -10.4,
+          0
+         ],
+         "text": "basal dendrite",
+         "side": -1,
+         "up": 1
+        },
+        {
+         "at": [
+          1.3,
+          -17,
+          0
+         ],
+         "text": "axon",
+         "side": 1,
+         "up": -1
+        },
+        {
+         "part": "spines",
+         "at": [
+          -28.85,
+          -17.57,
+          -0.38
+         ],
+         "text": "the membrane patch you saw\nis out here, on a spine",
+         "side": 1,
+         "up": 1
+        }
+       ],
+       "sources": [
+        {
+         "cite": "Alberts et al., Molecular Biology of the Cell, 6th ed., Garland Science, 2014",
+         "note": "chapter 10"
+        },
+        {
+         "cite": "Spruston, Nature Reviews Neuroscience 2008;9:206-221",
+         "note": "Pyramidal neurons: dendritic structure and synaptic integration"
+        }
+       ]
+      },
+      {
+       "id": "nucleus",
+       "t0": 6,
+       "t1": 12,
+       "title": "The nucleus holds the DNA",
+       "text": "The nucleus is about 10 µm across, the largest thing in the cell. It is wrapped in a double membrane, the nuclear envelope, with thousands of nuclear pores. Inside, the DNA is wound with proteins into chromatin: the darker regions are tightly packed (heterochromatin), and the dense body is the nucleolus, where the parts of ribosomes are made.",
+       "goTo": "nucleus",
+       "goToLabel": "See inside the nucleus ›",
+       "highlight": [
+        "nucleus",
+        "envelope",
+        "pores",
+        "chromatin",
+        "nucleolus"
+       ],
+       "focusOn": [
+        {
+         "at": [
+          0,
+          0.5,
+          -0.4
+         ],
+         "r": 2.173913043478261
+        }
+       ],
+       "labels": [
+        {
+         "part": "chromatin",
+         "text": "DNA, wound into chromatin\n(darker = packed tight)",
+         "side": -1,
+         "up": 1
+        },
+        {
+         "part": "nucleolus",
+         "text": "nucleolus",
+         "side": 1,
+         "up": -1
+        },
+        {
+         "part": "pores",
+         "text": "nuclear pores",
+         "side": 1,
+         "up": 1
+        },
+        {
+         "part": "envelope",
+         "text": "nuclear envelope:\na double membrane",
+         "side": -1,
+         "up": -1
+        }
+       ],
+       "sources": [
+        {
+         "cite": "Alberts et al., Molecular Biology of the Cell, 6th ed., Garland Science, 2014",
+         "note": "chapter 4 and chapter 12"
+        },
+        {
+         "cite": "Beck & Hurt, Nature Reviews Molecular Cell Biology 2017;18:73-89",
+         "note": "The nuclear pore complex: understanding its function through structural insight"
+        }
+       ]
+      },
+      {
+       "id": "proteins",
+       "t0": 12,
+       "t1": 18,
+       "title": "Rough ER and Golgi make and pack proteins",
+       "text": "Ribosomes on the stacked cisternae of rough ER build proteins and thread them into the ER. Vesicles carry them on to the Golgi apparatus, where they are trimmed, tagged and sorted. Receptors and channels meant for the cell membrane leave the Golgi in vesicles bound for the surface, many for the dendrites. The stacked rough ER is the Nissl substance of the light microscope. Between the organelles the cytoplasm is crowded: free ribosomes, many strung together on one messenger RNA, and a faint grain that stands for the small proteins.",
+       "highlight": [
+        "rer",
+        "ribosomes",
+        "polysomes",
+        "golgi",
+        "vesicles"
+       ],
+       "focusOn": [
+        {
+         "at": [
+          -1.2,
+          6.4,
+          -1
+         ],
+         "r": 1.3043478260869565
+        }
+       ],
+       "labels": [
+        {
+         "part": "rer",
+         "text": "rough ER: stacked cisternae",
+         "side": 1,
+         "up": -1
+        },
+        {
+         "part": "ribosomes",
+         "text": "ribosomes (the dots)",
+         "side": 1,
+         "up": 1
+        },
+        {
+         "part": "golgi",
+         "text": "Golgi apparatus",
+         "side": -1,
+         "up": 1
+        },
+        {
+         "part": "vesicles",
+         "text": "vesicles carrying proteins",
+         "side": -1,
+         "up": -1
+        }
+       ],
+       "sources": [
+        {
+         "cite": "Palay & Palade, Journal of Biophysical and Biochemical Cytology 1955;1:69-88",
+         "note": "The fine structure of neurons"
+        },
+        {
+         "cite": "Farquhar & Palade, Trends in Cell Biology 1998;8:2-10",
+         "note": "The Golgi apparatus: 100 years of progress and controversy"
+        },
+        {
+         "cite": "Hanus & Ehlers, Traffic 2008;9:1437-1445",
+         "note": "Secretory outposts for the local processing of membrane cargo in neuronal dendrites"
+        }
+       ]
+      },
+      {
+       "id": "mito",
+       "t0": 18,
+       "t1": 24,
+       "title": "Mitochondria make ATP",
+       "text": "Mitochondria are about 0.5 µm wide and 1 to 2 µm long. Their inner membrane is folded into cristae, which hold the machinery that turns food energy into ATP. A neuron spends most of its energy on the pumps that restore the charge across its membrane, so it needs many: about 50 are drawn in the cell body and branches. Where the cut opens one, its membranes and cristae show as dark lines.",
+       "goTo": "mitochondrion",
+       "goToLabel": "See inside a mitochondrion ›",
+       "highlight": [
+        "mito",
+        "cristae"
+       ],
+       "focusOn": [
+        {
+         "at": [
+          -4.071174922104304,
+          -5.085170597539077,
+          -0.6
+         ],
+         "r": 1.0869565217391306
+        }
+       ],
+       "labels": [
+        {
+         "part": "mito",
+         "at": [
+          -5.37,
+          -5.4,
+          -1.17
+         ],
+         "text": "mitochondrion (0.5 x 1.5 µm)",
+         "side": 1,
+         "up": -1
+        },
+        {
+         "part": "cristae",
+         "text": "cristae: folds of the inner membrane,\nwhere ATP is made",
+         "side": -1,
+         "up": 1
+        }
+       ],
+       "sources": [
+        {
+         "cite": "Attwell & Laughlin, Journal of Cerebral Blood Flow and Metabolism 2001;21:1133-1145",
+         "note": "An energy budget for signaling in the grey matter of the brain"
+        },
+        {
+         "cite": "Palade, Anatomical Record 1952;114:427-451",
+         "note": "The fine structure of mitochondria"
+        },
+        {
+         "cite": "Perkins et al., Journal of Structural Biology 1997;119:260-272",
+         "note": "Electron tomography of neuronal mitochondria: three-dimensional structure and organization of cristae and membrane contacts"
+        },
+        {
+         "cite": "Cogliati et al., Cell 2013;155:160-171",
+         "note": "Mitochondrial cristae shape determines respiratory chain supercomplexes assembly and respiratory efficiency"
+        }
+       ]
+      },
+      {
+       "id": "cytoskeleton",
+       "t0": 24,
+       "t1": 30,
+       "title": "The cytoskeleton runs into the branches and carries cargo",
+       "text": "Microtubules (green) and neurofilaments (lilac) run from the cell body into the dendrites and the axon. Motor proteins walk along the microtubules carrying vesicles at about 1 µm/s (each moves back and forth along its track here). This is how new receptors and channels reach the far branches, including a spine far out on a dendrite.",
+       "goTo": "transport",
+       "goToLabel": "See a motor carry cargo ›",
+       "highlight": [
+        "mt",
+        "nf",
+        "cargo"
+       ],
+       "focusOn": [
+        {
+         "at": [
+          0.0594922254617595,
+          21.828341074604626,
+          -0.7
+         ],
+         "r": 0.7608695652173914
+        }
+       ],
+       "labels": [
+        {
+         "part": "mt",
+         "text": "microtubule (25 nm wide)",
+         "side": 1,
+         "up": 1
+        },
+        {
+         "part": "nf",
+         "text": "neurofilament (10 nm)",
+         "side": -1,
+         "up": -1
+        },
+        {
+         "part": "cargo",
+         "text": "cargo vesicle on a motor",
+         "side": 1,
+         "up": -1
+        }
+       ],
+       "sources": [
+        {
+         "cite": "Kapitein & Hoogenraad, Neuron 2015;87:492-506",
+         "note": "Building the neuronal microtubule cytoskeleton"
+        },
+        {
+         "cite": "Hirokawa, Niwa & Tanaka, Neuron 2010;68:610-638",
+         "note": "Molecular motors in neurons: transport mechanisms and roles in brain function, development, and disease"
+        },
+        {
+         "cite": "Vale, Reese & Sheetz, Cell 1985;42:39-50",
+         "note": "Identification of a novel force-generating protein, kinesin, involved in microtubule-based motility"
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
   "neurons": {
    "dir": "neurons.8543628814",
    "hash": "8543628814",

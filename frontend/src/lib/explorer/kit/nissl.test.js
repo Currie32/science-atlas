@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { createHash } from 'node:crypto';
 import * as THREE from 'three';
-import { neuronCellData, makeNissl, cellSd, nucOuterPoint } from '../places/neuronCell.js';
+import { neuronCellData, makeNissl, cellSd, nucOuterPoint } from './cells/ca1Inside.js';
 import { bridgeGeometry, golgiPlateGeometry } from './organelles.js';
 import { golgiHoles, golgiRimTubules } from './golgi.js';
 import { createRng } from '../rng.js';

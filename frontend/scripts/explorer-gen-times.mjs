@@ -36,7 +36,7 @@ for (const id of only) {
   const mod = await gen(id);
   // the isolated parts, measured before the whole generate() so that "cold" means cold for them too where they stand alone
   if (id === 'mitochondrion') {
-    const { mitoModelOf } = await import('../src/lib/explorer/places/neuronCell.js');
+    const { mitoModelOf } = await import('../src/lib/explorer/kit/cells/ca1Inside.js');
     const { MITO_ANCHOR } = await import('../src/lib/explorer/levels/mitochondrion/anchor.js');
     row.parts.push(['model (one mitochondrion: outline and cristae)', await time(() => mitoModelOf(MITO_ANCHOR.index))]);
     row.parts.push(['layerData("healthy") (meshes, synthase, complexes, matrix things, cut lines; no shared molecules, no porins, no encoding)', await time(() => mod.layerData('healthy'))]);

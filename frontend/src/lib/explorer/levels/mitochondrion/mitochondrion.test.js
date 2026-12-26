@@ -9,7 +9,8 @@ import { bakeLevel } from '../bake.js';
 import { Buffer } from 'node:buffer';
 import { createRng } from '../../rng.js';
 import * as kit from '../../kit/index.js';
-import { COL, neuronCellData, MITO_HOT } from '../../places/neuronCell.js';
+import { neuronCellData, cellPoints } from '../../kit/cells/ca1Inside.js';
+import { COL } from '../../kit/cells/ca1Colors.js';
 import { VIEWS } from '../../places/layout.js';
 import { mitoFrame, surfacePoint, axisX, radiusAt, cristaPoint, SHEET, MEMB } from '../../kit/mitochondrion.js';
 import { FLARE } from '../../kit/mitochondrionMesh.js';
@@ -23,7 +24,7 @@ import { detail, evaluate } from '../../engine/detail.js';
 import { switchDistance, ERROR_PX } from '../../kit/lod.js';
 import { FOV } from '../../transition.js';
 
-const { LAYOUT, MITO_MODELS } = neuronCellData();
+const { LAYOUT, MITO_MODELS } = neuronCellData(), MITO_HOT = cellPoints().mitoHot;
 
 await loadLevelsForNode();
 const place = registry.get('mitochondrion');

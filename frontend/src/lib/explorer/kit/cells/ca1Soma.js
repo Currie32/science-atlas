@@ -1,6 +1,6 @@
-// The spec of the CA1 pyramidal neuron's cell body, as "Inside a neuron" (places/neuronCell.js) draws it: every constant and literal that
-// the cell inventory (docs/CELL-INVENTORY.md) lists under "What a cell spec needs", moved here without changing a value. The place reads
-// them as SPEC.<path>; the layout and its random draws are as before (the snapshot test places/neuronCell.snapshot.test.js proves it).
+// The spec of the CA1 pyramidal neuron's cell body, as "Inside a neuron" (levels/neuronCell/) draws it: every constant and literal that
+// the cell inventory (docs/CELL-INVENTORY.md) lists under "What a cell spec needs", moved here without changing a value. The layout reads
+// them as SPEC.<path>; the layout and its random draws are as before (the snapshot test levels/neuronCell/layout.snapshot.test.js proves it).
 // The branches and the nucleus's shape are not copied: they come from the cell's own generator (kit/pyramidal.js) and kit/nucleus.js.
 import { ca1, SOMA } from '../pyramidal.js';
 import { somaSd } from '../neuronMesh.js';

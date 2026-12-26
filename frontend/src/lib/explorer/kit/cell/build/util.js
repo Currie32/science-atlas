@@ -1,10 +1,7 @@
 // Helpers the cell's build modules share. Moved unchanged from places/neuronCell.js (k4). `makeScratch` is called once per build (no
 // module-level state): `put` writes one instance's matrix through the scratch matrix, quaternions and vectors it returns.
 import * as THREE from 'three';
-import { phys } from '../../materials.js';
-
-export const BIG = 120;
-export const mat = (c, o = {}) => phys(c, { r: 0.6, clip: true, ...o });
+export { BIG, mat } from '../../cells/ca1Materials.js';
 export function makeScratch() {
   const m4 = new THREE.Matrix4(), qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), vp = new THREE.Vector3(), vs = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
   const put = (set, i, p, dir, roll, sx, sy, sz) => {

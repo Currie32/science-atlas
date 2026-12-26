@@ -9,14 +9,14 @@ import LEVELS from './levels.json';
 // after all the packaged ones, so they are still last.
 const LATE = ['neurons', 'neuron'];   // in this order
 const rank = id => (id === 'brain' ? -1 : LATE.indexOf(id) + 1);
-// the cell membrane and the AMPA receptor were registered after the action potential, a place built in the page: places/index.js
-// registers them there
-const AFTER_PLACES = ['membrane', 'ampa'];
-const order = Object.keys(LEVELS.levels).filter(id => !AFTER_PLACES.includes(id)).sort((a, b) => rank(a) - rank(b));
+// "Inside a neuron", the cell membrane and the AMPA receptor stand among the places built in the page: places/index.js registers them
+// there (levels/neuronCell/register.js for the first).
+const ELSEWHERE = ['neuronCell', 'membrane', 'ampa'];
 export function registerLevel(id) {
   const e = LEVELS.levels[id];
   register({ ...e.place, id, pkg: { dir: e.dir, hash: e.hash } });
 }
+const order = Object.keys(LEVELS.levels).filter(id => !ELSEWHERE.includes(id)).sort((a, b) => rank(a) - rank(b));
 order.forEach(registerLevel);
 
 // a named point of a packaged level (e.g. 'ca1Anchor' of the hippocampus), for the places that hang something on it

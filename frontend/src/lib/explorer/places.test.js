@@ -11,7 +11,7 @@ import { glutamateGeometry } from './kit/ampaParts.js';
 import * as TR from './transition.js';
 import { ca1 } from './kit/pyramidal.js';
 import { detail } from './engine/detail.js';
-import { PAL, somaGeometry, dendriteGeometries, somaSd } from './kit/neuronMesh.js';
+import { PAL, somaSd } from './kit/neuronMesh.js';
 import { tubeSd } from './kit/sdf.js';
 
 await loadLevelsForNode();   // the hippocampus is a level package: it builds from its baked files
@@ -442,14 +442,15 @@ describe('inside a neuron place', () => {
     expect(p.what).toBeTruthy(); expect(p.legend.items.length).toBeGreaterThan(8);
   });
   it('step 1 marks a spine far out on a dendrite, with a fixed point and a label about the membrane patch', async () => {
-    const { SPINE_AT } = await import('./places/neuronCell.js');
+    const { cellPoints } = await import('./kit/cells/ca1Inside.js');
+    const SPINE_AT = cellPoints().marked.at;
     const lab = p.timeline.steps[0].labels.find(l => l.at && /membrane patch/.test(l.text));
     expect(lab.at).toEqual(SPINE_AT);
     expect(Math.hypot(SPINE_AT[0], SPINE_AT[1])).toBeGreaterThan(20);
     expect(SPINE_AT[2]).toBeLessThan(-0.2);   // behind the cut plane, so it is drawn whole
   });
   it('is at true size: soma 12-20 µm, nucleus 8-12 µm, mitochondria 0.3-1 µm wide and 0.8-2.5 µm long, ribosomes about 28 nm, microtubules 25 nm, neurofilaments 10 nm, bilayer line never wider than a few pixels', async () => {
-    const { cellSd } = await import('./places/neuronCell.js');
+    const { cellSd } = await import('./kit/cells/ca1Inside.js');
     // width of the cell body at its widest (z = 0)
     let wmax = 0;
     for (let y = -9; y <= 3; y += 0.5) { let lo = null, hi = null; for (let x = -12; x <= 12; x += 0.1) if (cellSd(x, y, 0) < 0 && !(y < -5 && Math.abs(x) > 8)) { if (lo === null) lo = x; hi = x; } if (lo !== null) wmax = Math.max(wmax, hi - lo); }
@@ -459,7 +460,7 @@ describe('inside a neuron place', () => {
     const sz = env.geometry.boundingBox.getSize(new THREE.Vector3());
     for (const d of [sz.x, sz.y, sz.z]) { expect(d).toBeGreaterThan(8); expect(d).toBeLessThan(12); }
     // every mitochondrion is drawn from its own model at the layout's width and length: 0.3-1 µm wide, 0.8-2.5 µm long, and the merged mesh spans them
-    const { LAYOUT } = (await import('./places/neuronCell.js')).neuronCellData();
+    const { LAYOUT } = (await import('./kit/cells/ca1Inside.js')).neuronCellData();
     expect(LAYOUT.mitos.length).toBeGreaterThan(30);
     for (const m of LAYOUT.mitos) { expect(m.w).toBeGreaterThan(0.3); expect(m.w).toBeLessThan(1.0); expect(m.L).toBeGreaterThan(0.8); expect(m.L).toBeLessThan(2.5); }
     const mo = obj('mito')[0]; mo.geometry.computeBoundingBox();
@@ -504,21 +505,23 @@ describe('inside a neuron is the same cell as the whole neuron, cut open', () =>
   const cell = ca1();
   const key = (x, y, z) => `${x.toFixed(3)},${y.toFixed(3)},${z.toFixed(3)}`;
   afterEach(() => { vi.restoreAllMocks(); });
+  // "A whole neuron" as it is drawn: its own package, made from the same generators (kit/neuronMesh.js) as this level's, so the same numbers
+  const whole = () => registry.get('neuron').build({ THREE, rng: createRng('neuron'), kit, layer: null });
   it('the soma surface has exactly the vertices of the whole neuron soma', () => {
-    const b = build(), outer = part(b, 'membrane').objects[0], ref = somaGeometry(cell).attributes.position.array, got = outer.geometry.attributes.position.array;
+    const b = build(), outer = part(b, 'membrane').objects[0], soma = part(whole(), 'soma').objects[0].geometry, ref = soma.attributes.position.array, got = outer.geometry.attributes.position.array;
     expect(got.length).toBe(ref.length);
     for (let i = 0; i < ref.length; i++) if (got[i] !== ref[i]) { expect(got[i]).toBe(ref[i]); break; }
-    expect(outer.geometry.index.count).toBeLessThan(somaGeometry(cell).index.count);   // only the domes that would close the branches off are left out
-    expect(outer.geometry.index.count).toBeGreaterThan(0.9 * somaGeometry(cell).index.count);
+    expect(outer.geometry.index.count).toBeLessThan(soma.index.count);   // only the domes that would close the branches off are left out
+    expect(outer.geometry.index.count).toBeGreaterThan(0.9 * soma.index.count);
   });
   it('every vertex of every branch tube is a vertex of the whole neuron tubes, and the centrelines used are the cell\'s own branches', async () => {
-    const b = build(), parent = dendriteGeometries(cell);
+    const b = build(), w = whole(), parent = Object.fromEntries(['apical', 'oblique', 'tuft', 'basal'].map(k => [k, part(w, k).objects[0].geometry]));
     // find the child's tube meshes through the parts: each outer (front-side) mesh of the apical / basal parts
     const mine = [...part(b, 'apical').objects, ...part(b, 'basal').objects].filter(o => o.material.side === THREE.FrontSide);
     expect(mine.length).toBe(4);
     const all = new Set(); for (const k of ['apical', 'oblique', 'tuft', 'basal']) { const pa = parent[k].attributes.position; for (let i = 0; i < pa.count; i++) all.add(key(pa.getX(i), pa.getY(i), pa.getZ(i))); }
     for (const m of mine) { const pa = m.geometry.attributes.position; expect(pa.count).toBeGreaterThan(100); for (let i = 0; i < pa.count; i++) if (!all.has(key(pa.getX(i), pa.getY(i), pa.getZ(i)))) { expect(key(pa.getX(i), pa.getY(i), pa.getZ(i))).toBe('in the parent'); break; } }
-    const CONTENT_BRANCHES = (await import('./places/neuronCell.js')).contentBranches();
+    const CONTENT_BRANCHES = (await import('./kit/cells/ca1Inside.js')).contentBranches();
     expect(CONTENT_BRANCHES.length).toBeGreaterThan(8);
     for (const br of CONTENT_BRANCHES) expect(cell.branches.includes(br)).toBe(true);
   });
@@ -526,8 +529,11 @@ describe('inside a neuron is the same cell as the whole neuron, cut open', () =>
     const b = build(), sp = part(b, 'spines');
     const cam = new THREE.PerspectiveCamera(35, 1.6, 0.1, 1e4); cam.position.set(-27, -16, 20); cam.lookAt(-27, -16, 0); cam.updateMatrixWorld();
     b.update(0, 0, null, cam);
-    const S = cell.spines, pos = new Set(); for (let i = 0; i < S.n; i++) pos.add(key(S.pos[i * 3], S.pos[i * 3 + 1], S.pos[i * 3 + 2]));
+    // the whole neuron's own spines in the same view (its package holds the cell's spines: levels/neuron/neuron.test.js)
+    const w = whole(); w.view(cam);
     const m4 = new THREE.Matrix4(), v = new THREE.Vector3(); let n = 0;
+    const pos = new Set();
+    for (const o of part(w, 'spines').objects) for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m4); v.setFromMatrixPosition(m4); pos.add(key(v.x, v.y, v.z)); }
     for (const o of sp.objects) for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m4); v.setFromMatrixPosition(m4); expect(pos.has(key(v.x, v.y, v.z))).toBe(true); n++; }
     expect(n).toBeGreaterThan(5);
     expect(sp.objects[0].material.userData.pal).toBe(PAL.spines);
@@ -567,7 +573,7 @@ describe('inside a neuron is the same cell as the whole neuron, cut open', () =>
     expect(p.animated).toBe(false);
   });
   it('after the cut every organelle, filament and cargo path lies inside the cell body or a branch tube', async () => {
-    const { neuronCellData, cellSd, contentBranches } = await import('./places/neuronCell.js');
+    const { neuronCellData, cellSd, contentBranches } = await import('./kit/cells/ca1Inside.js');
     const { LAYOUT } = neuronCellData(), CONTENT_BRANCHES = contentBranches();
     expect(cellSd(0, 0, 0)).toBeLessThan(0); expect(somaSd(cell)(0, 0, 0)).toBe(cellSd(0, 0, 0));
     const inside = (q, m = 0) => cellSd(q[0], q[1], q[2]) < -m || CONTENT_BRANCHES.some(br => tubeSd(q[0], q[1], q[2], br.P, br.R, 0, br.n - 1) < -m);
@@ -617,7 +623,8 @@ describe('inside a neuron is the same cell as the whole neuron, cut open', () =>
     for (const o of skin) { const u = o.material.userData; expect(u.uThick.value.getHex()).toBe(new THREE.Color(u.pal.real[1]).getHex()); }
   });
   it('the marked spine is one of the cell\'s own spines, a mushroom spine behind the cut plane that faces sideways', async () => {
-    const { MARKED, SPINE_AT } = await import('./places/neuronCell.js');
+    const { cellPoints } = await import('./kit/cells/ca1Inside.js');
+    const MARKED = cellPoints().marked, SPINE_AT = MARKED.at;
     expect(cell.spines.kind[MARKED.index]).toBe(0);
     expect(cell.branches[cell.spines.branch[MARKED.index]].kind).toBe('basal');
     expect(Math.hypot(...SPINE_AT.slice(0, 2))).toBeGreaterThan(20);
