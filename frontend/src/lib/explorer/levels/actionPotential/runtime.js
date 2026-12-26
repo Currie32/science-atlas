@@ -18,7 +18,7 @@ import { InstSet } from '../../kit/instances.js';
 import { InstancedLod } from '../../kit/instancedLod.js';
 import { pastelMaterial } from '../../kit/pastel.js';
 import { detail } from '../../engine/detail.js';
-import { RO, RM, XL, XE, BLOCK, hash01, smoothstep, lerp, unpackCable, axonModel, siteOf, blockAt, naGate as naGateAt, naBall as naBallAt, kGate as kGateAt, setApModel, releaseApModel } from './model.js';
+import { RO, RM, XL, XE, hash01, smoothstep, lerp, unpackCable, axonModel, siteOf, blockAt, naGate as naGateAt, naBall as naBallAt, kGate as kGateAt, setApModel, releaseApModel } from './model.js';
 
 let built_n = 0;                         // makes each built scene's detail group names unique
 
