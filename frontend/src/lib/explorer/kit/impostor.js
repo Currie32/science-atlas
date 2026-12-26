@@ -11,6 +11,7 @@
 // Per sphere: position, radius (InstancedMesh matrix), colour (instanceColor), ambient occlusion (attribute aAo, 1 = open, 0 = dark).
 // Limits: perspective cameras only; no clipping planes (the cut-away); a camera inside a sphere sees nothing of it.
 import * as THREE from 'three';
+import { createRayBlocks, fillRayBlocks, visitRayBlocks } from './rayblocks.js';
 
 export const TRIANGLES_PER_SPHERE = 2;
 
@@ -125,7 +126,8 @@ export function impostorMaterial(o = {}) {
 // positions: Float32Array (x, y, z per sphere); radii: Float32Array or one number; colors: array of hex / THREE.Color, or one hex
 // (read like std(color): sRGB hex); ao: Float32Array or one number (1 = open, 0 = fully occluded), optional.
 // Returns { mesh, material, count, triangles, positions, radii, setSphere, setColor, update, dispose }. Change positions / radii in
-// place (or with setSphere), then call update() once.
+// place (or with setSphere), then call update() once (picking also takes `mesh.instanceMatrix.needsUpdate = true` as the word that they
+// changed; a sphere that only shrinks or is hidden, radius 0, needs no word).
 export function createImpostorSpheres({ count, positions, radii, colors, ao, material, roughness, metal } = {}) {
   const geometry = makeGeometry(count);
   const mat = material || impostorMaterial({ r: roughness, metal });
@@ -137,9 +139,10 @@ export function createImpostorSpheres({ count, positions, radii, colors, ao, mat
   const rad = new Float32Array(count);
   for (let i = 0; i < count; i++) rad[i] = typeof radii === 'number' ? radii : radii[i];
   const C = new THREE.Color(), M = new THREE.Matrix4();
+  let moved = 0;   // setSphere calls, so that the picking blocks know even before update()
   const out = {
     mesh, material: mat, count, triangles: count * TRIANGLES_PER_SPHERE, positions: pos, radii: rad,
-    setSphere(i, x, y, z, r) { pos[3 * i] = x; pos[3 * i + 1] = y; pos[3 * i + 2] = z; if (r !== undefined) rad[i] = r; },
+    setSphere(i, x, y, z, r) { pos[3 * i] = x; pos[3 * i + 1] = y; pos[3 * i + 2] = z; if (r !== undefined) rad[i] = r; moved++; },
     setColor(i, c) { mesh.setColorAt(i, C.set(c)); if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true; },
     update() {
       for (let i = 0; i < count; i++) {
@@ -161,27 +164,34 @@ export function createImpostorSpheres({ count, positions, radii, colors, ao, mat
   out.update();
 
   // picking: the engine casts rays at mesh.raycast. The default tests the quad at the origin; this tests the real spheres
-  // (exact ray-sphere, the same test the shader makes). The hit carries instanceId, as InstancedMesh hits do.
+  // (exact ray-sphere, the same test the shader makes). The hit carries instanceId, as InstancedMesh hits do. The spheres are
+  // grouped in blocks with a box each (kit/rayblocks.js), so that a ray tests only those near it; the blocks are made at the first
+  // ray after the data changed (never in update(), which runs every frame for the swaying tails).
   const inv = new THREE.Matrix4(), ray = new THREE.Ray(), P = new THREE.Vector3(), L = new THREE.Vector3();
+  const blocks = createRayBlocks(count);
+  let version = -1, seen = -1;
   mesh.raycast = function (raycaster, hits) {
     this.updateWorldMatrix(true, false);
     inv.copy(this.matrixWorld).invert();
     ray.copy(raycaster.ray).applyMatrix4(inv);   // direction stays unit length
     const s = this.matrixWorld.getMaxScaleOnAxis();
-    for (let i = 0; i < count; i++) {
-      const r = rad[i];
-      if (r <= 0) continue;
-      L.set(pos[3 * i] - ray.origin.x, pos[3 * i + 1] - ray.origin.y, pos[3 * i + 2] - ray.origin.z);
-      const b = L.dot(ray.direction), disc = b * b - (L.lengthSq() - r * r);
-      if (disc < 0) continue;
-      let t = b - Math.sqrt(disc);
-      if (t < 0) t = b + Math.sqrt(disc);   // the ray starts inside this sphere: the far side
-      if (t < 0) continue;
-      const dist = t * s;
-      if (dist < raycaster.near || dist > raycaster.far) continue;
-      P.copy(ray.direction).multiplyScalar(t).add(ray.origin).applyMatrix4(this.matrixWorld);
-      hits.push({ distance: dist, point: P.clone(), object: this, instanceId: i, face: null });
-    }
+    if (version !== mesh.instanceMatrix.version || seen !== moved) { fillRayBlocks(blocks, count, pos, rad); version = mesh.instanceMatrix.version; seen = moved; }
+    visitRayBlocks(blocks, count, ray, 0, (first, end) => {
+      for (let i = first; i < end; i++) {
+        const r = rad[i];
+        if (r <= 0) continue;
+        L.set(pos[3 * i] - ray.origin.x, pos[3 * i + 1] - ray.origin.y, pos[3 * i + 2] - ray.origin.z);
+        const b = L.dot(ray.direction), disc = b * b - (L.lengthSq() - r * r);
+        if (disc < 0) continue;
+        let t = b - Math.sqrt(disc);
+        if (t < 0) t = b + Math.sqrt(disc);   // the ray starts inside this sphere: the far side
+        if (t < 0) continue;
+        const dist = t * s;
+        if (dist < raycaster.near || dist > raycaster.far) continue;
+        P.copy(ray.direction).multiplyScalar(t).add(ray.origin).applyMatrix4(this.matrixWorld);
+        hits.push({ distance: dist, point: P.clone(), object: this, instanceId: i, face: null });
+      }
+    });
     hits.sort((a, b2) => a.distance - b2.distance);
   };
   return out;
