@@ -38,7 +38,9 @@ export function createOverlay(c) {
         el.textContent = `${m.child.name} ›`;
         el.setAttribute('aria-label', `Zoom into ${m.child.name}`);
         el.style.cssText = 'position:absolute;left:0;top:0;pointer-events:auto;cursor:pointer;border:1px solid rgba(192,98,47,0.55);background:rgba(255,255,255,0.88);color:#7a3410;font:600 12px/1.2 var(--font-body,sans-serif);padding:4px 10px;border-radius:999px;box-shadow:0 1px 6px rgba(0,0,0,0.12);white-space:nowrap;';
-        el.addEventListener('click', ev => { ev.stopPropagation(); c.goTo(m.child.id); });
+        // the listener keeps the id only: the button outlives this place, and a marker would keep the whole scene (step mob-3)
+        const id = m.child.id;
+        el.addEventListener('click', ev => { ev.stopPropagation(); c.goTo(id); });
         overlay.appendChild(el);
         labelEls.set(m.child.id, el);
       }

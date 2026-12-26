@@ -117,6 +117,18 @@ describe('detail: the per-frame owner', () => {
     expect(d.stats().probes.tiles).toEqual({ ready: 3, pending: 1 });
     expect(d.stats().probes.broken.error).toBe('x');
   });
+  it('removeProbe takes away a probe only while it is still this one', () => {
+    const d = createDetail();
+    const first = () => ({ n: 1 }), second = () => ({ n: 2 });
+    d.addProbe('tiles', first);
+    d.addProbe('tiles', second);            // the next scene of the level registered before the old one went
+    d.removeProbe('tiles', first);
+    expect(d.stats().probes.tiles).toEqual({ n: 2 });
+    d.removeProbe('other', second);
+    expect(d.stats().probes.tiles).toEqual({ n: 2 });
+    d.removeProbe('tiles', second);
+    expect(d.stats().probes).toEqual({});
+  });
   it('rejects a group that cannot work', () => {
     const d = createDetail();
     expect(() => d.register({ name: 'a', count: 1, thresholds: [1] })).toThrow();

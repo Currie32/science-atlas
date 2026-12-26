@@ -1,8 +1,10 @@
 // A place built in the page that makes its data in stages (place.prepare, step perf-3): the engine makes it in idle moments from one
 // level away, and holds a zoom in "Loading" when it is clicked before that has finished. No WebGL, no clock.
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
+import * as THREE from 'three';
 import * as registry from '../registry.js';
 import { createInstances } from './instances.js';
+import { createTransitions } from './transitions.js';
 
 function make(stages) {
   let left = stages, calls = 0;
@@ -49,5 +51,37 @@ describe('a place made in stages', () => {
     c.prefetch();
     await until(() => place.prepared());
     expect(count()).toBe(4);
+  });
+});
+
+// warmUp compiles the variant the cross-fade needs against a tiny target of the same kind, not the full-size ones (step mob-3)
+describe('warmUp', () => {
+  it('compiles for a tiny target of the same type, samples and depth, and for the screen; no full-size target is made', () => {
+    let target = 'screen';
+    const compiled = [];
+    const renderer = { getRenderTarget: () => null, setRenderTarget: t => { target = t; }, compileAsync: vi.fn(async () => { compiled.push(target); }), getPixelRatio: () => 2 };
+    const c = { renderer, camera: {}, camera2: {}, controls: {}, tip: {}, size: { w: 412, h: 915 }, rtA: null, rtB: null, invalidate() {} };
+    createTransitions(c);
+    createInstances(c);
+    const inst = { scene: {} };
+    c.warmUp(inst);
+    c.warmUp(inst);   // once
+    expect(compiled.length).toBe(2);
+    const warm = compiled[0];
+    expect(warm).toBeInstanceOf(THREE.WebGLRenderTarget);
+    expect(warm.width).toBeLessThanOrEqual(8); expect(warm.height).toBeLessThanOrEqual(8);
+    expect(warm.samples).toBe(4);
+    expect(warm.texture.type).toBe(THREE.HalfFloatType);
+    expect(warm.depthBuffer).toBe(true);
+    expect(compiled[1]).toBeNull();   // the screen
+    expect(c.rtA).toBeNull(); expect(c.rtB).toBeNull();
+    c.ensureRT();
+    expect(c.rtA.samples).toBe(warm.samples);
+    expect(c.rtA.texture.type).toBe(warm.texture.type);
+    expect(c.rtA.depthBuffer).toBe(warm.depthBuffer);
+    let freed = 0;
+    warm.addEventListener('dispose', () => freed++);
+    c.disposeTransitions();
+    expect(freed).toBe(1);
   });
 });

@@ -34,11 +34,22 @@ export function createTransitions(c) {
   const compCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   const makeRT = (w, h) => new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: 4 });
 
-  // ---------- ensure the cross-fade render targets ----------
+  // ---------- the cross-fade render targets ----------
+  // Two full-size multisampled half-float targets are 80 MB each on a phone, so they live only during a move: made at the first fade
+  // frame, freed when the move (or the last one of a multi-level jump) has ended (step mob-3). Shaders are compiled for them ahead of
+  // time against a tiny target of the same kind instead (warmTarget).
   function ensureRT() {
     const pr = renderer.getPixelRatio(), w = Math.max(2, Math.floor(c.size.w * pr)), h = Math.max(2, Math.floor(c.size.h * pr));
-    if (!c.rtA || c.rtA.width !== w || c.rtA.height !== h) { c.rtA && c.rtA.dispose(); c.rtB && c.rtB.dispose(); c.rtA = makeRT(w, h); c.rtB = makeRT(w, h); }
+    if (!c.rtA || c.rtA.width !== w || c.rtA.height !== h) { freeRT(); c.rtA = makeRT(w, h); c.rtB = makeRT(w, h); }
   }
+  function freeRT() {
+    c.rtA && c.rtA.dispose(); c.rtB && c.rtB.dispose();
+    c.rtA = c.rtB = null;
+    comp.material.uniforms.uA.value = comp.material.uniforms.uB.value = null;
+  }
+  // a few pixels of the same type, samples and depth: the shader variants compiled for it are the ones the fade uses
+  let warmRT = null;
+  const warmTarget = () => (warmRT ||= makeRT(4, 4));
 
   // ---------- transitions ----------
   const clone = pose => ({ pos: pose.pos.clone(), target: pose.target.clone() });
@@ -133,7 +144,8 @@ export function createTransitions(c) {
     else nextInQueue();
   }
   function nextInQueue() {
-    if (!c.queue.length || c.tr) return;
+    if (c.tr) return;
+    if (!c.queue.length) return freeRT();   // the move, or the last of a chain, has ended
     const nxt = c.queue.shift();
     const cp = c.place();
     if (nxt === c.current.id) return nextInQueue();
@@ -145,10 +157,10 @@ export function createTransitions(c) {
     if (!registry.get(id)) return;
     c.ask++;
     if ((o.instant || !c.current) && !c.whenReady(id, () => goTo(id, o))) return;
-    if (o.instant || !c.current) { c.tr = null; controls.enabled = true; c.queue = []; c.enter(id, { paused: o.paused }); return; }
+    if (o.instant || !c.current) { c.tr = null; controls.enabled = true; c.queue = []; freeRT(); c.enter(id, { paused: o.paused }); return; }
     if (c.tr) { c.queue = [id]; return; }
     c.hold = 0;
-    if (id === c.current.id) return;
+    if (id === c.current.id) { c.queue = []; freeRT(); return; }   // stopped where we are: the rest of a chain is dropped
     const here = registry.path(c.current.id), there = registry.path(id);
     // common ancestor
     let k = 0; while (k < here.length && k < there.length && here[k] === there[k]) k++;
@@ -221,9 +233,10 @@ export function createTransitions(c) {
   }
 
   function disposeTransitions() {
-    c.rtA && c.rtA.dispose(); c.rtB && c.rtB.dispose();
+    freeRT();
+    warmRT && warmRT.dispose(); warmRT = null;
     comp.geometry.dispose(); comp.material.dispose();
   }
 
-  Object.assign(c, { startIn, startOut, nextInQueue, goTo, up, renderTransition, ensureRT, disposeTransitions });
+  Object.assign(c, { startIn, startOut, nextInQueue, goTo, up, renderTransition, ensureRT, freeRT, warmTarget, disposeTransitions });
 }

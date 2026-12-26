@@ -84,8 +84,8 @@
       "title": "Memory comes back after a visit",
       "plan": "plans/performance/mob-3-memory.md",
       "summary": "Walking through all levels leaves about 240 MB behind and a phone may close the page. Let go of old levels and of the pictures used for the cross-fade.",
-      "step": "building",
-      "activity": "Planned from measured numbers; being built in its own copy of the code.",
+      "step": "merged",
+      "activity": "Merged: walking through every level and back leaves 15 MB instead of 237; waits for the full check.",
       "updated": "26 Dec 2026"
     }
   ],

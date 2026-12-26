@@ -98,7 +98,7 @@ export function createInstances(c) {
     }, err => {
       if (c.disposed) return;
       console.error(`could not load level ${id}:`, err);
-      c.loading = null; c.queue = []; c.hold = 0; c.emit(true);
+      c.loading = null; c.queue = []; c.hold = 0; if (!c.tr) c.freeRT?.(); c.emit(true);
     });
     return false;
   }
@@ -141,13 +141,13 @@ export function createInstances(c) {
     c.variants(p).forEach(([v]) => LB.snapFade(getInstance(id, v).parts, step, c.focus, null));
   }
   // compile a place's shaders without blocking (in parallel where the GPU offers KHR_parallel_shader_compile), both for the
-  // cross-fade (drawn into a render target) and for the screen, which need different shader variants; the transition waits
-  // at the edge of the new place until they are ready instead of freezing on its first frame
+  // cross-fade (drawn into a render target: a tiny one of the same kind, see warmTarget in transitions.js) and for the screen, which
+  // need different shader variants; the transition waits at the edge of the new place until they are ready instead of freezing on
+  // its first frame
   function warmUp(inst) {
     if (inst.warm) return;
-    c.ensureRT();
     const prev = renderer.getRenderTarget();
-    renderer.setRenderTarget(c.rtB); const a = renderer.compileAsync(inst.scene, camera);
+    renderer.setRenderTarget(c.warmTarget()); const a = renderer.compileAsync(inst.scene, camera);
     renderer.setRenderTarget(null); const b = renderer.compileAsync(inst.scene, camera);
     renderer.setRenderTarget(prev);
     const done = () => { inst.ready = true; c.invalidate(); };

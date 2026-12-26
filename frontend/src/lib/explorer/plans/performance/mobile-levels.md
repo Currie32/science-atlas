@@ -101,13 +101,13 @@ On a mid-range phone, and in the cloud setting of `scripts/perf-levels.mjs` wher
 | It follows a finger: 9 frames in 10 under 33 ms of script | `--drag` | `nucleosome` 267 ms, `neuronCell` 67 ms; the other 15 meet it |
 | Nothing hitches while it is not touched: no long task in 6 s | `--drag` | `nucleosome` (206 ms) and `neuronCell` (67 ms) fail |
 | No block over 0.5 s after it has opened | "nothing drawn" run | `nucleosome` 1.0 s, `chromatin` and `dna` 0.8 s (a neighbour being built in an idle moment) |
-| Memory comes back: after walking all levels and back to the body, typed arrays under 50 MB | `--walk` | 237 MB (10 MB at the start) |
+| Memory comes back: after walking all levels and back to the body, typed arrays under 50 MB | `--walk` | met (`mob-3`): 15 MB after one lap and after two (9 MB at the start; 237 and 369 MB before); no cross-fade target at rest; `nucleus` textures (about 5 MB a visit) still stay on the GPU |
 | 30 frames a second, with the drawing | **cannot be set from here** (no graphics chip): the owner's phone answers first, then a triangle and shaded-pixel limit can be put on the levels that fail | not known |
 | No crash or lost picture walking through all levels | **real phone only** | not known |
 
 ## Steps proposed after step 1 (in this order; plans not written)
 1. **mob-2: the free camera's probe.** `engine/freecam.js` casts five rays against every part of the level to find the nearest surface, at most every 100 ms while the camera moves and every 1.5 s while it rests; on `nucleosome` each ray tests every sphere one by one. Make it cheap (a coarse grid or boxes per mesh, or the place's own `nav.distance`), with the same answer. No picture changes. It is the whole script cost of a drag on the two levels that fail it.
-2. **mob-3: memory comes back.** Two holders, found and confirmed (below), and the cross-fade targets (80 MB each, two kept for the session): free them after a move, and do not make one ahead of time at full size. Small, no picture changes.
+2. **mob-3: memory comes back.** Done ([mob-3-memory.md](mob-3-memory.md)): the two holders (below) are gone, the cross-fade targets (80 MB each) live only during a move, and shaders are compiled for them against a 4x4 target. No picture changes.
 3. **mob-4: the phone budget** (step 2 above), after the owner's checklist. The detail pass measures "pixels" as the view's height times the pixel ratio (`engine.js`, `drawScene`), so a phone at ratio 2 asks for finer forms than a laptop at ratio 1; `mitochondrion` (3.3 M triangles in its tour) and `nucleosome` (3.2 M) are over even the laptop's 3 M budget at their tour views. `nucleus` and `actionPotential` cost the most for their triangles (pixel work): look at them only if the phone says they are slow.
 
 ## Rules
