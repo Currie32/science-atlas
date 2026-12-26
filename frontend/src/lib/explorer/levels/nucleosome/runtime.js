@@ -581,14 +581,15 @@ export function build(ctx, pkg, place) {
     if (near) near.sway(tp);
   }
   update(0);
+  const probe = () => near.state();
   const built = {
     root, parts, update, setLayer() {},
     view(cam) { near.view(cam); },
-    dispose() { for (const g of near.groups) detail.unregister(g.name); near.dispose(); },
+    dispose() { for (const g of near.groups) detail.unregister(g.name); detail.removeProbe('nucleosome', probe); near.dispose(); },
     info: { manifest: pkg.manifest, neighbours: neighbourInfo, near },
   };
   owner = built;
   for (const g of near.groups) detail.register(g, built);
-  detail.addProbe('nucleosome', () => near.state());
+  detail.addProbe('nucleosome', probe);
   return built;
 }

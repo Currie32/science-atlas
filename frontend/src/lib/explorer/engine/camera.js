@@ -53,13 +53,14 @@ export function createCamera(c) {
     if (free) controls.reposition(); else controls.update();
   }
 
-  // what the label functions (labels.js) read from the engine
-  const labelCtx = { camera, target: controls.target, isFaded: LB.liveFaded };
+  // what the label functions (labels.js) read from the engine; made afresh, so nothing keeps a place's parts after it is gone (step mob-3)
   function lctx() {
     const inst = c.mainInstance();
-    labelCtx.pickables = inst.pickables; labelCtx.parts = inst.parts; labelCtx.partOf = inst.partOf; labelCtx.place = c.place();
-    labelCtx.aspect = c.size.w / c.size.h; labelCtx.side = c.isSide(); labelCtx.layer = c.variants()[0][0] === 'h' ? 'healthy' : 'alzheimers';
-    return labelCtx;
+    return {
+      camera, target: controls.target, isFaded: LB.liveFaded,
+      pickables: inst.pickables, parts: inst.parts, partOf: inst.partOf, place: c.place(),
+      aspect: c.size.w / c.size.h, side: c.isSide(), layer: c.variants()[0][0] === 'h' ? 'healthy' : 'alzheimers',
+    };
   }
   const stepPose = step => LB.stepPose(lctx(), step);
   function startFly(pose, dur = 1.1) { c.manual = false; c.fly = { p0: camera.position.clone(), t0: controls.target.clone(), p1: pose.pos, t1: pose.target, u: 0, dur }; }

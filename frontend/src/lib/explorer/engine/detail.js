@@ -18,6 +18,7 @@
 //   setBudget({ triangles, drawCalls })  defaults LAPTOP_BUDGET 3,000,000 / 300; ?detail=low (budgetFromUrl, applied at creation) gives SOFTWARE_BUDGET 400,000 / 100
 //   onOverBudget(fn)             called when overBudget turns on (once per change)
 //   addProbe(name, fn)           extra numbers for stats(), e.g. tiles ready and pending
+//   removeProbe(name, fn)        removes it, only if it is still this one (a level's dispose calls it: a probe holds its scene)
 //   stats()                      what window.__explorer.detail() returns
 // Group fields:
 //   count                        number of instances
@@ -96,6 +97,7 @@ export function createDetail() {
     getBudget: () => ({ ...budget }),
     onOverBudget(fn) { overCb = fn; },
     addProbe(name, fn) { probes.set(name, fn); },
+    removeProbe(name, fn) { if (probes.get(name) === fn) probes.delete(name); },
     get overBudget() { return overBudget; },
     evaluate,
     // per frame, for the scene about to be drawn
