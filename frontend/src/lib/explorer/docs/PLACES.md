@@ -18,8 +18,8 @@ A place with no parent that is not the root is `detached` (a temporary state, se
 | 6 | 5 | `dendrite` | Dendrite | `neuron` | 1 µm | no | none | 0 |
 | 7 | 6 | `synapse` | Synapse | `dendrite` | 150 nm | no | Healthy / Alzheimer's / side by side | 12 |
 | 8 | 7 | `actionPotential` | Action potential | `synapse` | 100 nm | no | none | 6 |
-| 9 | 7 | `membrane` | Cell membrane | `synapse` | 2.5 nm | no | none | 5 |
-| 10 | 7 | `ampa` | AMPA receptor | `synapse` | 2 nm | no | none | 6 |
+| 9 | 7 | `membrane` | Cell membrane | `synapse` | 2.5 nm | yes | none | 5 |
+| 10 | 7 | `ampa` | AMPA receptor | `synapse` | 2 nm | yes | none | 6 |
 | 11 | 5 | `neuronCell` | Inside a neuron | `neuron` | 1 µm | no | looks: realistic, stained | 5 |
 | 12 | 6 | `mitochondrion` | Inside a mitochondrion | `neuronCell` | 10 nm | yes | Healthy / Alzheimer's / side by side | 4 |
 | 13 | 6 | `nucleus` | Inside the nucleus | `neuronCell` | 10 nm | yes | Healthy / Alzheimer's / side by side | 5 |
