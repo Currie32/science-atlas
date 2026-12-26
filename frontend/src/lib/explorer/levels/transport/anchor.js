@@ -1,6 +1,6 @@
 // (the maths is in anchorMath.js so that the parent can use it too)
 // Where "Transport on a microtubule" hangs inside "Inside a neuron", and the frame its scene is built in. Pure maths on the
-// parent's own layout (places/neuronCell.js: neuronCellData, no randomness here), so the child can never drift from the parent.
+// parent's own layout (kit/cells/ca1Inside.js: neuronCellData, no randomness here), so the child can never drift from the parent.
 //
 // The parent draws cargo vesicles on microtubules and says nothing else about them. This picks:
 //  - the cargo: the only one of LAYOUT.cargo that rides an axon microtubule (uniform polarity: plus end away from the cell body,
@@ -11,7 +11,7 @@
 //  - the point: the middle of one straight piece (0.5 um) of that microtubule, so the child's straight tube is exactly the parent's.
 // The frame (x, y, z) of the child: y along the microtubule towards its plus end, x the way the parent hangs the vesicle off it,
 // z = x cross y (along the viewing axis, towards the viewer or away from it). Scene units are 10 nm.
-import { neuronCellData } from '../../places/neuronCell.js';
+import { neuronCellData } from '../../kit/cells/ca1Inside.js';
 import { transportAnchor as anchorOf } from './anchorMath.js';
 
 export const transportAnchor = (layout = neuronCellData().LAYOUT) => anchorOf(layout);

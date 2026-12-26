@@ -11,7 +11,8 @@ import * as kit from '../kit/index.js';
 import { createRng } from '../rng.js';
 import * as registry from '../registry.js';
 import { vesicleStartY } from '../levels/transport/anchorMath.js';
-import { neuronCellData, contentBranches, MITO_HOT, REF, MARKED, SPINE_AT, CROWD_N, TRANSPORT_T } from './neuronCell.js';
+import { neuronCellData, contentBranches, cellPoints, refPoints, CROWD_N, TRANSPORT_T } from '../kit/cells/ca1Inside.js';
+import './neuronCell.js';
 
 const FIXTURE = new URL('./__snapshots__/neuronCell.layout.json', import.meta.url);
 const r6 = x => { const v = Math.round(x * 1e6) / 1e6; return Object.is(v, -0) ? 0 : v; };
@@ -70,8 +71,9 @@ function snapshot() {
   layout.er2 = canon(L.er2);
   layout.crowd = canon(Object.fromEntries(Object.entries(L.crowd).filter(([, v]) => typeof v !== 'function')));
   const A = TRANSPORT_CARGO.anchor;
+  const { mitoHot, marked } = cellPoints();
   const anchors = {
-    MITO_HOT: canon(MITO_HOT), REF: canon(REF), MARKED: canon(MARKED), SPINE_AT: canon(SPINE_AT),
+    MITO_HOT: canon(mitoHot), REF: canon(refPoints()), MARKED: canon(marked), SPINE_AT: canon(marked.at),
     CROWD_N, TRANSPORT_T, transportCargoIndex: TRANSPORT_CARGO.index, transportAnchor: canon(A), vesicleStartY: r6(vesicleStartY(A.radius * 1000)),
     contentBranches: contentBranches().length,
   };

@@ -1,9 +1,10 @@
 // Cargo vesicles on kinesin motors, riding the microtubules; returns the function that places them at time t. Moved unchanged from places/neuronCell.js (k4); every random draw is where it was.
 import * as THREE from 'three';
 import { InstSet } from '../../instances.js';
+import { MATS } from '../../cells/ca1Materials.js';
 export function buildCargo(out, layout, spec, cell, ctx) {
   const { within, mk } = out;
-  const { mat, COL, BIG, cargoPose } = ctx;
+  const { COL, BIG, cargoPose } = ctx;
   const { put } = out.u;
   // cargo: a vesicle (80 nm) on a kinesin (stalk and two feet), riding a microtubule
   const motorG = (() => {
@@ -19,8 +20,8 @@ export function buildCargo(out, layout, spec, cell, ctx) {
     g.setAttribute('normal', new THREE.BufferAttribute(Float32Array.from([...na, ...nb]), 3));
     return g;
   }
-  const cargoSet = new InstSet(new THREE.IcosahedronGeometry(1, 1), mat(COL.cargo, { r: 0.45 }), layout.cargo.length, BIG);
-  const motorSet = new InstSet(motorG, mat(COL.motor, { r: 0.5 }), layout.cargo.length, BIG);
+  const cargoSet = new InstSet(new THREE.IcosahedronGeometry(1, 1), MATS.cargo(COL.cargo), layout.cargo.length, BIG);
+  const motorSet = new InstSet(motorG, MATS.motor(COL.motor), layout.cargo.length, BIG);
   within.add(cargoSet.mesh, motorSet.mesh);
   function placeCargo(t) {
     layout.cargo.forEach((c, i) => {

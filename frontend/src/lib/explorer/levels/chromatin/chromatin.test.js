@@ -16,7 +16,7 @@ import { ROTATION, rotate } from '../nucleosome/frame.js';
 import { NUC as NUC_MODEL, toScene, fromChromatin, neighbours, N_ENTRY, N_EXIT, A0 } from '../nucleosome/anchor.js';
 import { DNA_ANCHOR } from '../dna/anchor.js';
 import { COLORS, toneOf, BLEND, HAZE } from './bake.js';
-import { COL as PARENT } from '../../places/neuronCell.js';
+import { COL as PARENT } from '../../kit/cells/ca1Colors.js';
 import { COLORS as NUCLEOSOME_COLORS } from '../nucleosome/bake.js';
 import { DNA_COLORS, HISTONE_COLORS } from '../../kit/atomStyle.js';
 import { mv, inDisc, SAMP, CLEAR, DISC, NDR_BP, REPEAT_BP, RING, POL, template } from '../../kit/chromatin.js';

@@ -1,6 +1,6 @@
 // (pure maths, no import of the parent: the parent itself uses it to draw the vesicle the zoom continues, see anchor.js)
 // Where "Transport on a microtubule" hangs inside "Inside a neuron", and the frame its scene is built in. Pure maths on the
-// parent's own layout (places/neuronCell.js: LAYOUT, no randomness here), so the child can never drift from the parent.
+// parent's own layout (kit/cells/ca1Inside.js: LAYOUT, no randomness here), so the child can never drift from the parent.
 //
 // The parent draws cargo vesicles on microtubules and says nothing else about them. This picks:
 //  - the cargo: the only one of LAYOUT.cargo that rides an axon microtubule (uniform polarity: plus end away from the cell body,

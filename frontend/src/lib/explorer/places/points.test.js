@@ -4,7 +4,7 @@
 /* global process */
 import { describe, it, expect } from 'vitest';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { computePoints as neuronCellPoints } from './neuronCell.js';
+import { computePoints as neuronCellPoints } from '../kit/cells/ca1Inside.js';
 
 const check = (name, computed) => {
   const file = new URL(`./${name}.points.json`, import.meta.url);
@@ -13,5 +13,5 @@ const check = (name, computed) => {
 };
 
 describe('the points committed for registration', () => {
-  it('neuronCell.points.json says what neuronCell.js computes', { timeout: 120000 }, () => check('neuronCell', neuronCellPoints()));
+  it('neuronCell.points.json says what kit/cells/ca1Inside.js computes', { timeout: 120000 }, () => check('neuronCell', neuronCellPoints()));
 });

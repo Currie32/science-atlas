@@ -1,13 +1,13 @@
 // Mitochondria (one merged mesh per part), their cut line. Moved unchanged from places/neuronCell.js (k4); every random draw is where it was.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { grain, MATRIX_GRAIN, OUTER_GRAIN } from '../../materials.js';
+import { MATS } from '../../cells/ca1Materials.js';
 import { cutSegments } from '../../sdf.js';
 import { mitoFrame, surfacePoint } from '../../mitochondrion.js';
 import { mitoMeshes } from '../../mitochondrionMesh.js';
 export function buildMitochondria(out, layout, spec, cell, ctx) {
   const { within, mk } = out;
-  const { mat, COL, lineSet, nearSeg, mitoModels: MITO_MODELS } = ctx;
+  const { COL, lineSet, nearSeg, mitoModels: MITO_MODELS } = ctx;
   let mitoRim = null;
   // ---- mitochondria: each its own shape, merged into one mesh per part (positions are in the cell's frame, as the instances were) ----
   // Only a mitochondrion that the cut plane (z = 0) opens, or is about to open while it sweeps in, shows its inside, so only those get an
@@ -27,11 +27,9 @@ export function buildMitochondria(out, layout, spec, cell, ctx) {
       if (open) { innerG.push(g.inner); cristaeG.push(g.cristae); if (zlo < 0 && zhi > 0) cutG.push(g.outer, g.inner, g.cristae); } else g.inner.dispose();
     });
     const merged = list => { const out = mergeGeometries(list, false); out.computeBoundingSphere(); return out; };
-    // the outer membrane is a little translucent (the folds show faintly through it), the matrix is a finely granular fill (kit/materials.js grain),
-    // the cristae are seen from outside in the membrane colour and from inside (where the cut opens them) in the paler lumen colour
-    const outerMat = grain(mat(0xffffff, { r: 0.9, op: COL.mitoOuterOp, depthWrite: false, side: THREE.DoubleSide }), OUTER_GRAIN); outerMat.vertexColors = true;
-    const outer = new THREE.Mesh(merged(outerG), outerMat), inner = new THREE.Mesh(merged(innerG), grain(mat(COL.mitoMatrix, { r: 0.95, side: THREE.BackSide }), MATRIX_GRAIN));
-    const crG = merged(cristaeG), cr = new THREE.Mesh(crG, mat(COL.crista, { r: 0.8, side: THREE.FrontSide })), crIn = new THREE.Mesh(crG, mat(COL.cristaLumen, { r: 0.85, side: THREE.BackSide }));
+    // the outer membrane is a little translucent, the matrix finely granular, the cristae two-faced (the materials: kit/cells/ca1Materials.js)
+    const outer = new THREE.Mesh(merged(outerG), MATS.mitoOuter(COL.mitoOuterOp)), inner = new THREE.Mesh(merged(innerG), MATS.mitoInner(COL.mitoMatrix));
+    const crG = merged(cristaeG), cr = new THREE.Mesh(crG, MATS.crista(COL.crista)), crIn = new THREE.Mesh(crG, MATS.cristaLumen(COL.cristaLumen));
     outer.renderOrder = 2;
     // where the cut plane crosses the membranes and the cristae: a thin dark line, as in a micrograph (like the cell's own cut edge)
     mitoRim = lineSet(nearSeg(cutG.flatMap(g => cutSegments(g))), COL.mitoRim, 1.4);

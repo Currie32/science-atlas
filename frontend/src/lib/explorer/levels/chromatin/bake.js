@@ -23,7 +23,7 @@
 import * as THREE from 'three';
 import { attachKnowledge } from '../../../../knowledge/steps.js';
 import { VIEWS, anchorFor } from '../../places/layout.js';
-import { COL as PARENT } from '../../places/neuronCell.js';
+import { COL as PARENT } from '../../kit/cells/ca1Colors.js';
 import { sourceRefs } from '../refs.js';
 import { DNA_COLORS, HISTONE_COLORS } from '../../kit/atomStyle.js';
 import { makeNoise3 } from '../../kit/noise.js';
