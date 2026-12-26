@@ -8,7 +8,9 @@
 //
 // Time. update(t) gets the timeline time (picture seconds). Two things move, both smoothly:
 //  - the tails sway (amplitude and phase per bead are baked; the sway is slowed enormously and only a hint of how freely a tail moves), and the
-//    marks ride on their tail beads;
+//    marks ride on their tail beads. The +1 nucleosome's own tails are moved here; those of the copies drawn as atoms sway in the impostors'
+//    vertex shader (kit/impostor.js, step mob-5), so their instance matrices and positions hold the RESTING place, at most an amplitude times
+//    root 3 from where the bead is drawn;
 //  - in the last step the exit end of the DNA unwraps and rewraps (breathing): the baked poses (the same dnaAlong with a blended path) are
 //    interpolated. The schedule is E.breath, key times since the start of that step, so jumping to the step shows its first picture at once.
 import * as THREE from 'three';
@@ -17,7 +19,6 @@ import { createImpostorSpheres } from '../../kit/impostor.js';
 import { detail } from '../../engine/detail.js';
 import { switchDistance, ERROR_PX_ATOMS } from '../../kit/lod.js';
 import { variation, tailPhases } from '../../kit/template.js';
-import { shade as atomShade } from '../../kit/atomStyle.js';
 import { createTileStore } from '../instances.js';
 import { tilesNeeded, tileOf, tileBox, keyOf, parseKey } from '../../tiles.js';
 
@@ -171,7 +172,7 @@ export function build(ctx, pkg, place) {
     for (let i = 0; i < nT2; i++) reach = Math.max(reach, Math.hypot(tpos[i * 3], tpos[i * 3 + 1], tpos[i * 3 + 2]) + tf[i] * 1.8 + E.tailRadius);
     // the atom slots: room for SLOT_CAP copies in atom form at once (memory), and for the link atoms of the links between them
     const statSet = createImpostorSpheres({ count: SLOT_CAP * nS, positions: new Float32Array(SLOT_CAP * nS * 3), radii: 0, colors: 0xffffff, roughness: ROUGH });
-    const tailSet = createImpostorSpheres({ count: SLOT_CAP * nT2, positions: new Float32Array(SLOT_CAP * nT2 * 3), radii: 0, colors: 0xffffff, roughness: ROUGH });
+    const tailSet = createImpostorSpheres({ count: SLOT_CAP * nT2, positions: new Float32Array(SLOT_CAP * nT2 * 3), radii: 0, colors: 0xffffff, roughness: ROUGH, sway: true });
     const linkCap = Math.max(LINK_ATOM_CAP, LINKS.reduce((q, L) => q + Math.ceil((L.n - 1) * LINK_ATOMS_PER_BP), 0));
     const linkSet = createImpostorSpheres({ count: linkCap, positions: new Float32Array(linkCap * 3), radii: 0, colors: 0xffffff, roughness: ROUGH });
     statSet.mesh.count = 0; tailSet.mesh.count = 0; linkSet.mesh.count = 0;
@@ -188,37 +189,62 @@ export function build(ctx, pkg, place) {
       set.mesh.instanceMatrix.addUpdateRange(first * 16, n * 16); set.mesh.instanceMatrix.needsUpdate = true;
       if (colours) { set.mesh.instanceColor.addUpdateRange(first * 3, n * 3); set.mesh.instanceColor.needsUpdate = true; }
     };
-    // the link atoms, made once per link: dnaAlong along the link's path (the points are base pair origins, 0.34 nm apart), without its first and last pair (the wrapped pairs of the copies)
-    // The generator is NOT in this file's static imports (the guard in nucleosome.test.js keeps the level's bundle free of generators): it is loaded on demand, by
-    // import(), the first time a copy is built, as its own small chunk. Until it has arrived the links stay tubes; `ready` resolves when it is there.
-    let dnaKit = null;
-    const ready = import('../../kit/dna.js').then(m => { dnaKit = m; dirty = true; });
-    const linkAtoms = new Map();
-    const getLink = li => {
-      const { dnaAlong, pathFromPoints, randomSequence, PARAMS } = dnaKit;
-      let r = linkAtoms.get(li); if (r) return r;
-      const L = LINKS[li], pts = [], src = L.path || lpts, off = L.path ? 0 : L.off;
-      for (let j = 0; j < L.n; j++) pts.push([src[(off + j) * 3] / 10, src[(off + j) * 3 + 1] / 10, src[(off + j) * 3 + 2] / 10]);
-      const path = pathFromPoints(pts), rise = PARAMS.rise, n = Math.max(2, Math.floor((path.length - 2 * rise) / rise));
-      const { atoms } = dnaAlong(path, { seq: randomSequence(n, `nucleosome-link-${ids[L.a]}-${ids[L.b]}`), s0: rise }).atoms();
-      const pos = new Float32Array(atoms.length * 3), rad = new Float32Array(atoms.length), col = new Float32Array(atoms.length * 3);
-      atoms.forEach((a, i) => {
-        pos.set([a.p[0] * 10, a.p[1] * 10, a.p[2] * 10], i * 3); rad[i] = a.r * 10;
-        const g = a.part === 'base' ? 'ATGC'[['A', 'T', 'G', 'C'].indexOf(a.base)] : (a.part === 'phosphate' ? 'phosphate' : 'sugar') + (a.strand + 1);
-        col.set(atomShade(E.colors[g], a.el, LINK_OCC), i * 3);
-      });
-      r = { n: atoms.length, pos, rad, col };
-      linkAtoms.set(li, r); return r;
+    // the link atoms, made once per link: dnaAlong along the link's path, without its first and last pair (the wrapped pairs of the copies), in
+    // levels/nucleosome/linkGen.js. In the browser a worker (levels/genWorker.js) makes them, all links of one request in one answer, and until a
+    // link's atoms are there its tube is drawn; the package's own links are asked for now, so they are usually there when the level is shown.
+    // Where there is no Worker (Node, tests) they are made in place, on demand. The generator is in neither case among this file's imports (the
+    // guard in nucleosome.test.js keeps the level's bundle free of generators): `import.meta.env.SSR` is false in the browser build, which drops
+    // the import below, so no chunk of the page holds kit/dna.js. `ready` resolves when the package's links can be drawn.
+    const linkAtoms = new Map();                             // li -> { n, pos, rad, col }
+    let gen = null, linkWorker = ctx.linkWorker || null, ownWorker = false, requests = 0, disposed = false, baked = null;
+    const inPlace = !linkWorker && typeof Worker === 'undefined';
+    const linkRequest = li => {
+      const L = LINKS[li], src = L.path || lpts, off = L.path ? 0 : L.off;
+      return { li, pts: src.slice(off * 3, (off + L.n) * 3), seed: `nucleosome-link-${L.tile ? L.fromId : ids[L.a]}-${L.tile ? L.toId : ids[L.b]}` };
     };
+    // ask the worker for those of `lis` that are not there, asked for or known to fail; an answer that comes too late (the link went, or its
+    // path changed: `L.asked` no longer matches) is thrown away
+    const askLinks = lis => {
+      if (!linkWorker) return;
+      const links = [], id = requests + 1;
+      for (const li of lis) { const L = LINKS[li]; if (!linkAtoms.has(li) && !L.asked && !L.failed) { L.asked = id; links.push(linkRequest(li)); } }
+      if (!links.length) return;
+      requests = id;
+      linkWorker.postMessage({ kind: 'links', id, level: 'nucleosome', links, colors: E.colors, occ: LINK_OCC }, links.map(l => l.pts.buffer));
+    };
+    const takeLinks = m => {
+      if (disposed || !m || m.kind !== 'links') return;
+      if (!m.ok) { console.warn(`nucleosome: the linker atoms could not be made (${m.error}); those links stay tubes`); for (const L of LINKS) if (L && L.asked === m.id) { L.asked = 0; L.failed = true; } }
+      else for (const r of m.links) { const L = LINKS[r.li]; if (!L || L.asked !== m.id) continue; L.asked = 0; linkAtoms.set(r.li, { n: r.n, pos: r.pos, rad: r.rad, col: r.col }); dirty = true; }
+      if (baked && baked.id === m.id) baked.done();
+    };
+    // the atoms of a link, or null while the worker has not answered
+    const linkData = li => {
+      let r = linkAtoms.get(li); if (r || !gen) return r || null;
+      linkAtoms.set(li, r = gen.makeLink(linkRequest(li), E.colors, LINK_OCC)); return r;
+    };
+    // the spheres a link takes of the budget: its own count, or while it is on its way the upper estimate (never less than the count, so the
+    // choice only changes once, when the atoms arrive); a link that cannot be made stays a tube and takes none
+    const linkSize = li => { const r = gen ? linkData(li) : linkAtoms.get(li); return r ? r.n : LINKS[li].failed ? 0 : Math.ceil((LINKS[li].n - 1) * LINK_ATOMS_PER_BP); };
+    let ready;
+    if (inPlace && import.meta.env.SSR) ready = import('./linkGen.js').then(m => { gen = m; dirty = true; });
+    else {
+      if (!linkWorker && !inPlace) { linkWorker = new Worker(new URL('../genWorker.js', import.meta.url), { type: 'module' }); ownWorker = true; }
+      if (linkWorker) {
+        linkWorker.onmessage = e => takeLinks(e.data);
+        linkWorker.onerror = e => { for (const id of new Set(LINKS.filter(L => L && L.asked).map(L => L.asked))) takeLinks({ kind: 'links', id, ok: false, error: e && e.message }); };
+        ready = new Promise(done => { baked = { id: requests + 1, done }; askLinks(LINKS.map((L, li) => li)); });
+      } else ready = Promise.resolve();
+    }
     // sizes and the budget
     const nImp = [...['entry', 'core', 'exit'].map(q => A(`dna:${q}:pos`).length / 3), ...E.histones.map(h => A(`hist:${h}:pos`).length / 3), nT, nM, A('arg:pos').length / 3, A('h1:pos').length / 3].reduce((q, v) => q + v, 0);
     const plus1Tri = nImp * 2, atomTri0 = (nS + nT2) * 2, coarseTri = nA * 2, estLinkSph = LINKS.reduce((q, L) => q + (L.n - 1) * LINK_ATOMS_PER_BP, 0);
     const atomTri = atomTri0 + Math.round(2 * estLinkSph / Math.max(1, BAKED));   // what the detail group counts for a copy: its atoms and its share of the link atoms
     // ---- the state ----
     const desired = new Uint8Array(CAP).fill(1);             // the pixel rule wants atoms here (detail.js level 0)
-    const slotOf = new Int32Array(CAP).fill(-1), slotCopy = new Int32Array(SLOT_CAP).fill(-1), slotPh = [];
+    const slotOf = new Int32Array(CAP).fill(-1), slotCopy = new Int32Array(SLOT_CAP).fill(-1);
     const active = [];                                       // links drawn as atoms, in the pool's order
-    let used = 0, linkSphereCount = 0, capped = false, dirty = true, hasCam = false, cx = 0, cy = 0, cz = 0, lastBudget = 0, tailsDirty = false, selCount = 0, shownCount = nCopy, desiredCount = nCopy, slotCapped = false, tilesCapped = false, hiddenCount = 0, groupDirty = false, tubesDirty = true;
+    let used = 0, linkSphereCount = 0, capped = false, dirty = true, hasCam = false, cx = 0, cy = 0, cz = 0, lastBudget = 0, selCount = 0, shownCount = nCopy, desiredCount = nCopy, slotCapped = false, tilesCapped = false, hiddenCount = 0, groupDirty = false, tubesDirty = true;
     const setCoarse = (k, shown) => { const on = shown ? 1 : 0; if (coarseOn[k] === on) return; coarseOn[k] = on; writeCopy(k); tubesDirty = true; };
     const fillSlot = (s, k) => {
       const R = k * 9, T = k * 3, sh = nbShade[k], base = s * nS, cols = statSet.mesh.instanceColor.array;
@@ -229,34 +255,32 @@ export function build(ctx, pkg, place) {
         cols[i * 3] = sCol[a * 3] * sh; cols[i * 3 + 1] = sCol[a * 3 + 1] * sh; cols[i * 3 + 2] = sCol[a * 3 + 2] * sh;
       }
       range(statSet, base, nS, true);
-      const tc = tailSet.mesh.instanceColor.array, tb = s * nT2;
-      for (let i = 0; i < nT2; i++) { tc[(tb + i) * 3] = tcol[i * 3] * sh; tc[(tb + i) * 3 + 1] = tcol[i * 3 + 1] * sh; tc[(tb + i) * 3 + 2] = tcol[i * 3 + 2] * sh; }
-      tailSet.mesh.instanceColor.needsUpdate = true;
-      slotPh[s] = tailPhases(variation('nucleosome', ids[k], 1).tailSeed, nTails);
+      // the tails, written once: at their resting place (the copy's pose), the copy's rotation times the radius in the matrix, each bead's
+      // amplitude and phase (the copy's own phases, kit/template.js); the sway is the shader's work from here on
+      const tc = tailSet.mesh.instanceColor.array, tm = tailSet.mesh.instanceMatrix.array, sway = tailSet.sway, tb = s * nT2, tr = E.tailRadius;
+      const ph = tailPhases(variation('nucleosome', ids[k], 1).tailSeed, nTails);
+      for (let i = 0; i < nT2; i++) {
+        const x = tpos[i * 3], y = tpos[i * 3 + 1], z = tpos[i * 3 + 2], j = tb + i, q = j * 16;
+        const wx = r0 * x + r1 * y + r2 * z + nbT[T], wy = r3 * x + r4 * y + r5 * z + nbT[T + 1], wz = r6 * x + r7 * y + r8 * z + nbT[T + 2];
+        tm[q] = r0 * tr; tm[q + 1] = r3 * tr; tm[q + 2] = r6 * tr; tm[q + 4] = r1 * tr; tm[q + 5] = r4 * tr; tm[q + 6] = r7 * tr; tm[q + 8] = r2 * tr; tm[q + 9] = r5 * tr; tm[q + 10] = r8 * tr;
+        tm[q + 12] = wx; tm[q + 13] = wy; tm[q + 14] = wz; tm[q + 15] = 1;
+        tailSet.positions[j * 3] = wx; tailSet.positions[j * 3 + 1] = wy; tailSet.positions[j * 3 + 2] = wz; tailSet.radii[j] = tr;
+        sway[j * 2] = tf[i]; sway[j * 2 + 1] = tph[i] + ph[tIdx[i]];
+        tc[j * 3] = tcol[i * 3] * sh; tc[j * 3 + 1] = tcol[i * 3 + 1] * sh; tc[j * 3 + 2] = tcol[i * 3 + 2] * sh;
+      }
+      range(tailSet, tb, nT2, true);
+      tailSet.swayAttr.addUpdateRange(tb * 2, nT2 * 2); tailSet.swayAttr.needsUpdate = true;
     };
     const clearSlot = s => {
       const base = s * nS; for (let a = 0; a < nS; a++) { const q = (base + a) * 16; statSet.mesh.instanceMatrix.array[q] = 0; statSet.mesh.instanceMatrix.array[q + 5] = 0; statSet.mesh.instanceMatrix.array[q + 10] = 0; statSet.radii[base + a] = 0; }
       range(statSet, base, nS, false);
-      const tb = s * nT2; for (let i = 0; i < nT2; i++) { const q = (tb + i) * 16; tailSet.mesh.instanceMatrix.array[q] = 0; tailSet.mesh.instanceMatrix.array[q + 5] = 0; tailSet.mesh.instanceMatrix.array[q + 10] = 0; tailSet.radii[tb + i] = 0; }
-      tailSet.mesh.instanceMatrix.needsUpdate = true;
-    };
-    const updateTails = tp => {
-      const m = tailSet.mesh;
-      for (let s = 0; s < used; s++) {
-        const k = slotCopy[s]; if (k < 0) continue;
-        const R = k * 9, T = k * 3, ph = slotPh[s], base = s * nT2;
-        for (let i = 0; i < nT2; i++) {
-          const f = tf[i], p = tph[i] + ph[tIdx[i]];
-          const x = tpos[i * 3] + f * Math.sin(0.9 * tp + p), y = tpos[i * 3 + 1] + f * Math.sin(0.7 * tp + p * 1.7 + 1), z = tpos[i * 3 + 2] + f * Math.sin(0.8 * tp + p * 0.6 + 2);
-          put(tailSet, base + i, nbRot[R] * x + nbRot[R + 1] * y + nbRot[R + 2] * z + nbT[T], nbRot[R + 3] * x + nbRot[R + 4] * y + nbRot[R + 5] * z + nbT[T + 1], nbRot[R + 6] * x + nbRot[R + 7] * y + nbRot[R + 8] * z + nbT[T + 2], E.tailRadius);
-        }
-      }
-      m.instanceMatrix.needsUpdate = true;
+      const tb = s * nT2; for (let i = 0; i < nT2; i++) { const q = (tb + i) * 16; tailSet.mesh.instanceMatrix.array.fill(0, q, q + 12); tailSet.radii[tb + i] = 0; }
+      range(tailSet, tb, nT2, false);
     };
     const rewriteLinks = () => {
       let at = 0;
       for (const li of active) {
-        const L = LINKS[li], D = getLink(li), sh = (nbShade[L.a] + nbShade[L.b]) / 2, cl = linkSet.mesh.instanceColor.array;
+        const L = LINKS[li], D = linkAtoms.get(li), sh = (nbShade[L.a] + nbShade[L.b]) / 2, cl = linkSet.mesh.instanceColor.array;
         for (let a = 0; a < D.n; a++, at++) {
           if (at >= linkSet.count) return;
           put(linkSet, at, D.pos[a * 3], D.pos[a * 3 + 1], D.pos[a * 3 + 2], D.rad[a]);
@@ -299,14 +323,14 @@ export function build(ctx, pkg, place) {
     const tileLink = l => {
       let L = tileLinks.get(l); if (L) return L;
       const from = CL[l * 4] - 1, to = CL[l * 4 + 1] - 1, n = CL[l * 4 + 2];
-      L = { tile: true, l, fromId: from, toId: to, n, a: -1, b: -1, parts: new Map(), path: null, ready: null, hidden: false, base: l < baseLinks, atomOK: from >= 0 && to >= 0 && n > 4, i0: 0, i1: 0, off: 0 };
+      L = { tile: true, l, fromId: from, toId: to, n, a: -1, b: -1, parts: new Map(), path: null, ready: null, asked: 0, failed: false, hidden: false, base: l < baseLinks, atomOK: from >= 0 && to >= 0 && n > 4, i0: 0, i1: 0, off: 0 };
       L.li = freeLinks.length ? freeLinks.pop() : LINKS.length; LINKS[L.li] = L; tileLinks.set(l, L);
       for (const id of [from, to]) { const k = copyOfId.get(id); if (id >= 0 && k !== undefined) attachCopy(L, k); }
       return L;
     };
     const dropTileLink = L => {
       for (const k of [L.a, L.b]) if (k >= 0) { const i = linksOf[k].indexOf(L.li); if (i >= 0) linksOf[k].splice(i, 1); }
-      linkAtoms.delete(L.li); LINKS[L.li] = null; freeLinks.push(L.li); tileLinks.delete(L.l);
+      linkAtoms.delete(L.li); L.asked = 0; LINKS[L.li] = null; freeLinks.push(L.li); tileLinks.delete(L.l);
     };
     // all the link's points are here (the tiles that hold them), and none of a base link's lies in the sphere: its path and its atoms can be made
     const linkOK = L => {
@@ -388,7 +412,7 @@ export function build(ctx, pkg, place) {
         if (l < baseLinks && bakedIds.has(from) && bakedIds.has(to)) continue;               // both ends baked: the bake draws it
         const L = tileLink(l), first = rec[q + 3], inside = rec[q + 4], off = rec[q + 5], stored = rec[q + 6];
         L.parts.set(key, { first, inside, start: first > 0 ? first - 1 : first, pts: P.slice(off * 3, (off + stored) * 3) }); L.ready = null; L.path = null;
-        linkAtoms.delete(L.li); st.links.push(l);
+        linkAtoms.delete(L.li); L.asked = 0; st.links.push(l);
       }
       tileState.set(key, st); dirty = true; groupDirty = true; tubesDirty = true;
     };
@@ -396,7 +420,7 @@ export function build(ctx, pkg, place) {
       const st = tileState.get(key); if (!st) return;
       tileState.delete(key);
       for (const id of st.ids) { const k = copyOfId.get(id); if (k !== undefined && k >= BAKED) removeCopy(k); }
-      for (const l of st.links) { const L = tileLinks.get(l); if (!L) continue; L.parts.delete(key); L.ready = null; L.path = null; linkAtoms.delete(L.li); if (!L.parts.size) dropTileLink(L); }
+      for (const l of st.links) { const L = tileLinks.get(l); if (!L) continue; L.parts.delete(key); L.ready = null; L.path = null; linkAtoms.delete(L.li); L.asked = 0; if (!L.parts.size) dropTileLink(L); }
       dirty = true; groupDirty = true; tubesDirty = true;
     };
 
@@ -459,7 +483,7 @@ export function build(ctx, pkg, place) {
       const sel = new Uint8Array(nCopy), links = []; let tris = plus1Tri + coarseN * coarseTri, ls = 0, n = 0;
       for (const k of order) {
         let addS = 0; const nl = [];
-        for (const li of linksOf[k]) { const L = LINKS[li], o = L.a === k ? L.b : L.a; if (dnaKit && o >= 0 && sel[o] && linkOK(L)) { nl.push(li); addS += getLink(li).n; } }
+        for (const li of linksOf[k]) { const L = LINKS[li], o = L.a === k ? L.b : L.a; if ((gen || linkWorker) && o >= 0 && sel[o] && linkOK(L)) { nl.push(li); addS += linkSize(li); } }
         if (tris + atomTri0 - coarseTri + 2 * addS > budget || ls + addS > linkSet.count || n >= SLOT_CAP) break;
         sel[k] = 1; n++; tris += atomTri0 - coarseTri + 2 * addS; ls += addS; links.push(...nl);
       }
@@ -473,12 +497,15 @@ export function build(ctx, pkg, place) {
         if (!sel[k] || slotOf[k] >= 0) continue;
         let s = 0; while (s < used && slotCopy[s] >= 0) s++;
         if (s === used) used++;
-        slotCopy[s] = k; slotOf[k] = s; fillSlot(s, k); changed = true; tailsDirty = true;
+        slotCopy[s] = k; slotOf[k] = s; fillSlot(s, k); changed = true;
       }
       for (let k = 0; k < nCopy; k++) setCoarse(k, shown[k] && !sel[k]);
       while (used && slotCopy[used - 1] < 0) used--;
       statSet.mesh.count = used * nS; tailSet.mesh.count = used * nT2;
-      const want = new Set(links);
+      // those whose atoms are there are drawn as atoms; the others stay tubes and are asked for (all together)
+      const want = new Set(), missing = [];
+      for (const li of links) if (linkData(li)) want.add(li); else missing.push(li);
+      askLinks(missing);
       let linksChanged = want.size !== active.length || active.some(li => !want.has(li) || !LINKS[li]);
       if (changed || linksChanged) {
         active.length = 0; for (const li of [...want].sort((p, q) => p - q)) active.push(li);
@@ -486,7 +513,6 @@ export function build(ctx, pkg, place) {
         for (const li of active) LINKS[li].hidden = true;
         rewriteLinks(); rewriteTubes(); tubesDirty = true;
       }
-      if (changed) updateTails(lastT || 0);
     }
     // the group of the copies: detail.js reads `count` and `positions` each frame; a changed set starts it afresh (its hysteresis is by index)
     const nearGroup = {
@@ -511,7 +537,7 @@ export function build(ctx, pkg, place) {
       } });
     }
     near = {
-      groups: [nearGroup, fixedGroup, capGroup], ready, reach, atomTri, atomTri0, coarseTri, plus1Tri, slots: SLOT_CAP, idOf: k => ids[k], perCopy: { static: nS, tails: nT2, spheres: nS + nT2 }, baked: BAKED, capacity: CAP,
+      groups: [nearGroup, fixedGroup, capGroup], ready, reach, atomTri, atomTri0, coarseTri, plus1Tri, slots: SLOT_CAP, idOf: k => ids[k], perCopy: { static: nS, tails: nT2, spheres: nS + nT2 }, baked: BAKED, capacity: CAP, tailSet,
       tiles: store ? { store, size: TILE_SIZE, limit: LIMIT, loaded: () => [...tileState.keys()], wanted: () => wanted.slice(), frame: tilesFrame, copyOfId, links: () => tileLinks, drawable: L => !L.hidden && drawable(L), segments: () => segCount, bounds: () => (usingBounds ? nav.bounds : null), usingBounds } : null,
       view(cam) {
         cx = cam.position.x; cy = cam.position.y; cz = cam.position.z; hasCam = true;
@@ -521,9 +547,8 @@ export function build(ctx, pkg, place) {
         if (dirty || capped) reselect();
         if (tubesDirty) rewriteSegments();
       },
-      sway(tp) { if (used) updateTails(tp); tailsDirty = false; },
-      refreshTails() { if (tailsDirty) { updateTails(lastT || 0); tailsDirty = false; } },
-      dispose() { if (store) store.dispose(); if (usingBounds && Object.getOwnPropertyDescriptor(nav, 'bounds').get) Object.defineProperty(nav, 'bounds', { value: nav.staticBounds, writable: true, enumerable: true, configurable: true }); },
+      sway(tp) { tailSet.setTime(tp); },
+      dispose() { disposed = true; if (ownWorker) linkWorker.terminate(); linkWorker = null; if (store) store.dispose(); if (usingBounds && Object.getOwnPropertyDescriptor(nav, 'bounds').get) Object.defineProperty(nav, 'bounds', { value: nav.staticBounds, writable: true, enumerable: true, configurable: true }); },
       state: () => ({
         atomCopies: Array.from(slotCopy.subarray(0, used)).filter(k => k >= 0), desired: desiredCount, capped, linkAtoms: linkSphereCount, activeLinks: active.slice(), copies: nCopy, shown: shownCount, hidden: hiddenCount, slotCapped, tilesCapped,
         tileCopies: nCopy - BAKED, tilesLoaded: tileState.size, tileLinks: tileLinks.size, segments: segCount, tiles: store ? store.stats() : null,
@@ -554,7 +579,7 @@ export function build(ctx, pkg, place) {
   let lastT = NaN, lastW = NaN;
   function update(t) {
     const tp = t || 0;
-    if (tp === lastT) { if (near) near.refreshTails(); return; }
+    if (tp === lastT) return;
     lastT = tp;
     // tails: a smooth sway that grows towards the free end (formula as kit/nucleosome.js tailOffset, in the scene's own axes)
     for (let i = 0; i < nT; i++) {
