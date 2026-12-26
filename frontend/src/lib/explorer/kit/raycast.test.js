@@ -25,7 +25,13 @@ installFastRaycast();
 // ---------- the references ----------
 // the impostor's loop over every sphere, as it was
 function plainSpheres(mesh, raycaster, hits) {
-  const { positions: pos, radii: rad, count } = mesh.userData.spheres;
+  const spheres = mesh.userData.spheres, { radii: rad, count } = spheres;
+  let pos = spheres.positions;
+  if (spheres.sway) {   // a swaying set holds resting places: the loop takes each sphere where it is drawn at the set's time (step mob-5)
+    const at = new THREE.Vector3();
+    pos = new Float64Array(3 * count);
+    for (let i = 0; i < count; i++) if (rad[i] > 0) { spheres.centre(i, spheres.getTime(), at); pos.set([at.x, at.y, at.z], 3 * i); }
+  }
   const inv = new THREE.Matrix4(), ray = new THREE.Ray(), P = new THREE.Vector3(), L = new THREE.Vector3();
   mesh.updateWorldMatrix(true, false);
   inv.copy(mesh.matrixWorld).invert();

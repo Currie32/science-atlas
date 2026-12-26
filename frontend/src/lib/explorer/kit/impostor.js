@@ -165,7 +165,7 @@ export function impostorMaterial(o = {}) {
 // only those blocks again). A sphere that only shrinks or is hidden (radius 0) needs no word.
 //
 // `sway: true` (no `material` then): the set also has `sway` (the Float32Array of amplitude, phase per sphere; its attribute is `swayAttr`),
-// `setTime(t)` and `centre(i, t, out)` (where sphere i is drawn). Its writer writes the matrix itself (rotation times radius), `positions` with
+// `setTime(t)`, `getTime()` and `centre(i, t, out)` (where sphere i is drawn). Its writer writes the matrix itself (rotation times radius), `positions` with
 // the resting place, and the amplitude and phase of the spheres it wrote with them (picking makes their blocks from both; update() and
 // setSphere() write no rotation and are for sets without sway).
 export function createImpostorSpheres({ count, positions, radii, colors, ao, material, roughness, metal, sway } = {}) {
@@ -198,7 +198,7 @@ export function createImpostorSpheres({ count, positions, radii, colors, ao, mat
   const swayAttr = sway ? geometry.getAttribute('aSway') : null, swayA = sway ? swayAttr.array : null;
   if (sway) Object.assign(out, {
     swayAttr, sway: swayA,
-    setTime(t) { time.value = t; },
+    setTime(t) { time.value = t; }, getTime: () => time.value,
     centre: (i, t, v) => swayedCentre(mesh.instanceMatrix.array, swayA, i, t, v),
   });
   for (let i = 0; i < count; i++) {
