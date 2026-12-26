@@ -62,9 +62,9 @@ describe('level loader', () => {
     expect(p2).toBe(p1);   // concurrent calls share one load
     await p1;
     expect(isReady('hippocampus')).toBe(true);
-    releaseLevel('dendrite');   // a code level is left alone
-    expect(isReady('dendrite')).toBe(true);
-    await loadLevel('dendrite');
+    releaseLevel('synapse');   // a code level is left alone
+    expect(isReady('synapse')).toBe(true);
+    await loadLevel('synapse');
   }, 60000);
 
   it('rejects a manifest whose hash is not the one in levels.json, and a page served instead of a file', async () => {

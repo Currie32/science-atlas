@@ -35,13 +35,6 @@ const BASE = {
   'neurons/astrocyte': [['CL:0000127', 'astrocyte']],
   'neurons/capillary': [['UBERON:0001982', 'capillary']],
 
-  'dendrite/dendrite': [['GO:0030425', 'dendrite']],
-  'dendrite/mushroom': [['GO:0043197', 'dendritic spine']],
-  'dendrite/thin': [['GO:0043197', 'dendritic spine']],
-  'dendrite/stubby': [['GO:0043197', 'dendritic spine']],
-  'dendrite/axon': [['GO:0030424', 'axon']],
-  'dendrite/bouton': [['GO:0043195', 'terminal bouton']],
-
   // synapse
   'synapse/bouton': [['GO:0043195', 'terminal bouton']],
   'synapse/azone': [['GO:0048786', 'presynaptic active zone']],

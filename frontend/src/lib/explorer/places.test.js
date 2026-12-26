@@ -74,7 +74,7 @@ describe('places build', () => {
     }, 60000);
   }
   it('building twice gives the same geometry (seeded)', () => {
-    const p = registry.get('dendrite');
+    const p = registry.get('synapse');
     const sum = () => {
       const b = p.build({ THREE, rng: createRng(p.id), kit, layer: null });
       let n = 0; b.root.traverse(o => { if (o.geometry) n += o.geometry.attributes.position.array.reduce((s, v) => s + v, 0); });
