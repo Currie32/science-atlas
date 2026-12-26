@@ -60,13 +60,41 @@
       "explain": "Deployed to the site and verified there."
     }
   ],
-  "now": [],
+  "now": [
+    {
+      "id": "perf-9",
+      "title": "The dendrite as a ready file",
+      "plan": "plans/performance/perf-9-dendrite-package.md",
+      "summary": "The dendrite level is made once and comes as a file, the same picture, loaded before the visitor zooms to it.",
+      "step": "building",
+      "activity": "Planned from measured numbers; being built in its own copy of the code.",
+      "updated": "26 Dec 2026"
+    },
+    {
+      "id": "mob-2",
+      "title": "Following a finger on the heavy levels",
+      "plan": "plans/performance/mob-2-camera-probe.md",
+      "summary": "Finding the nearest surface under the camera tests every atom on the nucleosome level, and holds the page up on a phone. The same answer, much cheaper.",
+      "step": "building",
+      "activity": "Planned from measured numbers; being built in its own copy of the code.",
+      "updated": "26 Dec 2026"
+    },
+    {
+      "id": "mob-3",
+      "title": "Memory comes back after a visit",
+      "plan": "plans/performance/mob-3-memory.md",
+      "summary": "Walking through all levels leaves about 240 MB behind and a phone may close the page. Let go of old levels and of the pictures used for the cross-fade.",
+      "step": "building",
+      "activity": "Planned from measured numbers; being built in its own copy of the code.",
+      "updated": "26 Dec 2026"
+    }
+  ],
   "queue": [
     {
       "id": "instant-levels",
       "area": "platform",
       "title": "Every level ready to go",
-      "summary": "Owner 24 Dec: everything should feel as instant as possible. Nine of the 17 levels are still built in the browser. Make them ready files, the brain first, and load the next levels before the visitor zooms.",
+      "summary": "Owner 24 Dec: everything should feel as instant as possible. 14 of the 17 levels are ready files; three are still built in the browser (dendrite, synapse, action potential). Then load the next levels before the visitor zooms.",
       "plan": "plans/performance/instant-levels.md"
     },
     {
