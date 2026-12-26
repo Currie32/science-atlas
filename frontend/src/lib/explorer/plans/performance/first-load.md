@@ -140,3 +140,16 @@ A still picture of the body (our own render, `src/assets/first-body.webp`, 37.6 
 | to "Inside a neuron" (still built in the page) | 2.14, 1.97 | 2.09, 2.01 | 1.58, 1.52 | 1.54, 1.53 |
 
 No "Loading" in any of them. **Opened directly by a link, both are slower**, because the file must come first (middle of 3, can be turned): `#neurons` 2.97 to 3.52, `#neuron` 3.61 to 4.39 (1,120 kB of data at 9 Mbit/s). Asking for the package beside the script (`instant-levels.md`, step 5) would win part of it back. The laptop setting was not measured.
+
+## Step perf-8 ("Inside a neuron" is a ready file; 26 Dec 2026)
+This branch's first commit (the page still builds the cell) against this branch, local production builds on the same cloud machine, phone setting, two runs each, one after the other under one heavy-job lock; seconds.
+
+| Zoom | arrived, before | arrived, after | longest block, before | after |
+|---|---|---|---|---|
+| "A whole neuron" to "Inside a neuron", after 20 s of rest | 2.22, 2.11 | **1.08, 1.28** | 1.56, 1.49 | **0.74, 0.76** |
+| the same, clicked as the whole neuron's first frame appears | 5.4 to 5.7 (5 runs) | **4.0 to 4.4** (17 of 20 runs; 5.9 to 6.1 in the other 3) | 1.46 to 1.53 | **0.34 to 0.45** (2.1 to 2.3 in the other 3) |
+| to "Inside a mitochondrion" | 1.76, 1.76 | 1.58, 1.58 | 1.23, 1.23 | 1.06, 1.05 |
+| to "Inside the nucleus" | 2.26, 2.24 | 2.20, 2.27 | 1.75, 1.73 | 1.69, 1.75 |
+| to "Transport on a microtubule" | 0.62, 0.62 | 0.61, 0.61 | 0.60, 0.60 | 0.59, 0.59 |
+
+No "Loading" after a rest, before or after; clicked at once, "Loading" shows both before and after (the file, 2,613 kB at 9 Mbit/s, is still coming). The 3 slow runs have one block of synchronous shader compiling (`getProgramInfoLog`) on the first transition frame, in the engine's drawing, which the software renderer pays; it is not the level's `build`. Opened by its link (`#neuronCell`, can be turned): 25.27, 25.41 before and 24.45, 24.66 after. The page's script: 1,866 kB (562 kB packed) before, 1,769 kB (520 kB) after, plus a 10.8 kB (5.1 kB) chunk for the level. `kit/sdf.js` is still in it, only through the `kit/index.js` barrel that the engine hands whole to every place's `build`; no place brings it in. The laptop setting was not measured.
