@@ -66,8 +66,8 @@
       "title": "The dendrite as a ready file",
       "plan": "plans/performance/perf-9-dendrite-package.md",
       "summary": "The dendrite level is made once and comes as a file, the same picture, loaded before the visitor zooms to it.",
-      "step": "building",
-      "activity": "Planned from measured numbers; being built in its own copy of the code.",
+      "step": "merged",
+      "activity": "Merged: the dendrite is a ready file, same picture; waits for the full check.",
       "updated": "26 Dec 2026"
     },
     {

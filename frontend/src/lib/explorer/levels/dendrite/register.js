@@ -1,0 +1,5 @@
+// Registers "Dendrite" where it stands in the registry: first of the places of places/index.js, before "Inside a neuron" and the synapse
+// (levels/index.js registers the other packaged levels). The order of the places is the order of the knowledge index and the places' list.
+import { registerLevel } from '../index.js';
+
+registerLevel('dendrite');

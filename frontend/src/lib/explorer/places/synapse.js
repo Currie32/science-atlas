@@ -14,7 +14,7 @@ import { moleculeLods, moleculeGeometry, moleculeFeature, rodGeometry, Instanced
 import { pastelMaterial } from '../kit/blobs.js';
 import { seg, lin, lerp, wobble, CYCLE } from '../kit/anim.js';
 import { VIEWS, anchorFor } from './layout.js';
-import { SYNAPSE_ANCHOR } from './dendrite.js';
+import { SYNAPSE_ANCHOR } from './dendriteAnchors.js';
 import { attachKnowledge } from '../../../knowledge/steps.js';
 
 const BOT = 0.065;                 // presynaptic membrane (the postsynaptic one, TOP, is in synapseAnchors.js): cleft 0.13 units = 20 nm

@@ -1,0 +1,12 @@
+{
+ "place": "dendrite",
+ "note": "The parts of the dendrite (levels/dendrite), in the order a click tries them. Texts, sources and standard ids are as they were in places/dendrite.js and xrefs.js. Stubby spines, passing axons and boutons cite no source yet. Parts stay draft until a person has checked each claim against its sources.",
+ "parts": [
+  {"id":"dendrite","name":"Dendrite","text":"A stretch of dendrite about 1 µm thick, the branch of the neuron that receives signals. Microtubules run inside along its length. The roughly 30 dendritic spines drawn here (each a tiny bump where one synapse sits; nothing to do with the spinal column) are a typical stretch; real dendrites carry about one or two dendritic spines per micrometre.","sources":["bourne-harris-2008"],"xrefs":[["GO:0030425","dendrite"]],"status":"draft"},
+  {"id":"mushroom","name":"Mushroom dendritic spines","text":"Mushroom dendritic spines have a large head on a thin neck. They are the most stable dendritic spines, usually carry the strongest synapses and hold the most receptors. The one pointing straight up has a marker: zoom into its synapse.","sources":["bourne-harris-2008"],"xrefs":[["GO:0043197","dendritic spine"]],"status":"draft"},
+  {"id":"thin","name":"Thin dendritic spines","text":"Thin dendritic spines have a small head on a long thin neck. They are the more changeable ones and are often called \"learning dendritic spines\", because they can grow into mushroom dendritic spines when strengthened. The three-way classification is a simplification.","sources":["bourne-harris-2008"],"xrefs":[["GO:0043197","dendritic spine"]],"status":"draft"},
+  {"id":"stubby","name":"Stubby dendritic spines","text":"Stubby dendritic spines are short and wide, with no clear neck. They are most common in young animals and their role is less clear.","sources":[],"xrefs":[["GO:0043197","dendritic spine"]],"status":"draft"},
+  {"id":"axon","name":"Passing axons","body":"axon","text":"Axons from other neurons pass along the dendrite. Where an axon swells into a bouton and touches a dendritic spine head, there is a synapse.","sources":[],"xrefs":[["GO:0030424","axon"]],"status":"draft"},
+  {"id":"bouton","name":"Axonal boutons","body":"synapse","text":"Presynaptic boutons (the sending neuron's terminals) are swellings on an axon, packed with vesicles of neurotransmitter. Each one here touches a dendritic spine head to form a synapse.","sources":[],"xrefs":[["GO:0043195","terminal bouton"]],"status":"draft"}
+ ]
+}
