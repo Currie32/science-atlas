@@ -30,6 +30,7 @@ const TILE_COPIES = 560;         // chain nucleosomes held from tiles at once (o
 const TILE_REACH = 1800;         // units: the farthest the camera asks for tiles (the 4 px switch distance at a big render height would ask for more than TILE_COPIES holds)
 const TILE_STORE_BYTES = 160000; // the finished tiles the store keeps (a few dozen; the arrays of a tile are a few kilobytes), least recently used first
 const MAX_ABSORB = 6;            // tiles taken into the scene in one frame
+const FILL_PER_FRAME = 34;       // copies turned to atom form in one frame at most (step mob-5): the 67 of an arrival then take two frames, each under 100 ms of script on a phone; the rest stay coarse until their turn (nearest first)
 const SLOT_CAP = 120;            // copies in atom form at once (memory: 6,955 spheres each); the cap is reported through detail.overBudget (the cap group)
 const COARSE_SHARE = 0.5;        // the most of the triangle budget the coarse copies may take: the rest is for atoms (nearest copies first, copies beyond are not drawn and the demand says so)
 const LINK_ATOM_CAP = 120000;    // spheres for the link atoms
@@ -244,15 +245,19 @@ export function build(ctx, pkg, place) {
     const desired = new Uint8Array(CAP).fill(1);             // the pixel rule wants atoms here (detail.js level 0)
     const slotOf = new Int32Array(CAP).fill(-1), slotCopy = new Int32Array(SLOT_CAP).fill(-1);
     const active = [];                                       // links drawn as atoms, in the pool's order
-    let used = 0, linkSphereCount = 0, capped = false, dirty = true, hasCam = false, cx = 0, cy = 0, cz = 0, lastBudget = 0, selCount = 0, shownCount = nCopy, desiredCount = nCopy, slotCapped = false, tilesCapped = false, hiddenCount = 0, groupDirty = false, tubesDirty = true;
+    let used = 0, filled = 0, waiting = 0, linkSphereCount = 0, capped = false, dirty = true, hasCam = false, cx = 0, cy = 0, cz = 0, lastBudget = 0, selCount = 0, shownCount = nCopy, desiredCount = nCopy, slotCapped = false, tilesCapped = false, hiddenCount = 0, groupDirty = false, tubesDirty = true;
     const setCoarse = (k, shown) => { const on = shown ? 1 : 0; if (coarseOn[k] === on) return; coarseOn[k] = on; writeCopy(k); tubesDirty = true; };
     const fillSlot = (s, k) => {
       const R = k * 9, T = k * 3, sh = nbShade[k], base = s * nS, cols = statSet.mesh.instanceColor.array;
       const r0 = nbRot[R], r1 = nbRot[R + 1], r2 = nbRot[R + 2], r3 = nbRot[R + 3], r4 = nbRot[R + 4], r5 = nbRot[R + 5], r6 = nbRot[R + 6], r7 = nbRot[R + 7], r8 = nbRot[R + 8];
-      for (let a = 0; a < nS; a++) {
-        const x = sPos[a * 3], y = sPos[a * 3 + 1], z = sPos[a * 3 + 2], i = base + a;
-        put(statSet, i, r0 * x + r1 * y + r2 * z + nbT[T], r3 * x + r4 * y + r5 * z + nbT[T + 1], r6 * x + r7 * y + r8 * z + nbT[T + 2], sRad[a]);
-        cols[i * 3] = sCol[a * 3] * sh; cols[i * 3 + 1] = sCol[a * 3 + 1] * sh; cols[i * 3 + 2] = sCol[a * 3 + 2] * sh;
+      // the arrays held in variables (not put() per sphere): a copy is 6,700 spheres and arrival fills 67 in one frame, in code that is still cold
+      const M = statSet.mesh.instanceMatrix.array, P = statSet.positions, RD = statSet.radii, tx = nbT[T], ty = nbT[T + 1], tz = nbT[T + 2];
+      for (let a = 0, i = base, q = base * 16; a < nS; a++, i++, q += 16) {
+        const c = a * 3, p = i * 3, x = sPos[c], y = sPos[c + 1], z = sPos[c + 2], r = sRad[a];
+        const wx = r0 * x + r1 * y + r2 * z + tx, wy = r3 * x + r4 * y + r5 * z + ty, wz = r6 * x + r7 * y + r8 * z + tz;
+        M[q] = r; M[q + 5] = r; M[q + 10] = r; M[q + 12] = wx; M[q + 13] = wy; M[q + 14] = wz; M[q + 15] = 1;
+        P[p] = wx; P[p + 1] = wy; P[p + 2] = wz; RD[i] = r;
+        cols[p] = sCol[c] * sh; cols[p + 1] = sCol[c + 1] * sh; cols[p + 2] = sCol[c + 2] * sh;
       }
       range(statSet, base, nS, true);
       // the tails, written once: at their resting place (the copy's pose), the copy's rotation times the radius in the matrix, each bead's
@@ -523,23 +528,27 @@ export function build(ctx, pkg, place) {
         sel[k] = 1; n++; tris += atomTri0 - coarseTri + 2 * addS; ls += addS; links.push(...nl);
       }
       slotCapped = n >= SLOT_CAP && order.length > n && tris + atomTri0 - coarseTri <= budget;
-      capped = order.length > n || hiddenCount > 0 || tilesCapped; selCount = n;
+      capped = order.length > n || hiddenCount > 0 || tilesCapped;
       capGroup.triangles[0] = slotCapped || hiddenCount > 0 || tilesCapped ? budget + 1 : 0;   // the demand of what could not be drawn for lack of room (atom slots, the coarse share, tile copies)
       // the copies that leave, then the ones that arrive
       let changed = false;
       for (let s = 0; s < used; s++) { const k = slotCopy[s]; if (k >= 0 && !sel[k]) { clearSlot(s); slotCopy[s] = -1; slotOf[k] = -1; changed = true; } }
-      for (let k = 0; k < nCopy; k++) {
+      // those that arrive, nearest first, a few a frame (FILL_PER_FRAME): the others stay coarse and are filled in the next frames
+      waiting = 0;
+      for (const k of order) {
         if (!sel[k] || slotOf[k] >= 0) continue;
+        if (filled >= FILL_PER_FRAME) { waiting++; continue; }
         let s = 0; while (s < used && slotCopy[s] >= 0) s++;
         if (s === used) used++;
-        slotCopy[s] = k; slotOf[k] = s; fillSlot(s, k); changed = true;
+        slotCopy[s] = k; slotOf[k] = s; fillSlot(s, k); changed = true; filled++;
       }
-      for (let k = 0; k < nCopy; k++) setCoarse(k, shown[k] && !sel[k]);
+      selCount = n - waiting; if (waiting) dirty = true;
+      for (let k = 0; k < nCopy; k++) setCoarse(k, shown[k] && slotOf[k] < 0);
       while (used && slotCopy[used - 1] < 0) used--;
       statSet.mesh.count = used * nS; tailSet.mesh.count = used * nT2;
       // those whose atoms are there are drawn as atoms; the others stay tubes and are asked for (all together)
       const want = new Set(), missing = [];
-      for (const li of links) if (linkData(li)) want.add(li); else missing.push(li);
+      for (const li of links) { const L = LINKS[li]; if (!linkData(li)) missing.push(li); else if (slotOf[L.a] >= 0 && slotOf[L.b] >= 0) want.add(li); }
       askLinks(missing);
       let linksChanged = want.size !== active.length || active.some(li => !want.has(li) || !LINKS[li]);
       if (changed || linksChanged) {
@@ -575,7 +584,7 @@ export function build(ctx, pkg, place) {
       groups: [nearGroup, fixedGroup, capGroup], ready, reach, atomTri, atomTri0, coarseTri, plus1Tri, slots: SLOT_CAP, idOf: k => ids[k], perCopy: { static: nS, tails: nT2, spheres: nS + nT2 }, baked: BAKED, capacity: CAP, tailSet,
       tiles: store ? { store, size: TILE_SIZE, limit: LIMIT, loaded: () => [...tileState.keys()], wanted: () => wanted.slice(), frame: tilesFrame, copyOfId, links: () => tileLinks, drawable: L => !L.hidden && drawable(L), segments: () => segCount, bounds: () => (usingBounds ? nav.bounds : null), usingBounds } : null,
       view(cam) {
-        cx = cam.position.x; cy = cam.position.y; cz = cam.position.z; hasCam = true;
+        cx = cam.position.x; cy = cam.position.y; cz = cam.position.z; hasCam = true; filled = 0;
         const b = detail.getBudget().triangles; if (b !== lastBudget) { lastBudget = b; dirty = true; }
         tilesFrame(cam);
         if (groupDirty) { groupDirty = false; desired.fill(1, 0, nCopy); nearGroup.count = nCopy; if (owner) detail.register(nearGroup, owner); }
@@ -585,7 +594,7 @@ export function build(ctx, pkg, place) {
       sway(tp) { tailSet.setTime(tp); },
       dispose() { disposed = true; if (ownWorker) linkWorker.terminate(); linkWorker = null; if (store) store.dispose(); if (usingBounds && Object.getOwnPropertyDescriptor(nav, 'bounds').get) Object.defineProperty(nav, 'bounds', { value: nav.staticBounds, writable: true, enumerable: true, configurable: true }); },
       state: () => ({
-        atomCopies: Array.from(slotCopy.subarray(0, used)).filter(k => k >= 0), desired: desiredCount, capped, linkAtoms: linkSphereCount, activeLinks: active.slice(), copies: nCopy, shown: shownCount, hidden: hiddenCount, slotCapped, tilesCapped,
+        atomCopies: Array.from(slotCopy.subarray(0, used)).filter(k => k >= 0), desired: desiredCount, capped, linkAtoms: linkSphereCount, activeLinks: active.slice(), copies: nCopy, shown: shownCount, hidden: hiddenCount, slotCapped, tilesCapped, waiting,
         tileCopies: nCopy - BAKED, tilesLoaded: tileState.size, tileLinks: tileLinks.size, segments: segCount, tiles: store ? store.stats() : null,
         triangles: plus1Tri + (shownCount - selCount) * coarseTri + selCount * atomTri0 + 2 * linkSphereCount,
       }),

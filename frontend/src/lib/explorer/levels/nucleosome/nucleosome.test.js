@@ -357,7 +357,8 @@ describe('nucleosome place: atoms on the neighbours near the camera (step 2b2)',
     return tri;
   };
   const cam = (x, y, z) => ({ position: { x, y, z }, fov: FOV });
-  const frame = (x, y, z) => { const c = cam(x, y, z); b.view(c); detail.view(c, { ...CTX, owner: b }); return nr.state(); };
+  // a settled frame: copies arrive a few a frame (step mob-5), so look until none waits
+  const frame = (x, y, z) => { const c = cam(x, y, z); b.view(c); detail.view(c, { ...CTX, owner: b }); for (let i = 0; i < 20 && nr.state().waiting; i++) b.view(c); return nr.state(); };
   const threshold = switchDistance(3.4, ERROR_PX_ATOMS, FOV, 900);
   const tcent = k => [...(function* () { yield* [0, 1, 2]; })()].map(i => nbT[k * 3 + i]);
   let nbT;
@@ -456,6 +457,23 @@ describe('nucleosome place: atoms on the neighbours near the camera (step 2b2)',
     const ratio = lum('nblatoms') / lum('dna:entry');
     expect(ratio).toBeGreaterThan(0.9); expect(ratio).toBeLessThan(1.1);
   });
+  it('many copies arriving at once are filled a few a frame, nearest first; meanwhile the others are coarse, so each is drawn once', () => {
+    detail.setBudget({ triangles: 3e6 });
+    const c = place.build({ THREE, rng: createRng('nucleosome'), kit, layer: null, tileStore: null }), r = c.info.near, at = cam(0, 0, 300);
+    const beads = c.root.getObjectByName('nbbeads').instanceMatrix.array, seen = [];
+    c.view(at); detail.view(at, { ...CTX, owner: c });
+    for (let f = 0; f < 6; f++) {
+      const st = r.state(); seen.push(st.atomCopies.length);
+      for (let k = 0; k < N; k++) expect(beads[k * 538 * 16] > 0, `frame ${f} copy ${k}`).toBe(!st.atomCopies.includes(k));
+      expect(st.atomCopies.length + st.waiting).toBe(st.desired);
+      const d = k => Math.hypot(...tcent(k).map((v, i) => v - [0, 0, 300][i]));
+      if (st.waiting) expect(Math.max(...st.atomCopies.map(d))).toBeLessThanOrEqual(Math.min(...Array.from({ length: N }, (_, k) => k).filter(k => !st.atomCopies.includes(k)).map(d)));
+      if (!st.waiting) break;
+      c.view(at);
+    }
+    expect(seen).toEqual([34, 67]);
+    c.dispose();
+  });
   it('each atom copy has its own tail phases, and its tails move', () => {
     detail.setBudget({ triangles: 3e6 });
     const st = frame(0, 0, 300); expect(st.atomCopies.length).toBeGreaterThan(3);
@@ -516,10 +534,11 @@ describe('nucleosome linker atoms from the worker (step mob-5)', () => {
   const open = async (worker, budget = 3e6) => {
     detail.setBudget({ triangles: budget });
     const b = place.build({ THREE, rng: createRng('nucleosome'), kit, layer: null, tileStore: null, linkWorker: worker });
-    const frame = (x, y, z) => { const c = { position: { x, y, z }, fov: FOV }; b.view(c); detail.view(c, { ...CTX, owner: b }); return b.info.near.state(); };
+    const frame = (x, y, z) => { const c = { position: { x, y, z }, fov: FOV }; b.view(c); detail.view(c, { ...CTX, owner: b }); for (let i = 0; i < 20 && b.info.near.state().waiting; i++) b.view(c); return b.info.near.state(); };
     return { b, nr: b.info.near, frame };
   };
-  const arr = (b, name) => { const m = b.root.getObjectByName(name); return { n: m.count, matrix: m.instanceMatrix.array.slice(0, m.count * 16), color: m.instanceColor.array.slice(0, m.count * 3) }; };
+  // the drawn spheres of a set, sorted (which run a link sits in depends on the order the links arrived in; what is drawn does not)
+  const drawnSpheres = (b, name) => { const m = b.root.getObjectByName(name), a = m.instanceMatrix.array, c = m.instanceColor.array, out = []; for (let i = 0; i < m.count; i++) { const q = i * 16; if (a[q] > 0) out.push(`${a[q + 12]},${a[q + 13]},${a[q + 14]},${a[q]}:${c[i * 3]},${c[i * 3 + 1]},${c[i * 3 + 2]}`); } return out.sort(); };
 
   it('the worker\'s handler gives the atoms the page made before, bit for bit, for all the package\'s links, and never more than the estimate', async () => {
     const get = await arrays(), pts = get('nbl:pts'), ids = X.chain.ids, links = X.chain.links;
@@ -555,7 +574,7 @@ describe('nucleosome linker atoms from the worker (step mob-5)', () => {
     for (const budget of [3e6, 4e5]) {
       const ref = await open(undefined, budget);
       await ref.nr.ready;
-      const want = ref.frame(0, 0, 300), wantAtoms = arr(ref.b, 'nblatoms'), tubes = ref.b.root.getObjectByName('nblinkers').geometry.drawRange.count;
+      const want = ref.frame(0, 0, 300), wantAtoms = drawnSpheres(ref.b, 'nblatoms'), tubes = ref.b.root.getObjectByName('nblinkers').geometry.drawRange.count;
       ref.b.dispose();
       const w = heldWorker(), t = await open(w, budget);
       expect(w.sent.length).toBe(1); expect(w.sent[0].kind).toBe('links'); expect(w.sent[0].links.length).toBe(X.chain.links.length);
@@ -568,8 +587,9 @@ describe('nucleosome linker atoms from the worker (step mob-5)', () => {
       const after = t.frame(0, 0, 300);
       expect(after.activeLinks).toEqual(want.activeLinks); expect(after.linkAtoms).toBe(want.linkAtoms); expect(after.atomCopies).toEqual(want.atomCopies);
       expect(t.b.root.getObjectByName('nblinkers').geometry.drawRange.count).toBe(tubes);
-      const got = arr(t.b, 'nblatoms');
-      expect(got.n).toBe(wantAtoms.n); expect(got.matrix).toEqual(wantAtoms.matrix); expect(got.color).toEqual(wantAtoms.color);
+      const got = drawnSpheres(t.b, 'nblatoms');
+      expect(got.length).toBe(wantAtoms.length);
+      expect(got.join('|') === wantAtoms.join('|'), 'the same spheres, bit for bit').toBe(true);
       // the estimate reserved their room: the atoms that arrive do not take a copy away
       for (const k of before.atomCopies) expect(after.atomCopies).toContain(k);
       t.b.dispose();
@@ -743,7 +763,7 @@ describe('nucleosome tiles at run time: the chain continues wherever the camera 
     for (let i = 0; i < 600 && still < 3; i++) {
       bt.view(c); detail.view(c, { ...ctx, owner: bt });
       const st = nr.state(), sig = `${st.copies}/${st.tiles.pending}/${st.tilesLoaded}/${st.atomCopies.length}`;
-      if (st.tiles.pending === 0 && sig === last) still++; else still = 0;
+      if (st.tiles.pending === 0 && !st.waiting && sig === last) still++; else still = 0;
       last = sig; await tick();
     }
     return c;
