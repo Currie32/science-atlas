@@ -19,8 +19,8 @@ import { checksDir } from './checks-dir.mjs';
 import { PROFILES, BLOCK_MS, INJECT, NO_DRAW, quietFrom, sleep, launch, setupPage, settle } from './perf-lib.mjs';
 
 export const LEVELS = ['body', 'brain', 'hippocampus', 'neurons', 'neuron', 'dendrite', 'synapse', 'actionPotential', 'membrane', 'ampa', 'neuronCell', 'mitochondrion', 'nucleus', 'chromatin', 'nucleosome', 'dna', 'transport'];
-// the two levels another branch (cd-perf-6) is changing while this is measured
-export const BEING_CHANGED = ['neuron', 'neuronCell'];
+// the levels other branches are making ready files of while this is measured (perf-7: membrane, ampa; perf-8: neuronCell)
+export const BEING_CHANGED = ['membrane', 'ampa', 'neuronCell'];
 // the walk: down the zoom chain and back up, each move to a parent or a child (the test checks this against the places)
 export const ROUTE = ['body', 'brain', 'hippocampus', 'neurons', 'neuron', 'dendrite', 'synapse', 'actionPotential', 'synapse', 'membrane', 'synapse', 'ampa', 'synapse', 'dendrite', 'neuron', 'neuronCell', 'mitochondrion', 'neuronCell', 'nucleus', 'chromatin', 'nucleosome', 'dna', 'nucleosome', 'chromatin', 'nucleus', 'neuronCell', 'transport', 'neuronCell', 'neuron', 'neurons', 'hippocampus', 'brain', 'body'];
 const FRAMES = 20, LOW_PR = 0.75, TURN_DEG = 3;
@@ -180,13 +180,15 @@ function nearestInPage() {
     if (!best || d < best.distance) best = { step: i, distance: d, title: st.timeline.steps[i].title, pos: p.pos, target: p.target };
   }
   api.goToStep(best.step, { instant: true });
+  api.setCamera(best.pos, best.target);   // a step with no framing of its own leaves the camera where the last one put it
   return { ...best, steps: n };
 }
 
-// draws the current view and returns the frame's counts
+// draws the current view and returns the frame's counts (setClock at the clock's own time changes nothing and asks for a redraw:
+// a camera set to where it already is may not)
 async function drawnInPage() {
-  const api = window.__explorer, p = api.cameraPose();
-  api.setCamera(p.pos, p.target);
+  const api = window.__explorer;
+  api.setClock(api.info().clock);
   await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
   const i = api.info(), c = window.__bxRenderer.domElement;
   return { triangles: i.triangles, calls: i.calls, geometries: i.geometries, textureCount: i.textures, enginePr: i.pixelRatio, canvas: [c.width, c.height], css: i.view, scenes: i.scenes };
@@ -413,7 +415,7 @@ function printTables(tag) {
   console.log(openTable(rows));
   console.log('');
   console.log(memoryTable(rows));
-  console.log(`\n${rows.length} of ${LEVELS.length} levels; * measured before perf-6 changes it. Data: ${outDir()}`);
+  console.log(`\n${rows.length} of ${LEVELS.length} levels; * measured before perf-7 / perf-8 change it. Data: ${outDir()}`);
 }
 
 async function main() {

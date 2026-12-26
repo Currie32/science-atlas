@@ -147,8 +147,8 @@ describe('the tables and the ranking', () => {
     expect(worstOver(row('body', { drawn: { failed: 'hung' } }))).toBe(Infinity);
   });
   it('writes a row for each level, marking those being changed, and a hung one as such', () => {
-    const t = openTable([row('neuron'), row('dna', { drawn: { failed: 'hung: no answer in 480 s' } })]);
-    expect(t).toContain('| neuron * | 6.0 / 4.0 |');
+    const t = openTable([row('membrane'), row('dna', { drawn: { failed: 'hung: no answer in 480 s' } })]);
+    expect(t).toContain('| membrane * | 6.0 / 4.0 |');
     expect(t).toContain('157 / -');
     expect(t).toContain('| dna | hung: no answer in 480 s');
     const m = memoryTable([row('body')]);
