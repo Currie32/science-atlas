@@ -35,30 +35,7 @@ const BASE = {
   'neurons/astrocyte': [['CL:0000127', 'astrocyte']],
   'neurons/capillary': [['UBERON:0001982', 'capillary']],
 
-  // synapse
-  'synapse/bouton': [['GO:0043195', 'terminal bouton']],
-  'synapse/azone': [['GO:0048786', 'presynaptic active zone']],
-  'synapse/spine': [['GO:0043197', 'dendritic spine']],
-  'synapse/psd': [['GO:0014069', 'postsynaptic density']],
-  'synapse/cleft': [['GO:0043083', 'synaptic cleft']],
-  'synapse/astro': [['CL:0000127', 'astrocyte']],
-  'synapse/vesicles': [['GO:0008021', 'synaptic vesicle']],
-  'synapse/snare': [['GO:0031201', 'SNARE complex']],
-  'synapse/vgcc': [['GO:0005891', 'voltage-gated calcium channel complex']],
-  'synapse/mito': [['GO:0005739', 'mitochondrion']],
-  'synapse/ampa': [['GO:0032281', 'AMPA glutamate receptor complex']],
-  'synapse/nmda': [['GO:0017146', 'NMDA selective glutamate receptor complex']],
-  'synapse/nmdaIn': [['GO:0017146', 'NMDA selective glutamate receptor complex']],
-  'synapse/dend': [['GO:0030425', 'dendrite']],
-  'synapse/endo': [['GO:0005768', 'endosome']],
-  'synapse/actin': [['GO:0005884', 'actin filament']],
-  'synapse/mt': [['GO:0005874', 'microtubule']],
-  'synapse/glu': [['CHEBI:14321', 'glutamate(1-)']],
-  'synapse/ca': [['CHEBI:29108', 'calcium(2+)']],
-  'synapse/na': [['CHEBI:29101', 'sodium(1+)']],
-  'synapse/mg': [['CHEBI:18420', 'magnesium(2+)']],
-  'synapse/abeta': [['CHEBI:64645', 'amyloid-beta']],
-  'synapse/ap': [['GO:0001508', 'action potential']],
+  // the parts of the synapse are in src/knowledge/parts/synapse.json
 
   // action potential
   'actionPotential/nav': [['GO:0001518', 'voltage-gated sodium channel complex']],

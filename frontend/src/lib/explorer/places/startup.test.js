@@ -41,6 +41,9 @@ describe('start-up', () => {
     await import('./index.js');
     for (const n of NEURON) expect(calls[n], n).toBe(0);
     const registry = await import('../registry.js');
+    // the synapse is a ready file too (step perf-10)
+    expect(registry.get('synapse').pkg).toBeDefined();
+    expect(registry.get('synapse').build).toBeUndefined();
     // "Inside a neuron" is a ready file (step perf-8): the page builds nothing of it and makes nothing ahead of time
     const place = registry.get('neuronCell');
     expect(place.pkg).toBeDefined();

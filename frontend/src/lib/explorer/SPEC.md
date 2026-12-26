@@ -51,7 +51,7 @@ src/lib/explorer/
                      marching cubes on a summed Gaussian field, soft occlusion in vertex colours, pastel rim-light material),
                      proteins.js (the protein shapes written as envelopes, in nm, at two levels of detail; LodSwitch swaps
                      them by camera distance), lipids.js (lipid tails, cholesterol, water, sugar chains)
-  places/            synapse.js, actionPotential.js (the places still built in the browser); layout.js and small files of anchors with no generator
+  places/            actionPotential.js (the place still built in the browser); layout.js and small files of anchors with no generator
   levels/            level packages (see "Level packages"): the hippocampus was the first; format.js, bake.js, loader.js, <id>/{bake,runtime}.js (body, brain, hippocampus, transport and the chain below the mitochondrion)
 src/components/explorer/   React UI: Breadcrumb, ScaleBar, PartCard, Timeline, StepList, LayerToggle
 src/pages/BodyExplorer.jsx full-viewport page; lazy-loaded (React.lazy) so three.js stays out of the main bundle
@@ -143,7 +143,7 @@ A step's `labels` (or a place's `labels`) each ring one target. Where the ring l
 
 ## Level packages
 
-A level package is a level (a place) whose geometry is made ahead of time. The code that generates it runs once, in Node, at build time. The browser downloads the result, decodes it in a Web Worker and builds the three.js objects from it. The body, the brain, the hippocampus, "CA1 neurons", "A whole neuron", the dendrite, "Inside a neuron", the cell membrane, the AMPA receptor, "Transport on a microtubule", the mitochondrion, the nucleus, chromatin, the nucleosome and DNA are packages; the other places still build in the browser. Both kinds sit in the same registry.
+A level package is a level (a place) whose geometry is made ahead of time. The code that generates it runs once, in Node, at build time. The browser downloads the result, decodes it in a Web Worker and builds the three.js objects from it. The body, the brain, the hippocampus, "CA1 neurons", "A whole neuron", the dendrite, the synapse, "Inside a neuron", the cell membrane, the AMPA receptor, "Transport on a microtubule", the mitochondrion, the nucleus, chromatin, the nucleosome and DNA are packages; the other places still build in the browser. Both kinds sit in the same registry.
 
 **Files** (`src/lib/explorer/levels/`)
 - `format.js`: the decoder. Pure: no three.js, no Node modules. The meshopt decoder is handed in.
@@ -225,7 +225,7 @@ Levels and content. Upper levels may be simple, but they must be correctly arran
 4. **dendrite** (span about 10 µm). A dendrite shaft with about 30 dendritic spines of mixed types (mushroom, thin, stubby).
    - 3–4 axons pass by, with boutons contacting spine heads.
    - Anchor for the next level: one mushroom spine's synapse.
-5. **synapse** (span about 1.2 µm). The detailed level and the main deliverable of stage A. It is a 3D cut-away of a glutamatergic synapse:
+5. **synapse** (`levels/synapse/`, a level package since step perf-10; span about 1.2 µm). The detailed level and the main deliverable of stage A. It is a 3D cut-away of a glutamatergic synapse:
    - **Bouton:** synaptic vesicles (about 40 nm) filled with glutamate, docked vesicles at the active zone, voltage-gated calcium channels, and a mitochondrion with cristae.
    - **Cleft:** about 20 nm wide; this may be drawn up to 2× wider, and the part text says so.
    - **Spine:** a mushroom spine with its neck, a postsynaptic density, AMPA and NMDA receptors (tetramers spanning the membrane; NMDA with a Mg²⁺ block), actin filaments, and the dendrite shaft below.

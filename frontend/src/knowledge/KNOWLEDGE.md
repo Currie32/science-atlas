@@ -51,7 +51,7 @@ The site shows the status.
 
 ## Rules
 
-- **Stable ids.** Ids are stable and lower-case, and never reused.
+- **Stable ids.** Ids are stable and lower-case, and never reused (a part's id may have capitals after the first letter: `ampaNew`).
 - **Sources from the registry.** Everything cites by source id. A source is added only after its details are checked (Crossref for articles) and `verified` is set.
 - **Validation results come from tests.** A model's validation `result` values come from the test suite; a script writes them. Tolerances are fixed before results, as in the physiology engine's rules.
 - **The checker must pass.** `npm test` includes `knowledge.test.js`, which fails on:

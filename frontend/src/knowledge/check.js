@@ -9,6 +9,8 @@
 const FIGURE_FILES = import.meta.glob('./figures/*.json', { eager: true, import: 'default' });
 
 const ID = /^[a-z0-9][a-z0-9-]*$/;
+// a part's id may also have capitals after the first letter (ampaNew, caSp): the ids the places built in the page always had
+const PART_ID = /^[a-z0-9][a-zA-Z0-9-]*$/;
 const STATUS = ['draft', 'sourced', 'reviewed'];
 const XREF = /^(UBERON|CL|GO|CHEBI|MONDO|PR):\d+$/;
 
@@ -143,7 +145,7 @@ export function check(data) {
       const at = `part ${f.place}/${p.id}`;
       if (seen.has(p.id)) bad(`${at}: defined twice in parts/${f.place}.json`);
       seen.add(p.id);
-      if (!ID.test(p.id)) bad(`${at}: bad id`);
+      if (!PART_ID.test(p.id)) bad(`${at}: bad id`);
       if (!STATUS.includes(p.status)) bad(`${at}: status must be one of ${STATUS.join(', ')}`);
       if (p.body && !atlas.bodyPages[p.body]) bad(`${at}: body page ${p.body} is not in the atlas`);
       for (const src of p.sources || []) if (!hasSource(src)) bad(`${at}: source ${src} is not in the registry`);

@@ -2,7 +2,7 @@
 import { registerLevel } from '../levels/index.js';   // the level packages (the brain first, then the body and the others)
 import '../levels/dendrite/register.js';
 import '../levels/neuronCell/register.js';
-import './synapse.js';
+import '../levels/synapse/register.js';
 import './actionPotential.js';
 
 // the cell membrane and the AMPA receptor are level packages, registered here (after the imports above have run) to keep their

@@ -1,5 +1,5 @@
 // The synapse's numbers that other levels hang on, in a file with no generator and no registration, so that the bakes of the cell
-// membrane and the AMPA receptor (levels/membrane, levels/ampa) can import them without places/synapse.js, which re-exports them.
+// membrane, the AMPA receptor and the synapse itself (levels/membrane, levels/ampa, levels/synapse) can import them.
 // Scene units of the synapse: 1 unit is 150 nm; y = 0 is the middle of the cleft.
 export const TOP = -0.065;         // the postsynaptic membrane (the presynaptic one, BOT, is at +0.065): cleft 0.13 units = 20 nm
 export const MID = 0.0225;         // half the drawn membrane thickness: proteins are centred on the middle of the bilayer
