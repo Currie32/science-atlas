@@ -1,7 +1,7 @@
 // What the page does when it loads (plans/performance/first-load.md): no clock, so a busy machine cannot make these fail.
 import { describe, it, expect, vi } from 'vitest';
 
-const calls = vi.hoisted(() => ({ bodyFrame: 0, ca1: 0, growCA1: 0, layoutCell: 0, mitoModel: 0, makeNisslStages: 0, makeNissl: 0, makeCrowd: 0, sdfGeometry: 0 }));
+const calls = vi.hoisted(() => ({ bodyFrame: 0, ca1: 0, growCA1: 0, layoutCell: 0, mitoModel: 0, makeNisslStages: 0, makeNissl: 0, makeCrowd: 0, sdfGeometry: 0, cachedCable: 0, simulateCable: 0 }));
 // the real module with these exports counted
 const counted = vi.hoisted(() => (names, rename = {}) => async importOriginal => {
   const real = await importOriginal(), out = { ...real };
@@ -20,6 +20,7 @@ vi.mock('../kit/mitochondrion.js', counted(['mitoModel']));
 vi.mock('../kit/cell/organelles/nissl.js', counted(['makeNisslStages', 'makeNissl']));
 vi.mock('../kit/cell/organelles/crowd.js', counted(['makeCrowd']));
 vi.mock('../kit/sdf.js', counted(['sdfGeometry']));
+vi.mock('../models/hh.js', counted(['cachedCable', 'simulateCable']));
 const NEURON = ['ca1', 'growCA1', 'layoutCell', 'mitoModel', 'makeNissl', 'makeNisslStages', 'makeCrowd', 'sdfGeometry'];
 
 describe('start-up', () => {
@@ -53,6 +54,19 @@ describe('start-up', () => {
     const once = { ...calls };
     expect(neuronCellData()).toBe(neuronCellData());
     expect(calls).toEqual(once);
+  });
+  it('loads every place without solving the Hodgkin-Huxley cable (step perf-11)', { timeout: 120000 }, async () => {
+    await import('./index.js');
+    expect(calls.cachedCable).toBe(0);
+    expect(calls.simulateCable).toBe(0);
+    const registry = await import('../registry.js');
+    // "Action potential" is a ready file: its cable comes solved in the package
+    expect(registry.get('actionPotential').pkg).toBeDefined();
+    expect(registry.get('actionPotential').build).toBeUndefined();
+    // the counter is wired: the bake's cable is counted
+    const { cable } = await import('../levels/actionPotential/bake.js');
+    cable();
+    expect(calls.cachedCable).toBe(1);
   });
   it('opens on the body when the address names no place (owner, 24 December 2026)', { timeout: 120000 }, async () => {
     const { START_PLACE } = await import('../engine.js');

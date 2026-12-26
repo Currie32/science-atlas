@@ -1,6 +1,589 @@
 {
  "format": 1,
  "levels": {
+  "actionPotential": {
+   "dir": "actionPotential.a36b259037",
+   "hash": "a36b259037",
+   "bytes": {
+    "manifest": 21244,
+    "data": 163992
+   },
+   "place": {
+    "id": "actionPotential",
+    "name": "Action potential",
+    "body": "axon",
+    "parent": "synapse",
+    "text": "An action potential on the axon membrane, cut open and seen side-on, driven by the Hodgkin-Huxley model. Channels open with the model's probabilities, and the membrane is coloured by voltage. The real spike lasts about 1 ms, so time is slowed thousands of times, and the 2 µm patch stands for 1 mm of axon (length is squeezed about 500 times) so that the travelling wave is visible.",
+    "what": "an axon sliced open along its length. The curved wall is its membrane, seen from inside the axon, studded with ion channels. The wall is coloured by the voltage across the membrane (key below), not by what is inside or outside. Along the top edge you see the membrane side-on, with the outside of the axon above it. The pulse sweeps from left to right. A recording electrode (lab probe) is shown measuring the voltage at one point.",
+    "legend": {
+     "title": "Membrane voltage (inside vs outside)",
+     "gradient": [
+      "#2a62c9",
+      "#7fb2e8",
+      "#efe9dd",
+      "#f3b25f",
+      "#e0502a"
+     ],
+     "ticks": [
+      "−70 mV (rest)",
+      "−20",
+      "+30 mV (peak)"
+     ],
+     "items": [
+      [
+       "#00f5c8",
+       "Na⁺ channel, open"
+      ],
+      [
+       "#6f8f8a",
+       "Na⁺ channel, shut"
+      ],
+      [
+       "#e020ff",
+       "K⁺ channel, open"
+      ],
+      [
+       "#8fb2e0",
+       "Na⁺ ion"
+      ],
+      [
+       "#9b59d0",
+       "K⁺ ion"
+      ]
+     ]
+    },
+    "regions": [
+     {
+      "at": [
+       1.9,
+       3.45,
+       -0.15
+      ],
+      "text": "outside",
+      "steps": [
+       "rest"
+      ]
+     },
+     {
+      "at": [
+       1.9,
+       2.45,
+       -0.15
+      ],
+      "text": "inside",
+      "steps": [
+       "rest"
+      ]
+     },
+     {
+      "at": [
+       1.9,
+       3.45,
+       -0.15
+      ],
+      "text": "outside: lots of Na⁺",
+      "steps": [
+       "rise"
+      ]
+     },
+     {
+      "at": [
+       1.9,
+       2.45,
+       -0.15
+      ],
+      "text": "inside: little Na⁺",
+      "steps": [
+       "rise"
+      ]
+     },
+     {
+      "at": [
+       1.9,
+       3.45,
+       -0.15
+      ],
+      "text": "outside: little K⁺",
+      "steps": [
+       "fall"
+      ]
+     },
+     {
+      "at": [
+       1.9,
+       2.45,
+       -0.15
+      ],
+      "text": "inside: lots of K⁺",
+      "steps": [
+       "fall"
+      ]
+     },
+     {
+      "at": [
+       -7.5,
+       3.55,
+       -0.2
+      ],
+      "text": "outside the axon"
+     },
+     {
+      "at": [
+       -6.5,
+       -0.6,
+       -1.6
+      ],
+      "text": "membrane, seen from inside"
+     },
+     {
+      "at": [
+       7.2,
+       2.75,
+       0
+      ],
+      "text": "membrane (cut edge)"
+     },
+     {
+      "at": [
+       5.5,
+       -3.55,
+       -0.2
+      ],
+      "text": "pulse travels →"
+     }
+    ],
+    "span": 4.235832407717593e-7,
+    "anchor": {
+     "at": [
+      0,
+      2.7,
+      0
+     ],
+     "radius": 1.4119441359058644
+    },
+    "camera": {
+     "pos": [
+      0,
+      2.55,
+      6.4
+     ],
+     "target": [
+      0,
+      2.07,
+      -0.3
+     ],
+     "minDist": 0.05,
+     "maxDist": 40
+    },
+    "nav": {
+     "bounds": {
+      "min": [
+       -11.5,
+       -3.5,
+       -3.5
+      ],
+      "max": [
+       11.5,
+       8.5,
+       12
+      ]
+     }
+    },
+    "limits": {
+     "minAzimuth": -0.9,
+     "maxAzimuth": 0.9,
+     "minPolar": 0.95,
+     "maxPolar": 2
+    },
+    "fitWidth": 5.5,
+    "timeline": {
+     "duration": 27.4,
+     "title": "How the pulse travels",
+     "steps": [
+      {
+       "id": "rest",
+       "t0": 0,
+       "t1": 3.4,
+       "title": "Resting membrane (−65 mV)",
+       "text": "At rest the inside of the axon is about 65 mV more negative than the outside, which is why the membrane is blue. The Na⁺/K⁺ pump keeps Na⁺ low and K⁺ high inside, and almost all the voltage-gated channels are shut. The real spike lasts about 1 ms; here it is slowed down thousands of times.",
+       "highlight": [
+        "pump",
+        "bilayer",
+        "naPump",
+        "electrode"
+       ],
+       "focusOn": [
+        {
+         "at": [
+          0.75,
+          2.875,
+          -0.3
+         ],
+         "r": 0.16
+        }
+       ],
+       "labels": [
+        {
+         "part": "pump",
+         "text": "Na⁺/K⁺ pump",
+         "side": -1,
+         "up": -1
+        },
+        {
+         "part": "nav",
+         "text": "Na⁺ channel (closed)",
+         "side": 1,
+         "up": -1
+        },
+        {
+         "part": "bilayer",
+         "at": [
+          1.3,
+          2.425,
+          -1.723368793961409
+         ],
+         "text": "membrane: blue = resting voltage (−65 mV)",
+         "note": true
+        },
+        {
+         "part": "electrode",
+         "at": [
+          0,
+          3.2,
+          -0.28
+         ],
+         "text": "recording electrode (a lab probe,\nnot part of the axon)\nmeasures the voltage graph →",
+         "side": 1,
+         "up": -1,
+         "above": [
+          0,
+          3.05,
+          0
+         ]
+        }
+       ],
+       "sources": [
+        {
+         "cite": "Hodgkin & Huxley, J Physiol 1952;117:500-544",
+         "note": "A quantitative description of membrane current and its application to conduction and excitation in nerve"
+        },
+        {
+         "cite": "Kandel et al., Principles of Neural Science, 6th ed., McGraw-Hill, 2021",
+         "note": "chapters on the action potential and on voltage-gated channels"
+        }
+       ],
+       "prev": "synapse/ap",
+       "next": "actionPotential/threshold",
+       "models": [
+        "hodgkin-huxley"
+       ],
+       "status": "sourced",
+       "sourceIds": [
+        "hodgkin-huxley-1952",
+        "kandel-2021"
+       ]
+      },
+      {
+       "id": "threshold",
+       "t0": 3.4,
+       "t1": 6.8,
+       "title": "Threshold is reached",
+       "text": "Current from the part of the axon that has already fired flows ahead and depolarises the membrane. A few Na⁺ channels open. Once the inside passes about −55 mV (the threshold) so many open that the voltage runs away upwards.",
+       "highlight": [
+        "nav",
+        "electrode"
+       ],
+       "focusOn": [
+        {
+         "at": [
+          -3.7,
+          1.875,
+          -1
+         ],
+         "r": 1.3
+        }
+       ],
+       "labels": [
+        {
+         "part": "nav",
+         "text": "Na⁺ channels: almost all still shut,\na few starting to open",
+         "side": 1,
+         "up": 1
+        },
+        {
+         "part": "bilayer",
+         "at": [
+          -4.5,
+          1.5750000000000002,
+          -2.5238858928247927
+         ],
+         "text": "orange = has fired, blue = not yet",
+         "note": true
+        },
+        {
+         "part": "electrode",
+         "at": [
+          0,
+          3.2,
+          -0.28
+         ],
+         "text": "recording electrode (a lab probe,\nnot part of the axon)\nmeasures the voltage graph →",
+         "side": 1,
+         "up": -1,
+         "above": [
+          0,
+          3.05,
+          0
+         ]
+        }
+       ],
+       "sources": [
+        {
+         "cite": "Hodgkin & Huxley, J Physiol 1952;117:500-544",
+         "note": "A quantitative description of membrane current and its application to conduction and excitation in nerve"
+        },
+        {
+         "cite": "Kandel et al., Principles of Neural Science, 6th ed., McGraw-Hill, 2021",
+         "note": "chapters on the action potential and on voltage-gated channels"
+        }
+       ],
+       "prev": "actionPotential/rest",
+       "next": "actionPotential/rise",
+       "models": [
+        "hodgkin-huxley"
+       ],
+       "status": "sourced",
+       "sourceIds": [
+        "hodgkin-huxley-1952",
+        "kandel-2021"
+       ]
+      },
+      {
+       "id": "rise",
+       "t0": 6.8,
+       "t1": 11,
+       "title": "Na⁺ channels open: the rising phase",
+       "text": "There is far more sodium outside, so it rushes in. This pushes the inside from −55 mV up to about +40 mV in under half a millisecond, close to the Na⁺ equilibrium voltage of +50 mV. Ions queue at the outer mouth of each open channel, cross the pore, and build up on the inside.",
+       "highlight": [
+        "nav",
+        "na"
+       ],
+       "focusOn": [
+        {
+         "at": [
+          -3.1371397599577904,
+          0.3294475428461373,
+          -2.936577824017719
+         ],
+         "r": 0.045
+        }
+       ],
+       "viewDir": [
+        0,
+        0.3,
+        1
+       ],
+       "labels": [
+        {
+         "part": "nav",
+         "text": "open Na⁺ channel:\nNa⁺ flows in ↓"
+        }
+       ],
+       "sources": [
+        {
+         "cite": "Hodgkin & Huxley, J Physiol 1952;117:500-544",
+         "note": "A quantitative description of membrane current and its application to conduction and excitation in nerve"
+        },
+        {
+         "cite": "Catterall, J Physiol 2012;590:2577-2589",
+         "note": "Voltage-gated sodium channels at 60: structure, function and pathophysiology"
+        }
+       ],
+       "prev": "actionPotential/threshold",
+       "next": "actionPotential/fall",
+       "models": [
+        "hodgkin-huxley"
+       ],
+       "status": "sourced",
+       "sourceIds": [
+        "hodgkin-huxley-1952",
+        "catterall-2012"
+       ]
+      },
+      {
+       "id": "fall",
+       "t0": 11,
+       "t1": 16,
+       "title": "Na⁺ channels inactivate, K⁺ channels open",
+       "text": "Within about a millisecond each Na⁺ channel is plugged by its inactivation gate (the III–IV linker's IFM motif, orange, which swings in and blocks the pore), and the slower K⁺ channels open. Potassium is concentrated inside, so it flows out, carrying positive charge away, and the voltage falls back towards −65 mV.",
+       "highlight": [
+        "ball",
+        "kv",
+        "k"
+       ],
+       "focusOn": [
+        {
+         "at": [
+          0.5955438746605067,
+          1.3801893219349572,
+          -2.6128724491671464
+         ],
+         "r": 0.06
+        }
+       ],
+       "viewDir": [
+        0,
+        0.3,
+        1
+       ],
+       "labels": [
+        {
+         "part": "ball",
+         "text": "inactivation gate plugs the pore"
+        },
+        {
+         "part": "kv",
+         "text": "open K⁺ channel:\nK⁺ flows out ↑",
+         "side": 1,
+         "up": 1
+        }
+       ],
+       "sources": [
+        {
+         "cite": "Hodgkin & Huxley, J Physiol 1952;117:500-544",
+         "note": "A quantitative description of membrane current and its application to conduction and excitation in nerve"
+        },
+        {
+         "cite": "Armstrong & Bezanilla, J Gen Physiol 1977;70:567-590",
+         "note": "Inactivation of the sodium channel (the classic ball-and-chain model of fast inactivation)"
+        },
+        {
+         "cite": "Doyle et al., Science 1998;280:69-77",
+         "note": "The structure of the potassium channel"
+        }
+       ],
+       "prev": "actionPotential/rise",
+       "next": "actionPotential/undershoot",
+       "models": [
+        "hodgkin-huxley"
+       ],
+       "status": "sourced",
+       "sourceIds": [
+        "hodgkin-huxley-1952",
+        "armstrong-bezanilla-1977",
+        "doyle-1998"
+       ]
+      },
+      {
+       "id": "undershoot",
+       "t0": 16,
+       "t1": 21.4,
+       "title": "Undershoot and the refractory period",
+       "text": "The K⁺ channels close slowly, so for a few milliseconds the voltage dips below rest, to about −76 mV (the membrane turns a deeper blue). The Na⁺ channels are still plugged, so a second spike is hard or impossible for a short time: the refractory period.",
+       "highlight": [
+        "ball",
+        "kv"
+       ],
+       "focusOn": [
+        {
+         "at": [
+          -1.5,
+          1.975,
+          -1
+         ],
+         "r": 0.8
+        }
+       ],
+       "labels": [
+        {
+         "part": "ball",
+         "text": "Na⁺ channels still inactivated"
+        },
+        {
+         "part": "kv",
+         "text": "K⁺ channels: shut again",
+         "side": 1,
+         "up": 1
+        },
+        {
+         "part": "bilayer",
+         "text": "deeper blue = below rest",
+         "note": true
+        }
+       ],
+       "sources": [
+        {
+         "cite": "Hodgkin & Huxley, J Physiol 1952;117:500-544",
+         "note": "A quantitative description of membrane current and its application to conduction and excitation in nerve"
+        },
+        {
+         "cite": "Kandel et al., Principles of Neural Science, 6th ed., McGraw-Hill, 2021",
+         "note": "chapters on the action potential and on voltage-gated channels"
+        }
+       ],
+       "prev": "actionPotential/fall",
+       "next": "actionPotential/travel",
+       "models": [
+        "hodgkin-huxley"
+       ],
+       "status": "sourced",
+       "sourceIds": [
+        "hodgkin-huxley-1952",
+        "kandel-2021"
+       ]
+      },
+      {
+       "id": "travel",
+       "t0": 21.4,
+       "t1": 27.4,
+       "title": "The wave travels on; the pump restores the balance",
+       "text": "The gates reset and the membrane is ready again, while the wave has moved on along the axon. One spike moves only a tiny fraction of the ions; the Na⁺/K⁺ pump slowly restores the balance over seconds (it is drawn working throughout, and is not part of the model).",
+       "highlight": [
+        "pump",
+        "naPump",
+        "kPump"
+       ],
+       "focusOn": [
+        {
+         "at": [
+          0.75,
+          2.875,
+          -0.3
+         ],
+         "r": 0.16
+        }
+       ],
+       "labels": [
+        {
+         "part": "pump",
+         "text": "Na⁺/K⁺ pump: 3 Na⁺ out, 2 K⁺ in"
+        }
+       ],
+       "sources": [
+        {
+         "cite": "Hodgkin & Huxley, J Physiol 1952;117:500-544",
+         "note": "A quantitative description of membrane current and its application to conduction and excitation in nerve"
+        },
+        {
+         "cite": "Morth et al., Nature 2007;450:1043-1049",
+         "note": "Crystal structure of the sodium-potassium pump"
+        }
+       ],
+       "prev": "actionPotential/undershoot",
+       "next": "synapse/ca-in",
+       "models": [
+        "hodgkin-huxley"
+       ],
+       "status": "sourced",
+       "sourceIds": [
+        "hodgkin-huxley-1952",
+        "morth-2007"
+       ]
+      }
+     ]
+    }
+   }
+  },
   "ampa": {
    "dir": "ampa.dae80aa2c7",
    "hash": "dae80aa2c7",

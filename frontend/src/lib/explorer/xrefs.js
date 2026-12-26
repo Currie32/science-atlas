@@ -60,15 +60,6 @@ const BASE = {
   'synapse/abeta': [['CHEBI:64645', 'amyloid-beta']],
   'synapse/ap': [['GO:0001508', 'action potential']],
 
-  // action potential
-  'actionPotential/nav': [['GO:0001518', 'voltage-gated sodium channel complex']],
-  'actionPotential/kv': [['GO:0008076', 'voltage-gated potassium channel complex']],
-  'actionPotential/pump': [['GO:0005890', 'sodium:potassium-exchanging ATPase complex']],
-  'actionPotential/na': [['CHEBI:29101', 'sodium(1+)']],
-  'actionPotential/k': [['CHEBI:29103', 'potassium(1+)']],
-  'actionPotential/axon': [['GO:0030424', 'axon']],
-  'actionPotential/bilayer': [['GO:0005886', 'plasma membrane']],
-
   // transport on a microtubule (looked up in the EBI OLS by exact label, 2026-11-25); the parts' ids are in src/knowledge/parts/transport.json
   transport: [['GO:0098930', 'axonal transport'], ['GO:0005874', 'microtubule']],
 
@@ -77,7 +68,7 @@ const BASE = {
 
   // AMPA receptor (every id looked up in the EBI OLS by exact label, 2026-11-10)
   ampa: [['GO:0032281', 'AMPA glutamate receptor complex'], ['GO:0004971', 'AMPA glutamate receptor activity'], ['GO:0099094', 'ligand-gated monoatomic cation channel activity']],
-  // the parts of the cell membrane and the AMPA receptor are in src/knowledge/parts/{membrane,ampa}.json
+  // the parts of the action potential, the cell membrane and the AMPA receptor are in src/knowledge/parts/{actionPotential,membrane,ampa}.json
 
   // disease layers and processes
   'layer/alzheimers': [['MONDO:0004975', 'Alzheimer disease']],
