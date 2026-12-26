@@ -243,6 +243,8 @@ gtimeout 1500 npx -y node@22 scripts/check-places-load.mjs <baseUrl> [--only=a,b
 `<baseUrl>` is the live site or a local build: `npx vite build --sourcemap` (needed for the names `--cpu` prints), then `npx vite preview --port <port> --strictPort --host 127.0.0.1`. The full data is in `<checks>/perf-load/`.
 The machine's speed changes (the same block took 9.5 to 16 s in one day): compare runs made together. The table and targets are in [plans/performance/first-load.md](../plans/performance/first-load.md).
 
+`npx -y node@22 scripts/perf-levels.mjs <baseUrl> [--only=id,id] [--tag=x]` (step mob-1): every level at the phone setting, with and without drawing (open time, blocks, bytes, triangles, draw calls, GPU and JS memory, frame time); `--drag` is a finger drag and an untouched spell per level, `--walk` all levels in one page (does memory come back); `--table` prints what is saved. Keep each command to a few levels (about 10 minutes); data in `<checks>/perf-levels/`. Software rendering: frame times only rank the levels.
+
 ## 12. The first picture of the body (step perf-5)
 
 `index.html` shows a still picture of the body before any script has run (`src/assets/first-body.webp`, with its box in body cm in `first-body.json`; `scripts/first-picture-plugin.mjs` puts it in the page, the live view fades in over it). **After a step that changes how `#body` looks**, make it again, from `frontend/`: `npx -y node@22 scripts/make-first-picture.mjs` (bakes, starts its own dev server, about a minute; takes the lock itself), then commit both files. `levels/body/firstPicture.test.js` fails until you do: it compares what the picture was made from (the body package's hash, the default view, `levels/body/runtime.js`, the background) with the code.

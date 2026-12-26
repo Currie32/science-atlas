@@ -78,6 +78,15 @@
       "step": "merged",
       "activity": "Merged; the run's full check is next.",
       "updated": "26 Dec 2026"
+    },
+    {
+      "id": "mob-1",
+      "title": "Every level measured at a phone setting",
+      "plan": "plans/performance/mob-1-measure-levels.md",
+      "summary": "All 17 levels timed and ranked for phones, with the cause of the worst ones and a short list of what to try on a real phone.",
+      "step": "merged",
+      "activity": "Merged; the run's full check is next.",
+      "updated": "26 Dec 2026"
     }
   ],
   "queue": [
