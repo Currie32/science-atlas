@@ -60,35 +60,7 @@
       "explain": "Deployed to the site and verified there."
     }
   ],
-  "now": [
-    {
-      "id": "perf-7",
-      "title": "The cell membrane and the AMPA receptor are ready files",
-      "plan": "plans/performance/perf-7-membrane-ampa-packages.md",
-      "summary": "Both levels come as ready files instead of being built in the browser, and are loaded before the visitor zooms.",
-      "step": "merged",
-      "activity": "Merged; the run's full check is next.",
-      "updated": "26 Dec 2026"
-    },
-    {
-      "id": "perf-8",
-      "title": "Inside a neuron is a ready file",
-      "plan": "plans/performance/perf-8-neuroncell-package.md",
-      "summary": "The largest level comes as a ready file instead of being built in the browser: no long freeze on the way into the cell.",
-      "step": "merged",
-      "activity": "Merged; the run's full check is next.",
-      "updated": "26 Dec 2026"
-    },
-    {
-      "id": "mob-1",
-      "title": "Every level measured at a phone setting",
-      "plan": "plans/performance/mob-1-measure-levels.md",
-      "summary": "All 17 levels timed and ranked for phones, with the cause of the worst ones and a short list of what to try on a real phone.",
-      "step": "merged",
-      "activity": "Merged; the run's full check is next.",
-      "updated": "26 Dec 2026"
-    }
-  ],
+  "now": [],
   "queue": [
     {
       "id": "instant-levels",
