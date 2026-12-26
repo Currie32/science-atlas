@@ -60,7 +60,35 @@
       "explain": "Deployed to the site and verified there."
     }
   ],
-  "now": [],
+  "now": [
+    {
+      "id": "mob-5",
+      "title": "The nucleosome follows a finger",
+      "plan": "plans/performance/mob-5-nucleosome-finger.md",
+      "summary": "The swaying tails move in the graphics chip instead of the processor, and the DNA between nucleosomes is worked out beside the page, not in it.",
+      "step": "building",
+      "activity": "An agent builds it in its own copy of the code.",
+      "updated": "26 Dec 2026"
+    },
+    {
+      "id": "perf-10",
+      "title": "The synapse as a ready file",
+      "plan": "plans/performance/perf-10-synapse-package.md",
+      "summary": "The synapse, with its animation, comes as a ready file like the other levels.",
+      "step": "building",
+      "activity": "An agent builds it in its own copy of the code.",
+      "updated": "26 Dec 2026"
+    },
+    {
+      "id": "perf-11",
+      "title": "The action potential as a ready file",
+      "plan": "plans/performance/perf-11-action-potential-package.md",
+      "summary": "The last level built in the browser becomes a ready file, with its nerve signal worked out ahead of time.",
+      "step": "building",
+      "activity": "An agent builds it in its own copy of the code.",
+      "updated": "26 Dec 2026"
+    }
+  ],
   "queue": [
     {
       "id": "instant-levels",
