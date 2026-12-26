@@ -16,10 +16,10 @@ const X = 'lib/explorer/';   // the same, relative to src/ (the graph's paths)
 
 // the files under places/ of the places that are not packaged levels (a packaged level's code is the folder levels/<id>/)
 export const PLACE_FILES = {
-  synapse: ['places/synapse.js'], actionPotential: ['places/actionPotential.js'],
+  actionPotential: ['places/actionPotential.js'],
 };
 // the places that are baked level packages: their id is a key of levels/levels.json
-export const PACKAGED = ['ampa', 'body', 'brain', 'chromatin', 'dendrite', 'dna', 'hippocampus', 'membrane', 'mitochondrion', 'neuron', 'neuronCell', 'neurons', 'nucleosome', 'nucleus', 'transport'];
+export const PACKAGED = ['ampa', 'body', 'brain', 'chromatin', 'dendrite', 'dna', 'hippocampus', 'membrane', 'mitochondrion', 'neuron', 'neuronCell', 'neurons', 'nucleosome', 'nucleus', 'synapse', 'transport'];
 export const ALL_PLACES = [...Object.keys(PLACE_FILES), ...PACKAGED].sort();
 
 // a change to any of these makes every place stale (how the shots are taken, how the app is built)
@@ -33,13 +33,15 @@ const BARRELS = [X + 'kit/index.js'];
 const isBake = r => /^levels\/[^/]+\/bake[^/]*\.js$/.test(r);
 
 // graph: Map of paths relative to src/ -> imported files (buildGraph). Returns { shared: Set, places: { id: Set } } of repo-relative paths.
-export function placeDeps(graph) {
+// placeFiles and packaged are arguments so that a test can give a made-up place.
+export function placeDeps(graph, placeList = PLACE_FILES, packaged = PACKAGED) {
+  const all = [...Object.keys(placeList), ...packaged].sort();
   const keys = [...graph.keys()];
   const placeFiles = new Set(), entries = {};
-  for (const id of ALL_PLACES) {
-    entries[id] = PACKAGED.includes(id)
+  for (const id of all) {
+    entries[id] = packaged.includes(id)
       ? keys.filter(k => k.startsWith(`${X}levels/${id}/`) && !isBake(k.slice(X.length)))
-      : (PLACE_FILES[id] || []).map(f => X + f);
+      : (placeList[id] || []).map(f => X + f);
     for (const f of entries[id]) placeFiles.add(f);
   }
   // the shared set: what the engine imports, without going through a place file (places/index.js itself is shared: it lists the places)
@@ -48,7 +50,7 @@ export function placeDeps(graph) {
   const shared = closure(barred, [X + 'engine.js', X + 'kit/dispose.js']);
   for (const f of placeFiles) shared.delete(f);
   const out = { shared: new Set([...shared].map(f => SRC + f)), places: {} };
-  for (const id of ALL_PLACES) out.places[id] = new Set([...closure(graph, entries[id])].filter(f => !shared.has(f)).map(f => SRC + f));
+  for (const id of all) out.places[id] = new Set([...closure(graph, entries[id])].filter(f => !shared.has(f)).map(f => SRC + f));
   out.known = new Set(keys.map(f => SRC + f));
   return out;
 }
@@ -62,7 +64,7 @@ export function affects(file, deps) {
     const r = file.slice(EX.length);
     if (NOT_SHOOTING.test(r) || r.startsWith('places/__snapshots__')) return null;
     if (deps.shared.has(file)) return 'all';
-    const ids = ALL_PLACES.filter(id => deps.places[id].has(file) || (PACKAGED.includes(id) && r.startsWith(`levels/${id}/`) && !isBake(r)));
+    const ids = Object.keys(deps.places).filter(id => deps.places[id].has(file) || (PACKAGED.includes(id) && r.startsWith(`levels/${id}/`) && !isBake(r)));
     if (ids.length) return ids;
     // a file the graph does not know (deleted, renamed away): code that was there may have fed anything
     if (!deps.known.has(file) && /\.(js|json)$/.test(file)) return 'all';

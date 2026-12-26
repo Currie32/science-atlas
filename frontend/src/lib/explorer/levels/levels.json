@@ -5447,6 +5447,741 @@
     }
    }
   },
+  "synapse": {
+   "dir": "synapse.1de72f29bf",
+   "hash": "1de72f29bf",
+   "bytes": {
+    "manifest": 59058,
+    "data": 690198
+   },
+   "place": {
+    "id": "synapse",
+    "name": "Synapse",
+    "body": "synapse",
+    "parent": "dendrite",
+    "text": "A glutamatergic synapse, cut open. The presynaptic bouton (the sending neuron's terminal) is above and the dendritic spine below: a tiny bump on a dendrite where one synapse sits, nothing to do with the spinal column. An astrocyte process wraps the cleft. Press play, or step through the six stages of one signal. Everything is drawn at true size, ions and glutamate included, so zoom right in to see the cleft, the receptors and the ions.",
+    "span": 0.000001220985145714881,
+    "anchor": {
+     "at": [
+      0,
+      1.74,
+      0
+     ],
+     "radius": 0.6104925728574405
+    },
+    "camera": {
+     "pos": [
+      2.6,
+      0.6,
+      12.4
+     ],
+     "target": [
+      0,
+      -0.45,
+      -0.2
+     ],
+     "minDist": 0.04,
+     "maxDist": 24
+    },
+    "nav": {
+     "bounds": {
+      "min": [
+       -5.7,
+       -4.6,
+       -5.7
+      ],
+      "max": [
+       5.7,
+       3.6,
+       22
+      ]
+     }
+    },
+    "limits": {
+     "minAzimuth": -1.15,
+     "maxAzimuth": 1.15,
+     "minPolar": 1.22,
+     "maxPolar": 1.92
+    },
+    "what": "a glutamatergic synapse sliced open. The sending neuron's bouton is above, the receiving neuron's dendritic spine below, and the narrow gap between them is the cleft. An astrocyte (a support cell) wraps around the gap. Each step highlights one stage of a single signal. A dendritic spine is a tiny bump on a dendrite where one synapse sits (nothing to do with the spinal column).",
+    "legend": {
+     "title": "What the colours are",
+     "items": [
+      [
+       "#e5a0a6",
+       "sending neuron"
+      ],
+      [
+       "#d495c4",
+       "receiving neuron"
+      ],
+      [
+       "#86c2b0",
+       "astrocyte"
+      ],
+      [
+       "#2fa36a",
+       "glutamate"
+      ],
+      [
+       "#f0b429",
+       "Ca²⁺"
+      ],
+      [
+       "#8aa4bd",
+       "Na⁺"
+      ],
+      [
+       "#93a9ee",
+       "AMPA receptor"
+      ],
+      [
+       "#b494e4",
+       "NMDA receptor"
+      ],
+      [
+       "#b7c2cf",
+       "Mg²⁺ plug"
+      ]
+     ]
+    },
+    "regions": [
+     {
+      "at": [
+       -1.15,
+       0.865,
+       0
+      ],
+      "text": "sending neuron",
+      "steps": [
+       "ap",
+       "ca-in",
+       "fuse",
+       "cross",
+       "uptake",
+       "recycle"
+      ]
+     },
+     {
+      "at": [
+       -1.1,
+       -0.865,
+       0
+      ],
+      "text": "receiving neuron (dendritic spine)",
+      "steps": [
+       "ap",
+       "ca-in",
+       "cross",
+       "ampa-open",
+       "depol",
+       "mg-out",
+       "uptake"
+      ]
+     },
+     {
+      "at": [
+       0.45,
+       0,
+       -0.25
+      ],
+      "text": "synaptic cleft: the 20 nm gap between the two cells",
+      "steps": [
+       "cross"
+      ]
+     },
+     {
+      "at": [
+       1.55,
+       0,
+       0.05
+      ],
+      "text": "cleft",
+      "steps": [
+       "ca-in",
+       "fuse",
+       "cross",
+       "ampa-open"
+      ]
+     },
+     {
+      "at": [
+       3.4,
+       0.75,
+       0
+      ],
+      "text": "astrocyte",
+      "steps": [
+       "uptake",
+       "recycle"
+      ]
+     },
+     {
+      "at": [
+       -0.9,
+       -1.015,
+       -0.2
+      ],
+      "text": "inside the dendritic spine",
+      "steps": [
+       "depol",
+       "mg-out",
+       "nmda-ca",
+       "camkii",
+       "insert"
+      ]
+     },
+     {
+      "at": [
+       0.9,
+       0.285,
+       0
+      ],
+      "text": "cleft (outside the cells)",
+      "steps": [
+       "mg-out",
+       "nmda-ca"
+      ]
+     }
+    ],
+    "layers": [
+     "alzheimers"
+    ],
+    "fitWidth": 7,
+    "timeline": {
+     "duration": 12,
+     "title": "One signal, step by step",
+     "steps": [
+      {
+       "id": "ap",
+       "t0": 0,
+       "t1": 1.2,
+       "title": "An action potential arrives",
+       "text": "The glowing ring is a brief electrical pulse. For about 1 ms the inside of the membrane swings from about −70 mV to +30 mV as it runs down the axon into the bouton.",
+       "ad": "The pulse itself is drawn the same in Alzheimer's.",
+       "goTo": "actionPotential",
+       "highlight": [
+        "ap",
+        "bouton"
+       ],
+       "focusOn": [
+        "bouton"
+       ],
+       "labels": [
+        {
+         "part": "ap",
+         "text": "electrical pulse (action potential)\ntravelling down into the bouton ↓"
+        },
+        {
+         "part": "bouton",
+         "text": "bouton: the tip of the sending neuron",
+         "side": 1,
+         "up": -1
+        }
+       ],
+       "prev": "neuron/axon",
+       "next": "actionPotential/rest",
+       "models": [],
+       "status": "draft",
+       "sourceIds": []
+      },
+      {
+       "id": "ca-in",
+       "t0": 1.2,
+       "t1": 2.2,
+       "title": "Calcium channels open",
+       "text": "The voltage change opens voltage-gated calcium channels at the active zone. There is about 10,000 times more calcium outside the cell than inside, so calcium ions rush in.",
+       "ad": "Calcium entry is drawn the same here. In models amyloid-β can change it, but that is uncertain.",
+       "highlight": [
+        "vgcc",
+        "ca"
+       ],
+       "focusOn": [
+        "vgcc"
+       ],
+       "labels": [
+        {
+         "part": "vgcc",
+         "text": "Ca²⁺ channel (opens)"
+        },
+        {
+         "part": "ca",
+         "text": "Ca²⁺ (gold) flowing in ↓",
+         "side": 1,
+         "up": 1
+        }
+       ],
+       "prev": "actionPotential/travel",
+       "next": "synapse/fuse",
+       "models": [],
+       "status": "draft",
+       "sourceIds": []
+      },
+      {
+       "id": "fuse",
+       "t0": 2.2,
+       "t1": 3.2,
+       "title": "A vesicle fuses",
+       "text": "Calcium binds a sensor protein (synaptotagmin, not drawn) on a docked vesicle. The SNARE proteins then zip up and pull the vesicle membrane into the cell membrane, which opens like a pore.",
+       "ad": "Fewer vesicles are docked and ready.",
+       "highlight": [
+        "snare",
+        "vesicles",
+        "glu"
+       ],
+       "focusOn": [
+        {
+         "at": [
+          0.2,
+          0.165,
+          -0.15
+         ],
+         "r": 0.12
+        }
+       ],
+       "labels": [
+        {
+         "part": "snare",
+         "text": "SNARE proteins zip up",
+         "layer": "healthy"
+        },
+        {
+         "part": "vesicles",
+         "text": "vesicle merging with the membrane",
+         "side": 1,
+         "up": -1
+        },
+        {
+         "part": "glu",
+         "text": "glutamate (green) escaping ↓",
+         "side": -1,
+         "up": 1
+        }
+       ],
+       "sources": [
+        {
+         "cite": "Südhof, Annual Review of Neuroscience, 2004"
+        }
+       ],
+       "prev": "synapse/ca-in",
+       "next": "synapse/cross",
+       "models": [],
+       "status": "draft",
+       "sourceIds": [
+        "sudhof-2004"
+       ]
+      },
+      {
+       "id": "cross",
+       "t0": 3.2,
+       "t1": 4.6,
+       "title": "Glutamate crosses the cleft",
+       "text": "Thousands of glutamate molecules spill out and spread across the 20 nm gap. In life this takes about a microsecond; here it is slowed down enormously.",
+       "ad": "Less glutamate is released, and amyloid-β oligomers (red) sit in the cleft.",
+       "highlight": [
+        "glu",
+        "cleft"
+       ],
+       "focusOn": [
+        "ampa",
+        "snare"
+       ],
+       "labels": [
+        {
+         "part": "glu",
+         "text": "glutamate (green) crossing ↓"
+        },
+        {
+         "part": "ampa",
+         "text": "receptors waiting on the dendritic spine",
+         "side": -1,
+         "up": 1
+        }
+       ],
+       "prev": "synapse/fuse",
+       "next": "synapse/ampa-open",
+       "models": [],
+       "status": "draft",
+       "sourceIds": []
+      },
+      {
+       "id": "ampa-open",
+       "t0": 4.6,
+       "t1": 5.6,
+       "title": "AMPA receptors open",
+       "text": "Each AMPA receptor is an ion channel. Binding glutamate twists its four parts apart, which opens the pore (zoom in to see how).",
+       "ad": "A smaller dendritic spine head carries fewer AMPA receptors.",
+       "goTo": "ampa",
+       "highlight": [
+        "ampa",
+        "glu"
+       ],
+       "focusOn": [
+        "ampa"
+       ],
+       "labels": [
+        {
+         "part": "ampa",
+         "text": "AMPA receptor: twists open (turns lighter)"
+        },
+        {
+         "part": "glu",
+         "text": "glutamate bound to it",
+         "side": 1,
+         "up": -1
+        }
+       ],
+       "sources": [
+        {
+         "cite": "Kandel et al., Principles of Neural Science, 6th ed., McGraw-Hill, 2021",
+         "note": "chapters on synaptic transmission and plasticity"
+        }
+       ],
+       "prev": "synapse/cross",
+       "next": "synapse/depol",
+       "models": [],
+       "status": "draft",
+       "sourceIds": [
+        "kandel-2021"
+       ]
+      },
+      {
+       "id": "depol",
+       "t0": 5.6,
+       "t1": 6.6,
+       "title": "Sodium flows in",
+       "text": "The open AMPA receptors let sodium in. Sodium is positive, so the inside of the dendritic spine becomes less negative (depolarised), by a few tens of millivolts. Zoom in to see the membrane the channel sits in.",
+       "ad": "Less sodium enters, so the dendritic spine depolarises less.",
+       "goTo": "membrane",
+       "highlight": [
+        "na",
+        "ampa",
+        "spine"
+       ],
+       "focusOn": [
+        {
+         "at": [
+          -0.5942298769950867,
+          -0.5433621406555176,
+          -0.17519158124923706
+         ],
+         "r": 0.06
+        }
+       ],
+       "labels": [
+        {
+         "part": "na",
+         "text": "Na⁺ (grey-blue) flowing in ↓"
+        },
+        {
+         "part": "spine",
+         "text": "dendritic spine glows orange as the inside\nturns less negative",
+         "side": 1,
+         "up": 1
+        }
+       ],
+       "sources": [
+        {
+         "cite": "Kandel et al., Principles of Neural Science, 6th ed., McGraw-Hill, 2021",
+         "note": "chapters on synaptic transmission and plasticity"
+        }
+       ],
+       "prev": "synapse/ampa-open",
+       "next": "synapse/mg-out",
+       "models": [],
+       "status": "draft",
+       "sourceIds": [
+        "kandel-2021"
+       ]
+      },
+      {
+       "id": "mg-out",
+       "t0": 6.6,
+       "t1": 7.6,
+       "title": "The magnesium block lifts",
+       "text": "At rest a magnesium ion plugs each NMDA receptor, even with glutamate bound. The depolarisation (positive charge arriving in the dendritic spine) pushes the plug out of the pore.",
+       "ad": "Some NMDA receptors have been pulled inside the dendritic spine.",
+       "highlight": [
+        "mg",
+        "nmda"
+       ],
+       "focusOn": [
+        {
+         "at": [
+          -0.00019974049064330757,
+          -0.05465410649776459,
+          -0.3796055316925049
+         ],
+         "r": 0.07
+        }
+       ],
+       "labels": [
+        {
+         "at": [
+          0.003,
+          -0.044,
+          -0.3625
+         ],
+         "text": "Mg²⁺ plug pushed out ↑",
+         "layer": "healthy"
+        },
+        {
+         "part": "nmda",
+         "text": "NMDA receptor (was blocked)",
+         "side": 1,
+         "up": 1,
+         "layer": "healthy"
+        },
+        {
+         "at": [
+          0.063,
+          -0.044,
+          -0.40249999999999997
+         ],
+         "text": "Mg²⁺ plug pushed out ↑",
+         "layer": "alzheimers"
+        },
+        {
+         "part": "nmda",
+         "at": [
+          0.048,
+          -0.0050000000000000044,
+          -0.42
+         ],
+         "text": "NMDA receptor (was blocked)",
+         "layer": "alzheimers"
+        }
+       ],
+       "sources": [
+        {
+         "cite": "Nowak et al., Nature, 1984"
+        }
+       ],
+       "prev": "synapse/depol",
+       "next": "synapse/nmda-ca",
+       "models": [],
+       "status": "draft",
+       "sourceIds": [
+        "nowak-1984"
+       ]
+      },
+      {
+       "id": "nmda-ca",
+       "t0": 7.6,
+       "t1": 8.6,
+       "title": "Calcium enters the dendritic spine",
+       "text": "The NMDA receptor opens only when both things happen: glutamate bound and the dendritic spine depolarised. That makes it a detector for the two cells being active together.",
+       "ad": "Less calcium enters.",
+       "highlight": [
+        "nmda",
+        "caSp"
+       ],
+       "focusOn": [
+        "nmda"
+       ],
+       "labels": [
+        {
+         "part": "nmda",
+         "text": "NMDA receptor (open)"
+        },
+        {
+         "part": "caSp",
+         "text": "Ca²⁺ (gold) entering the dendritic spine ↓",
+         "side": 1,
+         "up": 1
+        }
+       ],
+       "sources": [
+        {
+         "cite": "Nowak et al., Nature, 1984"
+        }
+       ],
+       "prev": "synapse/mg-out",
+       "next": "synapse/camkii",
+       "models": [],
+       "status": "draft",
+       "sourceIds": [
+        "nowak-1984"
+       ]
+      },
+      {
+       "id": "camkii",
+       "t0": 8.6,
+       "t1": 9.4,
+       "title": "CaMKII switches on",
+       "text": "Calcium (with the protein calmodulin) switches on CaMKII, a ring of 12 enzyme units. Once on, it can keep itself on after the calcium has gone.",
+       "ad": "CaMKII stays inactive (a simplification; uncertain).",
+       "highlight": [
+        "camkii",
+        "caSp"
+       ],
+       "focusOn": [
+        {
+         "at": [
+          -0.05,
+          -0.665,
+          -0.2
+         ],
+         "r": 0.28
+        }
+       ],
+       "labels": [
+        {
+         "part": "camkii",
+         "text": "CaMKII: grey when off,\ngreen when switched on"
+        },
+        {
+         "part": "caSp",
+         "text": "Ca²⁺ inside the dendritic spine",
+         "side": 1,
+         "up": -1
+        }
+       ],
+       "sources": [
+        {
+         "cite": "Lisman, Schulman & Cline, Nature Reviews Neuroscience, 2002"
+        }
+       ],
+       "prev": "synapse/nmda-ca",
+       "next": "synapse/insert",
+       "models": [],
+       "status": "draft",
+       "sourceIds": [
+        "lisman-2002"
+       ]
+      },
+      {
+       "id": "insert",
+       "t0": 9.4,
+       "t1": 10.5,
+       "title": "New AMPA receptors are added",
+       "text": "Active CaMKII triggers the endosome to deliver spare receptors into the membrane, so the next signal will be stronger (long-term potentiation, LTP). Real added receptors stay; the loop removes them so it can replay.",
+       "ad": "No receptors are added, so there is no strengthening.",
+       "highlight": [
+        "endo",
+        "ampaNew"
+       ],
+       "focusOn": [
+        {
+         "at": [
+          0.05,
+          -0.415,
+          -0.2
+         ],
+         "r": 0.3
+        }
+       ],
+       "labels": [
+        {
+         "part": "endo",
+         "text": "recycling endosome:\na store of spare receptors"
+        },
+        {
+         "part": "ampaNew",
+         "text": "new AMPA receptor delivered ↑",
+         "side": 1,
+         "up": 1,
+         "layer": "healthy"
+        }
+       ],
+       "sources": [
+        {
+         "cite": "Malenka & Bear, Neuron, 2004",
+         "note": "LTP and LTD: an embarrassment of riches"
+        }
+       ],
+       "prev": "synapse/camkii",
+       "next": "synapse/uptake",
+       "models": [],
+       "status": "draft",
+       "sourceIds": [
+        "malenka-bear-2004"
+       ]
+      },
+      {
+       "id": "uptake",
+       "t0": 10.5,
+       "t1": 11.3,
+       "title": "The astrocyte clears glutamate",
+       "text": "Ending the signal matters: left alone, glutamate would keep the receptors firing and spill over to neighbouring synapses. Transporters on the astrocyte pull it in.",
+       "ad": "Amyloid-β is thought to slow glutamate uptake (uncertain; drawn the same here).",
+       "highlight": [
+        "eaat",
+        "astro",
+        "glu"
+       ],
+       "focusOn": [
+        {
+         "at": [
+          1.7,
+          0,
+          0
+         ],
+         "r": 0.6
+        }
+       ],
+       "labels": [
+        {
+         "part": "eaat",
+         "text": "EAAT transporter:\npulls glutamate (green) in"
+        },
+        {
+         "part": "astro",
+         "text": "astrocyte process",
+         "side": 1,
+         "up": 1
+        }
+       ],
+       "sources": [
+        {
+         "cite": "Danbolt, Progress in Neurobiology, 2001"
+        }
+       ],
+       "prev": "synapse/insert",
+       "next": "synapse/recycle",
+       "models": [],
+       "status": "draft",
+       "sourceIds": [
+        "danbolt-2001"
+       ]
+      },
+      {
+       "id": "recycle",
+       "t0": 11.3,
+       "t1": 12,
+       "title": "The vesicle is recycled",
+       "text": "The empty vesicle is pinched back off the membrane (endocytosis) and refilled with glutamate by pumps, ready for another signal.",
+       "ad": "Drawn the same.",
+       "highlight": [
+        "vesicles",
+        "gluVes"
+       ],
+       "focusOn": [
+        {
+         "at": [
+          0.1635989546775818,
+          1.6610389947891235,
+          -0.9232431054115295
+         ],
+         "r": 0.14
+        }
+       ],
+       "labels": [
+        {
+         "part": "vesicles",
+         "text": "vesicle pulled back into the bouton ↑,\nthen refilled with glutamate (green dots)"
+        }
+       ],
+       "prev": "synapse/uptake",
+       "next": null,
+       "models": [],
+       "status": "draft",
+       "sourceIds": []
+      }
+     ]
+    }
+   }
+  },
   "transport": {
    "dir": "transport.40f130c70e",
    "hash": "40f130c70e",

@@ -1,17 +1,17 @@
 // The synapse's protein sets choose their level of detail per instance by the pixel rule (plans/complete-detail/3b-synapse-lod.md).
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
-import * as kit from '../kit/index.js';
-import { createRng } from '../rng.js';
-import * as registry from '../registry.js';
-import { detail, evaluate } from '../engine/detail.js';
-import { switchDistance, ERROR_PX } from '../kit/lod.js';
-import { FOV } from '../transition.js';
-import './synapse.js';
+import * as registry from '../../registry.js';
+import { detail, evaluate } from '../../engine/detail.js';
+import { switchDistance, ERROR_PX } from '../../kit/lod.js';
+import { FOV } from '../../transition.js';
+import { loadLevelsForNode } from '../node.js';
+import './register.js';
 
+await loadLevelsForNode();
 const CTX = { fov: FOV, viewPx: 820 };
 const place = registry.get('synapse');
-const build = () => place.build({ THREE, rng: createRng(place.id), kit, layer: null });
+const build = () => place.build({ layer: null });
 const drawn = (mesh, i) => mesh.userData.lodIds.subarray(0, mesh.count).includes(i);   // instance i is in this mesh's packed front (the mesh draws it)
 
 describe('synapse protein detail is chosen per instance', () => {

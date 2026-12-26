@@ -4,7 +4,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as registry from '../src/lib/explorer/registry.js';
 import '../src/lib/explorer/places/index.js';
-import { stalePlaces, affects, depsOf, ALL_PLACES, PACKAGED, SHOOT_VERSION } from './baseline-lib.mjs';
+import { stalePlaces, affects, depsOf, placeDeps, ALL_PLACES, PACKAGED, SHOOT_VERSION } from './baseline-lib.mjs';
 import { scanTree, specifiers, resolveSpec, buildGraph, closure } from './import-graph.mjs';
 
 const EX = 'frontend/src/lib/explorer/';
@@ -54,7 +54,10 @@ describe('baseline staleness', () => {
     expect(run([EX + 'levels/dna/bake.js'])).toEqual({});
   });
   it('a place file change makes that place stale and no other (what imports it follows)', () => {
-    expect(Object.keys(run([EX + 'places/synapse.js'])).sort()).toEqual(['synapse']);   // the packaged levels beside it import only their anchors, in their bakes
+    // a made-up place built from one file in places/, as the levels not yet packaged are
+    const fake = placeDeps(buildGraph(new Map([['lib/explorer/places/madeUp.js', "import './madeUpPart.js';"], ['lib/explorer/places/madeUpPart.js', ''], ['lib/explorer/levels/brain/runtime.js', '']])), { madeUp: ['places/madeUp.js'] }, ['brain']);
+    for (const f of ['places/madeUp.js', 'places/madeUpPart.js']) expect(affects(EX + f, fake), f).toEqual(['madeUp']);
+    expect(Object.keys(run([EX + 'levels/synapse/runtime.js']))).toEqual(['synapse']);
     expect(Object.keys(run([EX + 'levels/brain/runtime.js']))).toEqual(['brain']);
   });
   it('kit/instancedLod.js stales exactly the places that import it, through what they import', () => {

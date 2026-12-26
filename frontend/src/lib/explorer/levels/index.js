@@ -10,8 +10,8 @@ import LEVELS from './levels.json';
 const LATE = ['neurons', 'neuron'];   // in this order
 const rank = id => (id === 'brain' ? -1 : LATE.indexOf(id) + 1);
 // The dendrite, "Inside a neuron", the cell membrane and the AMPA receptor stand among the places built in the page: places/index.js registers
-// them there (levels/dendrite/register.js and levels/neuronCell/register.js for the first two).
-const ELSEWHERE = ['dendrite', 'neuronCell', 'membrane', 'ampa'];
+// them there (levels/dendrite/register.js and levels/neuronCell/register.js for the first two; levels/synapse/register.js).
+const ELSEWHERE = ['dendrite', 'neuronCell', 'synapse', 'membrane', 'ampa'];
 export function registerLevel(id) {
   const e = LEVELS.levels[id];
   register({ ...e.place, id, pkg: { dir: e.dir, hash: e.hash } });
