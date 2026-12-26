@@ -7,7 +7,7 @@ Every one of the 17 levels opens and turns smoothly on an ordinary phone. The ow
 
 ## What is known (read in the code, 24 Dec 2026; no level was timed)
 - **A phone gets a laptop's budget.** `engine/detail.js`: `LAPTOP_BUDGET` is 3,000,000 triangles and 300 draw calls for everyone; the only smaller one (400,000 and 100) is for our software check (`?detail=low`) and is not offered to users.
-- **9 of the 17 levels are built in the browser** when they are opened, on the phone's own processor: `brain`, `neurons`, `neuron`, `dendrite`, `synapse`, `actionPotential`, `membrane`, `ampa`, `neuronCell`. The other 8 come as baked packages (`body`, `hippocampus`, `mitochondrion`, `nucleus`, `chromatin`, `nucleosome`, `dna`, `transport`; `docs/PLACES.md`).
+- **Levels built in the browser** on the phone's own processor (26 December): `dendrite`, `synapse`, `actionPotential`, `membrane`, `ampa`, `neuronCell`; `perf-7` and `perf-8` make the last three ready files. The other 11 already come as baked packages (`docs/PLACES.md`).
 - **The one thing that adapts** is the sharpness of the picture (`engine.js`, `tuneQuality`: from 2 down to 0.75 pixels per point when frames are slow). It does not cut triangles, draw calls or shader work.
 - The body's skin shader got 10 to 25 % slower in software rendering with 6s50 (`docs/LOOSE-ENDS.md`).
 
@@ -17,8 +17,98 @@ Every one of the 17 levels opens and turns smoothly on an ordinary phone. The ow
 3. **The worst levels, one step each, worst first**: baked packages instead of building in the browser (all nine: [instant-levels.md](instant-levels.md)), building in a worker, fewer draw calls, cheaper shaders, less memory.
 4. **A limit per level** in the full check, so that a later step cannot make one slow again.
 
-## Targets (first guess, to be set by step 1)
-On a mid-range phone: a level opens in under 4 s, turns at 30 frames a second or more, no block over 0.5 s after it has opened, no crash or lost picture when walking through all levels.
+## Step 1 (measured), 26 December 2026
+All 17 levels, `scripts/perf-levels.mjs` on a production build of `main` of 26 December, at the phone setting (412x915 at 2 pixels a point, processor 4 times slower, 9 Mbit/s, cache off), one level a fresh headless Chrome on a 4-core cloud machine holding the heavy-job lock (load 0.7 to 2.4). Rows marked * were measured before `perf-7` / `perf-8`, which change them. Per level: a run with the drawing (software) and one with the draw calls emptied ("nothing drawn": what the processor and network cost alone), both with the motion paused (`?still`); a `--drag` run (motion on, nothing drawn, one finger dragged left and right for 5 s); one `--walk` through all levels in one page. Full data and pictures of each level: `.claude/worktrees/checks/perf-levels/` on the machine that ran it (not committed).
+
+**The order** is a judgement from two things: 1 and 2 are over the targets in use, with nothing drawn; 3 to 5 cost the most to draw (software frame time, which only ranks).
+
+| # | Level | Open, s: drawn / nothing drawn | Longest block after first frame, s (nothing drawn) | Downloaded MB, own | Triangles k: default / tour | Draw calls: default / tour | GPU MB: geometry + textures + targets | JS arrays MB |
+|---|---|---|---|---|---|---|---|---|
+| 1 | nucleosome | 23.2 / 8.7 | 1.0 | 1.5 | 2226 / 3191 | 19 / 26 | 107 + 0.1 + 101 | 139 |
+| 2 | neuronCell * | 27.4 / 7.5 | 0.1 | 0.7 | 1602 / 1760 | 52 / 43 | 18 + 0.1 + 101 | 61 |
+| 3 | nucleus | 28.7 / 3.7 | 0.3 | 1.5 | 242 / 352 | 15 / 17 | 1.7 + 5.4 + 101 | 16 |
+| 4 | mitochondrion | 13.8 / 3.8 | 0.4 | 1.5 | 771 / 3280 | 17 / 17 | 4.9 + 0.0 + 16 | 12 |
+| 5 | actionPotential | 22.4 / 2.9 | 0.0 | 0.6 | 590 / 670 | 25 / 18 | 1.1 + 0.0 + 16 | 5.1 |
+| 6 | chromatin | 13.8 / 3.3 | 0.8 | 1.2 | 493 / 762 | 116 / 66 | 2.2 + 0.1 + 101 | 145 |
+| 7 | hippocampus | 13.9 / 5.6 | 0.1 | 2.9 | 228 / 167 | 42 / 38 | 7.7 + 14 + 101 | 28 |
+| 8 | transport | 12.8 / 3.1 | 0.3 | 1.1 | 686 / 678 | 19 / 17 | 0.8 + 0.0 + 16 | 6.5 |
+| 9 | synapse | 10.1 / 3.5 | 0.0 | 0.6 | 248 / 423 | 44 / 41 | 4.3 + 0.1 + 16 | 8.7 |
+| 10 | membrane * | 10.2 / 2.6 | 0.0 | 0.6 | 416 / 416 | 20 / 20 | 2.1 + 0.0 + 16 | 5.1 |
+| 11 | brain | 12.9 / 3.7 | 0.2 | 1.7 | 247 / - | 13 / - | 4.8 + 14 + 101 | 29 |
+| 12 | dna | 3.8 / 2.8 | 0.8 | 0.7 | 290 / 298 | 18 / 21 | 0.9 + 0.1 + 101 | 133 |
+| 13 | ampa * | 4.7 / 2.5 | 0.0 | 0.6 | 159 / 159 | 33 / 32 | 0.6 + 0.0 + 16 | 3.1 |
+| 14 | body | 4.8 / 3.2 | 0.1 | 1.1 | 157 / - | 31 / - | 1.7 + 0.1 + 101 | 9.5 |
+| 15 | neuron | 4.7 / 3.8 | 0.4 | 1.8 | 162 / 134 | 16 / 13 | 8.6 + 0.1 + 101 | 18 |
+| 16 | neurons | 3.9 / 3.0 | 0.2 | 0.9 | 43 / - | 16 / - | 0.7 + 14 + 101 | 34 |
+| 17 | dendrite | 3.0 / 2.2 | 0.1 | 0.6 | 54 / - | 7 / - | 0.6 + 0.1 + 101 | 16 |
+
+| # | Level | Drawn frame, ms, default view (at 0.75 px a point) | Drawn frame, ms, nearest tour view | Turn by setCamera, nothing drawn, ms | Finger drag, nothing drawn, ms: middle / 9 in 10 / longest | Untouched 6 s: long tasks (longest ms) | Tab process, peak MB |
+|---|---|---|---|---|---|---|---|
+| 1 | nucleosome | 2871 (1635) | 2749 | 276 | 33 / 267 / 433 | 4 (206) | 440 |
+| 2 | neuronCell * | 581 (311) | 578 | 84 | 17 / 67 / 67 | 4 (67) | 416 |
+| 3 | nucleus | 667 (212) | 950 | 26 | 17 / 17 / 33 | 0 | 314 |
+| 4 | mitochondrion | 276 (130) | 749 | 16 | 17 / 17 / 17 | 0 | 294 |
+| 5 | actionPotential | 627 (152) | 791 | 17 | 17 / 17 / 17 | 0 | 209 |
+| 6 | chromatin | 336 (131) | 374 | 19 | 17 / 17 / 17 | 0 | 379 |
+| 7 | hippocampus | 242 (117) | 203 | 17 | 17 / 17 / 17 | 0 | 297 |
+| 8 | transport | 298 (118) | 326 | 16 | 17 / 17 / 17 | 0 | 283 |
+| 9 | synapse | 251 (95) | 229 | 16 | 17 / 17 / 17 | 0 | 221 |
+| 10 | membrane * | 258 (105) | 284 | 15 | 17 / 17 / 17 | 0 | 206 |
+| 11 | brain | 221 (90) | - | 17 | 17 / 17 / 17 | 0 | 302 |
+| 12 | dna | 192 (78) | 126 | 16 | 17 / 17 / 17 | 0 | 329 |
+| 13 | ampa * | 164 (61) | 377 | 17 | 17 / 17 / 17 | 0 | 200 |
+| 14 | body | 166 (59) | - | 17 | 17 / 17 / 17 | 0 | 226 |
+| 15 | neuron | 142 (63) | 141 | 18 | 17 / 17 / 33 | 0 | 308 |
+| 16 | neurons | 98 (34) | - | 16 | 17 / 17 / 17 | 0 | 308 |
+| 17 | dendrite | 94 (32) | - | 16 | 17 / 17 / 17 | 0 | 233 |
+
+How to read it. "Drawn" times are the software renderer's: a phone's graphics chip is many times faster, so they only put levels in order, and the drawn "open" time is mostly the frames the engine goes on drawing for seconds after a level opens (why it draws that many was not found). A turn by `setCamera` makes the camera's probe run on every frame; a finger drag runs it at most every 100 ms, so the drag column is what a visitor gets. "GPU MB" is counted at the WebGL calls and leaves out the canvas's own buffers. 101 MB of targets = one full-size cross-fade target (80 MB), made ahead of time when a neighbour is a ready file, plus the environment map and smaller buffers. "JS arrays" of `dna` and `chromatin` are mostly `nucleosome`, built ahead as their neighbour. "Downloaded, own" leaves out the neighbours' packages, which are fetched ahead (`brain` 4.2 MB in all, `neurons` 4.2, `neuronCell` 4.0, `hippocampus` 3.9).
+
+**Measured twice** (`body`, `synapse`, `neuronCell`, `nucleosome`; first / second): drawn open 4.8/4.6, 10.1/9.9, 27.4/26.6, 23.2/23.2 s; nothing-drawn open 3.2/3.1, 3.5/3.5, 7.5/7.2, 8.7/9.3 s; drawn frame 167/172, 251/243, 581/576, 2871/2828 ms; nothing-drawn turn 17/17, 16/17, 84/80, 276/289 ms; triangles the same. So within 7 %.
+
+**The worst five, one line of cause each**
+1. `nucleosome` (likely unusable): the camera's probe tests every one of its hundreds of thousands of spheres (68 % of a turning frame's script; `kit/impostor.js` `raycast`), so under a dragged finger 1 frame in 10 takes 0.27 s or more, and it hitches for 0.2 s every 1.5 s even untouched; on top, 2.2 to 3.2 M triangles, 107 MB of geometry and, in the frame, 20 % building linker atoms in the page (`levels/nucleosome/runtime.js` `view`). Opening takes 8.7 s of processor and network; of its first block (1.2 s) over half is making the spheres (`createImpostorSpheres`, colours converted atom by atom).
+2. `neuronCell` (likely unusable at opening): built in the page, one block of 4.6 s (the cell's shapes, `kit/sdf.js` and `kit/cell/`); the probe is 74 % of a turning frame; 1.6 M triangles. `perf-8` should remove the block; the probe stays.
+3. `nucleus`: 242,000 triangles and 15 draw calls, yet 0.7 to 0.95 s a drawn frame, a third of that at 0.75 pixels a point: the cost is pixels (large surfaces over the whole screen). Which material was not found.
+4. `mitochondrion`: 3.3 M triangles at its closest tour view ("ATP synthase turns and makes ATP"), over the laptop's 3 M budget; 0.75 s a drawn frame there, 0.28 s at the default view.
+5. `actionPotential`: 0.63 to 0.79 s a drawn frame, a quarter of that at 0.75 pixels a point: pixels again; which material was not found.
+
+Next after these: `chromatin` (116 draw calls, the most of any level).
+
+**Walking through all levels in one page** (down and up, 32 moves, nothing drawn): no move hung and no context was lost (with nothing drawn that says little about a phone). Memory does not come back: from the body at the start to the body at the end, typed arrays 10 to 237 MB, counted GPU memory 103 to 204 MB (a second cross-fade target), the tab's process 207 to 540 MB (583 at most). Heap snapshots after `nucleosome` and back to the body (142 MB of arrays held, 9 at the start) show two holders:
+- `engine/overlay.js` `updateLabels`: each "zoom into" button's click listener keeps the first marker it was made for, and so that marker's whole scene. The first scene built of every level that showed such a button stays in memory for the session.
+- `levels/nucleosome/runtime.js`: `detail.addProbe('nucleosome', ...)` is never removed (`engine/detail.js` has no way to).
+
+With both taken out of the built file (a test only, not a change) the arrays are 10 MB again after the same trip; with only one of them out they stay at about 142 MB.
+
+**What this setting cannot say**: how fast a phone's graphics chip draws (frame times with drawing), whether a phone kills the tab for memory, heat and battery, and how the picture feels under a finger. A 4 times slower processor is a stand-in, not a phone.
+
+## Owner: what to try on a real phone
+1. Open https://science-atlas-32.web.app/#nucleosome and count the seconds until it follows your finger. Good: under 5. Bad: over 10, a blank view, or the page reloads by itself.
+2. There, drag one finger slowly for 5 seconds, wait, drag again. Good: the picture follows. Bad: it jumps in steps or catches every second or two.
+3. The same (time to open, then drag) on https://science-atlas-32.web.app/#neuronCell
+4. Drag, then pinch closer, on https://science-atlas-32.web.app/#nucleus and on https://science-atlas-32.web.app/#actionPotential . Good: smooth. Bad: a few pictures a second.
+5. On https://science-atlas-32.web.app/#mitochondrion tap "Take the tour" and then the next-step button twice. Good: the motion is smooth. Bad: it stutters.
+6. From https://science-atlas-32.web.app/#body go all the way down with the buttons on the picture ("Brain", "Hippocampus" and so on to "DNA") and back up with the arrow. Bad: it gets slower as you go, goes blank, or reloads (say at which level).
+7. Send back: your phone's model, and for each line "good", "slow" or "broke".
+
+## Targets (set by step 1)
+On a mid-range phone, and in the cloud setting of `scripts/perf-levels.mjs` where it can say so:
+
+| Target | How it is checked | Now |
+|---|---|---|
+| A level opens in under 4 s | "nothing drawn" open time (processor and network only; the graphics part needs a real phone) | 14 of 17 meet it; `nucleosome` 8.7 to 9.3 s, `neuronCell` 7.2 to 7.5 s, `hippocampus` 5.6 s |
+| It follows a finger: 9 frames in 10 under 33 ms of script | `--drag` | `nucleosome` 267 ms, `neuronCell` 67 ms; the other 15 meet it |
+| Nothing hitches while it is not touched: no long task in 6 s | `--drag` | `nucleosome` (206 ms) and `neuronCell` (67 ms) fail |
+| No block over 0.5 s after it has opened | "nothing drawn" run | `nucleosome` 1.0 s, `chromatin` and `dna` 0.8 s (a neighbour being built in an idle moment) |
+| Memory comes back: after walking all levels and back to the body, typed arrays under 50 MB | `--walk` | 237 MB (10 MB at the start) |
+| 30 frames a second, with the drawing | **cannot be set from here** (no graphics chip): the owner's phone answers first, then a triangle and shaded-pixel limit can be put on the levels that fail | not known |
+| No crash or lost picture walking through all levels | **real phone only** | not known |
+
+## Steps proposed after step 1 (in this order; plans not written)
+1. **mob-2: the free camera's probe.** `engine/freecam.js` casts five rays against every part of the level to find the nearest surface, at most every 100 ms while the camera moves and every 1.5 s while it rests; on `nucleosome` each ray tests every sphere one by one. Make it cheap (a coarse grid or boxes per mesh, or the place's own `nav.distance`), with the same answer. No picture changes. It is the whole script cost of a drag on the two levels that fail it.
+2. **mob-3: memory comes back.** Two holders, found and confirmed (below), and the cross-fade targets (80 MB each, two kept for the session): free them after a move, and do not make one ahead of time at full size. Small, no picture changes.
+3. **mob-4: the phone budget** (step 2 above), after the owner's checklist. The detail pass measures "pixels" as the view's height times the pixel ratio (`engine.js`, `drawScene`), so a phone at ratio 2 asks for finer forms than a laptop at ratio 1; `mitochondrion` (3.3 M triangles in its tour) and `nucleosome` (3.2 M) are over even the laptop's 3 M budget at their tour views. `nucleus` and `actionPotential` cost the most for their triangles (pixel work): look at them only if the phone says they are slow.
 
 ## Rules
 - The owner's rule of complete detail stands ("All levels should have complete detail", 7 Dec 2026): simpler forms only where the difference cannot be seen on a phone's screen; if that cannot be kept on some level, it is a question for the owner, with pictures.
