@@ -1,12 +1,12 @@
 {
- "format": 1,
+ "format": 2,
  "levels": {
   "actionPotential": {
-   "dir": "actionPotential.a36b259037",
-   "hash": "a36b259037",
+   "dir": "actionPotential.d755958d1c",
+   "hash": "d755958d1c",
    "bytes": {
     "manifest": 21244,
-    "data": 163992
+    "data": 158134
    },
    "place": {
     "id": "actionPotential",
@@ -585,11 +585,11 @@
    }
   },
   "ampa": {
-   "dir": "ampa.dae80aa2c7",
-   "hash": "dae80aa2c7",
+   "dir": "ampa.2fdb2aab21",
+   "hash": "2fdb2aab21",
    "bytes": {
-    "manifest": 27480,
-    "data": 71536
+    "manifest": 27495,
+    "data": 65639
    },
    "place": {
     "id": "ampa",
@@ -1038,11 +1038,11 @@
    }
   },
   "body": {
-   "dir": "body.ebd7101950",
-   "hash": "ebd7101950",
+   "dir": "body.7991c67ed6",
+   "hash": "7991c67ed6",
    "bytes": {
-    "manifest": 17878,
-    "data": 377731
+    "manifest": 17888,
+    "data": 340341
    },
    "place": {
     "id": "body",
@@ -1078,11 +1078,11 @@
    }
   },
   "brain": {
-   "dir": "brain.b5204b22b1",
-   "hash": "b5204b22b1",
+   "dir": "brain.d670319bb9",
+   "hash": "d670319bb9",
    "bytes": {
-    "manifest": 10883,
-    "data": 874579
+    "manifest": 10888,
+    "data": 797988
    },
    "place": {
     "id": "brain",
@@ -1195,11 +1195,11 @@
    }
   },
   "chromatin": {
-   "dir": "chromatin.a98a55e0c0",
-   "hash": "a98a55e0c0",
+   "dir": "chromatin.7fb05856c1",
+   "hash": "7fb05856c1",
    "bytes": {
     "manifest": 21730,
-    "data": 549095
+    "data": 543675
    },
    "place": {
     "id": "chromatin",
@@ -1648,11 +1648,11 @@
    }
   },
   "dendrite": {
-   "dir": "dendrite.99e3d18a45",
-   "hash": "99e3d18a45",
+   "dir": "dendrite.232b3fd1ab",
+   "hash": "232b3fd1ab",
    "bytes": {
-    "manifest": 6608,
-    "data": 43071
+    "manifest": 6613,
+    "data": 32762
    },
    "place": {
     "id": "dendrite",
@@ -1748,8 +1748,8 @@
    }
   },
   "dna": {
-   "dir": "dna.2a02a6a038",
-   "hash": "2a02a6a038",
+   "dir": "dna.4f453fa410",
+   "hash": "4f453fa410",
    "bytes": {
     "manifest": 10260,
     "data": 79473
@@ -2162,11 +2162,11 @@
    }
   },
   "hippocampus": {
-   "dir": "hippocampus.77f65721b0",
-   "hash": "77f65721b0",
+   "dir": "hippocampus.29fe411c0f",
+   "hash": "29fe411c0f",
    "bytes": {
-    "manifest": 43265,
-    "data": 2119293
+    "manifest": 44580,
+    "data": 1026982
    },
    "place": {
     "id": "hippocampus",
@@ -2784,11 +2784,11 @@
    }
   },
   "membrane": {
-   "dir": "membrane.3cf7679e10",
-   "hash": "3cf7679e10",
+   "dir": "membrane.67921a52ce",
+   "hash": "67921a52ce",
    "bytes": {
-    "manifest": 16067,
-    "data": 172027
+    "manifest": 16072,
+    "data": 152780
    },
    "place": {
     "id": "membrane",
@@ -3295,11 +3295,11 @@
    }
   },
   "mitochondrion": {
-   "dir": "mitochondrion.9c1c675b37",
-   "hash": "9c1c675b37",
+   "dir": "mitochondrion.4b017f19f2",
+   "hash": "4b017f19f2",
    "bytes": {
-    "manifest": 30202,
-    "data": 824165
+    "manifest": 30175,
+    "data": 722709
    },
    "place": {
     "id": "mitochondrion",
@@ -3806,11 +3806,11 @@
    }
   },
   "neuron": {
-   "dir": "neuron.3e90caf4cd",
-   "hash": "3e90caf4cd",
+   "dir": "neuron.0a2d31ed98",
+   "hash": "0a2d31ed98",
    "bytes": {
-    "manifest": 22755,
-    "data": 1120087
+    "manifest": 22765,
+    "data": 1056159
    },
    "place": {
     "id": "neuron",
@@ -4380,11 +4380,11 @@
    }
   },
   "neuronCell": {
-   "dir": "neuronCell.f99831c9d9",
-   "hash": "f99831c9d9",
+   "dir": "neuronCell.67ce87978e",
+   "hash": "67ce87978e",
    "bytes": {
-    "manifest": 58226,
-    "data": 2612787
+    "manifest": 58246,
+    "data": 2454472
    },
    "place": {
     "id": "neuronCell",
@@ -4974,11 +4974,11 @@
    }
   },
   "neurons": {
-   "dir": "neurons.8543628814",
-   "hash": "8543628814",
+   "dir": "neurons.f388832ea1",
+   "hash": "f388832ea1",
    "bytes": {
-    "manifest": 7366,
-    "data": 134945
+    "manifest": 7373,
+    "data": 119845
    },
    "place": {
     "id": "neurons",
@@ -5087,11 +5087,11 @@
    }
   },
   "nucleosome": {
-   "dir": "nucleosome.68366549a3",
-   "hash": "68366549a3",
+   "dir": "nucleosome.dd26da15c6",
+   "hash": "dd26da15c6",
    "bytes": {
     "manifest": 24997,
-    "data": 828292
+    "data": 820344
    },
    "place": {
     "id": "nucleosome",
@@ -5499,11 +5499,11 @@
    }
   },
   "nucleus": {
-   "dir": "nucleus.92a918165f",
-   "hash": "92a918165f",
+   "dir": "nucleus.84c937d3f0",
+   "hash": "84c937d3f0",
    "bytes": {
-    "manifest": 29938,
-    "data": 869666
+    "manifest": 29936,
+    "data": 833412
    },
    "place": {
     "id": "nucleus",
@@ -6031,11 +6031,11 @@
    }
   },
   "synapse": {
-   "dir": "synapse.1de72f29bf",
-   "hash": "1de72f29bf",
+   "dir": "synapse.85c5a133d2",
+   "hash": "85c5a133d2",
    "bytes": {
-    "manifest": 59058,
-    "data": 690198
+    "manifest": 59087,
+    "data": 615960
    },
    "place": {
     "id": "synapse",
@@ -6766,11 +6766,11 @@
    }
   },
   "transport": {
-   "dir": "transport.40f130c70e",
-   "hash": "40f130c70e",
+   "dir": "transport.6d09775fa5",
+   "hash": "6d09775fa5",
    "bytes": {
-    "manifest": 21723,
-    "data": 476984
+    "manifest": 21731,
+    "data": 434510
    },
    "place": {
     "id": "transport",

@@ -5,17 +5,23 @@
 //
 // A package is manifest.json (what is in it) and data.bin (deflate of the encoded buffers, each starting on a 4-byte
 // boundary; `offset` and `length` in the manifest count bytes of the inflated stream). Every buffer has a codec:
-//   attr-exp    Float32 attribute, meshopt exponential filter ('Separate': one exponent per value), `bits` mantissa bits
+//   attr-exp    Float32 attribute, meshopt exponential filter: each value is a 24-bit whole number times a power of two, so the
+//               filter's data says how fine it is. Mesh positions are on one grid for the whole mesh (`grid` is its exponent: the
+//               step is 2^grid, chosen in bake.js); uvs and arrays have one exponent per value ('Separate') with `bits` bits
 //   attr-oct    Float32 unit vectors (itemSize 3), octahedral filter, `bits` bits per axis, stored as int16 x 4 (12 bits leave 0.052 degrees, so 13)
 //   attr-color  Float32 colours (itemSize 3 or 4), colour filter, `bits` bits, stored as uint16 x 4; `scale` undoes a divide
 //   index       triangle list, meshopt index codec (lossless; `type` is the original index type)
 //   image       RGBA8 pixels, PNG "Sub" filter per row (lossless)
 //   webp        RGBA8 pixels as a lossy WebP: colour within about 2/255, alpha exact, the colour under alpha 0 kept (opts.webp decodes)
 //   raw         the bytes as they are
+//   tube        no bytes: round open tubes made here from centre lines that are in the package (sweep.js). `from` is the buffer
+//               of the lines, `points` the points of each, `radius`, `sides`, and `part` says which of the three this buffer is
+//               (position, normal or index)
 // Decoding returns every buffer in its original layout and type, each one owning its own ArrayBuffer (so a worker can
 // transfer them without copying).
+import { sweepTubes } from './sweep.js';
 
-export const FORMAT = 1;
+export const FORMAT = 2;
 export const TYPES = { float32: Float32Array, uint16: Uint16Array, uint32: Uint32Array, uint8: Uint8Array };
 export const typeName = arr => (arr instanceof Float32Array ? 'float32' : arr instanceof Uint16Array ? 'uint16' : arr instanceof Uint32Array ? 'uint32' : arr instanceof Uint8Array ? 'uint8' : null);
 
@@ -80,7 +86,9 @@ export async function decodeData(manifest, compressed, opts = {}) {
   if (last && raw.length < last.offset + last.length) throw new Error('data.bin is cut short');
   await decoder.ready;
   const out = {};
+  const made = new Map();   // the tubes of one set of lines: position, normal and index come from one sweep
   for (const b of manifest.buffers) {
+    if (b.codec === 'tube') continue;   // after the lines they are made from
     const src = raw.subarray(b.offset, b.offset + b.length);
     if (b.codec === 'webp') {
       if (!opts.webp) throw new Error(`buffer ${b.name} is a WebP picture and decodeData has no opts.webp`);
@@ -89,7 +97,18 @@ export async function decodeData(manifest, compressed, opts = {}) {
       out[b.name] = new Uint8Array(px);   // owns its own ArrayBuffer
     } else out[b.name] = decodeBuffer(b, src, decoder);
   }
+  for (const b of manifest.buffers) if (b.codec === 'tube') out[b.name] = tubeBuffer(b, out, made);
   return out;
+}
+
+function tubeBuffer(b, out, made) {
+  const line = out[b.from];
+  if (!line) throw new Error(`buffer ${b.name}: there are no centre lines "${b.from}"`);
+  const key = `${b.from} ${b.points} ${b.radius} ${b.sides}`;
+  if (!made.has(key)) made.set(key, sweepTubes(line, b.points, b.radius, b.sides));
+  const a = made.get(key)[b.part];
+  if (!a || typeName(a) !== b.type || a.length !== b.count * b.itemSize) throw new Error(`buffer ${b.name}: the tubes of "${b.from}" do not have this ${b.part}`);
+  return a;
 }
 
 export function decodeBuffer(b, src, decoder) {
