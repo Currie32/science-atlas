@@ -54,9 +54,10 @@ export default function Breadcrumb({ path, onGo, nav, api }) {
     const check = () => { const tops = [...n.children].map(e => e.offsetTop); if (Math.max(...tops) - Math.min(...tops) > 8) setTightFor(here); };
     check();
     const ro = new ResizeObserver(check); ro.observe(n);
-    const unfold = () => setTightFor(null);   // a turned phone has another width: measure again
+    const unfold = () => setTightFor(null);   // a turned phone, or the page's font arriving, changes the widths: measure again
     window.addEventListener('resize', unfold);
-    return () => { ro.disconnect(); window.removeEventListener('resize', unfold); };
+    document.fonts?.addEventListener('loadingdone', unfold);
+    return () => { ro.disconnect(); window.removeEventListener('resize', unfold); document.fonts?.removeEventListener('loadingdone', unfold); };
   });
   return (
     <>

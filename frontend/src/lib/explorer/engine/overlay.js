@@ -49,7 +49,7 @@ export function createOverlay(c) {
     }
     const placed = [];   // marker labels that would overlap are stacked downwards
     // on a phone a button also stays inside the view and keeps clear of the page's boxes, so that it can always be pressed
-    const phone = window.innerWidth <= NARROW_MAX, boxes = phone && inst.markers.length ? uiRects() : [];
+    const phone = typeof window !== 'undefined' && window.innerWidth <= NARROW_MAX, boxes = phone && inst.markers.length ? uiRects() : [];
     for (const [cid, el] of labelEls) {
       const mk = inst.markers.find(m => m.child.id === cid);
       if (!mk || !show || c.approachedId === cid) { el.style.opacity = 0; el.style.pointerEvents = 'none'; el._box = null; continue; }   // the free camera's chip takes over the child it is approaching

@@ -87,4 +87,20 @@ describe('place nav.bounds', () => {
       expect(nb.radius).toBeLessThanOrEqual(defR + 1e-6);
     });
   }
+
+  // step mob-7: on a phone's view (width over height of the 3D stage) the fitted default pose is farther out; the bounds the camera
+  // flies in (NAV.holdPose over nav.bounds) hold it, with room to zoom out, so nothing glides on arrival. On wide screens they are unchanged.
+  it('hold every default pose on a phone, and change nothing on a wide screen', () => {
+    for (const p of registry.all()) {
+      for (const aspect of [412 / 821, 360 / 646, 320 / 520]) {
+        const pose = LB.defaultPose(p, aspect, aspect), b = NAV.holdPose(normalizeBounds(p), pose.pos, pose.target);
+        const out = pose.target.clone().add(pose.pos.clone().sub(pose.target).multiplyScalar(1.02));
+        expect(NAV.overshoot(out, b).length(), `${p.id} at ${aspect.toFixed(2)}`).toBeLessThanOrEqual(1e-6);
+      }
+      for (const aspect of [736 / 772, 1076 / 852, 1.6]) {
+        const pose = LB.defaultPose(p, aspect, aspect), own = normalizeBounds(p);
+        expect(NAV.holdPose(own, pose.pos, pose.target), `${p.id} at ${aspect.toFixed(2)}`).toBe(own);
+      }
+    }
+  });
 });

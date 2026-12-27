@@ -82,7 +82,8 @@ const CSS = `
   .bx-dock{left:8px;right:8px;bottom:calc(${SHEET_H}px + 8px);}
   .bx-dock.sheetopen{bottom:calc(44% + 8px);}
   /* the boxes at the top: one grid, so they never lie on each other whatever their sizes (step mob-7) */
-  .bx-top{display:grid;position:absolute;left:8px;right:8px;top:8px;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"crumbs buttons" "places scale" "bar bar";gap:6px;align-items:start;pointer-events:none;}
+  /* three columns, so that the scale bar's width (it changes as you zoom) never narrows the breadcrumb */
+  .bx-top{display:grid;position:absolute;left:8px;right:8px;top:8px;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"crumbs crumbs buttons" "places scale scale" "bar bar bar";gap:6px;align-items:start;pointer-events:none;}
   .bx-top > *{pointer-events:auto;}
   .bx-top > .bx-crumbs{position:relative;left:auto;top:auto;max-width:none;grid-area:crumbs;justify-self:start;font-size:0.78rem;padding:0.3rem 0.5rem;}
   .bx-top > .bx-navbtns{position:relative;top:auto;right:auto;grid-area:buttons;justify-self:end;}

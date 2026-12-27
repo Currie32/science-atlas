@@ -116,7 +116,9 @@ async function checkTour(id, where, key, size) {
 // "Up to ..." shows when the camera is held at the zoom-out edge: put it far out along the view and let the bounds bring it back
 async function checkEdge(id, where, size) {
   await sleep(500);
-  await ev(`(() => { const E = window.__explorer, p = E.cameraPose(); E.setCamera(p.pos.map((v, i) => p.target[i] + 4 * (v - p.target[i])), p.target); })()`);
+  // (from the default pose: four times as far as that is past every level's edge)
+  await ev(`(async () => { const E = window.__explorer, reg = await import('/src/lib/explorer/registry.js'), LB = await import('/src/lib/explorer/labels.js'), v = E.info().view;
+    const d = LB.defaultPose(reg.get(E.getState().placeId), v[0] / v[1], v[0] / v[1]), t = d.target.toArray(); E.setCamera(d.pos.toArray().map((x, i) => t[i] + 4 * (x - t[i])), t); })()`);
   let up = false;
   for (let k = 0; k < 60 && !up; k++) { await sleep(400); up = await ev(`document.querySelector('[data-bx="edge-up"]')?.style.opacity === '1'`); }
   if (!up) return [`${where}: "Up to ..." does not show at the zoom-out edge`];
