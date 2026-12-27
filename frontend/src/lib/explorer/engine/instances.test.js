@@ -235,4 +235,20 @@ describe('warmUp', () => {
     c.disposeTransitions();
     expect(freed).toBe(1);
   });
+  it('gives up after 4 s when the driver never reports, so what waits on it goes on', async () => {
+    vi.useFakeTimers();
+    const renderer = { getRenderTarget: () => null, setRenderTarget() {}, compileAsync: () => new Promise(() => {}) };
+    const c = { renderer, camera: {}, warmTarget: () => null, invalidate() {} };
+    createInstances(c);
+    const inst = { scene: {} };
+    c.warmUp(inst);
+    let went = false;
+    inst.warm.then(() => { went = true; });
+    await vi.advanceTimersByTimeAsync(3999);
+    expect(went).toBe(false);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(went).toBe(true);
+    expect(inst.ready).toBe(true);
+    vi.useRealTimers();
+  });
 });

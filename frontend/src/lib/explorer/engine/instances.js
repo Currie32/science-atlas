@@ -189,9 +189,12 @@ export function createInstances(c) {
     renderer.setRenderTarget(c.warmTarget()); const a = renderer.compileAsync(inst.scene, camera);
     renderer.setRenderTarget(null); const b = renderer.compileAsync(inst.scene, camera);
     renderer.setRenderTarget(prev);
-    const done = () => { inst.ready = true; c.invalidate(); };
-    inst.warm = Promise.all([a, b]).then(done, done);
-    setTimeout(done, 4000);   // never wait longer than this, even if a driver never reports the shaders ready
+    // (never wait longer than 4 s, even if a driver never reports the shaders ready: what waits on inst.warm goes on too)
+    inst.warm = new Promise(resolve => {
+      const done = () => { inst.ready = true; c.invalidate(); resolve(); };
+      Promise.all([a, b]).then(done, done);
+      setTimeout(done, 4000);
+    });
   }
 
   Object.assign(c, { inheritLook, getInstance, disposeInstance, prune, whenReady, prefetch, warmUp, snapArrival });
