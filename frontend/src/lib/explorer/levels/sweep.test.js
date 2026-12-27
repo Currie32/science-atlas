@@ -58,6 +58,14 @@ describe('swept tubes', () => {
     for (const a of [pos, n, got[rec.index]]) expect(a.byteLength).toBe(a.buffer.byteLength);   // a worker can transfer it
   });
 
+  it('give each buffer its own memory, also when two meshes are swept from the same lines', async () => {
+    const tube = { line: 'lines', points: 30, radius: RADIUS, sides: SIDES };
+    const enc = await encodePackage({ id: 'test', arrays: [{ name: 'lines', data: line, itemSize: 3 }], meshes: [{ name: 'a', tube }, { name: 'b', tube }] });
+    const got = await decodeData(enc.manifest, enc.data, { inflate: b => new Uint8Array(inflateRawSync(b)), decoder: MeshoptDecoder });
+    expect(got['a.position']).toEqual(got['b.position']);
+    expect(new Set(Object.values(got).map(a => a.buffer)).size).toBe(Object.keys(got).length);
+  });
+
   it('refuses lines that do not divide into tubes, and a package whose tubes name a missing array', async () => {
     expect(() => sweepTubes(new Float32Array(10), 30, 1, 4)).toThrow(/not lines of 30 points/);
     await expect(encodePackage({ id: 'test', meshes: [{ name: 'm', tube: { line: 'nope', points: 3, radius: 1, sides: 4 } }] })).rejects.toThrow(/no array "nope"/);

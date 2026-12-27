@@ -86,7 +86,7 @@ export async function decodeData(manifest, compressed, opts = {}) {
   if (last && raw.length < last.offset + last.length) throw new Error('data.bin is cut short');
   await decoder.ready;
   const out = {};
-  const made = new Map();   // the tubes of one set of lines: position, normal and index come from one sweep
+  const made = new Map(), given = new Set();   // the tubes of one set of lines: position, normal and index come from one sweep
   for (const b of manifest.buffers) {
     if (b.codec === 'tube') continue;   // after the lines they are made from
     const src = raw.subarray(b.offset, b.offset + b.length);
@@ -97,7 +97,11 @@ export async function decodeData(manifest, compressed, opts = {}) {
       out[b.name] = new Uint8Array(px);   // owns its own ArrayBuffer
     } else out[b.name] = decodeBuffer(b, src, decoder);
   }
-  for (const b of manifest.buffers) if (b.codec === 'tube') out[b.name] = tubeBuffer(b, out, made);
+  for (const b of manifest.buffers) if (b.codec === 'tube') {
+    const a = tubeBuffer(b, out, made);
+    out[b.name] = given.has(a) ? a.slice() : a;   // two meshes on the same lines: each buffer still owns its own ArrayBuffer
+    given.add(a);
+  }
   return out;
 }
 
