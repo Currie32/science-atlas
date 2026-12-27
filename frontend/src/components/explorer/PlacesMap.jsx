@@ -21,7 +21,7 @@ export default function PlacesMap({ places, placeId, onGo }) {
   const go = id => { setOpen(false); onGo(id); };
 
   return (
-    <div ref={box} className="bx-places" style={{ position: 'absolute', left: 12, top: 52, zIndex: open ? 5 : 3, maxWidth: 'calc(100% - 24px)' }}>
+    <div ref={box} className="bx-places" style={{ zIndex: open ? 5 : 3 }}>
       <button type="button" className="bx-card" aria-expanded={open} aria-controls="bx-places-panel" onClick={() => setOpen(v => !v)}
         style={{ cursor: 'pointer', padding: '0.25rem 0.7rem', font: '600 0.8rem var(--font-body)', color: 'var(--color-accent)' }}>
         All places {open ? '▴' : '▾'}

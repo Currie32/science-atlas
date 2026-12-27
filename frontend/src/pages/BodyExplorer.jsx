@@ -3,7 +3,7 @@ import { createEngine, START_PLACE } from '../lib/explorer/engine';
 import * as registry from '../lib/explorer/registry';
 import { loadLevel, isReady } from '../lib/explorer/levels/loader';
 import { hideFirstPicture } from '../lib/explorer/firstPicture';
-import { HEADER_H, ROOT_MIN_H, NARROW_MAX, PANEL_SPACE, STAGE_BG } from '../lib/explorer/pageLayout';
+import { HEADER_H, ROOT_MIN_H, NARROW_MAX, SHEET_H, PANEL_SPACE, STAGE_BG } from '../lib/explorer/pageLayout';
 import Breadcrumb from '../components/explorer/Breadcrumb';
 import PlacesMap from '../components/explorer/PlacesMap';
 import ScaleBar from '../components/explorer/ScaleBar';
@@ -34,6 +34,9 @@ const CSS = `
 .bx-link:hover{text-decoration:underline;}
 .bx-scale{position:absolute;left:12px;bottom:12px;padding:0.35rem 0.6rem;z-index:3;text-align:center;}
 .bx-scale.up{bottom:calc(var(--dock,0px) + 8px);}
+.bx-top{display:contents;}   /* on a phone a grid that places the boxes at the top of the view (below) */
+.bx-places{position:absolute;left:12px;top:52px;max-width:calc(100% - 24px);}
+.bx-sidechip{position:absolute;top:56px;transform:translateX(-50%);padding:2px 10px;font-size:0.78rem;font-weight:600;z-index:2;}
 .bx-caption{padding:0.55rem 0.8rem;font-size:0.92rem;line-height:1.45;min-height:8.2em;box-sizing:border-box;}   /* steady height: the 3D view above does not jump between steps */
 .bx-caption b{color:var(--color-accent);margin-right:0.35rem;}
 .bx-about summary{cursor:pointer;font:600 0.82rem var(--font-body);color:var(--color-text-muted);}
@@ -74,22 +77,34 @@ const CSS = `
 }
 @media (max-width:${NARROW_MAX}px){
   .bx-root{height:calc(100dvh - ${HEADER_H}px);}
-  .bx-stage{right:0;bottom:0;}
-  .bx-dock{left:8px;right:8px;bottom:calc(46px + 8px);}
+  /* the view ends above the closed sheet, and in a tour above the timeline: its middle is the middle of what can be seen */
+  .bx-stage{right:0;bottom:calc(${SHEET_H}px + var(--dock,0px));}
+  .bx-dock{left:8px;right:8px;bottom:calc(${SHEET_H}px + 8px);}
   .bx-dock.sheetopen{bottom:calc(44% + 8px);}
-  .bx-crumbs{max-width:calc(100% - 96px);font-size:0.78rem;padding:0.3rem 0.5rem;}
-  .bx-layers{left:12px;right:12px;transform:none;justify-content:center;flex-wrap:wrap;top:84px;}
+  /* the boxes at the top: one grid, so they never lie on each other whatever their sizes (step mob-7) */
+  .bx-top{display:grid;position:absolute;left:8px;right:8px;top:8px;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"crumbs buttons" "places scale" "bar bar";gap:6px;align-items:start;pointer-events:none;}
+  .bx-top > *{pointer-events:auto;}
+  .bx-top > .bx-crumbs{position:relative;left:auto;top:auto;max-width:none;grid-area:crumbs;justify-self:start;font-size:0.78rem;padding:0.3rem 0.5rem;}
+  .bx-top > .bx-navbtns{position:relative;top:auto;right:auto;grid-area:buttons;justify-self:end;}
+  .bx-top > .bx-places{position:relative;left:auto;top:auto;max-width:none;grid-area:places;justify-self:start;}
+  .bx-places > section{position:absolute;left:0;top:100%;}
+  .bx-top > .bx-scale{position:relative;left:auto;right:auto;top:auto;bottom:auto;grid-area:scale;justify-self:end;}
+  .bx-top > .bx-layers{position:relative;left:auto;right:auto;top:auto;transform:none;grid-area:bar;justify-self:center;justify-content:center;flex-wrap:wrap;}
+  .bx-sidechip{top:calc(var(--top-h,100px) + 6px);}
+  .bx-loading{top:calc(var(--top-h,86px) + 6px);}
   .bx-panel{left:0;right:0;top:auto;bottom:0;width:auto;max-height:44%;border-radius:14px 14px 0 0;background:rgba(255,255,255,0.97);padding:0 10px 10px;gap:8px;box-shadow:0 -2px 12px rgba(0,0,0,0.15);}
-  .bx-panel.collapsed{max-height:46px;overflow:hidden;}
+  .bx-panel.collapsed{max-height:${SHEET_H}px;overflow:hidden;}
   .bx-handle{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:inherit;border:none;padding:0.7rem 4px 0.5rem;font:600 0.9rem var(--font-display);width:100%;cursor:pointer;color:var(--color-text);z-index:1;}
   .bx-panel .bx-block{box-shadow:none;}
   .bx-timeline{flex-wrap:wrap;gap:4px;padding:0.35rem 0.45rem;}
   .bx-scrub{order:5;flex-basis:100%;}
-  .bx-scale,.bx-scale.up{top:52px;bottom:auto;left:auto;right:12px;}
-  .bx-tourbar{right:8px;bottom:calc(46px + 8px);}
+  .bx-tourbar{right:8px;bottom:calc(${SHEET_H}px + 8px);}
   .bx-caption{display:none;}
   .bx-dup{display:block;}
   .bx-btn{width:30px;height:28px;}
+}
+@media (max-width:360px){
+  .bx-tourbar .bx-seg{padding:0.3rem 0.55rem;font-size:0.74rem;}   /* both buttons on one line down to 320 px */
 }
 `;
 
@@ -109,7 +124,7 @@ export default function BodyExplorer() {
     const el = dock.current, r = root.current;
     if (!r) return undefined;
     if (!el) { r.style.setProperty('--dock', '0px'); return undefined; }
-    const set = () => r.style.setProperty('--dock', window.matchMedia('(max-width:700px)').matches ? '0px' : `${el.offsetHeight + 20}px`);
+    const set = () => r.style.setProperty('--dock', `${el.offsetHeight + (window.matchMedia(`(max-width:${NARROW_MAX}px)`).matches ? 8 : 20)}px`);
     set();
     const ro = new ResizeObserver(set); ro.observe(el);
     return () => ro.disconnect();
@@ -212,13 +227,11 @@ export default function BodyExplorer() {
   // the 3D view narrows when the panel opens or closes: re-frame the current step for the new width
   useEffect(() => { if (!api) return undefined; const id = setTimeout(() => api.setFocus(api.getState().focus), 450); return () => clearTimeout(id); }, [howOpen, api]);
 
-  // On a phone the Look bar is where the "Loading ..." note would be (the bar wraps to more rows): put the note under it
-  const note = useRef(null);
+  // On a phone the boxes at the top take as many rows as they need: the "Loading ..." note and the side-by-side names go under them
   useLayoutEffect(() => {
-    const n = note.current;
-    if (!n) return;
-    const bar = root.current.querySelector('.bx-layers');
-    n.style.top = bar && window.matchMedia(`(max-width:${NARROW_MAX}px)`).matches ? `${bar.offsetTop + bar.offsetHeight + 6}px` : '';
+    const top = root.current.querySelector('.bx-top');
+    if (top && top.offsetHeight) root.current.style.setProperty('--top-h', `${top.offsetTop + top.offsetHeight}px`);
+    else root.current.style.removeProperty('--top-h');
   });
 
   return (
@@ -228,13 +241,13 @@ export default function BodyExplorer() {
         <div className="bx-canvas" ref={holder} />
         {st && api && st.layer === 'side' && st.hasLayers && (
           <>
-            <div className="bx-card" style={{ position: 'absolute', left: '25%', top: 56, transform: 'translateX(-50%)', padding: '2px 10px', fontSize: '0.78rem', fontWeight: 600, zIndex: 2 }}>Healthy</div>
-            <div className="bx-card" style={{ position: 'absolute', left: '75%', top: 56, transform: 'translateX(-50%)', padding: '2px 10px', fontSize: '0.78rem', fontWeight: 600, zIndex: 2, color: '#8a2b1e' }}>Alzheimer&rsquo;s</div>
+            <div className="bx-card bx-sidechip" style={{ left: '25%' }}>Healthy</div>
+            <div className="bx-card bx-sidechip" style={{ left: '75%', color: '#8a2b1e' }}>Alzheimer&rsquo;s</div>
           </>
         )}
       </div>
       {(startName || (st && st.loading)) && (
-        <div className="bx-card bx-loading" ref={note} role="status">
+        <div className="bx-card bx-loading" role="status">
           Loading {startName || st.loadingName}…
         </div>
       )}
@@ -258,12 +271,13 @@ export default function BodyExplorer() {
       )}
       {st && api && (
         <>
-          <Breadcrumb path={st.path} onGo={id => api.goTo(id)} nav={st.nav} api={api} />
-          <PlacesMap places={registry.all()} placeId={st.placeId} onGo={id => api.goTo(id)} />
-          <ScaleBar scale={st.scale} up={touring} />
-
-          {st.looks && !st.hasLayers && <LookToggle looks={st.looks} here={st.looksHere} look={st.look} onChange={l => api.setLook(l)} focus={st.focus} onFocus={touring ? f => api.setFocus(f) : null} />}
-          {st.hasLayers && <LayerToggle layer={st.layer} onChange={l => api.setLayer(l)} focus={st.focus} onFocus={touring ? f => api.setFocus(f) : null} />}
+          <div className="bx-top">
+            <Breadcrumb path={st.path} onGo={id => api.goTo(id)} nav={st.nav} api={api} />
+            <PlacesMap places={registry.all()} placeId={st.placeId} onGo={id => api.goTo(id)} />
+            <ScaleBar scale={st.scale} up={touring} />
+            {st.looks && !st.hasLayers && <LookToggle looks={st.looks} here={st.looksHere} look={st.look} onChange={l => api.setLook(l)} focus={st.focus} onFocus={touring ? f => api.setFocus(f) : null} />}
+            {st.hasLayers && <LayerToggle layer={st.layer} onChange={l => api.setLayer(l)} focus={st.focus} onFocus={touring ? f => api.setFocus(f) : null} />}
+          </div>
           {touring && (
             <div className={`bx-dock${sheet ? ' sheetopen' : ''}`} ref={dock}>
               <StepCaption timeline={st.timeline} layer={st.layer} stopAtSteps={st.stopAtSteps} onGoTo={id => api.goTo(id)} onStepLink={goStep} onHow={() => setHow(true)} />

@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { NARROW_MAX } from '../../lib/explorer/pageLayout';
 
 const MAX = 4;   // longer paths fold their middle levels into "…" so the bar never grows over the labels
 
@@ -40,11 +41,26 @@ export default function Breadcrumb({ path, onGo, nav, api }) {
   const [help, setHelp] = useState(false);
   const [openFor, setOpenFor] = useState(null);   // the place whose full path was opened; folds again on the next level
   const here = path.length ? path[path.length - 1].id : null;
-  const fold = path.length > MAX && openFor !== here;
-  const items = fold ? [path[0], { id: '…', hidden: path.slice(1, -2) }, ...path.slice(-2)] : path;
+  // on a phone the path folds further, to the root and the current level, when it would take a second line (step mob-7)
+  const [tightFor, setTightFor] = useState(null);
+  const bar = useRef(null);
+  const tight = tightFor === here && openFor !== here;
+  const keep = tight ? 1 : 2;   // levels kept at the end of a folded path
+  const fold = openFor !== here && (tight ? path.length > 2 : path.length > MAX);
+  const items = fold ? [path[0], { id: '…', hidden: path.slice(1, -keep) }, ...path.slice(-keep)] : path;
+  useLayoutEffect(() => {
+    const n = bar.current;
+    if (!n || !window.matchMedia(`(max-width:${NARROW_MAX}px)`).matches) return undefined;
+    const check = () => { const tops = [...n.children].map(e => e.offsetTop); if (Math.max(...tops) - Math.min(...tops) > 8) setTightFor(here); };
+    check();
+    const ro = new ResizeObserver(check); ro.observe(n);
+    const unfold = () => setTightFor(null);   // a turned phone has another width: measure again
+    window.addEventListener('resize', unfold);
+    return () => { ro.disconnect(); window.removeEventListener('resize', unfold); };
+  });
   return (
     <>
-    <nav className="bx-card bx-crumbs" aria-label="Level">
+    <nav className="bx-card bx-crumbs" aria-label="Level" ref={bar}>
       {items.map((p, i) => (
         <span key={p.id} style={{ display: 'inline-flex', alignItems: 'center' }}>
           {i > 0 && <span aria-hidden="true" style={{ color: 'var(--color-text-muted)', margin: '0 0.3rem' }}>&rsaquo;</span>}

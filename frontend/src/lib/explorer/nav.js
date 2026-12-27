@@ -224,14 +224,31 @@ export function clipPlanes(dNear, distToCentre, boundsR) {
 }
 
 // ---------- soft bounds ----------
-// How far outside the bounds the camera is: a sphere { center, radius } or a box { min, max } (Vector3). 0 when inside; otherwise the
-// vector from the camera to the nearest point inside.
+// How far outside the bounds the camera is: a sphere { center, radius } or a box { min, max } (Vector3), and with it, when there is one,
+// the sphere `hold` (holdPose below): inside either is inside. 0 when inside; otherwise the vector from the camera to the nearest point inside.
 export function overshoot(pos, b, out = new THREE.Vector3()) {
-  if (b.min && b.max) { _a.copy(pos).clamp(b.min, b.max); return out.subVectors(_a, pos); }
-  _a.subVectors(pos, b.center);
+  if (b.min && b.max) { _a.copy(pos).clamp(b.min, b.max); out.subVectors(_a, pos); }
+  else outsideSphere(pos, b, out);
+  if (b.hold && out.lengthSq() > 0) { const h = outsideSphere(pos, b.hold, _c); if (h.lengthSq() < out.lengthSq()) out.copy(h); }
+  return out;
+}
+function outsideSphere(pos, s, out) {
+  _a.subVectors(pos, s.center);
   const d = _a.length();
-  if (d <= b.radius) return out.set(0, 0, 0);
-  return out.copy(_a).multiplyScalar(-(d - b.radius) / d);
+  if (d <= s.radius) return out.set(0, 0, 0);
+  return out.copy(_a).multiplyScalar(-(d - s.radius) / d);
+}
+// ---------- the default view always fits (step mob-7) ----------
+// A place's default pose is fitted to the screen's shape (labels.js defaultPose): on a narrow screen it stands much farther back than the
+// pose its bounds were made round, and outside them it glided in and cut the picture at both sides. So one rule for every place: when the
+// default pose is not inside with HOLD_NEED to spare (a share of its distance to the target), the bounds also take in a sphere round the
+// default target, HOLD_ROOM times as far as the pose: the default view can be turned to every side and zoomed out a little. Where the pose
+// fits already (wide screens) the bounds are the place's own.
+export const HOLD_NEED = 1.02, HOLD_ROOM = 1.2;
+export function holdPose(b, pos, target) {
+  const off = pos.clone().sub(target);
+  if (!(off.length() > 0) || overshoot(target.clone().addScaledVector(off, HOLD_NEED), b).lengthSq() === 0) return b;
+  return { ...b, hold: { center: target.clone(), radius: off.length() * HOLD_ROOM } };
 }
 // the spring: each second the camera comes back by (1 - exp(-rate)) of its overshoot
 export const springBack = (over, dt, rate = 3) => over.clone().multiplyScalar(1 - Math.exp(-rate * dt));
@@ -281,6 +298,8 @@ export const BANDS = {
 };
 // Is the camera at (or past) the edge of the bounds? A sphere { center, radius } or a box { min, max }.
 export function atEdge(pos, b, tol = BANDS.edgeTol) {
+  // with a `hold` sphere (holdPose): the edge of the two together, so deep inside either is not at it
+  if (b.hold && pos.distanceTo(b.hold.center) < b.hold.radius * (1 - tol)) return false;
   if (b.min && b.max) {
     const m = Math.min(pos.x - b.min.x, b.max.x - pos.x, pos.y - b.min.y, b.max.y - pos.y, pos.z - b.min.z, b.max.z - pos.z);
     return m <= tol * b.radius;

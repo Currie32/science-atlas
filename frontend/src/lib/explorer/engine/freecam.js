@@ -37,8 +37,13 @@ export function createFreeCam(c, camera) {
 
   const place = () => c.place();
   const focus = () => camera.position.distanceTo(target);
-  // the bounds of the current place: a sphere round its default target (nav.bounds can override it with a sphere or a box)
+  // the bounds of the current place: a sphere round its default target (nav.bounds can override it with a sphere or a box), and on a screen
+  // where the default pose does not fit in them, a sphere that holds it (NAV.holdPose)
   function bounds() {
+    const pose = defaultNow().pose;
+    return NAV.holdPose(ownBounds(), pose.pos, pose.target);
+  }
+  function ownBounds() {
     const p = place();
     if (p.nav && p.nav.bounds) {
       const b = p.nav.bounds;
@@ -52,12 +57,14 @@ export function createFreeCam(c, camera) {
     const p = place(), d0 = defaultDist();
     return Math.min(d0 * 0.02, p.camera.minDist ?? d0 * 0.02);
   }
-  let d0Cache = { id: null, aspect: 0, v: 1 };
-  function defaultDist() {
-    const p = place(), aspect = c.size.w / c.size.h;
-    if (d0Cache.id !== p.id || d0Cache.aspect !== aspect) { const pose = c.defaultPose(p, aspect, c.fitAspect()); d0Cache = { id: p.id, aspect, v: pose.pos.distanceTo(pose.target) }; }
-    return d0Cache.v;
+  let d0Cache = { id: null, aspect: 0, fit: 0 };
+  // the place's default pose for the view's shape, and its distance to the target (cached: asked many times a frame)
+  function defaultNow() {
+    const p = place(), aspect = c.size.w / c.size.h, fit = c.fitAspect();
+    if (d0Cache.id !== p.id || d0Cache.aspect !== aspect || d0Cache.fit !== fit) { const pose = c.defaultPose(p, aspect, fit); d0Cache = { id: p.id, aspect, fit, pose, v: pose.pos.distanceTo(pose.target) }; }
+    return d0Cache;
   }
+  const defaultDist = () => defaultNow().v;
 
   // ---------- rays ----------
   function visibleHit(hits) {

@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { HEADER_H, ROOT_MIN_H, NARROW_MAX, PANEL_SPACE, STAGE_BG } from '../src/lib/explorer/pageLayout.js';
+import { HEADER_H, ROOT_MIN_H, NARROW_MAX, SHEET_H, PANEL_SPACE, STAGE_BG } from '../src/lib/explorer/pageLayout.js';
 
 const FRONTEND = resolve(fileURLToPath(import.meta.url), '../..');
 const IMAGE = 'src/assets/first-body.webp', DATA = 'src/assets/first-body.json';
@@ -23,7 +23,7 @@ html.bx-first-on #bx-first{display:block}
 #bx-first>div{position:absolute;top:${HEADER_H}px;left:0;height:calc(100vh - ${HEADER_H}px);height:calc(100dvh - ${HEADER_H}px);min-height:${ROOT_MIN_H}px;z-index:-1;pointer-events:none}
 #bx-first .bx-first-bg{right:0;background:${STAGE_BG}}
 #bx-first .bx-first-stage{right:${PANEL_SPACE};container-type:size;overflow:hidden}
-@media (max-width:${NARROW_MAX}px){#bx-first .bx-first-stage{right:0}}
+@media (max-width:${NARROW_MAX}px){#bx-first .bx-first-stage{right:0;height:calc(100vh - ${HEADER_H + SHEET_H}px);height:calc(100dvh - ${HEADER_H + SHEET_H}px);min-height:${ROOT_MIN_H - SHEET_H}px}}
 #bx-first img{position:absolute;--cm:min(calc(100cqh / ${n(view.visibleCm)}),calc(100cqw / ${n(view.fitWidthCm)}));left:calc(50cqw + var(--cm) * ${n(box.x)});top:calc(50cqh - var(--cm) * ${n(box.y)});width:calc(var(--cm) * ${n(box.width)});height:calc(var(--cm) * ${n(box.height)});max-width:none}
 html.bx-first-on .bx-root{background:transparent}
 html.bx-first-on .bx-canvas{opacity:.01}
