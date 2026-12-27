@@ -157,6 +157,23 @@ export function impostorMaterial(o = {}) {
   return m;
 }
 
+// The instance matrices of a set of spheres, which note the blocks of spheres a writer names (addUpdateRange) for the picking. The setter
+// sits on the class and closes over nothing: as an own property of one attribute, V8 keeps its closure (the mesh, so the whole level) in
+// the hidden class it shares with every other InstancedBufferAttribute of the page, and the level is never freed (mob-8).
+class SphereMatrices extends THREE.InstancedBufferAttribute {
+  constructor(n) {
+    super(new Float32Array(n * 16), 16);
+    this.stale = new Uint8Array(Math.ceil(n / BLOCK));
+    this.all = true; this.named = 0;   // all: everything is to be made again; named: ranges named since the last needsUpdate
+  }
+  addUpdateRange(start, n) {
+    super.addUpdateRange(start, n);
+    this.named++;
+    for (let k = Math.floor(start / 16 / BLOCK), end = Math.min(this.stale.length, Math.ceil((start + n) / 16 / BLOCK)); k < end; k++) this.stale[k] = 1;
+  }
+  set needsUpdate(v) { if (v !== true) return; this.version++; if (!this.named) this.all = true; this.named = 0; }
+}
+
 // positions: Float32Array (x, y, z per sphere); radii: Float32Array or one number; colors: array of hex / THREE.Color, or one hex
 // (read like std(color): sRGB hex); ao: Float32Array or one number (1 = open, 0 = fully occluded), optional.
 // Returns { mesh, material, count, triangles, positions, radii, setSphere, setColor, update, dispose }. Change positions / radii in
@@ -172,7 +189,8 @@ export function createImpostorSpheres({ count, positions, radii, colors, ao, mat
   const geometry = makeGeometry(count, sway);
   const time = sway ? { value: 0 } : null;
   const mat = material || impostorMaterial({ r: roughness, metal, sway: time });
-  const mesh = new THREE.InstancedMesh(geometry, mat, Math.max(1, count));
+  const mesh = new THREE.InstancedMesh(geometry, mat, 0);
+  mesh.instanceMatrix = new SphereMatrices(Math.max(1, count));
   mesh.count = count;
   mesh.frustumCulled = false;   // the quad is placed in the shader; its own bounds mean nothing
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -221,27 +239,21 @@ export function createImpostorSpheres({ count, positions, radii, colors, ao, mat
   const reach = sway ? new Float32Array(count) : null, C3 = new THREE.Vector3();
   const widen = (first, end) => { for (let i = first; i < end; i++) reach[i] = rad[i] > 0 ? rad[i] + SWAY_REACH * Math.abs(swayA[2 * i]) : 0; };
   // what changed since the blocks were made: the blocks of the parts the writer names (the GPU is sent only those), else everything
-  const matrices = mesh.instanceMatrix, addRange = matrices.addUpdateRange, stale = new Uint8Array(Math.ceil(count / BLOCK));
-  let version = -1, seen = 0, all = true, named = 0;
-  matrices.addUpdateRange = function (start, n) {
-    addRange.call(this, start, n);
-    named++;
-    for (let k = Math.floor(start / 16 / BLOCK), end = Math.min(stale.length, Math.ceil((start + n) / 16 / BLOCK)); k < end; k++) stale[k] = 1;
-  };
-  Object.defineProperty(matrices, 'needsUpdate', { configurable: true, set(v) { if (v !== true) return; this.version++; if (!named) all = true; named = 0; } });
+  const matrices = mesh.instanceMatrix, stale = matrices.stale;
+  let version = -1, seen = 0;
   const fill = (first, end) => {
     if (reach) widen(first, Math.min(count, end));
     fillRayBlocks(blocks, count, pos, reach || rad, first, end);
   };
   const refresh = () => {
-    if (all || seen !== moved) fill(0, count);
+    if (matrices.all || seen !== moved) fill(0, count);
     else {
       for (let k = stale.indexOf(1), end; k >= 0; k = stale.indexOf(1, end)) {
         end = stale.indexOf(0, k); if (end < 0) end = stale.length;
         fill(k * BLOCK, end * BLOCK);
       }
     }
-    stale.fill(0); version = matrices.version; seen = moved; all = false;
+    stale.fill(0); version = matrices.version; seen = moved; matrices.all = false;
   };
   mesh.raycast = function (raycaster, hits) {
     this.updateWorldMatrix(true, false);
