@@ -6,7 +6,7 @@
 // This file is the core loop and the public API (`createEngine`, the object it returns, `window.__explorer`). The rest lives in
 // engine/, one module per job, all sharing one context object `c` that holds the shared state and the functions they call:
 //   engine/camera.js       controls, poses, the guide's flights, clip planes, scale bar, approach triggers
-//   engine/instances.js    the scene cache, looks, loading and prefetching packaged levels, shader warm-up
+//   engine/instances.js    the scene cache, looks, loading packaged levels and making the neighbours ready ahead, shader warm-up
 //   engine/transitions.js  startIn, startOut, goTo, the transition frame and the cross-fade
 //   engine/overlay.js      markers, step labels, live marks and region labels
 //   engine/tour.js         explore mode (the default), the ambient clock, and tours (the guided steps)

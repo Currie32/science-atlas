@@ -38,7 +38,7 @@ src/lib/explorer/
   engine.js          core loop and public API: renderer, render loop, picking, tints, snapshot; shares one context object `c` with engine/
   engine/camera.js       poses and limits, guide flights, clip planes, scale bar; the approach (level change) logic, ring and chip, Home, Reset view, double-click framing; OrbitControls only with ?nav=orbit
   engine/freecam.js      the free camera controller (default): pointer, wheel, touch and key input, rays for the point under the cursor and the distance to the nearest surface, soft bounds
-  engine/instances.js    scene cache per place and variant, looks, loading and prefetching packaged levels, shader warm-up
+  engine/instances.js    scene cache per place and variant, looks, loading packaged levels and making the neighbours ready ahead, shader warm-up, picking trees
   engine/transitions.js  startIn, startOut, goTo, transition frames (two scenes + render-target cross-fade)
   engine/overlay.js      markers, step labels, live marks and region labels
   engine/marker.js       the size and opacity of the glow where a child place sits (pure; marker.test.js)
