@@ -100,7 +100,7 @@ gtimeout 2400 npx -y node@22 scripts/check-explorer-labels.mjs http://127.0.0.1:
 - Sizes: during a step, check your own places at one size, `--sizes=1100x820`. At merge, both sizes run.
 - It exits 1 if it finds a new problem and saves screenshots of the failures in `frontend/label-check/` (git-ignored).
 - `--measure-sizes` checks nothing: it measures the engine's real view size and writes `labelSizes.json`, which the pin tool and the fast check use. Only run it if the page layout changed.
-- **A phone's size** (step mob-7): the label checker runs wide windows only. After a change to the page's layout, the bounds, the default pose or the overlay, run `gtimeout 1500 npx -y node@22 scripts/check-phone.mjs http://127.0.0.1:5207` (every level at 412x915 and 360x740, touch, a few minutes; `--only=`, `--sizes=`, `--shots=<dir>`, `--boxes=<file>` to compare two builds' box places). It fails on two page boxes or labels lying on each other, a child button or "Up to ..." that is missing, covered or off the view, and a camera that does not rest at the default pose.
+- **A phone's size** (step mob-7): the label checker runs wide windows only. After a change to the page's layout, the bounds, the default pose or the overlay, run `gtimeout 1500 npx -y node@22 scripts/check-phone.mjs http://127.0.0.1:5207` (every level at 412x915 and 360x740, touch, about 7 minutes; `--only=`, `--sizes=`, `--shots=<dir>`, `--boxes=<file>` to compare two builds' box places). It fails on two page boxes or labels lying on each other, a child button or "Up to ..." that is missing, covered or off the view, and a camera that does not rest at the default pose.
 
 ## 7b. Related tests
 
