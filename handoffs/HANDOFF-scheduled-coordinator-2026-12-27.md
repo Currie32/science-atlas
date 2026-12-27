@@ -14,7 +14,7 @@ Owner, 24 December (chat): "I'd like everything to feel as instant as possible."
 The integration checkout is the clone's root, on `main`. No other worktrees. On origin and merged: `cd-perf-12`, `cd-perf-13`, `cd-mob-6`. No unfinished branch.
 
 ## Current state
-- Live: `56cbc901`, Action run 52088420946: still running when this was written; see the next commit to this file.
+- Live: `56cbc901`, Action run 52088420946: green, with its live check of every place.
 - Full check on `fe7927dc` (27 Dec, 09:30 UTC): all 11 steps pass (1,340 tests, eslint, tracker, knowledge, build, labels of `body`, `brain`, `neuron`, `neuronCell`, `nucleosome` at both sizes, 0 problems). The commit after it changes the tracker only. Not label-checked: the other 12 places. `nucleus` was touched (only how it frees textures) and left out because it has 14 known label failures.
 - Tracker queue (top): `instant-levels` (done, still to be moved), `first-load`, `mobile-levels`. No open questions.
 
