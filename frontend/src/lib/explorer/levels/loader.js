@@ -1,5 +1,5 @@
-// Loads packaged levels on demand (browser, and Node for the tests). loadLevel(id): fetch manifest.json, check it against
-// levels.json, decode data.bin in a Web Worker (in-process without Worker), import the level's runtime module (a chunk of
+// Loads packaged levels on demand (browser, and Node for the tests). loadLevel(id): fetch manifest.json (or take what index.html
+// asked for ahead), check it against levels.json, decode data.bin in a Web Worker (in-process without Worker), import the level's runtime module (a chunk of
 // its own), and give the registered place its build(). A code level (no `pkg`) is always ready.
 // Spec: SPEC.md "Level packages".
 import * as THREE from 'three';
@@ -26,6 +26,19 @@ async function fetchOk(url) {
   return res;
 }
 
+// ---------- asked for ahead ----------
+// The head script of index.html (scripts/level-ahead-plugin.mjs) asks for the files of the level the link names beside the page's
+// script and leaves the promises on window.__levelAhead. They are taken once, by the first load: of that level, or of another one,
+// which drops them (the bytes must not stay in memory).
+function takeAhead(id, dir) {
+  const a = globalThis.__levelAhead;
+  if (!a) return null;
+  globalThis.__levelAhead = null;
+  return a.id === id && a.dir === dir ? a : null;
+}
+// -> the bytes asked for ahead, or null (none, or that fetch failed: the normal one then says what is wrong)
+const aheadBytes = (ahead, manifest) => (ahead && manifest.data.file === 'data.bin' ? ahead.data.catch(() => null) : Promise.resolve(null));
+
 // ---------- decoding: the worker (one shared) or, without Worker, here ----------
 let worker = null, nextReq = 0;
 const waiting = new Map();
@@ -45,16 +58,19 @@ function getWorker() {
   };
   return worker;
 }
-function decode(id, entry, manifest) {
+function decode(id, entry, manifest, ahead) {
   if (!source && typeof Worker !== 'undefined') {
-    return new Promise((resolve, reject) => {
+    return aheadBytes(ahead, manifest).then(bytes => new Promise((resolve, reject) => {
       const reqId = ++nextReq;
       waiting.set(reqId, { resolve, reject });
-      getWorker().postMessage({ reqId, url: new URL(levelUrl(entry.dir, manifest.data.file), self.location.href).href, manifest });
-    });
+      // bytes already here go to the worker without a copy; else it fetches them itself
+      if (bytes) getWorker().postMessage({ reqId, bytes, manifest }, [bytes]);
+      else getWorker().postMessage({ reqId, url: new URL(levelUrl(entry.dir, manifest.data.file), self.location.href).href, manifest });
+    }));
   }
   return (async () => {
-    const bytes = source ? await source.data(id) : new Uint8Array(await (await fetchOk(levelUrl(entry.dir, manifest.data.file))).arrayBuffer());
+    const got = source ? null : await aheadBytes(ahead, manifest);
+    const bytes = source ? await source.data(id) : new Uint8Array(got || await (await fetchOk(levelUrl(entry.dir, manifest.data.file))).arrayBuffer());
     const decoder = source && source.decoder ? source.decoder : (await import('three/examples/jsm/libs/meshopt_decoder.module.js')).MeshoptDecoder;   // only when there is no Worker
     const webp = source && source.webp ? source.webp : (...a) => import('./webpDecode.js').then(m => m.decodeWebp(...a));
     return decodeData(manifest, bytes, { decoder, webp, ...(source ? { inflate: source.inflate } : {}) });
@@ -86,13 +102,16 @@ async function load(place) {
   if (!entry) throw new Error(`level ${id} is not in levels.json (run npm run bake:levels)`);
   const t = timings[id] = { fetch: 0, decode: 0, build: 0 };
   const t0 = performance.now();
-  const text = source ? await source.manifest(id) : await (await fetchOk(levelUrl(entry.dir, 'manifest.json'))).text();
+  const ahead = source ? null : takeAhead(id, entry.dir);
+  if (ahead && typeof Worker !== 'undefined') getWorker();   // its script loads while the files arrive
+  const early = ahead ? await ahead.manifest.catch(() => null) : null;
+  const text = source ? await source.manifest(id) : early ?? await (await fetchOk(levelUrl(entry.dir, 'manifest.json'))).text();
   const manifest = checkManifest(parseManifest(text), { id, hash: entry.hash });
   t.fetch = performance.now() - t0;
   const loadRuntime = runtimes[`./${id}/runtime.js`];
   if (!loadRuntime) throw new Error(`level ${id} has no runtime module (levels/${id}/runtime.js)`);
   const t1 = performance.now();
-  const [buffers, runtime] = await Promise.all([decode(id, entry, manifest), loadRuntime()]);   // the runtime chunk downloads while the data decodes
+  const [buffers, runtime] = await Promise.all([decode(id, entry, manifest, ahead), loadRuntime()]);   // the runtime chunk downloads while the data decodes
   t.decode = performance.now() - t1;
   const pkg = makePackage(manifest, buffers);
   packages.set(id, pkg);

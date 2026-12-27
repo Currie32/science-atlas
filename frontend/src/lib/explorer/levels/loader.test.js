@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import * as THREE from 'three';
 import * as registry from '../registry.js';
 import '../places/index.js';
@@ -80,5 +80,77 @@ describe('level loader', () => {
       await expect(loadLevel('nowhere')).rejects.toThrow(/no level/);
     } finally { await loadLevelsForNode(); }
     expect(isReady('hippocampus')).toBe(true);
+  }, 60000);
+});
+
+// what index.html asked for before the page's script ran (scripts/level-ahead-plugin.mjs); here without the Node source, as in a browser
+describe('level files asked for ahead', () => {
+  const id = 'ampa', dir = () => LEVELS.levels[id].dir;
+  const served = async () => {
+    const f = await levelFiles(id);
+    return { text: f.manifestText, bytes: () => new Uint8Array(f.data).buffer };
+  };
+  // a server that answers the loader's own fetches; the list says what was asked for
+  function server(f) {
+    const asked = [];
+    vi.stubGlobal('fetch', async url => {
+      asked.push(url.split('/').pop());
+      return { ok: true, text: async () => f.text, arrayBuffer: async () => f.bytes() };
+    });
+    return asked;
+  }
+  const load = async () => { releaseLevel(id); await loadLevel(id); expect(isReady(id)).toBe(true); expect(globalThis.__levelAhead ?? null).toBe(null); };
+  afterEach(async () => { vi.unstubAllGlobals(); delete globalThis.__levelAhead; await loadLevelsForNode(); });
+
+  it('takes them once, and the next load fetches again', async () => {
+    const f = await served(), asked = server(f);
+    setLevelSource(null);
+    globalThis.__levelAhead = { id, dir: dir(), manifest: Promise.resolve(f.text), data: Promise.resolve(f.bytes()) };
+    await load();
+    expect(asked).toEqual([]);
+    await load();
+    expect(asked).toEqual(['manifest.json', 'data.bin']);
+  }, 60000);
+
+  it('falls back to the normal fetch when they failed', async () => {
+    const f = await served(), asked = server(f);
+    setLevelSource(null);
+    const failed = () => { const p = Promise.reject(new Error('404')); p.catch(() => {}); return p; };
+    globalThis.__levelAhead = { id, dir: dir(), manifest: failed(), data: failed() };
+    await load();
+    expect(asked).toEqual(['manifest.json', 'data.bin']);
+  }, 60000);
+
+  it('leaves another level\'s (or an older bake\'s) alone, and drops them', async () => {
+    const f = await served();
+    for (const other of [{ id: 'neuron', dir: LEVELS.levels.neuron.dir }, { id, dir: `${id}.0000000000` }]) {
+      const asked = server(f);
+      setLevelSource(null);
+      const never = new Promise(() => {});
+      globalThis.__levelAhead = { ...other, manifest: never, data: never };
+      await load();
+      expect(asked).toEqual(['manifest.json', 'data.bin']);
+    }
+  }, 60000);
+
+  // (last: the loader keeps the made-up worker)
+  it('hands the bytes to the decode worker without a copy', async () => {
+    const f = await served(), sent = [];
+    server(f);
+    setLevelSource(null);
+    vi.stubGlobal('Worker', class {
+      postMessage(message, transfer) {
+        sent.push({ message, transfer });
+        queueMicrotask(() => this.onmessage({ data: { reqId: message.reqId, error: 'made-up worker' } }));
+      }
+      terminate() {}
+    });
+    const bytes = f.bytes();
+    globalThis.__levelAhead = { id, dir: dir(), manifest: Promise.resolve(f.text), data: Promise.resolve(bytes) };
+    releaseLevel(id);
+    await expect(loadLevel(id)).rejects.toThrow('made-up worker');
+    expect(sent[0].message.bytes).toBe(bytes);
+    expect(sent[0].message.url).toBeUndefined();
+    expect(sent[0].transfer).toEqual([bytes]);
   }, 60000);
 });
