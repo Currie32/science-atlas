@@ -1,11 +1,11 @@
-// The neuron's nucleus: one shared generator for "Inside a neuron" (places/neuronCell.js, low detail) and "Inside the nucleus"
+// The neuron's nucleus: one shared generator for "Inside a neuron" (levels/neuronCell/, low detail) and "Inside the nucleus"
 // (levels/nucleus/, high detail). Everything here is deterministic maths on the whole neuron's own nucleus (kit/pyramidal.js SOMA.nucleus,
 // kit/neuronMesh.js nucleusPoint / nucleusScale): its outline, the two envelope membranes, the nuclear pores, the chromatin clumps and the
 // nucleolus that the parent draws, and (new, used only by the child) a chromatin density field, 46 chromosome territories, the zones of the
 // nucleolus, the nuclear speckles and the Cajal body.
 //
 // Units: micrometres, in the parent's own frame (the nucleus centre is NUC.c). The parent keeps the random streams it had before this file
-// existed: the functions that were written out in neuronCell.js (the pores, the clumps) take the parent's own stream and draw from it in
+// existed: the functions that were written out in the parent (the pores, the clumps) take the parent's own stream and draw from it in
 // the same order, so the picture is the same. The new things here use their own seed names ('nucleus-...').
 //
 // Sources (see src/knowledge/sources.json and parts/nucleus.json):

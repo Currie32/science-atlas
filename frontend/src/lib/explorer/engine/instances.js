@@ -1,12 +1,13 @@
 // Place instances: one built scene per place and variant (healthy / Alzheimer's), cached and disposed when more than one level
 // away; the look a place is in; loading packaged levels on demand and ahead of time; compiling a place's shaders without
-// blocking. Shares its state through the engine context `c` (see ../engine.js).
+// blocking and making its picking trees. Shares its state through the engine context `c` (see ../engine.js).
 import * as THREE from 'three';
 import * as registry from '../registry.js';
 import { loadLevel, isReady, releaseLevel } from '../levels/loader.js';
 import { createRng } from '../rng.js';
 import * as kit from '../kit/index.js';
 import * as LB from '../labels.js';
+import { prepareRaycast } from '../kit/raycast.js';
 
 export function createInstances(c) {
   const { renderer, camera, bgTex, envTex, glowTex } = c;
@@ -74,24 +75,17 @@ export function createInstances(c) {
 
   // ---------- packaged levels: loading on demand, and loading ahead ----------
   // A packaged level (see levels/loader.js) has no build() until its package is fetched and decoded. When a move needs one
-  // that is not there, the move waits (the page shows "Loading ..."), then carries on exactly as it was asked. Neighbours
-  // of the current place are loaded, built and compiled ahead of time while the page is idle, so a zoom is usually only
-  // the animation.
-  // A place built in the page whose data is not made yet (place.prepare, see above) is made the same way when the reader moves there before
-  // the idle moments have finished it: a stage in each task, so the page shows "Loading ..." and still answers. The first place of a visit
-  // is not held back: there is nothing to show yet.
-  const makeInStages = place => new Promise((resolve, reject) => {
-    const next = () => { if (c.disposed) return; try { if (place.prepare()) resolve(); else setTimeout(next, 30); } catch (e) { reject(e); } };
-    setTimeout(next, 30);
-  });
+  // that is not there, the move waits (the page shows "Loading ..."), then carries on exactly as it was asked.
+  let asked = Promise.resolve();   // the load a move is waiting for: it has the line before the loads made ahead
   function whenReady(id, resume) {
-    const place = registry.get(id), unmade = !!(c.current && place.prepare && !place.prepared());
-    if (isReady(id) && !unmade) return true;
+    if (isReady(id)) return true;
     if (c.loading) return false;   // one at a time; the caller's move is dropped (checkTriggers also waits while loading)
     c.loading = id;
     const mine = c.ask;
     c.emit(true);
-    (unmade ? makeInStages(place) : loadLevel(id)).then(() => {
+    const load = loadLevel(id);
+    asked = load.catch(() => {});
+    load.then(() => {
       if (c.disposed) return;
       c.loading = null; c.emit(true);
       if (mine === c.ask) resume();
@@ -102,8 +96,6 @@ export function createInstances(c) {
     });
     return false;
   }
-  const idle = fn => (typeof requestIdleCallback === 'function' ? requestIdleCallback(fn, { timeout: 2000 }) : setTimeout(fn, 300));
-  const neighbours = () => { const p = registry.get(c.current.id); return [p.parent, ...registry.children(p.id).map(ch => ch.id)].filter(Boolean); };
   // upload a place's textures now, so the first frame does not stall on it
   function initTextures(inst) {
     inst.scene.traverse(o => {
@@ -111,26 +103,73 @@ export function createInstances(c) {
       for (const m of Array.isArray(o.material) ? o.material : [o.material]) if (m.map && m.map.isTexture) renderer.initTexture(m.map);
     });
   }
-  // A place built in the page can make its heavy data ahead of time: `place.prepare()` does one stage and says whether all is made
-  // (`place.prepared()` says so without doing one). A stage at a time, one in each idle moment, while the reader is one level away ("Inside a neuron", plans/performance/perf-3-neuron-lazy.md).
-  const prepare = (here, step) => idle(() => { if (!c.disposed && c.current.id === here && !c.tr && !step()) prepare(here, step); });
+
+  // The neighbours of the place on screen are made ready while the page is idle, one after another: the children first (one that looks
+  // at least twice as large as any other in the default view goes first of all: it is the one the reader most likely opens; else the
+  // registry's order), the parent last (it was usually just left, so it is still here). Two rows, so that a zoom is usually only the
+  // animation: the downloads, one at a time, each starting as soon as the one before has arrived (the line is never idle and never
+  // shared); and the work in the page (build, shaders, textures, picking trees), finished for one level before the next is built.
+  function neighbours() {
+    const p = registry.get(c.current.id), kids = registry.children(p.id), eye = p.camera?.pos;
+    const size = k => (eye && k.anchor ? k.anchor.radius / Math.hypot(...k.anchor.at.map((v, i) => v - eye[i])) : 0);
+    const [first, second] = [...kids].sort((a, b) => size(b) - size(a));
+    if (second && size(first) >= 2 * size(second)) kids.splice(0, kids.length, first, ...kids.filter(k => k !== first));
+    return [...kids.map(k => k.id), ...(p.parent ? [p.parent] : [])];
+  }
+  const idle = fn => (typeof requestIdleCallback === 'function' ? requestIdleCallback(fn, { timeout: 2000 }) : setTimeout(fn, 300));
+  const idleMoment = () => new Promise(done => idle(done));
+  const pause = ms => new Promise(done => setTimeout(done, ms));
+  let row = 0;                    // counts prefetch() calls: the work of an earlier one stops at its next step
+  let line = Promise.resolve();   // the downloads made ahead
+  const over = mine => c.disposed || mine !== row;
+  // the reader is moving, a move is under way, or the first frames of the visit are not drawn yet
+  const busy = () => !!(c.tr || c.loading || c.readerBusy?.() || c.drawn?.() === false);
+  // waits for an idle moment with the reader still; false when this row of work is over. (The idle callback's timeout fires while the
+  // page is busy too: that is why the reader is asked again after it.)
+  async function turn(mine) {
+    for (;;) {
+      if (over(mine)) return false;
+      if (busy()) { await pause(100); continue; }
+      await idleMoment();
+      if (!over(mine) && !busy()) return true;
+    }
+  }
+  // what the first ray would make (kit/raycast.js), one object an idle moment, so that no ray has to make it all at once
+  async function makeTrees(inst, mine) {
+    for (let i = 0; i < inst.pickables.length;) {
+      if (!(await turn(mine)) || c.cache.get(inst.key) !== inst) return;
+      while (i < inst.pickables.length && !prepareRaycast(inst.pickables[i++]));
+    }
+  }
+  async function download(n, mine) {
+    await asked;
+    if (over(mine) || isReady(n)) return;
+    try { await loadLevel(n); } catch (err) { console.warn(`could not load level ${n} ahead of time:`, err); return; }
+    if (!c.disposed && n !== c.current.id && n !== c.loading && !neighbours().includes(n) && !c.cache.has(`${n}|h`)) releaseLevel(n);   // we moved on while it loaded
+  }
+  async function makeAhead(n, mine) {
+    if (!(await turn(mine)) || !isReady(n)) return;
+    const inst = getInstance(n, 'h');
+    warmUp(inst); initTextures(inst);
+    await inst.warm;
+    await makeTrees(inst, mine);
+  }
   function prefetch() {
-    const here = c.current.id;
+    const here = c.current.id, mine = ++row;
+    const save = typeof navigator !== 'undefined' && !!navigator.connection?.saveData;   // the browser asks to save data: nothing is downloaded ahead
+    const failed = n => err => console.warn(`could not make level ${n} ready ahead of time:`, err);
+    // first the trees of the level on screen (the one a visit opens on, or one reached before its turn)
+    let bench = (async () => { for (const inst of [...c.cache.values()]) if (inst.id === here) await makeTrees(inst, mine); })().catch(failed(here));
+    let first = true;
     for (const n of neighbours()) {
-      if (registry.get(n).prepare) prepare(here, registry.get(n).prepare);
       if (!registry.get(n).pkg) continue;
-      idle(() => {
-        if (c.disposed || c.current.id !== here) return;
-        (isReady(n) ? Promise.resolve() : loadLevel(n)).then(() => {
-          if (c.disposed) return;
-          if (!neighbours().includes(n) && n !== c.current.id) { if (!c.cache.has(`${n}|h`)) releaseLevel(n); return; }   // we moved on while it loaded
-          idle(() => {
-            if (c.disposed || !isReady(n) || c.tr || c.loading || !neighbours().includes(n)) return;
-            const inst = getInstance(n, 'h');
-            warmUp(inst); initTextures(inst);
-          });
-        }, err => console.warn(`could not load level ${n} ahead of time:`, err));
-      });
+      let arrived = Promise.resolve();
+      if (!save) {
+        if (first) line = line.then(idleMoment);
+        arrived = line = line.then(() => download(n, mine)).catch(failed(n));
+        first = false;
+      }
+      bench = bench.then(() => arrived).then(() => makeAhead(n, mine)).catch(failed(n));
     }
   }
 

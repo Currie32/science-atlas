@@ -45,11 +45,10 @@ describe('start-up', () => {
     // the synapse is a ready file too (step perf-10)
     expect(registry.get('synapse').pkg).toBeDefined();
     expect(registry.get('synapse').build).toBeUndefined();
-    // "Inside a neuron" is a ready file (step perf-8): the page builds nothing of it and makes nothing ahead of time
+    // "Inside a neuron" is a ready file (step perf-8): the page builds nothing of it
     const place = registry.get('neuronCell');
     expect(place.pkg).toBeDefined();
     expect(place.build).toBeUndefined();
-    expect(place.prepare).toBeUndefined();
     // the counters are wired: the generator (run by the bake and the tests only) is counted
     const { neuronCellData } = await import('../kit/cells/ca1Inside.js');
     neuronCellData();

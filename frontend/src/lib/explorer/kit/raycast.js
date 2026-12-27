@@ -1,7 +1,7 @@
 // Fast ray tests. Picking and the label checks (a label's ring must sit on geometry that is drawn and visible) cast many
 // rays per frame; three.js tests every triangle of every mesh, which froze the page for seconds on big places. Here a
 // mesh with many triangles is tested through a bounding-volume tree (three-mesh-bvh, MIT), built the first time a ray
-// reaches it and refitted when its vertices move (e.g. the AMPA receptor's moving parts). Results are the same hits.
+// reaches it (or ahead of time, prepareRaycast) and refitted when its vertices move (e.g. the AMPA receptor's moving parts). Results are the same hits.
 // An InstancedMesh with many copies (thousands of vesicles, bonds, beads) is tested through blocks of copies (kit/rayblocks.js): three.js
 // multiplies every copy's matrix and tests its sphere, hit or miss; here only the copies near the ray get that test, and each of them
 // gets exactly it, so the hits and their order are three's.
@@ -16,6 +16,14 @@ const plainInstancedRaycast = THREE.InstancedMesh.prototype.raycast;
 const _sphere = new THREE.Sphere();
 let installed = false;
 
+const triangles = g => (g.index ? g.index.count : g.attributes.position.count) / 3;
+// the geometry's tree, made, or refitted when its vertices have moved (indirect: leaves the geometry's index untouched)
+function treeOf(g) {
+  const v = g.attributes.position.version;
+  if (!g.boundsTree) { g.computeBoundsTree({ indirect: true }); g.userData.bvhVersion = v; }
+  else if (g.userData.bvhVersion !== v) { g.boundsTree.refit(); g.userData.bvhVersion = v; }
+}
+
 export function installFastRaycast() {
   if (installed) return;
   installed = true;
@@ -24,13 +32,12 @@ export function installFastRaycast() {
   THREE.Mesh.prototype.raycast = function (raycaster, hits) {
     const g = this.geometry, pos = g && g.attributes.position;
     if (!pos || this.isSkinnedMesh || this.morphTargetInfluences || pos.isInterleavedBufferAttribute) return plainRaycast.call(this, raycaster, hits);
-    if ((g.index ? g.index.count : pos.count) / 3 < MIN_TRIS) return plainRaycast.call(this, raycaster, hits);
+    if (triangles(g) < MIN_TRIS) return plainRaycast.call(this, raycaster, hits);
     // the tree skips three's bounding-sphere test, which is what makes instanced copies cheap to miss
     if (g.boundingSphere === null) g.computeBoundingSphere();
     _sphere.copy(g.boundingSphere).applyMatrix4(this.matrixWorld);
     if (!raycaster.ray.intersectsSphere(_sphere)) return;
-    if (!g.boundsTree) { g.computeBoundsTree({ indirect: true }); g.userData.bvhVersion = pos.version; }   // indirect: leaves the geometry's index untouched
-    else if (g.userData.bvhVersion !== pos.version) { g.boundsTree.refit(); g.userData.bvhVersion = pos.version; }
+    treeOf(g);
     acceleratedRaycast.call(this, raycaster, hits);
   };
   THREE.InstancedMesh.prototype.raycast = instancedRaycast;
@@ -62,6 +69,29 @@ function copyBounds(mesh) {
   S.m = m; S.v = m.version; S.n = n; S.g = g; S.pv = pv; S.r = R; S.cx = cx; S.cy = cy; S.cz = cz;
   return S;
 }
+// the blocks, with the geometry's sphere made first (made once, as three.js does)
+function blocksOf(mesh) {
+  if (mesh.geometry.boundingSphere === null) mesh.geometry.computeBoundingSphere();
+  return copyBounds(mesh);
+}
+
+// What the first ray would make for one object, made ahead of time (engine/instances.js, one object an idle moment): the tree of a mesh's
+// geometry and the blocks of an instanced mesh's copies. -> whether there was anything to make. Left to the ray: a mesh with a test of its
+// own (it does not read its triangles; an instanced one, kit/instancedLod.js, still ends in the test of each copy), and a geometry drawn
+// only in part or with an index that is rewritten (a tree made now would be of the wrong triangles).
+export function prepareRaycast(mesh) {
+  installFastRaycast();
+  if (!mesh.isMesh) return false;
+  const copies = !!mesh.isInstancedMesh, own = Object.hasOwn(mesh, 'raycast');
+  if (own && !copies) return false;
+  const g = mesh.geometry, pos = g && g.attributes.position;
+  if (!pos) return false;
+  let made = false;
+  const whole = g.drawRange.start === 0 && g.drawRange.count === Infinity && (!g.index || g.index.usage === THREE.StaticDrawUsage);
+  if (!g.boundsTree && whole && !mesh.isSkinnedMesh && !pos.isInterleavedBufferAttribute && (copies || !mesh.morphTargetInfluences) && triangles(g) >= MIN_TRIS) { treeOf(g); made = true; }
+  if (copies && !own && mesh.count >= MIN_COPIES && !states.has(mesh)) { blocksOf(mesh); made = true; }
+  return made;
+}
 // how much farther than in its own frame a copy's test sphere reaches when the mesh is scaled by different amounts along its axes
 // (three scales the sphere by the longest); -1 = sheared or flat: no short cut
 function stretch(m) {
@@ -84,8 +114,7 @@ function instancedRaycast(raycaster, hits) {
   if (!raycaster.ray.intersectsSphere(_sphere)) return;
   const grow = stretch(this.matrixWorld);
   if (grow < 0) return plainInstancedRaycast.call(this, raycaster, hits);
-  if (g.boundingSphere === null) g.computeBoundingSphere();
-  const S = copyBounds(this), { pos, rad } = S;
+  const S = blocksOf(this), { pos, rad } = S;
   _ray.copy(raycaster.ray);
   if (raycaster.near < 0) _ray.recast(raycaster.near);
   _ray.applyMatrix4(_inv.copy(this.matrixWorld).invert());

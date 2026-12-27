@@ -156,7 +156,7 @@ function placeDescriptor(POINTS) {
       bounds: { min: [-655, -260, -250], max: [1110, 540, 2250] },
     },
     anchor: { ...anchorFor('neurons', 'neuron', NEURON_ANCHOR), zoomK: 0.25 },
-    points: { somaAnchor: SOMA_ANCHOR, obliqueAnchor: POINTS.oblique },   // the points the child places hang on (places/neuronCell.js, places/dendrite.js)
+    points: { somaAnchor: SOMA_ANCHOR, obliqueAnchor: POINTS.oblique },   // the points the child places hang on (levels/neuronCell/, places/dendriteAnchors.js)
     fitWidth: 520,
     timeline: timelineOf(POINTS),
   };

@@ -237,9 +237,16 @@ export function createEngine(container, opts = {}) {
     return null;
   }
 
+  // the reader is at it (a finger or button down, the wheel, a flying key) or being flown: the work ahead of time waits (engine/instances.js)
+  const held = new Set();
+  let touchedAt = -Infinity;
+  const letGo = e => { if (held.delete(e.pointerId)) touchedAt = performance.now(); };
+  window.addEventListener('pointerup', letGo); window.addEventListener('pointercancel', letGo);
+  c.readerBusy = () => held.size > 0 || !!c.fly || !!controls.keysDown?.() || performance.now() - touchedAt < 300;
+
   let pdown = null;
-  canvas.addEventListener('pointerdown', e => { pdown = { x: e.clientX, y: e.clientY, t: performance.now() }; c.userMoved = true; c.fly = null; c.manual = true; });
-  canvas.addEventListener('wheel', () => { c.fly = null; c.userMoved = true; c.manual = true; }, { passive: true });
+  canvas.addEventListener('pointerdown', e => { held.add(e.pointerId); pdown = { x: e.clientX, y: e.clientY, t: performance.now() }; c.userMoved = true; c.fly = null; c.manual = true; });
+  canvas.addEventListener('wheel', () => { touchedAt = performance.now(); c.fly = null; c.userMoved = true; c.manual = true; }, { passive: true });
   canvas.addEventListener('pointerup', e => {
     if (!pdown || c.tr) return;
     const moved = Math.hypot(e.clientX - pdown.x, e.clientY - pdown.y), dt = performance.now() - pdown.t;
@@ -375,6 +382,8 @@ export function createEngine(container, opts = {}) {
     if (!gl.isContextLost() && gl.getSyncParameter(fence, gl.SYNC_STATUS) !== gl.SIGNALED) return;
     gl.deleteSync(fence); fence = null; told = true; opts.onFirstFrame();
   }
+  let drawnFrames = 0;
+  c.drawn = () => drawnFrames >= 2;   // the first frames of the visit are on screen: its picking trees can be made
   let lastFps = 0, activeWhy = '', busyMs = 0, busyFrames = 0, lastRendered = 0, framesDrawn = 0, framesAt = performance.now(), drawFps = 0;
   function loop(now) {
     raf = requestAnimationFrame(loop);
@@ -421,6 +430,7 @@ export function createEngine(container, opts = {}) {
       c.scaleFor(place(), camera);
     }
     renderFrame(now);
+    drawnFrames++;
     if (!told && !fence) fenceFirstFrame();
     if (busy) tuneQuality(now); else qLast = 0;   // frames limited to AMBIENT_FPS must not read as a slow machine
     if (c.dirty) emit(false);
@@ -531,6 +541,7 @@ export function createEngine(container, opts = {}) {
       c.disposed = true;
       cancelAnimationFrame(raf);
       window.removeEventListener('keydown', onKey);
+      window.removeEventListener('pointerup', letGo); window.removeEventListener('pointercancel', letGo);
       ro.disconnect(); io.disconnect(); controls.dispose();
       for (const inst of [...c.cache.values()]) c.disposeInstance(inst);
       c.disposeTransitions();
