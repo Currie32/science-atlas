@@ -8,6 +8,8 @@
 //    shared vertices stay shared.
 //  * a flat sheet (one value on an axis for the whole mesh: the cut faces and overlays 0.0006 apart) keeps that value almost
 //    exactly, and so does every mesh of its group that has the same value there.
+//  * only indexed meshes: one without an index is a small shape with nothing to gain, or a list of places (the spines), whose
+//    "edges" would mean nothing. Those keep the old encoding.
 import { Buffer } from 'node:buffer';
 import { MeshoptEncoder } from 'meshoptimizer/encoder';
 
@@ -89,7 +91,7 @@ function groups(meshes) {
 // meshes: [{ position, index? }] -> Map mesh -> { exponent, flat: [Set, Set, Set] } (the flat values of its group, per axis)
 export function positionGrids(meshes) {
   const out = new Map();
-  const list = meshes.filter(m => m.position instanceof Float32Array && m.position.length % 3 === 0 && m.position.length);
+  const list = meshes.filter(m => m.index && m.position instanceof Float32Array && m.position.length % 3 === 0 && m.position.length);
   const group = groups(list), own = list.map(m => meshExponent(m.position, m.index));
   const shared = new Map();   // group -> { exponent, flat }
   list.forEach((m, k) => {

@@ -15,7 +15,7 @@ import { loadLevelsForNode } from '../node.js';
 import LEVELS from '../levels.json';
 import GRAPH from '../../../../knowledge/parts/actionPotential.json';
 import { resolveCite } from '../../../../knowledge/index.js';
-import { meshError, reachedBy, GENERATORS } from '../packageChecks.js';
+import { meshError, gridStep, reachedBy, GENERATORS } from '../packageChecks.js';
 import { shapeOf, descriptorOf } from '../motionChecks.js';
 import { cachedCable } from '../../models/hh.js';
 import { liveAt, traces } from '../../../../components/explorer/model/live.js';
@@ -70,7 +70,7 @@ describe('the action potential bake', () => {
     for (const rec of first.manifest.meshes) {
       const g = G[rec.name];
       const src = { position: g.attributes.position.array, normal: g.attributes.normal.array, index: g.index && g.index.array };
-      expect(meshError(src, decoded[rec.attributes.position], decoded[rec.attributes.normal], decoded[rec.index]).worst, rec.name).toBeLessThanOrEqual(1);
+      expect(meshError(src, decoded[rec.attributes.position], decoded[rec.attributes.normal], decoded[rec.index], gridStep(first.manifest, rec.attributes.position)).worst, rec.name).toBeLessThanOrEqual(1);
       expect(!!rec.attributes.color, rec.name).toBe(!!g.attributes.color);
       if (!rec.attributes.color) continue;
       const col = decoded[rec.attributes.color], idx = decoded[rec.index], from = g.attributes.color.array;

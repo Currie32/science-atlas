@@ -31,17 +31,21 @@ export function sceneOf(built, PAL = {}) {
   }));
 }
 
+// the step of a mesh's position grid in a manifest (0: none, its numbers have an exponent each)
+export const gridStep = (manifest, name) => { const g = manifest.buffers.find(b => b.name === name).grid; return g === undefined ? 0 : 2 ** g; };
+
 // How far the decoded mesh is from the generator's, triangle for triangle and in order (the index codec may start a triangle at
-// another corner): the worst corner as a share of what the format allows (positions 2^-15 of the value plus the weld's 1e-5,
-// normals 0.05 degrees), and the largest distance of a corner in the mesh's units. src: { position, normal, index? }.
-export function meshError(src, pos, nor, idx) {
+// another corner): the worst corner as a share of what the format allows (positions half the step of the mesh's grid, `step`,
+// or 2^-15 of the value without one, plus the weld's 1e-5; normals 0.05 degrees), and the largest distance of a corner in the
+// mesh's units. src: { position, normal, index? }.
+export function meshError(src, pos, nor, idx, step = 0) {
   const rel = 2 ** -15;
   const tris = (src.index ? src.index.length : src.position.length / 3) / 3;
   if (idx.length / 3 !== tris) throw new Error(`${idx.length / 3} triangles, the generator has ${tris}`);
   let worst = 0, far = 0;
   const off = (g, v) => {
     let w = 0;
-    for (let k = 0; k < 3; k++) w = Math.max(w, Math.abs(pos[v * 3 + k] - src.position[g * 3 + k]) / (Math.abs(src.position[g * 3 + k]) * rel + 2e-5));
+    for (let k = 0; k < 3; k++) w = Math.max(w, Math.abs(pos[v * 3 + k] - src.position[g * 3 + k]) / ((step ? step * 0.501 : Math.abs(src.position[g * 3 + k]) * rel) + 2e-5));
     const a = [0, 1, 2].map(k => src.normal[g * 3 + k]), b = [0, 1, 2].map(k => nor[v * 3 + k]), l = Math.hypot(...a) * Math.hypot(...b);
     return Math.max(w, l > 1e-12 ? Math.acos(Math.min(1, (a[0] * b[0] + a[1] * b[1] + a[2] * b[2]) / l)) * 180 / Math.PI / 0.05 : 0);
   };

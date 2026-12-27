@@ -19,8 +19,8 @@ describe('level package format: codecs', () => {
     const r = lcg(1), n = 500, pos = new Float32Array(n * 3);
     for (let i = 0; i < pos.length; i++) pos[i] = (r() - 0.5) * 2 * 10 ** (Math.floor(r() * 6) - 4);   // from 1e-4 to 10, both signs
     pos[0] = 0;                                                                                        // an exact zero stays zero
-    const { buffers, manifest } = await roundTrip({ meshes: [{ name: 'm', position: pos }] });
-    const out = buffers['m.position'];
+    const { buffers, manifest } = await roundTrip({ arrays: [{ name: 'm', data: pos, itemSize: 3 }] });   // uvs and arrays; mesh positions are on a grid (grid.test.js)
+    const out = buffers['arr:m'];
     expect(out).toBeInstanceOf(Float32Array);
     expect(out.length).toBe(pos.length);
     expect(out[0]).toBe(0);

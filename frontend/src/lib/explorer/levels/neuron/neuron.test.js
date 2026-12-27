@@ -15,7 +15,7 @@ import { loadLevelsForNode } from '../node.js';
 import LEVELS from '../levels.json';
 import GRAPH from '../../../../knowledge/parts/neuron.json';
 import STEPS from '../../../../knowledge/steps/neuron.json';
-import { sceneOf, meshError, reachedBy, GENERATORS } from '../packageChecks.js';
+import { sceneOf, meshError, gridStep, reachedBy, GENERATORS } from '../packageChecks.js';
 import { PAL, makeShared, attachTubePick, spansOf, nearestBranch, dendriteGeometries, axonGeometries } from '../../kit/neuronMesh.js';
 import { DS } from '../../kit/pyramidal.js';
 import { sources, computePoints, ATTRS, SOMA_ANCHOR } from './bake.js';
@@ -60,7 +60,7 @@ describe('the whole-neuron bake', () => {
     const src = sourceMeshes();
     expect(first.manifest.meshes.map(m => m.name)).toEqual([...Object.keys(src), 'spines']);
     for (const [name, g] of Object.entries(src)) {
-      const m = rec(name), e = meshError({ position: g.attributes.position.array, normal: g.attributes.normal.array, index: g.index.array }, decoded[m.attributes.position], decoded[m.attributes.normal], decoded[m.index]);
+      const m = rec(name), e = meshError({ position: g.attributes.position.array, normal: g.attributes.normal.array, index: g.index.array }, decoded[m.attributes.position], decoded[m.attributes.normal], decoded[m.index], gridStep(first.manifest, m.attributes.position));
       expect(e.worst, name).toBeLessThanOrEqual(1);
       expect(e.far, name).toBeLessThan(0.05);   // µm: the axon reaches about 1 mm, where 2^-15 is 0.03
     }
@@ -72,10 +72,14 @@ describe('the whole-neuron bake', () => {
       const idx = decoded[rec(name).index], src = g.index.array, pos = decoded[rec(name).attributes.position], P = g.attributes.position.array;
       let worst = 0, crossed = 0;
       for (let t = 0; t < src.length; t += 3) for (let k = 0; k < 3; k++) {
-        // the same corner of the triangle, whichever turn the index codec gave it (the nearest position)
+        // the same corner of the triangle, whichever turn the index codec gave it: the turn whose three corners are nearest (a
+        // sliver's corners can lie closer together than the grid's step)
         const s = src[t + k];
         let v = idx[t + k], best = Infinity;
-        for (let r = 0; r < 3; r++) { const c = idx[t + r], d = Math.hypot(pos[c * 3] - P[s * 3], pos[c * 3 + 1] - P[s * 3 + 1], pos[c * 3 + 2] - P[s * 3 + 2]); if (d < best) { best = d; v = c; } }
+        for (let r = 0; r < 3; r++) {
+          const d = [0, 1, 2].reduce((sum, c) => { const g = src[t + c], u = idx[t + (c + r) % 3]; return sum + Math.hypot(pos[u * 3] - P[g * 3], pos[u * 3 + 1] - P[g * 3 + 1], pos[u * 3 + 2] - P[g * 3 + 2]); }, 0);
+          if (d < best) { best = d; v = idx[t + (k + r) % 3]; }
+        }
         for (const a of ATTRS) {
           const want = g.attributes[a].array[s], have = got[a][v];
           worst = Math.max(worst, Math.abs(have - want) / (Math.abs(want) * 2 ** -15 + 1e-6));

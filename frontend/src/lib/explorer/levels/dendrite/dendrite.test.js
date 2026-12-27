@@ -14,7 +14,7 @@ import { loadLevelsForNode } from '../node.js';
 import LEVELS from '../levels.json';
 import GRAPH from '../../../../knowledge/parts/dendrite.json';
 import { resolveCite } from '../../../../knowledge/index.js';
-import { sceneOf, meshError, reachedBy, GENERATORS } from '../packageChecks.js';
+import { sceneOf, meshError, gridStep, reachedBy, GENERATORS } from '../packageChecks.js';
 import { descriptorOf } from '../motionChecks.js';
 import { sources, matrixRows } from './bake.js';
 
@@ -52,7 +52,7 @@ describe('the dendrite bake', () => {
     for (const rec of first.manifest.meshes) {
       const g = geos[rec.name];
       const src = { position: g.attributes.position.array, normal: g.attributes.normal.array, index: g.index && g.index.array };
-      expect(meshError(src, decoded[rec.attributes.position], decoded[rec.attributes.normal], decoded[rec.index]).worst, rec.name).toBeLessThanOrEqual(1);
+      expect(meshError(src, decoded[rec.attributes.position], decoded[rec.attributes.normal], decoded[rec.index], gridStep(first.manifest, rec.attributes.position)).worst, rec.name).toBeLessThanOrEqual(1);
     }
   });
 

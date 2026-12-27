@@ -99,7 +99,7 @@ export async function encodePackage({ id, meshes = [], textures = [], arrays = [
   const grids = positionGrids(meshes.filter(m => !m.tube));
   const position = m => {
     const name = `${m.name}.position`, a = m.position, grid = grids.get(m);
-    if (!grid || !(a instanceof Float32Array) || a.length % 3) return attr(name, a, 3, 'exp');   // no triangles to judge it by
+    if (!grid || !(a instanceof Float32Array) || a.length % 3) return attr(name, a, 3, 'exp');   // no index or no real triangles to judge it by
     return add(name, 'attr-exp', 'float32', a.length / 3, 3, encodeGrid(a, grid), { filter: 'EXPONENTIAL', grid: grid.exponent });
   };
   const meshList = meshes.map(m => {
