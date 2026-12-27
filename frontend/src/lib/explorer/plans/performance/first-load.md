@@ -169,3 +169,19 @@ A head script in `index.html` asks for the `manifest.json` and `data.bin` of the
 - Each file of the level is asked for once (`#body`, `#neuron`; build and dev server).
 - Not measured: the live site (HTTP/2, where the browser's priorities count; `vite preview` is HTTP/1.1) and the laptop setting.
 
+## Step perf-14 (the picking trees are made off the page; 27 Dec 2026)
+A level's picking trees are now made in a second worker (`levels/treeWorker.js`, 139 kB, 39.7 kB packed; the decode worker stays at 15.6 kB) from copies the decode worker makes, and the free camera's probe waits for them instead of making them in the first frame (`SPEC.md`, "Loading in the page"). The branch's first commit (`9411bc99`) against the step, local production builds, phone setting, nothing drawn, opened by the link, the two builds in turn under one lock, 3 runs each, the middle run; seconds until turnable.
+
+| Opened by its link | before | after | blocks over 0.2 s before the first frame, before | after |
+|---|---|---|---|---|
+| `#neuronCell` | 5.67 | **5.12** | 0.66 + 1.40 | 0.66 + 0.83 |
+| `#hippocampus` | 4.67 | **4.34** | 0.53 + 0.70 | 0.48 + 0.43 |
+| `#body` | 2.87 | 2.71 | 0.47 + 0.64 | 0.46 + 0.54 |
+| `#nucleosome` | 4.87 | 4.73 | 2.10 + 0.76 | 1.79 + 0.89 |
+
+- Other rounds the same evening (the machine shared with two other steps): `neuronCell` 5.99 to 5.23 and 5.78 to 5.44, `hippocampus` 4.57 to 4.38 (before the decode worker made the copies) and 5.10 to 4.71.
+- The longest block of "Inside a neuron" is now the first drawn frame (shaders linking, 0.8 to 1.1 s); of the hippocampus, making the engine (about 0.5 s). The nucleosome's long block is not trees and is unchanged.
+- Opened on "A whole neuron" and left 20 s: tree building on the page's thread 788 to 22 ms, and no block over 0.15 s holds any (before: one of 0.41 s); "Inside a neuron": 939 to 0 ms.
+- The camera's distance to the surface (`dNear`) and pose are the same as before on body, brain, hippocampus, neuron, neuronCell and nucleosome, and the pictures at arrival and 8 s later differ from each other exactly as before (the nucleosome's atoms still fill in).
+- A walk through all levels (`perf-levels.mjs --walk`) ends with 147 MB of typed arrays, the same as before the step (not the 15 MB `mob-3` measured): the jump is at "nucleus to chromatin", in both builds.
+

@@ -27,6 +27,7 @@ export function createFreeCam(c, camera) {
     keyAt: 0,            // last time a flying key moved the camera
   };
   let dirty = false, last = performance.now(), probeAt = 0, sigP = null, sigT = null;
+  let waiting = false;   // the last probe met a picking tree still on its way from the worker (step perf-14)
   const keys = new Set();
   const vel = new THREE.Vector3();
   let orbitOut = false;   // the camera is outside the box only because a finger turned it: no spring pulls it back
@@ -116,7 +117,9 @@ export function createFreeCam(c, camera) {
     return best;
   }
 
-  // distance to the nearest surface, and to the one at the centre of the view; a few cached rays, or the place's own `nav.distance`
+  // distance to the nearest surface, and to the one at the centre of the view; a few cached rays, or the place's own `nav.distance`.
+  // A tree still on its way (kit/raycast.js) is not made here: the answer would not be whole, so what is known is kept and update()
+  // asks again soon.
   function probe(force = false) {
     const now = performance.now();
     if (!force && now - probeAt < 100) return;
@@ -135,12 +138,16 @@ export function createFreeCam(c, camera) {
     let best = Infinity, centre = null;
     camera.getWorldDirection(_f);
     const right = new THREE.Vector3().crossVectors(_f, camera.up).normalize(), up = new THREE.Vector3().crossVectors(right, _f).normalize();
+    raycaster.deferTrees = true; raycaster.deferred = false;
     for (const [i, [sx, sy]] of [[0, 0], [-0.5, 0], [0.5, 0], [0, -0.5], [0, 0.5]].entries()) {
       _d.copy(_f).addScaledVector(right, Math.tan(ah) * sx).addScaledVector(up, Math.tan(vh) * sy).normalize();
       raycaster.set(camera.position, _d); raycaster.near = 0; raycaster.far = Infinity;
       const h = visibleHit(raycaster.intersectObjects(inst.pickables, false));
       if (h) { best = Math.min(best, h.distance); if (i === 0) centre = h.distance; }
     }
+    raycaster.deferTrees = false;   // a click or a tap after this needs its answer at once
+    waiting = raycaster.deferred;
+    if (waiting) return;
     info.hit = centre;
     if (!(p.nav && p.nav.distance)) {
       if (best < Infinity) info.dNear = best;
@@ -364,13 +371,17 @@ export function createFreeCam(c, camera) {
     // keep the camera's own signature to know when it has really changed (guide flights and transitions move it too)
     const fd = Math.max(focus(), 1e-300);
     if (!sigP || sigP.distanceTo(camera.position) > 1e-7 * fd || sigT.distanceTo(target) > 1e-7 * fd) { sigP = camera.position.clone(); sigT = target.clone(); info.lastMoveAt = now; moved = true; }
-    // a few rays, while the camera is moving or now and then
-    if (moved) probe(); else if (now - probeAt > 1500) probe(true);
+    // a few rays, while the camera is moving or now and then (soon again while a tree is on its way)
+    let late = false;
+    if (moved) probe(); else if (now - probeAt > (waiting ? 100 : 1500)) { late = waiting; probe(true); late = late && !waiting; }
+    // the answer that had to wait moved only the target, along the view: the camera has not moved (the labels stay), but the frame is
+    // drawn again for the near plane and the scale bar
+    if (late) sigT.copy(target);
     // labels come back 300 ms after the camera stops: ask for one more frame at that moment (the loop is otherwise idle)
     if (moved) stillSent = false;
     else if (!stillSent && now - info.lastMoveAt >= 300) { stillSent = true; moved = true; }
-    if (moved) listeners.forEach(fn => fn({ type: 'change' }));
-    return moved;
+    if (moved || late) listeners.forEach(fn => fn({ type: 'change' }));
+    return moved || late;
   }
   let keysShift = false, stillSent = true;
   const shiftTrack = e => { keysShift = e.shiftKey; };
@@ -389,7 +400,7 @@ export function createFreeCam(c, camera) {
   ctl.castFirst = castFirst;
   ctl.rayThrough = rayThrough;
   // the camera was put somewhere by the engine (entering a place, a guide flight): forget what we measured
-  ctl.reposition = () => { orbitOut = false; info.dNear = Math.max(camera.position.distanceTo(target) * 0.5, 1e-12); info.hit = null; probeAt = 0; pending = 0; vel.set(0, 0, 0); dirty = true; };
+  ctl.reposition = () => { orbitOut = false; info.dNear = Math.max(camera.position.distanceTo(target) * 0.5, 1e-12); info.hit = null; probeAt = 0; waiting = false; pending = 0; vel.set(0, 0, 0); dirty = true; };
   ctl.dispose = () => {
     window.removeEventListener('keydown', onKeyDown); window.removeEventListener('keyup', onKeyUp); window.removeEventListener('blur', onBlur);
     window.removeEventListener('keydown', shiftTrack); window.removeEventListener('keyup', shiftTrack);

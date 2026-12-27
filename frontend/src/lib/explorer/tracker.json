@@ -66,7 +66,7 @@
       "title": "A level is ready sooner after its file arrives",
       "plan": "plans/performance/perf-14-trees-in-worker.md",
       "summary": "The search trees that tell what is under your finger are made beside the page instead of in it, so opening \"Inside a neuron\" or the hippocampus blocks less.",
-      "step": "building",
+      "step": "merged",
       "activity": "An agent builds it in its own copy of the code.",
       "updated": "27 Dec 2026"
     },

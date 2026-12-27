@@ -2,14 +2,15 @@
 // rays per frame; three.js tests every triangle of every mesh, which froze the page for seconds on big places. Here a
 // mesh with many triangles is tested through a bounding-volume tree (three-mesh-bvh, MIT), built the first time a ray
 // reaches it (or ahead of time, prepareRaycast) and refitted when its vertices move (e.g. the AMPA receptor's moving parts). Results are the same hits.
+// A package mesh's tree is made off the page (levels/treeWorker.js) and shared by every build of it (shareTree, step perf-14).
 // An InstancedMesh with many copies (thousands of vesicles, bonds, beads) is tested through blocks of copies (kit/rayblocks.js): three.js
 // multiplies every copy's matrix and tests its sphere, hit or miss; here only the copies near the ray get that test, and each of them
 // gets exactly it, so the hits and their order are three's.
 import * as THREE from 'three';
-import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
+import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast, MeshBVH } from 'three-mesh-bvh';
 import { createRayBlocks, fillRayBlocks, visitRayBlocks } from './rayblocks.js';
 
-const MIN_TRIS = 256;   // below this a plain triangle loop is as fast as the tree
+export const MIN_TRIS = 256;   // below this a plain triangle loop is as fast as the tree
 const MIN_COPIES = 64;   // below this three's own loop over the copies is as fast as the blocks
 const plainRaycast = THREE.Mesh.prototype.raycast;
 const plainInstancedRaycast = THREE.InstancedMesh.prototype.raycast;
@@ -17,11 +18,42 @@ const _sphere = new THREE.Sphere();
 let installed = false;
 
 const triangles = g => (g.index ? g.index.count : g.attributes.position.count) / 3;
-// the geometry's tree, made, or refitted when its vertices have moved (indirect: leaves the geometry's index untouched)
+// ---------- trees made off the page (levels/loader.js askTrees) ----------
+// A package mesh has one slot for every build of it: { position, index (the package's own arrays; index null when there is none),
+// coming (the tree is on its way), tree: { roots, indirect } or null }. A geometry takes the slot's tree while it still is the package's
+// mesh, whole and never moved; any other geometry gets a tree of its own.
+const slots = new WeakMap();   // geometry -> slot
+const shared = new WeakSet();   // trees whose nodes the slot and other geometries use
+export function shareTree(geometry, slot) { slots.set(geometry, slot); }
+function slotOf(g) {
+  const s = slots.get(g);
+  if (!s) return null;
+  const p = g.attributes.position, i = g.index;
+  return p.array === s.position && p.version === 0 && (i ? i.array === s.index && i.version === 0 : !s.index)
+    && !g.groups.length && g.drawRange.start === 0 && g.drawRange.count === Infinity ? s : null;
+}
+const treeFrom = (g, roots, indirect) => MeshBVH.deserialize({ version: 1, roots, indirectBuffer: indirect, index: null }, g, { setIndex: false });
+const treeData = tree => MeshBVH.serialize(tree, { cloneBuffers: false });
+const comingFor = g => { if (g.boundsTree) return false; const s = slotOf(g); return !!s && s.coming && !s.tree; };
+
+// the geometry's tree, taken from its slot or made, or refitted when its vertices have moved (indirect: leaves the geometry's index untouched)
 function treeOf(g) {
   const v = g.attributes.position.version;
-  if (!g.boundsTree) { g.computeBoundsTree({ indirect: true }); g.userData.bvhVersion = v; }
-  else if (g.userData.bvhVersion !== v) { g.boundsTree.refit(); g.userData.bvhVersion = v; }
+  if (!g.boundsTree) {
+    const s = slotOf(g);
+    if (s && s.tree) g.boundsTree = treeFrom(g, s.tree.roots, s.tree.indirect);
+    else {
+      g.computeBoundsTree({ indirect: true });
+      // made on the page before the worker's came (a click, a label): the slot's from now
+      if (s) { const d = treeData(g.boundsTree); s.tree = { roots: d.roots, indirect: d.indirectBuffer }; }
+    }
+    if (s) shared.add(g.boundsTree);
+    g.userData.bvhVersion = v;
+  } else if (g.userData.bvhVersion !== v) {
+    // shared nodes are other geometries' too: this one refits a copy of its own
+    if (shared.has(g.boundsTree)) { const d = treeData(g.boundsTree); g.boundsTree = treeFrom(g, d.roots.map(r => r.slice(0)), d.indirectBuffer); }
+    g.boundsTree.refit(); g.userData.bvhVersion = v;
+  }
 }
 
 export function installFastRaycast() {
@@ -37,6 +69,8 @@ export function installFastRaycast() {
     if (g.boundingSphere === null) g.computeBoundingSphere();
     _sphere.copy(g.boundingSphere).applyMatrix4(this.matrixWorld);
     if (!raycaster.ray.intersectsSphere(_sphere)) return;
+    // a caller that can wait (the camera's probe) does not make here a tree that is on its way: it is told its answer is not whole
+    if (raycaster.deferTrees && comingFor(g)) { raycaster.deferred = true; return; }
     treeOf(g);
     acceleratedRaycast.call(this, raycaster, hits);
   };
@@ -78,7 +112,8 @@ function blocksOf(mesh) {
 // What the first ray would make for one object, made ahead of time (engine/instances.js, one object an idle moment): the tree of a mesh's
 // geometry and the blocks of an instanced mesh's copies. -> whether there was anything to make. Left to the ray: a mesh with a test of its
 // own (it does not read its triangles; an instanced one, kit/instancedLod.js, still ends in the test of each copy), and a geometry drawn
-// only in part or with an index that is rewritten (a tree made now would be of the wrong triangles).
+// only in part or with an index that is rewritten (a tree made now would be of the wrong triangles). A tree that is on its way from the
+// worker, or there, is left alone: the first ray takes it (at no cost).
 export function prepareRaycast(mesh) {
   installFastRaycast();
   if (!mesh.isMesh) return false;
@@ -87,8 +122,9 @@ export function prepareRaycast(mesh) {
   const g = mesh.geometry, pos = g && g.attributes.position;
   if (!pos) return false;
   let made = false;
+  const s = slotOf(g), had = !!g.boundsTree || !!s && (s.coming || !!s.tree);
   const whole = g.drawRange.start === 0 && g.drawRange.count === Infinity && (!g.index || g.index.usage === THREE.StaticDrawUsage);
-  if (!g.boundsTree && whole && !mesh.isSkinnedMesh && !pos.isInterleavedBufferAttribute && (copies || !mesh.morphTargetInfluences) && triangles(g) >= MIN_TRIS) { treeOf(g); made = true; }
+  if (!had && whole && !mesh.isSkinnedMesh && !pos.isInterleavedBufferAttribute && (copies || !mesh.morphTargetInfluences) && triangles(g) >= MIN_TRIS) { treeOf(g); made = true; }
   if (copies && !own && mesh.count >= MIN_COPIES && !states.has(mesh)) { blocksOf(mesh); made = true; }
   return made;
 }

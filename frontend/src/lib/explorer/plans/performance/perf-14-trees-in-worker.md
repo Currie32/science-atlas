@@ -30,3 +30,13 @@ Before a level's first frame the free camera casts five rays (`probe` in `engine
 
 ## Rules
 The brief rules (the explorer-step agent type has them). Push the branch after every working part; do not merge, do not push `main`, do not move the tracker, do not pull `main` into this branch. Timings only while you hold the heavy-job lock; keep each command short (under about 5 minutes), and run what does not need the lock side by side.
+
+## Done (27 December 2026)
+Numbers in [first-load.md](first-load.md), "Step perf-14". Choices made:
+- A second worker (`levels/treeWorker.js`): in the decode worker the trees' parts of three would have added about 37 kB packed.
+- The decode worker copies the positions and indices for it (not in the plan): copying them in the page cost about 25 ms of the first block on the phone setting.
+- The probe waits for the trees (no bounding-box guess): it keeps what the camera knew and asks again every 100 ms.
+- A worker silent for 15 s, or failed, is not waited for.
+- `engine/instances.js` needed no change: `prepareRaycast` leaves the trees of the worker alone.
+- Not met, and not from this step: typed arrays after the walk are 147 MB, the same as on the first commit.
+
