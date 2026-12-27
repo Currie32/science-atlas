@@ -435,5 +435,7 @@ void main() {
     }
   }
   update(0);
-  return { root, parts, update, setLayer() {}, info: { manifest: pkg.manifest } };
+  // these three are in shader uniforms, which the scene's disposal (kit/dispose.js) does not reach: about 5 MB on the graphics chip
+  const dispose = () => { vtex.dispose(); ptex.dispose(); sectionTex.dispose(); };
+  return { root, parts, update, setLayer() {}, dispose, info: { manifest: pkg.manifest } };
 }

@@ -5,6 +5,7 @@
 //   const store = createTileStore({ level, size, seed, maxBytes, worker?, limit?, margin? })
 //   store.want(keys)         the tiles needed now, nearest first (from tiles.js tilesNeeded); starts missing ones, marks present ones as used
 //   store.get(key)           the tile's { arrays, meta, bytes } or null
+//   store.version()          a number that changes whenever the set of ready tiles does (what is kept from the set can be kept until it does)
 //   store.ready(key)         true when built;  store.readyKeys() the Set;  store.pending() the keys in flight
 //   store.bounds(from)       the nav.bounds box over completed tiles minus one ring (tiles.js boundsFromReady); null until there is one
 //   store.followBounds(nav, getFrom, fallback)   makes `nav.bounds` a getter that follows readiness (engine/freecam.js reads it every time)
@@ -21,7 +22,7 @@ export function createTileStore({ level, size, seed = 0, params = null, maxBytes
   const queue = [];            // keys waiting for a worker slot, nearest first
   const failed = new Set();
   const listeners = new Set();
-  let w = worker, nextId = 1, bytes = 0, evicted = 0, wantSet = new Set();
+  let w = worker, nextId = 1, bytes = 0, evicted = 0, version = 0, wantSet = new Set();
 
   function ensureWorker() {
     if (w) return w;
@@ -46,14 +47,14 @@ export function createTileStore({ level, size, seed = 0, params = null, maxBytes
     for (const [key, t] of cache) {
       if (bytes <= maxBytes) break;
       if (wantSet.has(key)) continue;
-      cache.delete(key); bytes -= t.bytes; evicted++;
+      cache.delete(key); bytes -= t.bytes; evicted++; version++;
     }
   }
   function done(m) {
     if (!inFlight.has(m.key) || inFlight.get(m.key) !== m.id) return;
     inFlight.delete(m.key);
     if (m.ok) {
-      cache.set(m.key, { arrays: m.arrays, meta: m.meta, bytes: m.bytes });
+      cache.set(m.key, { arrays: m.arrays, meta: m.meta, bytes: m.bytes }); version++;
       bytes += m.bytes; evict();
       for (const fn of listeners) fn(m.key);
     } else failed.add(m.key);
@@ -77,6 +78,7 @@ export function createTileStore({ level, size, seed = 0, params = null, maxBytes
     ready: key => cache.has(key),
     readyKeys: () => new Set(cache.keys()),
     pending: () => [...inFlight.keys(), ...queue],
+    version: () => version,
     bounds(from) { return boundsFromReady(new Set(cache.keys()), size, from, { margin, limit }); },
     // `getFrom()` gives the key of the tile the camera is in; `fallback` is the box used until there is one (the box of the featured spot).
     followBounds(nav, getFrom, fallback = null) {
@@ -86,7 +88,7 @@ export function createTileStore({ level, size, seed = 0, params = null, maxBytes
     },
     onReady(fn) { listeners.add(fn); return () => listeners.delete(fn); },
     stats: () => ({ ready: cache.size, pending: inFlight.size + queue.length, failed: failed.size, bytes, maxBytes, evicted }),
-    dispose() { if (w && w.terminate && !worker) w.terminate(); w = null; cache.clear(); queue.length = 0; inFlight.clear(); listeners.clear(); bytes = 0; },
+    dispose() { if (w && w.terminate && !worker) w.terminate(); w = null; cache.clear(); version++; queue.length = 0; inFlight.clear(); listeners.clear(); bytes = 0; },
   };
   return store;
 }

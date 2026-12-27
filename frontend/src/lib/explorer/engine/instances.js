@@ -28,7 +28,9 @@ export function createInstances(c) {
     if (c.cache.has(key)) return c.cache.get(key);
     const place = registry.get(id);
     if (typeof place.build !== 'function') throw new Error(`place ${id} is a level package that is not loaded yet`);
-    const built = place.build({ THREE, rng: createRng(place.id), kit, layer: layerFor(variant) });
+    // `redraw` asks for a frame: a level that gets something from a worker while the motion is paused has no other way to be drawn again
+    const redraw = () => { if (!c.disposed) c.invalidate?.(); };
+    const built = place.build({ THREE, rng: createRng(place.id), kit, layer: layerFor(variant), redraw });
     const scene = new THREE.Scene();
     scene.background = bgTex;
     scene.environment = envTex;

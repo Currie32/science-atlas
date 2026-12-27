@@ -85,3 +85,17 @@ describe('warmUp', () => {
     expect(freed).toBe(1);
   });
 });
+
+describe('a place that asks for a frame (step mob-6)', () => {
+  it('hands build a redraw that asks the engine for a frame, and does nothing once the engine is gone', () => {
+    let redraw = null;
+    registry.register({ id: 'asker', parent: 'top', anchor: { at: [0, 0, 0] }, build: ctx => { redraw = ctx.redraw; return { root: new THREE.Group(), parts: [] }; } });
+    let frames = 0;
+    const c = { current: { id: 'asker' }, cache: new Map(), lookById: new Map(), invalidate: () => { frames++; } };
+    createInstances(c);
+    c.getInstance('asker');
+    expect(typeof redraw).toBe('function');
+    redraw(); expect(frames).toBe(1);
+    c.disposed = true; redraw(); expect(frames).toBe(1);
+  });
+});

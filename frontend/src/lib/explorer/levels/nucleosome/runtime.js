@@ -29,7 +29,12 @@ const TILE_SIZE = 400;           // units (40 nm): the tile edge levels/nucleoso
 const TILE_COPIES = 560;         // chain nucleosomes held from tiles at once (on top of the baked ones): memory (coarse beads 538 spheres each); nearest first, the farthest tile goes when a nearer one needs the room
 const TILE_REACH = 1800;         // units: the farthest the camera asks for tiles (the 4 px switch distance at a big render height would ask for more than TILE_COPIES holds)
 const TILE_STORE_BYTES = 160000; // the finished tiles the store keeps (a few dozen; the arrays of a tile are a few kilobytes), least recently used first
-const MAX_ABSORB = 6;            // tiles taken into the scene in one frame
+const MAX_ABSORB = 6;            // tiles taken into the scene in one frame on arrival; once the visitor has moved, one (step mob-6)
+const TILE_KEEP = 2600;          // units: a loaded tile the store has let go stays in the scene up to this far from the camera (TILE_REACH plus two tiles; step mob-6)
+const TILE_HOLD = TILE_SIZE / 2; // units: a loaded tile is thrown out for another only when that one is nearer by more than this (step mob-6)
+const COPY_HOLD = 200;           // units (20 nm): when room is short, a copy takes a holder's atoms only when its surface is nearer by more than this; chosen by the drag counts (step mob-6)
+const REST_STILL = 0.01;         // units: a camera that moves less than this between two views is at rest
+const REST_MOVED = 1;            // units: a camera this far from where it came to rest means the visitor has moved
 const FILL_PER_FRAME = 34;       // copies turned to atom form in one frame at most (step mob-5): the 67 of an arrival then take two frames, each under 100 ms of script on a phone; the rest stay coarse until their turn (nearest first)
 const SLOT_CAP = 120;            // copies in atom form at once (memory: 6,955 spheres each); the cap is reported through detail.overBudget (the cap group)
 const COARSE_SHARE = 0.5;        // the most of the triangle budget the coarse copies may take: the rest is for atoms (nearest copies first, copies beyond are not drawn and the demand says so)
@@ -216,7 +221,7 @@ export function build(ctx, pkg, place) {
     const takeLinks = m => {
       if (disposed || !m || m.kind !== 'links') return;
       if (!m.ok) { console.warn(`nucleosome: the linker atoms could not be made (${m.error}); those links stay tubes`); for (const L of LINKS) if (L && L.asked === m.id) { L.asked = 0; L.failed = true; } }
-      else for (const r of m.links) { const L = LINKS[r.li]; if (!L || L.asked !== m.id) continue; L.asked = 0; linkAtoms.set(r.li, { n: r.n, pos: r.pos, rad: r.rad, col: r.col }); dirty = true; }
+      else { let got = false; for (const r of m.links) { const L = LINKS[r.li]; if (!L || L.asked !== m.id) continue; L.asked = 0; linkAtoms.set(r.li, { n: r.n, pos: r.pos, rad: r.rad, col: r.col }); dirty = got = true; } if (got) redraw(); }
       if (baked && baked.id === m.id) baked.done();
     };
     // the atoms of a link, or null while the worker has not answered
@@ -246,6 +251,10 @@ export function build(ctx, pkg, place) {
     const slotOf = new Int32Array(CAP).fill(-1), slotCopy = new Int32Array(SLOT_CAP).fill(-1);
     const active = [];                                       // links drawn as atoms, in the pool's order
     let used = 0, filled = 0, waiting = 0, linkSphereCount = 0, capped = false, dirty = true, hasCam = false, cx = 0, cy = 0, cz = 0, lastBudget = 0, selCount = 0, shownCount = nCopy, desiredCount = nCopy, slotCapped = false, tilesCapped = false, hiddenCount = 0, groupDirty = false, tubesDirty = true;
+    // the arrival is over when the scene has been looked at with the camera still and nothing left to come in (`rest`); from the first move after that the
+    // choices hold (step mob-6): a copy keeps its atoms and a tile its place until another is clearly nearer, and one tile is taken in a frame
+    let rest = null, moved = false, prevCam = null, tilesWaiting = false;
+    const redraw = () => { if (!disposed && ctx.redraw) ctx.redraw(); };   // asks the engine for a frame (absent in Node and tests)
     const setCoarse = (k, shown) => { const on = shown ? 1 : 0; if (coarseOn[k] === on) return; coarseOn[k] = on; writeCopy(k); tubesDirty = true; };
     const fillSlot = (s, k) => {
       const R = k * 9, T = k * 3, sh = nbShade[k], base = s * nS, cols = statSet.mesh.instanceColor.array;
@@ -468,15 +477,21 @@ export function build(ctx, pkg, place) {
     const LIMIT = chainLimit(A, SPHERE);
     const store = ctx.tileStore !== undefined ? ctx.tileStore : (ctx.tileWorker || typeof Worker !== 'undefined')
       ? createTileStore({ level: 'nucleosome', size: TILE_SIZE, maxBytes: TILE_STORE_BYTES, worker: ctx.tileWorker || null, limit: LIMIT, margin: 1 }) : null;
+    if (store) store.onReady(redraw);   // a finished tile needs a frame to be taken in, also while the motion is paused
     let wanted = [], wantAt = [NaN, NaN, NaN], wantTile = '', wantReady = -1, camTile = keyOf(0, 0, 0), lastP = null, lastMs = 0, vel = [0, 0, 0], frames = 0, curSwitch = 1200;
     const limitBox = { min: LIMIT.min.map(v => v * TILE_SIZE), max: LIMIT.max.map(v => (v + 1) * TILE_SIZE) };
     const tileDist = key => { const [ix, iy, iz] = parseKey(key), dx = Math.max(ix * TILE_SIZE - cx, 0, cx - (ix + 1) * TILE_SIZE), dy = Math.max(iy * TILE_SIZE - cy, 0, cy - (iy + 1) * TILE_SIZE), dz = Math.max(iz * TILE_SIZE - cz, 0, cz - (iz + 1) * TILE_SIZE); return Math.hypot(dx, dy, dz); };
+    // room for `need` more copies, made by throwing out the farthest loaded tiles; only tiles farther than `key` by more than the hold, so that
+    // at the edge two tiles do not trade places, and nothing is thrown out unless that makes the room (else it would come straight back)
     const room = (need, key) => {
-      while (CAP - nCopy < need) {
-        let far = null, fd = -1; for (const k of tileState.keys()) { const d = tileDist(k); if (d > fd) { fd = d; far = k; } }
-        if (far === null || fd <= tileDist(key)) return false;
-        evictTile(far);
-      }
+      let short = need - (CAP - nCopy);
+      if (short <= 0) return true;
+      const hold = moved ? TILE_HOLD : 0, least = tileDist(key) + hold, out = [];
+      for (const [k, st] of tileState) { const d = tileDist(k); if (d > least) out.push({ k, d, n: st.ids.length }); }
+      out.sort((a, b) => b.d - a.d);
+      let n = 0; while (n < out.length && short > 0) short -= out[n++].n;
+      if (short > 0) return false;
+      for (let q = 0; q < n; q++) evictTile(out[q].k);
       return true;
     };
     function tilesFrame(cam) {
@@ -493,16 +508,22 @@ export function build(ctx, pkg, place) {
         wanted = tilesNeeded({ pos: p, radius: Math.min(curSwitch, TILE_REACH) + TILE_SIZE, size: TILE_SIZE, velocity: vel, lookAhead: 0.6, bounds: limitBox });
         store.want(wanted);
       }
-      for (const key of [...tileState.keys()]) if (!store.ready(key)) evictTile(key);   // the store let it go
+      // the store let it go: the scene has its own copy of the tile, so it stays while it is near (else a tile at the edge of what is wanted, or one
+      // wanted only for where the camera was heading, comes and goes); room() throws it out sooner when another needs the place
+      for (const key of [...tileState.keys()]) if (!store.ready(key) && tileDist(key) > TILE_KEEP) evictTile(key);
       let n = 0, full = false;
+      const most = moved ? 1 : MAX_ABSORB;
+      tilesWaiting = false;
       for (const key of wanted) {
         if (tileState.has(key) || !store.ready(key)) continue;
         const t = store.get(key); if (!t) continue;
         const nid = t.arrays['nuc:id']; let need = 0; for (let q = 0; q < nid.length; q++) if (!copyOfId.has(nid[q])) need++;
+        if (n >= most) { tilesWaiting = true; break; }   // the next frame takes it
         if (!room(need, key)) { full = true; break; }
         absorbTile(key, t);
-        if (++n >= MAX_ABSORB) break;
+        n++;
       }
+      if (tilesWaiting) redraw();
       if (full !== tilesCapped) { tilesCapped = full; dirty = true; }   // tiles that are built but have no room: the demand says so (cap group)
     }
 
@@ -513,8 +534,10 @@ export function build(ctx, pkg, place) {
       dirty = false;
       if (!hasCam) return;
       const budget = detail.getBudget().triangles, dk = new Float64Array(nCopy), all = [];
-      for (let k = 0; k < nCopy; k++) { dk[k] = dist(k); all.push(k); }
-      all.sort((p, q) => dk[p] - dk[q]);
+      // nearest first; a copy that has atoms counts as nearer than it is by the hold, so that it keeps them until another is clearly nearer. Equals go by the chain id
+      const hold = moved ? COPY_HOLD : 0;
+      for (let k = 0; k < nCopy; k++) { dk[k] = dist(k) - (slotOf[k] >= 0 ? hold : 0); all.push(k); }
+      all.sort((p, q) => dk[p] - dk[q] || ids[p] - ids[q]);
       const coarseN = Math.min(nCopy, Math.floor(Math.max(0, budget * COARSE_SHARE - plus1Tri) / coarseTri)), shown = new Uint8Array(nCopy);
       for (let i = 0; i < coarseN; i++) shown[all[i]] = 1;
       hiddenCount = nCopy - coarseN; shownCount = coarseN;
@@ -542,7 +565,7 @@ export function build(ctx, pkg, place) {
         if (s === used) used++;
         slotCopy[s] = k; slotOf[k] = s; fillSlot(s, k); changed = true; filled++;
       }
-      selCount = n - waiting; if (waiting) dirty = true;
+      selCount = n - waiting; if (waiting) { dirty = true; redraw(); }
       for (let k = 0; k < nCopy; k++) setCoarse(k, shown[k] && slotOf[k] < 0);
       while (used && slotCopy[used - 1] < 0) used--;
       statSet.mesh.count = used * nS; tailSet.mesh.count = used * nT2;
@@ -574,28 +597,39 @@ export function build(ctx, pkg, place) {
     if (usingBounds) {
       nav.staticBounds = nav.staticBounds || nav.bounds;
       // (not store.followBounds: when there is no box with a built ring round it, the camera is held in its own tile, not in an older box somewhere else)
-      let seen = false;
+      // the box is read several times a frame: it is kept until the camera's tile or the set of ready tiles changes, and frozen so that no reader can change it
+      let seen = false, kept = null, keptTile = null, keptSet = -1;
+      const freeze = b => Object.freeze({ min: Object.freeze(b.min), max: Object.freeze(b.max) });
       Object.defineProperty(nav, 'bounds', { enumerable: true, configurable: true, get() {
-        const b = store.bounds(camTile); if (b) { seen = true; return b; }
-        return seen ? tileBox(camTile, TILE_SIZE) : nav.staticBounds;
+        const set = store.version();
+        if (camTile !== keptTile || set !== keptSet) {
+          keptTile = camTile; keptSet = set;
+          const b = store.bounds(camTile); if (b) seen = true;
+          kept = b ? freeze(b) : seen ? freeze(tileBox(camTile, TILE_SIZE)) : null;
+        }
+        return kept || nav.staticBounds;
       } });
     }
     near = {
-      groups: [nearGroup, fixedGroup, capGroup], ready, reach, atomTri, atomTri0, coarseTri, plus1Tri, slots: SLOT_CAP, idOf: k => ids[k], perCopy: { static: nS, tails: nT2, spheres: nS + nT2 }, baked: BAKED, capacity: CAP, tailSet,
+      groups: [nearGroup, fixedGroup, capGroup], ready, reach, hold: COPY_HOLD, tileHold: TILE_HOLD, holding: () => moved, atomTri, atomTri0, coarseTri, plus1Tri, slots: SLOT_CAP, idOf: k => ids[k], perCopy: { static: nS, tails: nT2, spheres: nS + nT2 }, baked: BAKED, capacity: CAP, tailSet,
       tiles: store ? { store, size: TILE_SIZE, limit: LIMIT, loaded: () => [...tileState.keys()], wanted: () => wanted.slice(), frame: tilesFrame, copyOfId, links: () => tileLinks, drawable: L => !L.hidden && drawable(L), segments: () => segCount, bounds: () => (usingBounds ? nav.bounds : null), usingBounds } : null,
       view(cam) {
         cx = cam.position.x; cy = cam.position.y; cz = cam.position.z; hasCam = true; filled = 0;
+        if (rest && !moved && Math.hypot(cx - rest[0], cy - rest[1], cz - rest[2]) > REST_MOVED) moved = true;
+        const still = prevCam && Math.hypot(cx - prevCam[0], cy - prevCam[1], cz - prevCam[2]) < REST_STILL;
+        prevCam = [cx, cy, cz];
         const b = detail.getBudget().triangles; if (b !== lastBudget) { lastBudget = b; dirty = true; }
         tilesFrame(cam);
         if (groupDirty) { groupDirty = false; desired.fill(1, 0, nCopy); nearGroup.count = nCopy; if (owner) detail.register(nearGroup, owner); }
         if (dirty || capped) reselect();
         if (tubesDirty) rewriteSegments();
+        if (!rest && still && !waiting && !tilesWaiting && !(store && store.pending().length)) rest = [cx, cy, cz];
       },
       sway(tp) { tailSet.setTime(tp); },
       dispose() { disposed = true; if (ownWorker) linkWorker.terminate(); linkWorker = null; if (store) store.dispose(); if (usingBounds && Object.getOwnPropertyDescriptor(nav, 'bounds').get) Object.defineProperty(nav, 'bounds', { value: nav.staticBounds, writable: true, enumerable: true, configurable: true }); },
       state: () => ({
         atomCopies: Array.from(slotCopy.subarray(0, used)).filter(k => k >= 0), desired: desiredCount, capped, linkAtoms: linkSphereCount, activeLinks: active.slice(), copies: nCopy, shown: shownCount, hidden: hiddenCount, slotCapped, tilesCapped, waiting,
-        tileCopies: nCopy - BAKED, tilesLoaded: tileState.size, tileLinks: tileLinks.size, segments: segCount, tiles: store ? store.stats() : null,
+        tileCopies: nCopy - BAKED, tilesWaiting, tilesLoaded: tileState.size, tileLinks: tileLinks.size, segments: segCount, tiles: store ? store.stats() : null,
         triangles: plus1Tri + (shownCount - selCount) * coarseTri + selCount * atomTri0 + 2 * linkSphereCount,
       }),
     };

@@ -24,7 +24,7 @@ import { setChainSource } from './tileGen.js';
 import { handleTileMessage, handleLinkMessage } from '../genWorker.js';
 import { dnaAlong, pathFromPoints, randomSequence, PARAMS } from '../../kit/dna.js';
 import { shade as atomShade } from '../../kit/atomStyle.js';
-import { tilesNeeded, tileBox, tileOf, keyOf, parseKey } from '../../tiles.js';
+import { tilesNeeded, tileBox, tileOf, keyOf, parseKey, boundsFromReady } from '../../tiles.js';
 import { getChain as getFieldChain } from '../chromatin/anchor.js';
 import { COLORS as DNA_COLORS_, model as dnaModel, sequence as dnaSequence } from '../dna/bake.js';
 import { N_PAIRS, CENTRE_PAIR } from '../dna/piece.js';
@@ -763,7 +763,7 @@ describe('nucleosome tiles at run time: the chain continues wherever the camera 
     for (let i = 0; i < 600 && still < 3; i++) {
       bt.view(c); detail.view(c, { ...ctx, owner: bt });
       const st = nr.state(), sig = `${st.copies}/${st.tiles.pending}/${st.tilesLoaded}/${st.atomCopies.length}`;
-      if (st.tiles.pending === 0 && !st.waiting && sig === last) still++; else still = 0;
+      if (st.tiles.pending === 0 && !st.waiting && !st.tilesWaiting && sig === last) still++; else still = 0;
       last = sig; await tick();
     }
     return c;
@@ -802,8 +802,9 @@ describe('nucleosome tiles at run time: the chain continues wherever the camera 
       const cube = key => { const [a, b, c] = parseKey(key), q = [a, b, c]; return Math.hypot(...q.map((t, i) => Math.max(t * size - [x, y, z][i], 0, [x, y, z][i] - (t + 1) * size))); };
       const loaded = new Set(nr.tiles.loaded()), u = Math.min(Math.min(thr, 1800) + size, ...nr.tiles.wanted().filter(k => !loaded.has(k)).map(cube));
       for (let id = 0; id < nuc; id++) if (id !== plus1 && d(id) + nr.reach < u) expect(nr.tiles.copyOfId.has(id), `pose ${x | 0},${y | 0},${z | 0}: nucleosome ${id} at ${d(id).toFixed(0)} is nearer than the nearest tile left out, or than the tile radius (${u.toFixed(0)})`).toBe(true);
-      // nearest first among the copies held: every held copy nearer than the farthest atom copy (and than the 4 px switch: past it the dither decides) is an atom copy
-      if (atoms.length) { const far = Math.max(...atoms.map(k => d(nr.idOf(k)))); for (const id of nr.tiles.copyOfId.keys()) if (d(id) < Math.min(far, thr)) expect(atomIds.has(id), `pose ${x | 0},${y | 0},${z | 0}: copy ${id} at ${d(id).toFixed(0)} is nearer than an atom copy (${far.toFixed(0)})`).toBe(true); }
+      // nearest first among the copies held: every held copy nearer than the farthest atom copy (and than the 4 px switch: past it the dither decides) is an atom copy, but for the
+      // hold (step mob-6): after a move a copy keeps its atoms until another is clearly nearer
+      if (atoms.length) { const far = Math.max(...atoms.map(k => d(nr.idOf(k)))); for (const id of nr.tiles.copyOfId.keys()) if (d(id) < Math.min(far - nr.hold - 1, thr)) expect(atomIds.has(id), `pose ${x | 0},${y | 0},${z | 0}: copy ${id} at ${d(id).toFixed(0)} is nearer than an atom copy (${far.toFixed(0)}) by more than the hold`).toBe(true); }
       let want = 0; for (let id = 0; id < nuc; id++) if (id !== plus1 && d(id) < thr) want++;
       if (!st.capped) { uncapped++; for (let id = 0; id < nuc; id++) if (id !== plus1 && d(id) < thr) expect(atomIds.has(id), `uncapped pose: nucleosome ${id}`).toBe(true); }
       else { capped++; expect(detail.overBudget, 'capped, so the demand must exceed the budget').toBe(true); }
@@ -852,5 +853,153 @@ describe('nucleosome tiles at run time: the chain continues wherever the camera 
     for (let k = 0; k < nr.baked; k++) expect(nr.idOf(k)).toBe(X.chain.ids[k]);
     b3.dispose();
     expect(place.nav.bounds.radius).toBe(640);   // disposed: the plain sphere again
+  });
+});
+
+describe('nucleosome: the choices hold (step mob-6)', () => {
+  const SIZE = 400, CTX = { fov: FOV, viewPx: 900 }, tick = () => new Promise(r => setTimeout(r, 0));
+  const answering = handle => { const w = { onmessage: null, postMessage(msg) { handle(msg).then(({ reply }) => setTimeout(() => w.onmessage && w.onmessage({ data: reply }), 0)); } }; return w; };
+  const tiles = () => answering(msg => handleTileMessage(msg, () => tileGenModule)), links = () => answering(msg => handleLinkMessage(msg));
+  const target = VIEWS.nucleosome.camera.target, home = VIEWS.nucleosome.camera.pos;
+  // a finger turning the view: the default camera turned by `a` radians round its target
+  const turned = a => { const x = home[0] - target[0], z = home[2] - target[2], R = Math.hypot(x, z), a0 = Math.atan2(x, z); return [target[0] + R * Math.sin(a0 + a), home[1], target[2] + R * Math.cos(a0 + a)]; };
+  const sweep = i => (Math.PI / 3) * (1 - Math.abs(((i / 60) % 2) - 1));   // 60 degrees to and fro, once a second at 60 frames
+  let get, table;
+  const open = async (ctx = {}) => {
+    detail.setBudget({ triangles: 3e6 });
+    get = await arrays(); setChainSource({ get, plus1: X.chain.field.plus1 }); table = get('chain:pose');
+    const b = place.build({ THREE, rng: createRng('nucleosome'), kit, layer: null, tileWorker: tiles(), ...ctx });
+    await b.info.near.ready;
+    return b;
+  };
+  const frame = (b, [x, y, z]) => { const c = { position: { x, y, z }, fov: FOV }; b.view(c); detail.view(c, { ...CTX, owner: b }); return b.info.near.state(); };
+  const settle = async (b, p) => {
+    let last = '', still = 0;
+    for (let i = 0; i < 1500 && still < 4; i++) {
+      const st = frame(b, p), sig = `${st.copies}/${st.tilesLoaded}/${st.atomCopies.length}/${st.activeLinks.length}`;
+      still = !st.tiles.pending && !st.waiting && !st.tilesWaiting && sig === last ? still + 1 : 0; last = sig;
+      await tick();
+    }
+    expect(still, 'settled').toBe(4);
+  };
+  const surface = (b, id, p) => Math.max(0, Math.hypot(table[id * 13 + 9] - p[0], table[id * 13 + 10] - p[1], table[id * 13 + 11] - p[2]) - b.info.near.reach);
+  const atomIds = b => new Set(b.info.near.state().atomCopies.map(b.info.near.idOf));
+  // by how much the farthest atom copy is farther than the nearest copy without atoms (0 or less: the atom copies are the nearest)
+  const excess = (b, p) => {
+    const atoms = atomIds(b); let far = 0, near = Infinity;
+    for (const id of b.info.near.tiles.copyOfId.keys()) { const d = surface(b, id, p); if (atoms.has(id)) far = Math.max(far, d); else near = Math.min(near, d); }
+    return far - near;
+  };
+  const QUANT = 1;   // units: the baked copies' places are stored in 16 bits
+
+  it('on arrival the atom copies are the nearest ones; after a drag they differ only within the hold, and at rest nothing changes', { timeout: 300000 }, async () => {
+    const b = await open(), nr = b.info.near;
+    await settle(b, home);
+    expect(nr.state().slotCapped).toBe(true); expect(nr.holding()).toBe(false);
+    expect(atomIds(b).size).toBe(nr.slots);
+    expect(excess(b, home), 'nearest first on arrival').toBeLessThanOrEqual(QUANT);
+    let held = 0, prev = atomIds(b), came = 0;
+    for (let i = 1; i <= 90; i++) {
+      const p = turned(sweep(i)), st = frame(b, p); await tick();
+      expect(nr.holding()).toBe(true);
+      if (st.waiting) continue;
+      const e = excess(b, p);
+      expect(e, `frame ${i}: a copy ${e.toFixed(0)} units nearer than an atom copy is coarse`).toBeLessThanOrEqual(nr.hold + QUANT);
+      held = Math.max(held, e);
+      const now = atomIds(b); for (const id of now) if (!prev.has(id)) came++; prev = now;
+    }
+    expect(held, 'the hold holds something').toBeGreaterThan(QUANT);
+    expect(came).toBeLessThan(120);   // without the hold: over 300 in these 90 frames
+    const end = turned(sweep(90));
+    await settle(b, end);
+    expect(excess(b, end)).toBeLessThanOrEqual(nr.hold + QUANT);
+    const set = [...atomIds(b)].sort();
+    for (let i = 0; i < 40; i++) frame(b, end);
+    expect([...atomIds(b)].sort()).toEqual(set);
+    b.dispose();
+  });
+
+  it('takes one tile a frame once the visitor has moved, and two tiles at the edge do not trade places', { timeout: 300000 }, async () => {
+    const b = await open(), nr = b.info.near;
+    let loaded = new Set(), onArrival = 0;
+    const step = p => {
+      frame(b, p);
+      const now = new Set(nr.tiles.loaded()), added = [...now].filter(k => !loaded.has(k)), gone = [...loaded].filter(k => !now.has(k));
+      loaded = now; return { added, gone };
+    };
+    for (let i = 0; i < 400; i++) { onArrival = Math.max(onArrival, step(home).added.length); await tick(); }
+    expect(onArrival).toBeGreaterThan(1); expect(onArrival).toBeLessThanOrEqual(6);
+    expect(nr.state().tiles.pending).toBe(0);
+    // to and fro across the edge of what there is room for
+    const out = new Set(), back = [];
+    for (let i = 0; i < 160; i++) {
+      const p = turned(0.3 * Math.sin(i / 8)), { added, gone } = step(p);
+      expect(added.length).toBeLessThanOrEqual(1);
+      for (const k of added) if (out.has(k)) back.push(k);
+      for (const k of gone) out.add(k);
+      await tick();
+    }
+    expect(nr.state().tilesCapped, 'the field has more than there is room for').toBe(true);
+    expect(back, 'thrown out and taken in again').toEqual([]);
+    b.dispose();
+  });
+
+  it('nav.bounds is kept until the tiles change, equals a fresh box at every step of a flight, and cannot be changed by a reader', { timeout: 300000 }, async () => {
+    const b = await open(), nr = b.info.near, store = nr.tiles.store, limit = nr.tiles.limit;
+    let seen = false, boxes = 0, kept = 0, last = null;
+    const check = p => {
+      const camTile = keyOf(...tileOf(p, SIZE)), fresh = boundsFromReady(store.readyKeys(), SIZE, camTile, { margin: 1, limit });
+      if (fresh) seen = true;
+      const got = place.nav.bounds;
+      expect(got).toEqual(fresh || (seen ? tileBox(camTile, SIZE) : place.nav.staticBounds));
+      expect(place.nav.bounds).toBe(got);
+      if (fresh || seen) { boxes++; expect(Object.isFrozen(got) && Object.isFrozen(got.min) && Object.isFrozen(got.max)).toBe(true); }
+      if (got === last) kept++; last = got;
+    };
+    for (let i = 0; i < 200; i++) {
+      const p = [home[0] + i * 9, home[1] - i * 4, home[2] - i * 2];
+      frame(b, p); check(p);
+      await tick(); check(p);   // the answers change the ready set between two frames
+    }
+    expect(boxes).toBeGreaterThan(200); expect(kept).toBeGreaterThan(200);
+    b.dispose();
+    expect(place.nav.bounds.radius).toBe(640);
+  });
+
+  it('asks for a frame when an answer comes and while something waits, so that a paused scene finishes; at rest it asks for none', { timeout: 300000 }, async () => {
+    let asked = 0;
+    const b = await open({ redraw: () => { asked++; }, linkWorker: links() }), nr = b.info.near;
+    // the motion paused: a frame is drawn only when one is asked for
+    let drawn = 0, frames = 0, quiet = 0;
+    frame(b, home);
+    for (let i = 0; i < 3000 && quiet < 30; i++) {
+      await tick();
+      if (asked > drawn) { drawn = asked; frame(b, home); frames++; quiet = 0; } else if (!nr.state().tiles.pending) quiet++;
+    }
+    const st = nr.state();
+    expect(frames).toBeGreaterThan(10);
+    expect(st.tiles.pending).toBe(0); expect(st.waiting).toBe(0); expect(st.tilesWaiting).toBe(false);
+    expect(st.activeLinks.length).toBeGreaterThan(20); expect(st.atomCopies.length).toBe(nr.slots);
+    const n = asked;
+    for (let i = 0; i < 60; i++) { frame(b, home); await tick(); }
+    expect(asked, 'no frame asked for at rest').toBe(n);
+    expect(nr.state()).toEqual(st);
+    b.dispose();
+    // a link's atoms that arrive with nothing moving ask for a frame; an answer after the scene is gone does not
+    const held = { onmessage: null, sent: [], postMessage(m) { held.sent.push(m); } };
+    let calls = 0;
+    const b2 = place.build({ THREE, rng: createRng('nucleosome'), kit, layer: null, tileStore: null, linkWorker: held, redraw: () => { calls++; } });
+    for (let i = 0; i < 6; i++) frame(b2, home);
+    const before = calls;
+    for (let i = 0; i < 6; i++) frame(b2, home);
+    expect(calls).toBe(before);
+    const { reply } = await handleLinkMessage(held.sent[0]);
+    held.onmessage({ data: reply });
+    expect(calls).toBeGreaterThan(before);
+    b2.dispose();
+    const after = calls;
+    held.onmessage({ data: reply });
+    expect(calls).toBe(after);
+    detail.setBudget({ triangles: 3e6 });
   });
 });
