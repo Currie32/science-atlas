@@ -124,8 +124,17 @@ export function defaultPose(p, aspect, fitAspect) {
   const vh = 2 * dist * Math.tan(TR.FOV * Math.PI / 360);
   const fitW = p.fitWidth || vh * 1.25;
   const need = (fitW / 2) / (Math.tan(TR.FOV * Math.PI / 360) * (fitAspect || aspect));
-  const k = Math.max(1, need / dist);
+  let k = Math.max(1, need / dist);
+  if (p.fills && k > 1) k = Math.max(1, Math.min(k, reachIn(p.nav.bounds, target, off) / FILL_ROOM));
   return { pos: target.clone().add(off.multiplyScalar(k)), target };
+}
+// A place that is a patch of something without an end (`fills: true`; chromatin, the axon's membrane) is not fitted whole on a narrow
+// screen, where its cut edges would show: its default view stands no farther back than its own box of bounds allows, and fills the view.
+export const FILL_ROOM = 1.025;   // a little inside, so that NAV.holdPose (HOLD_NEED) leaves the bounds as they are
+function reachIn(b, from, off) {   // how many times `off` fits between `from` and the box's wall
+  let s = Infinity;
+  for (const a of ['x', 'y', 'z']) if (off[a]) s = Math.min(s, ((off[a] > 0 ? b.max : b.min)['xyz'.indexOf(a)] - from[a]) / off[a]);
+  return s;
 }
 // the farthest the camera may go: the place's maxDist, or more on narrow screens where the fitted default is farther
 export function effMax(p, aspect, side) {

@@ -196,6 +196,7 @@
      "maxPolar": 2
     },
     "fitWidth": 5.5,
+    "fills": true,
     "timeline": {
      "duration": 27.4,
      "title": "How the pulse travels",
@@ -1300,6 +1301,7 @@
      "maxPolar": 2
     },
     "fitWidth": 520,
+    "fills": true,
     "timeline": {
      "duration": 36,
      "title": "Chromatin",

@@ -103,4 +103,19 @@ describe('place nav.bounds', () => {
       }
     }
   });
+
+  it('a patch of something without an end fills a phone, inside its own box, and stands where it did on a wide screen', () => {
+    const patches = registry.all().filter(p => p.fills);
+    expect(patches.map(p => p.id).sort()).toEqual(['actionPotential', 'chromatin']);
+    for (const p of patches) {
+      for (const aspect of [412 / 821, 360 / 646, 320 / 520]) {
+        const pose = LB.defaultPose(p, aspect, aspect), own = normalizeBounds(p);
+        expect(NAV.holdPose(own, pose.pos, pose.target), `${p.id} at ${aspect.toFixed(2)}`).toBe(own);
+      }
+      for (const aspect of [736 / 772, 1076 / 852, 1.6]) {
+        const a = LB.defaultPose(p, aspect, aspect), b = LB.defaultPose({ ...p, fills: false }, aspect, aspect);
+        expect(a.pos.distanceTo(b.pos), `${p.id} at ${aspect.toFixed(2)}`).toBe(0);
+      }
+    }
+  });
 });

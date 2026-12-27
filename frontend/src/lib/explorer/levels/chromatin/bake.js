@@ -397,7 +397,7 @@ function placeDescriptor(g, sp) {
       bounds: { min: [-265, -265, -156], max: [460, 265, 860] },
     },
     limits: { minAzimuth: -1.2, maxAzimuth: 1.2, minPolar: 0.55, maxPolar: 2.0 },
-    fitWidth: 520,
+    fitWidth: 520, fills: true,   // a patch: on a phone it fills the view (labels.js defaultPose)
     timeline,
     link: { id: 'nucleus', label: 'See the whole nucleus ›' },
   };

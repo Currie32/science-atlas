@@ -290,7 +290,7 @@ function placeDescriptor() {
         bounds: { min: [-11.5, -3.5, -3.5], max: [11.5, 8.5, 12] },
       },
       limits: { minAzimuth: -0.9, maxAzimuth: 0.9, minPolar: 0.95, maxPolar: 2.0 },
-      fitWidth: 5.5,
+      fitWidth: 5.5, fills: true,   // a patch: on a phone it fills the view (labels.js defaultPose)
     timeline: apTimeline,
   };
 }
