@@ -84,7 +84,7 @@
       "title": "The page fits a phone",
       "plan": "plans/performance/mob-7-phone-layout.md",
       "summary": "On a phone the scale bar, the path and the buttons no longer cover each other, and the brain and hippocampus fit the screen.",
-      "step": "building",
+      "step": "merged",
       "activity": "An agent builds it in its own copy of the code.",
       "updated": "27 Dec 2026"
     }

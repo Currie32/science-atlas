@@ -549,3 +549,35 @@ describe('pinchScale: the pinch measures its zoom by what is on screen', () => {
     for (const s of SCALES) expect(NAV.pinchScale(50 * s, 12 * s, 3 * s, 0.1 * s)).toBeCloseTo(12 * s, 9);
   });
 });
+
+describe('the default view always fits (holdPose, step mob-7)', () => {
+  const V = (x, y, z) => new THREE.Vector3(x, y, z);
+  const box = { min: V(-10, -10, -10), max: V(10, 10, 38), center: V(0, 0, 14), radius: 30 };
+  const target = V(0, 0, 0);
+  it('leaves the bounds alone while the pose is inside them (a wide screen)', () => {
+    const b = NAV.holdPose(box, V(0, 0, 20), target);
+    expect(b).toBe(box);
+  });
+  it('holds a pose outside them (a narrow screen), with room to zoom out and on every side of the target', () => {
+    const b = NAV.holdPose(box, V(0, 0, 60), target);
+    for (const p of [V(0, 0, 60), V(0, 0, 70), V(60, 0, 0), V(0, -60, 0), V(0, 0, -60)]) expect(NAV.overshoot(p, b).lengthSq()).toBe(0);
+    expect(NAV.overshoot(V(0, 0, 80), b).z).toBeCloseTo(-8, 9);   // the spring goes back to the nearest of the two
+  });
+  it('the place\'s own box still counts, outside the sphere too', () => {
+    const wide = { min: V(-500, -10, -10), max: V(500, 10, 38), center: V(0, 0, 14), radius: 100 };
+    const b = NAV.holdPose(wide, V(0, 0, 60), target);
+    expect(NAV.overshoot(V(400, 0, 0), b).lengthSq()).toBe(0);
+    expect(NAV.atEdge(V(400, 0, 0), b)).toBe(false);
+  });
+  it('the edge is the edge of the two together', () => {
+    const b = NAV.holdPose(box, V(0, 0, 60), target);
+    expect(NAV.atEdge(V(0, 0, 60), b)).toBe(false);
+    expect(NAV.atEdge(V(0, 0, 72), b)).toBe(true);
+    expect(NAV.atEdge(V(0, 0, 37.9), b)).toBe(false);   // at the box's wall but deep inside the sphere
+  });
+  it('works with a sphere of bounds', () => {
+    const b = NAV.holdPose({ center: V(0, 0, 0), radius: 30 }, V(0, 0, 60), target);
+    expect(NAV.overshoot(V(0, 0, 70), b).lengthSq()).toBe(0);
+    expect(NAV.overshoot(V(0, 75, 0), b).y).toBeCloseTo(-3, 9);
+  });
+});

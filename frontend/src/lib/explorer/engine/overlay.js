@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import * as LB from '../labels.js';
 import { pinFor } from '../pins.js';
 import { markerGlow } from './marker.js';
+import { NARROW_MAX } from '../pageLayout.js';
 import { V3 } from './util.js';
 
 export function createOverlay(c) {
@@ -47,20 +48,31 @@ export function createOverlay(c) {
       m.el = el;
     }
     const placed = [];   // marker labels that would overlap are stacked downwards
+    // on a phone a button also stays inside the view and keeps clear of the page's boxes, so that it can always be pressed
+    const phone = typeof window !== 'undefined' && window.innerWidth <= NARROW_MAX, boxes = phone && inst.markers.length ? uiRects() : [];
     for (const [cid, el] of labelEls) {
       const mk = inst.markers.find(m => m.child.id === cid);
-      if (!mk || !show || c.approachedId === cid) { el.style.opacity = 0; el.style.pointerEvents = 'none'; continue; }   // the free camera's chip takes over the child it is approaching
+      if (!mk || !show || c.approachedId === cid) { el.style.opacity = 0; el.style.pointerEvents = 'none'; el._box = null; continue; }   // the free camera's chip takes over the child it is approaching
       const v = mk.sprite.position.clone().project(camera);
       const vis = v.z < 1 && Math.abs(v.x) < 1.02 && Math.abs(v.y) < 1.02;
-      const x = (v.x * 0.5 + 0.5) * c.size.w;
-      let y = (-v.y * 0.5 + 0.5) * c.size.h;
+      const x = (v.x * 0.5 + 0.5) * c.size.w, y = (-v.y * 0.5 + 0.5) * c.size.h;
       const w = el.offsetWidth || 120, h = el.offsetHeight || 24;
-      for (let k = 0; k < 6 && placed.some(r => x + 14 < r.x + r.w && x + 14 + w > r.x && y - 12 < r.y + r.h && y - 12 + h > r.y); k++) y += h + 4;
-      if (vis) placed.push({ x: x + 14, y: y - 12, w, h });
-      el.style.transform = `translate(${x + 14}px, ${y - 12}px)`;
+      let box = { x: x + 14, y: y - 12, w, h };
+      if (phone) box = freeButtonSpot(x, y, w, h, [...boxes, ...placed]);
+      else for (let k = 0; k < 6 && placed.some(r => box.x < r.x + r.w && box.x + w > r.x && box.y < r.y + r.h && box.y + h > r.y); k++) box.y += h + 4;
+      if (vis) placed.push(box);
+      el._box = vis ? box : null;
+      el.style.transform = `translate(${box.x}px, ${box.y}px)`;
       el.style.opacity = vis ? (guided() ? 0.4 : 1) : 0;
       el.style.pointerEvents = vis ? 'auto' : 'none';
     }
+  }
+  // beside the marker (right, left, below, above), else in steps under or over it: the first spot inside the view and clear of the others
+  function freeButtonSpot(x, y, w, h, taken) {
+    const spots = [[x + 14, y - 12], [x - 14 - w, y - 12], [x - w / 2, y + 14], [x - w / 2, y - 14 - h]];
+    for (let k = 1; k <= 8; k++) spots.push([x + 14, y - 12 + k * (h + 4)], [x + 14, y - 12 - k * (h + 4)]);
+    const inside = ([sx, sy]) => ({ x: Math.min(Math.max(sx, 6), c.size.w - w - 6), y: Math.min(Math.max(sy, 6), c.size.h - h - 6), w, h });
+    return spots.map(inside).find(b => !taken.some(t => hit(b, t, 4))) || inside(spots[0]);
   }
 
 
@@ -83,7 +95,7 @@ export function createOverlay(c) {
   function uiRects() {
     const cr = canvas.getBoundingClientRect(), out = [];
     const root = container.closest('.bx-root') || document;
-    for (const el of root.querySelectorAll('.bx-crumbs, .bx-navbtns, .bx-layers, .bx-scale, .bx-tourbar, .bx-card.bx-sidehead, [data-bx="edge-up"]')) {
+    for (const el of root.querySelectorAll('.bx-crumbs, .bx-navbtns, .bx-places > button, .bx-layers, .bx-scale, .bx-tourbar, .bx-card.bx-sidehead, [data-bx="edge-up"]')) {
       if (el.dataset.bx === 'edge-up' && el.style.opacity !== '1') continue;   // the edge button counts only while shown
       const r = el.getBoundingClientRect(); if (!r.width) continue;
       out.push({ x: r.left - cr.left, y: r.top - cr.top, w: r.width, h: r.height, kind: 'ui' });
@@ -191,6 +203,8 @@ export function createOverlay(c) {
     const vw = c.variants()[0][2] * c.size.w, now = performance.now();
     const report = [];
     const taken = show ? uiRects() : [];
+    // in explore mode the labels keep clear of the child buttons, so that a button is never under a label (step mob-7)
+    if (show && !c.touring()) for (const el of labelEls.values()) if (el._box) taken.push({ ...el._box, kind: 'ui' });
     report.push(...taken.map(t => ({ kind: 'ui', box: t })));
     // while the guide flies the camera the labels wait; they are placed once, when it has settled. In free flying a place's own labels
     // (no timeline) also wait until the camera has been still for 300 ms and are hidden while it moves; a step's labels do not
