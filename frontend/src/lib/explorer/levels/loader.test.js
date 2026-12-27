@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
+import { describe, it, expect, vi, afterEach, beforeAll, afterAll } from 'vitest';
 import * as THREE from 'three';
 import * as registry from '../registry.js';
 import '../places/index.js';
@@ -8,6 +8,7 @@ import { stateAt } from '../timeline.js';
 import LEVELS from './levels.json';
 import { loadLevelsForNode, levelFiles } from './node.js';
 import { loadLevel, releaseLevel, isReady, isLoaded, setLevelSource } from './loader.js';
+import { installFastRaycast, prepareRaycast, MIN_TRIS } from '../kit/raycast.js';
 
 const place = () => registry.get('hippocampus');
 const ctx = () => ({ THREE, rng: createRng('hippocampus'), kit, layer: null });
@@ -152,5 +153,65 @@ describe('level files asked for ahead', () => {
     expect(sent[0].message.bytes).toBe(bytes);
     expect(sent[0].message.url).toBeUndefined();
     expect(sent[0].transfer).toEqual([bytes]);
+  }, 60000);
+});
+
+// the picking trees' worker (step perf-14): what it is asked for, and what the page does when it fails or says nothing
+describe('picking trees off the page', () => {
+  const id = 'hippocampus';
+  let worker = null;
+  const asked = [];
+  class FakeWorker {
+    constructor(url) { this.url = String(url); worker = this; }
+    postMessage(message, transfer) { asked.push({ message, transfer }); }
+    terminate() {}
+  }
+  const meshes = () => {
+    const out = [];
+    registry.get(id).build({ THREE, rng: createRng(id), kit, layer: null }).root.traverse(m => { if (m.isMesh && (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3 >= MIN_TRIS) out.push(m); });
+    return out;
+  };
+  const load = async () => { releaseLevel(id); await loadLevel(id); };
+  beforeAll(async () => { installFastRaycast(); await loadLevelsForNode(); vi.stubGlobal('Worker', FakeWorker); }, 600000);
+  afterAll(async () => { vi.unstubAllGlobals(); releaseLevel(id); await loadLevel(id); }, 600000);
+  afterEach(() => vi.useRealTimers());
+
+  it('is asked once a load, for the meshes of 256 triangles or more, with no transfer list', async () => {
+    await load();
+    expect(worker.url).toMatch(/treeWorker\.js/);
+    expect(asked.length).toBe(1);
+    const { message, transfer } = asked[0];
+    expect(transfer).toBeUndefined();
+    expect(message.meshes.length).toBeGreaterThan(20);
+    for (const m of message.meshes) expect((m.index ? m.index.length : m.position.length / 3) / 3).toBeGreaterThanOrEqual(MIN_TRIS);
+    // while they are on their way nothing is made ahead of a ray
+    const list = meshes();
+    expect(list.length).toBeGreaterThan(20);
+    for (const m of list) { expect(prepareRaycast(m)).toBe(false); expect(m.geometry.boundsTree).toBeUndefined(); }
+  }, 60000);
+
+  it('one that says nothing is not waited for after a time: the page makes the trees', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    await load();
+    const [m] = meshes();
+    expect(prepareRaycast(m)).toBe(false);
+    vi.advanceTimersByTime(20000);
+    expect(prepareRaycast(m)).toBe(true);
+    expect(m.geometry.boundsTree).toBeDefined();
+  }, 60000);
+
+  // (last: the loader does not ask a failed worker again)
+  it('one that fails: the page makes the trees itself, and no more is asked', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    await load();
+    const [m] = meshes(), before = asked.length;
+    expect(prepareRaycast(m)).toBe(false);
+    worker.onerror({ message: 'no such script' });
+    expect(warn).toHaveBeenCalled();
+    expect(prepareRaycast(m)).toBe(true);
+    await load();
+    expect(asked.length).toBe(before);
+    expect(prepareRaycast(meshes()[0])).toBe(true);
+    warn.mockRestore();
   }, 60000);
 });

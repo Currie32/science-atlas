@@ -1,7 +1,7 @@
 // The coarse layer of picking (kit/rayblocks.js, used by the sphere impostors and by InstancedMesh in kit/raycast.js) gives the same answer as
 // the plain loops it stands in front of: the same instance ids, in the same order, at the same distances and points. The plain loops are kept
 // here: three.js's own InstancedMesh.raycast (taken before it is replaced) and the impostor's loop over every sphere.
-import { describe, it, expect, vi, beforeAll } from 'vitest';
+import { describe, it, expect, vi, beforeAll, afterAll } from 'vitest';
 import * as THREE from 'three';
 
 // the levels' impostors keep their arrays on the mesh, for the reference loop
@@ -10,7 +10,10 @@ vi.mock('./impostor.js', async original => {
   return { ...m, createImpostorSpheres: o => { const r = m.createImpostorSpheres(o); r.mesh.userData.spheres = r; return r; } };
 });
 import { createImpostorSpheres } from './impostor.js';
-import { installFastRaycast, prepareRaycast } from './raycast.js';
+import { installFastRaycast, prepareRaycast, shareTree, MIN_TRIS } from './raycast.js';
+import { MeshBVH } from 'three-mesh-bvh';
+import { handle, makeTree } from '../levels/treeWorker.js';
+import { loadLevel, releaseLevel } from '../levels/loader.js';
 import { createRayBlocks, fillRayBlocks, visitRayBlocks, BLOCK, GROUP } from './rayblocks.js';
 import { InstSet } from './instances.js';
 import { InstancedLod } from './instancedLod.js';
@@ -365,4 +368,130 @@ describe('the real scenes: the same hits', () => {
       }
     }, 600000);
   }
+});
+
+/* global Buffer */
+// the nodes and the triangle order of a geometry's tree, as bytes
+const treeBytes = tree => { const d = MeshBVH.serialize(tree, { cloneBuffers: false }); return { roots: d.roots, bytes: [...d.roots.map(r => Buffer.from(r)), Buffer.from(d.indirectBuffer.buffer)] }; };
+
+describe('trees made off the page (step perf-14)', () => {
+  // the tree worker, in this thread: the message is copied both ways, as a real worker's is
+  let silent = false;
+  const answered = [], asked = [];
+  class FakeWorker {
+    postMessage(message, transfer) {
+      const copy = structuredClone(message);
+      asked.push({ message: copy, transfer });
+      if (silent) return;
+      answered.push(new Promise(done => setTimeout(() => { handle(copy, data => this.onmessage({ data: structuredClone(data) })); done(); }, 0)));
+    }
+    terminate() {}
+  }
+  const meshMat = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
+  const load = async id => {
+    releaseLevel(id); await loadLevel(id); await Promise.all(answered.splice(0));
+    return registry.get(id).build({ THREE, rng: createRng(id), kit, layer: null });
+  };
+  const bigGeometries = built => {
+    const out = new Set();
+    for (const part of built.parts) for (const o of part.objects) o.traverse(m => {
+      const g = m.isMesh && m.geometry;
+      if (g && g.attributes.position && (g.index ? g.index.count : g.attributes.position.count) / 3 >= MIN_TRIS) out.add(g);
+    });
+    return [...out];
+  };
+  const local = (g, rng, n) => { g.computeBoundingSphere(); const s = g.boundingSphere, at = g.attributes.position;
+    return rays(rng, n, s.center, s.radius, Array.from({ length: 30 }, () => new THREE.Vector3().fromBufferAttribute(at, Math.floor(rng.next() * at.count)))); };
+  const cast = (g, list) => { const m = new THREE.Mesh(g, meshMat); m.updateMatrixWorld(true); return list.flatMap(rc => flat(fast(m, rc))); };
+
+  beforeAll(async () => { await loadLevelsForNode(); vi.stubGlobal('Worker', FakeWorker); }, 600000);
+  afterAll(() => vi.unstubAllGlobals());
+
+  for (const id of ['brain', 'neuronCell']) {
+    it(`${id}: the worker's tree is the page's, byte for byte; rays through it give the same faces and distances; every build shares it`, async () => {
+      const built = await load(id), again = registry.get(id).build({ THREE, rng: createRng(id), kit, layer: null });
+      const list = bigGeometries(built), other = bigGeometries(again);
+      expect(list.length).toBeGreaterThan(5);
+      const rng = createRng(`shared-${id}`);
+      let hits = 0, taken = 0;
+      for (const [k, g] of list.entries()) {
+        const page = g.clone();   // no slot: its tree is made here
+        const r = local(g, rng, 12);
+        const a = cast(g, r), b = cast(page, r);
+        expect(a).toEqual(b);
+        hits += a.length;
+        if (!g.boundsTree) continue;   // (no ray met its sphere)
+        const got = treeBytes(g.boundsTree), own = treeBytes(page.boundsTree);
+        expect(got.bytes.length).toBe(own.bytes.length);
+        got.bytes.forEach((x, i) => expect(x.equals(own.bytes[i])).toBe(true));
+        cast(other[k], r);
+        expect(treeBytes(other[k].boundsTree).roots).toBe(got.roots);   // the same nodes, not a second copy
+        taken++;
+      }
+      expect(hits).toBeGreaterThan(100);
+      expect(taken).toBeGreaterThan(5);
+      // the message took copies of the arrays, never the page's own (no transfer list)
+      expect(asked.at(-1).transfer).toBeUndefined();
+      expect(asked.at(-1).message.meshes.length).toBeGreaterThan(5);
+      built.dispose?.(); again.dispose?.();
+    }, 600000);
+  }
+
+  it('a tree that never comes: a caller that waits is told, nothing is made ahead, and a ray still gives every hit', async () => {
+    silent = true;
+    const built = await load('brain');
+    silent = false;
+    const g = bigGeometries(built)[0], m = new THREE.Mesh(g, meshMat);
+    m.updateMatrixWorld(true);
+    expect(prepareRaycast(m)).toBe(false);
+    expect(g.boundsTree).toBeUndefined();
+    const r = local(g, createRng('never'), 20);
+    // the camera's probe (engine/freecam.js)
+    let told = 0, found = 0;
+    for (const rc of r) { rc.deferTrees = true; rc.deferred = false; found += fast(m, rc).length; told += rc.deferred ? 1 : 0; rc.deferTrees = false; }
+    expect(found).toBe(0);
+    expect(told).toBeGreaterThan(5);
+    expect(g.boundsTree).toBeUndefined();
+    // a click or a label: the tree is made on the spot
+    const a = cast(g, r), plainHits = [];
+    for (const rc of r) { const h = []; const p = THREE.Mesh.prototype.raycast; THREE.Mesh.prototype.raycast = threeMesh; try { threeMesh.call(m, rc, h); } finally { THREE.Mesh.prototype.raycast = p; } plainHits.push(...flat(h)); }
+    const key = x => x.map(v => (typeof v === 'number' ? +v.toPrecision(9) : v)).join(' ');
+    expect(a.map(key).sort()).toEqual(plainHits.map(key).sort());
+    expect(a.length).toBeGreaterThan(5);
+    // now it is the slot's: the probe is answered
+    const rc = r.find(x => fast(m, x).length);
+    rc.deferTrees = true; rc.deferred = false;
+    expect(fast(m, rc).length).toBeGreaterThan(0);
+    expect(rc.deferred).toBe(false);
+    built.dispose?.();
+  }, 600000);
+
+  describe('one slot, two geometries', () => {
+    const make = () => {
+      const src = new THREE.SphereGeometry(1, 24, 18), position = src.attributes.position.array, index = src.index.array;
+      const slot = { position, index, coming: false, tree: makeTree(position, index) };
+      const geo = () => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(position, 3)); g.setIndex(new THREE.BufferAttribute(index, 1)); shareTree(g, slot); return g; };
+      return { slot, geo };
+    };
+    const aim = () => [0, 0.3, -0.6].map(x => new THREE.Raycaster(new THREE.Vector3(x, 0.1, 5), new THREE.Vector3(0, 0, -1)));
+
+    it('a geometry whose vertices move refits a copy; the slot and the other geometry keep theirs', () => {
+      const { slot, geo } = make(), a = geo(), b = geo(), before = slot.tree.roots.map(r => Buffer.from(r.slice(0)));
+      cast(a, aim()); cast(b, aim());
+      expect(treeBytes(a.boundsTree).roots).toBe(slot.tree.roots);
+      a.scale(1.3, 0.8, 1); a.computeBoundingSphere();   // writes the vertices and marks them
+      const m = cast(a, aim()), own = a.clone(); own.computeBoundingSphere();
+      expect(m).toEqual(cast(own, aim()));
+      expect(treeBytes(a.boundsTree).roots).not.toBe(slot.tree.roots);
+      expect(treeBytes(b.boundsTree).roots).toBe(slot.tree.roots);
+      slot.tree.roots.forEach((r, i) => expect(Buffer.from(r).equals(before[i])).toBe(true));
+    });
+
+    it('a geometry that is not the mesh any more (moved, or drawn in part) gets a tree of its own', () => {
+      const { slot, geo } = make(), moved = geo(), part = geo();
+      moved.setAttribute('position', moved.attributes.position.clone());
+      part.setDrawRange(0, 300);
+      for (const g of [moved, part]) { cast(g, aim()); expect(treeBytes(g.boundsTree).roots).not.toBe(slot.tree.roots); }
+    });
+  });
 });
