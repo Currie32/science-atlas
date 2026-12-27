@@ -12,6 +12,8 @@ import { simd } from 'wasm-feature-detect';
 import encodeWebpImage, { init as initWebpEncoder } from '@jsquash/webp/encode.js';
 import { MeshoptEncoder } from 'meshoptimizer/encoder';
 import { FORMAT, typeName } from './format.js';
+import { sweptCounts, sweptIndexType } from './sweep.js';
+import { positionGrids, encodeGrid } from './grid.js';
 import { sourceRefs } from './refs.js';
 
 const FRONTEND = resolve(dirname(fileURLToPath(import.meta.url)), '../../../../');
@@ -62,6 +64,7 @@ async function encodeWebp(t) {
 }
 
 // meshes: [{ name, position, normal?, color?, uv?, index?, userData? }]  (typed arrays)
+// A mesh may instead be tubes made by the decoder: { name, tube: { line: <array name>, points, radius, sides }, userData? }.
 // textures: [{ name, width, height, data, codec?: 'image' | 'webp', quality? }] (RGBA8; 'image' is lossless)   arrays: [{ name, data, itemSize }] (Float32)
 // parts: the joined parts (see joinParts)   extra: small level-specific JSON for the runtime
 export async function encodePackage({ id, meshes = [], textures = [], arrays = [], parts = [], extra = {} }) {
@@ -83,8 +86,25 @@ export async function encodePackage({ id, meshes = [], textures = [], arrays = [
     if (kind === 'color') { const { bytes, scale } = encColor(a, itemSize); return add(name, 'attr-color', 'float32', count, itemSize, bytes, { filter: 'COLOR', bits: BITS.color, ...(scale !== 1 ? { scale } : {}) }); }
     return add(name, 'attr-exp', 'float32', count, itemSize, encExp(a, itemSize), { filter: 'EXPONENTIAL', bits: BITS.exp });
   };
+  const tubes = m => {
+    const { line, points, radius, sides } = m.tube;
+    const a = arrays.find(x => x.name === line);
+    if (!a) throw new Error(`${m.name}: there is no array "${line}" for its centre lines`);
+    const n = a.data.length / (points * 3);
+    if (!Number.isInteger(n)) throw new Error(`${m.name}: "${line}" is not lines of ${points} points`);
+    const { vertices, indices } = sweptCounts(n, points, sides);
+    const put = (part, type, count, itemSize) => add(`${m.name}.${part}`, 'tube', type, count, itemSize, new Uint8Array(0), { from: `arr:${line}`, points, radius, sides, part });
+    return { name: m.name, attributes: { position: put('position', 'float32', vertices, 3), normal: put('normal', 'float32', vertices, 3) }, index: put('index', sweptIndexType(vertices), indices, 1), ...(m.userData ? { userData: m.userData } : {}) };
+  };
+  const grids = positionGrids(meshes.filter(m => !m.tube));
+  const position = m => {
+    const name = `${m.name}.position`, a = m.position, grid = grids.get(m);
+    if (!grid || !(a instanceof Float32Array) || a.length % 3) return attr(name, a, 3, 'exp');   // no index or no real triangles to judge it by
+    return add(name, 'attr-exp', 'float32', a.length / 3, 3, encodeGrid(a, grid), { filter: 'EXPONENTIAL', grid: grid.exponent });
+  };
   const meshList = meshes.map(m => {
-    const attributes = { position: attr(`${m.name}.position`, m.position, 3, 'exp') };
+    if (m.tube) return tubes(m);
+    const attributes = { position: position(m) };
     if (m.normal) attributes.normal = attr(`${m.name}.normal`, m.normal, 3, 'oct');
     if (m.color) attributes.color = attr(`${m.name}.color`, m.color, 3, 'color');
     if (m.uv) attributes.uv = attr(`${m.name}.uv`, m.uv, 2, 'exp');

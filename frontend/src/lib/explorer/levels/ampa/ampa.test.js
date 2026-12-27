@@ -16,7 +16,7 @@ import { loadLevelsForNode } from '../node.js';
 import LEVELS from '../levels.json';
 import GRAPH from '../../../../knowledge/parts/ampa.json';
 import { resolveCite } from '../../../../knowledge/index.js';
-import { meshError, reachedBy, GENERATORS } from '../packageChecks.js';
+import { meshError, gridStep, reachedBy, GENERATORS } from '../packageChecks.js';
 import { motionAt, motionDiff, coloursOf, shapeOf, descriptorOf } from '../motionChecks.js';
 import { AMPA_PARTS } from '../../kit/ampaParts.js';
 import { AMPA_T } from '../../models/ampa.js';
@@ -58,7 +58,7 @@ describe('the AMPA receptor bake', () => {
     for (const rec of first.manifest.meshes) {
       const g = G[rec.name];
       const src = { position: g.attributes.position.array, normal: g.attributes.normal.array, index: g.index && g.index.array };
-      expect(meshError(src, decoded[rec.attributes.position], decoded[rec.attributes.normal], decoded[rec.index]).worst, rec.name).toBeLessThanOrEqual(1);
+      expect(meshError(src, decoded[rec.attributes.position], decoded[rec.attributes.normal], decoded[rec.index], gridStep(first.manifest, rec.attributes.position)).worst, rec.name).toBeLessThanOrEqual(1);
       expect(!!rec.attributes.color, rec.name).toBe(!!g.attributes.color);
     }
   }, 120000);

@@ -15,7 +15,7 @@ import LEVELS from '../levels.json';
 import GRAPH from '../../../../knowledge/parts/neuronCell.json';
 import SOURCES from '../../../../knowledge/sources.json';
 import PINS from '../../pins/neuronCell.json';
-import { meshError, reachedBy, GENERATORS } from '../packageChecks.js';
+import { meshError, gridStep, reachedBy, GENERATORS } from '../packageChecks.js';
 import * as LB from '../../labels.js';
 import { DURATION } from '../../kit/cells/ca1Cargo.js';
 import { computePoints } from '../../kit/cells/ca1Inside.js';
@@ -83,7 +83,7 @@ describe('the "Inside a neuron" bake', () => {
       const g = geometryOf(m.name), a = g.attributes;
       const src = { position: a.position.array, normal: m.attributes.normal ? a.normal.array : new Float32Array(a.position.array.length).fill(1), index: g.index?.array };
       const nor = m.attributes.normal ? decoded[m.attributes.normal] : new Float32Array(src.position.length).fill(1);
-      const e = meshError(src, decoded[m.attributes.position], nor, m.index ? decoded[m.index] : Array.from({ length: a.position.count }, (_, i) => i));
+      const e = meshError(src, decoded[m.attributes.position], nor, m.index ? decoded[m.index] : Array.from({ length: a.position.count }, (_, i) => i), gridStep(first.manifest, m.attributes.position));
       expect(e.worst, m.name).toBeLessThanOrEqual(1);
       expect(e.far, m.name).toBeLessThan(0.05);   // µm: the axon reaches about 1 mm
       expect(decoded[m.attributes.position].length, m.name).toBe(a.position.array.length);

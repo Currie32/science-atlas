@@ -3,7 +3,7 @@
  "image": {
   "width": 327,
   "height": 1542,
-  "bytes": 38532
+  "bytes": 38290
  },
  "box": {
   "x": -22.02,
@@ -16,7 +16,7 @@
   "fitWidthCm": 90
  },
  "source": {
-  "bodyHash": "ebd7101950",
+  "bodyHash": "7991c67ed6",
   "camera": {
    "pos": [
     -93.4,

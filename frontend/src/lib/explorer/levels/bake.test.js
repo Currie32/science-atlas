@@ -7,6 +7,8 @@ import { inflateRawSync } from 'node:zlib';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { bakeLevel, joinParts, inputHash, inputFiles, indexEntry, levelIds, isUpToDate, readHashCache } from './bake.js';
 import { decodeData } from './format.js';
+import * as THREE from 'three';
+import { tubeGeometry } from '../kit/tube.js';
 import { generate } from './hippocampus/bake.js';
 import { decodeWebp } from './node.js';
 import LEVELS from './levels.json';
@@ -105,11 +107,12 @@ describe('decoded geometry matches what the generators make', () => {
     expect(first.manifest.textures.map(t => t.name)).toEqual(gen.textures.map(t => t.name));
     expect(Object.keys(first.manifest.arrays)).toEqual(gen.arrays.map(a => a.name));
   });
-  it('positions, uvs and arrays are within 2^-15 of their values; normals within 0.05 degrees; colours within 1/2000; triangles the same', () => {
+  it('positions are on their mesh\'s grid (flat sheets near exact); uvs and arrays within 2^-15 of their values; normals within 0.05 degrees; colours within 1/2000; triangles the same', () => {
     const close = (name, a, b, tol) => { expect(b.length, name).toBe(a.length); let worst = 0; for (let i = 0; i < a.length; i++) worst = Math.max(worst, Math.abs(a[i] - b[i]) - tol(a[i])); expect(worst, name).toBeLessThanOrEqual(0); };
-    for (const m of gen.meshes) {
+    for (const m of gen.meshes.filter(x => !x.tube)) {
       const rec = first.manifest.meshes.find(x => x.name === m.name);
-      close(`${m.name}.position`, m.position, decoded[rec.attributes.position], v => Math.abs(v) * rel);
+      const half = 2 ** first.manifest.buffers.find(b => b.name === rec.attributes.position).grid / 2;
+      close(`${m.name}.position`, m.position, decoded[rec.attributes.position], v => (v === 0 ? 0 : half * 1.001));
       expect(Object.keys(rec.attributes).sort(), m.name).toEqual(['position', m.normal && 'normal', m.color && 'color', m.uv && 'uv'].filter(Boolean).sort());
       if (m.uv) close(`${m.name}.uv`, m.uv, decoded[rec.attributes.uv], v => Math.abs(v) * rel);
       if (m.color) close(`${m.name}.color`, m.color, decoded[rec.attributes.color], () => 1 / 2000);
@@ -134,6 +137,21 @@ describe('decoded geometry matches what the generators make', () => {
       expect(rec.userData ?? null, m.name).toEqual(m.userData ?? null);
     }
     for (const a of gen.arrays) close(`array ${a.name}`, a.data, decoded[first.manifest.arrays[a.name]], v => Math.abs(v) * rel);
+  });
+  it('the fibres are tubes of radius 0.0105 along the centre lines the package holds, as kit/tube.js draws them', () => {
+    for (const m of gen.meshes.filter(x => x.tube)) {
+      const { line, points, radius, sides } = m.tube, a = decoded[first.manifest.arrays[line]], rec = first.manifest.meshes.find(x => x.name === m.name);
+      const pos = decoded[rec.attributes.position], n = a.length / (points * 3);
+      expect([radius, sides]).toEqual([0.0105, 4]);
+      expect(pos.length, m.name).toBe(n * points * (sides + 1) * 3);
+      expect(decoded[rec.index].length, m.name).toBe(n * (points - 1) * sides * 6);
+      for (let f = 0; f < n; f++) {
+        const pts = Array.from({ length: points }, (_, i) => new THREE.Vector3().fromArray(a, (f * points + i) * 3));
+        const g = tubeGeometry(pts, radius, sides, false);
+        expect(pos.subarray(f * points * (sides + 1) * 3, (f + 1) * points * (sides + 1) * 3), `${m.name} tube ${f}`).toEqual(g.getAttribute('position').array);
+      }
+    }
+    expect(gen.meshes.filter(x => x.tube).map(m => m.name)).toEqual(['fibre:perforant', 'fibre:mossy', 'fibre:schaffer', 'fibre:ca1sub']);
   });
   it('the cell sprites are exact; the two cut faces are WebP with exact alpha and a mean colour error under 3/255', () => {
     const faces = gen.textures.filter(t => t.codec === 'webp');

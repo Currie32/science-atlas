@@ -185,3 +185,15 @@ A level's picking trees are now made in a second worker (`levels/treeWorker.js`,
 - The camera's distance to the surface (`dNear`) and pose are the same as before on body, brain, hippocampus, neuron, neuronCell and nucleosome, and the pictures at arrival and 8 s later differ from each other exactly as before (the nucleosome's atoms still fill in).
 - A walk through all levels (`perf-levels.mjs --walk`) ends with 147 MB of typed arrays, the same as before the step (not the 15 MB `mob-3` measured): the jump is at "nucleus to chromatin", in both builds.
 
+
+## Step perf-15 (smaller level files; 27 Dec 2026)
+Positions of indexed meshes are on one grid per mesh (`levels/grid.js`), and the hippocampus fibres are sent as their centre lines and swept by the decoder (`levels/sweep.js`, codec `tube`, format 2). All 17 files together 12.44 to 10.72 MB (data and manifest). `hippocampus` data 2,119 to 1,027 kB, `neuronCell` 2,613 to 2,472 kB; the whole table is in [perf-15-smaller-files.md](perf-15-smaller-files.md).
+
+The branch's first commit (`9411bc99`) against the step, local production builds under `vite preview` in turn, phone setting, nothing drawn, opened by the link, one heavy-job lock per level; seconds, the middle of 3 runs.
+
+| Level | package loaded, before | after | turnable, before | after |
+|---|---|---|---|---|
+| `#hippocampus` | 2.84 | 1.87 | 4.66 | **3.62** |
+| `#neuronCell` | 3.29 | 3.17 | 5.51 | 5.39 |
+
+The decode in the worker (a desktop processor, not slowed): about the same, 0.09 to 0.11 s before and after for the hippocampus (middle of 9, two sets each).

@@ -5,12 +5,12 @@ import * as registry from '../registry.js';
 import '../places/index.js';
 import LEVELS from './levels.json';
 
-// A limit for each level's data and manifest together, in KB (1,000 bytes): the size of 27 December 2026 and about a tenth more,
+// A limit for each level's data and manifest together, in KB (1,000 bytes): the size of perf-15 (27 December 2026) and about a tenth more,
 // and never over MOST. A level that needs more says why in its step's plan and moves its number here.
 const MOST = 2700;
 const LIMIT = {
-  actionPotential: 205, ampa: 110, body: 435, brain: 975, chromatin: 630, dendrite: 55, dna: 100, hippocampus: 2380, membrane: 205,
-  mitochondrion: 940, neuron: 1260, neuronCell: 2700, neurons: 160, nucleosome: 940, nucleus: 990, synapse: 825, transport: 550,
+  actionPotential: 198, ampa: 103, body: 395, brain: 890, chromatin: 625, dendrite: 45, dna: 100, hippocampus: 1180, membrane: 190,
+  mitochondrion: 830, neuron: 1190, neuronCell: 2700, neurons: 140, nucleosome: 930, nucleus: 950, synapse: 745, transport: 500,
 };
 
 describe('every level is a ready file', () => {

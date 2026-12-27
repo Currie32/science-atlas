@@ -40,3 +40,44 @@ On the phone setting (9 Mbit/s) the file is the longest wait of the two slowest 
 
 ## Rules
 The brief rules (the explorer-step agent type has them). Bake in your worktree only what you changed; do not bake in the main checkout. Push the branch after every working part; do not merge, do not push `main`, do not move the tracker, do not pull `main` into this branch. Timings only while you hold the heavy-job lock; keep each command short (under about 5 minutes), and run what does not need the lock side by side.
+
+## As built (27 December 2026)
+**The rule** (`levels/grid.js`), for indexed meshes only:
+- step = a power of two between short / 256 and short / 64 (short: the 10th percentile of the edges), no finer than the old 16 bits were at the mesh's farthest number. So /64 is reached only where the old encoding was already that coarse far out, and needed no table per level.
+- made finer until at most 1 triangle in 1,000 has a corner moved by over a quarter of its least height (slivers left out): the thin and tiny parts.
+- meshes that share a vertex exactly take the finest step among them.
+- a mesh that is flat on an axis keeps that value to 2^-22 (the hippocampus cut faces and overlays), and its group does too.
+- meshes without an index keep the old encoding: the small instanced shapes have nothing to gain, and `spines` is a list of places, whose "edges" mean nothing (a first build put it on a coarse grid; the neuron tests caught it).
+- Arrays are unchanged: on a grid as coarse as today's farthest step, none saved over 30 kB (the most: `neuronCell` `mt.P` 20 kB, `grain.p` 15 kB).
+
+**The gap, how it was measured** (offline, against the generators' own numbers): for every vertex within 4 steps of another mesh that is drawn with it (instanced shapes and look or disease variants left out), the closest point on that mesh before and after packing, and, where that point lies inside a triangle (a layer over a layer), whether the vertex changed sides. New against the old encoding: `neuronCell` 41 against 45, `hippocampus` 29 against 42, `neuron` 11 against 16, `mitochondrion` 13 against 11, `synapse` 1 against 1. The pairs left are junctions (cristae on the inner membrane, a branch on the soma, the necks on the lumen) and surfaces that already lie within two thousandths of a unit of each other. No triangle turns over.
+
+**Format:** 2 (the codec `tube`). An old page never reads a new file: its `levels.json` names the old folders and hashes (`checkManifest`); a new page never reads an old one, for the same reason.
+
+**Tubes along sent lines elsewhere** (changed: none). The branch tubes of `neuron` and `neuronCell` (`apical`, `oblique`, `tuft`, `basal`, `ais`, `axon` with their `aR`, `aShade`, `aFade`) pack to about 610 kB in each; the lines and radii they grow from (`branch.P`, `branch.R`) are 48 kB and are sent. As a recipe they would save up to about 0.56 MB each (`neuron` 1.07 to about 0.5 MB, `neuronCell` 2.47 to about 1.9 MB). That rule is not the plain tube: the number of sides changes with the radius, stems are trimmed against the soma's field, ends are capped and three values ride on each vertex (`kit/neuronMesh.js` `addTube`). `transport` sends no lines for its meshes: nothing to save this way.
+
+**Also remade, because the meshes moved by under a step:** the body's first picture (`src/assets/first-body.*`) and one automatic label pin (`pins/neurons.json`, the axon, whose ray grazed the thin tube).
+
+**Sizes** (data.bin, then data and manifest; kB of 1,000 bytes):
+
+| Level | data before | data after | change | with manifest, before | after |
+|---|---|---|---|---|---|
+| neuronCell | 2,613 | 2,472 | -5 % | 2,671 | 2,530 |
+| hippocampus | 2,119 | 1,027 | -52 % | 2,163 | 1,072 |
+| neuron | 1,120 | 1,073 | -4 % | 1,143 | 1,095 |
+| brain | 875 | 798 | -9 % | 885 | 809 |
+| nucleus | 870 | 833 | -4 % | 900 | 863 |
+| nucleosome | 828 | 820 | -1 % | 853 | 845 |
+| mitochondrion | 824 | 723 | -12 % | 854 | 753 |
+| synapse | 690 | 616 | -11 % | 749 | 675 |
+| chromatin | 549 | 544 | -1 % | 571 | 565 |
+| transport | 477 | 435 | -9 % | 499 | 456 |
+| body | 378 | 340 | -10 % | 396 | 358 |
+| membrane | 172 | 153 | -11 % | 188 | 169 |
+| actionPotential | 164 | 158 | -4 % | 185 | 179 |
+| neurons | 135 | 120 | -11 % | 142 | 127 |
+| dna | 79 | 79 | +0 % | 90 | 90 |
+| ampa | 72 | 66 | -8 % | 99 | 93 |
+| dendrite | 43 | 33 | -24 % | 50 | 39 |
+
+**Measured:** forced bake of all 17, main 85.1 and 84.6 s, branch 83.9 and 86.0 s, the same `levels.json` both times. Pictures (1100x820, `?still`, main against the branch, 47 views of all 17): at most 0.08 % of pixels changed, but for two views that move by themselves (`hippocampus` default 0.16 %: the beads on the fibres; `nucleosome` default 0.19 %: a copy that had come in in one shot and not yet in the other, and main against itself gave 0.17 %). Times: [first-load.md](first-load.md), "Step perf-15".

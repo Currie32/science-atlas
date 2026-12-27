@@ -14,7 +14,7 @@ import { decodeData } from '../format.js';
 import { loadLevelsForNode } from '../node.js';
 import LEVELS from '../levels.json';
 import GRAPH from '../../../../knowledge/parts/neurons.json';
-import { sceneOf, meshError, reachedBy, GENERATORS } from '../packageChecks.js';
+import { sceneOf, meshError, gridStep, reachedBy, GENERATORS } from '../packageChecks.js';
 import { sources, CAP_PTS } from './bake.js';
 import { NEURON_ANCHOR } from './anchor.js';
 
@@ -50,7 +50,7 @@ describe('the CA1 neurons bake', () => {
     for (const rec of first.manifest.meshes) {
       const g = S.meshes[rec.name];
       const src = { position: g.attributes.position.array, normal: g.attributes.normal.array, index: g.index && g.index.array };
-      const e = meshError(src, decoded[rec.attributes.position], decoded[rec.attributes.normal], decoded[rec.index]);
+      const e = meshError(src, decoded[rec.attributes.position], decoded[rec.attributes.normal], decoded[rec.index], gridStep(first.manifest, rec.attributes.position));
       expect(e.worst, rec.name).toBeLessThanOrEqual(1);
     }
   }, 120000);

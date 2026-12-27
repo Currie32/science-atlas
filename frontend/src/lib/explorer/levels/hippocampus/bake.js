@@ -18,7 +18,7 @@
 // Names, texts, sources and standard ids of the parts are in src/knowledge/parts/hippocampus.json; this file only says
 // which objects each part is (the bake joins the two).
 import * as THREE from 'three';
-import { tubeGeometry, smoothPoints, mergeGeos } from '../../kit/tube.js';
+import { tubeGeometry, smoothPoints } from '../../kit/tube.js';
 import { createRng } from '../../rng.js';
 import { attachKnowledge } from '../../../../knowledge/steps.js';
 import { VIEWS, anchorFor } from '../../places/layout.js';
@@ -35,6 +35,7 @@ export const CA1_ANCHOR = [...at(CA, 0.3, 0.55), 0];
 
 const Z_FACE = 0, Z_CELL = 0.004, Z_OVER = 0.008, Z_FIBRE = 0.016;
 const PAINT_W = 1100;
+const FIBRE_TUBE = { radius: 0.0105, sides: 4 };   // a thin bundle of axons, about 25 µm across
 
 // ---------- helpers ----------
 const V2 = ([x, y]) => new THREE.Vector2(x, y);
@@ -264,12 +265,12 @@ export function generate() {
   for (const [key, poly] of Object.entries(overs)) mesh(`over:${key}`, shapeGeo(poly, Z_OVER));
   mesh('over:fimbria', shapeGeo(ovalPoly, Z_OVER + 0.002));
 
-  // ----- fibre pathways -----
+  // ----- fibre pathways: the package holds their centre lines, and the decoder sweeps the tubes along them (levels/sweep.js) -----
   const paths = pathways();
   const fibres = [];
   const jr = createRng('hippo-fibres');
   for (const pw of Object.values(paths)) {
-    const geos = [], samples = [];
+    const samples = [];
     const routes = [...pw.routes, ...(pw.extra || [])];
     routes.forEach((route, ri) => {
       const n = ri < pw.routes.length ? pw.fibres : Math.max(4, Math.round(pw.fibres / 2));
@@ -283,16 +284,13 @@ export function generate() {
           const o = (off * amp * fan) + Math.sin(u * 17 + ph) * 0.012;
           return new THREE.Vector3(p.x + (ty / l) * o, p.y - (tx / l) * o, Z_FIBRE + 0.002 * Math.sin(ph + u * 9));
         });
-        geos.push(tubeGeometry(pts, 0.0105, 4, false));
         samples.push(pts);
       }
     });
-    const merged = mergeGeos(geos);
-    geos.forEach(g => g.dispose());
-    mesh(`fibre:${pw.id}`, merged);
     const npts = samples[0].length, flat = new Float32Array(samples.length * npts * 3);
     samples.forEach((pts, f) => pts.forEach((p, i) => { const o = (f * npts + i) * 3; flat[o] = p.x; flat[o + 1] = p.y; flat[o + 2] = p.z; }));
     arrays.push({ name: `fibreSamples:${pw.id}`, data: flat, itemSize: 3 });
+    meshes.push({ name: `fibre:${pw.id}`, tube: { line: `fibreSamples:${pw.id}`, points: npts, ...FIBRE_TUBE } });
     fibres.push({ id: pw.id, color: pw.color, count: samples.length, points: npts });
   }
 

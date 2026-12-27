@@ -75,7 +75,7 @@
       "title": "Smaller level files",
       "plan": "plans/performance/perf-15-smaller-files.md",
       "summary": "The hippocampus file halves (its fibres are sent as lines and drawn out in the browser), and every level packs its shapes better.",
-      "step": "building",
+      "step": "merged",
       "activity": "An agent builds it in its own copy of the code.",
       "updated": "27 Dec 2026"
     },

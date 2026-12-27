@@ -14,7 +14,7 @@ import { loadLevelsForNode } from '../node.js';
 import LEVELS from '../levels.json';
 import GRAPH from '../../../../knowledge/parts/membrane.json';
 import { resolveCite } from '../../../../knowledge/index.js';
-import { meshError, reachedBy, GENERATORS } from '../packageChecks.js';
+import { meshError, gridStep, reachedBy, GENERATORS } from '../packageChecks.js';
 import { motionAt, motionDiff, coloursOf, shapeOf, descriptorOf } from '../motionChecks.js';
 import { sources, meshSources, T } from './bake.js';
 
@@ -54,7 +54,7 @@ describe('the cell membrane bake', () => {
       const g = G[rec.name];
       const src = { position: g.attributes.position.array, normal: g.attributes.normal.array, index: g.index && g.index.array };
       const idx = decoded[rec.index];
-      expect(meshError(src, decoded[rec.attributes.position], decoded[rec.attributes.normal], idx).worst, rec.name).toBeLessThanOrEqual(1);
+      expect(meshError(src, decoded[rec.attributes.position], decoded[rec.attributes.normal], idx, gridStep(first.manifest, rec.attributes.position)).worst, rec.name).toBeLessThanOrEqual(1);
       if (!g.attributes.color) { expect(rec.attributes.color).toBeUndefined(); continue; }
       const C = decoded[rec.attributes.color], c = g.attributes.color.array;
       const P = decoded[rec.attributes.position], p = g.attributes.position.array;

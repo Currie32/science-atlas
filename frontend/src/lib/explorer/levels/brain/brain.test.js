@@ -16,6 +16,7 @@ import GRAPH from '../../../../knowledge/parts/brain.json';
 import { brainGeometry, temporalAlphas, CEREBELLUM_AT } from '../../kit/brain.js';
 import { brainBox, brainAnchor } from '../../kit/body/head.js';
 import { generate, sourceOf, MESHES, PARTS } from './bake.js';
+import { gridStep } from '../packageChecks.js';
 
 await loadLevelsForNode();
 const inflate = bytes => new Uint8Array(inflateRawSync(bytes));
@@ -46,19 +47,20 @@ describe('the brain bake', () => {
     for (const f of ['src/lib/explorer/levels/brain/bake.js', 'src/lib/explorer/kit/brain.js', 'src/lib/explorer/kit/body/head.js', 'src/lib/explorer/places/layout.js', 'src/knowledge/parts/brain.json']) expect(files, f).toContain(f);
   });
 
-  it('every mesh is the generator\'s: the same triangles in the same order, each corner within the quantising step (positions 2^-15, normals 0.05 degrees, colours 1/2000)', () => {
+  it('every mesh is the generator\'s: the same triangles in the same order, each corner within the quantising step (positions half the mesh\'s grid, normals 0.05 degrees, colours 1/2000)', () => {
     expect(first.manifest.meshes.map(m => m.name)).toEqual(MESHES);
-    const rel = 2 ** -15;
     for (const name of MESHES) {
       const src = sourceOf(D, name), rec = mesh(name), idx = decoded[rec.index];
       const pos = decoded[rec.attributes.position], nor = decoded[rec.attributes.normal], col = rec.attributes.color && decoded[rec.attributes.color];
       const tris = (src.index ? src.index.length : src.position.length / 3) / 3;
       expect(idx.length / 3, name).toBe(tris);
       expect(!!col, name).toBe(!!src.color);
+      const step = gridStep(first.manifest, rec.attributes.position);
+      expect(step, name).toBeGreaterThan(0);
       // how far the decoded vertex v is from the generator's vertex g, as a share of what is allowed (positions also: the weld's 1e-5)
       const off = (g, v) => {
         let w = 0;
-        for (let k = 0; k < 3; k++) w = Math.max(w, Math.abs(pos[v * 3 + k] - src.position[g * 3 + k]) / (Math.abs(src.position[g * 3 + k]) * rel + 2e-5));
+        for (let k = 0; k < 3; k++) w = Math.max(w, Math.abs(pos[v * 3 + k] - src.position[g * 3 + k]) / (step * 0.501 + 2e-5));
         const a = [0, 1, 2].map(k => src.normal[g * 3 + k]), b = [0, 1, 2].map(k => nor[v * 3 + k]), l = Math.hypot(...a) * Math.hypot(...b);
         w = Math.max(w, l > 1e-12 ? Math.acos(Math.min(1, (a[0] * b[0] + a[1] * b[1] + a[2] * b[2]) / l)) * 180 / Math.PI / 0.05 : 0);
         if (col) for (let k = 0; k < 3; k++) w = Math.max(w, Math.abs(col[v * 3 + k] - src.color[g * 3 + k]) * 2000);
