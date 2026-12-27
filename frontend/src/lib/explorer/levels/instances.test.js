@@ -88,6 +88,25 @@ describe('tile store', () => {
     await until(() => store.stats().ready === 125);
     expect(nav.bounds).toEqual({ min: [-10, -10, -10], max: [20, 20, 20] });
   });
+  it('the version changes whenever the set of ready tiles does, and only then', async () => {
+    const per = 8 * 3 * 4 + 8 * 4;
+    const store = createTileStore({ level: 'x', size: 10, maxBytes: per + 1, maxInFlight: 8, worker: dummyWorker(gen) });
+    const v0 = store.version();
+    store.want(['0,0,0']);
+    expect(store.version()).toBe(v0);
+    await until(() => store.ready('0,0,0'));
+    const v1 = store.version();
+    expect(v1).not.toBe(v0);
+    store.want(['0,0,0']); store.get('0,0,0');
+    expect(store.version()).toBe(v1);
+    store.want(['1,0,0']);   // the second tile does not fit beside the first: the first goes
+    await until(() => store.ready('1,0,0'));
+    expect(store.ready('0,0,0')).toBe(false);
+    expect(store.version()).toBeGreaterThan(v1 + 1);   // one for the arrival, one for the eviction
+    const v2 = store.version();
+    store.dispose();
+    expect(store.version()).not.toBe(v2);
+  });
   it('a failing tile is counted and not retried', async () => {
     const store = createTileStore({ level: 'x', size: 10, worker: dummyWorker(() => { throw new Error('x'); }) });
     store.want(['0,0,0']);

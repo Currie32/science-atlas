@@ -369,3 +369,16 @@ describe('nucleus place: the package', () => {
     expect(X.palette.length).toBe(46);
   });
 });
+
+describe('nucleus place: leaving it (step mob-6)', () => {
+  it('frees the three textures that sit in shader uniforms, which the disposal of the scene does not reach', () => {
+    const b = build(null);
+    let textures = null;
+    b.root.traverse(o => { const u = o.material && o.material.uniforms; if (u && u.uSecTex) textures = [u.uSecTex.value, u.uVol.value, u.uPal.value]; });
+    expect(textures && textures.every(t => t.isTexture)).toBe(true);
+    let freed = 0;
+    for (const t of new Set(textures)) t.addEventListener('dispose', () => { freed++; });
+    b.dispose();
+    expect(freed).toBe(3);
+  });
+});

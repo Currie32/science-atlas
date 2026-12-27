@@ -84,7 +84,7 @@
       "title": "The nucleosome follows a finger, the rest",
       "plan": "plans/performance/mob-6-nucleosome-churn.md",
       "summary": "Fewer neighbours change form while you turn the view, so dragging is smoother on a phone.",
-      "step": "building",
+      "step": "merged",
       "activity": "An agent builds it in its own copy of the code.",
       "updated": "27 Dec 2026"
     }
