@@ -2,6 +2,31 @@
   "done": [
     {
       "when": "27 Dec",
+      "title": "The first body level opens fast",
+      "d": "The body shows after about a second in the phone test and can be turned after about 7 (21 at the start)."
+    },
+    {
+      "when": "27 Dec",
+      "title": "Every level ready to go",
+      "d": "All 17 levels are ready files, loaded before you zoom; none is built in the browser."
+    },
+    {
+      "when": "27 Dec",
+      "title": "The page fits a phone",
+      "d": "On a phone the scale bar, the path and the buttons no longer cover each other, and every level's first view fits the screen."
+    },
+    {
+      "when": "27 Dec",
+      "title": "Smaller level files",
+      "d": "The hippocampus file is half its size, so it opens about a second sooner in the phone test; nearly every level's file is smaller."
+    },
+    {
+      "when": "27 Dec",
+      "title": "A level is ready sooner after its file arrives",
+      "d": "Opening \"Inside a neuron\" or the hippocampus holds the page for less time: the search trees behind picking are made beside the page."
+    },
+    {
+      "when": "27 Dec",
       "title": "The nucleosome follows a finger, the rest",
       "d": "Neighbouring nucleosomes hold their form while you turn the view, so it follows a finger smoothly in the phone test."
     },

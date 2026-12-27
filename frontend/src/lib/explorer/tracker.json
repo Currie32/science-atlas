@@ -60,55 +60,13 @@
       "explain": "Deployed to the site and verified there."
     }
   ],
-  "now": [
-    {
-      "id": "perf-14",
-      "title": "A level is ready sooner after its file arrives",
-      "plan": "plans/performance/perf-14-trees-in-worker.md",
-      "summary": "The search trees that tell what is under your finger are made beside the page instead of in it, so opening \"Inside a neuron\" or the hippocampus blocks less.",
-      "step": "merged",
-      "activity": "An agent builds it in its own copy of the code.",
-      "updated": "27 Dec 2026"
-    },
-    {
-      "id": "perf-15",
-      "title": "Smaller level files",
-      "plan": "plans/performance/perf-15-smaller-files.md",
-      "summary": "The hippocampus file halves (its fibres are sent as lines and drawn out in the browser), and every level packs its shapes better.",
-      "step": "merged",
-      "activity": "An agent builds it in its own copy of the code.",
-      "updated": "27 Dec 2026"
-    },
-    {
-      "id": "mob-7",
-      "title": "The page fits a phone",
-      "plan": "plans/performance/mob-7-phone-layout.md",
-      "summary": "On a phone the scale bar, the path and the buttons no longer cover each other, and the brain and hippocampus fit the screen.",
-      "step": "merged",
-      "activity": "An agent builds it in its own copy of the code.",
-      "updated": "27 Dec 2026"
-    }
-  ],
+  "now": [],
   "queue": [
-    {
-      "id": "instant-levels",
-      "area": "platform",
-      "title": "Every level ready to go",
-      "summary": "Owner 24 Dec: everything should feel as instant as possible. All 17 levels are ready files now; none is built in the browser. Next: load the next levels before the visitor zooms, and ask for a level's file at once when it is opened by its own link.",
-      "plan": "plans/performance/instant-levels.md"
-    },
-    {
-      "id": "first-load",
-      "area": "platform",
-      "title": "The first body level opens fast",
-      "summary": "Owner 24 Dec: the site takes a long time to load the first body level. First find what the browser does before it asks for the body (about 14 s of script work in one phone-like test), then load only what the body needs, move heavy work out of the start, and show something at once.",
-      "plan": "plans/performance/first-load.md"
-    },
     {
       "id": "mobile-levels",
       "area": "platform",
       "title": "Every level works on a phone",
-      "summary": "Owner 24 Dec: some levels are too slow and basically unusable on mobile. Measure all 17 levels at a phone setting, give phones their own detail budget (they get a laptop's now), then fix the worst levels one by one.",
+      "summary": "Owner 24 Dec: some levels are too slow and basically unusable on mobile. Done: all 17 measured, the nucleosome follows a finger, memory comes back, the page fits a phone, the hippocampus opens in under 4 s in the phone test. Next: \"Inside a neuron\" and the nucleosome under 4 s, a limit per level in the full check, and a phone's own detail budget after a try on a real phone.",
       "plan": "plans/performance/mobile-levels.md"
     },
     {
