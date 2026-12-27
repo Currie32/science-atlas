@@ -10,6 +10,11 @@ const radii = new Float32Array([0.5, 1, 0.25, 2]);
 const mk = (o = {}) => createImpostorSpheres({ count: 4, positions: pos, radii, colors: [0xff0000, 0x00ff00, 0x0000ff, 0xffffff], ao: new Float32Array([1, 0.5, 0.25, 0]), ...o });
 
 describe('instance data', () => {
+  it('its matrices carry no setter or method of their own (V8 would keep the level for the whole visit, mob-8)', () => {
+    const { mesh } = createImpostorSpheres({ count: 2, positions: new Float32Array(6), radii: 1 }), m = mesh.instanceMatrix;
+    expect(m.isInstancedBufferAttribute).toBe(true);
+    for (const [k, d] of Object.entries(Object.getOwnPropertyDescriptors(m))) { expect(d.set || d.get, k).toBeUndefined(); expect(typeof d.value === 'function' && k !== 'onUploadCallback', k).toBe(false); }
+  });
   it('lays out position and radius in the instance matrix, colour and ao per instance', () => {
     const s = mk();
     const M = new THREE.Matrix4(), p = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3();
