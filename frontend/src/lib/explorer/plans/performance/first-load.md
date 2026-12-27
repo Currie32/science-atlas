@@ -197,3 +197,6 @@ The branch's first commit (`9411bc99`) against the step, local production builds
 | `#neuronCell` | 3.29 | 3.17 | 5.51 | 5.39 |
 
 The decode in the worker (a desktop processor, not slowed): about the same, 0.09 to 0.11 s before and after for the hippocampus (middle of 9, two sets each).
+
+## Closed (27 December 2026)
+Measured on the live site at `56cbc901` (plain address, phone setting, middle of 3 runs): something of the body on screen at 0.91 s, the body's file there at 1.48 s, first drawn frame 4.72 s, can be turned at 7.26 s (7.22 to 7.52), 1.78 MB with the brain loaded ahead. The start of 24 December was 21.24 s. A local build the same hour: 5.24, 6.82 and 7.20 s. The targets are met but for the turnable time, 7.3 s against 7: the rest is one block of 2.2 s in which the software renderer makes the shaders and draws, which a phone's graphics chip does another way; only a real phone can say more. Level times go on in [mobile-levels.md](mobile-levels.md).
