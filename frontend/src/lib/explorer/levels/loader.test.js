@@ -5,8 +5,11 @@ import '../places/index.js';
 import { createRng } from '../rng.js';
 import * as kit from '../kit/index.js';
 import { stateAt } from '../timeline.js';
+import { inflateRawSync } from 'node:zlib';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { decodeData } from './format.js';
 import LEVELS from './levels.json';
-import { loadLevelsForNode, levelFiles } from './node.js';
+import { loadLevelsForNode, levelFiles, decodeWebp } from './node.js';
 import { loadLevel, releaseLevel, isReady, isLoaded, setLevelSource } from './loader.js';
 import { installFastRaycast, prepareRaycast, MIN_TRIS } from '../kit/raycast.js';
 
@@ -176,12 +179,12 @@ describe('picking trees off the page', () => {
   afterAll(async () => { vi.unstubAllGlobals(); releaseLevel(id); await loadLevel(id); }, 600000);
   afterEach(() => vi.useRealTimers());
 
-  it('is asked once a load, for the meshes of 256 triangles or more, with no transfer list', async () => {
+  it('is asked once a load, for the meshes of 256 triangles or more (here without a decode worker, so the message copies)', async () => {
     await load();
     expect(worker.url).toMatch(/treeWorker\.js/);
     expect(asked.length).toBe(1);
     const { message, transfer } = asked[0];
-    expect(transfer).toBeUndefined();
+    expect(transfer).toEqual([]);
     expect(message.meshes.length).toBeGreaterThan(20);
     for (const m of message.meshes) expect((m.index ? m.index.length : m.position.length / 3) / 3).toBeGreaterThanOrEqual(MIN_TRIS);
     // while they are on their way nothing is made ahead of a ray
@@ -198,6 +201,39 @@ describe('picking trees off the page', () => {
     vi.advanceTimersByTime(20000);
     expect(prepareRaycast(m)).toBe(true);
     expect(m.geometry.boundsTree).toBeDefined();
+  }, 60000);
+
+  it('takes the arrays the decode worker copied and hands them on, keeping its own', async () => {
+    const f = await levelFiles(id), manifest = JSON.parse(f.manifestText);
+    const decoded = await decodeData(manifest, f.data, { decoder: MeshoptDecoder, inflate: b => new Uint8Array(inflateRawSync(b)), webp: decodeWebp });
+    // the decode worker, as decodeWorker.js answers; the tree worker keeps what it is sent
+    const sent = [];
+    class BothWorkers {
+      constructor(url) { this.url = String(url); }
+      postMessage(message, transfer) {
+        if (!/decodeWorker/.test(this.url)) { sent.push({ message: structuredClone(message, { transfer }), transfer }); return; }
+        const copies = Object.fromEntries(message.copy.map(n => [n, decoded[n].slice()]));
+        queueMicrotask(() => this.onmessage({ data: { reqId: message.reqId, buffers: decoded, copies } }));
+      }
+      terminate() {}
+    }
+    vi.resetModules();   // a loader that has made no worker yet
+    const registry2 = await import('../registry.js');
+    await import('../places/index.js');
+    const loader = await import('./loader.js');
+    vi.stubGlobal('Worker', BothWorkers);
+    vi.stubGlobal('self', { location: { href: 'http://localhost/' } });
+    vi.stubGlobal('fetch', async () => ({ ok: true, text: async () => f.manifestText, arrayBuffer: async () => new Uint8Array(f.data).buffer }));
+    await loader.loadLevel(id);
+    expect(registry2.get(id).build).toBeDefined();
+    expect(sent.length).toBe(1);
+    const { message, transfer } = sent[0];
+    expect(transfer.length).toBeGreaterThan(20);
+    expect(transfer.every(b => b.byteLength === 0)).toBe(true);   // handed on, not copied again
+    for (const b of Object.values(decoded)) expect(transfer).not.toContain(b.buffer);
+    for (const m of message.meshes) expect(m.position.length).toBeGreaterThan(0);
+    vi.unstubAllGlobals();
+    vi.stubGlobal('Worker', FakeWorker);
   }, 60000);
 
   // (last: the loader does not ask a failed worker again)

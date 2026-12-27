@@ -430,8 +430,8 @@ describe('trees made off the page (step perf-14)', () => {
       }
       expect(hits).toBeGreaterThan(100);
       expect(taken).toBeGreaterThan(5);
-      // the message took copies of the arrays, never the page's own (no transfer list)
-      expect(asked.at(-1).transfer).toBeUndefined();
+      // the message took copies of the arrays, never the page's own (nothing to transfer)
+      expect(asked.at(-1).transfer).toEqual([]);
       expect(asked.at(-1).message.meshes.length).toBeGreaterThan(5);
       built.dispose?.(); again.dispose?.();
     }, 600000);

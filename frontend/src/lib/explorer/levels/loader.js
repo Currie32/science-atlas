@@ -42,6 +42,7 @@ function takeAhead(id, dir) {
 const aheadBytes = (ahead, manifest) => (ahead && manifest.data.file === 'data.bin' ? ahead.data.catch(() => null) : Promise.resolve(null));
 
 // ---------- decoding: the worker (one shared) or, without Worker, here ----------
+// -> { buffers, copies } (copies: of the buffers named in `copy`, made by the worker; none when it is decoded here)
 let worker = null, nextReq = 0;
 const waiting = new Map();
 function getWorker() {
@@ -51,7 +52,7 @@ function getWorker() {
     const w = waiting.get(e.data.reqId);
     if (!w) return;
     waiting.delete(e.data.reqId);
-    if (e.data.error) w.reject(new Error(e.data.error)); else w.resolve(e.data.buffers);
+    if (e.data.error) w.reject(new Error(e.data.error)); else w.resolve(e.data);
   };
   worker.onerror = e => {
     const err = new Error(`level decoder failed: ${e.message || 'worker error'}`);
@@ -60,14 +61,14 @@ function getWorker() {
   };
   return worker;
 }
-function decode(id, entry, manifest, ahead) {
+function decode(id, entry, manifest, ahead, copy) {
   if (!source && typeof Worker !== 'undefined') {
     return aheadBytes(ahead, manifest).then(bytes => new Promise((resolve, reject) => {
       const reqId = ++nextReq;
       waiting.set(reqId, { resolve, reject });
       // bytes already here go to the worker without a copy; else it fetches them itself
-      if (bytes) getWorker().postMessage({ reqId, bytes, manifest }, [bytes]);
-      else getWorker().postMessage({ reqId, url: new URL(levelUrl(entry.dir, manifest.data.file), self.location.href).href, manifest });
+      if (bytes) getWorker().postMessage({ reqId, bytes, manifest, copy }, [bytes]);
+      else getWorker().postMessage({ reqId, url: new URL(levelUrl(entry.dir, manifest.data.file), self.location.href).href, manifest, copy });
     }));
   }
   return (async () => {
@@ -75,7 +76,7 @@ function decode(id, entry, manifest, ahead) {
     const bytes = source ? await source.data(id) : new Uint8Array(got || await (await fetchOk(levelUrl(entry.dir, manifest.data.file))).arrayBuffer());
     const decoder = source && source.decoder ? source.decoder : (await import('three/examples/jsm/libs/meshopt_decoder.module.js')).MeshoptDecoder;   // only when there is no Worker
     const webp = source && source.webp ? source.webp : (...a) => import('./webpDecode.js').then(m => m.decodeWebp(...a));
-    return decodeData(manifest, bytes, { decoder, webp, ...(source ? { inflate: source.inflate } : {}) });
+    return { buffers: await decodeData(manifest, bytes, { decoder, webp, ...(source ? { inflate: source.inflate } : {}) }) };
   })();
 }
 
@@ -109,25 +110,38 @@ function getTreeWorker() {
   treeWorker.onmessageerror = () => treesFailed('an answer could not be read');
   return treeWorker;
 }
-// -> Map(mesh name -> slot). Meshes on the same buffers have one slot.
-function askTrees(manifest, buffers) {
-  const byName = new Map();
-  if (typeof Worker === 'undefined' || treeFailed) return byName;
-  const itemSize = new Map(manifest.buffers.map(b => [b.name, b.itemSize])), slots = new Map();
+// The package meshes whose trees are asked for, known from the manifest alone -> Map(key -> { position, index, names }) (buffer names;
+// meshes on the same buffers are one)
+function treeMeshes(manifest) {
+  const buffer = new Map(manifest.buffers.map(b => [b.name, b])), out = new Map();
   for (const m of manifest.meshes) {
-    const pos = m.attributes.position;
-    if (!pos || itemSize.get(pos) !== 3) continue;
-    const position = buffers[pos], index = m.index ? buffers[m.index] : null;
-    if ((index ? index.length : position.length / 3) / 3 < MIN_TRIS) continue;
-    const key = `${pos} ${m.index || ''}`;
-    if (!slots.has(key)) slots.set(key, { position, index, coming: true, tree: null });
-    byName.set(m.name, slots.get(key));
+    const position = m.attributes.position, index = m.index || null;
+    if (!position || buffer.get(position).itemSize !== 3) continue;
+    if ((index ? buffer.get(index).count * buffer.get(index).itemSize : buffer.get(position).count) / 3 < MIN_TRIS) continue;
+    const key = `${position} ${index || ''}`;
+    if (!out.has(key)) out.set(key, { position, index, names: [] });
+    out.get(key).names.push(m.name);
   }
-  if (!slots.size) return byName;
+  return out;
+}
+const treeBuffers = meshes => [...new Set([...meshes.values()].flatMap(m => (m.index ? [m.position, m.index] : [m.position])))];
+// -> Map(mesh name -> slot). `copies`: the arrays the decode worker copied for this; they are handed on. Without them the message
+// makes the copies itself.
+function askTrees(meshes, buffers, copies) {
+  const byName = new Map();
+  if (typeof Worker === 'undefined' || treeFailed || !meshes.size) return byName;
+  const slots = new Map();
+  for (const [key, m] of meshes) {
+    const slot = { position: buffers[m.position], index: m.index ? buffers[m.index] : null, coming: true, tree: null };
+    slots.set(key, slot);
+    for (const name of m.names) byName.set(name, slot);
+  }
   const id = ++nextJob, job = { slots, timer: null };
+  const from = copies || buffers;
   try {
-    // no transfer list: the worker gets copies, the page keeps its arrays
-    getTreeWorker().postMessage({ job: id, meshes: [...slots].map(([name, { position, index }]) => ({ name, position, index })) });
+    // the worker gets copies of the arrays, the page keeps its own
+    getTreeWorker().postMessage({ job: id, meshes: [...meshes].map(([name, m]) => ({ name, position: from[m.position], index: m.index ? from[m.index] : null })) },
+      copies ? Object.values(copies).map(a => a.buffer) : []);
   } catch (err) { stopWaiting(job); treesFailed(err.message); return byName; }
   jobs.set(id, job);
   job.timer = setTimeout(() => stopWaiting(job), TREE_WAIT_MS);
@@ -169,9 +183,10 @@ async function load(place) {
   const loadRuntime = runtimes[`./${id}/runtime.js`];
   if (!loadRuntime) throw new Error(`level ${id} has no runtime module (levels/${id}/runtime.js)`);
   const t1 = performance.now();
-  const [buffers, runtime] = await Promise.all([decode(id, entry, manifest, ahead), loadRuntime()]);   // the runtime chunk downloads while the data decodes
+  const meshes = typeof Worker === 'undefined' || treeFailed ? new Map() : treeMeshes(manifest);
+  const [{ buffers, copies }, runtime] = await Promise.all([decode(id, entry, manifest, ahead, treeBuffers(meshes)), loadRuntime()]);   // the runtime chunk downloads while the data decodes
   t.decode = performance.now() - t1;
-  const pkg = makePackage(manifest, buffers, askTrees(manifest, buffers));
+  const pkg = makePackage(manifest, buffers, askTrees(meshes, buffers, copies));
   packages.set(id, pkg);
   place.build = ctx => {
     const b0 = performance.now();
