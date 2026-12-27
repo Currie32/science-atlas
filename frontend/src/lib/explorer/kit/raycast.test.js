@@ -10,7 +10,7 @@ vi.mock('./impostor.js', async original => {
   return { ...m, createImpostorSpheres: o => { const r = m.createImpostorSpheres(o); r.mesh.userData.spheres = r; return r; } };
 });
 import { createImpostorSpheres } from './impostor.js';
-import { installFastRaycast } from './raycast.js';
+import { installFastRaycast, prepareRaycast } from './raycast.js';
 import { createRayBlocks, fillRayBlocks, visitRayBlocks, BLOCK, GROUP } from './rayblocks.js';
 import { InstSet } from './instances.js';
 import { InstancedLod } from './instancedLod.js';
@@ -20,6 +20,7 @@ import * as registry from '../registry.js';
 import * as kit from './index.js';
 
 const threeInstanced = THREE.InstancedMesh.prototype.raycast;   // three.js's own, before it is replaced
+const threeMesh = THREE.Mesh.prototype.raycast;
 installFastRaycast();
 
 // ---------- the references ----------
@@ -240,6 +241,89 @@ describe('InstancedMesh: the same hits as three.js', () => {
     const rc = new THREE.Raycaster(new THREE.Vector3(1199 * 3, 0, 10), new THREE.Vector3(0, 0, -1));
     expect(rc.intersectObjects([il.near, il.far], false)[0].instanceId).toBe(1199);
   });
+});
+
+describe('made ahead of the first ray (step perf-13)', () => {
+  const rc = (x, y) => new THREE.Raycaster(new THREE.Vector3(x, y, 5), new THREE.Vector3(0, 0, -1));
+  const aim = () => [rc(0, 0), rc(0.3, -0.4), rc(-0.7, 0.2), rc(0.1, 0.9), rc(5, 5)];
+  const hits = m => aim().map(r => flat(fast(m, r)));
+  it('a mesh: the tree is there, a second call has nothing to do, and the hits are the same, also after its vertices move', () => {
+    const make = () => new THREE.Mesh(new THREE.SphereGeometry(1, 24, 18), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }));
+    const ahead = make(), byRay = make();
+    expect(prepareRaycast(ahead)).toBe(true);
+    expect(ahead.geometry.boundsTree).toBeDefined();
+    expect(prepareRaycast(ahead)).toBe(false);
+    expect(hits(ahead)).toEqual(hits(byRay));
+    for (const m of [ahead, byRay]) { m.geometry.scale(1.3, 0.8, 1); m.geometry.computeBoundingSphere(); m.geometry.attributes.position.needsUpdate = true; }
+    expect(hits(ahead)).toEqual(hits(byRay));
+  });
+  it('copies: the geometry\'s tree and the blocks, and the same hits', () => {
+    const geo = new THREE.SphereGeometry(0.1, 16, 12), make = () => {
+      const m = new THREE.InstancedMesh(geo.clone(), new THREE.MeshBasicMaterial(), 100), M = new THREE.Matrix4();
+      for (let i = 0; i < 100; i++) m.setMatrixAt(i, M.makeTranslation((i % 10) * 0.2 - 1, Math.floor(i / 10) * 0.2 - 1, 0));
+      return m;
+    };
+    const ahead = make(), byRay = make();
+    expect(prepareRaycast(ahead)).toBe(true);
+    expect(ahead.geometry.boundsTree).toBeDefined();
+    expect(prepareRaycast(ahead)).toBe(false);
+    expect(hits(ahead)).toEqual(hits(byRay));
+    expect(hits(ahead).flat().length).toBeGreaterThan(0);
+  });
+  it('leaves to the ray what is not ready to be read: a small mesh, a test of its own, a draw range, an index that is rewritten', () => {
+    const mat = new THREE.MeshBasicMaterial();
+    expect(prepareRaycast(new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), mat))).toBe(false);
+    expect(prepareRaycast(new THREE.Sprite())).toBe(false);
+    const own = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 18), mat); own.raycast = () => {};
+    const range = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 18), mat); range.geometry.setDrawRange(0, 30);
+    const rewritten = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 18), mat); rewritten.geometry.index.setUsage(THREE.DynamicDrawUsage);
+    for (const m of [own, range, rewritten]) { expect(prepareRaycast(m)).toBe(false); expect(m.geometry.boundsTree).toBeUndefined(); }
+  });
+});
+
+describe('the real scenes, trees made ahead: the same hits as three.js alone', () => {
+  beforeAll(async () => { await loadLevelsForNode(); }, 600000);
+  for (const p of registry.all()) {
+    it(`${p.id}: every mesh readied right after its build, then moved and seen; 60 seeded rays`, async () => {
+      const built = p.build({ THREE, rng: createRng(p.id), kit, layer: null });
+      const meshes = [];
+      for (const part of built.parts) for (const o of part.objects) o.traverse(m => { if (m.isMesh) meshes.push(m); });
+      let made = 0;
+      for (const m of meshes) if (prepareRaycast(m)) made++;
+      const cam = new THREE.PerspectiveCamera(35, 0.45, 0.1, 1e6);
+      cam.position.set(...p.camera.pos); cam.lookAt(new THREE.Vector3(...p.camera.target)); cam.updateMatrixWorld();
+      built.update(1.3); built.view?.(cam);
+      built.root.updateMatrixWorld(true);
+      await built.info?.near?.ready;
+      const target = new THREE.Vector3(...p.camera.target), R = cam.position.distanceTo(target);
+      // a mesh with a test of its own answers the same either way: only the ones the trees answer for are compared
+      const read = meshes.filter(m => !Object.hasOwn(m, 'raycast'));
+      const rng = createRng(`ahead-${p.id}`), targets = [];   // points of those meshes to aim at, so that thin things are hit too
+      for (const m of read) for (let k = 0; k < 6; k++) {
+        const at = new THREE.Vector3().fromBufferAttribute(m.geometry.attributes.position, Math.floor(rng.next() * m.geometry.attributes.position.count));
+        if (m.isInstancedMesh) { if (!m.count) continue; const M = new THREE.Matrix4(); M.fromArray(m.instanceMatrix.array, Math.floor(rng.next() * m.count) * 16); at.applyMatrix4(M); }
+        targets.push(at.applyMatrix4(m.matrixWorld));
+      }
+      const list = rays(rng, 55, target, R, targets.length ? targets : undefined);
+      for (const [x, y] of [[0, 0], [-0.15, 0], [0.15, 0], [0, -0.3], [0, 0.3]]) { const c = new THREE.Raycaster(); c.setFromCamera(new THREE.Vector2(x, y), cam); list.push(c); }
+      const key = h => [read.indexOf(h.object), h.instanceId ?? -1, h.faceIndex ?? -1, +h.distance.toPrecision(9)];
+      const sorted = hits => hits.map(key).sort((a, b) => a[3] - b[3] || a[0] - b[0] || a[1] - b[1] || a[2] - b[2]);
+      let found = 0;
+      for (const c of list) {
+        const ahead = sorted(c.intersectObjects(read, false));
+        const fastProto = THREE.Mesh.prototype.raycast;
+        THREE.Mesh.prototype.raycast = threeMesh;   // three.js alone: every triangle
+        const plainHits = [];
+        try { for (const m of read) (m.isInstancedMesh ? threeInstanced : threeMesh).call(m, c, plainHits); }
+        finally { THREE.Mesh.prototype.raycast = fastProto; }
+        expect(ahead).toEqual(sorted(plainHits));
+        found += ahead.length;
+      }
+      if (read.length) expect(found).toBeGreaterThan(0);
+      if (p.id === 'brain' || p.id === 'neuronCell') expect(made).toBeGreaterThan(5);
+      built.dispose?.();
+    }, 600000);
+  }
 });
 
 describe('the real scenes: the same hits', () => {
