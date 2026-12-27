@@ -153,3 +153,19 @@ This branch's first commit (the page still builds the cell) against this branch,
 | to "Transport on a microtubule" | 0.62, 0.62 | 0.61, 0.61 | 0.60, 0.60 | 0.59, 0.59 |
 
 No "Loading" after a rest, before or after; clicked at once, "Loading" shows both before and after (the file, 2,613 kB at 9 Mbit/s, is still coming). The 3 slow runs have one block of synchronous shader compiling (`getProgramInfoLog`) on the first transition frame, in the engine's drawing, which the software renderer pays; it is not the level's `build`. Opened by its link (`#neuronCell`, can be turned): 25.27, 25.41 before and 24.45, 24.66 after. The page's script: 1,866 kB (562 kB packed) before, 1,769 kB (520 kB) after, plus a 10.8 kB (5.1 kB) chunk for the level. `kit/sdf.js` is still in it, only through the `kit/index.js` barrel that the engine hands whole to every place's `build`; no place brings it in. The laptop setting was not measured.
+
+## Step perf-12 (the level's file is asked for beside the script; 27 Dec 2026)
+A head script in `index.html` asks for the `manifest.json` and `data.bin` of the level the link names at once, and the build modulepreloads the explorer's script and the level's runtime chunk (`SPEC.md`, "Level packages"). The branch's first commit (`50e5c162`) against the step, local production builds under `vite preview`, phone setting, the same half hour on the same cloud machine; seconds from the start, the middle of 3 runs (`body`: 6 runs of each, the two builds in turn).
+
+| Opened by its link | package loaded, before | after | turnable, before | after |
+|---|---|---|---|---|
+| `#body` | 2.29 | 1.25 | 6.6 (5.0 to 7.7) | 5.7 (4.3 to 7.5) |
+| `#neurons` | 2.14 | 0.64 | 4.04 | **3.09** |
+| `#neuron` | 2.94 | 1.95 | 4.84 | **3.71** |
+| `#dendrite` | 1.93 | 0.47 | 3.61 | **2.73** |
+| `#hippocampus` | 3.82 | 2.84 | 16.48 | 15.82 |
+
+- The explorer's script is not later (1.28 to 1.39 s before, 0.89 to 1.37 s after; `#hippocampus`, 2.1 MB of data: 1.33 to 1.37 s), so `data.bin` keeps the default priority. The body's still picture is not later (middle 0.64 and 0.62 s). `#body`'s first drawn frame is 5.16 to 4.35 s; its turnable time swings by the software renderer's frames of about 0.2 s, so only "not worse" can be said.
+- Each file of the level is asked for once (`#body`, `#neuron`; build and dev server).
+- Not measured: the live site (HTTP/2, where the browser's priorities count; `vite preview` is HTTP/1.1) and the laptop setting.
+
