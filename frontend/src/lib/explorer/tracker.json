@@ -60,7 +60,35 @@
       "explain": "Deployed to the site and verified there."
     }
   ],
-  "now": [],
+  "now": [
+    {
+      "id": "perf-14",
+      "title": "A level is ready sooner after its file arrives",
+      "plan": "plans/performance/perf-14-trees-in-worker.md",
+      "summary": "The search trees that tell what is under your finger are made beside the page instead of in it, so opening \"Inside a neuron\" or the hippocampus blocks less.",
+      "step": "building",
+      "activity": "An agent builds it in its own copy of the code.",
+      "updated": "27 Dec 2026"
+    },
+    {
+      "id": "perf-15",
+      "title": "Smaller level files",
+      "plan": "plans/performance/perf-15-smaller-files.md",
+      "summary": "The hippocampus file halves (its fibres are sent as lines and drawn out in the browser), and every level packs its shapes better.",
+      "step": "building",
+      "activity": "An agent builds it in its own copy of the code.",
+      "updated": "27 Dec 2026"
+    },
+    {
+      "id": "mob-7",
+      "title": "The page fits a phone",
+      "plan": "plans/performance/mob-7-phone-layout.md",
+      "summary": "On a phone the scale bar, the path and the buttons no longer cover each other, and the brain and hippocampus fit the screen.",
+      "step": "building",
+      "activity": "An agent builds it in its own copy of the code.",
+      "updated": "27 Dec 2026"
+    }
+  ],
   "queue": [
     {
       "id": "instant-levels",
