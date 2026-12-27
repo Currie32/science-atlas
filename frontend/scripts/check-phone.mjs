@@ -3,7 +3,8 @@
 //     play and tour buttons, the closed details sheet, the tour's timeline), or a box leaves the screen
 //   - a zoom button (a child place, "Up to ...") is missing, outside the 3D view, under a page box or under a label
 //   - the camera does not rest at the place's default pose for this screen (a pose outside the flight bounds glides in: the picture is cropped)
-// in explore mode, at "Up to ..."'s edge and (page boxes only) at the first tour stop.
+// in explore mode at every size, and at the last (smallest) size also at the first tour stop (page boxes and labels only) and at the zoom-out
+// edge. A level is loaded once, at the first size; the other sizes are the same page resized (which re-frames the default view).
 // Usage (dev server running, Node 22):
 //   node scripts/check-phone.mjs [baseUrl] [--sizes=412x915,360x740] [--only=place,place] [--shots=dir] [--boxes=file.json] [--no-tour] [--no-edge]
 // --shots writes <place>_<W>x<H>.png (explore) and <place>_<W>x<H>_tour.png; --boxes writes every box and the camera pose (to compare two builds,
@@ -48,8 +49,12 @@ const COLLECT = `(async () => {
   });
   const reg = await import('/src/lib/explorer/registry.js'), LB = await import('/src/lib/explorer/labels.js');
   const st = E.getState(), view = E.info().view, d = LB.defaultPose(reg.get(st.placeId), view[0] / view[1], view[0] / view[1]), cam = E.cameraPose();
+  // the child places whose spot is in the view: those must show a button (a spot that is out of view at every size has none anywhere)
+  const unit = v => v.map(x => x / Math.hypot(...v)), cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const f = unit(cam.target.map((v, i) => v - cam.pos[i])), right = unit(cross(f, [0, 1, 0])), upv = cross(right, f), th = Math.tan(35 * Math.PI / 360);
+  const inView = c => { const p = c.anchor.at.map((v, i) => v - cam.pos[i]), z = dot(p, f); return z > 0 && Math.abs(dot(p, right) / z / (th * view[0] / view[1])) < 0.95 && Math.abs(dot(p, upv) / z / th) < 0.95; };
   const len = v => Math.hypot(...v), off = len(cam.pos.map((v, i) => v - d.pos.toArray()[i])) / len(d.pos.toArray().map((v, i) => v - d.target.toArray()[i]));
-  return { boxes, labels, zoom, off, pos: cam.pos, view, canvas: rect('canvas', cv), children: st.children.map(c => c.name), screen: [innerWidth, innerHeight] };
+  return { boxes, labels, zoom, off, pos: cam.pos, view, canvas: rect('canvas', cv), children: reg.children(st.placeId).filter(inView).map(c => c.name), screen: [innerWidth, innerHeight] };
 })()`;
 
 const overlap = (a, b) => Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > 1 && Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > 1;
@@ -90,47 +95,60 @@ async function settle(cap = 60000) {
 }
 const shot = async name => { if (SHOTS) writeFileSync(join(SHOTS, name + '.png'), Buffer.from((await b.send('Page.captureScreenshot', { format: 'png' })).data, 'base64')); };
 
+// "Up to ..." needs an edge to be held at: the reach of "The nucleosome" follows the camera (the chain's tiles are built round it)
+const NO_EDGE = ['nucleosome'];
+const phoneSize = ([W, H]) => W <= 700 || H <= 500;
+async function setSize([W, H]) {
+  await b.send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: phoneSize([W, H]) });
+  await b.send('Emulation.setTouchEmulationEnabled', { enabled: phoneSize([W, H]) });
+}
 const failures = [], record = {};
-for (const [W, H] of sizes) {
-  const phone = W <= 700 || H <= 500;
-  await b.send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: phone });
-  await b.send('Emulation.setTouchEmulationEnabled', { enabled: phone });
-  for (const id of ids) {
-    const where = `${W}x${H} ${id}`, key = `${id} ${W}x${H}`;
+async function checkTour(id, where, key, size) {
+  await ev('window.__explorer.startTour(0, { play: false })');
+  await sleep(2000);
+  await settle(45000);
+  const t = await ev(COLLECT);
+  record[key].tour = { boxes: t.boxes, canvas: t.canvas };
+  await shot(`${id}_${size}_tour`);
+  await ev('window.__explorer.endTour()');
+  return judge(t, `${where} tour stop 1`, { zoomToo: false, poseToo: false });
+}
+// "Up to ..." shows when the camera is held at the zoom-out edge: put it far out along the view and let the bounds bring it back
+async function checkEdge(id, where, size) {
+  await sleep(500);
+  await ev(`(() => { const E = window.__explorer, p = E.cameraPose(); E.setCamera(p.pos.map((v, i) => p.target[i] + 4 * (v - p.target[i])), p.target); })()`);
+  let up = false;
+  for (let k = 0; k < 60 && !up; k++) { await sleep(400); up = await ev(`document.querySelector('[data-bx="edge-up"]')?.style.opacity === '1'`); }
+  if (!up) return [`${where}: "Up to ..." does not show at the zoom-out edge`];
+  await settle(30000);
+  const e = await ev(COLLECT);
+  await shot(`${id}_${size}_edge`);
+  return judge({ ...e, zoom: e.zoom.filter(z => z.edge), children: [] }, `${where} at the edge`, { poseToo: false });
+}
+for (const id of ids) {
+  let loaded = false;
+  for (const [n, [W, H]] of sizes.entries()) {
+    const size = `${W}x${H}`, where = `${size} ${id}`, key = `${id} ${size}`, last = n === sizes.length - 1;
     try {
-      await b.send('Page.navigate', { url: 'about:blank' });
-      await b.send('Page.navigate', { url: explorerUrl(base, id, { still: true }) });
-      for (let k = 0; k < 480 && !(await ev(`!!window.__explorer && window.__explorer.getState().placeId === '${id}' && !window.__explorer.isTransitioning()`)); k++) await sleep(250);
-      if (!(await settle())) failures.push(`${where}: did not come to rest in 60 s`);
+      await setSize([W, H]);
+      if (!loaded) {
+        await b.send('Page.navigate', { url: 'about:blank' });
+        await b.send('Page.navigate', { url: explorerUrl(base, id, { still: '1' }) });
+        for (let k = 0; k < 480 && !(await ev(`!!window.__explorer && window.__explorer.getState().placeId === '${id}' && !window.__explorer.isTransitioning()`)); k++) await sleep(250);
+        loaded = true;
+      } else await sleep(600);
+      const bad = [];
+      if (!(await settle())) bad.push(`${where}: did not come to rest in 60 s`);
       const r = await ev(COLLECT);
-      const bad = judge(r, where);
+      bad.push(...judge(r, where));
       record[key] = { boxes: r.boxes, canvas: r.canvas, pos: r.pos };
-      await shot(`${id}_${W}x${H}`);
-      // "Up to ..." shows when the camera is held at the zoom-out edge: put it far out along the view and let the bounds bring it back
-      if (edgeToo && (await ev('window.__explorer.getState().nav.canUp'))) {
-        await ev(`(() => { const E = window.__explorer, p = E.cameraPose(); E.setCamera(p.pos.map((v, i) => p.target[i] + 4 * (v - p.target[i])), p.target); })()`);
-        let up = false;
-        for (let k = 0; k < 80 && !up; k++) { await sleep(400); up = await ev(`!!document.querySelector('[data-bx="edge-up"]') && document.querySelector('[data-bx="edge-up"]').style.opacity === '1'`); }
-        if (!up) bad.push(`${where}: "Up to ..." does not show at the zoom-out edge`);
-        else {
-          await settle(30000);
-          const e = await ev(COLLECT);
-          bad.push(...judge({ ...e, zoom: e.zoom.filter(z => z.edge), children: [] }, `${where} at the edge`, { poseToo: false }));
-          await shot(`${id}_${W}x${H}_edge`);
-        }
-      }
-      if (tourToo && (await ev('window.__explorer.getState().tourStops'))) {
-        await ev('window.__explorer.startTour(0, { play: false })');
-        await sleep(2500);
-        await settle(45000);
-        const t = await ev(COLLECT);
-        bad.push(...judge(t, `${where} tour stop 1`, { zoomToo: false, poseToo: false }));
-        record[key].tour = { boxes: t.boxes, canvas: t.canvas };
-        await shot(`${id}_${W}x${H}_tour`);
-      }
+      await shot(`${id}_${size}`);
+      if (last && tourToo && (await ev('window.__explorer.getState().tourStops'))) bad.push(...await checkTour(id, where, key, size));
+      if (last && edgeToo && !NO_EDGE.includes(id) && (await ev('window.__explorer.getState().nav.canUp'))) bad.push(...await checkEdge(id, where, size));
       failures.push(...bad);
       console.log(`${where}: ${bad.length ? bad.length + ' problem(s)' : 'ok'}`);
     } catch (e) {
+      loaded = false;
       failures.push(`${where}: could not be checked: ${e.message}`);
       console.log(`${where}: ${e.message}`);
     }
