@@ -146,8 +146,8 @@ A step's `labels` (or a place's `labels`) each ring one target. Where the ring l
 A level package is a level (a place) whose geometry is made ahead of time. The code that generates it runs once, in Node, at build time. The browser downloads the result, decodes it in a Web Worker and builds the three.js objects from it. The body, the brain, the hippocampus, "CA1 neurons", "A whole neuron", the dendrite, the synapse, "Inside a neuron", "Action potential", the cell membrane, the AMPA receptor, "Transport on a microtubule", the mitochondrion, the nucleus, chromatin, the nucleosome and DNA are packages: every place is one, and none is built in the browser (the registry still takes a place with a `build` of its own; the tests use one).
 
 **Files** (`src/lib/explorer/levels/`)
-- `format.js`: the decoder. Pure: no three.js, no Node modules. The meshopt decoder is handed in.
-- `bake.js`: Node only. The encoder, the graph join, the input hash, `levels.json`. Run with `npm run bake:levels`.
+- `format.js`: the decoder. Pure: no three.js, no Node modules. The meshopt decoder is handed in. `sweep.js`: the tubes it makes (pure too).
+- `bake.js`: Node only. The encoder, the graph join, the input hash, `levels.json`. Run with `npm run bake:levels`. `grid.js`: Node only, the grid of the positions.
 - `<id>/bake.js`: Node only. Runs the generators. Returns the place descriptor, the meshes, textures and arrays, and which objects each part is.
 - `<id>/runtime.js`: browser. `build(ctx, pkg, place)` makes the three.js objects and keeps the animation (`update`, `setLook`). It must not import a generator.
 - `loader.js`, `decodeWorker.js`, `webpDecode.js`: fetch, decode (WebP through its WASM decoder, started only when a package has a WebP buffer), import the runtime, give the place its `build()`.
@@ -156,13 +156,18 @@ A level package is a level (a place) whose geometry is made ahead of time. The c
 - `public/explorer/levels/<id>.<hash>/{manifest.json,data.bin}`: generated, not committed.
 
 **Format.** `manifest.json` lists the buffers, meshes, textures, arrays, parts and a little level-specific JSON (`extra`). `data.bin` is the encoded buffers, one after the other (each on a 4-byte boundary), compressed with raw deflate. Codecs:
-- `attr-exp`: Float32 attributes (positions, uvs, instance arrays). Meshopt exponential filter, 16 bits, one exponent per value, so a tiny value such as a 0.0006 offset keeps its relative precision. Error below 2^-15 of the value.
+- `attr-exp`: Float32 attributes (positions, uvs, instance arrays). Meshopt exponential filter: each value is a 24-bit whole number times a power of two.
+  - Uvs, instance arrays, and the positions of meshes without an index: 16 bits, one exponent per value, so a tiny value such as a 0.0006 offset keeps its relative precision. Error below 2^-15 of the value.
+  - Positions of indexed meshes: one grid for the whole mesh (`levels/grid.js`; `grid` in the manifest is its exponent), because a precision that grows toward the origin was noise that did not pack. The step is a power of two between a 256th and a 64th of the mesh's short edges (the 10th percentile), no finer than 16 bits were at the mesh's farthest number; finer where needed so that no more than 1 triangle in 1,000 has a corner moved by over a quarter of its least height; meshes that share vertices take one grid, so shared edges stay shared; a flat sheet (the cut faces and overlays 0.0006 apart) keeps its value almost exactly. Error below half a step. Decoded as any other: the page needs no change.
 - `attr-oct`: normals. Octahedral filter, 13 bits (12 bits leave 0.052 degrees). Error below 0.05 degrees.
 - `attr-color`: colours. Colour filter, 12 bits. A colour above 1 is divided by `scale` and multiplied back. Error below 1/2000.
 - `index`: triangle lists, meshopt index codec. Same triangles in the same order with the same winding; the codec may start a triangle at another corner.
 - `image`: RGBA8 with the PNG "Sub" filter per row. Exact. A picture one pixel wide carries numbers that must not be rounded (the filter does nothing to it): the action potential's cable and channel draws.
 - `webp`: RGBA8 as a lossy WebP (`@jsquash/webp`, Apache-2.0; libwebp is BSD), quality 90, alpha exact, the colour under alpha 0 kept. Used for the hippocampus cut faces: colour within about 2/255 on average, and about 1.6 MB smaller than `image`. Alpha must stay exact (the stained face is drawn transparent over the natural one) and the colour under alpha 0 must stay (linear filtering at the section edge reads it), so it is decoded with the package's own WASM decoder (`webpDecode.js`), never through a canvas, which premultiplies. Small textures such as the cell sprites stay `image`.
 - `raw`: the bytes as they are.
+- `tube`: no bytes. Round open tubes made by the decoder (`levels/sweep.js`, in the worker) from centre lines that are in the package: `from` (the lines' buffer), `points` to a line, `radius`, `sides`, and `part` (`position`, `normal` or `index`; three buffers, one sweep). The rule of `kit/tube.js` `tubeGeometry(points, radius, sides, false)`, indexed, one tube after another. A mesh asks for it with `tube: { line, points, radius, sides }` in place of `position` (the hippocampus fibres: 1,030 kB of tubes are sent as their 36 kB of lines).
+
+The format number is 2 since the tubes (a reader of format 1 does not know the codec). Files of one format are never read by a page of another anyway: `levels.json`, inside the page's script, names each package by its hash and its folder, and `checkManifest` refuses any other hash or format.
 
 Decoding returns each buffer in its original layout and type, each with its own `ArrayBuffer`. Decoding uses the meshopt decoder that ships with three (MIT); encoding uses `meshoptimizer` 1.1.1 (MIT, a dev dependency).
 
