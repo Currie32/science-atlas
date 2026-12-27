@@ -60,35 +60,7 @@
       "explain": "Deployed to the site and verified there."
     }
   ],
-  "now": [
-    {
-      "id": "perf-12",
-      "title": "A level opened by its link starts sooner",
-      "plan": "plans/performance/perf-12-file-beside-script.md",
-      "summary": "The page asks for the level's file at the same moment as its own script, instead of one after the other.",
-      "step": "merged",
-      "activity": "An agent builds it in its own copy of the code.",
-      "updated": "27 Dec 2026"
-    },
-    {
-      "id": "perf-13",
-      "title": "The next levels are ready before you zoom",
-      "plan": "plans/performance/perf-13-loading-ahead.md",
-      "summary": "The likeliest next level is loaded first and made fully ready, nothing is loaded ahead when the browser asks to save data, and a check keeps every level a ready file.",
-      "step": "merged",
-      "activity": "An agent builds it in its own copy of the code.",
-      "updated": "27 Dec 2026"
-    },
-    {
-      "id": "mob-6",
-      "title": "The nucleosome follows a finger, the rest",
-      "plan": "plans/performance/mob-6-nucleosome-churn.md",
-      "summary": "Fewer neighbours change form while you turn the view, so dragging is smoother on a phone.",
-      "step": "merged",
-      "activity": "An agent builds it in its own copy of the code.",
-      "updated": "27 Dec 2026"
-    }
-  ],
+  "now": [],
   "queue": [
     {
       "id": "instant-levels",

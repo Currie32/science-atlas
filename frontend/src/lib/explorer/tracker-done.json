@@ -1,6 +1,21 @@
 {
   "done": [
     {
+      "when": "27 Dec",
+      "title": "The nucleosome follows a finger, the rest",
+      "d": "Neighbouring nucleosomes hold their form while you turn the view, so it follows a finger smoothly in the phone test."
+    },
+    {
+      "when": "27 Dec",
+      "title": "The next levels are ready before you zoom",
+      "d": "The next levels are made fully ready in order of likelihood, so arriving in one no longer holds the page; nothing is loaded ahead when the browser asks to save data."
+    },
+    {
+      "when": "27 Dec",
+      "title": "A level opened by its link starts sooner",
+      "d": "A level opened by its own link asks for its file at the same moment as the page's script, so it is there about a second sooner on a phone."
+    },
+    {
       "when": "26 Dec",
       "title": "The nucleosome follows a finger",
       "d": "The nucleosome follows a finger much better: its slowest moments under a drag are about a quarter as long, and it opens in half the time on a phone-like test."
