@@ -31,8 +31,18 @@ export function sceneOf(built, PAL = {}) {
   }));
 }
 
+// A branch tube swept by the decoder (codec 'branch') comes from points on a grid of 1/2048 µm (branchSweep.js LINE_GRID): its corners
+// are within about a nanometre of the generator's, so it is judged as a mesh on a grid of 1/512 µm (meshError allows half a step).
+export const SWEPT_STEP = 1 / 512;
 // the step of a mesh's position grid in a manifest (0: none, its numbers have an exponent each)
-export const gridStep = (manifest, name) => { const g = manifest.buffers.find(b => b.name === name).grid; return g === undefined ? 0 : 2 ** g; };
+export const gridStep = (manifest, name) => {
+  const b = manifest.buffers.find(x => x.name === name);
+  if (b.codec === 'branch') return SWEPT_STEP;
+  return b.grid === undefined ? 0 : 2 ** b.grid;
+};
+// is a named array one the decoder makes with a swept branch tube (its aShade is worked out from the sent radius)?
+export const isSwept = (manifest, name) => manifest.buffers.find(x => x.name === name).codec === 'branch';
+export const SHADE_TOLERANCE = 2e-4;   // of 0..1: far below the colour's own rounding (1/2000)
 
 // How far the decoded mesh is from the generator's, triangle for triangle and in order (the index codec may start a triangle at
 // another corner): the worst corner as a share of what the format allows (positions half the step of the mesh's grid, `step`,
