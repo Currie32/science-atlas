@@ -1,5 +1,5 @@
 // "Inside a neuron" as a level package (step perf-8, plans/performance/perf-8-neuroncell-package.md): the package is reproducible, fresh and
-// under 2.6 MB; it holds the generator's meshes (same triangles in the same order, within the format's rounding); the built scene is the one
+// under 2 MB; it holds the generator's meshes (same triangles in the same order, within the format's rounding); the built scene is the one
 // the generator builds (bake.js buildSource, held by layout.snapshot.test.js to what the page built): same meshes, materials, parts and order,
 // every drawn copy where it was; the cargo moves as it did; a pick and the pins answer the same; and the runtime reaches no generator.
 import { describe, it, expect, beforeAll } from 'vitest';
@@ -15,7 +15,7 @@ import LEVELS from '../levels.json';
 import GRAPH from '../../../../knowledge/parts/neuronCell.json';
 import SOURCES from '../../../../knowledge/sources.json';
 import PINS from '../../pins/neuronCell.json';
-import { meshError, gridStep, reachedBy, GENERATORS } from '../packageChecks.js';
+import { meshError, gridStep, isSwept, SHADE_TOLERANCE, reachedBy, GENERATORS } from '../packageChecks.js';
 import * as LB from '../../labels.js';
 import { DURATION } from '../../kit/cells/ca1Cargo.js';
 import { computePoints } from '../../kit/cells/ca1Inside.js';
@@ -61,9 +61,9 @@ describe('the "Inside a neuron" bake', () => {
     expect(Buffer.from(second.data).equals(Buffer.from(first.data))).toBe(true);
   });
 
-  it('is fresh (levels.json holds what a bake gives now: npm run bake:levels) and under 2.6 MB', () => {
+  it('is fresh (levels.json holds what a bake gives now: npm run bake:levels) and under 2 MB', () => {
     expect(LEVELS.levels.neuronCell).toEqual(JSON.parse(JSON.stringify(indexEntry(first))));
-    expect(first.data.length + first.manifestText.length).toBeLessThan(2.6 * 1024 * 1024);
+    expect(first.data.length + first.manifestText.length).toBeLessThan(2 * 1000 * 1000);
   });
 
   it('the input hash covers the generators and the files it needs', () => {
@@ -104,8 +104,9 @@ describe('the "Inside a neuron" bake', () => {
         const have = a in c ? new Float32Array(n).fill(c[a]) : arr(`${name}.${a}`), want = src.attributes[a].array;
         // (the meshes keep their vertex order here: nothing is welded)
         let worst = 0, crossed = 0;
+        const shade = a === 'aShade' && !(a in c) && isSwept(first.manifest, first.manifest.arrays[`${name}.${a}`]);
         for (let i = 0; i < n; i++) {
-          worst = Math.max(worst, Math.abs(have[i] - want[i]) / (Math.abs(want[i]) * 2 ** -15 + 1e-6));
+          worst = Math.max(worst, Math.abs(have[i] - want[i]) / (shade ? SHADE_TOLERANCE : Math.abs(want[i]) * 2 ** -15 + 1e-6));
           if (a === 'aR' && (have[i] > 99.5) !== (want[i] > 99.5)) crossed++;
         }
         expect(worst, `${name}.${a}`).toBeLessThanOrEqual(1);

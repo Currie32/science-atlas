@@ -17,7 +17,8 @@
 //  - Simplified: the nucleus is the only thing drawn inside; the axon is cut off (and fades) after about a millimetre of its several; the
 //    layer bands are backdrop; the neighbouring cells of the layer are not drawn.
 //
-// The package holds the eight meshes (kit/neuronMesh.js, the same generators "Inside a neuron" runs in the page), the seven small
+// The package holds the soma and nucleus (kit/neuronMesh.js, the same generators "Inside a neuron" runs in the page), the branch tubes as
+// their recipe (the decoder sweeps them from the branches' points and radii, levels/branchSweep.js), the seven small
 // spine shapes, the spines themselves (position, direction as the "normal" of a mesh, scale and kind) and the branches' points and
 // radii (the hit test and `nearest`, kit/neuronView.js). The soma is see-through and the spines fill their detail caps in order, so
 // triangles and spines keep their order. The extra attributes of the meshes (aR, aShade, aFade) are arrays, except where one is the
@@ -33,6 +34,7 @@ import {
 } from '../../kit/neuronMesh.js';
 import { NEURON_ANCHOR } from '../neurons/anchor.js';
 import { sourceRefs } from '../refs.js';
+import { LINE_GRID } from '../branchSweep.js';
 
 const r2 = p => p.map(x => Math.round(x * 10) / 10);
 
@@ -195,13 +197,17 @@ export function generate() {
   const { cell, meshes: geos, shapes } = sources();
   const meshes = [], arrays = [], constants = {};
   for (const [name, g] of Object.entries({ ...geos, ...shapes })) {
-    meshes.push({ name, position: g.attributes.position.array, normal: g.attributes.normal.array, index: g.index.array });
+    const pieces = g.userData.pieces;   // a branch tube: the decoder sweeps it from branch.P and branch.R (levels/branchSweep.js)
     constants[name] = {};
+    const made = [];   // the attributes that vary, which the decoder makes with the tube
     for (const a of ATTRS) {
       const data = g.attributes[a].array;
       if (data.every(v => v === data[0])) constants[name][a] = data[0];
+      else if (pieces) made.push(a);
       else arrays.push({ name: `${name}.${a}`, data, itemSize: 1 });
     }
+    meshes.push(pieces ? { name, branches: { line: 'branch.P', radius: 'branch.R', counts: 'branchN', pieces }, attrs: made }
+      : { name, position: g.attributes.position.array, normal: g.attributes.normal.array, index: g.index.array });
   }
   const S = cell.spines;
   // the spines' places and directions, the direction as a normal (the octahedral codec takes half the room of an array)
@@ -211,7 +217,7 @@ export function generate() {
   const total = cell.branches.reduce((n, b) => n + b.n, 0), P = new Float32Array(total * 3), R = new Float32Array(total);
   let at = 0;
   for (const b of cell.branches) { P.set(b.P.subarray(0, b.n * 3), at * 3); R.set(b.R.subarray(0, b.n), at); at += b.n; }
-  arrays.push({ name: 'branch.P', data: P, itemSize: 3 }, { name: 'branch.R', data: R, itemSize: 1 });
+  arrays.push({ name: 'branch.P', data: P, itemSize: 3, grid: LINE_GRID }, { name: 'branch.R', data: R, itemSize: 1 });
 
   const spineNames = Array.from({ length: 7 }, (_, i) => `spines-${i}`);   // the seven instanced meshes the runtime makes (kit/neuronView.js spineSet)
   const parts = ['soma', 'nucleus', 'apical', 'oblique', 'tuft', 'basal', 'spines', 'ais', 'axon'].map(id => ({ id, objects: id === 'spines' ? spineNames : [id] }));

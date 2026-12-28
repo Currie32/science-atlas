@@ -15,7 +15,7 @@ import { loadLevelsForNode } from '../node.js';
 import LEVELS from '../levels.json';
 import GRAPH from '../../../../knowledge/parts/neuron.json';
 import STEPS from '../../../../knowledge/steps/neuron.json';
-import { sceneOf, meshError, gridStep, reachedBy, GENERATORS } from '../packageChecks.js';
+import { sceneOf, meshError, gridStep, isSwept, SHADE_TOLERANCE, reachedBy, GENERATORS } from '../packageChecks.js';
 import { PAL, makeShared, attachTubePick, spansOf, nearestBranch, dendriteGeometries, axonGeometries } from '../../kit/neuronMesh.js';
 import { DS } from '../../kit/pyramidal.js';
 import { sources, computePoints, ATTRS, SOMA_ANCHOR } from './bake.js';
@@ -46,9 +46,9 @@ describe('the whole-neuron bake', () => {
     expect(Buffer.from(second.data).equals(Buffer.from(first.data))).toBe(true);
   });
 
-  it('is fresh (levels.json holds what a bake gives now: npm run bake:levels) and under 1.2 MB', () => {
+  it('is fresh (levels.json holds what a bake gives now: npm run bake:levels) and under 0.65 MB', () => {
     expect(LEVELS.levels.neuron).toEqual(JSON.parse(JSON.stringify(indexEntry(first))));
-    expect(first.data.length + first.manifestText.length).toBeLessThan(1.2 * 1024 * 1024);
+    expect(first.data.length + first.manifestText.length).toBeLessThan(0.65 * 1000 * 1000);
   });
 
   it('the input hash covers the generators and the files it needs', () => {
@@ -82,7 +82,7 @@ describe('the whole-neuron bake', () => {
         }
         for (const a of ATTRS) {
           const want = g.attributes[a].array[s], have = got[a][v];
-          worst = Math.max(worst, Math.abs(have - want) / (Math.abs(want) * 2 ** -15 + 1e-6));
+          worst = Math.max(worst, Math.abs(have - want) / (a === 'aShade' && first.manifest.arrays[`${name}.${a}`] && isSwept(first.manifest, first.manifest.arrays[`${name}.${a}`]) ? SHADE_TOLERANCE : Math.abs(want) * 2 ** -15 + 1e-6));
           if (a === 'aR' && (have > 99.5) !== (want > 99.5)) crossed++;
         }
       }

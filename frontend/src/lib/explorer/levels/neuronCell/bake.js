@@ -23,7 +23,8 @@
 //    ribosomes and those on the ER sheets are a sample of the real thousands (each drawn at true size, but far fewer), organelles are only placed within about 50 µm of the cell body, only a few dozen of the hundreds of
 //    microtubules are drawn, and cargo moves back and forth (real cargo goes one way for seconds at a time).
 //
-// The package holds the meshes of the cell's outside (the parent's soma and branch tubes, the faint nucleus, the small spine shapes), the
+// The package holds the meshes of the cell's outside (the parent's soma, the faint nucleus, the small spine shapes; the branch tubes only as
+// their recipe, which the decoder sweeps from the branches' points and radii, levels/branchSweep.js), the
 // meshes of everything inside (the small shapes that are drawn many times are stored once), where the copies are (matrices, or position and
 // size), the points of the microtubules and neurofilaments (the runtime makes the rods, and the cargo rides the same points), the cut lines as
 // segments, the grain as points (sorted by place and rounded to 1/128 µm) and the spines themselves, as "A whole neuron" keeps them.
@@ -49,6 +50,7 @@ import { makeLineSet, lineMidAngles } from '../../kit/cells/ca1Materials.js';
 import { DURATION } from '../../kit/cells/ca1Cargo.js';
 import { buildCell } from '../../kit/cell/build.js';
 import { SOMA_ANCHOR } from '../neuron/bake.js';
+import { LINE_GRID } from '../branchSweep.js';
 
 const NEAR = SPEC.shape.near;   // organelles, the cut line and the inner lining are limited to this box around the cell body (µm)
 export const GRAIN_STEP = 1 / 128;   // µm: the cytosol grain is rounded to this (under 8 nm; the grain stands for proteins far smaller than that)
@@ -285,10 +287,13 @@ export function generate() {
   const meshes = [], arrays = [], constants = {}, spheres = {};
   const array = (name, d, itemSize) => arrays.push({ name, data: d, itemSize });
   const mesh = (name, g, { normal = true } = {}) => {
-    const m = { name, position: g.attributes.position.array };
-    if (normal && g.attributes.normal) m.normal = g.attributes.normal.array;
-    if (g.attributes.color) m.color = g.attributes.color.array;
-    if (g.index) m.index = g.index.array;
+    const pieces = g.userData.pieces;   // a branch tube: the decoder sweeps it from branch.P and branch.R (levels/branchSweep.js)
+    const m = pieces ? { name, branches: { line: 'branch.P', radius: 'branch.R', counts: 'branchN', pieces }, attrs: [] } : { name, position: g.attributes.position.array };
+    if (!pieces) {
+      if (normal && g.attributes.normal) m.normal = g.attributes.normal.array;
+      if (g.attributes.color) m.color = g.attributes.color.array;
+      if (g.index) m.index = g.index.array;
+    }
     meshes.push(m);
     // a bounding sphere the generator set by hand (the labels hang on it) is kept; one three would compute is computed again
     if (g.boundingSphere) {
@@ -300,6 +305,7 @@ export function generate() {
       for (const a of ATTRS) {
         const d = g.attributes[a].array;
         if (d.every(v => v === d[0])) constants[name][a] = d[0];
+        else if (pieces) m.attrs.push(a);   // the decoder makes it with the tube
         else array(`${name}.${a}`, d, 1);
       }
     }
@@ -320,7 +326,8 @@ export function generate() {
   const total = cell.branches.reduce((n, b) => n + b.n, 0), P = new Float32Array(total * 3), R = new Float32Array(total);
   let off = 0;
   for (const b of cell.branches) { P.set(b.P.subarray(0, b.n * 3), off * 3); R.set(b.R.subarray(0, b.n), off); off += b.n; }
-  array('branch.P', P, 3); array('branch.R', R, 1);
+  arrays.push({ name: 'branch.P', data: P, itemSize: 3, grid: LINE_GRID });
+  array('branch.R', R, 1);
 
   // the inside: meshes of the shapes drawn once, and of the small shapes drawn many times
   const sheetBends = [...objects.keys()].filter(n => n.startsWith('sheetBend-'));
