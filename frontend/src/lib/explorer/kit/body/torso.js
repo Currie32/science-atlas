@@ -339,14 +339,16 @@ function loopSd(P, y, z) {
   return inside ? -Math.sqrt(best) : Math.sqrt(best);
 }
 // the slab of a band: `x` is the skin's own face of it (front: toward -x, dir 1; back: toward +x, dir -1), the slab runs 2 t inward from it
-function bandSd(x, y, az, B) {
+function bandSd(x, y, az, B, reach = 1e9) {
   if (y < B.lo[0] || y > B.hi[0] || az < B.lo[1] || az > B.hi[1] || -B.dir * x < (B.dir > 0 ? 1 : -3) * B.s || -B.dir * x > 18 * B.s) return 1e9;
   const s = B.s, X = x / s, Y = y / s, Z = az / s;
   const xf = bandFront(B, Y, Z), e = 0.1, gy = (bandFront(B, Y + e, Z) - xf) / e, gz = (bandFront(B, Y, Z + e) - xf) / e;
-  const n = Math.sqrt(1 + gy * gy + gz * gz), b = loopSd(B.loop, Y, Z) + B.r;
+  const n = Math.sqrt(1 + gy * gy + gz * gz);
   // (`faceOnly`, 6s54: the slab's middle moved in by t puts the skin t (n - 1) beyond the table where the face is steep, 4 cm at the side of the buttock; here the face is measured on its own, and
   // the back of the slab is only its far end)
   const a = B.faceOnly ? Math.max(-B.dir * (X - xf) / n, B.dir * (X - xf) - 2 * B.t) + B.r : Math.abs(X - xf - B.dir * B.t) / n - (B.t - B.r);
+  if ((a - B.r) * s >= reach) return 1e9;   // the slab's distance is at least a - r: the outline (the costly part) is not needed beyond the caller's reach
+  const b = loopSd(B.loop, Y, Z) + B.r;
   return (Math.hypot(a > 0 ? a : 0, b > 0 ? b : 0) + Math.min(a > b ? a : b, 0) - B.r) * s;
 }
 function makeBand(def, dir, s) {
@@ -423,8 +425,8 @@ export function trunkOnly(x, y, az, P) {
   for (const e of P.torso.carves) tr = smax(tr, -ellipsoid(x, y, az, e[0], e[1], e[2], e[3], e[4], e[5]), e[6]);
   return tr;
 }
-// the gluteal mass (6s54): its signed distance, 1e9 far away; bodySd unites it with the trunk and the legs
-export const gluteSd = (x, y, az, P) => bandSd(x, y, az, P.torso.glute);
+// the gluteal mass (6s54): its signed distance, 1e9 far away or beyond `reach`; bodySd unites it with the trunk and the legs
+export const gluteSd = (x, y, az, P, reach) => bandSd(x, y, az, P.torso.glute, reach);
 // the slight hollow behind the hip of a standing man (the side of the buttock behind the thigh bone's knob): a shallow ellipsoid [x, y, |z|, rx, ry, rz, blend], cm, carved after the buttock is on
 export const HIP_HOLLOW = [13.0, 92.5, 13.8, 2.6, 4.5, 2.6, 2.0];
 // its blend with the trunk and legs: narrow at the fold, wide above and at the side, where the mass passes into the back and the hip without a line
