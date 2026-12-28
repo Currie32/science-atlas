@@ -25,7 +25,7 @@ function rgba(geometry, alpha) {
 export const CORD_COLOUR = 0xebdfc4;   // fresh spinal cord: white matter, a creamy white
 export const SKIN = { colour: 0xa65a3c, opacity: 0.42, rim: 0x9c4a2a };
 // the eyeball behind the lids, in linear RGB (6s56): between the sclera (kit/eye.js, about 0.9) and the skin's own tone round it
-export const GLOBE_HIDDEN = [0.75, 0.57, 0.5];
+export const GLOBE_HIDDEN = [0.88, 0.73, 0.66];
 
 // the skin: a translucent shell that is clearest face-on and a little deeper in colour and denser at the edge (seen edge-on, a thin layer of skin reads darker).
 // 6s26: the face has its own colours, painted by position (FACE_COLOUR of kit/body.js, in the package as extra.faceColour): the vermilion of the lips (a darker red-brown with a soft border),
@@ -241,8 +241,8 @@ export function build(ctx, pkg) {
     const globeMat = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.42, metalness: 0 });
     // What shows in the opening (the almond of kit/body.js EYE_OPEN, tested here by the same two circles) is the eye as it is, shaded by the lids toward its margins. Behind the lids (seen
     // only through the translucent skin) the globe is a pale ball, GLOBE_HIDDEN: a sclera reddened and dimmed by the tissue in front of it (6s56: the brown tint before it read as two brown
-    // balls, the darkest thing in the face; untinted it is a bright white ball). Neither does the iris under a lid: the hidden part has one colour and the shading of a plain ball. The change is made under the rim of the lids (d from
-    // -0.03 to 0.05 cm), so the opening is as it was and there is no ring round it.
+    // balls, the darkest thing in the face; untinted it is a bright white ball). The iris under a lid does not show through either: the hidden part has one colour and the softened shading
+    // of a plain ball. The change is made under the rim of the lids (d from -0.03 to 0.05 cm), so the opening is as it was and there is no ring round it.
     const o = eye.open;
     globeMat.userData.hidden = { value: new THREE.Color().setRGB(...GLOBE_HIDDEN) };
     globeMat.onBeforeCompile = sh => {
@@ -263,7 +263,7 @@ export function build(ctx, pkg) {
         shows = (1.0 - smoothstep(-0.03, 0.05, d)) * front;
         diffuseColor.rgb = mix(uHidden, diffuseColor.rgb, shows);
       }`).replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>
-      normal = normalize(mix(normalize(vBall), normal, shows));   // behind the lids a plain ball: the step at the limbus drew a thin arc over the upper lid
+      normal = normalize(mix(normalize(mix(normalize(vBall), vec3(0.0, 0.0, 1.0), 0.55)), normal, shows));   // behind the lids a plain ball, turned part of the way to the eye of the viewer (the tissue scatters the light: no dark lower half, no line at the limbus)
       `);
     };
     globeMat.customProgramCacheKey = () => 'body-eye-globe';
