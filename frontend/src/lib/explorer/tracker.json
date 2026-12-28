@@ -60,35 +60,7 @@
       "explain": "Deployed to the site and verified there."
     }
   ],
-  "now": [
-    {
-      "id": "6s53",
-      "title": "The back of the shoulder (6s53)",
-      "plan": "plans/whole-body/6s53-shoulder-back.md",
-      "summary": "From behind there is a trench up to 6.5 cm deep between the shoulder blade and the arm. The back fold of the armpit and the rear of the deltoid fill it, as on a real back.",
-      "step": "merged",
-      "activity": "Merged; waits for the run's full check.",
-      "updated": "28 Dec 2026"
-    },
-    {
-      "id": "6s56",
-      "title": "The eyes behind the skin (6s56)",
-      "plan": "plans/whole-body/6s56-eye-tint.md",
-      "summary": "Through the see-through skin the eyeballs are opaque brown balls, the darkest thing in the face. They become pale eyes seen through skin.",
-      "step": "merged",
-      "activity": "Merged; waits for the run's full check.",
-      "updated": "28 Dec 2026"
-    },
-    {
-      "id": "6s54",
-      "title": "The buttocks (6s54)",
-      "plan": "plans/whole-body/6s54-buttocks.md",
-      "summary": "A flat slab with a level ledge from side to side becomes round, with a fold that is deepest near the middle and fades outward; and the bright line in the groin goes.",
-      "step": "merged",
-      "activity": "Merged; waits for the run's full check.",
-      "updated": "28 Dec 2026"
-    }
-  ],
+  "now": [],
   "queue": [
     {
       "id": "mobile-levels",
