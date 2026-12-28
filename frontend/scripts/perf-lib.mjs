@@ -69,7 +69,7 @@ export async function launch(profile, base, prefix = 'perfload-') {
   });
   const send = (method, params = {}, sessionId) => new Promise(r => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params, ...(sessionId ? { sessionId } : {}) })); });
   const ev = async expression => (await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true })).result?.result?.value;
-  return { send, ev, pid: chrome.pid, on: l => listeners.push(l), close: () => { try { ws.close(); } catch { /* gone */ } process.off('exit', kill); kill(); } };
+  return { send, ev, dir, pid: chrome.pid, on: l => listeners.push(l), close: () => { try { ws.close(); } catch { /* gone */ } process.off('exit', kill); kill(); } };
 }
 
 // The page's requests and errors, and the device: cache off, screen, touch, processor, network, the injected code (`inject`).

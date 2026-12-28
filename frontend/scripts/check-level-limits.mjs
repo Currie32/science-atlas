@@ -11,7 +11,7 @@
 //            `calibrationMs`. A level over a timed limit is measured twice more and the middle of the three counts.
 // Takes the heavy-job lock. Data: <checks>/level-limits/last.json.
 import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { loadavg } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -27,6 +27,7 @@ export const LIMITS_FILE = join(HERE, 'level-limits.json');
 export const COUNTED = ['triangles', 'calls'];
 export const TIMED = ['open', 'block'];
 const LEVEL_LIMIT = 200000;   // ms: a level that does not answer in this time has hung
+const profiles = new Set();   // the profile folders of the Chromes this run started
 
 // ---------- pure parts ----------
 export function parseArgs(argv) {
@@ -200,6 +201,7 @@ async function onePage(base, id, hold) {
   const profile = PROFILES.phone;
   const c = await launch(profile, base, 'perflim-');
   hold.c = c;
+  profiles.add(c.dir);
   try {
     const { requests, errors } = await setupPage(c, profile, `${INJECT}(${holdPixelRatio.toString()})(window);${NO_DRAW}`);
     await work(c, 1);   // warm-up: the first run also compiles the work
@@ -283,6 +285,9 @@ async function main() {
   const dir = join(checksDir(), 'level-limits');
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, 'last.json'), JSON.stringify({ at: new Date().toISOString(), calibrationMs: file.calibrationMs, levels: record }, null, 1));
+  // a dying Chrome's helpers can write into its folder after it was removed: remove them all again once they are gone
+  await sleep(1000);
+  for (const dir of profiles) rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
   const calibrations = Object.values(record).map(m => m.calibration).filter(Boolean);
   console.log(`${o.only.length} level(s) in ${Math.round((Date.now() - t0) / 1000)} s; the fixed work took ${calibrations.length ? median(calibrations).toFixed(0) : '-'} ms (the limits' machine: ${file.calibrationMs} ms). Data: ${join(dir, 'last.json')}`);
   if (o.write) {
