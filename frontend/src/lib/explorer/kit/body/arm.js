@@ -1,7 +1,7 @@
 // The arm: the loft of oval sections with muscles and bones, the deltoid, and the arm's blend with the trunk (armPiece, armSd, deltoidSd).
 // Frame: cm from the shoulder joint centre; t down the arm's axis, u outward, q forward.
 // Tests: arm.test.js.
-import { smin } from '../sdf.js';
+import { smin, tubeSd } from '../sdf.js';
 import { ellipsoid, smax, sstep } from './math.js';
 
 // ---- the arm (step 6s8) ----
@@ -43,7 +43,7 @@ export function armPiece(P0, dir, tE, F, s) {
   const tW = tE + F.forearmLength;
   // sections [t, half width across, half depth in front, half depth behind, centre across, centre in front], t from the joint centre
   const rows = [
-    [0.0, 4.8, 4.9, 4.9, 0, 0],   // the loft starts inside the deltoid and the shoulder girdle (its flat end is hidden there; 1.5 cm higher it cut a sliver at the shoulder's top)
+    [0.0, 4.8, 4.9, 3.4, 0, 0],   // the loft starts inside the deltoid and the shoulder girdle (its flat end is hidden there; 1.5 cm higher it cut a sliver at the shoulder's top)
     [5.0, 4.4, 4.6, 4.6, 0, 0], [10.0, 4.8, 3.9, 3.9, 0, 0], [15.0, 5.5, 3.7, 3.7, 0, 0],
     [20.0, 5.5, 3.7, 3.8, 0, 0], [25.0, 4.4, 3.6, 3.8, 0, 0],
   ];
@@ -86,8 +86,14 @@ export function armPiece(P0, dir, tE, F, s) {
     el(6.0, 2.3, 0.0, 9.5, 2.7, 3.7, 0.8),        // the acromion's head, on top and outside
     el(6.5, 1.8, -3.0, 9.5, 3.2, 3.3, 0.8),       // the shoulder blade's head, behind
   ];
+  // 6s53: the rear head does not end as a cap: it runs in and up to the outer part of the blade's spine [x, y, z, radius], as the posterior deltoid's fibres do (a tube in the arm's coordinates; shape)
+  const rear = { P: [], R: [], k: 1.6 * s };
+  for (const [x, y, z, r] of [[4.6, 140.0, 12.5, 1.6], [4.0, 138.6, 16.0, 2.4], [3.4, 136.0, 19.5, 2.8], [2.6, 132.0, 22.0, 2.8]]) {
+    const ry = y * s - P0[1], rz = z * s - P0[2];
+    rear.P.push(ry * dir[1] + rz * dir[2], ry * dir[2] - rz * dir[1], -x * s); rear.R.push(r * s);
+  }
   return {
-    o: [...P0], dy: dir[1], dz: dir[2], s, tE, tW, tEnd: tW + 1.5 * s, loft: armLoft(knots), solids, carves, deltoid,
+    o: [...P0], dy: dir[1], dz: dir[2], s, tE, tW, tEnd: tW + 1.5 * s, loft: armLoft(knots), solids, carves, deltoid, rear,
     // where the circumferences are measured (arm.test.js): the biceps level, the forearm's fullest part, the wrist (just above the styloid processes, the narrowest part)
     levels: { biceps: 0.6 * tE, forearm: tE + 7 * s, wrist: tW - 3.0 * s },
   };
@@ -124,7 +130,7 @@ export function deltoidSd(x, y, az, A) {
   const [t, u, q] = armLocal(x, y, az, A);
   let d = 1e9;
   for (const e of A.deltoid) { const v = armEll(t, u, q, e); d = d === 1e9 ? v : smin(d, v, e[6]); }
-  return d;
+  return smin(d, tubeSd(t, u, q, A.rear.P, A.rear.R), A.rear.k);
 }
 export const ARM_FADE = 3, ARM_FADE_A0 = -4, ARM_FADE_LEN = 6;   // 6s24: cm of penalty, cm of its length
 // 6s43: the arm's blend with the trunk is narrow at the armpit and under it: the side of the chest touches the inner arm just under the armpit and the gap opens below as a narrow V, which a blend of
