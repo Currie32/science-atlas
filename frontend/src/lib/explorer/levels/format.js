@@ -17,9 +17,15 @@
 //   tube        no bytes: round open tubes made here from centre lines that are in the package (sweep.js). `from` is the buffer
 //               of the lines, `points` the points of each, `radius`, `sides`, and `part` says which of the three this buffer is
 //               (position, normal or index)
+//   branch      no bytes: the branch tubes of a grown neuron, made here from the centre lines and radii that are in the package
+//               (branchSweep.js). `from` names an entry of manifest.branches, which holds the mesh's recipe: { line, radius: the
+//               buffers of the branches' points and radii, one branch after the other; counts: the key of manifest.extra that says
+//               how many points each branch has; pieces: see branchSweep.js }. `part` says which of the six this buffer is
+//               (position, normal, index, aR, aShade or aFade)
 // Decoding returns every buffer in its original layout and type, each one owning its own ArrayBuffer (so a worker can
 // transfer them without copying).
 import { sweepTubes } from './sweep.js';
+import { sweepBranches, branchesFrom } from './branchSweep.js';
 
 export const FORMAT = 2;
 export const TYPES = { float32: Float32Array, uint16: Uint16Array, uint32: Uint32Array, uint8: Uint8Array };
@@ -88,7 +94,7 @@ export async function decodeData(manifest, compressed, opts = {}) {
   const out = {};
   const made = new Map(), given = new Set();   // the tubes of one set of lines: position, normal and index come from one sweep
   for (const b of manifest.buffers) {
-    if (b.codec === 'tube') continue;   // after the lines they are made from
+    if (b.codec === 'tube' || b.codec === 'branch') continue;   // after the lines they are made from
     const src = raw.subarray(b.offset, b.offset + b.length);
     if (b.codec === 'webp') {
       if (!opts.webp) throw new Error(`buffer ${b.name} is a WebP picture and decodeData has no opts.webp`);
@@ -102,7 +108,26 @@ export async function decodeData(manifest, compressed, opts = {}) {
     out[b.name] = given.has(a) ? a.slice() : a;   // two meshes on the same lines: each buffer still owns its own ArrayBuffer
     given.add(a);
   }
+  const trees = new Map(), swept = new Map();   // the branches of each set of lines, and the sweep of each mesh
+  for (const b of manifest.buffers) if (b.codec === 'branch') out[b.name] = branchBuffer(b, manifest, out, trees, swept);
   return out;
+}
+
+function branchBuffer(b, manifest, out, trees, swept) {
+  const recipe = manifest.branches?.[b.from];
+  if (!recipe) throw new Error(`buffer ${b.name}: there is no recipe "${b.from}"`);
+  let made = swept.get(b.from);
+  if (!made) {
+    const { line, radius, counts } = recipe, key = `${line} ${radius} ${counts}`;
+    if (!trees.has(key)) {
+      if (!out[line] || !out[radius] || !manifest.extra?.[counts]) throw new Error(`buffer ${b.name}: the lines "${line}", radii "${radius}" or counts "${counts}" are missing`);
+      trees.set(key, branchesFrom(out[line], out[radius], manifest.extra[counts]));
+    }
+    swept.set(b.from, made = sweepBranches(recipe.pieces, trees.get(key)));
+  }
+  const a = made[b.part];
+  if (!a || typeName(a) !== b.type || a.length !== b.count * b.itemSize) throw new Error(`buffer ${b.name}: the branches of "${b.from}" do not have this ${b.part}`);
+  return a;
 }
 
 function tubeBuffer(b, out, made) {

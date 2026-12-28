@@ -3808,11 +3808,11 @@
    }
   },
   "neuron": {
-   "dir": "neuron.570ad027a1",
-   "hash": "570ad027a1",
+   "dir": "neuron.73b81742a3",
+   "hash": "73b81742a3",
    "bytes": {
-    "manifest": 22765,
-    "data": 1072577
+    "manifest": 28817,
+    "data": 458573
    },
    "place": {
     "id": "neuron",
@@ -4382,11 +4382,11 @@
    }
   },
   "neuronCell": {
-   "dir": "neuronCell.9731b63b51",
-   "hash": "9731b63b51",
+   "dir": "neuronCell.bf7e373d34",
+   "hash": "bf7e373d34",
    "bytes": {
-    "manifest": 58245,
-    "data": 2472177
+    "manifest": 64216,
+    "data": 1861428
    },
    "place": {
     "id": "neuronCell",

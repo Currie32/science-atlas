@@ -14,6 +14,11 @@
 //   ball  [branch, detail]   an icosahedron of 1.02 x the branch's end radius at its end (where a branch forks)
 // The vertex values: aR is the radius the shader thins by, aShade the colour's place between thin and thick, aFade 1 but at the cut end.
 
+// The points of the lines are sent on one grid, a power of two in micrometres (bake.js, an array with `grid`): 1/2048 µm, under half a
+// nanometre, so that a tube swept from the sent points is where the generator's was (at 16 bits, an exponent for each number, a point a
+// millimetre out on the axon was 16 nm off; this also packs smaller).
+export const LINE_GRID = -11;
+
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 export const shadeOf = r => Math.pow(clamp((r - 0.2) / 1.8), 0.65);
 

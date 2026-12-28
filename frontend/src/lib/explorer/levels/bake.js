@@ -13,6 +13,7 @@ import encodeWebpImage, { init as initWebpEncoder } from '@jsquash/webp/encode.j
 import { MeshoptEncoder } from 'meshoptimizer/encoder';
 import { FORMAT, typeName } from './format.js';
 import { sweptCounts, sweptIndexType } from './sweep.js';
+import { branchCounts, branchIndexType } from './branchSweep.js';
 import { positionGrids, encodeGrid } from './grid.js';
 import { sourceRefs } from './refs.js';
 
@@ -65,7 +66,10 @@ async function encodeWebp(t) {
 
 // meshes: [{ name, position, normal?, color?, uv?, index?, userData? }]  (typed arrays)
 // A mesh may instead be tubes made by the decoder: { name, tube: { line: <array name>, points, radius, sides }, userData? }.
-// textures: [{ name, width, height, data, codec?: 'image' | 'webp', quality? }] (RGBA8; 'image' is lossless)   arrays: [{ name, data, itemSize }] (Float32)
+// Or branch tubes made by the decoder: { name, branches: { line, radius: <array names>, counts: <key of extra>, pieces }, attrs:
+// the values of 'aR', 'aShade', 'aFade' the decoder makes too (each as the array "<name>.<attr>"), userData? } (branchSweep.js).
+// textures: [{ name, width, height, data, codec?: 'image' | 'webp', quality? }] (RGBA8; 'image' is lossless)   arrays: [{ name, data, itemSize,
+// grid? }] (Float32; `grid`: the numbers on one grid of step 2^grid, for points, itemSize 3, as the mesh positions are)
 // parts: the joined parts (see joinParts)   extra: small level-specific JSON for the runtime
 export async function encodePackage({ id, meshes = [], textures = [], arrays = [], parts = [], extra = {} }) {
   await MeshoptEncoder.ready;
@@ -96,7 +100,22 @@ export async function encodePackage({ id, meshes = [], textures = [], arrays = [
     const put = (part, type, count, itemSize) => add(`${m.name}.${part}`, 'tube', type, count, itemSize, new Uint8Array(0), { from: `arr:${line}`, points, radius, sides, part });
     return { name: m.name, attributes: { position: put('position', 'float32', vertices, 3), normal: put('normal', 'float32', vertices, 3) }, index: put('index', sweptIndexType(vertices), indices, 1), ...(m.userData ? { userData: m.userData } : {}) };
   };
-  const grids = positionGrids(meshes.filter(m => !m.tube));
+  const recipes = {}, swept = [];   // the recipes of the branch meshes, and the arrays the decoder makes with them
+  const branchMesh = m => {
+    const { line, radius, counts, pieces } = m.branches;
+    for (const n of [line, radius]) if (!arrays.some(x => x.name === n)) throw new Error(`${m.name}: there is no array "${n}" for its branches`);
+    if (!Array.isArray(extra[counts])) throw new Error(`${m.name}: extra.${counts} does not say how many points each branch has`);
+    const { vertices, indices } = branchCounts(pieces);
+    recipes[m.name] = { line: `arr:${line}`, radius: `arr:${radius}`, counts, pieces };
+    const put = (name, part, type, count, itemSize) => add(name, 'branch', type, count, itemSize, new Uint8Array(0), { from: m.name, part });
+    for (const a of m.attrs || []) swept.push([`${m.name}.${a}`, put(`arr:${m.name}.${a}`, a, 'float32', vertices, 1)]);
+    return {
+      name: m.name,
+      attributes: { position: put(`${m.name}.position`, 'position', 'float32', vertices, 3), normal: put(`${m.name}.normal`, 'normal', 'float32', vertices, 3) },
+      index: put(`${m.name}.index`, 'index', branchIndexType(vertices), indices, 1), ...(m.userData ? { userData: m.userData } : {}),
+    };
+  };
+  const grids = positionGrids(meshes.filter(m => !m.tube && !m.branches));
   const position = m => {
     const name = `${m.name}.position`, a = m.position, grid = grids.get(m);
     if (!grid || !(a instanceof Float32Array) || a.length % 3) return attr(name, a, 3, 'exp');   // no index or no real triangles to judge it by
@@ -104,6 +123,7 @@ export async function encodePackage({ id, meshes = [], textures = [], arrays = [
   };
   const meshList = meshes.map(m => {
     if (m.tube) return tubes(m);
+    if (m.branches) return branchMesh(m);
     const attributes = { position: position(m) };
     if (m.normal) attributes.normal = attr(`${m.name}.normal`, m.normal, 3, 'oct');
     if (m.color) attributes.color = attr(`${m.name}.color`, m.color, 3, 'color');
@@ -127,11 +147,19 @@ export async function encodePackage({ id, meshes = [], textures = [], arrays = [
     textureList.push({ name: t.name, buffer, width: t.width, height: t.height });
   }
   const arrayMap = {};
-  for (const a of arrays) arrayMap[a.name] = attr(`arr:${a.name}`, a.data, a.itemSize, 'exp');
+  for (const a of arrays) {
+    if (a.grid === undefined) { arrayMap[a.name] = attr(`arr:${a.name}`, a.data, a.itemSize, 'exp'); continue; }
+    if (a.itemSize !== 3 || a.data.length % 3) throw new Error(`arr:${a.name}: only points (itemSize 3) go on a grid`);
+    arrayMap[a.name] = add(`arr:${a.name}`, 'attr-exp', 'float32', a.data.length / 3, 3, encodeGrid(a.data, { exponent: a.grid, flat: [new Set(), new Set(), new Set()] }), { filter: 'EXPONENTIAL', grid: a.grid });
+  }
+  for (const [name, buffer] of swept) {
+    if (name in arrayMap) throw new Error(`array "${name}" is both sent and made by the decoder`);
+    arrayMap[name] = buffer;
+  }
 
   const data = deflateRawSync(Buffer.concat(chunks), { level: 9 });
   const sha256 = createHash('sha256').update(data).digest('hex');
-  const body = { data: { file: 'data.bin', bytes: data.length, sha256 }, buffers, meshes: meshList, textures: textureList, arrays: arrayMap, parts, extra };
+  const body = { data: { file: 'data.bin', bytes: data.length, sha256 }, buffers, meshes: meshList, textures: textureList, arrays: arrayMap, parts, extra, ...(Object.keys(recipes).length ? { branches: recipes } : {}) };
   const hash = createHash('sha256').update(JSON.stringify({ format: FORMAT, id, ...body })).update(data).digest('hex').slice(0, 10);
   const manifest = { format: FORMAT, id, hash, ...body };
   return { manifest, manifestText: JSON.stringify(manifest) + '\n', data, hash };
