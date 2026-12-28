@@ -6,7 +6,8 @@ import * as THREE from 'three';
 import { sdfGeometry, tubeSd, smin } from './sdf.js';
 import { smooth } from './membrane.js';
 import { makeNoise3 } from './noise.js';
-import { frames, DS, SOMA } from './pyramidal.js';
+import { DS, SOMA } from './pyramidal.js';
+import { sweepBranches } from '../levels/branchSweep.js';
 import { spineSet } from './neuronView.js';
 
 export * from './neuronView.js';
@@ -14,66 +15,30 @@ export * from './neuronView.js';
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 
 // ---------- tubes ----------
-class Acc {
-  constructor() { this.pos = []; this.nor = []; this.r = []; this.sh = []; this.fa = []; this.idx = []; }
-  vert(x, y, z, nx, ny, nz, r, sh, fa) { this.pos.push(x, y, z); this.nor.push(nx, ny, nz); this.r.push(r); this.sh.push(sh); this.fa.push(fa); return this.pos.length / 3 - 1; }
-  geometry() {
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3));
-    g.setAttribute('normal', new THREE.Float32BufferAttribute(this.nor, 3));
-    g.setAttribute('aR', new THREE.Float32BufferAttribute(this.r, 1));
-    g.setAttribute('aShade', new THREE.Float32BufferAttribute(this.sh, 1));
-    g.setAttribute('aFade', new THREE.Float32BufferAttribute(this.fa, 1));
-    g.setIndex(this.idx);
-    g.computeBoundingSphere();
-    return g;
-  }
-}
-const shadeOf = r => Math.pow(clamp((r - 0.2) / 1.8), 0.65);
+// The rule (the sides by the radius at the first ring, the narrowed hidden stretch, the caps, the fade, the end balls) is here; the sweep
+// itself is levels/branchSweep.js, the same code the decode worker runs for a level package that holds only the recipe.
 const radialFor = r => (r > 1.2 ? 14 : r > 0.55 ? 10 : 8);
 
-// rings i0..i1 of branch b into the accumulator. o: { sdfEnd (rings before it are drawn slightly narrower, hidden inside the
-// soma surface), cap (close the far end), fade: (i) -> 0..1, radialMin }
-function addTube(acc, b, i0, i1, o = {}) {
-  frames(b);
-  const radial = Math.max(o.radialMin ?? 0, radialFor(b.R[Math.min(b.n - 1, Math.max(i0, 0))]));
-  const ring = radial + 1, base = acc.pos.length / 3;
-  const rings = [];
-  for (let i = i0; i <= i1; i++) rings.push(i);
-  let tip = null;
-  if (o.cap) { tip = { i: i1, extra: 0.35 }; }
-  const emit = (P, T, N, B, r, rr, fade) => {
-    for (let j = 0; j <= radial; j++) {
-      const a = (j / radial) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a);
-      const nx = N[0] * c + B[0] * s, ny = N[1] * c + B[1] * s, nz = N[2] * c + B[2] * s;
-      acc.vert(P[0] + nx * r, P[1] + ny * r, P[2] + nz * r, nx, ny, nz, rr, shadeOf(rr), fade);
-    }
-  };
-  for (const i of rings) {
-    const P = [b.P[i * 3], b.P[i * 3 + 1], b.P[i * 3 + 2]], N = [b.N[i * 3], b.N[i * 3 + 1], b.N[i * 3 + 2]], B = [b.B[i * 3], b.B[i * 3 + 1], b.B[i * 3 + 2]];
-    let r = b.R[i];
-    if (o.sdfEnd !== undefined && i < o.sdfEnd) r *= 0.8;
-    emit(P, null, N, B, r, r, o.fade ? o.fade(i) : 1);
-  }
-  let n = rings.length;
-  if (tip) {   // a short tapering end so a thin branch is closed
-    const i = tip.i, T = [b.T[i * 3], b.T[i * 3 + 1], b.T[i * 3 + 2]], r = b.R[i];
-    for (const [f, k] of [[0.25, 0.7], [0.5, 0.0]]) {
-      const P = [b.P[i * 3] + T[0] * r * f * 2, b.P[i * 3 + 1] + T[1] * r * f * 2, b.P[i * 3 + 2] + T[2] * r * f * 2], rr = Math.max(0.001, r * k);
-      emit(P, T, [b.N[i * 3], b.N[i * 3 + 1], b.N[i * 3 + 2]], [b.B[i * 3], b.B[i * 3 + 1], b.B[i * 3 + 2]], rr, r, 1);
-      n++;
-    }
-  }
-  for (let k = 0; k < n - 1; k++) for (let j = 0; j < radial; j++) {
-    const a = base + k * ring + j, c = a + ring;
-    acc.idx.push(a, a + 1, c, c, a + 1, c + 1);
-  }
+// rings i0..i1 of branch b as a piece of the recipe. o: { sdfEnd (rings before it are drawn slightly narrower, hidden inside the
+// soma surface), cap (close the far end), fade: [from, length], radialMin }
+function tubePiece(b, i0, i1, o = {}) {
+  const sides = Math.max(o.radialMin ?? 0, radialFor(b.R[Math.min(b.n - 1, Math.max(i0, 0))]));
+  const extra = {};
+  if (o.sdfEnd !== undefined) extra.e = o.sdfEnd;
+  if (o.cap) extra.c = 1;
+  if (o.fade) extra.f = o.fade;
+  return Object.keys(extra).length ? [b.id, i0, i1, sides, extra] : [b.id, i0, i1, sides];
 }
-function addSphere(acc, c, r, detail) {
-  const g = new THREE.IcosahedronGeometry(1, detail), p = g.attributes.position, base = acc.pos.length / 3;
-  for (let i = 0; i < p.count; i++) acc.vert(c[0] + p.getX(i) * r, c[1] + p.getY(i) * r, c[2] + p.getZ(i) * r, p.getX(i), p.getY(i), p.getZ(i), r, shadeOf(r), 1);
-  for (let i = 0; i < p.count; i += 3) acc.idx.push(base + i, base + i + 1, base + i + 2);
-  g.dispose();
+// the recipe swept into a geometry, with the material's three attributes; `userData.pieces` is the recipe (levels/*/bake.js send it)
+function branchGeometry(cell, pieces) {
+  const a = sweepBranches(pieces, cell.branches), g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(a.position, 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(a.normal, 3));
+  for (const k of ['aR', 'aShade', 'aFade']) g.setAttribute(k, new THREE.BufferAttribute(a[k], 1));
+  g.setIndex(new THREE.BufferAttribute(a.index, 1));
+  g.computeBoundingSphere();
+  g.userData.pieces = pieces;
+  return g;
 }
 
 // Which ring of a stem is where the soma surface (a marching-cubes mesh, see somaGeometry) ends. Rings before it are hidden inside it.
@@ -100,28 +65,23 @@ export function spansOf(cell, kinds) {
 // tuft and basal parts separately, so each can be tinted on its own.
 // o.trim: the tubes start exactly where the soma surface ends (no short stub inside the cell body), for the cut-open view
 export function dendriteGeometries(cell, o = {}) {
-  const by = { apical: new Acc(), oblique: new Acc(), tuft: new Acc(), basal: new Acc() };
-  const key = k => (k === 'apical' ? 'apical' : k);
+  const by = { apical: [], oblique: [], tuft: [], basal: [] };
   for (const b of cell.branches) {
-    if (!by[key(b.kind)]) continue;
-    const acc = by[key(b.kind)];
+    const pieces = by[b.kind];
+    if (!pieces) continue;
     const stem = isStem(b), end = stem ? stemEnd(b) : 0, i0 = stem ? (o.trim ? end : Math.max(0, end - 2)) : 0;
-    addTube(acc, b, i0, b.n - 1, { sdfEnd: stem && !o.trim ? end : undefined, cap: !b.forked });
-    if (b.forked) addSphere(acc, [b.P[(b.n - 1) * 3], b.P[(b.n - 1) * 3 + 1], b.P[(b.n - 1) * 3 + 2]], b.R[b.n - 1] * 1.02, b.R[b.n - 1] > 0.5 ? 2 : 1);
+    pieces.push(tubePiece(b, i0, b.n - 1, { sdfEnd: stem && !o.trim ? end : undefined, cap: !b.forked }));
+    if (b.forked) pieces.push([b.id, b.R[b.n - 1] > 0.5 ? 2 : 1]);
   }
-  return Object.fromEntries(Object.entries(by).map(([k, a]) => [k, a.geometry()]));
+  return Object.fromEntries(Object.entries(by).map(([k, p]) => [k, branchGeometry(cell, p)]));
 }
 // The axon: the initial segment (a part of its own), the axon proper with its collaterals and swellings, fading out at the cut end.
 export function axonGeometries(cell, o = {}) {
-  const ais = new Acc(), rest = new Acc();
   const ax = cell.axon, a0 = o.trim ? Math.round(AXON_SOMA_S / DS) : Math.max(0, Math.round(AXON_SOMA_S / DS) - 2), a1 = Math.round(cell.AIS.s1 / DS);
-  addTube(ais, ax, a0, a1, { sdfEnd: o.trim ? undefined : Math.round(AXON_SOMA_S / DS), radialMin: 12 });
-  const fadeFrom = ax.n - 80;
-  addTube(rest, ax, a1, ax.n - 1, { radialMin: 8, fade: i => (i < fadeFrom ? 1 : clamp(1 - (i - fadeFrom) / 70)), cap: false });
-  for (const b of cell.branches) if (b.kind === 'collateral') {
-    addTube(rest, b, 0, b.n - 1, { radialMin: 8, cap: true });
-  }
-  return { ais: ais.geometry(), axon: rest.geometry() };
+  const ais = [tubePiece(ax, a0, a1, { sdfEnd: o.trim ? undefined : Math.round(AXON_SOMA_S / DS), radialMin: 12 })];
+  const rest = [tubePiece(ax, a1, ax.n - 1, { radialMin: 8, fade: [ax.n - 80, 70] })];
+  for (const b of cell.branches) if (b.kind === 'collateral') rest.push(tubePiece(b, 0, b.n - 1, { radialMin: 8, cap: true }));
+  return { ais: branchGeometry(cell, ais), axon: branchGeometry(cell, rest) };
 }
 
 // ---------- the soma: one smooth surface, from a signed distance function ----------
