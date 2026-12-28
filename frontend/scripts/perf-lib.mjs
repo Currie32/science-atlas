@@ -54,7 +54,7 @@ export async function launch(profile, base, prefix = 'perfload-') {
   const local = /^https?:\/\/(127\.0\.0\.1|localhost|\[::1\])/.test(base);
   if (!local && process.env.HTTPS_PROXY) args.push(`--proxy-server=${process.env.HTTPS_PROXY}`);
   const chrome = spawn(CHROME, [...args, 'about:blank'], { stdio: ['ignore', 'ignore', 'ignore'], env: { ...process.env, TMPDIR: tmpRoot } });
-  const kill = () => { try { chrome.kill('SIGKILL'); } catch { /* gone */ } try { rmSync(dir, { recursive: true, force: true }); } catch { /* busy */ } };
+  const kill = () => { try { chrome.kill('SIGKILL'); } catch { /* gone */ } try { rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }); } catch { /* busy */ } };
   process.on('exit', kill);
   let page;
   for (let k = 0; k < 160 && !page; k++) { await sleep(250); try { page = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(t => t.type === 'page'); } catch { /* not up yet */ } }
