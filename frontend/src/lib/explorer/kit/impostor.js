@@ -175,7 +175,12 @@ class SphereMatrices extends THREE.InstancedBufferAttribute {
 }
 
 // positions: Float32Array (x, y, z per sphere); radii: Float32Array or one number; colors: array of hex / THREE.Color, or one hex
-// (read like std(color): sRGB hex); ao: Float32Array or one number (1 = open, 0 = fully occluded), optional.
+// (read like std(color): sRGB hex), or a flat Float32Array of linear rgb (three per sphere, as the baked packages hold them);
+// ao: Float32Array or one number (1 = open, 0 = fully occluded), optional.
+//
+// `blank: true` makes an empty store for a writer to fill later, without a loop over its spheres (radii, colors and ao are ignored):
+// nothing is drawn or picked (radius 0, matrix all zeros), white, open (ao 1). A writer must write a sphere's whole matrix, its last number
+// (element 15 = 1) included, with its position, radius and colour, before the sphere is inside mesh.count.
 // Returns { mesh, material, count, triangles, positions, radii, setSphere, setColor, update, dispose }. Change positions / radii in
 // place (or with setSphere), then call update() once. A writer of the arrays and the matrices itself says that they changed as it says it to
 // the GPU: `mesh.instanceMatrix.needsUpdate = true`, after `addUpdateRange` for each part it changed if it names parts (picking then makes
@@ -185,7 +190,7 @@ class SphereMatrices extends THREE.InstancedBufferAttribute {
 // `setTime(t)`, `getTime()` and `centre(i, t, out)` (where sphere i is drawn). Its writer writes the matrix itself (rotation times radius), `positions` with
 // the resting place, and the amplitude and phase of the spheres it wrote with them (picking makes their blocks from both; update() and
 // setSphere() write no rotation and are for sets without sway).
-export function createImpostorSpheres({ count, positions, radii, colors, ao, material, roughness, metal, sway } = {}) {
+export function createImpostorSpheres({ count, positions, radii, colors, ao, material, roughness, metal, sway, blank } = {}) {
   const geometry = makeGeometry(count, sway);
   const time = sway ? { value: 0 } : null;
   const mat = material || impostorMaterial({ r: roughness, metal, sway: time });
@@ -196,18 +201,25 @@ export function createImpostorSpheres({ count, positions, radii, colors, ao, mat
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   const pos = positions instanceof Float32Array ? positions : new Float32Array(positions || count * 3);
   const rad = new Float32Array(count);
-  for (let i = 0; i < count; i++) rad[i] = typeof radii === 'number' ? radii : radii[i];
-  const C = new THREE.Color(), M = new THREE.Matrix4();
+  if (!blank) {
+    if (typeof radii === 'number') rad.fill(radii);
+    else for (let i = 0; i < count; i++) rad[i] = radii[i];
+  }
+  const C = new THREE.Color();
   let moved = 0;   // setSphere calls, so that the picking blocks know even before update()
   const out = {
     mesh, material: mat, count, triangles: count * TRIANGLES_PER_SPHERE, positions: pos, radii: rad,
     setSphere(i, x, y, z, r) { pos[3 * i] = x; pos[3 * i + 1] = y; pos[3 * i + 2] = z; if (r !== undefined) rad[i] = r; moved++; },
     setColor(i, c) { mesh.setColorAt(i, C.set(c)); if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true; },
     update() {
-      for (let i = 0; i < count; i++) {
+      // written straight into the array (no Matrix4 per sphere): a scale of the radius and the place
+      const a = mesh.instanceMatrix.array;
+      for (let i = 0, q = 0; i < count; i++, q += 16) {
         const r = rad[i];
-        M.makeScale(r, r, r).setPosition(pos[3 * i], pos[3 * i + 1], pos[3 * i + 2]);
-        mesh.setMatrixAt(i, M);
+        a[q] = r; a[q + 1] = 0; a[q + 2] = 0; a[q + 3] = 0;
+        a[q + 4] = 0; a[q + 5] = r; a[q + 6] = 0; a[q + 7] = 0;
+        a[q + 8] = 0; a[q + 9] = 0; a[q + 10] = r; a[q + 11] = 0;
+        a[q + 12] = pos[3 * i]; a[q + 13] = pos[3 * i + 1]; a[q + 14] = pos[3 * i + 2]; a[q + 15] = 1;
       }
       mesh.instanceMatrix.needsUpdate = true;
     },
@@ -219,14 +231,21 @@ export function createImpostorSpheres({ count, positions, radii, colors, ao, mat
     setTime(t) { time.value = t; }, getTime: () => time.value,
     centre: (i, t, v) => swayedCentre(mesh.instanceMatrix.array, swayA, i, t, v),
   });
-  for (let i = 0; i < count; i++) {
-    const c = Array.isArray(colors) ? colors[i] : (colors ?? 0xffffff);
-    mesh.setColorAt(i, C.set(c));
+  // the colours, all white at first (as three's setColorAt makes them)
+  const tints = new Float32Array(Math.max(1, count) * 3).fill(1);
+  mesh.instanceColor = new THREE.InstancedBufferAttribute(tints, 3);
+  if (!blank) {
+    if (colors instanceof Float32Array) tints.set(colors.subarray(0, count * 3));
+    else if (Array.isArray(colors)) for (let i = 0; i < count; i++) C.set(colors[i]).toArray(tints, i * 3);
+    else if (colors !== undefined && colors !== null) {
+      C.set(colors);
+      for (let i = 0; i < count; i++) C.toArray(tints, i * 3);
+    }
+    const aoAttr = geometry.getAttribute('aAo');   // (made full of 1)
+    if (typeof ao === 'number') aoAttr.array.fill(ao);
+    else if (ao) for (let i = 0; i < count; i++) aoAttr.array[i] = ao[i];
+    out.update();
   }
-  if (!mesh.instanceColor) mesh.setColorAt(0, C.set(0xffffff));
-  const aoAttr = geometry.getAttribute('aAo');
-  for (let i = 0; i < count; i++) aoAttr.array[i] = typeof ao === 'number' ? ao : (ao ? ao[i] : 1);
-  out.update();
 
   // picking: the engine casts rays at mesh.raycast. The default tests the quad at the origin; this tests the real spheres
   // (exact ray-sphere, the same test the shader makes). The hit carries instanceId, as InstancedMesh hits do. The spheres are
@@ -234,6 +253,12 @@ export function createImpostorSpheres({ count, positions, radii, colors, ao, mat
   // ray after the data changed (never in update(), which runs every frame for the swaying tails).
   const inv = new THREE.Matrix4(), ray = new THREE.Ray(), P = new THREE.Vector3(), L = new THREE.Vector3();
   const blocks = createRayBlocks(count);
+  // an empty store has no box anywhere: only the parts its writer names are made, at the first ray after (a writer that names none
+  // makes everything again)
+  if (blank) {
+    for (const boxes of [blocks.box, blocks.grp]) for (let q = 6; q < boxes.length; q += 7) boxes[q] = -1;
+    mesh.instanceMatrix.all = false;
+  }
   // a swaying set's blocks are made from the resting places with each sphere's reach added, so they never go stale from the motion; only the
   // spheres of the blocks a ray meets are worked out at the set's time
   const reach = sway ? new Float32Array(count) : null, C3 = new THREE.Vector3();
