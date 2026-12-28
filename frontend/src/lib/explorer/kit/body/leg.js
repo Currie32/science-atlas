@@ -23,6 +23,7 @@ import { ellipsoid, curveRows, superEllipse2, smax } from './math.js';
 export const LEG_ROWS = [
   // 6s52: the outline from the front is shape (no measured widths or depths of men's thighs, calves and ankles were found): the girths are the surveyed ones, the section is fitted to the reference photos:
   // wide across and shallower front to back in the thigh, narrow at the knee, the calf swelling below it, a slim ankle deeper from the side than across
+  // 6s54: the back of the rows from 83.5 to 97 is low (the thigh's line), under the gluteal mass of torso.js, which gives the buttock its shape.
   // 6s15: the leg runs on above the buttock's fullest part (y 89) inside the trunk and its section shrinks as 1 - t^2 (t = the height over y 89 in 14 cm) to a speck at y 103, so its top is never
   // on the skin and its blend with the trunk fades smoothly.
   [103, 7.0, 8.26, 8.8, 0.74, 2.06, 2.3], [101, 6.2, 9.0, 10.5, -1.52, 4.32, 2.3], [99, 5.1, 9.0, 12.37, -3.99, 6.79, 2.3], [97, 4.4, 9.0, 13.89, -6.01, 8.81, 2.3],
@@ -87,7 +88,7 @@ export const LEG_CARVES = [
   // the hollows beside the patellar tendon (6s21: shallower and narrower, the strip between them was a ridge turning 100 degrees per cm), the hollow and the crease behind the knee, the groove of the iliotibial band down the outside
   legCut('F', 45.8, 4.6, 2.0, 2.6, 1.6, 3.4, 0.25), legCut('F', 45.8, 11.2, 2.0, 2.6, 1.6, 3.4, 0.25), legCut('B', 48.6, 7.6, 1.6, 4.0, 1.6, 3.0, 0.4),
   legCut('O', 66, 1.5, 2.4, 14, 2.4, 2.0, 0.2),
-  // the fold under the buttock (back, 83 cm), the furrow between the gastrocnemius' heads (6s52: the furrow at 60 cm between the hamstrings is gone; on the narrower loft its rounded end read as a hook-shaped crease on the back of the thigh)
+  // the furrow between the gastrocnemius' heads (the fold under the buttock is the gluteal mass's own, torso.js, since 6s54; 6s52: the furrow at 60 cm between the hamstrings is gone; on the narrower loft its rounded end read as a hook-shaped crease on the back of the thigh)
   legCut('B', 37, 7.4, 1.0, 7, 1.2, 1.6, 0.2),
   // the hollows each side of the Achilles tendon above the heel: broad and shallow (the foot's own, behind the ankle bones, are below)
   legCut('B', 12.5, 4.6, 2.2, 6.5, 1.6, 2.0, 0.25, 6), legCut('B', 12.5, 9.8, 2.2, 6.5, 1.6, 2.0, 0.25, -6),

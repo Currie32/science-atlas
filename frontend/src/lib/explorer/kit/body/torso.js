@@ -295,10 +295,11 @@ const BACK_BAND = {
   edge: [120.0, 9.0, 121.4, 12.6, 123.8, 14.6, 126.0, 15.4, 128.2, 16.0, 129.5, 16.7, 129.8, 17.2, 129.8, 17.6, 129.2, 18.2, 127.4, 19.4, 127.6, 20.6, 130.0, 21.2, 133.0, 21.4, 136.4, 21.2, 138.6, 19.0, 139.6, 16.0, 139.6, 12.0, 137.0, 9.6, 128.0, 8.0],
 };
 // 6s54: the gluteal mass, a thick slab of each side like the bands: `x` is its back face (rows from y 80, 2 cm apart, columns z from 0), round from side to side and from top to bottom, fullest near
-// y 90 and z 7; `edge` is its outline seen from behind. Its lower edge is the fold under the buttock: it curves, lowest near z 5, and fades out by z 12 where the face comes down to the thigh's;
-// its rounded rim turns the face under into the thigh in a crease, deepest toward the midline. Its inner edge leaves the cleft between the two buttocks. Added to the finished trunk and legs
-// (bodySd), with its own small blend: within the leg's blend (4.5) the fold would be smeared. The leg's rows and the trunk's lie under it. Every number is shape (no reference shows a bare
-// buttock from behind; the fold's course follows general anatomy).
+// y 90 and z 7; `edge` is its outline seen from behind. Its lower edge is the fold under the buttock: it curves, lowest near z 5, and fades out by z 12 where the face comes down to the thigh's; its
+// rounded rim turns the face under into the thigh in a crease, deepest toward the midline. Its inner edge leaves the cleft between the two buttocks. It is added to the finished trunk and legs
+// (bodySd) with its own blend (gluteBlend: narrow at the fold, wide elsewhere, since within the leg's blend of 4.5 the fold would be smeared) and fades out toward the side and the top
+// (gluteWeight), so that its own rim never shows. The leg's rows and the trunk's lie under it. Every number is shape (no reference shows a bare buttock from behind; the fold's course follows
+// general anatomy).
 const GLUTE_BAND = {
   y0: 80, z0: 0, step: 2, t: 2.6, r: 2.2, kt: 0.8, faceOnly: true,
   x: [
@@ -428,10 +429,10 @@ export function trunkOnly(x, y, az, P) {
 // the gluteal mass (6s54): its signed distance, 1e9 far away or beyond `reach`; bodySd unites it with the trunk and the legs
 export const gluteSd = (x, y, az, P, reach) => bandSd(x, y, az, P.torso.glute, reach);
 // the slight hollow behind the hip of a standing man (the side of the buttock behind the thigh bone's knob): a shallow ellipsoid [x, y, |z|, rx, ry, rz, blend], cm, carved after the buttock is on
-export const HIP_HOLLOW = [13.0, 92.5, 13.8, 2.6, 4.5, 2.6, 2.0];
+export const HIP_HOLLOW = [13.7, 93.0, 15.0, 3.0, 5.0, 3.0, 3.5];
 // its blend with the trunk and legs: narrow at the fold, wide above and at the side, where the mass passes into the back and the hip without a line
 // how much of it counts: all of it in the middle and at the fold, fading out toward the side and the top, so that the slab's own rim never shows
-export const gluteWeight = (y, az, P) => { const s = P.torso.glute.s; return (1 - sstep((az / s - 11) / 4)) * (1 - sstep((y / s - 99) / 4)); };
+export const gluteWeight = (y, az, P) => { const s = P.torso.glute.s; return (1 - sstep((az / s - 13) / 4)) * (1 - sstep((y / s - 99) / 4)); };
 export const gluteBlend = (y, az, P) => { const B = P.torso.glute, s = B.s, up = sstep((y / s - 84) / 6), side = sstep((az / s - 9) / 4); return B.kt + 1.8 * Math.max(up, side) * s; };
 // the trunk alone at a point (z of either side): torso.test.js tapes the chest and the waist round it, so that the arm, which touches the chest at the armpit, is not counted
 export function trunkSd(x, y, z, frame) { return trunkOnly(x, y, z < 0 ? -z : z, frame.pieces); }
