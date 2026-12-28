@@ -24,6 +24,8 @@ function rgba(geometry, alpha) {
 
 export const CORD_COLOUR = 0xebdfc4;   // fresh spinal cord: white matter, a creamy white
 export const SKIN = { colour: 0xa65a3c, opacity: 0.42, rim: 0x9c4a2a };
+// the eyeball behind the lids, in linear RGB (6s56): between the sclera (kit/eye.js, about 0.9) and the skin's own tone round it
+export const GLOBE_HIDDEN = [0.75, 0.57, 0.5];
 
 // the skin: a translucent shell that is clearest face-on and a little deeper in colour and denser at the edge (seen edge-on, a thin layer of skin reads darker).
 // 6s26: the face has its own colours, painted by position (FACE_COLOUR of kit/body.js, in the package as extra.faceColour): the vermilion of the lips (a darker red-brown with a soft border),
@@ -237,23 +239,32 @@ export function build(ctx, pkg) {
   if (eye) {
     const eyeRoot = new THREE.Group(); eyeRoot.position.set(...eye.at); root.add(eyeRoot);
     const globeMat = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.42, metalness: 0 });
-    // the part of the globe behind the lids is tinted and muted (as the brain is by the skin): only what shows in the opening (the almond of kit/body.js EYE_OPEN, tested here by the same two
-    // circles) keeps the white of the sclera. The skin is translucent over the rest, which would otherwise read as a bright white ball.
+    // What shows in the opening (the almond of kit/body.js EYE_OPEN, tested here by the same two circles) is the eye as it is, shaded by the lids toward its margins. Behind the lids (seen
+    // only through the translucent skin) the globe is a pale ball, GLOBE_HIDDEN: a sclera reddened and dimmed by the tissue in front of it (6s56: the brown tint before it read as two brown
+    // balls, the darkest thing in the face; untinted it is a bright white ball). Neither does the iris under a lid: the hidden part has one colour and the shading of a plain ball. The change is made under the rim of the lids (d from
+    // -0.03 to 0.05 cm), so the opening is as it was and there is no ring round it.
     const o = eye.open;
+    globeMat.userData.hidden = { value: new THREE.Color().setRGB(...GLOBE_HIDDEN) };
     globeMat.onBeforeCompile = sh => {
       sh.uniforms.uOpenA = { value: new THREE.Vector4(o.y, o.z, o.a, o.tilt) };
       sh.uniforms.uOpenB = { value: new THREE.Vector3(o.hu, o.hl, o.scale) };
-      sh.vertexShader = sh.vertexShader.replace('void main() {', 'varying vec3 vLoc;\nvoid main() {').replace('#include <begin_vertex>', '#include <begin_vertex>\n      vLoc = position;');
-      sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'uniform vec4 uOpenA; uniform vec3 uOpenB;\nvarying vec3 vLoc;\nvoid main() {').replace('#include <color_fragment>', `#include <color_fragment>
+      sh.uniforms.uHidden = globeMat.userData.hidden;
+      sh.vertexShader = sh.vertexShader.replace('void main() {', 'varying vec3 vLoc, vBall;\nvoid main() {').replace('#include <begin_vertex>', '#include <begin_vertex>\n      vLoc = position; vBall = normalMatrix * position;');
+      sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'uniform vec4 uOpenA; uniform vec3 uOpenB, uHidden;\nvarying vec3 vLoc, vBall;\nvoid main() {\nfloat shows;').replace('#include <color_fragment>', `#include <color_fragment>
       {
         vec3 q = vLoc / uOpenB.z;
         float dy = q.y - uOpenA.x, dz = q.z - uOpenA.y, ct = cos(uOpenA.w), st = sin(uOpenA.w);
         float u = dz * ct + dy * st, v = -dz * st + dy * ct;
         float Ru = (uOpenA.z * uOpenA.z + uOpenB.x * uOpenB.x) / (2.0 * uOpenB.x), Rl = (uOpenA.z * uOpenA.z + uOpenB.y * uOpenB.y) / (2.0 * uOpenB.y);
         float d = max(length(vec2(u, v - uOpenB.x + Ru)) - Ru, length(vec2(u, v + uOpenB.y - Rl)) - Rl);
-        float seen = (1.0 - smoothstep(-0.15, 0.1, d)) * smoothstep(-0.2, -0.6, q.x);
+        float front = smoothstep(-0.2, -0.6, q.x);
+        float seen = (1.0 - smoothstep(-0.15, 0.1, d)) * front;
         diffuseColor.rgb = mix(diffuseColor.rgb * vec3(0.5, 0.34, 0.3), diffuseColor.rgb, seen);
-      }`);
+        shows = (1.0 - smoothstep(-0.03, 0.05, d)) * front;
+        diffuseColor.rgb = mix(uHidden, diffuseColor.rgb, shows);
+      }`).replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>
+      normal = normalize(mix(normalize(vBall), normal, shows));   // behind the lids a plain ball: the step at the limbus drew a thin arc over the upper lid
+      `);
     };
     globeMat.customProgramCacheKey = () => 'body-eye-globe';
     const corneaMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.04, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.03, transparent: true, opacity: 0.07, depthWrite: false, side: THREE.FrontSide });
