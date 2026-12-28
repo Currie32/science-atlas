@@ -43,7 +43,7 @@ export function armPiece(P0, dir, tE, F, s) {
   const tW = tE + F.forearmLength;
   // sections [t, half width across, half depth in front, half depth behind, centre across, centre in front], t from the joint centre
   const rows = [
-    [0.0, 4.8, 4.9, 3.4, 0, 0],   // the loft starts inside the deltoid and the shoulder girdle (its flat end is hidden there; 1.5 cm higher it cut a sliver at the shoulder's top)
+    [0.0, 4.8, 4.9, 3.4, 0, 0],   // the loft starts inside the deltoid and the shoulder girdle (its flat end is hidden there; 1.5 cm higher it cut a sliver at the shoulder's top; 6s53: shallower behind, 3.4 and not 4.9, as the end showed as a short bright edge)
     [5.0, 4.4, 4.6, 4.6, 0, 0], [10.0, 4.8, 3.9, 3.9, 0, 0], [15.0, 5.5, 3.7, 3.7, 0, 0],
     [20.0, 5.5, 3.7, 3.8, 0, 0], [25.0, 4.4, 3.6, 3.8, 0, 0],
   ];

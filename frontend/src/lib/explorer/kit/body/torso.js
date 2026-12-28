@@ -1,4 +1,4 @@
-// The torso: the core rows, the reliefs, ridges and grooves, the pectoral band, the trunk alone (torsoPiece, trunkSd).
+// The torso: the core rows, the reliefs, ridges and grooves, the pectoral and back bands of the armpit, the trunk alone (torsoPiece, trunkSd).
 // Frame: cm, body axes (y up, front -x, left +z), scaled with the stature.
 // Tests: torso.test.js.
 import { tubeSd, smin } from '../sdf.js';
@@ -261,8 +261,9 @@ const PEC_BAND = {
 };
 // 6s53: the back fold of the armpit (the teres major with the latissimus), the mirror of PEC_BAND: a flat thick band from the outer part of the shoulder blade to the back of the upper arm, whose
 // lower edge is the fold. Without it the back fell 5.6 to 6.8 cm under the straight line from the blade to the arm, a deep trench between a barrel of a trunk and an arm hung beside it (review 9). `x` is
-// its back face (same rows and columns as PEC_BAND), the slab runs 2 t inward; its edge reaches the arm only above y 129, so the armpit stays open between the two folds (6s43's tests). Over the blade
-// its face lies inside the trunk and shows nothing. Every number is shape.
+// its back face (columns as in PEC_BAND, rows from y 116), the slab runs 2 t inward. Over the blade its face lies inside the trunk and shows nothing. The edge has a notch (an inverted V) at z 17 to 18,
+// so that the gap between arm and trunk, seen from behind, ends in a point and not under a flat shelf with a pit below it; it meets the trunk only from y 129 up, so the armpit stays open (6s43), and its
+// outer part runs a little down the arm's back. Every number is shape.
 const BACK_BAND = {
   y0: 116, z0: 7, step: 2, t: 2.0, r: 1.6, kt: 1.4,
   x: [
