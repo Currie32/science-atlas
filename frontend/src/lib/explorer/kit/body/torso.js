@@ -123,7 +123,14 @@ function torsoCoreSd(x, y, az, T) {
   const [xF, xB, xW, w, nF, nB] = T.core(yc, _tp);
   const dx = x - xW, d = squaredSd(dx, az, dx < 0 ? xW - xF : xB - xW, w, dx < 0 ? nF : nB);
   const ex = y - yc;   // beyond the ends: round the end off
-  if (ex === 0) return d;
+  // (6s54: inside, within 3 cm above the lower end, the distance to the end counts too, smoothly: it jumped from -5 to 0 across the end, a step in the blend with the legs that showed as a line across
+  // the backs of the thighs at y 80. d t / (t - d) is 0 at the end, meets the slope of the outside there and at the wall (d = 0), and is d again 3 cm up)
+  if (ex === 0) {
+    const t = y - T.y0;
+    if (d >= 0 || t >= 3) return d;
+    const u = 1 - t / 3, g = t / (u * u);
+    return d * g / (g - d);
+  }
   const e = d > 0 ? d : 0;
   return Math.sqrt(e * e + ex * ex);
 }
@@ -225,7 +232,8 @@ const TORSO_RIDGES = [
 ];
 // (the groove's centre is moved lift cm out along the wall's normal first, to the surface of a muscle it crosses)
 const TORSO_GROOVES = [
-  { side: 'F', P: [100.4, 12, 96, 9, 91.5, 5.5, 88, 2.6], r: 2.8, h: 0.06, k: 2.0 },     // inguinal fold (6s25: a soft fold)
+  { side: 'F', P: [100.4, 12, 96, 9], r: 2.8, h: [-0.5, 0.06], k: 2.0 },     // inguinal fold (6s25: a soft fold; 6s54: its upper end comes out of the skin gradually, it began as a blunt notch at the front of the hip)
+  { side: 'F', P: [96, 9, 91.5, 5.5, 88, 2.6], r: 2.8, h: 0.06, k: 2.0 },
   { side: 'F', P: [142.0, 0, 123.5, 0], r: 2.6, h: 0.18, lift: 1.3, k: 2.0 },                    // the shallow furrow over the breastbone between the two pectoral muscles
   { side: 'F', P: [118.5, 0, 109.5, 0], r: 2.0, h: 0.04, lift: 0.6, k: 1.6 },                    // linea alba (two pieces, the navel between them)
   { side: 'F', P: [105.65, 0, 105.7, 0], r: 1.2, h: 0.62, lift: 0.4, k: 0.7 },              // navel
@@ -286,6 +294,31 @@ const BACK_BAND = {
   ],
   edge: [120.0, 9.0, 121.4, 12.6, 123.8, 14.6, 126.0, 15.4, 128.2, 16.0, 129.5, 16.7, 129.8, 17.2, 129.8, 17.6, 129.2, 18.2, 127.4, 19.4, 127.6, 20.6, 130.0, 21.2, 133.0, 21.4, 136.4, 21.2, 138.6, 19.0, 139.6, 16.0, 139.6, 12.0, 137.0, 9.6, 128.0, 8.0],
 };
+// 6s54: the gluteal mass, a thick slab of each side like the bands: `x` is its back face (rows from y 80, 2 cm apart, columns z from 0), round from side to side and from top to bottom, fullest near
+// y 90 and z 7; `edge` is its outline seen from behind. Its lower edge is the fold under the buttock: it curves, lowest near z 5, and fades out by z 12 where the face comes down to the thigh's;
+// its rounded rim turns the face under into the thigh in a crease, deepest toward the midline. Its inner edge leaves the cleft between the two buttocks. Added to the finished trunk and legs
+// (bodySd), with its own small blend: within the leg's blend (4.5) the fold would be smeared. The leg's rows and the trunk's lie under it. Every number is shape (no reference shows a bare
+// buttock from behind; the fold's course follows general anatomy).
+const GLUTE_BAND = {
+  y0: 80, z0: 0, step: 2, t: 2.6, r: 2.2, kt: 0.8, faceOnly: true,
+  x: [
+    // z 0   2     4     6     8     10    12    14    16
+    [7.27, 8.47, 9.5, 10.15, 10.4, 10.42, 10.03, 8.8, 5.68],   // 80
+    [9.44, 10.64, 11.53, 11.96, 11.93, 11.49, 10.47, 8.52, 5.01],   // 82
+    [10.63, 11.83, 12.53, 13.03, 13.05, 12.47, 11.27, 9.15, 5.12],   // 84
+    [11.0, 12.2, 12.94, 13.46, 13.46, 12.83, 11.44, 9.25, 5.19],   // 86
+    [11.23, 12.43, 13.36, 13.85, 13.83, 13.2, 11.77, 9.47, 5.58],   // 88
+    [11.0, 12.2, 13.24, 13.76, 13.82, 13.22, 11.79, 9.49, 5.81],   // 90
+    [10.48, 11.68, 12.6, 13.21, 13.32, 12.73, 11.31, 9.05, 5.53],   // 92
+    [10.15, 11.35, 12.02, 12.52, 12.54, 11.87, 10.51, 8.4, 5.25],   // 94
+    [9.61, 10.81, 11.51, 11.84, 11.69, 11.01, 9.82, 7.89, 5.12],   // 96
+    [8.98, 10.18, 10.67, 11.14, 10.78, 9.99, 8.89, 7.33, 5.0],   // 98
+    [8.47, 9.67, 10.35, 10.63, 9.94, 8.73, 7.82, 6.76, 4.81],   // 100
+    [8.15, 9.35, 10.21, 10.17, 9.55, 8.36, 7.18, 6.1, 4.05],   // 102
+    [8.21, 9.41, 10.03, 9.8, 9.15, 8.06, 6.7, 5.26, 2.42],   // 104
+  ],
+  edge: [83.8, 1.0, 82.8, 2.4, 82.3, 4.8, 82.7, 7.4, 83.6, 9.4, 85.2, 11.6, 85.0, 13.6, 87.0, 16.6, 95.0, 17.4, 103.6, 15.0, 104.4, 7.0, 104.0, 1.4, 95.0, 0.8, 87.0, 0.8],
+};
 const cr = (p0, p1, p2, p3, t) => 0.5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (3 * p1 - p0 - 3 * p2 + p3) * t * t * t);
 function bandFront(B, y, z) {
   const fy = Math.min(Math.max((y - B.y0) / B.step, 0), B.x.length - 1.001), fz = Math.min(Math.max((z - B.z0) / B.step, 0), B.x[0].length - 1.001);
@@ -310,7 +343,10 @@ function bandSd(x, y, az, B) {
   if (y < B.lo[0] || y > B.hi[0] || az < B.lo[1] || az > B.hi[1] || -B.dir * x < (B.dir > 0 ? 1 : -3) * B.s || -B.dir * x > 18 * B.s) return 1e9;
   const s = B.s, X = x / s, Y = y / s, Z = az / s;
   const xf = bandFront(B, Y, Z), e = 0.1, gy = (bandFront(B, Y + e, Z) - xf) / e, gz = (bandFront(B, Y, Z + e) - xf) / e;
-  const a = Math.abs(X - xf - B.dir * B.t) / Math.sqrt(1 + gy * gy + gz * gz) - (B.t - B.r), b = loopSd(B.loop, Y, Z) + B.r;
+  const n = Math.sqrt(1 + gy * gy + gz * gz), b = loopSd(B.loop, Y, Z) + B.r;
+  // (`faceOnly`, 6s54: the slab's middle moved in by t puts the skin t (n - 1) beyond the table where the face is steep, 4 cm at the side of the buttock; here the face is measured on its own, and
+  // the back of the slab is only its far end)
+  const a = B.faceOnly ? Math.max(-B.dir * (X - xf) / n, B.dir * (X - xf) - 2 * B.t) + B.r : Math.abs(X - xf - B.dir * B.t) / n - (B.t - B.r);
   return (Math.hypot(a > 0 ? a : 0, b > 0 ? b : 0) + Math.min(a > b ? a : b, 0) - B.r) * s;
 }
 function makeBand(def, dir, s) {
@@ -330,6 +366,8 @@ function makeBand(def, dir, s) {
 // the rows, the reliefs, the ridges and the grooves is "shape": the artist's choice from a surface-anatomy atlas, not a measurement.
 export function torsoPiece(F, s) {
   const rows = [
+    // (6s54: a first row the same as the second, so that the core's section starts flat: it froze below its end with a slope of 0 but grew by 0.5 cm a cm above it, a line across the thighs at y 80)
+    [79.0, -7.2, 8.7, 0.3, 10.0, 2.4, 2.4],
     [80.0, -7.2, 8.7, 0.3, 10.0, 2.4, 2.4],
     [84.0, -8.9, 10.7, 0.3, 13.8, 2.4, 2.4],
     [88.0, -10.3, 11.0, 0.2, 15.2, 2.4, 2.4],
@@ -363,10 +401,11 @@ export function torsoPiece(F, s) {
     y0: rows[0][0], y1: rows[rows.length - 1][0], core: curveRows(rows),
     relief: prepRelief(TORSO_RELIEF, s),
     bands: [makeBand(PEC_BAND, 1, s), makeBand(BACK_BAND, -1, s)],   // 6s49: the outer part of the pectoral; 6s53: the back fold of the armpit
-    // ellipsoids [cx, cy, cz, rx, ry, rz, blend] united with the torso (the gluteal mass), and carved out of it (the cleft between the buttocks)
+    glute: makeBand(GLUTE_BAND, -1, s),   // 6s54: the gluteal mass and the fold under it (united in bodySd, after the legs)
+    // ellipsoids [cx, cy, cz, rx, ry, rz, blend] united with the torso, and carved out of it (the cleft between the buttocks)
     // (6s19: the fifth is the upper outer end of the pectoralis, running out under the front of the deltoid to the arm: the trunk's wall ends at z 13 to 14, and from there to the front head of the
     // deltoid (z 20 and out) there was only the arm's loft, 1.3 to 1.8 cm behind the pectoral's surface, so the front of the shoulder had a groove 1.3 cm deep and a round knob beside it)
-    solids: [[7.4, F.trochanterionHeight + 1.5, 7.4, 5.6, 8.6, 6.6, 3.6], [3.5, 99.0, 12.6, 4.5, 5.5, 4.0, 3.0], [-3.0, 140.0, 14.0, 3.4, 3.7, 5.0, 3.0], [7.3, F.cervicaleHeight - 1.2, 0, 1.2, 2.6, 1.2, 1.8], [-2.8, 137.4, 17.5, 3.4, 3.0, 3.8, 2.6]].map(e => e.map(v => v * s)),
+    solids: [[3.5, 99.0, 12.6, 4.5, 5.5, 4.0, 3.0], [-3.0, 140.0, 14.0, 3.4, 3.7, 5.0, 3.0], [7.3, F.cervicaleHeight - 1.2, 0, 1.2, 2.6, 1.2, 1.8], [-2.8, 137.4, 17.5, 3.4, 3.0, 3.8, 2.6]].map(e => e.map(v => v * s)),
     carves: [[1.0, 79.7, 0, 20.0, 6.0, 3.0, 1.2]].map(e => e.map(v => v * s)),
   };
   T.ridges = TORSO_RIDGES.map(G => buildTube(T, G, s, false));
@@ -384,5 +423,13 @@ export function trunkOnly(x, y, az, P) {
   for (const e of P.torso.carves) tr = smax(tr, -ellipsoid(x, y, az, e[0], e[1], e[2], e[3], e[4], e[5]), e[6]);
   return tr;
 }
+// the gluteal mass (6s54): its signed distance, 1e9 far away; bodySd unites it with the trunk and the legs
+export const gluteSd = (x, y, az, P) => bandSd(x, y, az, P.torso.glute);
+// the slight hollow behind the hip of a standing man (the side of the buttock behind the thigh bone's knob): a shallow ellipsoid [x, y, |z|, rx, ry, rz, blend], cm, carved after the buttock is on
+export const HIP_HOLLOW = [13.0, 92.5, 13.8, 2.6, 4.5, 2.6, 2.0];
+// its blend with the trunk and legs: narrow at the fold, wide above and at the side, where the mass passes into the back and the hip without a line
+// how much of it counts: all of it in the middle and at the fold, fading out toward the side and the top, so that the slab's own rim never shows
+export const gluteWeight = (y, az, P) => { const s = P.torso.glute.s; return (1 - sstep((az / s - 11) / 4)) * (1 - sstep((y / s - 99) / 4)); };
+export const gluteBlend = (y, az, P) => { const B = P.torso.glute, s = B.s, up = sstep((y / s - 84) / 6), side = sstep((az / s - 9) / 4); return B.kt + 1.8 * Math.max(up, side) * s; };
 // the trunk alone at a point (z of either side): torso.test.js tapes the chest and the waist round it, so that the arm, which touches the chest at the armpit, is not counted
 export function trunkSd(x, y, z, frame) { return trunkOnly(x, y, z < 0 ? -z : z, frame.pieces); }

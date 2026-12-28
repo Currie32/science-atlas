@@ -1,6 +1,7 @@
 // Guards leg.js on the whole skin (bodySd): sections, circumferences, gap between the thighs, knee, calf.
 import { describe, it, expect, vi } from 'vitest';
-import { sd, F, bottomAt } from './testHelpers.js';
+import { sd, F, bottomAt, frame } from './testHelpers.js';
+import { legSd } from './leg.js';
 
 vi.setConfig({ testTimeout: 60000 });   // (many tests here read the body's field thousands of times, 2 to 14 s each: under a parallel load the slower ones passed the default 5 s, 17, 23 and 24 Dec 2026)
 
@@ -140,4 +141,14 @@ describe('the leg: sections, circumferences and surface anatomy', () => {
       expect(fall, `the girth falls ${fall.toFixed(2)} cm between y ${P[i - 1][0]} and ${P[i][0]}: ${list}`).toBeLessThan(1.35);
     }
   });
+  it('6s54: the leg\'s field has no step where a muscle\'s or a hollow\'s window ends (near the skin, across every half centimetre of height, it changes by under 0.002 cm in 0.0002; before: 0.076 at y 86 under the rectus femoris, a bright line at the groin)', () => {
+    const s = frame.scale; let worst = 0, at = '';
+    for (let Y = 8; Y <= 95; Y += 0.5) for (let x = -12; x <= 12; x += 1) for (let z = 1; z <= 17; z += 1) {
+      const d = legSd(x, Y * s, z, s); if (Math.abs(d) > 0.8) continue;
+      const j = Math.abs(legSd(x, (Y + 1e-4) * s, z, s) - legSd(x, (Y - 1e-4) * s, z, s));
+      if (j > worst) { worst = j; at = `x ${x} y ${Y} z ${z}`; }
+    }
+    console.log(`6s54: the largest step of the leg's field ${worst.toFixed(5)} ${at}`);
+    expect(worst, at).toBeLessThan(0.002);
+  }, 120000);
 });

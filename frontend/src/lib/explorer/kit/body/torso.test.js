@@ -364,4 +364,43 @@ describe('body outline: the torso of step 6s4 (surface anatomy; 6s25: of an aver
       }
     }
   }, 60000);
+  // 6s54: the buttocks and the fold under them (the rearmost skin x at height y and distance z from the midline). "Before" is the flat slab that ended in a level ledge.
+  const backFine = (y, z) => { let x = 22; while (x > -5 && sd(x, y, z) >= 0) x -= 0.25; let a = x, b = x + 0.25; for (let k = 0; k < 22; k++) { const m = (a + b) / 2; if (sd(m, y, z) < 0) a = m; else b = m; } return a; };
+  it('6s54: the buttock is round from side to side: at y 90 it is fullest between z 5 and 9 and falls away both ways (by at least 0.8 cm to z 3, and 1.5 to z 12 and more to z 14; before: fullest at z 8, only 0.5 lower at z 11 and 0.9 at z 12)', () => {
+    let top = -99, at = 0; for (let z = 2; z <= 12; z += 0.5) { const v = backFine(90, z); if (v > top) { top = v; at = z; } }
+    console.log(`6s54: fullest at z ${at} (${top.toFixed(2)}), falls ${[3, 11, 12, 14].map(z => `${z}: ${(top - backFine(90, z)).toFixed(2)}`).join(', ')}`);
+    expect(at).toBeGreaterThanOrEqual(5); expect(at).toBeLessThanOrEqual(9);
+    expect(top - backFine(90, 3)).toBeGreaterThan(0.8);
+    expect(top - backFine(90, 12)).toBeGreaterThan(1.5);
+    expect(top - backFine(90, 14)).toBeGreaterThan(1.5);
+  }, 60000);
+  it('6s54: the buttock passes into the outer thigh without a ledge (from y 88 down to 82 the back at z 14 steps in by under 0.8 cm; before 1.67) while the medial part still turns under into the thigh (at z 6 by over 1.5)', () => {
+    expect(backFine(88, 14) - backFine(82, 14)).toBeLessThan(0.8);
+    expect(backFine(88, 6) - backFine(82, 6)).toBeGreaterThan(1.5);
+  }, 60000);
+  it('6s54: the fold under the buttock is deepest near the midline (z under 7), lies higher further out and has faded by z 12 (before: a level cut, deepest at z 10 to 11, still 0.6 cm at z 13)', () => {
+    // how far the skin lies under the straight line from 2.5 cm above to 2.5 cm below, the most over y 80 to 86
+    const fold = z => { let d = 0, y0 = 0; for (let y = 80; y <= 86.001; y += 0.1) { const v = (backFine(y + 2.5, z) + backFine(y - 2.5, z)) / 2 - backFine(y, z); if (v > d) { d = v; y0 = y; } } return [d, y0]; };
+    const f = []; for (let z = 3; z <= 13; z += 1) f.push([z, ...fold(z)]);
+    const list = f.map(([z, d, y]) => `${z}: ${d.toFixed(2)} at ${y.toFixed(1)}`).join(', ');
+    console.log('6s54 the fold, by z: ' + list);
+    const best = f.reduce((a, b) => b[1] > a[1] ? b : a);
+    expect(best[0], list).toBeLessThan(7);
+    expect(best[1], list).toBeGreaterThan(0.6);
+    expect(f.find(e => e[0] === 9)[2] - f.find(e => e[0] === 5)[2], 'the fold curves up outward: ' + list).toBeGreaterThan(0.8);
+    for (const [z, d] of f) if (z >= 12) expect(d, list).toBeLessThan(0.35);
+  }, 120000);
+  // the skin's turn along y, in degrees per cm: samples every 0.1 cm, slopes over 0.1 cm
+  const turnAlong = (surf, y0, y1) => { const v = []; for (let y = y0; y <= y1 + 0.001; y += 0.1) v.push(surf(y)); let worst = 0; for (let i = 1; i + 1 < v.length; i++) worst = Math.max(worst, Math.abs(Math.atan((v[i + 1] - v[i]) / 0.1) - Math.atan((v[i] - v[i - 1]) / 0.1)) * 180 / Math.PI / 0.1); return worst; };
+  const frontFine = (y, z) => { let x = -22; while (x < 0 && sd(x, y, z) >= 0) x += 0.25; let a = x, b = x - 0.25; for (let k = 0; k < 22; k++) { const m = (a + b) / 2; if (sd(m, y, z) < 0) a = m; else b = m; } return a; };
+  it('6s54: no bright line at the groin: between y 84 and 89, z 4 to 5.5, the front turns by under 40 degrees per cm (before 101: the rectus femoris bulge was cut off in a step of the field)', () => {
+    let worst = 0; for (let z = 4; z <= 5.501; z += 0.25) worst = Math.max(worst, turnAlong(y => frontFine(y, z), 84, 89));
+    console.log(`6s54: the groin turns at most ${worst.toFixed(1)} degrees per cm`);
+    expect(worst).toBeLessThan(40);
+  }, 60000);
+  it('6s54: no line across the backs of the thighs at y 80: at z 3 the back turns by under 30 degrees per cm from y 79.5 to 80.5 (before 72: the trunk core\'s lower end)', () => {
+    const worst = turnAlong(y => backFine(y, 3), 79.5, 80.5);
+    console.log(`6s54: the thigh line turns ${worst.toFixed(1)} degrees per cm`);
+    expect(worst).toBeLessThan(30);
+  }, 60000);
 });
