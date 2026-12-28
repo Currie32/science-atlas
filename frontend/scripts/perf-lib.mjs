@@ -54,7 +54,7 @@ export async function launch(profile, base, prefix = 'perfload-') {
   const local = /^https?:\/\/(127\.0\.0\.1|localhost|\[::1\])/.test(base);
   if (!local && process.env.HTTPS_PROXY) args.push(`--proxy-server=${process.env.HTTPS_PROXY}`);
   const chrome = spawn(CHROME, [...args, 'about:blank'], { stdio: ['ignore', 'ignore', 'ignore'], env: { ...process.env, TMPDIR: tmpRoot } });
-  const kill = () => { try { chrome.kill('SIGKILL'); } catch { /* gone */ } try { rmSync(dir, { recursive: true, force: true }); } catch { /* busy */ } };
+  const kill = () => { try { chrome.kill('SIGKILL'); } catch { /* gone */ } try { rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }); } catch { /* busy */ } };
   process.on('exit', kill);
   let page;
   for (let k = 0; k < 160 && !page; k++) { await sleep(250); try { page = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(t => t.type === 'page'); } catch { /* not up yet */ } }
@@ -69,7 +69,7 @@ export async function launch(profile, base, prefix = 'perfload-') {
   });
   const send = (method, params = {}, sessionId) => new Promise(r => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params, ...(sessionId ? { sessionId } : {}) })); });
   const ev = async expression => (await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true })).result?.result?.value;
-  return { send, ev, pid: chrome.pid, on: l => listeners.push(l), close: () => { try { ws.close(); } catch { /* gone */ } process.off('exit', kill); kill(); } };
+  return { send, ev, dir, pid: chrome.pid, on: l => listeners.push(l), close: () => { try { ws.close(); } catch { /* gone */ } process.off('exit', kill); kill(); } };
 }
 
 // The page's requests and errors, and the device: cache off, screen, touch, processor, network, the injected code (`inject`).

@@ -84,8 +84,8 @@
       "title": "No level gets slow again",
       "plan": "plans/performance/mob-10-level-limits.md",
       "summary": "Each level gets a limit for its weight and its opening time, checked before anything goes live.",
-      "step": "building",
-      "activity": "An agent builds it in its own copy of the code.",
+      "step": "merged",
+      "activity": "Merged; its limits are set again after the run's last merge.",
       "updated": "28 Dec 2026"
     }
   ],

@@ -198,7 +198,7 @@ function nearestInPage() {
 
 // draws the current view and returns the frame's counts (setClock at the clock's own time changes nothing and asks for a redraw:
 // a camera set to where it already is may not)
-async function drawnInPage() {
+export async function drawnInPage() {
   const api = window.__explorer;
   api.setClock(api.info().clock);
   await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));

@@ -29,3 +29,13 @@ Part of [mobile-levels.md](mobile-levels.md), step 4 there: "A limit per level i
 
 ## Rules
 The brief rules (the explorer-step agent type has them). Push the branch after every working part; do not merge, push `main`, move the tracker or pull `main` in. The build and every Chrome run take the heavy-job lock; keep each command under about 5 minutes (two siblings wait for the same lock). Never touch ports 5173, 5198, 5203 or 5231.
+
+## Done (28 December 2026)
+- Built as above. All 17 levels are measured in the full check (step `limits`): 241 s alone, 291 s with a dev server running, so under the 6 minutes. With `--browser` the step `phone` runs `check-phone.mjs` on the places of `--only` (28 s for `body` and `dna`).
+- The counted numbers with the draw calls emptied equal a drawn run on all 17.
+- **The fixed work runs on the page's thread and two helper threads.** On one thread alone, 4 busy loops beside the check made it 1.0 to 1.4 times slower while the levels opened 1.4 to 2.4 times slower (a level uses more than one thread), so a busy machine would have failed. With the helpers the work was 1.9 to 2.2 times slower, the levels 1.4 to 2.2 times.
+- **Spread over 3 full runs, quiet machine:** triangles and draw calls the same (`nucleosome` triangles 0.05 % apart); scaled `open` 0 to 8 % for 13 levels, `nucleosome` 12, `dna` 15, `transport` 30 (the work timed slow once), `dendrite` 65 (2.0 or 3.2 s: two values); scaled `block` 5 to 60 %, small numbers.
+- **Margins:** triangles 3 %, draw calls 5 % (at least one); timed limits are the targets except `neuronCell` open 6 s (4.8 to 5.0 measured), `nucleosome` open 5 s (3.5 to 3.9; 4.6 to 4.9 on 27 December), `chromatin` block 1.7 s (1.0 to 1.3) and `dna` block 2 s (0.9 to 1.5), each 20 to 40 % above the worst run.
+- Also: `perf-lib.mjs` retries the removal of a killed Chrome's profile folder and gives the folder's name, and the check removes its folders once more at the end (a dying Chrome's helpers wrote them again: 15 of 17 came back after a full run).
+- **Seen:** `open` of `ampa`, `membrane` and `dendrite` takes one of two values about 1.1 to 1.3 s apart (both under 4 s), by whether a neighbour is built just after the first frame.
+- **For the coordinator, after the merges of this run:** `npm run build && npx -y node@22 scripts/check-level-limits.mjs --write` (perf-16 changes the counts of `neuron` and `neuronCell`, mob-9 maybe `nucleosome`'s), then lower by hand the four timed limits above that the merged code allows, and remove the `why` of those back under their targets (and `neuron`'s note).

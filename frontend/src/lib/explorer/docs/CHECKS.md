@@ -24,8 +24,8 @@ npx -y node@22 scripts/compare-references.mjs grid ba <beforeDir> <afterDir> --r
 **One command runs the automatic ones:**
 
 ```bash
-npm run check:explorer                                              # bake, vitest, eslint, tracker, knowledge, build
-npm run check:explorer -- --browser http://127.0.0.1:5207 --only=dna,nucleus   # and the browser label checker for those places
+npm run check:explorer                                              # bake, vitest, eslint, tracker, knowledge, build, limits (11b)
+npm run check:explorer -- --browser http://127.0.0.1:5207 --only=dna,nucleus   # and the phone layout (7) and browser label checker for those places
 ```
 
 `scripts/check-explorer.mjs` prints a summary table (step, pass or FAIL, seconds, key numbers) and exits non-zero if any step fails. It never deploys or commits, and changes no tracked file except reverting the timestamp-only diff described below. If a vitest file fails, it reruns the failed files once, alone, and says so in the table.
@@ -100,7 +100,7 @@ gtimeout 2400 npx -y node@22 scripts/check-explorer-labels.mjs http://127.0.0.1:
 - Sizes: during a step, check your own places at one size, `--sizes=1100x820`. At merge, both sizes run.
 - It exits 1 if it finds a new problem and saves screenshots of the failures in `frontend/label-check/` (git-ignored).
 - `--measure-sizes` checks nothing: it measures the engine's real view size and writes `labelSizes.json`, which the pin tool and the fast check use. Only run it if the page layout changed.
-- **A phone's size** (step mob-7): the label checker runs wide windows only. After a change to the page's layout, the bounds, the default pose or the overlay, run `gtimeout 1500 npx -y node@22 scripts/check-phone.mjs http://127.0.0.1:5207` (every level at 412x915 and 360x740, touch, about 7 minutes; `--only=`, `--sizes=`, `--shots=<dir>`, `--boxes=<file>` to compare two builds' box places). It fails on two page boxes or labels lying on each other, a child button or "Up to ..." that is missing, covered or off the view, and a camera that does not rest at the default pose.
+- **A phone's size** (step mob-7; also the `phone` step of `check:explorer --browser`, for the places of `--only`): the label checker runs wide windows only. After a change to the page's layout, the bounds, the default pose or the overlay, run `gtimeout 1500 npx -y node@22 scripts/check-phone.mjs http://127.0.0.1:5207` (every level at 412x915 and 360x740, touch, about 7 minutes; `--only=`, `--sizes=`, `--shots=<dir>`, `--boxes=<file>` to compare two builds' box places). It fails on two page boxes or labels lying on each other, a child button or "Up to ..." that is missing, covered or off the view, and a camera that does not rest at the default pose.
 
 ## 7b. Related tests
 
@@ -245,6 +245,22 @@ gtimeout 1500 npx -y node@22 scripts/check-places-load.mjs <baseUrl> [--only=a,b
 The machine's speed changes (the same block took 9.5 to 16 s in one day): compare runs made together. The table and targets are in [plans/performance/first-load.md](../plans/performance/first-load.md).
 
 `npx -y node@22 scripts/perf-levels.mjs <baseUrl> [--only=id,id] [--tag=x]` (step mob-1): every level at the phone setting, with and without drawing (open time, blocks, bytes, triangles, draw calls, GPU and JS memory, frame time); `--drag` is a finger drag and an untouched spell per level, `--walk` all levels in one page (does memory come back); `--table` prints what is saved. Keep each command to a few levels (about 10 minutes); data in `<checks>/perf-levels/`. Software rendering: frame times only rank the levels.
+
+## 11b. A limit per level on a phone (step mob-10)
+
+So that a later step cannot make a level slow again. Part of `check:explorer`, after `build`: the step `limits` (all 17 levels, about 4 to 5 minutes; `--skip=limits` leaves it out). With `--browser` there is also the step `phone` (`check-phone.mjs`, section 7, on the places of `--only`: about 15 s a place, 7 minutes for all; `--skip=phone`). By itself, on a finished build:
+
+```bash
+npm run build && npx -y node@22 scripts/check-level-limits.mjs [--only=a,b]   # a level is about 14 s
+```
+
+It serves `dist` with its own `vite preview` on a free port (stopped at the end, also on a failure and on Ctrl-C), opens each level in a fresh headless Chrome at the phone setting of `perf-levels.mjs` with the draw calls emptied, prints one line per level with each number and its limit, and exits 1 with the level, the number and by how much. Limits: `scripts/level-limits.json`.
+
+- **Counted:** triangles and draw calls of a frame of the default view (`renderer.info` counts them with nothing drawn: equal to a drawn run on all 17). The same from run to run (only `nucleosome` moves, 0.05 %, by which tile came first), so no retry; margin 3 % and 5 % (at least one call).
+- **Timed:** `open` (until the level can be turned; target 4 s) and `block` (longest long task after the first frame; target 0.5 s). Each is divided by how slow the machine is: a fixed piece of work on the page's thread and two helper threads, timed in the same Chrome before and after each level, over `calibrationMs`. A level over a timed limit is measured twice more and the middle counts; one that could not be measured is tried once more.
+- **How far the numbers spread** (28 December 2026, 3 full runs on a quiet 4-core cloud machine): the fixed work x1.0 to x1.2 (now and then x1.4, which lowers that level's times); `open` 0 to 8 % for 13 of the 17 levels, `dna` 15 %, `nucleosome` 12 %, `transport` 30 %, `dendrite` 65 % (two values, 2.0 or 3.2 s: a neighbour built just after the first frame moves "can be turned"); `block` 5 to 60 % (most under 0.4 s). With 4 busy loops beside it the fixed work took twice as long and the scaled open times came out from 36 % lower to 14 % higher: a busy machine does not fail by chance, and it can hide a slowdown (the counted numbers stay exact). So a timed limit is the target, or where a level is over it or near it, 20 to 40 % above the worst of 3 runs.
+- **Raising a limit.** Only with a reason, in the same commit as the change that needs it. Counted: `npx -y node@22 scripts/check-level-limits.mjs --write --only=<level>` (sets them from what it measures, with the margin), then read the diff. Timed: by hand; a limit over its target needs a `why` (a test fails without it). Lower a limit when a step makes a level lighter or faster. A new level: `--write --only=<level>` adds it with the targets as its timed limits; until then it fails.
+- On a machine much faster or slower than the limits' one, the scaled times are only rough; `calibrationMs` (220) is that machine's time for the fixed work, printed at the end of each run.
 
 ## 12. The first picture of the body (step perf-5)
 
