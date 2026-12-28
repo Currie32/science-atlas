@@ -1,5 +1,5 @@
 // A limit per level on a phone (step mob-10, plans/performance/mob-10-level-limits.md): fails when a level got heavier or slower than
-// scripts/level-limits.json says, and says which level, which number and by how much. See docs/CHECKS.md, section 11.
+// scripts/level-limits.json says, and says which level, which number and by how much. See docs/CHECKS.md, section 11b.
 //   npm run build && npx -y node@22 scripts/check-level-limits.mjs [--only=a,b]    exit 1 on a failure
 //   npx -y node@22 scripts/check-level-limits.mjs --write [--only=a,b]            set the counted limits from what is measured now
 // It serves the finished build itself (`vite preview` on a free port of its own) and measures each level in a fresh headless Chrome at
@@ -259,6 +259,8 @@ async function main() {
     const limits = file.levels[id];
     const run = async () => { const m = await measure(base, id); return m.failed ? m : scaled(m, file.calibrationMs); };
     let m = await run();
+    // Chrome that did not start, or a hang, can be chance too: one more try
+    if (m.failed) { console.log(`${id}: ${m.failed}; trying once more`); m = await run(); }
     if (o.write) {
       failures.push(...judge(id, m, limits || {}, []));   // no numbers judged: only a level that failed or threw
       record[id] = { ...m };

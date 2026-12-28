@@ -9,11 +9,14 @@
 //   tracker       node scripts/tracker-sync.mjs --check (roadmap tracker.json is up to date with the merges; see docs/WORKFLOW.md)
 //   knowledge     npm run knowledge; then reverts src/knowledge/models/hodgkin-huxley.results.json when only its "ranAt" line changed
 //   build         npm run build (runs export-graph and bake:levels first)
+//   limits        scripts/check-level-limits.mjs under Node 22: every level at a phone's setting against scripts/level-limits.json
+//                 (triangles, draw calls, open time, longest block), on the build; about 4 minutes. Not --only: all 17 fit.
+//   phone         only with --browser: scripts/check-phone.mjs under Node 22 for the places in --only (the page at a phone's size)
 //   labels:<id>   only with --browser: scripts/check-explorer-labels.mjs under Node 22 for each place in --only, at 1440x900 and 1100x820
 // Options:
 //   --browser <baseUrl>   a running dev server; turns on the browser label checker (needs --only)
 //   --only=a,b            the places the browser checker covers (every place you touched)
-//   --skip=a,b            steps to leave out (bake, vitest, eslint, tracker, knowledge, build)
+//   --skip=a,b            steps to leave out (bake, vitest, eslint, tracker, knowledge, build, limits, phone)
 //   --timeout=SECONDS     per-place limit for the browser checker (default 2400)
 // It never deploys, commits or edits tracked files, apart from that one revert. The generated files that the knowledge and build steps
 // rewrite (parts-index.json, public/data/*) count as a failure if they come out different from before: commit them, or find out why.
@@ -38,6 +41,7 @@ const browser = bi >= 0 ? args[bi + 1] : opt('browser');
 const only = (opt('only') || '').split(',').filter(Boolean);
 const skip = new Set((opt('skip') || '').split(',').filter(Boolean));
 const perPlaceSeconds = Number(opt('timeout') || 2400);
+const LIMITS_SECONDS = 1500;   // the limits step takes about 4 minutes; a level over a timed limit is measured twice more
 if (browser && !/^https?:\/\//.test(browser)) { console.error('--browser needs a base URL, e.g. --browser http://127.0.0.1:5207'); process.exit(2); }
 if (browser && !only.length) { console.error('--browser needs --only=<place,...>: name the places you touched'); process.exit(2); }
 
@@ -149,6 +153,7 @@ if (wanted('knowledge')) {
 }
 
 // ---- build
+let buildFailed = false;
 if (wanted('build')) {
   const before = generatedState();
   const r = await run('npm', ['run', 'build']);
@@ -157,12 +162,40 @@ if (wanted('build')) {
   const gz = line?.match(/gzip:\s*([\d.]+ kB)/)?.[1];
   const moved = changedSince(before);
   const ok = r.code === 0 && !moved.length;
+  buildFailed = r.code !== 0;
   add('build', ok, r.s, `${r.code === 0 ? 'built' : 'build failed'}; BodyExplorer chunk gzip ${gz || '?'}${moved.length ? `; generated files changed: ${moved.join(', ')}` : ''}`, tail(r.out, 20));
+}
+
+const browserEnv = chromeTmp ? { TMPDIR: chromeTmp } : {};
+
+// ---- a limit per level, on the build (scripts/level-limits.json)
+if (wanted('limits')) {
+  if (buildFailed) add('limits', false, 0, 'not run: the build failed');
+  else {
+    const r = await run('npx', ['-y', 'node@22', 'scripts/check-level-limits.mjs'], { timeoutS: LIMITS_SECONDS, env: browserEnv });
+    const o = strip(r.out);
+    const measured = o.match(/^(\d+) level\(s\) in/m)?.[1];
+    const found = o.match(/(\d+) problem\(s\):/)?.[1];
+    const ok = r.code === 0 && !r.timedOut && /No level is over its limits/.test(o);
+    const note = r.timedOut ? `timed out after ${LIMITS_SECONDS} s` : ok ? `${measured} levels, none over its limits` : `${found || '?'} problem(s), exit ${r.code}`;
+    add('limits', ok, r.s, note, tail(r.out, 30));
+  }
+}
+
+// ---- the page at a phone's size, for the places of --only
+if (browser && wanted('phone')) {
+  const r = await run('npx', ['-y', 'node@22', 'scripts/check-phone.mjs', browser, `--only=${only.join(',')}`], { timeoutS: perPlaceSeconds, env: browserEnv });
+  const o = strip(r.out);
+  const views = o.match(/Checked (\d+) level views/)?.[1];
+  const found = o.match(/(\d+) problem\(s\):/)?.[1];
+  const ok = r.code === 0 && !r.timedOut && /No phone layout problems/.test(o);
+  const note = r.timedOut ? `timed out after ${perPlaceSeconds} s` : ok ? `${views || '?'} level views, 0 problems` : `${found || '?'} problem(s), exit ${r.code}`;
+  add('phone', ok, r.s, note, tail(r.out, 25));
 }
 
 // ---- browser label checker, one place at a time
 if (browser) {
-  const env = chromeTmp ? { TMPDIR: chromeTmp } : {};
+  const env = browserEnv;
   for (const place of only) {
     const r = await run('npx', ['-y', 'node@22', 'scripts/check-explorer-labels.mjs', browser, `--only=${place}`, '--sizes=1440x900,1100x820'], { timeoutS: perPlaceSeconds, env });
     const o = strip(r.out);

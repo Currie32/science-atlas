@@ -1,5 +1,5 @@
 {
-  "note": "A limit per level on a phone (step mob-10, docs/CHECKS.md section 11). Times are in ms on the machine of calibrationMs. Counted limits are set by check-level-limits.mjs --write; timed ones by hand, with a \"why\" where one is over its target.",
+  "note": "A limit per level on a phone (step mob-10, docs/CHECKS.md section 11b). Times are in ms on the machine of calibrationMs. Counted limits are set by check-level-limits.mjs --write; timed ones by hand, with a \"why\" where one is over its target.",
   "calibrationMs": 220,
   "targets": { "open": 4000, "block": 500 },
   "margin": { "triangles": 0.03, "calls": 0.05 },
