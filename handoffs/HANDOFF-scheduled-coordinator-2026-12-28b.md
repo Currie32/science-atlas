@@ -15,7 +15,7 @@ Owner: keep making the body look realistic (15 December), and "I'd like everythi
 The integration checkout is the clone's root, on `main`. No other worktrees. On origin and merged: `cd-6s53`, `cd-6s54` (moved forward to the merges of this run as a backup), `cd-6s56`. No unfinished branch.
 
 ## Current state
-- Live: pushed as `6cc908f5` (28 Dec, 21:36 UTC); its Action run was still going when this line was written, so check it first.
+- Live: `6cc908f5`, Action run 52390550391: green (28 Dec, 21:39 UTC), with its live check of every place.
 - Full check on `3fb9ad1c` (28 Dec, 21:35 UTC): all 9 steps pass (1,405 tests, eslint, tracker, knowledge, build, limits of all 17 levels, phone and labels of `body`, 0 problems). The commit deployed after it changes the tracker only. Not label-checked: the other 16 places (their code did not change).
 - Tracker queue (top): `mobile-levels`; `6s55` is in the queue before `p6-e`. No open questions.
 
