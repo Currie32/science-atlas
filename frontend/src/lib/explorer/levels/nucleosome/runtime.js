@@ -47,10 +47,8 @@ const smooth = x => { const t = Math.max(0, Math.min(1, x)); return t * t * (3 -
 const M4 = new THREE.Matrix4(), Q1 = new THREE.Quaternion().identity(), P1 = new THREE.Vector3(), S1 = new THREE.Vector3();
 
 // every atom / bead is a ray-cast sphere impostor (kit/impostor.js: 2 triangles, exact depth and picking); colours are the baked linear rgb
-const colorsOf = (arr, n) => { const out = new Array(n); for (let i = 0; i < n; i++) out[i] = new THREE.Color().fromArray(arr, i * 3); return out; };
 function spheres(pos, rad, col) {
-  const n = pos.length / 3;
-  return createImpostorSpheres({ count: n, positions: Float32Array.from(pos), radii: rad, colors: colorsOf(col, n), roughness: ROUGH });
+  return createImpostorSpheres({ count: pos.length / 3, positions: new Float32Array(pos), radii: rad, colors: col, roughness: ROUGH });
 }
 
 // the tiles (inclusive indices) that hold the chain: its nucleosome centres and link corners, and the baked sphere
@@ -121,7 +119,7 @@ export function build(ctx, pkg, place) {
     const hp = E.histones.map(h => A(`hist:${h}:pos`)), nA = hp.reduce((s, p) => s + p.length / 3, 0);
     const tpl = new Float32Array(nA * 3); let o = 0;
     for (const p of hp) { tpl.set(p, o); o += p.length; }
-    const beads = createImpostorSpheres({ count: CAP * nA, positions: new Float32Array(CAP * nA * 3), radii: 0, colors: 0xffffff, roughness: ROUGH });
+    const beads = createImpostorSpheres({ count: CAP * nA, blank: true, roughness: ROUGH });
     beads.mesh.count = nCopy * nA;
     reg('nbbeads', beads.mesh);
     // the coarse beads of copy k: the template turned by the copy's pose, in the copy's crowding shade (radius 0 = not drawn, not pickable)
@@ -177,10 +175,10 @@ export function build(ctx, pkg, place) {
     for (let i = 0; i < nS; i++) reach = Math.max(reach, Math.hypot(sPos[i * 3], sPos[i * 3 + 1], sPos[i * 3 + 2]) + sRad[i]);
     for (let i = 0; i < nT2; i++) reach = Math.max(reach, Math.hypot(tpos[i * 3], tpos[i * 3 + 1], tpos[i * 3 + 2]) + tf[i] * 1.8 + E.tailRadius);
     // the atom slots: room for SLOT_CAP copies in atom form at once (memory), and for the link atoms of the links between them
-    const statSet = createImpostorSpheres({ count: SLOT_CAP * nS, positions: new Float32Array(SLOT_CAP * nS * 3), radii: 0, colors: 0xffffff, roughness: ROUGH });
-    const tailSet = createImpostorSpheres({ count: SLOT_CAP * nT2, positions: new Float32Array(SLOT_CAP * nT2 * 3), radii: 0, colors: 0xffffff, roughness: ROUGH, sway: true });
+    const statSet = createImpostorSpheres({ count: SLOT_CAP * nS, blank: true, roughness: ROUGH });
+    const tailSet = createImpostorSpheres({ count: SLOT_CAP * nT2, blank: true, roughness: ROUGH, sway: true });
     const linkCap = Math.max(LINK_ATOM_CAP, LINKS.reduce((q, L) => q + Math.ceil((L.n - 1) * LINK_ATOMS_PER_BP), 0));
-    const linkSet = createImpostorSpheres({ count: linkCap, positions: new Float32Array(linkCap * 3), radii: 0, colors: 0xffffff, roughness: ROUGH });
+    const linkSet = createImpostorSpheres({ count: linkCap, blank: true, roughness: ROUGH });
     statSet.mesh.count = 0; tailSet.mesh.count = 0; linkSet.mesh.count = 0;
     reg('nbatoms', statSet.mesh); reg('nbtails', tailSet.mesh); reg('nblatoms', linkSet.mesh);
     const linksOf = Array.from({ length: CAP }, () => []);

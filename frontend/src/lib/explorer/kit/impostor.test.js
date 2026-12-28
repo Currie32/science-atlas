@@ -182,3 +182,79 @@ describe('sway (step mob-5)', () => {
     expect(own.length).toBe(N);
   });
 });
+
+describe('an empty store (step mob-9)', () => {
+  const N = 3000;   // several blocks and more than one group of blocks (32 x 32 = 1024 spheres a group)
+  const ray = x => new THREE.Raycaster(new THREE.Vector3(x, 0, 10), new THREE.Vector3(0, 0, -1));
+  const made = o => [createImpostorSpheres({ count: N, positions: new Float32Array(N * 3), radii: 0, colors: 0xffffff, ...o }), createImpostorSpheres({ count: N, blank: true, ...o })];
+  // as the writers of the nucleosome: the matrix (its last number too), the positions, radius and colour, and the range named
+  const put = (s, i, x, r, rgb = [0.25, 0.5, 0.75], named = true) => {
+    const m = s.mesh.instanceMatrix.array, q = i * 16;
+    m[q] = r; m[q + 5] = r; m[q + 10] = r; m[q + 12] = x; m[q + 13] = 0; m[q + 14] = 0; m[q + 15] = 1;
+    s.positions.set([x, 0, 0], i * 3); s.radii[i] = r;
+    s.mesh.instanceColor.array.set(rgb, i * 3);
+    if (named) s.mesh.instanceMatrix.addUpdateRange(q, 16);
+    s.mesh.instanceMatrix.needsUpdate = true;
+  };
+  const arrays = s => [s.mesh.instanceMatrix.array, s.positions, s.radii, s.mesh.instanceColor.array, s.mesh.geometry.getAttribute('aAo').array, ...(s.sway ? [s.sway] : [])].map(a => Array.from(a));
+
+  it('is the store made the old way, apart from the last number of the matrix, which every writer writes', () => {
+    for (const sway of [false, true]) {
+      const [old, blank] = made({ sway });
+      const a = arrays(old), b = arrays(blank);
+      expect(a[0].filter((v, i) => i % 16 === 15).every(v => v === 1)).toBe(true);
+      expect(b[0].every(v => v === 0)).toBe(true);
+      a[0] = a[0].map((v, i) => (i % 16 === 15 ? 0 : v));
+      expect(b).toEqual(a);
+      // and once written, the sphere is the same in every number
+      put(old, 77, 4, 1); put(blank, 77, 4, 1);
+      const x = arrays(old), y = arrays(blank);
+      expect(y[0].slice(77 * 16, 78 * 16)).toEqual(x[0].slice(77 * 16, 78 * 16));
+      for (let k = 1; k < x.length; k++) expect(y[k]).toEqual(x[k]);
+    }
+  });
+  it('draws nothing (every scale is zero), white and open', () => {
+    const s = createImpostorSpheres({ count: 5, blank: true, roughness: 0.5 });
+    const m = new THREE.Matrix4();
+    for (let i = 0; i < 5; i++) { s.mesh.getMatrixAt(i, m); expect(Math.hypot(...m.elements.slice(0, 3))).toBe(0); }
+    expect(Array.from(s.radii)).toEqual([0, 0, 0, 0, 0]);
+    expect(Array.from(s.mesh.instanceColor.array).every(v => v === 1)).toBe(true);
+    expect(Array.from(s.mesh.geometry.getAttribute('aAo').array)).toEqual([1, 1, 1, 1, 1]);
+    expect(s.mesh.count).toBe(5);
+  });
+  it('a ray hits what a writer wrote into it, before its first ray and after, with ranges named or not', () => {
+    const [old, blank] = made({});
+    const hits = (s, x) => ray(x).intersectObject(s.mesh).map(h => h.instanceId);
+    expect(hits(blank, 0)).toEqual([]);
+    for (const s of [old, blank]) { put(s, 5, 10, 1); put(s, 1500, 20, 2); put(s, N - 1, 30, 1); }   // before the first ray that sees them
+    for (const x of [10, 20, 30, 0]) expect(hits(blank, x)).toEqual(hits(old, x));
+    expect([10, 20, 30].map(x => hits(blank, x))).toEqual([[5], [1500], [N - 1]]);
+    for (const s of [old, blank]) put(s, 2100, 40, 1);   // after it, in a group nothing was in
+    expect(hits(blank, 40)).toEqual([2100]);
+    expect(hits(blank, 10)).toEqual([5]);
+    put(blank, 700, 50, 1, undefined, false);   // no range named: everything is made again
+    expect(hits(blank, 50)).toEqual([700]);
+    blank.setSphere(900, 60, 0, 0, 1); blank.update();
+    expect(hits(blank, 60)).toEqual([900]);
+    expect(hits(blank, 20)).toEqual([1500]);
+  });
+});
+
+describe('flat colours (step mob-9)', () => {
+  it('are the same colours as given one by one (linear rgb, copied as they are)', () => {
+    const flat = new Float32Array([0.1, 0.2, 0.3, 0.9, 0.05, 0.5, 0, 1, 0.7, 0.4, 0.4, 0.4]);
+    const each = [0, 1, 2, 3].map(i => new THREE.Color().fromArray(flat, i * 3));
+    const at = colors => Array.from(createImpostorSpheres({ count: 4, positions: new Float32Array(12), radii: 1, colors }).mesh.instanceColor.array);
+    expect(at(flat)).toEqual(at(each));
+    expect(at(flat)).toEqual(Array.from(flat));
+    // a longer array (a baked one shared by every build) is copied only as far as the set is, and not kept
+    const long = new Float32Array([...flat, 9, 9, 9]), a = createImpostorSpheres({ count: 4, positions: new Float32Array(12), radii: 1, colors: long });
+    expect(a.mesh.instanceColor.array.length).toBe(12);
+    a.setColor(0, 0x000000);
+    expect(long[0]).toBe(flat[0]);
+  });
+  it('one hex colour for all is that hex on every sphere', () => {
+    const s = createImpostorSpheres({ count: 3, positions: new Float32Array(9), radii: 1, colors: 0x336699 }), c = new THREE.Color();
+    for (let i = 0; i < 3; i++) { s.mesh.getColorAt(i, c); expect(c.getHex()).toBe(0x336699); }
+  });
+});

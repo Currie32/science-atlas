@@ -28,9 +28,7 @@ const HIDDEN = new THREE.Matrix4().makeScale(0, 0, 0);   // a scale of 0 (labels
 
 // atoms as ray-cast sphere impostors (kit/impostor.js); colours are the baked linear rgb; a radius of 0 hides a sphere
 function atomSpheres(n, colors) {
-  const cols = new Array(n);
-  for (let i = 0; i < n; i++) cols[i] = new THREE.Color().fromArray(colors, i * 3);
-  return createImpostorSpheres({ count: n, positions: new Float32Array(n * 3), radii: 0, colors: cols, roughness: ROUGH });
+  return createImpostorSpheres({ count: n, positions: new Float32Array(n * 3), radii: 0, colors, roughness: ROUGH });
 }
 
 function instanced(geo, mat, count, colors) {

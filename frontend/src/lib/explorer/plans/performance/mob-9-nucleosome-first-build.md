@@ -32,3 +32,21 @@ Keep in mind: `kit/impostor.js` holds the rule of `mob-8` (no accessor on a sing
 
 ## Rules
 The brief rules (the explorer-step agent type has them). No bake should be needed; if an input hash says otherwise, bake in your worktree only. Push the branch after every working part; do not merge, push `main`, move the tracker or pull `main` in. Timings only while you hold the heavy-job lock; keep each command under about 5 minutes (two siblings wait for the same lock).
+
+## Results (28 December 2026)
+Phone setting, nothing drawn, opened by the link, production builds of `4a171913` (the branch's first commit) and of this step, in turn under one lock, 3 runs each (middle of 3; all three runs in brackets). Faster machine than the one of 27 December.
+
+| | before | after |
+|---|---|---|
+| `nucleosome` can be turned | 4.27 s (4.37, 4.27, 4.15) | 3.36 s (3.37, 3.36, 3.33) |
+| `nucleosome` longest block | 1.44 s (1.62, 1.41, 1.44) | 0.75 s (0.74, 0.76, 0.75) |
+| `dna` can be turned | 2.25 s (2.26, 2.20, 2.25) | 2.16 s (2.15, 2.19, 2.16) |
+| `dna`, the block when `nucleosome` is built ahead of time (at about 3.3 s) | 0.92 to 1.36 s | none over 0.30 s |
+
+**The block, before (profile, source maps, 1.44 s).** `createImpostorSpheres` 701 ms (49 %): the matrix of each sphere through `Matrix4` 241 ms, the colour of each through `setHex` (sRGB to linear) 220 ms, its own loops 150 ms. The environment map's shaders 270 ms. The rest of the level's `build` 200 ms. The suspicion above was right.
+
+**What is left (profile, after).** Two blocks. The build, 0.59 s: the environment map 235 ms, the level's build 160 ms (`createImpostorSpheres` 63 ms). The first drawn frame, 0.81 s (now the longest): the instance buffers at their full capacity sent to the graphics chip (`createBuffer`, about 105 MB) 215 ms, shader programs about 150 ms, three.js's own bounding sphere of each sphere set (one matrix at a time, for the drawing order) 97 ms. Two ways on, neither taken: buffers sized to what is used (three.js cannot grow one in place), and a cheaper `computeBoundingSphere` on the sphere sets (it must give the same spheres: faded parts are sorted by them).
+
+**Same as before.** `--drag`: 17 / 17 / 50 ms (middle / 9 in 10 / longest), no long task untouched, both builds. Typed arrays body, nucleosome, body: 11.4, 137.3, 11.6 MB, both builds. Pictures (`main`'s dev server against this step's, 1100x820, `STILL=1`): the default view and all steps of `nucleosome` 0.000 % at both detail budgets; `dna` 0.000 %, step 4 0.022 %.
+
+**What was built.** `blank: true` (every matrix zero, its last number too: each writer of the nucleosome writes it, and nothing inside `mesh.count` is unwritten; the picking starts with no box and makes those of the named ranges); flat linear colours copied in one call (`colorsOf` gone); `update()` and the first fill write the arrays directly.

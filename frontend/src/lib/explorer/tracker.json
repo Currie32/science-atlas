@@ -75,8 +75,8 @@
       "title": "The nucleosome opens sooner",
       "plan": "plans/performance/mob-9-nucleosome-first-build.md",
       "summary": "The nucleosome is made without a long pause when it opens.",
-      "step": "building",
-      "activity": "An agent builds it in its own copy of the code.",
+      "step": "merged",
+      "activity": "Merged; waits for the run's full check.",
       "updated": "28 Dec 2026"
     },
     {
