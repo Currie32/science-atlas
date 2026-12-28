@@ -52,3 +52,5 @@ Done, with these changes from the plan.
 Time: `bodySd` in the hip and leg box about 9 percent slower (2.06 to 2.24 µs a call), `legSd` unchanged within noise. Skin scan: hips, thigh and back have no count over a limit outside the allow-list except 3 sliver edges in the left back at y 108.5 (the simplifier's; the field above y 106 is the same as before); no allow-list change.
 
 Left: the fold's outline is a smooth arc, simpler than a real gluteal fold; the lower back above the buttocks still has faint shading patches; a faint line across the outer thigh at about y 80 was there before.
+
+Coordinator's look at the merge (28 Dec): the smudge at the front of each hip is softer and a little lower, not gone (`crotchlow`, `side3q`, solid), so item 4 is only partly done.
