@@ -66,8 +66,8 @@
       "title": "The back of the shoulder (6s53)",
       "plan": "plans/whole-body/6s53-shoulder-back.md",
       "summary": "From behind there is a trench up to 6.5 cm deep between the shoulder blade and the arm. The back fold of the armpit and the rear of the deltoid fill it, as on a real back.",
-      "step": "building",
-      "activity": "An agent rebuilds the back of the shoulder.",
+      "step": "merged",
+      "activity": "Merged; waits for the run's full check.",
       "updated": "28 Dec 2026"
     },
     {

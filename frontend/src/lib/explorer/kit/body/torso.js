@@ -1,4 +1,4 @@
-// The torso: the core rows, the reliefs, ridges and grooves, the pectoral band, the trunk alone (torsoPiece, trunkSd).
+// The torso: the core rows, the reliefs, ridges and grooves, the pectoral and back bands of the armpit, the trunk alone (torsoPiece, trunkSd).
 // Frame: cm, body axes (y up, front -x, left +z), scaled with the stature.
 // Tests: torso.test.js.
 import { tubeSd, smin } from '../sdf.js';
@@ -259,6 +259,33 @@ const PEC_BAND = {
   ],
   edge: [126.4, 9.0, 126.2, 12.0, 126.8, 14.0, 128.4, 15.6, 130.4, 17.2, 131.8, 18.8, 133.2, 20.2, 135.6, 20.6, 137.2, 19.0, 138.6, 16.0, 139.0, 12.0, 138.0, 9.0, 132.0, 8.0],
 };
+// 6s53: the back fold of the armpit (the teres major with the latissimus), the mirror of PEC_BAND: a flat thick band from the outer part of the shoulder blade to the back of the upper arm, whose
+// lower edge is the fold. Without it the back fell 5.6 to 6.8 cm under the straight line from the blade to the arm, a deep trench between a barrel of a trunk and an arm hung beside it (review 9). `x` is
+// its back face (columns as in PEC_BAND, rows from y 116), the slab runs 2 t inward. Over the blade its face lies inside the trunk and shows nothing. The edge has a notch (an inverted V) at z 17 to 18,
+// so that the gap between arm and trunk, seen from behind, ends in a point and not under a flat shelf with a pit below it; it meets the trunk only from y 129 up, so the armpit stays open (6s43), and its
+// outer part runs a little down the arm's back. Every number is shape.
+const BACK_BAND = {
+  y0: 116, z0: 7, step: 2, t: 2.0, r: 1.6, kt: 1.4,
+  x: [
+    // z 7    9    11    13    15    17    19   21   23
+    [9.0, 8.6, 7.9, 6.8, 5.6, 4.5, 3.8, 3.4, 3.2],   // y 116
+    [9.6, 9.2, 8.4, 7.3, 6.0, 4.8, 4.0, 3.6, 3.4],   // y 118
+    [9.8, 9.6, 8.8, 7.7, 6.3, 5.0, 4.2, 3.8, 3.6],   // 120
+    [10.4, 10.3, 9.6, 9.0, 7.8, 5.6, 4.5, 4.2, 4.0],   // 122
+    [10.8, 10.8, 10.2, 9.7, 8.5, 6.2, 4.9, 4.6, 4.4],   // 124
+    [11.0, 11.0, 10.5, 9.9, 8.8, 6.6, 5.6, 5.6, 5.4],   // 126
+    [11.2, 11.3, 10.8, 10.0, 8.6, 6.6, 6.0, 5.8, 5.6],   // 128
+    [11.3, 11.4, 10.7, 9.6, 8.0, 6.8, 6.4, 6.0, 5.6],   // 130
+    [11.0, 11.1, 10.4, 9.4, 8.0, 6.6, 5.9, 5.4, 5.0],   // 132
+    [10.6, 10.7, 10.0, 9.1, 7.9, 6.8, 6.0, 5.5, 5.1],   // 134
+    [10.0, 10.0, 9.4, 8.6, 7.6, 6.5, 5.8, 5.3, 5.0],   // 136
+    [9.4, 9.4, 8.8, 8.1, 7.2, 6.3, 5.6, 5.1, 4.8],   // 138
+    [8.4, 8.4, 8.0, 7.3, 6.6, 5.9, 5.3, 4.9, 4.6],   // 140
+    [7.4, 7.4, 7.2, 6.8, 6.1, 5.5, 4.9, 4.5, 4.2],   // 142
+    [6.6, 6.6, 6.5, 6.1, 5.6, 5.0, 4.5, 4.1, 3.8],   // 144
+  ],
+  edge: [120.0, 9.0, 121.4, 12.6, 123.8, 14.6, 126.0, 15.4, 128.2, 16.0, 129.5, 16.7, 129.8, 17.2, 129.8, 17.6, 129.2, 18.2, 127.4, 19.4, 127.6, 20.6, 130.0, 21.2, 133.0, 21.4, 136.4, 21.2, 138.6, 19.0, 139.6, 16.0, 139.6, 12.0, 137.0, 9.6, 128.0, 8.0],
+};
 const cr = (p0, p1, p2, p3, t) => 0.5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (3 * p1 - p0 - 3 * p2 + p3) * t * t * t);
 function bandFront(B, y, z) {
   const fy = Math.min(Math.max((y - B.y0) / B.step, 0), B.x.length - 1.001), fz = Math.min(Math.max((z - B.z0) / B.step, 0), B.x[0].length - 1.001);
@@ -278,18 +305,19 @@ function loopSd(P, y, z) {
   }
   return inside ? -Math.sqrt(best) : Math.sqrt(best);
 }
-function pecBandSd(x, y, az, B) {
-  if (y < B.lo[0] || y > B.hi[0] || az < B.lo[1] || az > B.hi[1] || x > -1 * B.s || x < -18 * B.s) return 1e9;
+// the slab of a band: `x` is the skin's own face of it (front: toward -x, dir 1; back: toward +x, dir -1), the slab runs 2 t inward from it
+function bandSd(x, y, az, B) {
+  if (y < B.lo[0] || y > B.hi[0] || az < B.lo[1] || az > B.hi[1] || -B.dir * x < (B.dir > 0 ? 1 : -3) * B.s || -B.dir * x > 18 * B.s) return 1e9;
   const s = B.s, X = x / s, Y = y / s, Z = az / s;
   const xf = bandFront(B, Y, Z), e = 0.1, gy = (bandFront(B, Y + e, Z) - xf) / e, gz = (bandFront(B, Y, Z + e) - xf) / e;
-  const a = Math.abs(X - xf - B.t) / Math.sqrt(1 + gy * gy + gz * gz) - (B.t - B.r), b = loopSd(B.loop, Y, Z) + B.r;
+  const a = Math.abs(X - xf - B.dir * B.t) / Math.sqrt(1 + gy * gy + gz * gz) - (B.t - B.r), b = loopSd(B.loop, Y, Z) + B.r;
   return (Math.hypot(a > 0 ? a : 0, b > 0 ? b : 0) + Math.min(a > b ? a : b, 0) - B.r) * s;
 }
-function pecBand(s) {
-  const loop = smoothLoop(PEC_BAND.edge);
+function makeBand(def, dir, s) {
+  const loop = smoothLoop(def.edge);
   let lo = [1e9, 1e9], hi = [-1e9, -1e9];
   for (let i = 0; i < loop.length; i += 2) for (let c = 0; c < 2; c++) { lo[c] = Math.min(lo[c], loop[i + c]); hi[c] = Math.max(hi[c], loop[i + c]); }
-  return { ...PEC_BAND, s, loop, kt: PEC_BAND.kt * s, lo: lo.map(v => (v - 6) * s), hi: hi.map(v => (v + 6) * s) };
+  return { ...def, dir, s, loop, kt: def.kt * s, lo: lo.map(v => (v - 6) * s), hi: hi.map(v => (v + 6) * s) };
 }
 // the torso's data (all sizes in cm, scaled with the stature). Core knots [y, xF (front at the midline), xB (back at the midline), xW (x of the
 // widest point), half width, squareness of the front, of the back]; the front is toward -x.
@@ -334,7 +362,7 @@ export function torsoPiece(F, s) {
   const T = {
     y0: rows[0][0], y1: rows[rows.length - 1][0], core: curveRows(rows),
     relief: prepRelief(TORSO_RELIEF, s),
-    band: pecBand(s),   // 6s49: the outer part of the pectoral (PEC_BAND)
+    bands: [makeBand(PEC_BAND, 1, s), makeBand(BACK_BAND, -1, s)],   // 6s49: the outer part of the pectoral; 6s53: the back fold of the armpit
     // ellipsoids [cx, cy, cz, rx, ry, rz, blend] united with the torso (the gluteal mass), and carved out of it (the cleft between the buttocks)
     // (6s19: the fifth is the upper outer end of the pectoralis, running out under the front of the deltoid to the arm: the trunk's wall ends at z 13 to 14, and from there to the front head of the
     // deltoid (z 20 and out) there was only the arm's loft, 1.3 to 1.8 cm behind the pectoral's surface, so the front of the shoulder had a groove 1.3 cm deep and a round knob beside it)
@@ -349,8 +377,10 @@ export function torsoPiece(F, s) {
 export function trunkOnly(x, y, az, P) {
   let tr = torsoSd(x, y, az, P.torso);
   for (const e of P.torso.solids) tr = smin(tr, ellipsoid(x, y, az, e[0], e[1], e[2], e[3], e[4], e[5]), e[6]);
-  const band = pecBandSd(x, y, az, P.torso.band);
-  if (band < 1e9) tr = smin(tr, band, P.torso.band.kt);
+  for (const B of P.torso.bands) {
+    const band = bandSd(x, y, az, B);
+    if (band < 1e9) tr = smin(tr, band, B.kt);
+  }
   for (const e of P.torso.carves) tr = smax(tr, -ellipsoid(x, y, az, e[0], e[1], e[2], e[3], e[4], e[5]), e[6]);
   return tr;
 }

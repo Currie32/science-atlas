@@ -29,3 +29,19 @@ The section shapes are ours ("shape" in the code): no source gives them, so cite
 
 ## Rules
 The brief rules (the explorer-step agent type has them). The skin stays see-through; nothing inside is hidden to solve a fault. One extra round of your own at most.
+
+## Result (28 Dec 2026)
+Done. `kit/body/torso.js`: the pectoral slab's code now builds both bands (`bandSd`, `makeBand(def, dir, s)`); `BACK_BAND` is the new one. `kit/body/arm.js`: the rear deltoid has a tube to the blade's spine (`rear`), and the loft's first knot is 3.4 deep behind (was 4.9). The blade's relief and `index.js` are unchanged.
+
+| | before | after | limit |
+|---|---|---|---|
+| under the line from blade to arm, y 130 / 134 / 138 (cm) | 6.80 / 6.46 / 5.64 | 1.73 / 0.49 / 0.49 | 2 |
+| sharpest turn over the shoulder, z 16 to 18.5 (degrees per cm) | 208 | 27 | 40 |
+| armpit top (6s43, y) | 129.25 | 129 | 129 to 132 |
+| chest tape (cm) | 105.2 | 106.0 | 105.9 within 1.5 |
+| skin triangles | 38,796 | 38,762 | 40,000 |
+| package (bytes) | 358,229 | 358,298 | 409,600 |
+
+Skin scan: shoulder facet 4 to 0 and crease 11 to 0 (left and right together); upper arm crease 0 to 7 and facet 0 to 1 (the corner where the new fold meets the arm, at y 129.5, z 17: a real corner, under the margin and under the high limit, so no allow-list entry); back and chest unchanged. The arm has more because the corner of the armpit moved onto it.
+
+Left: at y 134 to 138 the line from blade to arm is nearly filled (0.5 cm), so there is little groove between the blade's muscles and the fold; faint shading patches on the upper back.
