@@ -2,6 +2,10 @@
 
 Moved out of [realism-loop.md](realism-loop.md) on 20 Dec 2026 so each run reads less. Reference only: the live plan, the known faults and the newest review are in realism-loop.md.
 
+## Known-fault entries that no longer hold (moved by review 9, 28 Dec 2026)
+- **Toes:** "toenails hardly seen and too far back on the toes": since 6s50 and 6s51 the nails are pink with a pale rim and are seen from every side (`toetopc`, `footside3q`).
+- **Arms:** "a 26 to 29 degree facet line at the back of both shoulders (x 4.0, y 140.0)": it is no facet but a sharp edge in the shape itself, the flat top end of the arm's loft (now in the live list with its cause).
+
 ## Superseded known-fault entries (moved 20 Dec 2026)
 - **Feet and ankles, before 6s13** (after 6s5b, merged 15 Dec, `body.96b9e6dc8b`): the ring round the lower leg is fixed (it was the foot's far bound, a step at y 13.5), the top view and toes read as a foot. Still: from the outside the foot is long and a little wedge-like with a near-vertical heel back; no relief over the instep (tendons, metatarsal heads) or the lateral wall (5th metatarsal base, peroneal groove); nails almost invisible (a 0.09 cm plate on the 0.25 cm grid, one skin colour); the Achilles and its hollows faint, so the back of the ankle is a smooth column; the lower leg a near-straight pipe (no calf-to-ankle shape).
 - **Torso** (after 6s4): relief faint under the see-through skin; mild V taper (the waist figure is larger than the chest figure; check the ANSUR definitions); the rectus pads stacked steps in profile (`sideclose`; lowering the belly-band relief `h` 0.22 to 0.25 in `TORSO_RELIEF` would also soften the front's definition: a judgement for a review); "a small step at one hip" not found by 6s11's scan (y 78 to 108, z 0 to 17; the body is symmetric, so it may be a render effect).
@@ -146,4 +150,5 @@ Shots: `.claude/worktrees/checks/shots/r9/` (130 views in both looks), region gr
 7. B. **The face blotchy in the solid look** (`face`, `faceclose`): dark patches over the cheeks and beside the nose (6s50 looks for the cause).
 8. C. The buttocks end in a level fold right across both thighs (`backlow`, `crotchupb`, solid); the navel a smooth round dent, not a pit with a fold (`fofung-2025` f5); a thin bright line across the groin fold (`crotchup`, solid); the elbow's point a separate button (`elbowback`); the toes round pads with no nails seen (`toeclose`; the colour is 6s50's).
 Not worse than before: the profile of the chest and belly, the head's outline, the feet.
+What became of it (moved from the loop by review 9, 28 Dec): faults 1, 2 and 3 became 6s49, 6s51 and 6s50, fault 5 became 6s52, all merged; fault 4 became `glow-1`, merged 25 Dec. Faults 6 (eyes, see-through), 7 (face blotchy, solid) and 8 (buttock fold, navel, groin line, elbow point, toes) were open at review 9. The belly, calf, thigh, forearm, upper arm and neck grids were not opened then; review 9 opened them.
 
