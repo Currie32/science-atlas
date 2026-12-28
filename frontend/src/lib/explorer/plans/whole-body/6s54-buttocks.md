@@ -29,3 +29,26 @@ From behind (`backlow`, `back3ql`, `crotchupb`, `back`) the buttocks are a flat 
 
 ## Rules
 The brief rules (the explorer-step agent type has them). The skin stays see-through. One extra round of your own at most.
+
+## Result (28 Dec 2026)
+Done, with these changes from the plan.
+- `kit/body/torso.js`: the gluteal ellipsoid is replaced by a slab of each side (`GLUTE_BAND`, built like the armpit bands; `bandSd` measures its face on its own, `faceOnly`, since the bands' formula puts a steep face up to 4 cm beyond its table). `index.js` unites it after the legs (within the leg's blend of 4.5 the fold would smear), with its own blend (`gluteBlend`) and a fade to the side and the top (`gluteWeight`). The cleft comes from the slab's inner edge; `TORSO_RIDGES` and the cleft groove are unchanged.
+- The hollow behind the hip is a shallow ellipsoid carve (`HIP_HOLLOW`); deeper ones read as an oval patch, so it is faint.
+- `kit/body/leg.js`: the rows' backs from y 83.5 to 97 are low (the thigh's line), the level fold carve is gone, and every solid and carve ends in a cubic ramp (window `r[1] + 8`, ramp from `+3`).
+- Found on the way: a line across the backs of the thighs at y 80 (the trunk core's lower end); fixed with a first core row at y 79 like the one at 80 and a smooth inner cap.
+- The inguinal groove is split so that only its upper end tapers.
+
+| | before | after | limit |
+|---|---|---|---|
+| y 90: fullest at z; lower at z 11 / 12 / 14 (cm) | 8; 0.50 / 0.91 / 2.34 | 7.5; 1.54 / 2.51 / 4.23 | fall to z 14 at least 1.5 |
+| back step, y 88 to 82, at z 6 / 14 (cm) | 2.21 / 1.67 | 2.45 / 0.35 | z 14 under 0.8 |
+| fold: deepest at z; lowest at y; chord depth at z 5 / 13 (cm) | 10 to 11; level at 82.7; 0.31 / 0.60 | 5; 81.6 at z 5 rising to 84.6 at z 11; 0.73 / 0.23 | z under 7 |
+| groin turn (degrees per cm, 0.1 cm samples) | 101 | 37 | 40 |
+| leg field's largest step (cm) | 0.076 | 0.0002 | 0.002 |
+| buttock depth (cm; survey 24.58) | 25.30 | 25.30 | within 1 |
+| skin triangles | 38,762 | 39,086 | 40,000 |
+| package (bytes) | 358,298 | 360,306 | 409,600 |
+
+Time: `bodySd` in the hip and leg box about 9 percent slower (2.06 to 2.24 µs a call), `legSd` unchanged within noise. Skin scan: hips, thigh and back have no count over a limit outside the allow-list except 3 sliver edges in the left back at y 108.5 (the simplifier's; the field above y 106 is the same as before); no allow-list change.
+
+Left: the fold's outline is a smooth arc, simpler than a real gluteal fold; the lower back above the buttocks still has faint shading patches; a faint line across the outer thigh at about y 80 was there before.

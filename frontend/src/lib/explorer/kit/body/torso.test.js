@@ -398,7 +398,7 @@ describe('body outline: the torso of step 6s4 (surface anatomy; 6s25: of an aver
     console.log(`6s54: the groin turns at most ${worst.toFixed(1)} degrees per cm`);
     expect(worst).toBeLessThan(40);
   }, 60000);
-  it('6s54: no line across the backs of the thighs at y 80: at z 3 the back turns by under 30 degrees per cm from y 79.5 to 80.5 (before 72: the trunk core\'s lower end)', () => {
+  it('6s54: no line across the backs of the thighs at y 80: at z 3 the back turns by under 30 degrees per cm from y 79.5 to 80.5 (before 143: the trunk core\'s lower end)', () => {
     const worst = turnAlong(y => backFine(y, 3), 79.5, 80.5);
     console.log(`6s54: the thigh line turns ${worst.toFixed(1)} degrees per cm`);
     expect(worst).toBeLessThan(30);
