@@ -94,6 +94,8 @@ export const LEG_CARVES = [
 ];
 // the Achilles tendon: a cord from the gastrocnemius' end down to the heel's (the foot's own starts at y 17)
 export const LEG_ACHILLES = { P: [3.7, 27.0, 7.4, 3.0, 21.0, 7.3, 2.7, 17.0, 7.2, 2.6, 12.0, 7.2, 2.45, 8.0, 7.2], R: [1.2, 1.1, 1.0, 1.05, 1.15] };
+const END = 6, RAMP_FROM = 2;
+const endRamp = q => q > RAMP_FROM ? 1.5 * (q - RAMP_FROM) * (q - RAMP_FROM) : 0;
 // the leg and the foot's meeting: the loft, the muscles and hollows, the tendon, in the mean man's frame; the point is (x, y, az) in the body's scale s
 export function legSd(x, y, az, s) {
   const X = x / s, Y = y / s, Z = az / s;
@@ -104,8 +106,10 @@ export function legSd(x, y, az, s) {
   const dy = Y < LEG_Y_END ? LEG_Y_END - Y : Y > LEG_Y_TOP ? Y - LEG_Y_TOP : 0;
   if (dy > 0) d = d > 0 ? Math.hypot(d, dy) : Math.max(d, dy);   // past the ends: flat caps
   if (d > 8) return d * s;
-  for (const e of LEG_SOLIDS) if (Math.abs(Y - e.c[1]) < e.r[1] + 6) d = smin(d, legEllSd(X, Y, Z, e), e.k);
+  // (6s54: a solid or a carve is left out beyond its height + END; its distance is first raised to far from the surface by a ramp, so that the end makes no step in the field: the rectus femoris'
+  // was 0.08 cm at y 86, a bright line at the groin)
+  for (const e of LEG_SOLIDS) { const q = Math.abs(Y - e.c[1]) - e.r[1]; if (q < END) d = smin(d, legEllSd(X, Y, Z, e) + endRamp(q), e.k); }
   d = smin(d, tubeSd(X, Y, Z, LEG_ACHILLES.P, LEG_ACHILLES.R), 1.0);
-  for (const e of LEG_CARVES) if (Math.abs(Y - e.c[1]) < e.r[1] + 4) d = smax(d, -legEllSd(X, Y, Z, e), e.k);
+  for (const e of LEG_CARVES) { const q = Math.abs(Y - e.c[1]) - e.r[1]; if (q < END) d = smax(d, -(legEllSd(X, Y, Z, e) + endRamp(q)), e.k); }
   return d * s;
 }
