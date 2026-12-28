@@ -60,41 +60,13 @@
       "explain": "Deployed to the site and verified there."
     }
   ],
-  "now": [
-    {
-      "id": "perf-16",
-      "title": "A smaller file for \"Inside a neuron\"",
-      "plan": "plans/performance/perf-16-branches-as-lines.md",
-      "summary": "The branches of the neuron are sent as lines and drawn out in the browser, so \"Inside a neuron\" and \"A whole neuron\" have less to download.",
-      "step": "merged",
-      "activity": "Merged; waits for the run's full check.",
-      "updated": "28 Dec 2026"
-    },
-    {
-      "id": "mob-9",
-      "title": "The nucleosome opens sooner",
-      "plan": "plans/performance/mob-9-nucleosome-first-build.md",
-      "summary": "The nucleosome is made without a long pause when it opens.",
-      "step": "merged",
-      "activity": "Merged; waits for the run's full check.",
-      "updated": "28 Dec 2026"
-    },
-    {
-      "id": "mob-10",
-      "title": "No level gets slow again",
-      "plan": "plans/performance/mob-10-level-limits.md",
-      "summary": "Each level gets a limit for its weight and its opening time, checked before anything goes live.",
-      "step": "merged",
-      "activity": "Merged; its limits are set again after the run's last merge.",
-      "updated": "28 Dec 2026"
-    }
-  ],
+  "now": [],
   "queue": [
     {
       "id": "mobile-levels",
       "area": "platform",
       "title": "Every level works on a phone",
-      "summary": "Owner 24 Dec: some levels are too slow and basically unusable on mobile. Done: all 17 measured, the nucleosome follows a finger, memory comes back, the page fits a phone, the hippocampus opens in under 4 s in the phone test. Next: \"Inside a neuron\" and the nucleosome under 4 s, a limit per level in the full check, and a phone's own detail budget after a try on a real phone.",
+      "summary": "Owner 24 Dec: some levels are too slow and basically unusable on mobile. Done: all 17 measured, the nucleosome follows a finger, memory comes back, the page fits a phone, 16 of 17 levels open in under 4 s in the phone test, and each has a limit in the full check. Next: \"Inside a neuron\" from 4.4 to under 4 s, and a phone's own detail budget after a try on a real phone.",
       "plan": "plans/performance/mobile-levels.md"
     },
     {

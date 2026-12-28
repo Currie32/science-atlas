@@ -1,6 +1,21 @@
 {
   "done": [
     {
+      "when": "28 Dec",
+      "title": "No level gets slow again",
+      "d": "Every level has a limit for its weight and opening time in the phone test, checked before anything goes live."
+    },
+    {
+      "when": "28 Dec",
+      "title": "The nucleosome opens sooner",
+      "d": "The nucleosome opens in about 3.3 s in the phone test (4.3 before), and the levels next to it no longer pause while it is made ready."
+    },
+    {
+      "when": "28 Dec",
+      "title": "A smaller file for \"Inside a neuron\"",
+      "d": "\"Inside a neuron\" and \"A whole neuron\" have about 0.6 MB less to download each; the first opens in 4.4 s in the phone test (4.9 before)."
+    },
+    {
       "when": "27 Dec",
       "title": "The first body level opens fast",
       "d": "The body shows after about a second in the phone test and can be turned after about 7 (21 at the start)."
