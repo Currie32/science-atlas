@@ -265,6 +265,32 @@ describe('body outline: the torso of step 6s4 (surface anatomy; 6s25: of an aver
     console.log(`6s49: the nipple at z ${zn.toFixed(2)} (bump ${best.toFixed(3)}), ${arc.toFixed(2)} cm from the midline along the skin`);
     expect(Math.abs(arc - F.nippleFromMidline), `the nipple is ${arc.toFixed(2)} cm from the midline along the skin`).toBeLessThan(0.3);
   }, 60000);
+  // 6s53: the back of the shoulder. The back is +x; the line is straight from the blade (the rearmost skin over z 6 to 12) to the back of the upper arm (over z 19 to 24).
+  const backAt = (y, z) => { let x = 22; while (x > -6 && sd(x, y, z) > 0) x -= 0.1; let a = x, b = x + 0.1; for (let k = 0; k < 24; k++) { const m = (a + b) / 2; if (sd(m, y, z) <= 0) a = m; else b = m; } return a; };
+  const farthest = (y, z0, z1) => { let best = z0; for (let z = z0 + 0.25; z <= z1 + 1e-9; z += 0.25) if (backAt(y, z) > backAt(y, best)) best = z; return best; };
+  it('6s53: no trench between the back and the arm: at y 130, 134 and 138 the skin lies at most 2 cm under the straight line from the blade to the back of the upper arm (the back fold of the armpit; before: 6.80, 6.46 and 5.64 cm)', () => {
+    const report = [];
+    for (const y of [130, 134, 138]) {
+      const z0 = farthest(y, 6, 12), z1 = farthest(y, 19, 24), x0 = backAt(y, z0), x1 = backAt(y, z1);
+      let under = -Infinity, at = 0;
+      for (let z = z0 + 0.25; z < z1; z += 0.25) { const u = x0 + (x1 - x0) * (z - z0) / (z1 - z0) - backAt(y, z); if (u > under) { under = u; at = z; } }
+      report.push(`y ${y}: ${under.toFixed(2)} at z ${at}`);
+      expect(under, `y ${y}: ${under.toFixed(2)} cm under the line at z ${at}`).toBeLessThan(2);
+    }
+    console.log('6s53: under the line from the blade to the arm: ' + report.join('; '));
+  }, 60000);
+  it('6s53: the flat top end of the arm\'s loft does not show: at z 16 to 18.5 the back turns by under 40 degrees per cm over the top of the shoulder (y 137 to 143), read every 0.1 cm (before: a short bright edge at y 140 turning 208)', () => {
+    let worst = 0, at = '';
+    for (let z = 16; z <= 18.5001; z += 0.25) {
+      const v = []; for (let y = 137; y <= 143.001; y += 0.1) v.push(backAt(y, z));
+      for (let i = 2; i + 2 < v.length; i++) {
+        const t = Math.abs(Math.atan((v[i + 2] - v[i]) / 0.2) - Math.atan((v[i] - v[i - 2]) / 0.2)) * 180 / Math.PI / 0.2;
+        if (t > worst) { worst = t; at = `z ${z} y ${(137 + i * 0.1).toFixed(1)}`; }
+      }
+    }
+    console.log(`6s53: the sharpest turn over the top of the shoulder ${worst.toFixed(1)} degrees per cm at ${at}`);
+    expect(worst, at).toBeLessThan(40);
+  }, 60000);
   // 6s48: the chest from the side is a long gentle curve, not a cone. The outline is the frontmost (and rearmost) skin over z 0 to 14, every 1 cm in z (the plan's measure).
   const outline = (y, dir) => {   // dir -1: the front (the least x), +1: the back (the greatest x)
     let best = -Infinity;
