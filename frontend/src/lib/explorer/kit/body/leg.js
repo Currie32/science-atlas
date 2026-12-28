@@ -23,13 +23,14 @@ import { ellipsoid, curveRows, superEllipse2, smax } from './math.js';
 export const LEG_ROWS = [
   // 6s52: the outline from the front is shape (no measured widths or depths of men's thighs, calves and ankles were found): the girths are the surveyed ones, the section is fitted to the reference photos:
   // wide across and shallower front to back in the thigh, narrow at the knee, the calf swelling below it, a slim ankle deeper from the side than across
+  // 6s54: the back of the rows from 83.5 to 97 is low (the thigh's line), under the gluteal mass of torso.js, which gives the buttock its shape.
   // 6s15: the leg runs on above the buttock's fullest part (y 89) inside the trunk and its section shrinks as 1 - t^2 (t = the height over y 89 in 14 cm) to a speck at y 103, so its top is never
   // on the skin and its blend with the trunk fades smoothly.
   [103, 7.0, 8.26, 8.8, 0.74, 2.06, 2.3], [101, 6.2, 9.0, 10.5, -1.52, 4.32, 2.3], [99, 5.1, 9.0, 12.37, -3.99, 6.79, 2.3], [97, 4.4, 9.0, 13.89, -6.01, 8.81, 2.3],
-  [95, 3.7, 9.0, 15.08, -7.58, 10.38, 2.3], [93, 2.8, 9.0, 15.92, -8.7, 11.5, 2.3], [91, 1.4, 9.0, 16.43, -9.38, 12.18, 2.3],
+  [95, 3.7, 9.0, 15.08, -7.58, 9.2, 2.3], [93, 2.8, 9.0, 15.92, -8.7, 9.9, 2.3], [91, 1.4, 9.0, 16.43, -9.38, 10.4, 2.3],
   // 6s21: the inner thighs part in an inverted V that opens steadily from the crotch (the narrowest gap across the midline: 1.6 cm at y 82, 2.8 at 74, 3.5 at 66, 4.0 at 60). The inner edge (2nd number) is the loft's own; the torso's blend (to y 77), the adductors and the inner hamstring bulk also pull the surface in, so the rows are fitted
   // against the gap measured on the skin (leg.test.js, 6s21). The outer edge is a little wider from y 81 to 72 to keep the upper thigh's girth (the inner wall moved out).
-  [89, 0.0, 8.8, 16.6, -9.6, 12.4, 2.3], [86, 0.4, 8.7, 16.6, -9.8, 12.3, 2.3], [83.5, 0.9, 8.7, 16.7, -10.0, 11.6, 2.3], [81, 1.066, 8.65, 16.94, -10.097, 11.391, 2.3], [78, 1.079, 8.55, 17.166, -9.935, 10.964, 2.3], [75, 1.267, 8.45, 17.221, -9.602, 10.366, 2.3], [72, 1.761, 8.4, 17.15, -9.079, 9.516, 2.3], [68, 2.57, 8.25, 16.888, -8.189, 8.032, 2.3], [64, 2.896, 8.1, 16.339, -7.191, 6.46, 2.3], [60, 2.736, 7.95, 15.409, -6.322, 5.675, 2.25], [57, 2.584, 7.85, 14.347, -5.966, 5.53, 2.25],
+  [89, 0.0, 8.8, 16.6, -9.6, 10.8, 2.3], [86, 0.4, 8.7, 16.6, -9.8, 11.0, 2.3], [83.5, 0.9, 8.7, 16.7, -10.0, 11.6, 2.3], [81, 1.066, 8.65, 16.94, -10.097, 11.391, 2.3], [78, 1.079, 8.55, 17.166, -9.935, 10.964, 2.3], [75, 1.267, 8.45, 17.221, -9.602, 10.366, 2.3], [72, 1.761, 8.4, 17.15, -9.079, 9.516, 2.3], [68, 2.57, 8.25, 16.888, -8.189, 8.032, 2.3], [64, 2.896, 8.1, 16.339, -7.191, 6.46, 2.3], [60, 2.736, 7.95, 15.409, -6.322, 5.675, 2.25], [57, 2.584, 7.85, 14.347, -5.966, 5.53, 2.25],
   [55, 2.609, 7.8, 13.591, -5.769, 5.545, 2.2], [51, 2.855, 7.7, 12.408, -5.4, 5.581, 2.2],
   [48, 2.716, 7.6, 12.383, -5.206, 5.61, 2.2], [45, 2.515, 7.6, 12.362, -5.096, 5.662, 2.2],
   [41, 2.556, 7.6, 12.263, -4.709, 6.261, 2.2], [38, 2.399, 7.6, 12.574, -4.83, 6.698, 2.2], [36, 2.193, 7.6, 12.736, -4.757, 6.676, 2.2], [33, 1.938, 7.5, 12.871, -4.542, 6.101, 2.2], [29, 2.311, 7.45, 12.474, -4.214, 5.395, 2.2],
@@ -87,13 +88,15 @@ export const LEG_CARVES = [
   // the hollows beside the patellar tendon (6s21: shallower and narrower, the strip between them was a ridge turning 100 degrees per cm), the hollow and the crease behind the knee, the groove of the iliotibial band down the outside
   legCut('F', 45.8, 4.6, 2.0, 2.6, 1.6, 3.4, 0.25), legCut('F', 45.8, 11.2, 2.0, 2.6, 1.6, 3.4, 0.25), legCut('B', 48.6, 7.6, 1.6, 4.0, 1.6, 3.0, 0.4),
   legCut('O', 66, 1.5, 2.4, 14, 2.4, 2.0, 0.2),
-  // the fold under the buttock (back, 83 cm), the furrow between the gastrocnemius' heads (6s52: the furrow at 60 cm between the hamstrings is gone; on the narrower loft its rounded end read as a hook-shaped crease on the back of the thigh)
-  legCut('B', 83.0, 8.5, 2.5, 2.4, 8.0, 2.6, 1.0), legCut('B', 37, 7.4, 1.0, 7, 1.2, 1.6, 0.2),
+  // the furrow between the gastrocnemius' heads (the fold under the buttock is the gluteal mass's own, torso.js, since 6s54; 6s52: the furrow at 60 cm between the hamstrings is gone; on the narrower loft its rounded end read as a hook-shaped crease on the back of the thigh)
+  legCut('B', 37, 7.4, 1.0, 7, 1.2, 1.6, 0.2),
   // the hollows each side of the Achilles tendon above the heel: broad and shallow (the foot's own, behind the ankle bones, are below)
   legCut('B', 12.5, 4.6, 2.2, 6.5, 1.6, 2.0, 0.25, 6), legCut('B', 12.5, 9.8, 2.2, 6.5, 1.6, 2.0, 0.25, -6),
 ];
 // the Achilles tendon: a cord from the gastrocnemius' end down to the heel's (the foot's own starts at y 17)
 export const LEG_ACHILLES = { P: [3.7, 27.0, 7.4, 3.0, 21.0, 7.3, 2.7, 17.0, 7.2, 2.6, 12.0, 7.2, 2.45, 8.0, 7.2], R: [1.2, 1.1, 1.0, 1.05, 1.15] };
+const END = 8, RAMP_FROM = 3;
+const endRamp = q => { const u = q - RAMP_FROM; return u > 0 ? 0.15 * u * u * u : 0; };   // (cubic: no break in the slope or the curvature where it starts)
 // the leg and the foot's meeting: the loft, the muscles and hollows, the tendon, in the mean man's frame; the point is (x, y, az) in the body's scale s
 export function legSd(x, y, az, s) {
   const X = x / s, Y = y / s, Z = az / s;
@@ -104,8 +107,10 @@ export function legSd(x, y, az, s) {
   const dy = Y < LEG_Y_END ? LEG_Y_END - Y : Y > LEG_Y_TOP ? Y - LEG_Y_TOP : 0;
   if (dy > 0) d = d > 0 ? Math.hypot(d, dy) : Math.max(d, dy);   // past the ends: flat caps
   if (d > 8) return d * s;
-  for (const e of LEG_SOLIDS) if (Math.abs(Y - e.c[1]) < e.r[1] + 6) d = smin(d, legEllSd(X, Y, Z, e), e.k);
+  // (6s54: a solid or a carve is left out beyond its height + END; its distance is first raised to far from the surface by a ramp, so that the end makes no step in the field: the rectus femoris'
+  // was 0.08 cm at y 86, a bright line at the groin)
+  for (const e of LEG_SOLIDS) { const q = Math.abs(Y - e.c[1]) - e.r[1]; if (q < END) d = smin(d, legEllSd(X, Y, Z, e) + endRamp(q), e.k); }
   d = smin(d, tubeSd(X, Y, Z, LEG_ACHILLES.P, LEG_ACHILLES.R), 1.0);
-  for (const e of LEG_CARVES) if (Math.abs(Y - e.c[1]) < e.r[1] + 4) d = smax(d, -legEllSd(X, Y, Z, e), e.k);
+  for (const e of LEG_CARVES) { const q = Math.abs(Y - e.c[1]) - e.r[1]; if (q < END) d = smax(d, -(legEllSd(X, Y, Z, e) + endRamp(q)), e.k); }
   return d * s;
 }

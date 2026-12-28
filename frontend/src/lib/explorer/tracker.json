@@ -84,8 +84,8 @@
       "title": "The buttocks (6s54)",
       "plan": "plans/whole-body/6s54-buttocks.md",
       "summary": "A flat slab with a level ledge from side to side becomes round, with a fold that is deepest near the middle and fades outward; and the bright line in the groin goes.",
-      "step": "building",
-      "activity": "An agent rebuilds the buttocks and their fold.",
+      "step": "merged",
+      "activity": "Merged; waits for the run's full check.",
       "updated": "28 Dec 2026"
     }
   ],

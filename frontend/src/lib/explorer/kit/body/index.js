@@ -10,7 +10,7 @@ import { handPiece, handSd } from './hand.js';
 import { armPiece, deltoidSd, armSd, ARM_FADE, ARM_FADE_A0, ARM_FADE_LEN, armBlendAt } from './arm.js';
 import { footPiece, FOOT_TOP, FOOT_FADE, footSd } from './foot.js';
 import { LEG_ROWS, LEG_SOLIDS, LEG_CARVES, LEG_ACHILLES, LEG_Y_TOP, LEG_Y_END, legSd } from './leg.js';
-import { torsoPiece, trunkOnly } from './torso.js';
+import { torsoPiece, trunkOnly, gluteSd, gluteBlend, gluteWeight, HIP_HOLLOW } from './torso.js';
 
 // Positions of the joints and landmarks, and the pieces of the outline, in cm. params: { stature } scales the whole body.
 export function bodyFrame(params = {}) {
@@ -106,6 +106,13 @@ export function bodySd(x, y, z, frame) {
     if (y < 15 * s) for (const h of P.foot.hollows) leg = smax(leg, -ellipsoid(P.foot.heelX - x, y, Math.abs(az - P.foot.z0), h[0], h[1], h[2], h[3], h[4], h[5]), 2.4 * s);
   }
   d = smin(d, leg, 4.5 * s);
+  const gw = gluteWeight(y, az, P);   // 6s54: the buttocks
+  if (gw > 0) {
+    const k = gluteBlend(y, az, P), glute = gluteSd(x, y, az, P, d + k);
+    if (glute < 1e9) d += gw * (smin(d, glute, k) - d);
+  }
+  const h = HIP_HOLLOW;
+  if (y > (h[1] - 9) * s && y < (h[1] + 9) * s && az > (h[2] - 7) * s) d = smax(d, -ellipsoid(x, y, az, h[0] * s, h[1] * s, h[2] * s, h[3] * s, h[4] * s, h[5] * s), h[6] * s);
   if (y < 88 * s) d = smax(d, -ellipsoid(x, y - CROTCH_SLOT[6] * (x / s - CROTCH_SLOT[0]) ** 2 * s, az, CROTCH_SLOT[0] * s, CROTCH_SLOT[1] * s, 0, CROTCH_SLOT[2] * s, CROTCH_SLOT[3] * s, CROTCH_SLOT[4] * s), CROTCH_SLOT[5] * s);
   // the arm, then the hand (palm, thumb, four fingers)
   let arm = armSd(x, y, az, P.arm);
