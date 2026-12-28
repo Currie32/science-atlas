@@ -30,3 +30,19 @@ Part of [mobile-levels.md](mobile-levels.md) (target: a level opens in under 4 s
 
 ## Rules
 The brief rules (the explorer-step agent type has them). Bake in your worktree only; never in the main checkout. Push the branch after every working part; do not merge, push `main`, move the tracker or pull `main` in. Timings only while you hold the heavy-job lock; keep each command under about 5 minutes (two siblings wait for the same lock).
+
+## As built (28 December 2026)
+
+**The rule has one home:** `kit/neuronMesh.js` builds its tubes and end balls through the new pure module `levels/branchSweep.js` and leaves the recipe on the geometry (`userData.pieces`); the bakes send that recipe (codec `branch`, `manifest.branches`) and the decode worker runs the same function. The first commit (`393b542c`) gives the old geometry bit for bit (positions, normals, aR, aShade, aFade, index type and order, both trimmed and not). The sweep's frames are a copy of `kit/pyramidal.js` `frames` (that file is not this step's) and a test holds the two against each other on all 266 branches. The end balls are our own copy of three's icosahedron, held against it.
+
+**The lines:** `branch.P` is sent on a grid of 1/2048 µm (`LINE_GRID`), not at 16 bits: at 16 bits a point a millimetre out on the axon was up to 16 nm off and a tuft branch turned its normals by 0.6 degrees. The grid packs about the same (37 kB against 36 kB). Against `main`'s decoded tubes no vertex moves by more than 3.4 nm (0.9 % of the local radius at most); against the generator the new tubes are within 0.5 nm, closer than `main`'s (3.2 nm). Every other buffer of both levels is as before. `FORMAT` stays 2 (an old page refuses an unknown codec, and `levels.json` pins the hashes).
+
+| Level | data before | data after | manifest before | after | size limit |
+|---|---|---|---|---|---|
+| `neuron` | 1,073 kB | 459 kB | 22.8 kB | 28.8 kB | 1,190 to 540 kB |
+| `neuronCell` | 2,472 kB | 1,861 kB | 58.2 kB | 64.2 kB | 2,700 to 2,120 kB |
+
+**Measured.** Pictures (`?still`, 1100x820, `main`'s server against the branch): default view and every tour step in both looks, and close views of the stems, a fork, two branch tips, the axon's faded end: at most 0.005 % of pixels changed in the step views and 0.027 % in the close ones; no pair over 0.1 %. Phone setting, nothing drawn, opened by the link, production builds of `393b542c` and the branch in turn, one lock per level, 3 runs each, middle run until turnable: `neuronCell` **4.93 to 4.39 s**, `neuron` 2.95 to 2.77 s. Decode in the worker (desktop processor, middle of 15): `neuronCell` 46 to 45 ms, `neuron` 21 to 20 ms. Label check of both at 1100x820: no problem.
+
+**The first drawn frame of `neuronCell`** (only looked at; nothing changed): before the level is drawn about 7 programs make the environment light (PMREM background, blur and GGX filter, its 3 lit materials) and then about 20 are linked one at a time as first drawn: the sky background; 4 of the patched neuron-cell material (soma, back-face lining, solid tubes, instanced spines); 12 other `MeshStandardMaterial` variants (8 plain, 4 instanced: the organelles); one `MeshBasicMaterial`, one `PointsMaterial` (the grain, the far spines) and one `SpriteMaterial`. In software each takes about 0.1 s with its first draw. Read by hooking `linkProgram` in the page (dev server).
+
