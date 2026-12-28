@@ -60,7 +60,26 @@
       "explain": "Deployed to the site and verified there."
     }
   ],
-  "now": [],
+  "now": [
+    {
+      "id": "6s53",
+      "title": "The back of the shoulder (6s53)",
+      "plan": "plans/whole-body/6s53-shoulder-back.md",
+      "summary": "From behind there is a trench up to 6.5 cm deep between the shoulder blade and the arm. The back fold of the armpit and the rear of the deltoid fill it, as on a real back.",
+      "step": "building",
+      "activity": "An agent rebuilds the back of the shoulder.",
+      "updated": "28 Dec 2026"
+    },
+    {
+      "id": "6s56",
+      "title": "The eyes behind the skin (6s56)",
+      "plan": "plans/whole-body/6s56-eye-tint.md",
+      "summary": "Through the see-through skin the eyeballs are opaque brown balls, the darkest thing in the face. They become pale eyes seen through skin.",
+      "step": "building",
+      "activity": "An agent changes the tint of the eyes behind the skin.",
+      "updated": "28 Dec 2026"
+    }
+  ],
   "queue": [
     {
       "id": "mobile-levels",
@@ -97,6 +116,22 @@
       "title": "The body realism loop",
       "summary": "Owner 15 Dec: keep making the body look realistic. After 6s5b, 6s6 and 6s7, each run reviews the whole body from every side, logs the faults and turns the worst into small steps (6s8, 6s9, ...) until nothing looks unrealistic. Before the chest organs.",
       "plan": "plans/whole-body/realism-loop.md"
+    },
+    {
+      "id": "6s54",
+      "parent": "p6",
+      "area": "realism",
+      "title": "The buttocks (6s54)",
+      "summary": "A flat slab with a level ledge from side to side becomes round, with a fold that is deepest near the middle and fades outward; and the bright line in the groin goes.",
+      "plan": "plans/whole-body/6s54-buttocks.md"
+    },
+    {
+      "id": "6s55",
+      "parent": "p6",
+      "area": "realism",
+      "title": "The front of the knee (6s55)",
+      "summary": "The lower thigh hangs over the kneecap. The front of the thigh runs down to the kneecap in one slope, without dark dimples beside it.",
+      "plan": "plans/whole-body/6s55-knee-front.md"
     },
     {
       "id": "p6-e",
