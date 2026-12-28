@@ -10,7 +10,7 @@ From behind (`backlow`, `back3ql`, `crotchupb`, `back`) the buttocks are a flat 
 - From y 88 to 82 it steps in 2.2 to 2.5 at z 6 to 10 and still 1.7 at z 14, all at one height. Without the cut in `LEG_CARVES` (`legCut('B', 83.0, 8.5, 2.5, 2.4, 8.0, 2.6, 1.0)`, half width 8, level) the step is 1.7 and spread out.
 - Buttock depth is surveyed: 24.58 (its test is in `kit/body/torso.test.js`); it stays.
 - Groin: a short bright line each side at y 86, z 4 to 5.5, 95 degrees per cm: the rectus femoris bulge is cut off by the test `Math.abs(Y - e.c[1]) < e.r[1] + 6` in `legSd` (`kit/body/leg.js`), a step of 0.01 in the field. Without the bulge the turn there is 26.
-- Skin 38,796 of 40,000 triangles before 6s53.
+- After 6s53 (merged 28 December): skin 38,762 of 40,000 triangles, package 358,298 of 409,600 bytes. The numbers above were not changed by it (it stops above y 116).
 
 ## What to build
 1. **The gluteal mass** (`kit/body/torso.js`, the first of `solids`): round from side to side and from top to bottom, with a clear fullest point; the outer side slightly hollow behind the hip, as in a standing man. The cleft (`TORSO_RIDGES` / relief near y 85 to 95) may follow.
