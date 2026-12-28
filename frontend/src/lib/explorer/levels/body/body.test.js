@@ -10,12 +10,12 @@ import { bakeLevel } from '../bake.js';
 import LEVELS from '../levels.json';
 import { createRng } from '../../rng.js';
 import { bodyFrame, bodySd, headFrame, brainAnchor, coveringAt, BRAIN_UNITS, FIG, EYE, EYE_OPEN, FACE_COLOUR, skinColours } from '../../kit/body.js';
-import { eyeGeometry, openingSd } from '../../kit/eye.js';
+import { eyeGeometry, openingSd, EYE_COLOURS } from '../../kit/eye.js';
 import { brainGeometry, temporalAlphas, HEMI_CM_PER_UNIT, C0, baseRadiusOf, insideSmooth, CORTEX_COLOUR, CEREBELLUM_COLOUR, BRAINSTEM_COLOUR, GROOVE_COLOUR } from '../../kit/brain.js';
 import { VIEWS } from '../../places/layout.js';
 import { CORD_LENGTH } from './anchor.js';
 import { stemEnd } from './bake.js';
-import { SKIN, CORD_COLOUR } from './runtime.js';
+import { SKIN, CORD_COLOUR, GLOBE_HIDDEN } from './runtime.js';
 import PARTS from '../../../../knowledge/parts/body.json';
 import SOURCES from '../../../../knowledge/sources.json';
 
@@ -295,6 +295,18 @@ describe('Body: the eyes (6s26)', () => {
     expect(p.xrefs[0][0]).toBe('UBERON:0010230');
     for (const id of ['bekerman-2014', 'rufer-2005']) { expect(SOURCES[id].doi).toMatch(/^10\./); expect(SOURCES[id].verified).toMatch(/^2026-/); }
     expect(LEVELS.levels.body.bytes.manifest + LEVELS.levels.body.bytes.data).toBeLessThanOrEqual(400 * 1024);
+  });
+  it('6s56: behind the lids the globe is a pale ball seen through skin, not a brown one: paler than half the sclera, dimmer and redder than it, and the shader takes the colour and a plain ball\'s softened shading there', () => {
+    const lum = c => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];   // (linear RGB)
+    expect(lum(GLOBE_HIDDEN) / lum(EYE_COLOURS.sclera)).toBeGreaterThan(0.6); expect(lum(GLOBE_HIDDEN)).toBeLessThan(lum(EYE_COLOURS.sclera));
+    GLOBE_HIDDEN.forEach((v, i) => expect(v).toBeLessThan(EYE_COLOURS.sclera[i]));
+    expect(GLOBE_HIDDEN[0]).toBeGreaterThan(GLOBE_HIDDEN[1]); expect(GLOBE_HIDDEN[1]).toBeGreaterThan(GLOBE_HIDDEN[2]);
+    const sh = { uniforms: {}, vertexShader: THREE.ShaderLib.standard.vertexShader, fragmentShader: THREE.ShaderLib.standard.fragmentShader };
+    left.material.onBeforeCompile(sh);
+    expect(sh.uniforms.uHidden.value.toArray()).toEqual(GLOBE_HIDDEN);
+    expect(sh.vertexShader).toContain('vBall = normalMatrix * position;');   // every replaced chunk is in this three.js' shader
+    expect(sh.fragmentShader).toContain('diffuseColor.rgb = mix(uHidden, diffuseColor.rgb, shows);');
+    expect(sh.fragmentShader).toContain('normal = normalize(mix(normalize(mix(normalize(vBall), vec3(0.0, 0.0, 1.0), 0.55)), normal, shows));');
   });
   it('6s47: the opening reaches the inner corner (kesterke-2016): through every point of it a ray from the front meets the eye (the globe, the cornea, the margins or the tear lake) before the skin and before anything else, on both sides; before, the skin\'s floor showed there and the corner stopped 2.0 from the midline', () => {
     // the eyes, and the skin's triangles round them (the whole skin would make each ray slow)

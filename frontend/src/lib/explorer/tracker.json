@@ -75,8 +75,8 @@
       "title": "The eyes behind the skin (6s56)",
       "plan": "plans/whole-body/6s56-eye-tint.md",
       "summary": "Through the see-through skin the eyeballs are opaque brown balls, the darkest thing in the face. They become pale eyes seen through skin.",
-      "step": "building",
-      "activity": "An agent changes the tint of the eyes behind the skin.",
+      "step": "merged",
+      "activity": "Merged; waits for the run's full check.",
       "updated": "28 Dec 2026"
     }
   ],

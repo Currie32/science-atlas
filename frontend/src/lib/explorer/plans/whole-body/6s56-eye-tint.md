@@ -24,3 +24,8 @@ In the see-through look, the one every visitor sees, the eyeballs behind the lid
 
 ## Rules
 The brief rules (the explorer-step agent type has them).
+
+## Built (28 December 2026)
+- Behind the lids the globe has one colour, `GLOBE_HIDDEN` (linear 0.88, 0.73, 0.66; the old brown was the vertex colour times 0.5, 0.34, 0.3), and the shading of a plain ball turned 0.55 of the way to the viewer. Without that, the step at the limbus drew a thin arc over the upper lid and the lower half of the ball was dark.
+- The change from the opening is made under the rim of the lids (d from -0.03 to 0.05 cm): the solid look is unchanged (no pixel differs by more than 24 of 255).
+- `face3q`, mean sRGB of the hidden globe: near eye (150, 109, 94) to (189, 153, 139), far eye (146, 104, 89) to (181, 143, 129). The skin beside it: (192, 163, 150) and (206, 175, 161); the brain beside it (123, 86, 73). The globe is no longer the darkest thing in the face; it is still a little darker than the skin beside it on average, because it is a shaded ball.
