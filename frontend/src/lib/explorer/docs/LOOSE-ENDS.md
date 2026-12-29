@@ -38,6 +38,7 @@ Format: what; where; since when (date, step); what would close it. Keep each ent
 - The timed level limits (`check-level-limits.mjs`, 28 Dec, mob-10): on a busy machine the scaled times come out up to 36 % low, so a slowdown can hide there; not tried on a machine with a slower processor. Closes with a look at the figures if such a machine turns up.
 - Two sibling steps adding the same new `sources.json` id make a duplicate key that git merges silently (24 Dec, `beer-2001`). Closes with a repeated-key check in `npm run knowledge`.
 - `fetch-references.mjs` is slow (about a minute an entry, one call per id can run side by side) and asks for an article's XML again for every entry; PMC4841054 gets a 500 after a minute (22, 24 Dec). Closes by keeping the XML per article within a run.
+- A dev server with a two-hour limit can end in the middle of the full check, whose browser steps then fail in 1 s ("nothing answers"; 29 Dec). Start a fresh server just before the full check and rerun only those steps (`--skip=`). Closes if `check-explorer.mjs` tests the server at the start and serves its own when there is none.
 - `ContextMap.jsx` covers the neuron levels only (13 Dec). Closes when the owner wants the body in it.
 - Paper figures from the cloud: PMC pages captcha, `europepmc.org` and `doi.org` are refused, no open-data images for author manuscripts (20 Dec, 6s33). The EBI/eutils XML and `pmc-oa-opendata` route works. Closes if an author-manuscript route is found.
 
