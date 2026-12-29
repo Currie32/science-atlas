@@ -92,7 +92,8 @@ describe('the leg: sections, circumferences and surface anatomy', () => {
   it('the knee: the kneecap stands out in front, the patellar tendon runs down from it with a hollow on each side, the knee is narrower than the thigh above it and wider than the leg just below it, and behind it is hollow (the popliteal fossa)', () => {
     const cap = front(F.kneeHeight + 0.2, 0.3);
     expect(front(44, 0.3) - cap, 'the kneecap stands in front of the tibia below it').toBeGreaterThan(0.8);
-    expect(front(45.5, 2.2) - front(45.5, 0.3), 'the patellar tendon stands in front of the leg beside it').toBeGreaterThan(1);
+    // (6s55: was > 1, which only the two carved hollows beside the tendon reached, and they read as two dark dimples; without them the tendon stands out by the strap itself and the shape of the loft)
+    expect(front(45.5, 2.2) - front(45.5, 0.3), 'the patellar tendon stands in front of the leg beside it').toBeGreaterThan(0.35);
     const w = y => ext(y, Math.PI / 2) + ext(y, -Math.PI / 2);
     // (6s52: was w(knee) - w(58) > -0.5, which guarded the old column-like leg; on a lean man the thigh is wider than the knee)
     expect(w(58) - w(F.kneeHeight), 'the knee against the lower thigh').toBeGreaterThan(1);
