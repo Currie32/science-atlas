@@ -194,8 +194,8 @@ function edgesFor(u, gap) {
   const L = CA1_LAYERS, so0 = L.so[0], sp0 = L.sp[0], sp1 = L.sp[1];
   // CA1: measured thickness; radiatum and lacunosum-moleculare share the room there is, within one SD of their means
   const room = gap - CLEFT - sp1;
-  const sr = clamp(room * 0.47, (CA1_MM.sr[0] - 0.2) * MM, 0.60);
-  const slm = clamp(room - sr, (CA1_MM.slm[0] - 0.12) * MM, 0.63);
+  const sr = clamp(room * 0.47, (CA1_MM.sr[0] - 0.2) * MM, 0.58);
+  const slm = clamp(room - sr, (CA1_MM.slm[0] - 0.12) * MM, 0.60);
   const ca1 = [AL0, so0, sp0, sp1, sp1 + sr, sp1 + sr + slm];
   // CA2 and CA3: narrower cell layer (CA2 dense, CA3 a little looser), thinner strata where the dentate gyrus lies close
   const tq = clamp((u - 0.45) / 0.3, 0, 1), sre = 0.95 - 0.38 * tq, slme = sre + 0.35 - 0.12 * tq;

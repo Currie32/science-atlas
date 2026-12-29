@@ -2164,11 +2164,11 @@
    }
   },
   "hippocampus": {
-   "dir": "hippocampus.24e8181567",
-   "hash": "24e8181567",
+   "dir": "hippocampus.cb99281d60",
+   "hash": "cb99281d60",
    "bytes": {
     "manifest": 45689,
-    "data": 1040534
+    "data": 1051542
    },
    "place": {
     "id": "hippocampus",
@@ -2443,8 +2443,8 @@
         },
         {
          "at": [
-          -2.6174055933157794,
-          0.38382920145606336,
+          -2.659384019571244,
+          0.410991803701526,
           0.008
          ],
          "text": "hippocampal sulcus",
