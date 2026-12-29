@@ -42,6 +42,87 @@ function put(set, i, p, dir, roll, sx, sy, sz) {
   _vs.set(sx, sy, sz); _m4.compose(_vp.set(p[0], p[1], p[2]), _qa, _vs); set.mesh.setMatrixAt(i, _m4);
 }
 
+// ---------- materials ----------
+// A clipping plane that cuts nothing: the cut lines then use the same compiled shader as the other copies that are cut.
+const NEVER_CUT = new THREE.Plane(new THREE.Vector3(0, 0, -1), 1e9);
+
+// Vertex colours and instance colours that change nothing (white): a material with them uses the same compiled shader as its
+// coloured neighbours, so there are fewer shaders to compile (step perf-17).
+function whiteVertices(g) {
+  g.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(g.attributes.position.count * 3).fill(255), 3, true));
+  return g;
+}
+function whiteCopies(mesh) {
+  mesh.instanceColor = new THREE.InstancedBufferAttribute(new Uint8Array(mesh.count * 3).fill(255), 3, true);
+  return mesh;
+}
+
+// Every material of the level, one function each: build() makes one for each mesh (tints and fades are per material), and
+// standIns() one of each on a tiny mesh of the same kind. `shared` holds the cell membrane's uniforms.
+function materials(shared, cutPlane) {
+  const cell = (pal, o) => { const m = cellMaterial(shared, pal, o); m.clippingPlanes = [cutPlane]; return m; };
+  // every organelle that the cut-away hides uses this place's own plane (the shared one would cut at z = 0 from the start)
+  const own = m => { if (m.clippingPlanes === CUT_PLANES) m.clippingPlanes = [cutPlane]; return m; };
+  const withColors = m => { m.vertexColors = true; return m; };
+  return {
+    soma: () => cell(PAL.soma, { alpha: 0.82 }),
+    somaLining: () => cell(LINING, { side: THREE.BackSide, rough: 0.85 }),
+    branch: (id, o = {}) => cell(PAL[id], o),
+    branchLining: (id, o = {}) => cell(lighter(PAL[id]), { ...o, side: THREE.BackSide, rough: 0.85 }),
+    spines: () => cell(PAL.spines, { rough: 0.6, side: THREE.DoubleSide }),
+    nucleusFaint: () => cellMaterial(shared, PAL.nucleus, { rough: 0.55 }),   // not cut: it shows until the cut opens
+    line: color => { const m = MATS.line(color); m.clippingPlanes = [NEVER_CUT]; return m; },
+    envOuter: () => withColors(own(MATS.envOuter(COL.nucOuter))),
+    envInner: () => withColors(own(MATS.nucLining(COL.nucLining))),
+    pores: () => own(MATS.pore()),
+    chromatin: () => own(MATS.chromatin()),
+    nucleolus: () => withColors(own(MATS.nucleolus(COL.nucleolus))),
+    rer: () => own(MATS.rer(COL.rer)),
+    ribosomes: () => own(MATS.ribo(COL.ribo)),
+    ser: () => own(MATS.ser(COL.ser)),
+    golgiPlates: () => own(MATS.golgiPlate(COL.golgi)),
+    golgiTubes: () => own(MATS.golgiTube(COL.golgi)),
+    vesicles: () => own(MATS.vesicle()),
+    mitoOuter: () => own(MATS.mitoOuter(COL.mitoOuterOp)),
+    mitoInner: () => own(MATS.mitoInner(COL.mitoMatrix)),
+    cristae: () => withColors(own(MATS.crista(COL.crista))),
+    cristaeInner: () => withColors(own(MATS.cristaLumen(COL.cristaLumen))),
+    lysosomes: () => own(MATS.lyso(COL.lyso)),
+    filament: color => own(MATS.filament(color)),
+    cargo: () => own(MATS.cargo(COL.cargo)),
+    motor: () => own(MATS.motor(COL.motor)),
+    grain: () => MATS.grainPoints(GRAIN, cutPlane),
+  };
+}
+
+// One tiny mesh for each kind of compiled shader the level draws when it opens (not the faint nucleus or the far spines, not shown then), so that they can be compiled while the package is on its way
+// (engine/stage.js). The kind is what three.js compiles apart: the material, and whether the mesh is instanced, has copy colours or
+// vertex colours. levels/neuronCell/neuronCell.test.js holds this list against the built scene.
+export function standIns() {
+  const M = materials(makeShared(), new THREE.Plane(new THREE.Vector3(0, 0, -1), 0));
+  const root = new THREE.Group();
+  const tri = () => new THREE.PlaneGeometry(0.01, 0.01);
+  const add = o => { o.frustumCulled = false; o.position.z = -1; root.add(o); };
+  const mesh = m => add(new THREE.Mesh(tri(), m));
+  const coloured = m => add(new THREE.Mesh(whiteVertices(tri()), m));
+  const copy = m => add(new THREE.InstancedMesh(tri(), m, 1));
+  const colouredCopy = m => add(whiteCopies(new THREE.InstancedMesh(tri(), m, 1)));
+  mesh(M.soma()); mesh(M.somaLining());
+  mesh(M.branch('axon')); mesh(M.branchLining('axon'));
+  copy(M.spines());
+  colouredCopy(M.line(COL.rim));
+  coloured(M.envOuter()); coloured(M.envInner());
+  colouredCopy(M.pores());   // also the Golgi plates
+  colouredCopy(M.chromatin());
+  mesh(M.rer());   // the bridges between the sheets (the sheets themselves are of the pores' kind)
+  coloured(M.mitoOuter()); mesh(M.mitoInner());
+  coloured(M.cristae()); coloured(M.cristaeInner());
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(3), 3));
+  add(new THREE.Points(g, M.grain()));
+  root.add(layerBands());
+  return root;
+}
+
 export function build(ctx, pkg, place) {
   const X = pkg.manifest.extra;
   const root = new THREE.Group();
@@ -65,7 +146,7 @@ export function build(ctx, pkg, place) {
     for (let i = 0; i < count; i++) {
       for (let c = 0; c < 4; c++) { for (let j = 0; j < 3; j++) a[i * 16 + c * 4 + j] = m[i * 12 + c * 3 + j]; a[i * 16 + c * 4 + 3] = c === 3 ? 1 : 0; }
     }
-    if (extra) extra(set);
+    if (extra) extra(set); else whiteCopies(set.mesh);
     set.flush(); inside.add(set.mesh);
     return name(n, set.mesh);
   };
@@ -73,7 +154,7 @@ export function build(ctx, pkg, place) {
   const dots = (n, material, at, size, stride = 3, extra) => {
     const count = at.length / stride, set = new InstSet(geometry(`${n}.shape`), material, count, BIG);
     for (let i = 0; i < count; i++) set.set(i, at[i * stride], at[i * stride + 1], at[i * stride + 2], size ? size(i) : 1);
-    if (extra) extra(set);
+    if (extra) extra(set); else whiteCopies(set.mesh);
     set.flush(); inside.add(set.mesh);
     return name(n, set.mesh);
   };
@@ -81,7 +162,11 @@ export function build(ctx, pkg, place) {
     const c = pkg.array(`${n}.color`), col = new THREE.Color();
     for (let i = 0; i < c.length / 3; i++) set.mesh.setColorAt(i, col.setRGB(c[i * 3], c[i * 3 + 1], c[i * 3 + 2]));
   };
-  const plain = (n, material, parent = inside) => { const o = new THREE.Mesh(geometry(n), material); parent.add(o); return name(n, o); };
+  const plain = (n, material, parent = inside) => {
+    const g = geometry(n);
+    if (material.vertexColors && !g.attributes.color) whiteVertices(g);
+    const o = new THREE.Mesh(g, material); parent.add(o); return name(n, o);
+  };
 
   // the branches the cell was grown from (points and radii), for the hit test
   const P = pkg.array('branch.P'), R = pkg.array('branch.R');
@@ -89,17 +174,17 @@ export function build(ctx, pkg, place) {
   const branches = X.branchN.map(n => { const b = { P: P.subarray(at * 3, (at + n) * 3), R: R.subarray(at, at + n), n }; at += n; return b; });
 
   // ---- the plasma membrane: the whole neuron's own meshes, in the whole neuron's own materials ----
-  const shared = makeShared();
+  const shared = makeShared(), M = materials(shared, cutPlane);
   const cellMats = [];   // the membrane materials (they follow the look)
-  const cellMat = (pal, o) => { const m = cellMaterial(shared, pal, o); m.clippingPlanes = [cutPlane]; cellMats.push(m); return m; };
+  const follow = m => { cellMats.push(m); return m; };
   const somaGeo = geometry('soma');
-  const somaOuter = name('soma', new THREE.Mesh(somaGeo, cellMat(PAL.soma, { alpha: 0.82 })));
+  const somaOuter = name('soma', new THREE.Mesh(somaGeo, follow(M.soma())));
   somaOuter.renderOrder = 2;
-  const somaLining = name('soma-lining', new THREE.Mesh(somaGeo, cellMat(LINING, { side: THREE.BackSide, rough: 0.85 })));
+  const somaLining = name('soma-lining', new THREE.Mesh(somaGeo, follow(M.somaLining())));
   root.add(somaOuter); within.add(somaLining);
   const tube = (id, o = {}) => {
     const geo = geometry(id);
-    const outer = name(id, new THREE.Mesh(geo, cellMat(PAL[id], o))), lin = name(`${id}-lining`, new THREE.Mesh(geo, cellMat(lighter(PAL[id]), { ...o, side: THREE.BackSide, rough: 0.85 })));
+    const outer = name(id, new THREE.Mesh(geo, follow(M.branch(id, o)))), lin = name(`${id}-lining`, new THREE.Mesh(geo, follow(M.branchLining(id, o))));
     attachTubePick(outer, X.picks[id].map(([i, i0, i1]) => ({ b: branches[i], i0, i1 })), shared, cutPlane);
     lin.raycast = () => {};   // the inner face is not picked separately; the outer mesh answers for the branch
     root.add(outer); within.add(lin);
@@ -109,7 +194,7 @@ export function build(ctx, pkg, place) {
   tube('axon', { minK: 1.3 });
 
   // spines: the whole neuron's own, instanced, with the same levels of detail
-  const spineMat = cellMat(PAL.spines, { rough: 0.6, side: THREE.DoubleSide });
+  const spineMat = follow(M.spines());
   const at2 = pkg.geometry('spines').attributes;
   const S = { n: at2.position.count, pos: at2.position.array, dir: at2.normal.array, scale: pkg.array('spines.scale'), kind: pkg.array('spines.kind') };
   const shapes = level => [0, 1, 2].map(k => geometry(`spine-${level}-${k}`));
@@ -117,7 +202,7 @@ export function build(ctx, pkg, place) {
   sp.meshes.forEach((m, i) => name(`spines-${i}`, m));
   root.add(sp.group);
   // the faint nucleus the whole neuron shows through its membrane, until the cut opens and the envelope takes its place
-  const nucMat = cellMaterial(shared, PAL.nucleus, { rough: 0.55 }); cellMats.push(nucMat);
+  const nucMat = follow(M.nucleusFaint());
   const nucFaint = name('nucleusFaint', new THREE.Mesh(geometry('nucleusFaint'), nucMat));
   root.add(nucFaint);
   // the layers of the hippocampus behind the cell (the same backdrop as in the whole neuron)
@@ -126,7 +211,11 @@ export function build(ctx, pkg, place) {
 
   // the cut line: a dark line wherever a surface meets the cut plane. Its width follows the zoom (about 1.7 pixels, never thinner
   // than the real 5 nm bilayer), because the true bilayer is far less than a pixel at most zooms.
-  const line = (n, color, px, parent) => { const set = makeLineSet(pkg.array(`${n}.seg`), color, px); parent.add(set.mesh); name(n, set.mesh); return set; };
+  const line = (n, color, px, parent) => {
+    const set = makeLineSet(pkg.array(`${n}.seg`), color, px);
+    set.mesh.material.dispose(); set.mesh.material = M.line(color);
+    whiteCopies(set.mesh); parent.add(set.mesh); name(n, set.mesh); return set;
+  };
   const rim = line('rim', COL.rim, 1.7, within);
 
   // per-view state of the cell materials and the spines: as in the whole neuron, starting in this place's default view
@@ -137,25 +226,25 @@ export function build(ctx, pkg, place) {
 
   // ---- the inside, in the order the generator draws it (kit/cell/build.js): nucleus, rough and smooth ER, Golgi, mitochondria,
   // lysosomes, filaments, cargo, crowd and grain ----
-  plain('envOuter', MATS.envOuter(COL.nucOuter));
-  { const m = MATS.nucLining(COL.nucLining); m.vertexColors = true; plain('envInner', m); }
+  plain('envOuter', M.envOuter());
+  plain('envInner', M.envInner());
   const envRim = line('envRim', COL.envRim, 0.8, inside);
-  copies('pores', MATS.pore());
-  copies('chromatin', MATS.chromatin(), colors('chromatin'));
-  { const m = MATS.nucleolus(COL.nucleolus); m.vertexColors = true; plain('nucleolus', m).position.set(...X.nucleolusAt); }
-  copies('sheets', MATS.rer(COL.rer));
-  for (let i = 0; i < X.sheetBends; i++) copies(`sheetBend-${i}`, MATS.rer(COL.rer));
-  plain('bridges', MATS.rer(COL.rer));
-  dots('ribosomes', MATS.ribo(COL.ribo), pkg.array('ribosomes.p'), null);
-  copies('ser', MATS.ser(COL.ser));
-  copies('golgiPlates', MATS.golgiPlate(COL.golgi));
-  copies('golgiTubes', MATS.golgiTube(COL.golgi));
-  { const ps = pkg.array('vesicles.ps'); dots('vesicles', MATS.vesicle(), ps, i => ps[i * 4 + 3], 4, colors('vesicles')); }
-  plain('mitoOuter', MATS.mitoOuter(COL.mitoOuterOp)).renderOrder = 2;
-  plain('mitoInner', MATS.mitoInner(COL.mitoMatrix));
-  { const cr = plain('cristae', MATS.crista(COL.crista)), crIn = new THREE.Mesh(cr.geometry, MATS.cristaLumen(COL.cristaLumen)); inside.add(crIn); name('cristaeInner', crIn); }
+  copies('pores', M.pores());
+  copies('chromatin', M.chromatin(), colors('chromatin'));
+  plain('nucleolus', M.nucleolus()).position.set(...X.nucleolusAt);
+  copies('sheets', M.rer());
+  for (let i = 0; i < X.sheetBends; i++) copies(`sheetBend-${i}`, M.rer());
+  plain('bridges', M.rer());
+  dots('ribosomes', M.ribosomes(), pkg.array('ribosomes.p'), null);
+  copies('ser', M.ser());
+  copies('golgiPlates', M.golgiPlates());
+  copies('golgiTubes', M.golgiTubes());
+  { const ps = pkg.array('vesicles.ps'); dots('vesicles', M.vesicles(), ps, i => ps[i * 4 + 3], 4, colors('vesicles')); }
+  plain('mitoOuter', M.mitoOuter()).renderOrder = 2;
+  plain('mitoInner', M.mitoInner());
+  { const cr = plain('cristae', M.cristae()), crIn = new THREE.Mesh(cr.geometry, M.cristaeInner()); inside.add(crIn); name('cristaeInner', crIn); }
   const mitoRim = line('mitoRim', COL.mitoRim, 1.4, inside);
-  copies('lysosomes', MATS.lyso(COL.lyso));
+  copies('lysosomes', M.lysosomes());
   // microtubules and neurofilaments: the points of their lines; the rods are set from them, as the generator sets them
   const lines = (n, counts) => {
     const p = pkg.array(`${n}.P`);
@@ -165,18 +254,18 @@ export function build(ctx, pkg, place) {
   const rodsOf = (n, list, radius, color) => {
     const rods = [];
     for (const f of list) for (let i = 0; i < f.pts.length - 1; i++) rods.push([f.pts[i], f.pts[i + 1]]);
-    const set = new InstSet(geometry(`${n}.shape`), MATS.filament(color), rods.length, BIG);
+    const set = new InstSet(geometry(`${n}.shape`), M.filament(color), rods.length, BIG);
     rods.forEach(([a, b], i) => { const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(...d) * 1.06; put(set, i, a, d, 0, radius, l, radius); });
-    set.flush(); inside.add(set.mesh); name(n, set.mesh);
+    whiteCopies(set.mesh); set.flush(); inside.add(set.mesh); name(n, set.mesh);
   };
   const mts = lines('mt', X.mt);
   rodsOf('mt', mts, 0.0125, COL.mt);
   rodsOf('nf', lines('nf', X.nf), 0.005, COL.nf);
   // the cargo: vesicles on their motors, riding the microtubules (placed at each time from their records, which the package keeps as they are)
   const cargoPose = cargoPoser({ cargo: X.cargo, mts });
-  const cargoSet = new InstSet(geometry('cargo.shape'), MATS.cargo(COL.cargo), X.cargo.length, BIG);
-  const motorSet = new InstSet(geometry('motor.shape'), MATS.motor(COL.motor), X.cargo.length, BIG);
-  inside.add(cargoSet.mesh, motorSet.mesh); name('cargo', cargoSet.mesh); name('motor', motorSet.mesh);
+  const cargoSet = new InstSet(geometry('cargo.shape'), M.cargo(), X.cargo.length, BIG);
+  const motorSet = new InstSet(geometry('motor.shape'), M.motor(), X.cargo.length, BIG);
+  inside.add(whiteCopies(cargoSet.mesh), whiteCopies(motorSet.mesh)); name('cargo', cargoSet.mesh); name('motor', motorSet.mesh);
   function placeCargo(t) {
     X.cargo.forEach((c, i) => {
       const { at: p, up } = cargoPose(i, t), r0 = 0.0125;
@@ -187,18 +276,15 @@ export function build(ctx, pkg, place) {
     cargoSet.flush(); motorSet.flush();
   }
   placeCargo(0);
-  dots('polysomes', MATS.ribo(COL.ribo), pkg.array('polysomes.p'), null);
+  dots('polysomes', M.ribosomes(), pkg.array('polysomes.p'), null);
   // the grain: faint points that stand for the small proteins (not a part: nothing to pick, and it never hides a label's target)
   {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pkg.array('grain.p'), 3));
-    const grain = new THREE.Points(g, MATS.grainPoints(GRAIN, cutPlane));
+    const grain = new THREE.Points(g, M.grain());
     grain.raycast = () => {};
     grain.frustumCulled = false; grain.renderOrder = 1;
     inside.add(grain); name('grain', grain);
   }
-
-  // every organelle that the cut-away hides uses this place's own plane (the shared one would cut at z = 0 from the start)
-  root.traverse(o => { for (const m of o.material ? [].concat(o.material) : []) if (m.clippingPlanes === CUT_PLANES) m.clippingPlanes = [cutPlane]; });
 
   // ----- parts: the package lists the objects of each, in the order a click must try them -----
   const parts = pkg.manifest.parts.map(p => {

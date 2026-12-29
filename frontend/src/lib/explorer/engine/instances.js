@@ -8,6 +8,7 @@ import { createRng } from '../rng.js';
 import * as kit from '../kit/index.js';
 import * as LB from '../labels.js';
 import { prepareRaycast } from '../kit/raycast.js';
+import { stageScene, markerSprite } from './stage.js';
 
 export function createInstances(c) {
   const { renderer, camera, bgTex, envTex, glowTex } = c;
@@ -32,13 +33,7 @@ export function createInstances(c) {
     // `redraw` asks for a frame: a level that gets something from a worker while the motion is paused has no other way to be drawn again
     const redraw = () => { if (!c.disposed) c.invalidate?.(); };
     const built = place.build({ THREE, rng: createRng(place.id), kit, layer: layerFor(variant), redraw });
-    const scene = new THREE.Scene();
-    scene.background = bgTex;
-    scene.environment = envTex;
-    scene.environmentIntensity = 0.32;
-    const key1 = new THREE.DirectionalLight(0xffffff, 1.5); key1.position.set(-3, 5, 6);
-    const back = new THREE.DirectionalLight(0xc8d4ff, 0.6); back.position.set(4, 1, -4);
-    scene.add(key1, back, new THREE.HemisphereLight(0xfff2f4, 0x6a5a58, 0.4));
+    const scene = stageScene({ bgTex, envTex });
     scene.add(built.root);
     scene.userData.built = built;   // lets drawScene hand a place the camera it is about to be drawn with (see built.view)
     if (built.setLook && c.lookById.has(id)) built.setLook(c.lookById.get(id));
@@ -49,9 +44,8 @@ export function createInstances(c) {
     }
     // glowing markers where child places sit
     for (const child of registry.children(id)) {
-      const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.95, toneMapped: false }));
+      const sprite = markerSprite(glowTex);
       sprite.position.set(...child.anchor.at);
-      sprite.renderOrder = 20;
       scene.add(sprite);
       inst.markers.push({ child, sprite });
     }

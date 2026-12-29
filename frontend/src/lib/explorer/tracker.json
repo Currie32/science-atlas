@@ -64,28 +64,10 @@
     {
       "id": "mv-1",
       "title": "The valve itself (mv-1)",
-      "plan": "plans/heart/mv-1-valve.md",
+      "plan": "plans/heart/mv-1c-relief.md",
       "summary": "The ring, leaflets, cords and papillary muscles at true size, still, partly open; reached by its link only.",
-      "step": "review",
-      "activity": "Built on branch cd-mv-1 (a still valve, reached by #mitralValve); waiting for review of the pictures.",
-      "updated": "29 Dec 2026"
-    },
-    {
-      "id": "hr-1",
-      "title": "The slice's layers, as in people (hr-1)",
-      "plan": "plans/hippocampus/hr-1-layers.md",
-      "summary": "CA1's cell-body layer at its human thickness, borders and band ends as in a real section.",
       "step": "building",
-      "activity": "An explorer-step agent is building it in its own worktree.",
-      "updated": "29 Dec 2026"
-    },
-    {
-      "id": "perf-17",
-      "title": "Inside a neuron opens in under 4 s on a phone (perf-17)",
-      "plan": "plans/performance/perf-17-neuroncell-shaders.md",
-      "summary": "Fewer shaders in its first frame, prepared while the file is on its way.",
-      "step": "building",
-      "activity": "An explorer-step agent is building it in its own worktree.",
+      "activity": "Two rounds built: real from a distance and from the atrium. Close up, where the cords join the leaflet, not yet; a third round comes next before it is merged.",
       "updated": "29 Dec 2026"
     }
   ],
@@ -101,14 +83,14 @@
       "id": "hippo-real",
       "area": "realism",
       "title": "A more realistic hippocampus",
-      "summary": "Owner 28 Dec: priority 2, after the mitral valve. First the slice (hr-1): human layer thickness in CA1 with loosely spread cells, no bands that stop dead, uneven natural borders, nothing blank. Then the cells close up (flat discs now) and the solid organ.",
-      "plan": "plans/hippocampus/hr-1-layers.md"
+      "summary": "Owner 28 Dec: priority 2, after the mitral valve. Done: the slice with human layers and natural borders (hr-1). Next: the slice close up (a lighter highlight, no white glare, cells with a body, fibres that fade), then the solid organ.",
+      "plan": "plans/hippocampus/hr-2-close-up.md"
     },
     {
       "id": "mobile-levels",
       "area": "platform",
       "title": "Every level works on a phone",
-      "summary": "Owner 24 Dec: some levels are too slow and basically unusable on mobile. Done: all 17 measured, the nucleosome follows a finger, memory comes back, the page fits a phone, 16 of 17 levels open in under 4 s in the phone test, and each has a limit in the full check. Next: \"Inside a neuron\" from 4.4 to under 4 s, and a phone's own detail budget after a try on a real phone.",
+      "summary": "Owner 24 Dec: some levels are too slow and basically unusable on mobile. Done: all 17 measured, the nucleosome follows a finger, memory comes back, the page fits a phone, all 17 levels open in under 4 s in the phone test, and each has a limit in the full check. Next: a phone's own detail budget, after a try on a real phone.",
       "plan": "plans/performance/mobile-levels.md"
     },
     {
