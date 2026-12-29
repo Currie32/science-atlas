@@ -37,3 +37,11 @@ Each CA1 layer within its SD at `u` 0.2, 0.3, 0.4; the outline unchanged; no cla
 
 ## Rules
 The brief rules.
+
+## Built (29 Dec): where it differs from the text above
+- **Anchor:** "CA1 neurons" hung in stratum radiatum (`d` = 0.55), not in pyramidale. It now hangs in pyramidale (`d` = 0.2), 0.42 mm towards oriens. The part card sentence about the marker moved from radiatum to pyramidale.
+- **Radiatum and lacunosum-moleculare** share the room left to the dentate gyrus, within one SD: at `u` 0.2 to 0.4 they measure 0.58 to 0.69 and 0.61 to 0.75 mm (means 0.55, 0.62). With the means alone the sulcus would be 0.3 to 0.5 mm wide instead of a thin line.
+- **Package:** `data.bin` was 1,027 kB (the 2.12 MB above is from before the smaller files of perf-15), now 954 kB, with the cut faces at WebP quality 86 instead of 90.
+- **Cells:** 5,400 in CA1 over 1.13 mm are about 500 per mm²; at 12,000 per mm³ that is a section about 42 µm thick, not 23.
+- **Also changed:** the mossy and CA1-to-subiculum routes lost a loop and a kink; highlight bands end rounded; the text of step 2 is shorter (a longer one pushed two labels under the toolbar).
+- **Still schematic:** where the parahippocampal gyrus meets the subiculum, its pial side is the outer one and CA's outer side is the alveus. In the brain the sheet keeps one side to the pia. Mending it moves the outline.

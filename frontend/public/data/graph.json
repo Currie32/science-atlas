@@ -2435,6 +2435,43 @@
    "verified": "2026-11-12"
   },
   {
+   "id": "source:mertens-2024",
+   "kind": "source",
+   "label": "Mertens EJ et al. (2024) Morpho-electric diversity of human hippocampal CA1 pyramidal neurons",
+   "type": "article",
+   "authors": [
+    "Mertens EJ",
+    "Leibner Y",
+    "Pie J",
+    "Galakhova AA",
+    "Waleboer F",
+    "Meijer J",
+    "Heistek TS",
+    "Wilbers R",
+    "Heyer D",
+    "Goriounova NA",
+    "Idema S",
+    "Verhoog MB",
+    "Kalmbach BE",
+    "Lee BR",
+    "Gwinn RP",
+    "Lein ES",
+    "Aronica E",
+    "Ting J",
+    "Mansvelder HD",
+    "Segev I",
+    "de Kock CP"
+   ],
+   "title": "Morpho-electric diversity of human hippocampal CA1 pyramidal neurons",
+   "container": "Cell Reports",
+   "year": 2024,
+   "volume": "43",
+   "pages": "114100",
+   "doi": "10.1016/j.celrep.2024.114100",
+   "url": "https://doi.org/10.1016/j.celrep.2024.114100",
+   "verified": "2026-12-29"
+  },
+  {
    "id": "source:miller-long-2012",
    "kind": "source",
    "label": "Miller AN et al. (2012) Crystal structure of the human two-pore domain potassium channel K2P1",
@@ -2468,6 +2505,28 @@
    "doi": "10.1002/bies.201300066",
    "url": "https://doi.org/10.1002/bies.201300066",
    "verified": "2026-11-26"
+  },
+  {
+   "id": "source:montero-crespo-2020",
+   "kind": "source",
+   "label": "Montero-Crespo M et al. (2020) Three-dimensional synaptic organization of the human hippocampal CA1 field",
+   "type": "article",
+   "authors": [
+    "Montero-Crespo M",
+    "Dominguez-Alvaro M",
+    "Rondon-Carrillo P",
+    "Alonso-Nanclares L",
+    "DeFelipe J",
+    "Blazquez-Llorca L"
+   ],
+   "title": "Three-dimensional synaptic organization of the human hippocampal CA1 field",
+   "container": "eLife",
+   "year": 2020,
+   "volume": "9",
+   "pages": "e57013",
+   "doi": "10.7554/eLife.57013",
+   "url": "https://doi.org/10.7554/eLife.57013",
+   "verified": "2026-12-29"
   },
   {
    "id": "source:morth-2007",
@@ -12186,6 +12245,16 @@
   {
    "source": "step:hippocampus/layers",
    "target": "source:kadar-2009",
+   "kind": "cites"
+  },
+  {
+   "source": "step:hippocampus/layers",
+   "target": "source:montero-crespo-2020",
+   "kind": "cites"
+  },
+  {
+   "source": "step:hippocampus/layers",
+   "target": "source:mertens-2024",
    "kind": "cites"
   },
   {
