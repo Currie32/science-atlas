@@ -60,21 +60,49 @@
       "explain": "Deployed to the site and verified there."
     }
   ],
-  "now": [],
+  "now": [
+    {
+      "id": "mv-1",
+      "title": "The valve itself (mv-1)",
+      "plan": "plans/heart/mv-1-valve.md",
+      "summary": "The ring, leaflets, cords and papillary muscles at true size, still, partly open; reached by its link only.",
+      "step": "building",
+      "activity": "An explorer-step agent is building it in its own worktree.",
+      "updated": "29 Dec 2026"
+    },
+    {
+      "id": "hr-1",
+      "title": "The slice's layers, as in people (hr-1)",
+      "plan": "plans/hippocampus/hr-1-layers.md",
+      "summary": "CA1's cell-body layer at its human thickness, borders and band ends as in a real section.",
+      "step": "building",
+      "activity": "An explorer-step agent is building it in its own worktree.",
+      "updated": "29 Dec 2026"
+    },
+    {
+      "id": "perf-17",
+      "title": "Inside a neuron opens in under 4 s on a phone (perf-17)",
+      "plan": "plans/performance/perf-17-neuroncell-shaders.md",
+      "summary": "Fewer shaders in its first frame, prepared while the file is on its way.",
+      "step": "building",
+      "activity": "An explorer-step agent is building it in its own worktree.",
+      "updated": "29 Dec 2026"
+    }
+  ],
   "queue": [
     {
       "id": "mitral-valve",
       "area": "body",
       "title": "The mitral valve",
-      "summary": "Owner 28 Dec: at the top of the plan. The valve between the heart's left atrium and left ventricle: its ring, two leaflets, cords and papillary muscles, at true size and realistic from the first build. The heart is not built yet, so its plan must first say what the valve hangs in. Plan to write.",
-      "plan": null
+      "summary": "Owner 28 Dec: at the top of the plan. A level of its own at true size: the ring, two leaflets, cords and papillary muscles of the valve between the left atrium and left ventricle. First the valve itself (reached by its link only), then the opened heart wall round it, the beat, and a simple outer heart in the body that leads to it.",
+      "plan": "plans/heart/PLAN-mitral-valve.md"
     },
     {
       "id": "hippo-real",
       "area": "realism",
       "title": "A more realistic hippocampus",
-      "summary": "Owner 28 Dec: priority 2, after the mitral valve. Known faults: the cell-body layer of CA1 is drawn 0.29 mm thick where human studies measured about 1.1 mm, with the cells more loosely spread; the cut face is a painted picture and its cells are flat discs up close. Start with a review of the whole level against real sections. Plan to write; the layer numbers are in PLAN-ca1-tissue.md (step ca1-1), still on the branch claude/exciting-lamport-dlabc7.",
-      "plan": null
+      "summary": "Owner 28 Dec: priority 2, after the mitral valve. First the slice (hr-1): human layer thickness in CA1 with loosely spread cells, no bands that stop dead, uneven natural borders, nothing blank. Then the cells close up (flat discs now) and the solid organ.",
+      "plan": "plans/hippocampus/hr-1-layers.md"
     },
     {
       "id": "mobile-levels",
