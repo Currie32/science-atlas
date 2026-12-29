@@ -2,6 +2,21 @@
   "done": [
     {
       "when": "29 Dec",
+      "title": "The front of the knee (6s55)",
+      "d": "The front of the thigh runs down to the kneecap in one slope; the shelf over the knee and its two dark dimples are gone."
+    },
+    {
+      "when": "29 Dec",
+      "title": "The hippocampus slice close up (hr-2)",
+      "d": "The hippocampus slice close up: the cells show through the highlights, no white glare in the natural look, cells with a body and nucleus, fibres that thin and fade."
+    },
+    {
+      "when": "29 Dec",
+      "title": "The valve itself (mv-1)",
+      "d": "The mitral valve stands at true size, still and a third open: the ring, two leaflets, branching cords and two papillary muscles. Reached by its link only (#mitralValve) until the heart is round it."
+    },
+    {
+      "when": "29 Dec",
       "title": "Inside a neuron opens in under 4 s on a phone (perf-17)",
       "d": "Inside a neuron opens in 3.7 s in the phone test (was 4.5): its shaders are made while its file loads. All 17 levels now open in under 4 s there."
     },

@@ -60,49 +60,21 @@
       "explain": "Deployed to the site and verified there."
     }
   ],
-  "now": [
-    {
-      "id": "mv-1",
-      "title": "The valve itself (mv-1)",
-      "plan": "plans/heart/mv-1c-relief.md",
-      "summary": "The ring, leaflets, cords and papillary muscles at true size, still, partly open; reached by its link only.",
-      "step": "merged",
-      "activity": "Third round: the cords become relief of the leaflet itself instead of strips laid on it.",
-      "updated": "29 Dec 2026"
-    },
-    {
-      "id": "hr-2",
-      "title": "The hippocampus slice close up (hr-2)",
-      "plan": "plans/hippocampus/hr-2-close-up.md",
-      "summary": "A lighter highlight, no white glare, cells with a body, fibres that fade out.",
-      "step": "merged",
-      "activity": "An explorer-step agent is building it in its own worktree.",
-      "updated": "29 Dec 2026"
-    },
-    {
-      "id": "6s55",
-      "title": "The front of the knee (6s55)",
-      "summary": "The lower thigh hangs over the kneecap. The front of the thigh runs down to the kneecap in one slope, without dark dimples beside it.",
-      "plan": "plans/whole-body/6s55-knee-front.md",
-      "step": "merged",
-      "activity": "An explorer-step agent is building it in its own worktree.",
-      "updated": "29 Dec 2026"
-    }
-  ],
+  "now": [],
   "queue": [
     {
       "id": "mitral-valve",
       "area": "body",
       "title": "The mitral valve",
-      "summary": "Owner 28 Dec: at the top of the plan. A level of its own at true size: the ring, two leaflets, cords and papillary muscles of the valve between the left atrium and left ventricle. First the valve itself (reached by its link only), then the opened heart wall round it, the beat, and a simple outer heart in the body that leads to it.",
-      "plan": "plans/heart/PLAN-mitral-valve.md"
+      "summary": "Owner 28 Dec: at the top of the plan. A level of its own at true size. Done: the valve itself, reached by its link only (mv-1). Next: the opened heart round it (the ventricle's wall with its meshwork, the atrium's floor, the curtain to the aortic valve), then the beat, then a simple outer heart in the body that leads to it.",
+      "plan": "plans/heart/mv-2-opened-heart.md"
     },
     {
       "id": "hippo-real",
       "area": "realism",
       "title": "A more realistic hippocampus",
-      "summary": "Owner 28 Dec: priority 2, after the mitral valve. Done: the slice with human layers and natural borders (hr-1). Next: the slice close up (a lighter highlight, no white glare, cells with a body, fibres that fade), then the solid organ.",
-      "plan": "plans/hippocampus/hr-2-close-up.md"
+      "summary": "Owner 28 Dec: priority 2, after the mitral valve. Done: the slice with human layers (hr-1) and close up (hr-2). Next: the join with the neighbouring gyrus as in the brain (hr-3), then the solid organ, which still looks like plastic (hr-4).",
+      "plan": "plans/hippocampus/hr-3-outline.md"
     },
     {
       "id": "mobile-levels",
@@ -146,6 +118,14 @@
       "title": "The body realism loop",
       "summary": "Owner 15 Dec: keep making the body look realistic. After 6s5b, 6s6 and 6s7, each run reviews the whole body from every side, logs the faults and turns the worst into small steps (6s8, 6s9, ...) until nothing looks unrealistic. Before the chest organs.",
       "plan": "plans/whole-body/realism-loop.md"
+    },
+    {
+      "id": "6s57",
+      "parent": "p6",
+      "area": "realism",
+      "title": "The shoulder's top and the arm's outline (6s57)",
+      "summary": "From the front the shoulder is a flat shelf with a corner and the arm's edge is straight pieces. A sloping, rounded shoulder and a smooth outline.",
+      "plan": "plans/whole-body/6s57-shoulder-outline.md"
     },
     {
       "id": "p6-e",
