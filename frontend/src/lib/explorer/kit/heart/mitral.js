@@ -2,7 +2,7 @@
 // the two papillary muscles, built at `open` (0 closed .. 1 wide open; the level shows 0.35). Pure and seeded; 1 unit = 1 mm; origin at the
 // middle of the ring, +y into the atrium, -x toward the aorta, z along the line between the commissures (+z anterolateral). The pieces:
 // mitralRing.js (the saddle), mitralLeaflets.js (leafletPoint(u, v, open)), mitralMuscles.js (one signed distance field each),
-// mitralCords.js. This file meshes them and paints them. The numbers and their sources are at the top of each; the colours, the surface
+// mitralCords.js (their lines) and mitralCordMesh.js (each cord tree one surface). This file meshes them and paints them. The numbers and their sources are at the top of each; the colours, the surface
 // bumps and the exact shapes are our own, from photographs of human and animal valves and ventricles (no source gives them).
 import * as THREE from 'three';
 import { tubeGeometry } from '../tube.js';

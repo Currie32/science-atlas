@@ -2,7 +2,8 @@
 // leaflets), by kind (Lam 1970): rough zone cords that split into about three before the leaflet, two thick strut cords to the underside of
 // the anterior leaflet, fan-shaped commissural cords, and basal cords from the wall to the posterior leaflet. Each cord grows out of a pale
 // tendon cap on its muscle (the caps are part of the muscle's surface) and arrives at the leaflet flat: it lies down on its ventricular face,
-// and goes into the ridge of the leaflet's own surface that carries its fibres on (mitralRelief.js). Pure and seeded.
+// and goes into the ridge of the leaflet's own surface that carries its fibres on (mitralRelief.js). This file makes their lines and radii
+// (the tubes, and which cord's tree each belongs to); mitralCordMesh.js makes the surfaces. Pure and seeded.
 //
 // Numbers (plans/heart/PLAN-mitral-valve.md): main cords anterolateral 11.7 ± 2.2, posteromedial 9.6 ± 2.0; length to the free edge
 // A1, A2, A3 17.5, 19.4, 17.6 mm, P1, P2, P3 13.3, 14.5, 13.3 mm, commissural 13.2 and 15.0 mm (Barry 2023); diameter marginal 0.57 ± 0.11,
