@@ -67,7 +67,25 @@
       "plan": "plans/heart/mv-1c-relief.md",
       "summary": "The ring, leaflets, cords and papillary muscles at true size, still, partly open; reached by its link only.",
       "step": "building",
-      "activity": "Two rounds built: real from a distance and from the atrium. Close up, where the cords join the leaflet, not yet; a third round comes next before it is merged.",
+      "activity": "Third round: the cords become relief of the leaflet itself instead of strips laid on it.",
+      "updated": "29 Dec 2026"
+    },
+    {
+      "id": "hr-2",
+      "title": "The hippocampus slice close up (hr-2)",
+      "plan": "plans/hippocampus/hr-2-close-up.md",
+      "summary": "A lighter highlight, no white glare, cells with a body, fibres that fade out.",
+      "step": "building",
+      "activity": "An explorer-step agent is building it in its own worktree.",
+      "updated": "29 Dec 2026"
+    },
+    {
+      "id": "6s55",
+      "title": "The front of the knee (6s55)",
+      "summary": "The lower thigh hangs over the kneecap. The front of the thigh runs down to the kneecap in one slope, without dark dimples beside it.",
+      "plan": "plans/whole-body/6s55-knee-front.md",
+      "step": "building",
+      "activity": "An explorer-step agent is building it in its own worktree.",
       "updated": "29 Dec 2026"
     }
   ],
@@ -128,14 +146,6 @@
       "title": "The body realism loop",
       "summary": "Owner 15 Dec: keep making the body look realistic. After 6s5b, 6s6 and 6s7, each run reviews the whole body from every side, logs the faults and turns the worst into small steps (6s8, 6s9, ...) until nothing looks unrealistic. Before the chest organs.",
       "plan": "plans/whole-body/realism-loop.md"
-    },
-    {
-      "id": "6s55",
-      "parent": "p6",
-      "area": "realism",
-      "title": "The front of the knee (6s55)",
-      "summary": "The lower thigh hangs over the kneecap. The front of the thigh runs down to the kneecap in one slope, without dark dimples beside it.",
-      "plan": "plans/whole-body/6s55-knee-front.md"
     },
     {
       "id": "p6-e",
