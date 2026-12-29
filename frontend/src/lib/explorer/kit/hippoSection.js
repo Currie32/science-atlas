@@ -588,7 +588,7 @@ export function paintSection(looks = 'nissl', w = 1280, seed = 'hippo-paint') {
 // interneurons, cortical neurons), 'glia' (small dark dots). Sizes are cell diameters in units (1 unit = 1.2 mm).
 const D_PYR = 0.0158, D_GRAN = 0.0115, D_CORT = 0.017, D_BIG = 0.021, D_GLIA = 0.0085;
 // pyramidal cell bodies per field (a sample of the real count, as a section of a few tens of micrometres would show)
-export const PYR_COUNT = { sub: 1400, ca1: 5400, ca2: 750, ca3: 2600 };
+export const PYR_COUNT = { sub: 1600, ca1: 5400, ca2: 750, ca3: 2600 };
 
 // dart throwing with a grid so cells do not overlap: returns accepted points
 class Darts {
@@ -621,7 +621,8 @@ export function makeCells(seed = 'hippo-cells') {
   const darts = new Darts(0.0135), e = [0, 0, 0, 0, 0, 0];
   const clump = makeNoise3(91);
   // --- pyramidal cells: subiculum and CA1 broad and loosely, unevenly filled; CA2 dense and narrow; CA3 a little looser
-  const ranges = { sub: [0.004, FIELDS.sub[1]], ca1: FIELDS.ca1, ca2: FIELDS.ca2, ca3: [FIELDS.ca3[0], 0.93] };
+  // (the subiculum's reach back past its start into the parahippocampal cortex, thinning there, so no band of cells stops)
+  const ranges = { sub: [-1.2 / CA_LEN, FIELDS.sub[1]], ca1: FIELDS.ca1, ca2: FIELDS.ca2, ca3: [FIELDS.ca3[0], 0.93] };
   for (const [field, [ua, ub]] of Object.entries(ranges)) {
     for (let n = 0, tries = 0; n < PYR_COUNT[field] && tries < PYR_COUNT[field] * 14; tries++) {
       const u = ua + rng.next() * (ub - ua);
@@ -645,13 +646,15 @@ export function makeCells(seed = 'hippo-cells') {
         gap = D_PYR * (u < FIELDS.ca2[1] ? 0.8 : 0.9);
       }
       const s = u * CA_LEN, share = caShare(s);
-      if (s < 1.2) {
+      if (s < 1.6) {
         if (rng.next() > share) continue;
-        [x, y] = sheetAt(s, d);
+        // the shared sheet's own line runs a little differently from CA's: pass from one to the other, or a seam shows
+        const [sx, sy] = sheetAt(s, d), [cx, cy] = at(CA, u, d), t = sm(0.3, 1.6, s);
+        x = lerp(sx, cx, t); y = lerp(sy, cy, t);
       } else [x, y] = at(CA, u, d);
       if (!darts.tryAdd(x, y, gap)) continue;
       const size = D_PYR * (u < FIELDS.ca2[1] ? 1 : 1.12) * rng.range(0.78, 1.22);
-      out.pyr.push({ x, y, rot: rot + rng.gaussian(0, narrow > 0.5 ? 0.2 : 0.38), s: size, shade: rng.range(0.78, 1.1), u }); n++;
+      out.pyr.push({ x, y, rot: rot + rng.gaussian(0, narrow > 0.5 ? 0.2 : 0.38), s: size, shade: rng.range(0.78, 1.1), u: Math.max(0, u) }); n++;
     }
   }
   // scattered large cells in the hook (CA4)

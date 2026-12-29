@@ -2164,11 +2164,11 @@
    }
   },
   "hippocampus": {
-   "dir": "hippocampus.3a3f7dcf5c",
-   "hash": "3a3f7dcf5c",
+   "dir": "hippocampus.53da34e5ef",
+   "hash": "53da34e5ef",
    "bytes": {
     "manifest": 45817,
-    "data": 957467
+    "data": 959489
    },
    "place": {
     "id": "hippocampus",
