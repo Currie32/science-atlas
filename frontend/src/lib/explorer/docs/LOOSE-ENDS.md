@@ -66,7 +66,8 @@ Format: what; where; since when (date, step); what would close it. Keep each ent
 - "AMPA receptor": the place's text says "movements, glutamate and ions are enlarged so they show", but they are drawn at true size; `SPEC.md` 6c says "glutamate (1.8x) and ions (3x)" (26 Dec, perf-7, older than it). Closes with a text fix in `levels/ampa/bake.js` and `SPEC.md`.
 - "Cell membrane": the water molecules jump in orientation when the loop restarts (`kr * 0.7` and `kr * 1.3` in `levels/membrane/runtime.js` are not whole turns; read in the code, 26 Dec, perf-7, older than it). Closes with whole numbers of turns.
 
-- "Hippocampus", what hr-1 left (29 Dec): the highlight over CA1 hides its cells in steps 2, 3 and 5; a white glare on the natural look close up (older); cells are flat discs and fibre bundles drawn lines close up; the outer side of the join with the parahippocampal gyrus. Closes with `plans/hippocampus/hr-2-close-up.md`.
+- "Hippocampus", what hr-2 left (29 Dec): the gyrus and the subiculum meet with their pial sides on opposite sides (`plans/hippocampus/hr-3-outline.md`); at 1100x820 a cell is about 9 px, so its nucleus barely shows; the painted face is soft when magnified; the specks of the moist look can read as dust very close up. Closes with hr-3, and a look on a large screen.
+- "Hippocampus", the whole organ (step 1) looks like cast plastic: one tone, one hard highlight, ruled ridges on the head, no vessels (29 Dec, older). A realism fault. Closes with hr-4 (the same plan).
 - "Hippocampus": the strata of the subiculum, CA2, CA3 and the cortex have no measured source; the slice was never held against a published section (picture hosts are blocked here; 29 Dec, hr-1). Closes with sources and a look at real sections.
 
 ## Body and data
@@ -92,7 +93,8 @@ Format: what; where; since when (date, step); what would close it. Keep each ent
 - 6s37's cerebellum test allows 0.45 into the lobes' rim and 0.6 beyond the cortex's side; not remeasured since 6s38 lifted the occipital underside (22 Dec). Closes by measuring and tightening.
 - MNI space against the upright head: the atlas's axes are used as they are; the Frankfurt plane's tilt (about 5 degrees, by eye) is not applied (22 Dec). Closes by measuring it and deciding if the brain is pitched.
 - 6s39 left one 26 degree facet at the back of the right shoulder (4.4, 140.0, -16.8; `axilla`); under four triangles, scan passes (22 Dec). Closes at the next skin step.
-- Skin budget: 39,086 of 40,000 triangles, package 360,306 of 409,600 bytes (28 Dec, 6s54). The next step that adds detail must save some first or argue the limit.
+- Skin budget: 38,932 of 40,000 triangles, package 359,096 of 409,600 bytes (29 Dec, 6s55). `plans/whole-body/6s57-shoulder-outline.md` may raise the cap to 43,000, with its reason.
+- 6s55: the sharpest turn at the inner back of the knee is 35.5 degrees per cm against its limit of 36; "the patellar tendon stands in front of the leg beside it" went from 1 to 0.35 cm, because only the two carves removed there reached 1 (29 Dec). Closes with a knee step that draws the tendon and the kneecap clearer.
 - 6s52: the ankle's girth is 22.0 cm against the survey's 22.93, just inside the 1 cm test; more depth breaks the foot's heel test (24 Dec). Closes in a step that changes `leg.js` and `foot.js` together.
 - 6s48: chest depth at the nipples 26.98 cm, on its limit (27.0); shoulder scan low counts rose a little, 5 flipped slivers at the left armpit top (23 Dec). Closes at the next shoulder or armpit step.
 - The survey's own definitions of chest and waist breadths are unread (site refused by the network); built chest and waist near the tests' edge (23 Dec). Closes when read, or never.
