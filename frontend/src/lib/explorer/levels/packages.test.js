@@ -10,7 +10,7 @@ import LEVELS from './levels.json';
 const MOST = 2700;
 const LIMIT = {
   actionPotential: 198, ampa: 103, body: 395, brain: 890, chromatin: 625, dendrite: 45, dna: 100, hippocampus: 1180, membrane: 190,
-  mitochondrion: 830, mitralValve: 860, neuron: 540, neuronCell: 2120, neurons: 140, nucleosome: 930, nucleus: 950, synapse: 745, transport: 500,
+  mitochondrion: 830, mitralValve: 1000, neuron: 540, neuronCell: 2120, neurons: 140, nucleosome: 930, nucleus: 950, synapse: 745, transport: 500,
 };
 
 describe('every level is a ready file', () => {

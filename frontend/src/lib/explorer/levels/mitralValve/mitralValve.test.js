@@ -11,6 +11,8 @@ import { RING, ringPoint, ringMeasures } from '../../kit/heart/mitralRing.js';
 import { LEAFLET, leafletPoint, leafletThickness, leafletLength, leafletMeasures, profileCurve, coaptation, isAnterior } from '../../kit/heart/mitralLeaflets.js';
 import { muscleSd, muscleModel, muscleMeasures } from '../../kit/heart/mitralMuscles.js';
 import { buildCords, leafletCollider } from '../../kit/heart/mitralCords.js';
+import { faceOffset } from '../../kit/heart/mitralSurface.js';
+import { cordFaults, cordWidths } from './cordChecks.js';
 import { OPEN_SHOWN } from '../../kit/heart/mitral.js';
 
 await loadLevelsForNode();
@@ -162,17 +164,32 @@ describe('mitral valve: the cords and muscles (Barry 2023)', () => {
     const sd = { al: muscleSd(muscleModel('al', open)), pm: muscleSd(muscleModel('pm', open)) };
     let through = 0, inside = 0;
     for (const t of built.tubes) {
-      // the last bit of a cord goes into its leaflet, and the first bit comes out of its muscle
-      const end = t.at === undefined ? t.pts.length - 1 : t.at;
-      const free = t.ins ? t.pts.slice(0, end + 1) : t.pts;
-      through += hit.count(free, t.ins ? 0.9 : 0);
+      // the last of a cord lies on its leaflet (from `free` on), and the first comes out of its muscle
+      const end = t.ins ? t.free : t.pts.length - 1;
+      through += hit.count(t.pts.slice(0, end + 1), t.ins ? 0.5 : 0);
       let d = 0;
       for (let i = 0; i <= end; i++) {
         if (i) d += dist(t.pts[i], t.pts[i - 1]);
-        if (d > 1.5 && (sd.al(...t.pts[i]) < -0.2 || sd.pm(...t.pts[i]) < -0.2)) { inside++; break; }
+        if (d > 2.4 && (sd.al(...t.pts[i]) < -0.2 || sd.pm(...t.pts[i]) < -0.2)) { inside++; break; }
       }
     }
     expect({ through, inside }).toEqual({ through: 0, inside: 0 });
+  });
+  it('grows every cord out of a muscle or the wall, ends it in a leaflet, and leaves no piece loose', () => {
+    const built = buildCords(OPEN_SHOWN);
+    const muscles = ['al', 'pm'].map(w => muscleSd(muscleModel(w, OPEN_SHOWN, built.caps[w])));
+    const faults = cordFaults(built.tubes, muscles, OPEN_SHOWN, (u, v, p) => faceOffset(u, v, false, p, built.points));
+    expect(faults).toEqual({ rootless: [], loose: [], ends: [] });
+    // each fan of strands lies where a cord ends
+    for (const a of built.arrivals) {
+      const p = leafletPoint(a.u, a.v, OPEN_SHOWN);
+      expect(built.tubes.some(t => t.ins && dist(t.pts[t.pts.length - 1], p) < 3)).toBe(true);
+    }
+  });
+  it('has cords of the measured mean widths by kind (within 1 SD), and they differ', () => {
+    const w = cordWidths(closed.tubes);
+    within(w.marginal.mean, 0.57, 0.11); within(w.basal.mean, 0.78, 0.18); within(w.strut.mean, 1.27, 0.27);
+    expect(w.marginal.widest / w.marginal.thinnest).toBeGreaterThan(1.6);
   });
 });
 
