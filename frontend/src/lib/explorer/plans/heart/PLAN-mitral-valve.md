@@ -9,11 +9,11 @@ Owner, 28 December 2026: "Add to the top of the plan the mitral valve". Queue it
 - No disease layer (paused).
 
 ## Steps (one agent each)
-1. **`mv-1`: the valve itself**, a pure generator `kit/heart/mitral.js` and a detached level that shows it, still, partly open. [Plan](mv-1-valve.md). Built in two rounds on the branch `cd-mv-1` (29 Dec), not merged: close up it does not reach the realism bar; round three: [mv-1c](mv-1c-relief.md).
+1. **`mv-1`: the valve itself**, a pure generator `kit/heart/mitral.js` and a detached level that shows it, still, partly open. [Plan](mv-1-valve.md). Built in four rounds and merged on 29 December ([1b](mv-1b-close-up.md), [1c](mv-1c-relief.md), [1d](mv-1d-one-surface.md)); the camera stays 25 mm or more from it until `mv-5`.
 2. **`mv-2`: what it sits in** ([plan](mv-2-opened-heart.md)): the opened left ventricle's wall with its meshwork of muscle ridges, the floor of the left atrium, the curtain to the aortic valve. The papillary muscles grow out of that wall.
 3. **`mv-3`: the beat**: opening and closing with the pressures, the papillary muscles tightening as the ventricle does, the ring changing size (Henry 2022); four steps, labels, cards.
 4. **`mv-4`: the outer heart in the body**, at its place in the chest (6e's rules: sourced size and position, nothing pokes through the skin), with the way down to the valve; the level stops being detached.
-5. **`mv-5`: closer**: the leaflet's layers at its cut edge, collagen in the cords.
+5. **`mv-5`: closer**: the camera's reach back to a few millimetres (what shows there: "Still not right" in [mv-1d](mv-1d-one-surface.md)), the leaflet's layers at its cut edge, collagen in the cords.
 
 ## Numbers checked (29 December 2026)
 Living adults win over fixed hearts where both exist (the visitor sees a living heart; formalin shrinks tissue). Our body is a man, so the men's means are used.

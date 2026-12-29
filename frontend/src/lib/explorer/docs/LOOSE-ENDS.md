@@ -70,6 +70,10 @@ Format: what; where; since when (date, step); what would close it. Keep each ent
 - "Hippocampus", the whole organ (step 1) looks like cast plastic: one tone, one hard highlight, ruled ridges on the head, no vessels (29 Dec, older). A realism fault. Closes with hr-4 (the same plan).
 - "Hippocampus": the strata of the subiculum, CA2, CA3 and the cortex have no measured source; the slice was never held against a published section (picture hosts are blocked here; 29 Dec, hr-1). Closes with sources and a look at real sections.
 
+- "The mitral valve", nearer than 25 mm the camera is kept off, because there a ragged line shows where a cord's end meets the leaflet, with flat facets on the thick cords, roots and muscles (29 Dec, mv-1d). Closes with `mv-5` (`plans/heart/PLAN-mitral-valve.md`), which lowers `KEEP` in `levels/mitralValve/keepOff.js`.
+- "The mitral valve", at 25 mm and more: the cords' ends on the leaflet are broad smooth tongues, less finely split than real ones; the roots on one muscle head overlap with small nubs; a streaked wet highlight at each commissure from above; the muscles end in rough patches of wall (29 Dec). The last closes with `mv-2`, the others with `mv-5`.
+- "The mitral valve": its bake takes about 17 s (28 distance fields), which every full bake, check and deploy pays (29 Dec, mv-1d). Closes with a coarser first pass or a cache, if it ever hurts.
+
 ## Body and data
 - Flipped triangles and folded pairs appear at new places with every bake (2 to 5 flipped, 5 to 12 edge folds; 20, 21 Dec, 6s31, 6s32). The scan test gates them by region counts; the way out is in the mesh (`orient()` in `levels/body/skin.js`), not the shape.
 - Field step of 0.1 to 0.18 cm under the chin and jaw at y 153.5 (15 Dec; not rechecked since 6s28 changed the under-chin). Closes with a face step that smooths the relief's cut there.

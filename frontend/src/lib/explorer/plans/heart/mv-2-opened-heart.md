@@ -1,6 +1,6 @@
 # Step mv-2: the opened heart round the valve
 
-Written by the coordinator, 29 December 2026, for after [mv-1c](mv-1c-relief.md) is merged. Read [PLAN-mitral-valve.md](PLAN-mitral-valve.md) first (frame, sources, realism). A level step on `mitralValve`, still detached, still no motion.
+Written by the coordinator, 29 December 2026, for after [mv-1d](mv-1d-one-surface.md) (merged the same day). Read [PLAN-mitral-valve.md](PLAN-mitral-valve.md) first (frame, sources, realism). A level step on `mitralValve`, still detached, still no motion.
 
 ## Goal
 The valve no longer hangs in nothing: it sits in the opened left side of a real heart. The papillary muscles grow out of the wall of the left ventricle through its meshwork of muscle ridges, the ring lies between the left atrium's floor and the ventricle, and the front leaflet runs up into the curtain under the aortic valve.
@@ -35,17 +35,20 @@ They fit together: a ring 38 mm wide in a chamber 53 mm wide leaves about 7 mm o
 7. Parts and texts: the wall, the meshwork, the atrium's floor, the curtain, each short and sourced. The level's text no longer says it is shown without the heart round it.
 8. **Light**: the cavity is deep; the valve must stay the brightest thing in it.
 
+## The camera
+It is kept 25 mm from every part (`levels/mitralValve/keepOff.js`). With a wall round the valve that must still leave room to fly in through the cut; the wall may have its own smaller distance if it holds close up.
+
 ## Room
-The limits after mv-1c are in its "Built" section. The wall gets at most 120,000 triangles; the level's total limit rises to 400,000 triangles and 1.5 MB, only if it still opens in under 4 s on the phone setting. What the camera cannot come near is coarser.
+After mv-1d the level has 223,380 triangles, 971 KB, 8 draw calls and opens in 2.48 s on the phone setting. The wall gets at most 120,000 triangles; the level's total limit rises to 400,000 triangles and 1.5 MB, only if it still opens in under 4 s on the phone setting. What the camera cannot come near is coarser.
 
 ## Tests
-The inner width, the wall's thickness per segment, the meshwork's share of the volume and its depth against the solid wall, the angle of the two rings, the aortic ring's width, each within 1 SD; no part of the wall or the meshwork goes through a leaflet (at `open` 0, 0.35 and 1), a cord or a muscle above its foot; every muscle joins the wall by at least five ridges; no floating pieces; same bytes twice. All tests of mv-1 to mv-1c.
+The inner width, the wall's thickness per segment, the meshwork's share of the volume and its depth against the solid wall, the angle of the two rings, the aortic ring's width, each within 1 SD; no part of the wall or the meshwork goes through a leaflet (at `open` 0, 0.35 and 1), a cord or a muscle above its foot; every muscle joins the wall by at least five ridges; no floating pieces; same bytes twice. All tests of mv-1 to mv-1d.
 
 ## Files it may touch
 `kit/heart/`, `levels/mitralValve/`, `levels/levels.json`, `src/knowledge/{sources,parts-index}.json`, `src/knowledge/parts/mitralValve.json`, `public/data/`, `scripts/level-limits.json` and `levels/packages.test.js` (its lines), `docs/SCALES.md` (its line), one paragraph of `SPEC.md`, the plans here.
 
 ## Acceptance
-mv-1c's views before and after, and new ones: into the meshwork between the feet, one foot close, the cut face close, the curtain from the ventricle, the atrium's floor. Build one foot with the meshwork round it first and look at it before the rest. Held beside photographs of opened human left ventricles (look, never copy). Related tests, eslint, a second bake "up to date", the level's phone limits.
+mv-1d's views before and after, and new ones: into the meshwork between the feet, one foot close, the cut face close, the curtain from the ventricle, the atrium's floor. Build one foot with the meshwork round it first and look at it before the rest. Held beside photographs of opened human left ventricles (look, never copy). Related tests, eslint, a second bake "up to date", the level's phone limits.
 
 ## Rules
 The brief rules. If it does not reach the realism bar it stays on its branch, and the report says so.
