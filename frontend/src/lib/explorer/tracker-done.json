@@ -1,6 +1,16 @@
 {
   "done": [
     {
+      "when": "29 Dec",
+      "title": "Inside a neuron opens in under 4 s on a phone (perf-17)",
+      "d": "Inside a neuron opens in 3.7 s in the phone test (was 4.5): its shaders are made while its file loads. All 17 levels now open in under 4 s there."
+    },
+    {
+      "when": "29 Dec",
+      "title": "The slice's layers, as in people (hr-1)",
+      "d": "The hippocampus slice has human layers: CA1's cell-body layer 1.1 mm thick with loosely spread cells, natural borders, nothing cut off or blank."
+    },
+    {
       "when": "28 Dec",
       "title": "The eyes behind the skin (6s56)",
       "d": "The eyes behind the see-through skin are pale, no longer brown balls."
