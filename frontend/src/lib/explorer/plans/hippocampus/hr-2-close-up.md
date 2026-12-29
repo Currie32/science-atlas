@@ -29,3 +29,16 @@ hr-1's fifteen views before and after; no pixel of the cut face burnt out in the
 
 ## Rules
 The brief rules.
+
+## Built (29 Dec): what was done and where it differs from the text above
+- **Highlights:** drawn under the cells (`renderOrder`), at most 0.3, fading in from each shape's edge through a small mask made in the browser from the shape's outline (`softMask`; the package is unchanged). Adjacent highlights have a soft seam between them.
+- **Moist face:** the lit sheen (a mirror-like standard material, added) is replaced by a small shader: a soft patch and broken specks from a surface tilted by the tissue's grain, added as a screen blend with at most 0.3, which cannot reach white. The painted natural face is held at 244 or below. 0 burnt pixels in all nine natural views (was up to 11.4 %).
+- **Close up:** the painted face gets a fine grain in the shader. Cell sprites are 2 x 2 atlases (four shapes, mirrored: eight looks; one out of focus), with dendrite stumps, a pale nucleus, Nissl clumps and a dark nucleolus. From far off they stay dark dots.
+- **A fault found on the way:** the old pyramidal triangle pointed its apex at the alveus (the picture was upside down on the quad). Now CA cells point to stratum radiatum and cortex cells to the pia.
+- **Fibres:** ragged ends, a wandering path, thicker and thinner and beaded, faded and thinned at both ends (a factor per vertex, so the package's picking trees still hold).
+- **White matter:** its grain is now as strong as the point is white, and the blur between pale and grey tissue only acts where the tone steps. Together these removed a straight ruled edge below CA1's strata.
+- **Join:** the subiculum's cells now reach back into the parahippocampal cortex, so the band of cells runs on with no empty seam. The pial side still flips there (see below).
+- **Package:** `data.bin` 959 kB (954 before).
+
+### The outline the join needs (not done)
+In the brain the sheet keeps one side to the pia: the subiculum's molecular layer faces up into the hippocampal sulcus and runs on as layer I of the parahippocampal gyrus, with alveus and white matter below. Here the subiculum is a short stretch at the left end of CA (`u` 0 to 0.12), and the gyrus's pial side is the outer, lower edge, so layer I there meets CA's alveus. To mend it: a broad subiculum running medially (+x) under the dentate gyrus, where the white matter beneath is now, its pial side up with a sulcus between it and the dentate gyrus; the gyrus's cortex rounding downwards at the medial end with layer I outwards; the white matter (angular bundle) deep, below the subiculum. That moves `OUTLINE`, so also the solid organ, the hippocampus in the brain, the pins and the "outline has not moved" test. A step of its own.
