@@ -89,10 +89,10 @@ function trunkOf(a) {
       out.push({ y, w: r * Math.sqrt(e) * 1.3, top: Math.max(0, lift + b) * 0.85 * smooth(-0.85 * F, -0.45 * F, y) });
     }
   }
-  // past the cord's end the ridge runs on, no lower than a quarter of the cord's radius at first
-  const last = out[out.length - 1], h0 = Math.max(last.top, 0.35 * a.r);
-  for (let i = out.length - 1; i >= 0 && out[i].y > -0.15 * F; i--) out[i].top = Math.max(out[i].top, h0);
-  for (let k = 1; k <= 7; k++) out.push({ y: last.y + k * 0.3, w: last.w * (1 - 0.03 * k), top: h0 * (1 - smooth(0, 1, k / 7)) });
+  // past the cord's end the ridge runs on at the cord's own height, so that no hollow lies behind the end, and sinks away over 3 mm
+  const last = out[out.length - 1], h0 = Math.max(last.top, 0.8 * a.r);
+  for (let i = out.length - 1; i >= 0 && out[i].y > -0.3 * F; i--) out[i].top = Math.max(out[i].top, h0);
+  for (let k = 1; k <= 10; k++) out.push({ y: last.y + k * 0.3, w: last.w * (1 - 0.03 * k), top: h0 * (1 - smooth(0, 1, k / 10)) });
   return out;
 }
 // the height of the cord's ridge at (x, y): its round section, and a soft foot (the fillet) at each side
