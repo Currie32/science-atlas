@@ -84,7 +84,7 @@
       "title": "Inside a neuron opens in under 4 s on a phone (perf-17)",
       "plan": "plans/performance/perf-17-neuroncell-shaders.md",
       "summary": "Fewer shaders in its first frame, prepared while the file is on its way.",
-      "step": "building",
+      "step": "merged",
       "activity": "An explorer-step agent is building it in its own worktree.",
       "updated": "29 Dec 2026"
     }

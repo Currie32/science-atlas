@@ -20,6 +20,7 @@ import * as LB from '../../labels.js';
 import { DURATION } from '../../kit/cells/ca1Cargo.js';
 import { computePoints } from '../../kit/cells/ca1Inside.js';
 import { buildSource, sortedGrain, GRAIN_STEP } from './bake.js';
+import { standIns } from './runtime.js';
 
 await loadLevelsForNode();
 const inflate = bytes => new Uint8Array(inflateRawSync(bytes));
@@ -186,16 +187,22 @@ describe('inside a neuron: the built scene is the generator\'s', () => {
     let moved = 0;
     for (let i = 0; i < want.length; i++) {
       const a = got[i], b = want[i], tag = `mesh ${i}`;
-      const look = o => {
+      // white copy colours and white vertex colours, and a clipping plane that cuts nothing, change no pixel: the runtime adds them so that
+      // fewer shaders are compiled (step perf-17). Where the generator has none, they count as none here.
+      const look = (o, ref) => {
         const g = o.geometry, m = o.material;
+        const white = a => !!a && Array.from(a.array).every(x => x === 255) && a.normalized;
+        const copyColor = !!o.instanceColor && !(ref && !ref.instanceColor && white(o.instanceColor));
+        const vertexColors = !!m.vertexColors && !(ref && !ref.material.vertexColors && white(g.attributes.color));
+        const planes = (m.clippingPlanes || []).filter(q => !(ref && q.constant >= 1e8));
         return {
           kind: o.isInstancedMesh ? 'instanced' : o.isPoints ? 'points' : 'mesh', vertices: g.attributes.position.count, triangles: g.index ? g.index.count / 3 : g.attributes.position.count / 3,
-          ...(o.isInstancedMesh ? { count: o.count, capacity: o.instanceMatrix.count, color: !!o.instanceColor } : {}),
-          material: [m.type, m.color.getHexString(), m.opacity, !!m.transparent, m.side, m.roughness, m.depthWrite, !!m.vertexColors, (m.clippingPlanes || []).length, m.customProgramCacheKey()],
+          ...(o.isInstancedMesh ? { count: o.count, capacity: o.instanceMatrix.count, color: copyColor } : {}),
+          material: [m.type, m.color.getHexString(), m.opacity, !!m.transparent, m.side, m.roughness, m.depthWrite, vertexColors, planes.length, m.customProgramCacheKey()],
           renderOrder: o.renderOrder, visible: o.visible, position: o.position.toArray().map(x => Math.round(x * 1e6) / 1e6), frustumCulled: o.frustumCulled,
         };
       };
-      expect(look(a), tag).toEqual(look(b));
+      expect(look(a, b), tag).toEqual(look(b));
       if (b.isInstancedMesh && b.count) {
         const { worst, allow } = worstMove(a, b);
         expect(worst, tag).toBeLessThanOrEqual(allow);
@@ -222,6 +229,21 @@ describe('inside a neuron: the built scene is the generator\'s', () => {
       if (p.anchorPenalty) for (const v of [[0, 0, 0], [-7, -3, 0], [3.5, 5, -1], [-12, 8, -2]]) { const at = new THREE.Vector3(...v); expect(q.anchorPenalty(at), p.id).toBeCloseTo(p.anchorPenalty(at), 9); }
     }
   }, 120000);
+
+  it('standIns() has a mesh of every kind of shader the built scene draws as it opens, so none is left to compile at the first frame', () => {
+    // what three.js compiles apart for these materials (WebGLPrograms getParameters): the material and how the mesh is drawn
+    const kind = o => {
+      const m = o.material, g = o.geometry;
+      return JSON.stringify([m.type, m.side, !!m.transparent, m.forceSinglePass, !!m.vertexColors, (m.clippingPlanes || []).length, m.blending, !!m.map, m.sizeAttenuation, m.customProgramCacheKey(),
+        !!o.isInstancedMesh, !!o.instanceColor, !!o.isPoints, !!g.attributes.normal, !!g.attributes.position]);
+    };
+    const made = new Set(objectsOf({ root: standIns(), parts: [] }).map(kind));
+    // as it opens: what is visible in a freshly built scene (the faint nucleus and the spines' far view are not)
+    const fresh = registry.get('neuronCell').build(), shown = o => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
+    const drawn = objectsOf(fresh).filter(shown);
+    expect(drawn.length).toBeGreaterThan(40);
+    expect(drawn.filter(o => !made.has(kind(o))).map(o => `${o.name}: ${kind(o)}`)).toEqual([]);
+  });
 
   it('the cargo rides the same way at five times of the loop, and comes back exactly after one loop', () => {
     const cargo = b => b.parts.find(p => p.id === 'cargo').objects;

@@ -12,7 +12,6 @@
 //   engine/tour.js         explore mode (the default), the ambient clock, and tours (the guided steps)
 //   engine/util.js         V3 and arr
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import * as registry from './registry.js';
 import './places/index.js';
 import { Timeline, stateAt } from './timeline.js';
@@ -26,43 +25,25 @@ import { createOverlay } from './engine/overlay.js';
 import { createTour, hasMotion, ambientT, windowOf, AMBIENT_FPS } from './engine/tour.js';
 import { V3, arr } from './engine/util.js';
 import { detail } from './engine/detail.js';
+import { sharedRenderer, takeTextures, prewarm } from './engine/stage.js';
+import { setShaderWarmer } from './levels/loader.js';
 
 // The place the site opens on with no #place in the address, or an unknown one (owner, 24 December 2026: "Open in the body").
 // It is a package: the page loads it before it starts the engine (pages/BodyExplorer.jsx).
 export const START_PLACE = 'body';
 
 installFastRaycast();
+setShaderWarmer(prewarm);   // a level opened by a link has its shaders compiled while its file is on its way (engine/stage.js)
 
 const HOVER = new THREE.Color(0xffc690), SELECT = new THREE.Color(0xffffff), STEP = new THREE.Color(0xfff0b8);
 
 export function createEngine(container, opts = {}) {
   // ---------- renderer, camera, controls ----------
-  // Browsers cap live WebGL contexts (about 16), and some GPUs refuse 'high-performance' or antialiasing,
-  // so fall back to plainer settings before giving up.
-  // One renderer (one WebGL context) is kept for the whole page session and reused by every engine:
-  // React remounts and hot reloads would otherwise create a new context each time and hit that cap.
-  let renderer = window.__bxRenderer;
-  if (!renderer || renderer.getContext().isContextLost()) {
-    renderer = null;
-    for (const o of [{ antialias: true, powerPreference: 'high-performance' }, { antialias: true }, { antialias: false, powerPreference: 'low-power' }]) {
-      try { renderer = new THREE.WebGLRenderer(o); break; } catch (e) { if (o.powerPreference === 'low-power') throw e; }
-    }
-    window.__bxRenderer = renderer;
-    // If the GPU resets (driver hiccup, another heavy tab, sleep), ask the browser to give the context
-    // back instead of dropping it, and redraw when it returns. Without preventDefault the context is gone.
-    renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); window.__bxLost = true; }, false);
-    // Release the context the moment the page goes away (reload, navigation, dev-server refresh). Old pages'
-    // contexts otherwise linger until garbage collection, and rapid reloads pile up past the browser's cap.
-    window.addEventListener('pagehide', () => { try { renderer.forceContextLoss(); } catch { /* already gone */ } window.__bxRenderer = null; }, { once: true });
-    renderer.domElement.addEventListener('webglcontextrestored', () => { window.__bxLost = false; window.__explorer?.resize?.(); }, false);
-  }
+  const renderer = sharedRenderer();
   // auto quality: the render resolution drops when frames are slow and climbs back when there is headroom
   const PR_MAX = Math.min(window.devicePixelRatio || 1, 2), PR_MIN = Math.min(0.75, PR_MAX);
   let pr = PR_MAX;
   renderer.setPixelRatio(pr);
-  renderer.localClippingEnabled = true;
-  renderer.toneMapping = THREE.NoToneMapping;
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
   const canvas = renderer.domElement;
   canvas.style.cssText = 'display:block;width:100%;height:100%;touch-action:none;outline:none;';
   canvas.tabIndex = 0;
@@ -102,22 +83,7 @@ export function createEngine(container, opts = {}) {
   createOverlay(c);
   const { overlay, tip } = c;
 
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  const bgTex = (() => {
-    const cv = document.createElement('canvas'); cv.width = 4; cv.height = 256;
-    const g = cv.getContext('2d'), grd = g.createLinearGradient(0, 0, 0, 256);
-    grd.addColorStop(0, '#f4f1ec'); grd.addColorStop(1, '#d8d2c8');
-    g.fillStyle = grd; g.fillRect(0, 0, 4, 256);
-    const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
-  })();
-  const glowTex = (() => {
-    const cv = document.createElement('canvas'); cv.width = cv.height = 128;
-    const g = cv.getContext('2d'), grd = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-    grd.addColorStop(0, 'rgba(255,214,150,1)'); grd.addColorStop(0.18, 'rgba(255,170,90,0.85)'); grd.addColorStop(0.5, 'rgba(240,130,60,0.28)'); grd.addColorStop(1, 'rgba(240,130,60,0)');
-    g.fillStyle = grd; g.fillRect(0, 0, 128, 128);
-    const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
-  })();
+  const { bgTex, envTex, glowTex } = takeTextures(renderer);   // the ones made ahead of the engine, if any (engine/stage.js)
   Object.assign(c, { bgTex, envTex, glowTex });
   createInstances(c);
   createTransitions(c);
@@ -545,7 +511,7 @@ export function createEngine(container, opts = {}) {
       ro.disconnect(); io.disconnect(); controls.dispose();
       for (const inst of [...c.cache.values()]) c.disposeInstance(inst);
       c.disposeTransitions();
-      bgTex.dispose(); glowTex.dispose(); envTex.dispose(); pmrem.dispose();
+      bgTex.dispose(); glowTex.dispose(); envTex.dispose();
       renderer.setRenderTarget(null); renderer.renderLists.dispose();   // keep the context itself for the next engine
       canvas.remove(); overlay.remove();
     },

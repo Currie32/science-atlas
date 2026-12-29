@@ -19,6 +19,9 @@ const timings = {};          // id -> { fetch, decode, build } in ms (dev checks
 let source = null;           // Node: { manifest(id) -> text, data(id) -> Uint8Array, inflate, decoder, webp } instead of fetch + worker
 
 export const setLevelSource = s => { source = s; };
+// (place, runtime) -> void, called once per load while the level's file is still on its way: engine/stage.js compiles the shaders then
+let shaderWarmer = null;
+export const setShaderWarmer = fn => { shaderWarmer = fn; };
 export const isReady = id => { const p = registry.get(id); return !!p && typeof p.build === 'function'; };
 export const isLoaded = id => packages.has(id);
 
@@ -184,7 +187,10 @@ async function load(place) {
   if (!loadRuntime) throw new Error(`level ${id} has no runtime module (levels/${id}/runtime.js)`);
   const t1 = performance.now();
   const meshes = typeof Worker === 'undefined' || treeFailed ? new Map() : treeMeshes(manifest);
-  const [{ buffers, copies }, runtime] = await Promise.all([decode(id, entry, manifest, ahead, treeBuffers(meshes)), loadRuntime()]);   // the runtime chunk downloads while the data decodes
+  const runtimeAsked = loadRuntime();   // the runtime chunk downloads while the data decodes
+  // (a timer: the file's bytes, if they are here already, are handed to the worker first)
+  if (shaderWarmer) runtimeAsked.then(r => setTimeout(() => { if (!packages.has(id)) shaderWarmer(place, r); }, 0), () => {});
+  const [{ buffers, copies }, runtime] = await Promise.all([decode(id, entry, manifest, ahead, treeBuffers(meshes)), runtimeAsked]);
   t.decode = performance.now() - t1;
   const pkg = makePackage(manifest, buffers, askTrees(meshes, buffers, copies));
   packages.set(id, pkg);
