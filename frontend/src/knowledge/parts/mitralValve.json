@@ -1,0 +1,97 @@
+{
+ "place": "mitralValve",
+ "note": "The parts of the mitral valve place (step mv-1): names, texts, sources and standard ids. The level package (levels/mitralValve/bake.js) lists which 3D objects each part is; the bake joins the two. Standard ids were looked up in the EBI Ontology Lookup Service (UBERON) by exact label on 29 December 2026 (record: checks/research/ols-mitralValve.json); UBERON has no exact term for the ring (mitral annulus), so it has none, and only one term, papillary muscle of left ventricle, for the two muscles. Parts stay draft until a person has checked each claim against its sources.",
+ "parts": [
+  {
+   "id": "ring",
+   "name": "Ring of the valve",
+   "text": "The ring (annulus) where the two leaflets hang. It is not flat: it is a saddle shape, high at the front and at the back and low at the two sides where the leaflets meet. In living men (ultrasound of 378 healthy men) it is about 34 mm from front to back and 38 mm from side to side, about 122 mm round, and about 9 mm from its lowest to its highest point. The flat side faces the aorta. Drawn 32 by 38 mm, about 119 mm round. The thin rim of cut tissue round it (atrium, and behind it some of the ventricle's wall) stands in for the heart, which is not drawn yet. The valve is shown still and without the heart round it.",
+   "sources": [
+    "henry-2022"
+   ],
+   "xrefs": [],
+   "status": "draft"
+  },
+  {
+   "id": "anterior-leaflet",
+   "name": "Anterior leaflet",
+   "text": "The tall, rounded front leaflet (flap), about 27 mm from the ring to its edge in living men, with an area of about 7 cm² up to where the two leaflets meet. It is thin and lets some light through in the middle (the clear zone), and thicker and bumpy near the edge (the rough zone), where cords are attached; about 1.6 mm thick on average in adults of 20 to 59. Drawn 28.5 mm long. The leaflet is shown about a third open.",
+   "sources": [
+    "henry-2022",
+    "sahasakul-1988",
+    "ranganathan-1970"
+   ],
+   "xrefs": [
+    [
+     "UBERON:0014854",
+     "anterior leaflet of mitral valve"
+    ]
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "posterior-leaflet",
+   "name": "Posterior leaflet",
+   "text": "The shorter back leaflet, about 16 mm long at its middle in living men and about 6 cm² in area. It goes round about two thirds of the ring and is cut by two clefts into three scallops, the middle one the largest. About 1.1 mm thick on average in adults of 20 to 59. Drawn 18 mm long at the middle; how deep the clefts go and the shape of the edge are our estimate.",
+   "sources": [
+    "henry-2022",
+    "ranganathan-1970",
+    "sahasakul-1988"
+   ],
+   "xrefs": [
+    [
+     "UBERON:0014855",
+     "posterior leaflet of mitral valve"
+    ]
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "cords",
+   "name": "Tendinous cords (chordae tendineae)",
+   "text": "Cords of tough connective tissue that tie the leaflets to the muscles, so that the leaflets do not swing back into the atrium when the ventricle squeezes. Each muscle serves its half of both leaflets. Most cords split two or three times before they reach a leaflet (rough zone cords); two thick ones (strut cords) go to the underside of the front leaflet; fan-shaped cords go to the two places where the leaflets meet; short cords from the wall go to the base of the back leaflet. In 31 hearts there were about 12 main cords from one muscle and 10 from the other; their lengths were about 13 to 19 mm, and they are about 0.6 mm thick at the edge and 1.3 mm for the strut cords. The slack and branching pattern drawn are our own.",
+   "sources": [
+    "lam-1970",
+    "barry-2023",
+    "zuo-2016"
+   ],
+   "xrefs": [
+    [
+     "UBERON:0014851",
+     "chorda tendinea of left ventricle"
+    ]
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "papillary-anterolateral",
+   "name": "Anterolateral papillary muscle",
+   "text": "One of the two blunt muscles that grow from the wall of the left ventricle and hold the cords; it lies under the front and side place where the leaflets meet. It is about 31 mm long (31 fixed hearts), with about two heads whose tips are some 22 mm below the ring. It tightens as the ventricle squeezes, which the still picture does not show. It ends here in a rough patch of wall: the wall itself is not drawn yet.",
+   "sources": [
+    "barry-2023"
+   ],
+   "xrefs": [
+    [
+     "UBERON:0004524",
+     "papillary muscle of left ventricle"
+    ]
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "papillary-posteromedial",
+   "name": "Posteromedial papillary muscle",
+   "text": "The other papillary muscle, under the back and middle place where the leaflets meet. It is about 30 mm long (31 fixed hearts), with its head tips some 21 mm below the ring. It ends here in a rough patch of wall: the wall itself is not drawn yet.",
+   "sources": [
+    "barry-2023"
+   ],
+   "xrefs": [
+    [
+     "UBERON:0004524",
+     "papillary muscle of left ventricle"
+    ]
+   ],
+   "status": "draft"
+  }
+ ]
+}

@@ -1,0 +1,68 @@
+// "The mitral valve" in the browser: builds the three.js objects from the decoded package (levels/mitralValve/bake.js made the buffers).
+// build(ctx, pkg, place) has the same shape as every place's build(): it returns { root, parts, update, info }. Nothing here makes geometry:
+// it must not import kit/heart/ (the bundle check in the build looks for the generators). Moist, matte surfaces: a soft clearcoat (never a
+// glassy one), and a fine grain and relief in the shading (value noise of the surface's own position, so it stays put as the camera moves),
+// drawn out along the muscles' fibres. These are our own drawing choices; no source gives the look.
+import * as THREE from 'three';
+
+const NOISE = `float vh(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float vn(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(vh(i), vh(i + vec3(1,0,0)), f.x), mix(vh(i + vec3(0,1,0)), vh(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(vh(i + vec3(0,0,1)), vh(i + vec3(1,0,1)), f.x), mix(vh(i + vec3(0,1,1)), vh(i + vec3(1,1,1)), f.x), f.y), f.z); }`;
+
+// relief: heights in mm; scale: the grains per mm along each axis; colour: the swing of the colour
+function textured(m, { scale, relief, colour, key }) {
+  m.onBeforeCompile = sh => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vMv;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvMv = position;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+varying vec3 vMv;
+${NOISE}
+float surfaceHeight(vec3 p) { vec3 q = p * vec3(${scale.map(v => v.toFixed(3)).join(',')}); return vn(q) + 0.45 * vn(q * 2.6 + 7.0) + 0.2 * vn(q * 6.3 + 3.0); }`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+diffuseColor.rgb *= 1.0 + ${colour.toFixed(3)} * (surfaceHeight(vMv) - 0.82);`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+{ // the relief as a height on the surface, turned into a normal (screen derivatives)
+  float h = surfaceHeight(vMv) * ${relief.toFixed(4)};
+  vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), r1 = cross(sy, normal), r2 = cross(normal, sx);
+  float det = dot(sx, r1);
+  vec3 g = sign(det) * (dFdx(h) * r1 + dFdy(h) * r2);
+  normal = normalize(abs(det) * normal - g);
+}`);
+  };
+  m.customProgramCacheKey = () => 'mitral-' + key;
+  return m;
+}
+
+const moist = (o) => new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: o.r, metalness: 0, clearcoat: o.cc, clearcoatRoughness: o.ccr, sheen: o.sheen ?? 0, sheenColor: new THREE.Color(0xffd9c8), sheenRoughness: 0.5 });
+
+export function build(ctx, pkg) {
+  const root = new THREE.Group();
+  const byName = new Map();
+  const mats = {
+    leaflet: textured(moist({ r: 0.52, cc: 0.35, ccr: 0.36 }), { scale: [1.3, 1.1, 1.3], relief: 0.1, colour: 0.05, key: 'leaflet' }),
+    cord: textured(moist({ r: 0.34, cc: 0.7, ccr: 0.22 }), { scale: [5, 1.4, 5], relief: 0.05, colour: 0.08, key: 'cord' }),
+    muscle: textured(moist({ r: 0.56, cc: 0.3, ccr: 0.45 }), { scale: [1.0, 0.28, 1.0], relief: 0.3, colour: 0.1, key: 'muscle' }),
+    fibrous: textured(moist({ r: 0.5, cc: 0.45, ccr: 0.35 }), { scale: [1.2, 1.2, 1.2], relief: 0.25, colour: 0.12, key: 'fibrous' }),
+    rim: textured(moist({ r: 0.55, cc: 0.45, ccr: 0.4 }), { scale: [0.9, 0.9, 0.9], relief: 0.35, colour: 0.1, key: 'rim' }),
+  };
+  mats.leaflet.side = THREE.FrontSide;
+  const add = (name, mat) => { const m = new THREE.Mesh(pkg.geometry(name), mat); m.name = name; byName.set(name, m); root.add(m); return m; };
+  add('ring', mats.fibrous); add('rim', mats.rim);
+  add('anterior', mats.leaflet); add('posterior', mats.leaflet.clone());
+  byName.get('posterior').material.onBeforeCompile = mats.leaflet.onBeforeCompile;
+  byName.get('posterior').material.customProgramCacheKey = mats.leaflet.customProgramCacheKey;
+  add('cords', mats.cord);
+  add('papillaryAL', mats.muscle); add('papillaryPM', mats.muscle.clone());
+  byName.get('papillaryPM').material.onBeforeCompile = mats.muscle.onBeforeCompile;
+  byName.get('papillaryPM').material.customProgramCacheKey = mats.muscle.customProgramCacheKey;
+
+  const parts = [];
+  for (const p of pkg.manifest.parts) {
+    const part = { id: p.id, name: p.name };
+    if (p.body) part.body = p.body;
+    part.sources = p.sources; part.text = p.text;
+    part.objects = p.objects.map(n => { const o = byName.get(n); if (!o) throw new Error(`level ${pkg.manifest.id}: part ${p.id} names an object ${n} that is not built`); return o; });
+    parts.push(part);
+  }
+  return { root, parts, update() {}, info: () => ({ open: pkg.manifest.extra.open }) };
+}
