@@ -172,6 +172,7 @@ function boundsBox(p) {
 // passes while listed here fails the test, so the list cannot go stale. Never loosen the 25% margin.
 const KNOWN_EXCEPTIONS = {
   body: 'x: -600..600 vs built -21.8..14.3; y: -512..688 vs 0.0..175.6; z: -600..600 vs -39.4..39.4',
+  mitralValve: 'x: -260..260 vs built -19.7..20.3; y: -284..236 vs -64.4..6.1; z: -260..260 vs -28.5..28.6 (the camera\'s reach round a detached, isolated valve)',
   brain: 'z: bounds 0.0..31.0, built -0.2..2.9',
   chromatin: 'z: bounds -156.0..860.0, built -155.0..4.2',
   dna: 'x: -240..240 vs built -77.5..74.1; y: -58..58 vs -28.5..28.8; z: -205..205 vs -22.4..22.1',

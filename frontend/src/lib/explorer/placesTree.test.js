@@ -56,7 +56,7 @@ describe('placesTree', () => {
     const ids = flat(t).map(n => n.id);
     expect([...ids].sort()).toEqual(registry.all().map(p => p.id).sort());
     expect(new Set(ids).size).toBe(ids.length);
-    expect(t.map(n => n.id)).toEqual(['body']);   // one root since step 6c2: body > brain > ..., the chain nucleus > chromatin > nucleosome > DNA hangs on the tree; nothing is detached
+    expect(t.map(n => n.id)).toEqual(['body', 'mitralValve']);   // the tree's root is the body (step 6c2: body > brain > ..., the chain nucleus > chromatin > nucleosome > DNA hangs on the tree); only the mitral valve (step mv-1) is detached, listed beside it
     checkLayout(layoutPlacesGraph(t), ids);
   });
 });

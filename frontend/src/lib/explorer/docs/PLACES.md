@@ -27,5 +27,6 @@ A place with no parent that is not the root is `detached` (a temporary state, se
 | 15 | 8 | `nucleosome` | The nucleosome | `chromatin` | 1 Å (0.1 nm) | yes | none | 4 |
 | 16 | 9 | `dna` | DNA | `nucleosome` | 1 Å (0.1 nm) | yes | none | 4 |
 | 17 | 6 | `transport` | Transport on a microtubule | `neuronCell` | 10 nm | yes | Healthy / Alzheimer's / side by side | 4 |
+| 18 | 0 | `mitralValve` | The mitral valve | (detached) | 1 mm | yes | none | 0 |
 
-17 places.
+18 places.

@@ -83,7 +83,7 @@ export function wallDepth(u) {
 
 // Measures of the built ring (the tests compare these with the table above).
 export function ringMeasures() {
-  const pts = R.pts, at = (f, sel) => pts.reduce((b, p) => (f(p) > f(b) ? p : b), pts[0]);
+  const pts = R.pts, at = f => pts.reduce((b, p) => (f(p) > f(b) ? p : b), pts[0]);
   const front = at(p => -p[0]), back = at(p => p[0]), side = at(p => p[2]), other = at(p => -p[2]);
   const ys = pts.map(p => p[1]);
   const height = Math.max(...ys) - Math.min(...ys);

@@ -174,13 +174,11 @@ export function leafletMeasures() {
     for (let i = 0; i < NU; i++) {
       const u0 = i / NU, u1 = (i + 1) / NU, um = (u0 + u1) / 2;
       if (sel !== (isAnterior(um))) continue;
-      const vc = profile(um).vClose;
       for (let j = 0; j < NV; j++) {
         const q = [leafletPoint(u0, (j / NV) * profile(u0).vClose, 0), leafletPoint(u1, (j / NV) * profile(u1).vClose, 0), leafletPoint(u1, ((j + 1) / NV) * profile(u1).vClose, 0), leafletPoint(u0, ((j + 1) / NV) * profile(u0).vClose, 0)];
         const tri = (a, b, c) => { const x = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], y = [c[0] - a[0], c[1] - a[1], c[2] - a[2]]; return 0.5 * Math.hypot(x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]); };
         A += tri(q[0], q[1], q[2]) + tri(q[0], q[2], q[3]);
       }
-      void vc;
     }
     return A / 100;   // cm2
   };

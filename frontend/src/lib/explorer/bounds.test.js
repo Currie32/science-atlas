@@ -44,8 +44,8 @@ function defaultRadiusOf(p, aspect = ASPECT) {
 }
 
 describe('place nav.bounds', () => {
-  it('covers all 17 registered places', () => {
-    expect(registry.all().length).toBe(17);
+  it('covers all 18 registered places', () => {
+    expect(registry.all().length).toBe(18);
   });
 
   for (const p of registry.all()) {

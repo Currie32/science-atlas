@@ -22,7 +22,7 @@ import { holdHeavyLock } from './heavy.mjs';
 import { checksDir } from './checks-dir.mjs';
 import { PROFILES, BLOCK_MS, INJECT, NO_DRAW, quietFrom, sleep, launch, setupPage, settle } from './perf-lib.mjs';
 
-export const LEVELS = ['body', 'brain', 'hippocampus', 'neurons', 'neuron', 'dendrite', 'synapse', 'actionPotential', 'membrane', 'ampa', 'neuronCell', 'mitochondrion', 'nucleus', 'chromatin', 'nucleosome', 'dna', 'transport'];
+export const LEVELS = ['body', 'brain', 'hippocampus', 'neurons', 'neuron', 'dendrite', 'synapse', 'actionPotential', 'membrane', 'ampa', 'neuronCell', 'mitochondrion', 'nucleus', 'chromatin', 'nucleosome', 'dna', 'transport', 'mitralValve'];
 // the levels other branches are making ready files of while this is measured (perf-7: membrane, ampa; perf-8: neuronCell)
 export const BEING_CHANGED = ['membrane', 'ampa', 'neuronCell'];
 // the walk: down the zoom chain and back up, each move to a parent or a child (the test checks this against the places)
