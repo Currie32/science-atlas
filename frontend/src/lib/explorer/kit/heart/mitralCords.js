@@ -131,11 +131,12 @@ export function buildCords(open = 0) {
   const arrive = (from, u, v, rng, o) => {
     const frame = faceFrame(u, v, open, [leafletPoint(u, v, open)]);
     const F = o.foot, r = o.r;
-    const lay = (y, lift) => frame.at(0, y, lift);
+    // the cord comes from the free edge and runs on toward the ring; a basal cord comes from the wall behind the ring and runs the other way
+    const way = o.kind === 'basal' ? -1 : 1, lay = (y, lift) => frame.at(0, way * y, lift);
     // the foot: flatter and wider all the way, its height falling until it is level with the face
-    const FOOT = [[-1, 1.15, 1.0, 1.5], [-0.62, 0.8, 0.95, 2.4], [-0.28, 0.5, 0.82, 3.8], [0.15, 0.22, 0.58, 6.0], [0.65, -0.12, 0.2, 8]];
+    const FOOT = [[-1, 0.8, 1.0, 1.5], [-0.62, 0.45, 0.95, 2.0], [-0.28, 0.18, 0.82, 3.0], [0.15, -0.08, 0.66, 4.8], [0.65, -0.38, 0.45, 8]];
     const at = FOOT.map(([y, lift]) => lay(y * F, lift * r)), A = at[0];
-    const tin = unit(sub(lay(-F + 0.35, r * 1.15).p, A.p)), n = A.n;
+    const tin = unit(sub(lay(-F + 0.35, r * 0.8).p, A.p)), n = A.n;
     const d = sub(A.p, from), lead = o.along ? unit(add(scl(unit(o.along), 0.75), scl(unit(d), 0.6))) : unit(d);
     const c1 = add(add(from, scl(lead, len(d) * 0.34)), [rng.range(-0.5, 0.5), rng.range(-0.3, 0.4), rng.range(-0.5, 0.5)]);
     const side = [rng.range(-0.3, 0.3), 0, rng.range(-0.3, 0.3)], amp = o.sag * rng.range(0.6, 1.1);

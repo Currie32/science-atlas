@@ -30,3 +30,14 @@ The eight views of mv-1 again beside the old ones, plus three new close ones: a 
 
 ## Rules
 The brief rules. Do not bring `main` into the branch.
+
+## Built (29 December 2026)
+- **Cords** are swept flattened tubes (`kit/heart/mitralSweep.js`): they swell and thin, carry faint ribs and lengthwise streaks, turn slowly, and grow out of a low pale cap that is part of the muscle's own distance field. At the leaflet the foot flattens, widens and sinks under the face, taking the leaflet's colour.
+- **Arrivals** (`mitralArrivals.js`): fine strands and a thin web lying on the ventricular face, their normals from the surface's own function. Basal cords run the other way (from the ring side toward the edge). None where a cord comes in at a commissure: the leaflet turns a tight corner there and strands stuck out of it. Not the signed distance field of "How": a field over the whole leaflet would not follow `open` cheaply.
+- **Pleats**: the small unevenness of the free edge no longer bends the whole column of the leaflet (`smoothLength`); the bumps are low and gather where cords arrive.
+- **Commissures**: the middle surface is rounded over about 3 mm of ring, where the two faces passed through each other.
+- **Slivers**: the engine's bluish back light on pale surfaces at grazing angles. The level's materials keep the light's brightness but take the surface's own hue; a soft fill from beside the eye shows the undersides' relief. Only this level changed.
+- **Muscles**: two blunt rounded heads each with one low swelling, smooth at the tips, no knobs.
+- **Numbers**: 218,202 triangles, 982 KB, 9 draw calls; marginal (with commissural) 0.55, basal 0.82, strut 1.13 mm. The limits in `level-limits.json` and `packages.test.js` moved to 225,000 triangles and 1,000 KB.
+- **New tests** (`levels/mitralValve/cordChecks.js`): mv-1's cords fail them (1 starts in nothing, 8 hang on no muscle or wall).
+- **Still not right**: within about 10 mm the strut cords' fans read as flat overlapping ribbons, not as one tendon splaying; the feet of the basal cords look a little like claws; the commissure from below is a rolled, lumpy column.

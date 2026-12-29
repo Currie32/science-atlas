@@ -18,8 +18,10 @@ const OWN_HUE = `{ float nv = saturate(dot(normal, normalize(vViewPosition)));
   float l = dot(outgoingLight, lw);
   vec3 own = diffuseColor.rgb * (l / max(dot(diffuseColor.rgb, lw), 0.02));
   outgoingLight = mix(outgoingLight, own, 0.55 + 0.4 * gz);
-  // a soft fill from where the eye is, so that the faces turned away from the lights (the leaflets' undersides) still show their shape
-  outgoingLight += diffuseColor.rgb * 0.13 * nv;
+  // a soft fill from above and to one side of the eye, so that the faces turned away from the lights (the leaflets' undersides) still show
+  // their ridges and bumps
+  float fill = saturate(dot(normal, normalize(normalize(vViewPosition) + vec3(-0.75, 0.6, 0.0))));
+  outgoingLight = outgoingLight * 0.93 + diffuseColor.rgb * (0.02 + 0.24 * fill * fill * fill);
 }`;
 
 // relief: heights in mm; scale: the grains per mm along each axis; colour: the swing of the colour

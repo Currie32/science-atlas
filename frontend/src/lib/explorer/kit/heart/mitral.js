@@ -115,7 +115,7 @@ export function paintedMuscle(which, open, cell, caps) {
     c = mixc(c, C.sheen, 0.7 * clamp(r * 0.5 - 0.15) + 0.3 * clamp(noise.fbm(x * 0.16, y * 0.1, z * 0.16, 3) * 2));
     // white only on the tendon caps where the cords leave, running a very little way down as streaks
     const streak = noise(x * 1.1, y * 0.2, z * 1.1);
-    c = mixc(c, C.tip, clamp((0.75 + 0.8 * streak - capSd(model, [x, y, z])) / 1.1));
+    c = mixc(c, C.tip, clamp((0.4 + 0.7 * streak - capSd(model, [x, y, z])) / 1.0) * 0.95);
     // the fibres of the muscle, running along it
     c = mulc(c, 1 + 0.08 * noise(x * 0.9, y * 0.13, z * 0.9) + 0.07 * noise.fbm(x * 0.3, y * 0.3, z * 0.3, 3));
     // the plate of wall: pale lining on its inner face, the muscle's layers on its cut edge
