@@ -70,6 +70,13 @@
       "plan": null
     },
     {
+      "id": "hippo-real",
+      "area": "realism",
+      "title": "A more realistic hippocampus",
+      "summary": "Owner 28 Dec: priority 2, after the mitral valve. Known faults: the cell-body layer of CA1 is drawn 0.29 mm thick where human studies measured about 1.1 mm, with the cells more loosely spread; the cut face is a painted picture and its cells are flat discs up close. Start with a review of the whole level against real sections. Plan to write; the layer numbers are in PLAN-ca1-tissue.md (step ca1-1), still on the branch claude/exciting-lamport-dlabc7.",
+      "plan": null
+    },
+    {
       "id": "mobile-levels",
       "area": "platform",
       "title": "Every level works on a phone",
