@@ -21,6 +21,6 @@
     "nucleosome": { "triangles": 3257000, "calls": 20, "open": 4000, "block": 500 },
     "dna": { "triangles": 299000, "calls": 19, "open": 4000, "block": 500 },
     "transport": { "triangles": 707000, "calls": 20, "open": 4000, "block": 500 },
-    "mitralValve": { "triangles": 225000, "calls": 10, "open": 4000, "block": 500 }
+    "mitralValve": { "triangles": 255000, "calls": 10, "open": 4000, "block": 500 }
   }
 }

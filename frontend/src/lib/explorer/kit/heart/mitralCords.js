@@ -137,7 +137,7 @@ export function buildCords(open = 0) {
     const way = o.kind === 'basal' ? -1 : 1, lay = (y, lift) => frame.at(0, way * y, lift);
     // the foot: the cord comes down onto the face and goes into the ridge it raises there (mitralRelief.js), its own height falling until it
     // is inside it
-    const FOOT = [[-1, 1.5, 1.0, 1.2], [-0.7, 0.8, 1.0, 1.5], [-0.45, 0.28, 1.0, 2.2], [-0.2, -0.02, 0.9, 3.0], [0.1, -0.42, 0.65, 3.4]];
+    const FOOT = [[-1, 1.2, 1.0, 1.2], [-0.7, 0.7, 1.0, 1.5], [-0.45, 0.28, 1.0, 2.2], [-0.2, -0.02, 0.9, 3.0], [0.1, -0.42, 0.65, 3.4]];
     const at = FOOT.map(([y, lift]) => lay(y * F, lift * r)), A = at[0];
     const tin = unit(sub(lay(-F + 0.35, r * 1.3).p, A.p)), n = A.n;
     const d = sub(A.p, from), lead = o.along ? unit(add(scl(unit(o.along), 0.75), scl(unit(d), 0.6))) : unit(d);
@@ -148,7 +148,7 @@ export function buildCords(open = 0) {
       const a = o.approach * k;
       const c2 = add(add(A.p, add(scl(tin, -a), scl(n, a * 0.25))), side);
       let pts = curve([from, c1, c2, A.p], 14);
-      pts = bow(wave(pts, createRng(`mitral-wave-${u.toFixed(4)}`), o.kind === 'commissural' ? 0.55 : 0.14), unit([n[0], -0.7, n[2]]), (o.kind === 'commissural' ? Math.max(0.7, amp) : amp) * b);
+      pts = bow(wave(pts, createRng(`mitral-wave-${u.toFixed(4)}`), o.kind === 'commissural' ? 0.2 : 0.14), unit([n[0], -0.7, n[2]]), amp * b);
       const count = hit.count(pts, 0.5);
       if (count < worst) { best = pts; worst = count; }
       if (!count) break;
@@ -177,7 +177,7 @@ export function buildCords(open = 0) {
       // how long the cord is: from the head to the edge of the closed valve, when it is pulled straight (heads at closed)
       const Hc = muscleModel(which, 0).heads[c.head], taut = len(sub(closedTip, Hc));
       const now = len(sub(tip.origin, O.at)), slack = Math.max(0, taut - now);
-      const sag = Math.min(1.7, Math.sqrt(0.375 * now * slack)) * (c.kind === 'commissural' ? 0.8 : 1);
+      const sag = Math.min(1.7, Math.sqrt(0.375 * now * slack)) * (c.kind === 'commissural' ? 0.5 : 1);
       const size = rng.range(0.72, 1.3);
       const thick = c.kind === 'strut' ? 0.66 * rng.range(0.93, 1.1) : (c.kind === 'commissural' ? 0.36 : 0.35) * size;
       // the cap: a low pale mound on the head (part of the muscle's surface), and the cord's own wide collar rising out of it
@@ -218,7 +218,7 @@ export function buildCords(open = 0) {
         const u = c.u + du, split = c.kind === 'rough' && bi < 2 && rng.chance(0.6);
         const F = c.kind === 'strut' ? 3.4 : rng.range(1.9, 2.7);
         const before = arrivals.length;
-        const path = arrive(fk, u, v, rng, { r, sag: sag * (c.kind === 'strut' ? 0.2 : c.kind === 'commissural' ? 0.6 : 0.5), approach: c.kind === 'strut' ? 1.6 : c.kind === 'commissural' ? 1.4 : 2.0, along: sub(fk, trunk[trunk.length - 2]), foot: F, kind: c.kind, muscle: which });
+        const path = arrive(fk, u, v, rng, { r, sag: sag * (c.kind === 'strut' ? 0.2 : c.kind === 'commissural' ? 0.6 : 0.5), approach: c.kind === 'strut' ? 1.6 : c.kind === 'commissural' ? 0.6 : 2.0, along: sub(fk, trunk[trunk.length - 2]), foot: F, kind: c.kind, muscle: which });
         let main = path;
         if (split) {
           const cut = 6 + Math.floor(rng.next() * 3), stem = path.pts.slice(0, cut + 1);
@@ -238,8 +238,8 @@ export function buildCords(open = 0) {
         }
         paths.push({ path, r });
         if (bi === 0) {
-          // as far as the insertion itself (between the foot's third and fourth points)
-          marginal = [...path.pts.slice(0, path.free + 3), mix(path.pts[path.free + 2], path.pts[path.free + 3], 0.65)]; first = join(stemTube, main); tubes.push({ ...first, muscle: which, kind: c.kind }); } else tubes.push({ ...main, muscle: which, kind: c.kind });
+          // as far as the insertion itself (between the foot's fourth and fifth points)
+          marginal = [...path.pts.slice(0, path.free + 4), mix(path.pts[path.free + 3], path.pts[path.free + 4], 0.67)]; first = join(stemTube, main); tubes.push({ ...first, muscle: which, kind: c.kind }); } else tubes.push({ ...main, muscle: which, kind: c.kind });
       });
       // thin webs where the branches leave the trunk
       for (let bi = 1; bi < paths.length; bi++) web(paths[0].path.pts, paths[bi].path.pts, c.kind === 'commissural' ? 2.6 : rng.range(1.3, 2.3));
