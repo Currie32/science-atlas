@@ -168,6 +168,7 @@ function moist() {
 }
 
 // ---------- the cell bodies ----------
+const SPR_TEXELS = 64;   // the width in texels of one shape of the atlas
 // One quad per cell, with its picture out of a 2 x 2 atlas of four shapes, mirrored or not (eight looks). The picture's red channel is
 // how pale the spot is (1 the nucleus, 0 the nucleolus): the cell's colour runs from its pale tone to that tone times uDark (cytoplasm,
 // chromatin). uDark is shared by all kinds and follows the stain.
@@ -183,8 +184,10 @@ function cellMaterial(map, uDark) {
         vec2 at_ = vMapUv;
         if (v_ > 3.5) at_.x = 1.0 - at_.x;
         vec4 tex_ = texture2D(map, (at_ + vec2(mod(tile, 2.0), floor(tile / 2.0))) * 0.5);
-        diffuseColor.rgb *= mix(uDark, vec3(1.0), tex_.r);
-        diffuseColor.a *= tex_.a;
+        // from far off a cell is a pixel or less: keep it a crisp dark dot, as a stained section shows, not a faint smear
+        float far_ = smoothstep(1.5, 8.0, length(fwidth(vMapUv)) * ${(SPR_TEXELS).toFixed(1)});
+        diffuseColor.rgb *= mix(uDark, vec3(1.0), tex_.r * (1.0 - 0.3 * far_));
+        diffuseColor.a *= mix(tex_.a, min(1.0, tex_.a * 1.7), far_);
       }`);
   };
   return mat;
@@ -202,12 +205,12 @@ export function unevenFibres(geo, { count, points, sides }) {
   for (let f = 0; f < count; f++) {
     const thick = 0.65 + 0.8 * ((f * 0.618) % 1), p1 = f * 2.399, p2 = f * 5.17;
     for (let i = 0; i < points; i++) {
-      const u = i / (points - 1), end = ramp(0, 0.07, u) * ramp(0, 0.13, 1 - u);
+      const u = i / (points - 1), end = ramp(0, 0.06, u) * ramp(0, 0.09, 1 - u);
       const bead = 1 + 0.34 * Math.sin(u * 61 + p1) * Math.sin(u * 23 + p2) + 0.18 * Math.sin(u * 137 + p2);
       for (let j = 0; j < ring; j++) {
         const v = (f * points + i) * ring + j;
         thickness[v] = thick * bead * (0.45 + 0.55 * end);
-        col.set([1, 1, 1, 0.12 + 0.88 * end], v * 4);
+        col.set([1, 1, 1, 0.17 + 0.83 * end], v * 4);
       }
     }
   }
