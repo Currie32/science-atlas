@@ -223,10 +223,10 @@ function outward(g) {
 }
 
 // ---------- the cords ----------
-// The ventricular face round an end: a grid of its points (0.25 mm apart) with their normals (out of the face) and colours, and the frame
+// The ventricular face round an end: a grid of its points (0.17 mm apart) with their normals (out of the face) and colours, and the frame
 // they are laid in
 export function faceSamples(end, open, points, relief) {
-  const frame = faceFrame(end.u, end.v, open, []), N = 12, step = 0.25, u0 = end.u, v0 = end.v;
+  const frame = faceFrame(end.u, end.v, open, []), N = 17, step = 0.17, u0 = end.u, v0 = end.v;
   const span = len(sub(leafletPoint(u0 + 0.002, v0, open), leafletPoint(u0 - 0.002, v0, open))) / 0.004 || 1;
   const grid = Array.from({ length: 2 * N + 1 }, (_, i) => Array.from({ length: 2 * N + 1 }, (_, j) => {
     const u = u0 + (i - N) * step / span, v = v0 - (j - N) * step / frame.L;
@@ -237,7 +237,8 @@ export function faceSamples(end, open, points, relief) {
   for (let i = 0; i <= 2 * N; i++) for (let j = 0; j <= 2 * N; j++) {
     const q = grid[i][j];
     if (!q) continue;
-    const a = grid[Math.min(2 * N, i + 1)][j] || q, b = grid[Math.max(0, i - 1)][j] || q, c = grid[i][Math.min(2 * N, j + 1)] || q, d = grid[i][Math.max(0, j - 1)] || q;
+    // (over two samples each way: the trees' corners are farther apart than the face's finest relief, which would blotch their shading)
+    const a = grid[Math.min(2 * N, i + 2)][j] || q, b = grid[Math.max(0, i - 2)][j] || q, c = grid[i][Math.min(2 * N, j + 2)] || q, d = grid[i][Math.max(0, j - 2)] || q;
     let n = unit(cross(sub(a.p, b.p), sub(c.p, d.p)));
     if (dot(n, frame.normal) < 0) n = scl(n, -1);
     q.n = n;

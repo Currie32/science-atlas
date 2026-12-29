@@ -20,8 +20,8 @@ const SPECK = 60;                 // triangles: a smaller loose piece is dropped
 const KMAX = 0.9;                 // mm: no reach longer than this (a block's lists hold everything that comes this near)
 const ERROR = 0.03, NORMALS = 0.025;   // the simplifier's error (mm) and the weight of the field's normals in it (mm per unit of turn)
 const ROOT_SHRINK = 0.07, ROOT_REACH = 1.0;   // the muscle's field lies this far under its surface, and the union's reach there
-const FACE_SHRINK = 0.09, FACE_REACH = 0.5, FACE_DEPTH = 0.4;
-const FACE_CLIP = 0.4, ROOT_CLIP = 0.6;   // how far from the limbs the two members reach (beyond it they would only be hidden surface)   // the same at the leaflet, and how deep its member goes
+const FACE_SHRINK = 0.09, FACE_REACH = 0.5, FACE_DEPTH = 0.4, FACE_OVER = 0.04;
+const FACE_CLIP = 0.6, ROOT_CLIP = 0.75;  // how far from the limbs the two members reach (beyond it they would only be hidden surface)   // the same at the leaflet, and how deep its member goes
 
 // ----- a smooth curve through a tube's points, sampled evenly, with every per-point number carried along -----
 const catmull = (a, b, c, d, t) => [0, 1, 2].map(k => 0.5 * (2 * b[k] + (-a[k] + c[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (-a[k] + 3 * b[k] - 3 * c[k] + d[k]) * t * t * t));
@@ -75,7 +75,7 @@ function limbOf(t, seed) {
     }
     // thickening and thinning along the cord; near the leaflet none, so that the cord goes into its ridge cleanly
     const q0 = t.ins ? 1 - smooth(total - 3.5, total - 1.5, at) : 1;
-    const swell = 1 + q0 * (0.13 * noise(at * 0.42, seed * 1.7, 0.6) + 0.05 * noise(at * 1.25, seed, 8.4));
+    const swell = 1 + q0 * (0.1 * noise(at * 0.36, seed * 1.7, 0.6) + 0.015 * noise(at * 1.1, seed, 8.4));
     const flat = Math.max(1, rs.per.e[i] * (1 + 0.1 * noise(at * 0.3, seed, 5.5)));
     const r = rs.per.r[i] * swell;
     out.a.push(Math.max(THIN, r * Math.sqrt(flat)));
@@ -142,10 +142,14 @@ export function gridField(sample, cell) {
     if (v === undefined) { v = sample(i * cell, j * cell, k * cell); nodes.set(id, v); }
     return v;
   };
+  let li = NaN, lj = 0, lk = 0, a = 0, b = 0, c = 0, d = 0, e = 0, f = 0, g = 0, h = 0;   // the last cell asked for (the next point is often in it)
   return (x, y, z, out) => {
     const i = Math.floor(x / cell), j = Math.floor(y / cell), k = Math.floor(z / cell), fx = x / cell - i, fy = y / cell - j, fz = z / cell - k;
-    const a = node(i, j, k), b = node(i + 1, j, k), c = node(i, j + 1, k), d = node(i + 1, j + 1, k);
-    const e = node(i, j, k + 1), f = node(i + 1, j, k + 1), g = node(i, j + 1, k + 1), h = node(i + 1, j + 1, k + 1);
+    if (i !== li || j !== lj || k !== lk) {
+      li = i; lj = j; lk = k;
+      a = node(i, j, k); b = node(i + 1, j, k); c = node(i, j + 1, k); d = node(i + 1, j + 1, k);
+      e = node(i, j, k + 1); f = node(i + 1, j, k + 1); g = node(i, j + 1, k + 1); h = node(i + 1, j + 1, k + 1);
+    }
     const x00 = a + (b - a) * fx, x10 = c + (d - c) * fx, x01 = e + (f - e) * fx, x11 = g + (h - g) * fx;
     const y0 = x00 + (x10 - x00) * fy, y1 = x01 + (x11 - x01) * fy;
     if (out) {
@@ -211,7 +215,7 @@ function faceMember(L, face) {
   const value = gridField((px, py, pz) => {
     const h = height([px, py, pz]);
     // a thin slab under the face (the leaflet is thin: nothing may come out on its other side)
-    return Math.max(h + FACE_SHRINK, -h - FACE_DEPTH);
+    return Math.max(h, -h - FACE_DEPTH);
   }, 0.14);
   const member = { at, radius, gx: 0, gy: 0, gz: 1 };
   // -> the face's normal and colour under p, and how far p stands off it
@@ -273,8 +277,12 @@ function fieldOf(limbs, root) {
       const d = f.sd(x, y, z);
       if (d < fd) { fd = d; near = f; }
     }
-    if (near && fd > D - FACE_CLIP) join(fd, near.gx, near.gy, near.gz, 0, FACE_REACH);
-    else if (near) join(D - FACE_CLIP, gx, gy, gz, 0, FACE_REACH);
+    // by the cord the face lies just over the leaflet (so that its ridge cannot stand before the cord's end as a step), further off under
+    if (near) {
+      const lifted = fd + FACE_SHRINK - (FACE_SHRINK + FACE_OVER) * (1 - smooth(0.1, 0.55, D));
+      if (lifted > D - FACE_CLIP) join(lifted, near.gx, near.gy, near.gz, 0, FACE_REACH);
+      else join(D - FACE_CLIP, gx, gy, gz, 0, FACE_REACH);
+    }
     if (root && lists[limbs.length]) {
       // only round the limbs, as at the leaflet
       const g = root.dir, d = muscle(x, y, z, g), clip = D - ROOT_CLIP;
@@ -491,7 +499,7 @@ export function treeMesh(tree, { samples, index: ti }) {
       if (!n.L.ins || n.d - dmin > 0.3) continue;
       const along = smooth(n.L.total - 3.0, n.L.total - 1.2, n.s);
       if (along <= 0) continue;
-      const f = n.L.face.look(p), k = f ? along * (1 - smooth(0.25, 1.3, f.above)) : 0;
+      const f = n.L.face.look(p), k = f ? along * (1 - smooth(0.05, 1.0, f.above)) : 0;
       if (k <= 0) continue;
       const m = unit(add(scl([normal[v * 3], normal[v * 3 + 1], normal[v * 3 + 2]], 1 - k), scl(f.n, k)));
       normal[v * 3] = m[0]; normal[v * 3 + 1] = m[1]; normal[v * 3 + 2] = m[2];

@@ -24,14 +24,15 @@ const OWN_HUE = `{ float nv = saturate(dot(normal, normalize(vViewPosition)));
   outgoingLight = outgoingLight * 0.93 + diffuseColor.rgb * (0.02 + 0.24 * fill * fill * fill);
 }`;
 
-// relief: heights in mm; scale: the grains per mm along each axis; colour: the swing of the colour
-function textured(m, { scale, relief, colour, key }) {
+// relief: heights in mm; scale: the grains per mm along each axis; colour: the swing of the colour; fine: how much of the finest grain (none
+// on the thin cords: it would be finer than a pixel and show as hatching)
+function textured(m, { scale, relief, colour, fine = 0.2, key }) {
   m.onBeforeCompile = sh => {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vMv;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvMv = position;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
 varying vec3 vMv;
 ${NOISE}
-float surfaceHeight(vec3 p) { vec3 q = p * vec3(${scale.map(v => v.toFixed(3)).join(',')}); return vn(q) + 0.45 * vn(q * 2.6 + 7.0) + 0.2 * vn(q * 6.3 + 3.0); }`)
+float surfaceHeight(vec3 p) { vec3 q = p * vec3(${scale.map(v => v.toFixed(3)).join(',')}); return vn(q) + 0.45 * vn(q * 2.6 + 7.0) + ${fine.toFixed(3)} * vn(q * 6.3 + 3.0) + ${(0.5 * (0.2 - fine)).toFixed(3)}; }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
 diffuseColor.rgb *= 1.0 + ${colour.toFixed(3)} * (surfaceHeight(vMv) - 0.82);`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
@@ -55,7 +56,7 @@ export function build(ctx, pkg) {
   const byName = new Map();
   const mats = {
     leaflet: textured(moist({ r: 0.44, cc: 0.48, ccr: 0.28 }), { scale: [1.3, 1.1, 1.3], relief: 0.07, colour: 0.05, key: 'leaflet' }),
-    cord: textured(moist({ r: 0.43, cc: 0.48, ccr: 0.28 }), { scale: [2.2, 0.35, 2.2], relief: 0.012, colour: 0.08, key: 'cord' }),
+    cord: textured(moist({ r: 0.43, cc: 0.48, ccr: 0.28 }), { scale: [1.6, 0.3, 1.6], relief: 0.012, colour: 0.07, fine: 0, key: 'cord' }),
     muscle: textured(moist({ r: 0.56, cc: 0.3, ccr: 0.45 }), { scale: [1.5, 0.62, 1.5], relief: 0.16, colour: 0.08, key: 'muscle' }),
     fibrous: textured(moist({ r: 0.5, cc: 0.45, ccr: 0.35 }), { scale: [1.2, 1.2, 1.2], relief: 0.25, colour: 0.12, key: 'fibrous' }),
     rim: textured(moist({ r: 0.55, cc: 0.45, ccr: 0.4 }), { scale: [0.9, 0.9, 0.9], relief: 0.35, colour: 0.1, key: 'rim' }),

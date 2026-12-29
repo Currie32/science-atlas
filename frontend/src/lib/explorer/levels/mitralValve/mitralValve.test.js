@@ -10,11 +10,11 @@ import { VIEWS } from '../../places/layout.js';
 import { RING, ringPoint, ringMeasures } from '../../kit/heart/mitralRing.js';
 import { LEAFLET, leafletPoint, leafletThickness, leafletLength, leafletMeasures, profileCurve, coaptation, isAnterior, commissureDistance } from '../../kit/heart/mitralLeaflets.js';
 import { buildRelief } from '../../kit/heart/mitralRelief.js';
-import { muscleSd, muscleModel, muscleMeasures } from '../../kit/heart/mitralMuscles.js';
+import { muscleSd, muscleModel, muscleMeasures, capSd } from '../../kit/heart/mitralMuscles.js';
 import { buildCords, leafletCollider } from '../../kit/heart/mitralCords.js';
-import { faceOffset } from '../../kit/heart/mitralSurface.js';
+import { faceOffset, insertPoints } from '../../kit/heart/mitralSurface.js';
 import { cordFaults, cordWidths } from './cordChecks.js';
-import { OPEN_SHOWN } from '../../kit/heart/mitral.js';
+import { OPEN_SHOWN, mitralValve, faceSamples } from '../../kit/heart/mitral.js';
 
 await loadLevelsForNode();
 const place = registry.get('mitralValve');
@@ -242,4 +242,66 @@ describe('mitral valve: the cords arrive as relief of the leaflet itself (step m
     expect(away.map(([a]) => a.map(x => +x.toFixed(1)).join(','))).toEqual([]);
     expect(open.length).toBeGreaterThan(300);   // (the two faces are open along the ring)
   }, 60000);
+});
+
+// is p inside the closed mesh? (a ray from it crosses the surface an odd number of times)
+function insideMesh(p, position, index) {
+  const d = [0.5377, 0.7191, 0.4403];
+  let n = 0;
+  for (let t = 0; t < index.length; t += 3) {
+    const [a, b, c] = [0, 1, 2].map(k => [0, 1, 2].map(j => position[index[t + k] * 3 + j]));
+    const e1 = [0, 1, 2].map(j => b[j] - a[j]), e2 = [0, 1, 2].map(j => c[j] - a[j]);
+    const h = [d[1] * e2[2] - d[2] * e2[1], d[2] * e2[0] - d[0] * e2[2], d[0] * e2[1] - d[1] * e2[0]];
+    const det = e1[0] * h[0] + e1[1] * h[1] + e1[2] * h[2];
+    if (Math.abs(det) < 1e-12) continue;
+    const s = [0, 1, 2].map(j => p[j] - a[j]), u = (s[0] * h[0] + s[1] * h[1] + s[2] * h[2]) / det;
+    if (u < 0 || u > 1) continue;
+    const q = [s[1] * e1[2] - s[2] * e1[1], s[2] * e1[0] - s[0] * e1[2], s[0] * e1[1] - s[1] * e1[0]];
+    const v = (d[0] * q[0] + d[1] * q[1] + d[2] * q[2]) / det;
+    if (v < 0 || u + v > 1) continue;
+    if ((e2[0] * q[0] + e2[1] * q[1] + e2[2] * q[2]) / det > 0) n++;
+  }
+  return n % 2 === 1;
+}
+// the connected pieces of a mesh: the number of each triangle's piece
+function pieces(index, n) {
+  const par = Array.from({ length: n }, (_, i) => i), find = i => { while (par[i] !== i) i = par[i] = par[par[i]]; return i; };
+  for (let t = 0; t < index.length; t += 3) { par[find(index[t])] = find(index[t + 1]); par[find(index[t + 1])] = find(index[t + 2]); }
+  const roots = new Map();
+  return Array.from({ length: index.length / 3 }, (_, t) => { const r = find(index[t * 3]); if (!roots.has(r)) roots.set(r, roots.size); return roots.get(r); });
+}
+
+describe('mitral valve: each cord tree is one closed surface (step mv-1d)', () => {
+  const v = mitralValve({ open: OPEN_SHOWN });
+  const built = buildCords(OPEN_SHOWN), relief = buildRelief(built.arrivals, OPEN_SHOWN), points = insertPoints(built.arrivals, OPEN_SHOWN);
+  it('draws the cords as one mesh of as many closed pieces as there are cords, every edge shared by two triangles', () => {
+    const index = Array.from(v.cords.index.array), edges = new Map();
+    for (let t = 0; t < index.length; t += 3) for (let k = 0; k < 3; k++) {
+      const a = index[t + k], b = index[t + (k + 1) % 3], key = a < b ? `${a}-${b}` : `${b}-${a}`;
+      edges.set(key, (edges.get(key) || 0) + (a < b ? 1 : 1000));
+    }
+    expect([...edges.values()].filter(n => n !== 1001).length).toBe(0);
+    expect(new Set(pieces(index, v.cords.attributes.position.count)).size).toBe(built.cords.length);
+    for (const t of v.trees) expect(new Set(pieces(Array.from(t.index), t.position.length / 3)).size).toBe(1);
+  });
+  it('starts each tree inside a tendon cap (or the wall) and ends every one of its cords under the leaflet\'s face', () => {
+    const muscles = Object.fromEntries(['al', 'pm'].map(w => [w, muscleModel(w, OPEN_SHOWN, built.caps[w])]));
+    let ends = 0;
+    for (const t of v.trees) {
+      if (t.muscle) {
+        const start = t.tubes.find(x => x.root).pts[0];
+        expect(capSd(muscles[t.muscle], start)).toBeLessThan(0);
+        expect(insideMesh(start, t.position, t.index)).toBe(true);
+      } else expect(insideMesh(t.tubes[0].pts[1], t.position, t.index)).toBe(true);
+      for (const x of t.tubes.filter(x => x.ins)) {
+        const end = x.pts[x.pts.length - 1];
+        let best = Infinity, q = null;
+        for (const row of faceSamples(x.end, OPEN_SHOWN, points, relief).grid) for (const g of row) if (g && dist(g.p, end) < best) { best = dist(g.p, end); q = g; }
+        expect([0, 1, 2].reduce((h, k) => h + (end[k] - q.p[k]) * q.n[k], 0)).toBeLessThan(0);
+        expect(insideMesh(end, t.position, t.index)).toBe(true);
+        ends++;
+      }
+    }
+    expect(ends).toBe(built.arrivals.length);
+  });
 });
