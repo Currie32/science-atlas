@@ -7,7 +7,7 @@ import { mitralValve, OPEN_SHOWN, COLORS } from '../../kit/heart/mitral.js';
 import { VIEWS } from '../../places/layout.js';
 
 // normals are sent only where the page cannot make them as well from the triangles (that saves about a quarter of the package): the ring's
-// tube, and the arrivals, whose normals come from their surface's own function
+// tube, and the ends of the cords, whose normals turn toward the leaflet's face where they go into it
 const meshOf = (name, g, normals = false) => {
   const a = g.attributes, m = { name, position: a.position.array };
   if (normals) m.normal = a.normal.array;
@@ -46,14 +46,14 @@ export function generate() {
   const meshes = [
     meshOf('ring', v.ring, true), meshOf('rim', v.rim),
     meshOf('anterior', v.anterior), meshOf('posterior', v.posterior),
-    meshOf('cords', v.cords), meshOf('arrivals', v.arrivals, true),
+    meshOf('cords', v.cords), meshOf('cordEnds', v.cordEnds, true),
     meshOf('papillaryAL', v.papillaryAL), meshOf('papillaryPM', v.papillaryPM),
   ];
   const parts = [
     { id: 'ring', objects: ['ring', 'rim'] },
     { id: 'anterior-leaflet', objects: ['anterior'] },
     { id: 'posterior-leaflet', objects: ['posterior'] },
-    { id: 'cords', objects: ['cords', 'arrivals'] },
+    { id: 'cords', objects: ['cords', 'cordEnds'] },
     { id: 'papillary-anterolateral', objects: ['papillaryAL'] },
     { id: 'papillary-posteromedial', objects: ['papillaryPM'] },
   ];

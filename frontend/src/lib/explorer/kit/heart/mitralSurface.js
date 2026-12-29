@@ -1,5 +1,5 @@
 // The leaflets' surface as it is meshed, and its paint (step mv-1b): one definition for the leaflet itself (kit/heart/mitral.js) and for what
-// lies on its ventricular face, the fans of the arriving cords (mitralArrivals.js) and the cords' feet (mitralCords.js). Pure and seeded;
+// makes its ventricular face, the arriving cords' fibres as relief of it (mitralRelief.js) and the cords' feet (mitralCords.js). Pure and seeded;
 // 1 unit = 1 mm. The colours and the low bumps are our own, from photographs of human valves.
 import * as THREE from 'three';
 import { makeNoise3 } from '../noise.js';

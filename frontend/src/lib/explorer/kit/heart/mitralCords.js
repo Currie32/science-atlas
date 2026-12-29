@@ -2,13 +2,13 @@
 // leaflets), by kind (Lam 1970): rough zone cords that split into about three before the leaflet, two thick strut cords to the underside of
 // the anterior leaflet, fan-shaped commissural cords, and basal cords from the wall to the posterior leaflet. Each cord grows out of a pale
 // tendon cap on its muscle (the caps are part of the muscle's surface) and arrives at the leaflet flat: it lies down on its ventricular face,
-// widens, and fans out into fine strands and webs (mitralArrivals.js). Pure and seeded.
+// and goes into the ridge of the leaflet's own surface that carries its fibres on (mitralRelief.js). Pure and seeded.
 //
 // Numbers (plans/heart/PLAN-mitral-valve.md): main cords anterolateral 11.7 ± 2.2, posteromedial 9.6 ± 2.0; length to the free edge
 // A1, A2, A3 17.5, 19.4, 17.6 mm, P1, P2, P3 13.3, 14.5, 13.3 mm, commissural 13.2 and 15.0 mm (Barry 2023); diameter marginal 0.57 ± 0.11,
 // basal 0.78 ± 0.18, strut 1.27 ± 0.27 mm (Zuo 2016). Their places, forks, webs, curves, caps and the slack are ours.
 import { createRng } from '../../rng.js';
-import { leafletPoint, uOfS, uOfP, LEAFLET } from './mitralLeaflets.js';
+import { leafletPoint, leafletLength, uOfS, uOfP, LEAFLET } from './mitralLeaflets.js';
 import { muscleModel, muscleSd } from './mitralMuscles.js';
 import { ringPoint, ringOutward, wallDepth } from './mitralRing.js';
 import { faceFrame, sub, add, scl, len, unit, mix, cross, dot, insertPoints } from './mitralSurface.js';
@@ -127,16 +127,19 @@ export function buildCords(open = 0) {
   };
 
   // The last of a cord lies on the leaflet: it comes in along the ventricular face from below, flattens and widens there and sinks into it.
-  // Returns the path from `from` (the fork) to the insertion at (u, v), and records the arrival for mitralArrivals.js.
+  // Returns the path from `from` (the fork) to the insertion at (u, v), and records the arrival for mitralRelief.js.
   const arrive = (from, u, v, rng, o) => {
-    const frame = faceFrame(u, v, open, [leafletPoint(u, v, open)]);
+    // it touches the face at least a millimetre in from the free edge, so that its fibres have leaflet to run into
+    if (o.kind !== 'basal') v = Math.min(v, 1 - 0.9 / leafletLength(u));
+    const frame = faceFrame(u, v, open, []);
     const F = o.foot, r = o.r;
     // the cord comes from the free edge and runs on toward the ring; a basal cord comes from the wall behind the ring and runs the other way
     const way = o.kind === 'basal' ? -1 : 1, lay = (y, lift) => frame.at(0, way * y, lift);
-    // the foot: flatter and wider all the way, its height falling until it is level with the face
-    const FOOT = [[-1, 0.8, 1.0, 1.5], [-0.62, 0.45, 0.95, 2.0], [-0.28, 0.18, 0.82, 3.0], [0.15, -0.08, 0.66, 4.8], [0.65, -0.38, 0.45, 8]];
+    // the foot: the cord comes down onto the face and goes into the ridge it raises there (mitralRelief.js), its own height falling until it
+    // is inside it
+    const FOOT = [[-1, 1.5, 1.0, 1.2], [-0.7, 0.8, 1.0, 1.5], [-0.45, 0.28, 1.0, 2.2], [-0.2, -0.02, 0.9, 3.0], [0.1, -0.42, 0.65, 3.4]];
     const at = FOOT.map(([y, lift]) => lay(y * F, lift * r)), A = at[0];
-    const tin = unit(sub(lay(-F + 0.35, r * 0.8).p, A.p)), n = A.n;
+    const tin = unit(sub(lay(-F + 0.35, r * 1.3).p, A.p)), n = A.n;
     const d = sub(A.p, from), lead = o.along ? unit(add(scl(unit(o.along), 0.75), scl(unit(d), 0.6))) : unit(d);
     const c1 = add(add(from, scl(lead, len(d) * 0.34)), [rng.range(-0.5, 0.5), rng.range(-0.3, 0.4), rng.range(-0.5, 0.5)]);
     const side = [rng.range(-0.3, 0.3), 0, rng.range(-0.3, 0.3)], amp = o.sag * rng.range(0.6, 1.1);
@@ -159,7 +162,7 @@ export function buildCords(open = 0) {
       w: [...best.map((p, i) => Math.max(0, i / (best.length - 1) - 0.6) / 0.4), ...at.slice(1).map(() => 1)],
       free: best.length - 1, ins: true, end: { u, v },
     };
-    arrivals.push({ u, v, r, kind: o.kind, muscle: o.muscle, foot: F, side: u > 0.5 || u < 0 ? -1 : 1, seed: `${o.muscle}-${o.kind}-${u.toFixed(4)}-${v.toFixed(3)}` });
+    arrivals.push({ u, v, r, kind: o.kind, muscle: o.muscle, foot: F, feet: FOOT.map(([y, lift, k, e]) => ({ y: y * F, lift: lift * r, r: r * k, e })), seed: `${o.muscle}-${o.kind}-${u.toFixed(4)}-${v.toFixed(3)}` });
     return out;
   };
   const web = (a, b, reach) => webs.push({ a, b, reach });

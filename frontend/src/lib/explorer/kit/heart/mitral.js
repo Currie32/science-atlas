@@ -8,11 +8,11 @@ import * as THREE from 'three';
 import { tubeGeometry } from '../tube.js';
 import { makeNoise3 } from '../noise.js';
 import { ringPoint, ringOutward, RING_LENGTH, wallDepth } from './mitralRing.js';
-import { LEAFLET, leafletPoint, leafletThickness, wrapU, smooth } from './mitralLeaflets.js';
+import { LEAFLET, leafletPoint, leafletNormal, leafletThickness, wrapU, smooth } from './mitralLeaflets.js';
 import { muscleGeometry, muscleRidge, capSd, plate } from './mitralMuscles.js';
 import { buildCords } from './mitralCords.js';
-import { meshParts, resample, sweep } from './mitralSweep.js';
-import { arrivalGeometry, webGeometry } from './mitralArrivals.js';
+import { meshParts, resample, sweep, webGeometry } from './mitralSweep.js';
+import { buildRelief } from './mitralRelief.js';
 import { COLORS, C, mixc, mulc, sub, add, scl, cross, unit, dot, insertPoints, density, bumpAt, leafletColour } from './mitralSurface.js';
 
 export { COLORS };
@@ -33,17 +33,26 @@ function columns() {
 }
 const vRow = j => { const t = j / NV; return t + 0.045 * Math.sin(Math.PI * t) * t; };   // a few more rows toward the edge
 
-export function leafletGeometry(open, inserts = []) {
+// the ventricular face at (u, v), whose middle surface is at m: how far the face stands from it (with the cords' relief) and its colour
+function faceShade(u, v, m, points, relief) {
+  const rel = relief.at(u, v);
+  const h = leafletThickness(u, v) / 2 + bumpAt(u, v, false, density(m, points) * (1 - rel.k)) + rel.h + 0.02 * rel.fib * rel.k;
+  const c = mixc(leafletColour(u, v, false), C.cord, 0.82 * rel.k);
+  return { h, c: mulc(c, 1 + 0.085 * rel.fib * rel.k) };
+}
+
+// The two faces and the edge between them. The atrial face is the base grid; the ventricular face is the same grid cut finer (2 or 3
+// times) where the arriving cords' fibres stand out of it (mitralRelief.js), the cells next to a finer one closed by fans, so that the face
+// has no gap. A point of the fine grid is named by (I, J) in 1/U of a cell.
+const U = 12;
+export function leafletGeometry(open, inserts = [], relief = buildRelief(inserts, open)) {
   const cols = columns(), nu = cols.length;
-  const M = [], H = [], N = [], D = [];   // middle, thickness, atrial normal, how near a cord's arrival
+  const M = [], H = [], N = [];   // middle, thickness, atrial normal
   const points = insertPoints(inserts, open);
   for (let i = 0; i < nu; i++) {
-    const u = cols[i], col = [], hcol = [], dcol = [];
-    for (let j = 0; j <= NV; j++) {
-      const v = vRow(j), p = leafletPoint(u, v, open);
-      col.push(p); hcol.push(leafletThickness(u, v)); dcol.push(density(p, points));
-    }
-    M.push(col); H.push(hcol); D.push(dcol);
+    const u = cols[i], col = [], hcol = [];
+    for (let j = 0; j <= NV; j++) { const v = vRow(j); col.push(leafletPoint(u, v, open)); hcol.push(leafletThickness(u, v)); }
+    M.push(col); H.push(hcol);
   }
   for (let i = 0; i < nu; i++) {
     const col = [];
@@ -54,38 +63,106 @@ export function leafletGeometry(open, inserts = []) {
     }
     N.push(col);
   }
+  const at = k => ((k % nu) + nu) % nu;
+  const du = i => (i === nu - 1 ? cols[0] + 1 : cols[i + 1]) - cols[i];
+  const uAt = I => { const i = at(Math.floor(I / U)); return cols[i] + du(i) * ((I % U + U) % U) / U; };
+  const vAt = J => { const j = Math.min(NV - 1, Math.floor(J / U)); return vRow(j) + (vRow(j + 1) - vRow(j)) * (J - j * U) / U; };
+  // how finely each cell of the base grid is cut
+  const level = [];
+  for (let i = 0; i < nu; i++) {
+    const col = [];
+    for (let j = 0; j < NV; j++) {
+      let n = 0;
+      for (const [a, b] of [[0.5, 0.5], [0, 0], [1, 0], [0, 1], [1, 1]]) {
+        const near = relief.near(uAt((i + a) * U), vAt((j + b) * U), 0.2);
+        n = Math.max(n, near);
+        if (n === 2) break;
+      }
+      col.push(n === 2 ? 3 : n === 1 ? 2 : 1);
+    }
+    level.push(col);
+  }
+  const cellLevel = (i, j) => (j < 0 || j >= NV ? 1 : level[at(i)][j]);
+  // the points along the edge between two cells: those of both
+  const edgePoints = (n1, n2) => { const out = new Set(); for (const n of [n1, n2]) for (let k = 0; k <= n; k++) out.add(k * U / n); return [...out].sort((a, b) => a - b); };
+
   const make = (from, to) => {   // the columns from..to (inclusive, taken round the ring)
     const P = [], COL = [], IDX = [], want = [];
-    const at = k => ((k % nu) + nu) % nu;
     const push = (p, c, w) => { P.push(...p); COL.push(...c); want.push(w); return P.length / 3 - 1; };
-    const face = (sign, atrial) => {
-      const ids = [];
-      for (let k = from; k <= to; k++) {
-        const i = at(k), u = cols[i], col = [];
-        for (let j = 0; j <= NV; j++) {
-          const v = vRow(j), n = N[i][j];
-          const h = H[i][j] / 2 + bumpAt(u, v, atrial, D[i][j]);
-          col.push(push(add(M[i][j], scl(n, sign * h)), leafletColour(u, v, atrial), scl(n, sign)));
-        }
-        ids.push(col);
+    // the atrial face
+    const top = [];
+    for (let k = from; k <= to; k++) {
+      const i = at(k), u = cols[i], col = [];
+      for (let j = 0; j <= NV; j++) {
+        const v = vRow(j), n = N[i][j];
+        const h = H[i][j] / 2 + bumpAt(u, v, true, density(M[i][j], points));
+        col.push(push(add(M[i][j], scl(n, h)), leafletColour(u, v, true), n));
       }
-      for (let a = 0; a < ids.length - 1; a++) for (let j = 0; j < NV; j++) IDX.push([ids[a][j], ids[a + 1][j], ids[a + 1][j + 1]], [ids[a][j], ids[a + 1][j + 1], ids[a][j + 1]]);
-      return ids;
+      top.push(col);
+    }
+    for (let a = 0; a < top.length - 1; a++) for (let j = 0; j < NV; j++) IDX.push([top[a][j], top[a + 1][j], top[a + 1][j + 1]], [top[a][j], top[a + 1][j + 1], top[a][j + 1]]);
+    // the ventricular face, on the fine grid
+    const ids = new Map();
+    const vert = (I, J) => {
+      const key = I * 100000 + J;
+      let id = ids.get(key);
+      if (id !== undefined) return id;
+      const u = uAt(I), v = vAt(J), i = Math.floor(I / U), j = Math.min(NV - 1, Math.floor(J / U)), a = I / U - i, b = J / U - j;
+      const n = unit(add(add(scl(N[at(i)][j], (1 - a) * (1 - b)), scl(N[at(i + 1)][j], a * (1 - b))), add(scl(N[at(i)][j + 1], (1 - a) * b), scl(N[at(i + 1)][j + 1], a * b))));
+      const m = I % U === 0 && J % U === 0 ? M[at(I / U)][J / U] : leafletPoint(u, v, open);
+      const s = faceShade(u, v, m, points, relief);
+      id = push(add(m, scl(n, -s.h)), s.c, scl(n, -1));
+      ids.set(key, id);
+      return id;
     };
-    const top = face(1, true), bot = face(-1, false);
+    for (let k = from; k < to; k++) for (let j = 0; j < NV; j++) {
+      const n = cellLevel(k, j), step = U / n, I0 = k * U, J0 = j * U;
+      const sides = {
+        bottom: edgePoints(n, cellLevel(k, j - 1)), top: edgePoints(n, cellLevel(k, j + 1)),
+        left: edgePoints(n, cellLevel(k - 1, j)), right: edgePoints(n, cellLevel(k + 1, j)),
+      };
+      for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) {
+        const x0 = a * step, x1 = x0 + step, y0 = b * step, y1 = y0 + step;
+        const ring = [];
+        const along = (list, lo, hi) => list.filter(t => t > lo && t < hi);
+        ring.push([x0, y0]);
+        if (b === 0) for (const t of along(sides.bottom, x0, x1)) ring.push([t, y0]);
+        ring.push([x1, y0]);
+        if (a === n - 1) for (const t of along(sides.right, y0, y1)) ring.push([x1, t]);
+        ring.push([x1, y1]);
+        if (b === n - 1) for (const t of along(sides.top, x0, x1).reverse()) ring.push([t, y1]);
+        ring.push([x0, y1]);
+        if (a === 0) for (const t of along(sides.left, y0, y1).reverse()) ring.push([x0, t]);
+        const at2 = ring.map(([x, y]) => vert(I0 + x, J0 + y));
+        if (at2.length === 4) IDX.push([at2[0], at2[1], at2[2]], [at2[0], at2[2], at2[3]]);
+        else {
+          const c = vert(I0 + x0 + step / 2, J0 + y0 + step / 2);
+          for (let q = 0; q < at2.length; q++) IDX.push([c, at2[q], at2[(q + 1) % at2.length]]);
+        }
+      }
+    }
     // the edge: a rounded rim from the atrial face round to the ventricular one
     const rim = [];
     for (let a = 0; a < top.length; a++) {
-      const i = at(from + a), n = N[i][NV], t = unit(sub(M[i][NV], M[i][NV - 2])), h = H[i][NV] / 2, col = [top[a][NV]];
+      const i = at(from + a), n = N[i][NV], t = unit(sub(M[i][NV], M[i][NV - 2]));
+      const ht = H[i][NV] / 2 + bumpAt(cols[i], 1, true, density(M[i][NV], points)), hb = faceShade(cols[i], 1, M[i][NV], points, relief);
+      const col = [top[a][NV]];
       for (const ang of [45, 90, 135]) {
         const c = Math.cos(ang * Math.PI / 180), s = Math.sin(ang * Math.PI / 180);
-        const off = add(scl(n, c * h), scl(t, s * h * 1.1));
-        col.push(push(add(M[i][NV], off), mixc(leafletColour(cols[i], 1, c >= 0), C.edge, 0.6), unit(off)));
+        const h = c > 0.01 ? ht : c < -0.01 ? hb.h : (ht + hb.h) / 2;
+        const off = add(scl(n, c * h), scl(t, s * (ht + hb.h) / 2 * 1.1));
+        col.push(push(add(M[i][NV], off), mixc(c >= 0 ? leafletColour(cols[i], 1, true) : hb.c, C.edge, c >= 0 ? 0.6 : 0.3), unit(off)));
       }
-      col.push(bot[a][NV]);
       rim.push(col);
     }
-    for (let a = 0; a < rim.length - 1; a++) for (let j = 0; j < 4; j++) IDX.push([rim[a][j], rim[a + 1][j], rim[a + 1][j + 1]], [rim[a][j], rim[a + 1][j + 1], rim[a][j + 1]]);
+    for (let a = 0; a < rim.length - 1; a++) {
+      for (let j = 0; j < 3; j++) IDX.push([rim[a][j], rim[a + 1][j], rim[a + 1][j + 1]], [rim[a][j], rim[a + 1][j + 1], rim[a][j + 1]]);
+      // the last strip meets the ventricular face's finer edge
+      const k = from + a, fine = edgePoints(cellLevel(k, NV - 1), 1).map(x => ids.get((k * U + x) * 100000 + NV * U));
+      const half = Math.floor(fine.length / 2);
+      for (let q = 0; q + 1 < fine.length; q++) IDX.push([rim[q < half ? a : a + 1][3], fine[q], fine[q + 1]]);
+      IDX.push([rim[a][3], fine[half], rim[a + 1][3]]);
+    }
     const idx = [];
     for (const [a, b, c] of IDX) {
       const pa = P.slice(a * 3, a * 3 + 3), pb = P.slice(b * 3, b * 3 + 3), pc = P.slice(c * 3, c * 3 + 3);
@@ -148,41 +225,82 @@ const toGeometry = m => {
   g.computeVertexNormals();
   return g;
 };
+// The leaflet face's normal (out of the ventricular face) under the point p, near (u0, v0).
+function faceNormalUnder(p, u0, v0, open, points, relief) {
+  let u = u0, v = v0;
+  const e = 0.003, M = (a, b) => leafletPoint(a, b, open);
+  for (let i = 0; i < 6; i++) {
+    const r = sub(p, M(u, v)), a = scl(sub(M(u + e, v), M(u - e, v)), 1 / (2 * e)), b = scl(sub(M(u, v + e), M(u, v - e)), 1 / (2 * e));
+    const aa = dot(a, a) || 1, ab = dot(a, b), bb = dot(b, b) || 1, det = aa * bb - ab * ab || 1;
+    u += clamp((bb * dot(a, r) - ab * dot(b, r)) / det, -0.02, 0.02);
+    v = clamp(v + clamp((aa * dot(b, r) - ab * dot(a, r)) / det, -0.08, 0.08), 0.02, 0.985);
+  }
+  const at = (a, b) => { const m = M(a, b); return add(m, scl(leafletNormal(a, b, open), -faceShade(a, b, m, points, relief).h)); };
+  const du = 0.0016, dv = 0.008;
+  const n = unit(cross(sub(at(u + du, v), at(u - du, v)), sub(at(u, v + dv), at(u, v - dv))));
+  return dot(n, leafletNormal(u, v, open)) > 0 ? scl(n, -1) : n;
+}
 // the tubes (flattened, swelling and thinning, streaked lengthwise), with the webs at their forks
-export function cordGeometry(built) {
-  const out = meshParts();
+export function cordGeometry(built, open, relief) {
+  const out = meshParts(), points = insertPoints(built.arrivals, open);
+  const lean = [];   // [vertex, weight, tube]: whose normal turns toward the leaflet's where the cord goes into it
   built.tubes.forEach((t, ti) => {
-    const rs = resample(t.pts, { r: t.r, e: t.e, major: t.major, w: t.w }, 0.45);
+    const rs = resample(t.pts, { r: t.r, e: t.e, major: t.major, w: t.w }, 0.55, t.ins ? 2.6 : 0, 0.3);
+    const total = rs.s[rs.s.length - 1];
     const tone = 1 + 0.08 * noise(ti * 7.7, 0.4, 0.9), seed = (ti * 2.399) % 6.283;
-    const start = t.pts[0], end = t.pts[t.pts.length - 1];
-    const lay = t.ins ? leafletColour(t.end.u, t.end.v, false) : null;
+    const start = t.pts[0];
+    const sides = t.r[0] > 0.45 ? 10 : 7, first = out.P.length / 3;
+    // the colour of the leaflet's face where this cord goes into it
+    const lay = t.ins ? faceShade(t.end.u, t.end.v, leafletPoint(t.end.u, t.end.v, open), points, relief).c : null;
     sweep(out, {
-      pts: rs.pts, r: rs.per.r, e: rs.per.e, major: rs.per.major, w: rs.per.w, sides: t.r[0] > 0.45 ? 10 : 8, seed, capEnd: true,
+      pts: rs.pts, r: rs.per.r, e: rs.per.e, major: rs.per.major, w: rs.per.w, sides, seed, capEnd: true,
+      calm: t.ins ? rs.s.map(s => smooth(total - 3.5, total - 1.5, s)) : null,
       tint: (i, s, th) => {
         const p = rs.pts[i];
         const streak = noise(Math.cos(th) * 1.7 + seed, Math.sin(th) * 1.7, s * 0.09) + 0.5 * noise(Math.cos(th) * 3.4, Math.sin(th) * 3.4 + seed, s * 0.2);
         let c = mulc(C.cord, tone * (1 + 0.19 * streak + 0.07 * noise(p[0] * 0.7, p[1] * 0.7, p[2] * 0.7)));
         c = mixc(c, C.cordTip, clamp(noise.fbm(p[0] * 0.3, p[1] * 0.3, p[2] * 0.3, 2) * 1.6));
-        // the last of it takes the leaflet's colour; the first, at the muscle, is pinker and whiter
-        if (lay) c = mixc(c, lay, Math.exp(-Math.hypot(...sub(p, end)) / 1.9) * 0.92);
+        // where it goes into the leaflet it takes the leaflet's colour there; the first of it, at the muscle, is pinker and whiter
+        if (lay) c = mixc(c, lay, smooth(total - 3.2, total - 1.2, s));
         if (t.muscle) c = mixc(c, C.tip, Math.exp(-((Math.hypot(...sub(p, start)) / 2.4) ** 3)));
         return c;
       },
     });
+    if (t.ins) for (let k = first; k < out.P.length / 3; k++) {
+      const w = smooth(total - 3.0, total - 1.2, rs.s[Math.min(rs.s.length - 1, Math.floor((k - first) / sides))]);
+      if (w > 0) lean.push([k, w, t]);
+    }
   });
   webGeometry(out, built.webs);
-  return toGeometry(out);
+  const g = toGeometry(out), N = g.attributes.normal;
+  for (const [k, w, t] of lean) {
+    const p = [out.P[k * 3], out.P[k * 3 + 1], out.P[k * 3 + 2]], f = faceNormalUnder(p, t.end.u, t.end.v, open, points, relief);
+    const n = unit(add(scl([N.getX(k), N.getY(k), N.getZ(k)], 1 - w), scl(f, w)));
+    N.setXYZ(k, n[0], n[1], n[2]);
+  }
+  // the free cords, and their ends on their own: only the ends need their normals sent to the page
+  const turned = new Set(lean.map(([k]) => k));
+  return { free: subset(g, t => !t.some(k => turned.has(k))), ends: subset(g, t => t.some(k => turned.has(k))) };
 }
-// its normals come from the surface's own function (not from its triangles), so that where a strand sinks into the leaflet they are the
-// leaflet's: no seam
-export function arrivalMesh(built, open) {
-  const out = { ...meshParts(), NR: [] };
-  arrivalGeometry(out, built.arrivals, open);
-  const g = toGeometry(out);
-  g.setAttribute('normal', new THREE.Float32BufferAttribute(out.NR, 3));
-  return g;
+// the triangles of g that `take` picks, with only the vertices they use
+function subset(g, take) {
+  const I = g.index.array, ids = new Map(), at = { position: [], normal: [], color: [] }, idx = [];
+  for (let i = 0; i < I.length; i += 3) {
+    const tri = [I[i], I[i + 1], I[i + 2]];
+    if (!take(tri)) continue;
+    for (const k of tri) {
+      if (!ids.has(k)) {
+        ids.set(k, ids.size);
+        for (const name of Object.keys(at)) { const a = g.attributes[name]; at[name].push(a.getX(k), a.getY(k), a.getZ(k)); }
+      }
+      idx.push(ids.get(k));
+    }
+  }
+  const out = new THREE.BufferGeometry();
+  for (const name of Object.keys(at)) out.setAttribute(name, new THREE.Float32BufferAttribute(at[name], 3));
+  out.setIndex(idx);
+  return out;
 }
-
 // ---------- the ring: the fibrous cord of the hinge, and the rim of cut tissue round it ----------
 export function ringGeometry() {
   const NS = 260;
@@ -255,14 +373,16 @@ function paint(g, f) {
 // ---------- the whole valve ----------
 export function mitralValve({ open = OPEN_SHOWN, cell = 0.6 } = {}) {
   const cords = buildCords(open);
-  const leaflets = leafletGeometry(open, cords.inserts);
+  const relief = buildRelief(cords.inserts, open);
+  const leaflets = leafletGeometry(open, cords.inserts, relief);
   const ring = ringGeometry();
   const al = paintedMuscle('al', open, cell, cords.caps.al), pm = paintedMuscle('pm', open, cell, cords.caps.pm);
+  const drawn = cordGeometry(cords, open, relief);
   return {
     open,
     ring: ring.fibrous, rim: ring.rim,
     anterior: leaflets.anterior, posterior: leaflets.posterior,
-    cords: cordGeometry(cords), arrivals: arrivalMesh(cords, open), cordList: cords.cords,
+    cords: drawn.free, cordEnds: drawn.ends, cordList: cords.cords,
     papillaryAL: al.geometry, papillaryPM: pm.geometry,
     models: { al: al.model, pm: pm.model },
     inserts: cords.inserts,
