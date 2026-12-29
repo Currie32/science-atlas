@@ -4,6 +4,7 @@
 // glassy one), and a fine grain and relief in the shading (value noise of the surface's own position, so it stays put as the camera moves),
 // drawn out along the muscles' fibres. These are our own drawing choices; no source gives the look.
 import * as THREE from 'three';
+import { keepOff } from './keepOff.js';
 
 const NOISE = `float vh(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float vn(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
@@ -51,7 +52,7 @@ diffuseColor.rgb *= 1.0 + ${colour.toFixed(3)} * (surfaceHeight(vMv) - 0.82);`)
 
 const moist = (o) => new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: o.r, metalness: 0, clearcoat: o.cc, clearcoatRoughness: o.ccr, sheen: o.sheen ?? 0, sheenColor: new THREE.Color(0xffd9c8), sheenRoughness: 0.5 });
 
-export function build(ctx, pkg) {
+export function build(ctx, pkg, place) {
   const root = new THREE.Group();
   const byName = new Map();
   const mats = {
@@ -80,5 +81,7 @@ export function build(ctx, pkg) {
     part.objects = p.objects.map(n => { const o = byName.get(n); if (!o) throw new Error(`level ${pkg.manifest.id}: part ${p.id} names an object ${n} that is not built`); return o; });
     parts.push(part);
   }
+  // the camera is kept off the parts (keepOff.js): the engine reads nav.distance every frame
+  if (place?.nav) place.nav.distance = keepOff([...byName.values()].map(m => m.geometry.attributes.position.array));
   return { root, parts, update() {}, info: () => ({ open: pkg.manifest.extra.open }) };
 }

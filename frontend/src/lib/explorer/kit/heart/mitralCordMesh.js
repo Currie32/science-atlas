@@ -18,10 +18,10 @@ const KFORK = 1.5;                // the union's reach at a fork, times the thin
 const FAR = 0.45;                 // mm
 const SPECK = 60;                 // triangles: a smaller loose piece is dropped
 const KMAX = 0.9;                 // mm: no reach longer than this (a block's lists hold everything that comes this near)
-const ERROR = 0.03, NORMALS = 0.025;   // the simplifier's error (mm) and the weight of the field's normals in it (mm per unit of turn)
+const ERROR = 0.0285, NORMALS = 0.025;   // the simplifier's error (mm) and the weight of the field's normals in it (mm per unit of turn)
 const ROOT_SHRINK = 0.07, ROOT_REACH = 1.0;   // the muscle's field lies this far under its surface, and the union's reach there
-const FACE_SHRINK = 0.09, FACE_REACH = 0.5, FACE_DEPTH = 0.4, FACE_OVER = 0.04;
-const FACE_CLIP = 0.6, ROOT_CLIP = 0.75;  // how far from the limbs the two members reach (beyond it they would only be hidden surface)   // the same at the leaflet, and how deep its member goes
+const FACE_SHRINK = 0.09, FACE_REACH = 0.5, FACE_DEPTH = 0.4, FACE_OVER = 0.025;
+const FACE_CLIP = 0.4, ROOT_CLIP = 0.75;  // how far from the limbs the two members reach (beyond it they would only be hidden surface)   // the same at the leaflet, and how deep its member goes
 
 // ----- a smooth curve through a tube's points, sampled evenly, with every per-point number carried along -----
 const catmull = (a, b, c, d, t) => [0, 1, 2].map(k => 0.5 * (2 * b[k] + (-a[k] + c[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (-a[k] + 3 * b[k] - 3 * c[k] + d[k]) * t * t * t));
@@ -279,7 +279,7 @@ function fieldOf(limbs, root) {
     }
     // by the cord the face lies just over the leaflet (so that its ridge cannot stand before the cord's end as a step), further off under
     if (near) {
-      const lifted = fd + FACE_SHRINK - (FACE_SHRINK + FACE_OVER) * (1 - smooth(0.1, 0.55, D));
+      const lifted = fd + FACE_SHRINK - (FACE_SHRINK + FACE_OVER) * (1 - smooth(0.05, 0.3, D));
       if (lifted > D - FACE_CLIP) join(lifted, near.gx, near.gy, near.gz, 0, FACE_REACH);
       else join(D - FACE_CLIP, gx, gy, gz, 0, FACE_REACH);
     }

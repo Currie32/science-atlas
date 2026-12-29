@@ -3820,17 +3820,17 @@
    }
   },
   "mitralValve": {
-   "dir": "mitralValve.be1d5b567c",
-   "hash": "be1d5b567c",
+   "dir": "mitralValve.7b6adededf",
+   "hash": "7b6adededf",
    "bytes": {
     "manifest": 10444,
-    "data": 978232
+    "data": 964030
    },
    "place": {
     "id": "mitralValve",
     "name": "The mitral valve",
     "detached": true,
-    "text": "The mitral valve, between the left atrium and the left ventricle of the heart, at true size: the ring, the two leaflets, the tendinous cords and the two papillary muscles. It is shown still, about a third open, and without the rest of the heart round it.",
+    "text": "The mitral valve, between the left atrium and the left ventricle of the heart, at true size: the ring, the two leaflets, the tendinous cords and the two papillary muscles. It is shown still, about a third open, and without the rest of the heart round it. The camera stops a short way off: a closer look, at the cords and at where they run into the leaflets, will come later.",
     "what": "two pale, thin flaps (the leaflets) hanging from a saddle-shaped ring: a tall rounded one in front and a shorter one behind, cut into three scallops. From their edges many cream-white cords run down to two blunt red-brown muscles (the papillary muscles). Round the ring is a narrow rim of cut tissue of the atrium, and behind it a little of the ventricle's wall. The rest of the heart is not drawn.",
     "legend": {
      "title": "Colours",
@@ -3865,7 +3865,7 @@
       -27,
       0
      ],
-     "minDist": 3,
+     "minDist": 25,
      "maxDist": 260
     },
     "nav": {

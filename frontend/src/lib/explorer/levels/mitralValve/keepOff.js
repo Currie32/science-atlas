@@ -1,0 +1,74 @@
+// How near the camera may come to the valve (step mv-1d): the cords' surface and their fibres running into the leaflet are built to be seen
+// from about KEEP mm or farther, so the camera is kept that far from every part (a closer look comes later). Run in the browser, from the
+// package's own meshes: the parts are marked in a grid of voxels, everything nearer to them than KEEP is solid (so are the hollows that
+// cannot be reached from outside, so that there is no pocket to be caught in), and distance(p) is what the engine's free camera asks a place
+// with a solid (engine/freecam.js, nav.distance): below 0 inside it, its slope pointing out; outside, the distance to the nearest part.
+// Plain numbers, no three.js.
+export const KEEP = 25;    // mm
+const CELL = 2.5;          // mm: a voxel
+const PAD = KEEP + 10;
+
+// squared distance (in voxels) of every voxel to the nearest one where `at` is true: one pass along each axis (Felzenszwalb, Huttenlocher)
+function distanceTransform(at, n) {
+  const [nx, ny, nz] = n, out = new Float64Array(at.length);
+  for (let i = 0; i < at.length; i++) out[i] = at[i] ? 0 : 1e12;
+  const max = Math.max(nx, ny, nz), f = new Float64Array(max), v = new Int32Array(max), z = new Float64Array(max + 1);
+  const line = (start, step, len) => {
+    for (let q = 0; q < len; q++) f[q] = out[start + q * step];
+    let k = 0;
+    v[0] = 0; z[0] = -Infinity; z[1] = Infinity;
+    for (let q = 1; q < len; q++) {
+      let s = (f[q] + q * q - f[v[k]] - v[k] * v[k]) / (2 * q - 2 * v[k]);
+      while (s <= z[k]) { k--; s = (f[q] + q * q - f[v[k]] - v[k] * v[k]) / (2 * q - 2 * v[k]); }
+      k++; v[k] = q; z[k] = s; z[k + 1] = Infinity;
+    }
+    for (let q = 0, j = 0; q < len; q++) {
+      while (z[j + 1] < q) j++;
+      out[start + q * step] = (q - v[j]) ** 2 + f[v[j]];
+    }
+  };
+  for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) line(nx * (j + ny * k), 1, nx);
+  for (let k = 0; k < nz; k++) for (let i = 0; i < nx; i++) line(i + nx * ny * k, nx, ny);
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) line(i + nx * j, nx * ny, nz);
+  return out;
+}
+
+// positions: arrays of x, y, z (one per mesh) -> distance({ x, y, z })
+export function keepOff(positions, keep = KEEP) {
+  const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+  for (const P of positions) for (let i = 0; i < P.length; i += 3) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], P[i + k]); hi[k] = Math.max(hi[k], P[i + k]); }
+  const origin = lo.map(x => x - PAD), n = origin.map((x, k) => Math.ceil((hi[k] + PAD - x) / CELL) + 1), [nx, ny, nz] = n, total = nx * ny * nz;
+  const parts = new Uint8Array(total);
+  for (const P of positions) for (let i = 0; i < P.length; i += 3) {
+    const a = Math.round((P[i] - origin[0]) / CELL), b = Math.round((P[i + 1] - origin[1]) / CELL), c = Math.round((P[i + 2] - origin[2]) / CELL);
+    parts[a + nx * (b + ny * c)] = 1;
+  }
+  const near = distanceTransform(parts, n);
+  // free: far enough from every part, and joined to the outside of the grid
+  const free = new Uint8Array(total), far = i => Math.sqrt(near[i]) * CELL >= keep, queue = new Int32Array(total);
+  let tail = 0;
+  const take = i => { if (!free[i] && far(i)) { free[i] = 1; queue[tail++] = i; } };
+  for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) if (!i || !j || !k || i === nx - 1 || j === ny - 1 || k === nz - 1) take(i + nx * (j + ny * k));
+  for (let head = 0; head < tail; head++) {
+    const q = queue[head], i = q % nx, j = Math.floor(q / nx) % ny, k = Math.floor(q / (nx * ny));
+    if (i) take(q - 1); if (i < nx - 1) take(q + 1);
+    if (j) take(q - nx); if (j < ny - 1) take(q + nx);
+    if (k) take(q - nx * ny); if (k < nz - 1) take(q + nx * ny);
+  }
+  const depth = distanceTransform(free, n);
+  const value = new Float32Array(total);
+  for (let i = 0; i < total; i++) value[i] = free[i] ? Math.sqrt(near[i]) * CELL - keep : -Math.sqrt(depth[i]) * CELL;
+
+  return p => {
+    const c = [p.x, p.y, p.z].map((x, k) => (x - origin[k]) / CELL), t = c.map((x, k) => Math.min(n[k] - 1.001, Math.max(0, x)));
+    const out = Math.hypot(c[0] - t[0], c[1] - t[1], c[2] - t[2]) * CELL;
+    const [i, j, k] = t.map(Math.floor), [fx, fy, fz] = t.map(x => x - Math.floor(x));
+    let s = 0;
+    for (let q = 0; q < 8; q++) {
+      const a = q & 1, b = (q >> 1) & 1, d = q >> 2;
+      s += (a ? fx : 1 - fx) * (b ? fy : 1 - fy) * (d ? fz : 1 - fz) * value[i + a + nx * (j + b + ny * (k + d))];
+    }
+    // (outside: the true distance, so that the near plane and the flight speed go by it; never near 0)
+    return s < 0 && !out ? s - 0.5 : s + keep + out;
+  };
+}

@@ -144,7 +144,7 @@ export function buildCords(open = 0) {
     const way = o.kind === 'basal' ? -1 : 1, lay = (y, lift) => frame.at(0, way * y, lift);
     // the foot: the cord comes down onto the face and goes into the ridge it raises there (mitralRelief.js), its own height falling until it
     // is inside it
-    const FOOT = [[-1, 1.2, 1.0, 1.2], [-0.7, 0.7, 1.0, 1.5], [-0.45, 0.28, 1.0, 2.2], [-0.2, -0.02, 0.9, 3.0], [0.1, -0.42, 0.65, 3.4]];
+    const FOOT = [[-1, 1.2, 1.0, 1.2], [-0.7, 0.7, 1.0, 1.4], [-0.45, 0.28, 1.0, 1.8], [-0.2, -0.02, 0.9, 2.3], [0.1, -0.42, 0.65, 2.6]];
     const at = FOOT.map(([y, lift]) => lay(y * F, lift * r)), A = at[0];
     const tin = unit(sub(lay(-F + 0.35, r * 1.3).p, A.p)), n = A.n;
     const d = sub(A.p, from), lead = o.along ? unit(add(scl(unit(o.along), 0.75), scl(unit(d), 0.6))) : unit(d);

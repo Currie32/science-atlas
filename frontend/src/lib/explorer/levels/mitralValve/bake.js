@@ -5,6 +5,7 @@
 // number is sourced and what is our own).
 import { mitralValve, OPEN_SHOWN, COLORS } from '../../kit/heart/mitral.js';
 import { VIEWS } from '../../places/layout.js';
+import { KEEP } from './keepOff.js';
 
 // normals are sent only where the page cannot make them as well from the triangles (that saves about a quarter of the package): the ring's
 // tube, and the cords, whose normals are their field's and turn toward the leaflet's face where they go into it
@@ -22,7 +23,7 @@ function placeDescriptor() {
   return {
     id: 'mitralValve', name: 'The mitral valve',
     detached: true,
-    text: 'The mitral valve, between the left atrium and the left ventricle of the heart, at true size: the ring, the two leaflets, the tendinous cords and the two papillary muscles. It is shown still, about a third open, and without the rest of the heart round it.',
+    text: 'The mitral valve, between the left atrium and the left ventricle of the heart, at true size: the ring, the two leaflets, the tendinous cords and the two papillary muscles. It is shown still, about a third open, and without the rest of the heart round it. The camera stops a short way off: a closer look, at the cords and at where they run into the leaflets, will come later.',
     what: 'two pale, thin flaps (the leaflets) hanging from a saddle-shaped ring: a tall rounded one in front and a shorter one behind, cut into three scallops. From their edges many cream-white cords run down to two blunt red-brown muscles (the papillary muscles). Round the ring is a narrow rim of cut tissue of the atrium, and behind it a little of the ventricle\'s wall. The rest of the heart is not drawn.',
     legend: {
       title: 'Colours',
@@ -34,7 +35,7 @@ function placeDescriptor() {
       ],
     },
     span: VIEWS.mitralValve.span,
-    camera: { ...VIEWS.mitralValve.camera, minDist: 3, maxDist: 260 },
+    camera: { ...VIEWS.mitralValve.camera, minDist: KEEP, maxDist: 260 },
     // the built extent is x -21 to 23, y -66 to 6, z -29 to 29 mm
     nav: { bounds: { center: [0, -24, 0], radius: 260 } },
     fitWidth: 70,

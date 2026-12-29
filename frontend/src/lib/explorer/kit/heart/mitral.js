@@ -268,7 +268,8 @@ function merge(trees) {
   const P = [], N = [], COL = [], IDX = [];
   for (const t of trees) {
     const first = P.length / 3;
-    for (let i = 0; i < t.position.length; i++) { P.push(t.position[i]); N.push(t.normal[i]); COL.push(t.color[i]); }
+    // (rounded to 1/256 mm and 1/255 of a colour, far under what shows: the package then packs much smaller)
+    for (let i = 0; i < t.position.length; i++) { P.push(Math.round(t.position[i] * 256) / 256); N.push(t.normal[i]); COL.push(Math.round(t.color[i] * 255) / 255); }
     for (const k of t.index) IDX.push(k + first);
   }
   const g = new THREE.BufferGeometry();

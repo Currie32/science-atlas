@@ -6,6 +6,7 @@ import { loadLevelsForNode, levelManifests, levelFiles } from '../node.js';
 import { bakeLevel } from '../bake.js';
 import LEVELS from '../levels.json';
 import { generate } from './bake.js';
+import { keepOff, KEEP } from './keepOff.js';
 import { VIEWS } from '../../places/layout.js';
 import { RING, ringPoint, ringMeasures } from '../../kit/heart/mitralRing.js';
 import { LEAFLET, leafletPoint, leafletThickness, leafletLength, leafletMeasures, profileCurve, coaptation, isAnterior, commissureDistance } from '../../kit/heart/mitralLeaflets.js';
@@ -303,5 +304,34 @@ describe('mitral valve: each cord tree is one closed surface (step mv-1d)', () =
       }
     }
     expect(ends).toBe(built.arrivals.length);
+  });
+});
+
+describe('mitral valve: the camera stops short of the parts (step mv-1d)', () => {
+  const meshes = generate().meshes, distance = keepOff(meshes.map(m => m.position));
+  const points = meshes.flatMap(m => Array.from({ length: Math.ceil(m.position.length / 30) }, (_, i) => Array.from(m.position.slice(i * 30, i * 30 + 3))));
+  const nearest = p => points.reduce((best, q) => Math.min(best, Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2])), Infinity);
+  const sd = p => distance({ x: p[0], y: p[1], z: p[2] });
+  it('starts its orbit and its views outside, and says that a closer look comes later', () => {
+    expect(place.camera.minDist).toBe(KEEP);
+    expect(sd(place.camera.pos)).toBeGreaterThan(0);
+    expect(place.text).toMatch(/will come later/);
+  });
+  it('is solid near every part, and its slope leads out from anywhere inside, to no nearer than the reach (no pocket to be caught in)', () => {
+    let tried = 0;
+    for (let x = -24; x <= 24; x += 12) for (let y = -66; y <= 12; y += 13) for (let z = -30; z <= 30; z += 12) {
+      let p = [x, y, z];
+      if (nearest(p) > KEEP - 4) continue;
+      expect(sd(p)).toBeLessThan(0);
+      tried++;
+      // as the engine pushes a camera out (nav.pushOut): along the slope, by the depth
+      for (let i = 0; i < 80 && sd(p) < 0; i++) {
+        const v = sd(p), e = Math.max(Math.abs(v) * 0.1, 1e-9), g = [0, 1, 2].map(k => sd(p.map((q, j) => q + (j === k ? e : 0))) - v), l = Math.hypot(...g) || 1;
+        p = p.map((q, k) => q - (g[k] / l) * v * 0.6);
+      }
+      expect(sd(p)).toBeGreaterThanOrEqual(0);
+      expect(nearest(p)).toBeGreaterThan(KEEP - 3);
+    }
+    expect(tried).toBeGreaterThan(100);
   });
 });
