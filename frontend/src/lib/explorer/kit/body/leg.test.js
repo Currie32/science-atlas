@@ -92,7 +92,8 @@ describe('the leg: sections, circumferences and surface anatomy', () => {
   it('the knee: the kneecap stands out in front, the patellar tendon runs down from it with a hollow on each side, the knee is narrower than the thigh above it and wider than the leg just below it, and behind it is hollow (the popliteal fossa)', () => {
     const cap = front(F.kneeHeight + 0.2, 0.3);
     expect(front(44, 0.3) - cap, 'the kneecap stands in front of the tibia below it').toBeGreaterThan(0.8);
-    expect(front(45.5, 2.2) - front(45.5, 0.3), 'the patellar tendon stands in front of the leg beside it').toBeGreaterThan(1);
+    // (6s55: was > 1, which only the two carved hollows beside the tendon reached, and they read as two dark dimples; without them the tendon stands out by the strap itself and the shape of the loft)
+    expect(front(45.5, 2.2) - front(45.5, 0.3), 'the patellar tendon stands in front of the leg beside it').toBeGreaterThan(0.35);
     const w = y => ext(y, Math.PI / 2) + ext(y, -Math.PI / 2);
     // (6s52: was w(knee) - w(58) > -0.5, which guarded the old column-like leg; on a lean man the thigh is wider than the knee)
     expect(w(58) - w(F.kneeHeight), 'the knee against the lower thigh').toBeGreaterThan(1);
@@ -140,6 +141,22 @@ describe('the leg: sections, circumferences and surface anatomy', () => {
       expect(fall, `the girth rises going down at y ${P[i][0]}: ${list}`).toBeGreaterThan(-0.02);
       expect(fall, `the girth falls ${fall.toFixed(2)} cm between y ${P[i - 1][0]} and ${P[i][0]}: ${list}`).toBeLessThan(1.35);
     }
+  });
+  // 6s55: the lower thigh hung over the kneecap (the four front muscles ended over the joint). Before, at y 53 to 47 the front stepped back 1.60 (z 7.6, the kneecap), 3.14 (z 5, inner) and 3.83 (z 10.5, outer),
+  // and beside the patellar tendon at y 46 (z 5 and 10.8) the skin lay at -3.32 and -2.51, two hollows.
+  it('6s55: the front of the knee: from y 53 to 47 the skin steps back by under 0.6 at the kneecap and under 1.8 at its inner and outer sides; the kneecap is in front of both sides; the hollows beside the tendon are shallow', () => {
+    const frontAt = (y, z) => { let x = 0.2; while (sd(x, y, z) < 0 && x > -20) x -= 0.02; return x; };
+    const steps = {}; for (const [n, z] of [['kneecap', 7.6], ['inner', 5], ['outer', 10.5]]) steps[n] = frontAt(47, z) - frontAt(53, z);
+    const list = Object.entries(steps).map(([n, v]) => `${n}: ${v.toFixed(2)}`).join(', ');
+    console.log('6s55 the step back from y 53 to 47 (cm): ' + list);
+    expect(steps.kneecap, list).toBeLessThan(0.6);
+    expect(steps.inner, list).toBeLessThan(1.8);
+    expect(steps.outer, list).toBeLessThan(1.8);
+    const cap = frontAt(49.6, 7.6), inner = frontAt(49.6, 5), outer = frontAt(49.6, 10.5);
+    expect(inner - cap, `the kneecap ${cap.toFixed(2)} against the inner side ${inner.toFixed(2)}`).toBeGreaterThan(0.3);
+    expect(outer - cap, `the kneecap ${cap.toFixed(2)} against the outer side ${outer.toFixed(2)}`).toBeGreaterThan(0.3);
+    const beside = [frontAt(46, 5), frontAt(46, 10.8)];
+    expect(Math.max(...beside), `beside the patellar tendon at y 46: ${beside.map(v => v.toFixed(2))}`).toBeLessThan(-3.6);
   });
   it('6s54: the leg\'s field has no step where a muscle\'s or a hollow\'s window ends (near the skin, across every half centimetre of height, it changes by under 0.002 cm in 0.0002; before: 0.076 at y 86 under the rectus femoris, a bright line at the groin)', () => {
     const s = frame.scale; let worst = 0, at = '';

@@ -84,7 +84,7 @@
       "title": "The front of the knee (6s55)",
       "summary": "The lower thigh hangs over the kneecap. The front of the thigh runs down to the kneecap in one slope, without dark dimples beside it.",
       "plan": "plans/whole-body/6s55-knee-front.md",
-      "step": "building",
+      "step": "merged",
       "activity": "An explorer-step agent is building it in its own worktree.",
       "updated": "29 Dec 2026"
     }
