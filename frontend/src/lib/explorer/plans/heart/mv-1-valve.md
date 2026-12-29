@@ -27,3 +27,11 @@ The ring's two widths, length round, height and bend, both leaflet lengths and a
 
 ## Rules
 The brief rules. If it does not reach the realism bar, say so plainly: it is then kept on its branch, not merged.
+
+## Built (29 December 2026)
+Where the pictures differ from the text above, or from the table, and why.
+- **Drawn lengths** (all inside 1 SD): ring front to back 32 mm (not 34), leaflets 28.5 and 18 mm (not 27 and 16). With 34 mm and 27 + 16 mm the two edges could not meet over some millimetres with the meeting line 10 mm down (the path from ring to ring would be shorter than the gap), so the sizes give within their spreads. Measured on the built valve: ring 118.7 mm round, 8.9 mm high, 140 degrees; areas to the closure line 6.1 and 5.3 cm²; contact lowest point 10.5 mm under the ring line, over 6.0 mm.
+- **Cords**: 12 main cords from the anterolateral muscle and 10 from the posteromedial one; they flare into the muscle heads, and go into the leaflet thinning (a trumpet-shaped end stood away from the surface in close-up, so there is no flare at that end). Leaflet ridges where cords go in carry the flare. Basal cords start on the cut wall behind the posterior ring.
+- **Muscles**: each ends in a piece of wall cut roughly round (thick, with ridges on its inner face); two heads each, with small knobs. The muscle tips sit a little lower at open 0.35 than closed (`HEAD_DROP`, mv-3 moves them).
+- **Leaflets** are opaque: their thin clear zone is painted pinker rather than made see-through.
+- The test `perf-levels.test.js` walks only places that hang on the tree (a detached one has no parent to walk to); `engine/detail.test.js` lists the valve's camera-reach bounds as a known exception, like the body's.
