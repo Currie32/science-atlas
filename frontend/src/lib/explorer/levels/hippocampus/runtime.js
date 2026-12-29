@@ -20,28 +20,31 @@ function setFade(mat, o) {
 }
 
 // highlight overlay material: invisible until the engine tints it (hover, selection, step highlight), then it lightly tints the
-// tissue between the cells, which are drawn over it, and fades out towards its edges (softGeometry)
+// tissue between the cells, which are drawn over it, and fades out towards the shape's edges (its softMask)
 export const GLOW_MAX = 0.3;
-function glow(color, k = 1) {
+function glow(color, mask, k = 1) {
   const m = new THREE.MeshStandardMaterial({ color: 0x000000, roughness: 1, metalness: 0, transparent: true, opacity: 0, depthWrite: false, envMapIntensity: 0 });
   const tint = new THREE.Color(color);
+  const map = new THREE.DataTexture(mask.data, mask.width, mask.height, THREE.RedFormat);
+  map.magFilter = THREE.LinearFilter; map.minFilter = THREE.LinearFilter; map.unpackAlignment = 1; map.needsUpdate = true;
+  const box = new THREE.Vector4(mask.x0, mask.y0, mask.width * mask.step, mask.height * mask.step);
   m.onBeforeCompile = sh => {
-    sh.uniforms.uTint = { value: tint };
-    sh.vertexShader = sh.vertexShader.replace('void main() {', 'attribute float aSoft;\nvarying float vSoft;\nvoid main() {\n  vSoft = aSoft;');
-    sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'uniform vec3 uTint;\nvarying float vSoft;\nvoid main() {').replace('#include <opaque_fragment>', `
+    sh.uniforms.uTint = { value: tint }; sh.uniforms.uMask = { value: map }; sh.uniforms.uBox = { value: box };
+    sh.vertexShader = sh.vertexShader.replace('void main() {', 'uniform vec4 uBox;\nvarying vec2 vMask;\nvoid main() {\n  vMask = (position.xy - uBox.xy) / uBox.zw;');
+    sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'uniform vec3 uTint;\nuniform sampler2D uMask;\nvarying vec2 vMask;\nvoid main() {').replace('#include <opaque_fragment>', `
       float glw = dot(totalEmissiveRadiance, vec3(0.3333)) * ${(k * 4.5).toFixed(2)};
       vec3 gc_ = totalEmissiveRadiance / max(1e-4, max(max(totalEmissiveRadiance.r, totalEmissiveRadiance.g), totalEmissiveRadiance.b));
-      gl_FragColor = vec4(mix(gc_, uTint, 0.6), clamp(glw, 0.0, ${GLOW_MAX.toFixed(2)}) * smoothstep(0.0, 1.0, vSoft));`);
+      gl_FragColor = vec4(mix(gc_, uTint, 0.6), clamp(glw, 0.0, ${GLOW_MAX.toFixed(2)}) * smoothstep(0.0, 1.0, texture2D(uMask, vMask).r));`);
   };
   return m;
 }
 
-// The overlay shapes in the package are flat polygons. This makes, out of each, a fine grid over the same shape whose corners
-// know how far inside it they are (aSoft, 0 at the edge to 1 at SOFT inside, or 0.8 of the shape's own half width where it is
-// thinner), so that a highlight fades in from its edge and has no ruled line. Pure: a new geometry, the package's arrays are only read.
+// The overlay shapes in the package are flat polygons. For each, a small picture of how far inside the shape every point is (0 at
+// the edge and outside, 255 at SOFT inside, or at 0.6 of the shape's own half width where it is thinner), which the highlight reads,
+// so that it fades in from the edge and has no ruled line. Pure: the package's arrays are only read.
 const SOFT = 0.14;   // units, about 170 µm
-export function softGeometry(geo, soft = SOFT) {
-  const pos = geo.attributes.position.array, idx = geo.index.array, z = pos[2];
+export function softMask(geo, soft = SOFT) {
+  const pos = geo.attributes.position.array, idx = geo.index.array;
   let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, area = 0;
   for (let i = 0; i < pos.length; i += 3) { x0 = Math.min(x0, pos[i]); x1 = Math.max(x1, pos[i]); y0 = Math.min(y0, pos[i + 1]); y1 = Math.max(y1, pos[i + 1]); }
   // the outline: the edges that belong to one triangle only
@@ -57,56 +60,34 @@ export function softGeometry(geo, soft = SOFT) {
   const edges = [...seen.values()];
   let length = 0;
   for (const [a, b] of edges) length += Math.hypot(pos[a * 3] - pos[b * 3], pos[a * 3 + 1] - pos[b * 3 + 1]);
-  const half = 2 * area / length;                                   // the half width of a long band
-  const fade = Math.max(0.012, Math.min(soft, 0.6 * half));
-  const step = Math.max(0.012, Math.min(0.06, fade * 0.5));
-  const nx = Math.ceil((x1 - x0) / step) + 3, ny = Math.ceil((y1 - y0) / step) + 3;
+  const fade = Math.max(0.012, Math.min(soft, 0.6 * 2 * area / length));
+  const step = Math.max(0.008, Math.min(0.04, fade * 0.35), (x1 - x0) / 1000, (y1 - y0) / 1000);
+  const width = Math.ceil((x1 - x0) / step) + 2, height = Math.ceil((y1 - y0) / step) + 2;
   x0 -= step; y0 -= step;
-  // which grid corners are inside (crossings of the outline along each row), and how far they are from the edge
-  const inside = new Uint8Array(nx * ny), dist = new Float32Array(nx * ny).fill(1e9);
-  for (let j = 0; j < ny; j++) {
-    const y = y0 + j * step + 1e-6, xs = [];
+  // the pixel centres inside the outline (crossings along each row), and their distance to it
+  const inside = new Uint8Array(width * height), dist = new Float32Array(width * height).fill(1e9);
+  const X = i => x0 + (i + 0.5) * step, Y = j => y0 + (j + 0.5) * step;
+  for (let j = 0; j < height; j++) {
+    const y = Y(j) + 1e-6, xs = [];
     for (const [a, b] of edges) {
       const ya = pos[a * 3 + 1], yb = pos[b * 3 + 1];
       if ((ya > y) !== (yb > y)) xs.push(pos[a * 3] + (pos[b * 3] - pos[a * 3]) * (y - ya) / (yb - ya));
     }
     xs.sort((p, q) => p - q);
-    for (let k = 0; k + 1 < xs.length; k += 2) for (let i = Math.max(0, Math.ceil((xs[k] - x0) / step)); i < nx && x0 + i * step < xs[k + 1]; i++) inside[j * nx + i] = 1;
+    for (let k = 0; k + 1 < xs.length; k += 2) for (let i = Math.max(0, Math.ceil((xs[k] - x0) / step - 0.5)); i < width && X(i) < xs[k + 1]; i++) inside[j * width + i] = 1;
   }
-  for (const [a, b] of edges) {   // exact distances in a band of a few cells round every edge
-    const ax = pos[a * 3], ay = pos[a * 3 + 1], dx = pos[b * 3] - ax, dy = pos[b * 3 + 1] - ay, l2 = dx * dx + dy * dy || 1;
-    const reach = fade + step;
-    for (let j = Math.max(0, Math.floor((Math.min(ay, ay + dy) - reach - y0) / step)); j < ny && y0 + j * step <= Math.max(ay, ay + dy) + reach; j++) {
-      for (let i = Math.max(0, Math.floor((Math.min(ax, ax + dx) - reach - x0) / step)); i < nx && x0 + i * step <= Math.max(ax, ax + dx) + reach; i++) {
-        const px = x0 + i * step - ax, py = y0 + j * step - ay, t = Math.min(1, Math.max(0, (px * dx + py * dy) / l2));
-        dist[j * nx + i] = Math.min(dist[j * nx + i], Math.hypot(px - dx * t, py - dy * t));
+  for (const [a, b] of edges) {   // exact distances in a band of a few pixels round every edge
+    const ax = pos[a * 3], ay = pos[a * 3 + 1], dx = pos[b * 3] - ax, dy = pos[b * 3 + 1] - ay, l2 = dx * dx + dy * dy || 1, reach = fade + step;
+    for (let j = Math.max(0, Math.floor((Math.min(ay, ay + dy) - reach - y0) / step)); j < height && Y(j) <= Math.max(ay, ay + dy) + reach; j++) {
+      for (let i = Math.max(0, Math.floor((Math.min(ax, ax + dx) - reach - x0) / step)); i < width && X(i) <= Math.max(ax, ax + dx) + reach; i++) {
+        const px = X(i) - ax, py = Y(j) - ay, t = Math.min(1, Math.max(0, (px * dx + py * dy) / l2));
+        dist[j * width + i] = Math.min(dist[j * width + i], Math.hypot(px - dx * t, py - dy * t));
       }
     }
   }
-  // a quad for every grid square with a corner inside
-  const vertex = new Int32Array(nx * ny).fill(-1), position = [], aSoft = [], index = [];
-  const at = (i, j) => {
-    const q = j * nx + i;
-    if (vertex[q] < 0) { vertex[q] = aSoft.length; position.push(x0 + i * step, y0 + j * step, z); aSoft.push(inside[q] ? Math.min(1, dist[q] / fade) : 0); }
-    return vertex[q];
-  };
-  const full = q => inside[q] && dist[q] >= fade;
-  const solid = (i, j) => full(j * nx + i) && full(j * nx + i + 1) && full((j + 1) * nx + i) && full((j + 1) * nx + i + 1);
-  for (let j = 0; j + 1 < ny; j++) for (let i = 0; i + 1 < nx; i++) {
-    if (!(inside[j * nx + i] || inside[j * nx + i + 1] || inside[(j + 1) * nx + i] || inside[(j + 1) * nx + i + 1])) continue;
-    let k = i;
-    if (solid(i, j)) while (k + 2 < nx && solid(k + 1, j)) k++;   // a run of full squares is one quad
-    const a = at(i, j), b = at(k + 1, j), c = at(k + 1, j + 1), d = at(i, j + 1);
-    index.push(a, b, c, a, c, d);
-    i = k;
-  }
-  const out = new THREE.BufferGeometry(), n = aSoft.length;
-  out.setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
-  out.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(n * 3).map((_, i) => (i % 3 === 2 ? 1 : 0)), 3));
-  out.setAttribute('aSoft', new THREE.Float32BufferAttribute(aSoft, 1));
-  out.setIndex(index);
-  out.computeBoundingSphere();
-  return out;
+  const data = new Uint8Array(width * height);
+  for (let i = 0; i < data.length; i++) data[i] = inside[i] ? Math.round(255 * Math.min(1, dist[i] / fade)) : 0;
+  return { data, width, height, x0, y0, step, fade };
 }
 
 // ---------- the grain of the tissue, in the shaders ----------
@@ -120,7 +101,8 @@ float hpNoise(vec2 p) {
 }
 float hpGrain(vec2 p, float per) {   // noise of \`per\` cells per unit, centred on 0, or nothing when too small to see
   float px = length(fwidth(p)) * per;
-  return (hpNoise(p * per) - 0.5) * (1.0 - smoothstep(0.35, 0.9, px));
+  vec2 q = mat2(0.8, -0.6, 0.6, 0.8) * p * per;   // turned, so that the grid of the noise does not show as squares
+  return (0.6 * hpNoise(q) + 0.4 * hpNoise(mat2(0.54, 0.84, -0.84, 0.54) * q * 1.37 + 7.1) - 0.5) * 1.25 * (1.0 - smoothstep(0.35, 0.9, px));
 }`;
 const withPlace = sh => {
   sh.vertexShader = sh.vertexShader.replace('void main() {', 'varying vec2 vCut;\nvoid main() {\n  vCut = position.xy;');
@@ -212,31 +194,35 @@ const CELL_DARK = { nissl: 0x62509a, natural: 0xd5c4c0 };
 
 // ---------- the fibre bundles ----------
 // The package holds each fibre as a tube of one radius. Here each is made uneven (swellings along it, thicker and thinner
-// fibres) and thinned and faded at both ends, so a bundle ends as fibres that fade into the layer, not as a cut.
+// fibres) and thinned and faded at both ends, so a bundle ends as fibres that fade into the layer, not as a cut. The positions stay
+// the package's (its picking trees hold for them): the thickness is a factor per vertex (aThick), applied by the vertex shader.
 const ramp = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-export function unevenFibres(geo, { count, points, sides, radius }) {
-  const pos = geo.attributes.position.array, nor = geo.attributes.normal.array, ring = sides + 1;
-  const out = new Float32Array(pos.length), col = new Float32Array(count * points * ring * 4);
+export function unevenFibres(geo, { count, points, sides }) {
+  const ring = sides + 1, thickness = new Float32Array(count * points * ring), col = new Float32Array(count * points * ring * 4);
   for (let f = 0; f < count; f++) {
     const thick = 0.65 + 0.8 * ((f * 0.618) % 1), p1 = f * 2.399, p2 = f * 5.17;
     for (let i = 0; i < points; i++) {
       const u = i / (points - 1), end = ramp(0, 0.07, u) * ramp(0, 0.13, 1 - u);
       const bead = 1 + 0.34 * Math.sin(u * 61 + p1) * Math.sin(u * 23 + p2) + 0.18 * Math.sin(u * 137 + p2);
-      const k = thick * bead * (0.45 + 0.55 * end);
       for (let j = 0; j < ring; j++) {
         const v = (f * points + i) * ring + j;
-        for (let c = 0; c < 3; c++) out[v * 3 + c] = pos[v * 3 + c] + nor[v * 3 + c] * radius * (k - 1);
+        thickness[v] = thick * bead * (0.45 + 0.55 * end);
         col.set([1, 1, 1, 0.12 + 0.88 * end], v * 4);
       }
     }
   }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(out, 3));
-  g.setAttribute('normal', geo.attributes.normal);
-  g.setAttribute('color', new THREE.BufferAttribute(col, 4));
-  g.setIndex(geo.index);
-  g.computeBoundingSphere();
-  return g;
+  geo.setAttribute('aThick', new THREE.BufferAttribute(thickness, 1));
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 4));
+  return geo;
+}
+function fibreMaterial(color, radius) {
+  const mat = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.55, roughness: 0.6, transparent: true, opacity: 0.8, depthWrite: false, vertexColors: true });
+  mat.onBeforeCompile = sh => {
+    sh.uniforms.uRadius = { value: radius };
+    sh.vertexShader = sh.vertexShader.replace('void main() {', 'attribute float aThick;\nuniform float uRadius;\nvoid main() {')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\n  transformed += normal * uRadius * (aThick - 1.0);');
+  };
+  return mat;
 }
 
 // the colour of each highlight overlay (the shapes are in the package)
@@ -324,7 +310,8 @@ export function build(ctx, pkg, place) {
 
   // ----- highlight overlays (invisible until highlighted; they carry the parts' names and clicks) -----
   for (const [key, color] of Object.entries(OVER_COLOURS)) {
-    const m = mesh(`over:${key}`, softGeometry(pkg.geometry(`over:${key}`)), glow(color));
+    const geo = pkg.geometry(`over:${key}`);
+    const m = mesh(`over:${key}`, geo, glow(color, softMask(geo)));
     if (key !== 'fimbria') m.renderOrder = -2;   // drawn before the cells, so the tint lies between them
     S.add(m);
   }
@@ -332,8 +319,7 @@ export function build(ctx, pkg, place) {
   // ----- fibre pathways -----
   const fibreData = {}, color = {};
   for (const f of fibres) {
-    const mat = new THREE.MeshStandardMaterial({ color: f.color, emissive: f.color, emissiveIntensity: 0.55, roughness: 0.6, transparent: true, opacity: 0.8, depthWrite: false, vertexColors: true });
-    const m = mesh(`fibre:${f.id}`, unevenFibres(pkg.geometry(`fibre:${f.id}`), { ...fibreTube, count: f.count, points: f.points }), mat); m.visible = false; S.add(m);
+    const m = mesh(`fibre:${f.id}`, unevenFibres(pkg.geometry(`fibre:${f.id}`), { ...fibreTube, count: f.count, points: f.points }), fibreMaterial(f.color, fibreTube.radius)); m.visible = false; S.add(m);
     const a = pkg.array(`fibreSamples:${f.id}`), list = [];
     for (let i = 0; i < f.count; i++) { const pts = []; for (let j = 0; j < f.points; j++) { const o = (i * f.points + j) * 3; pts.push({ x: a[o], y: a[o + 1] }); } list.push(pts); }
     fibreData[f.id] = list; color[f.id] = f.color;

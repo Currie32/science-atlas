@@ -145,7 +145,6 @@ function drawShape(data, kind, variant, seed, tx, ty) {
       if (rn < 0.95) for (const [cx, cy, r] of flecks) if (Math.hypot(x - cx, y - cy) < r) val = kind === 'gran' ? 0.2 : kind === 'glia' ? 0.05 : 0.6;
       if (nucleolus && Math.hypot(x - nol[0], y - nol[1]) < nucleolus) val = 0.03;
     }
-    val *= 1 + (rng.next() - 0.5) * 0.28;
     v[o] = clamp01(val); a[o] = alpha;
   }
   // the last shape lies out of the focal plane: a section is tens of micrometres thick, so some cells are soft and faint
@@ -313,7 +312,7 @@ export function generate() {
   // ----- cell bodies: a sprite per kind, and [x, y, size, rotation, shade] per cell -----
   const cells = makeCells();
   for (const k of CELL_KINDS) {
-    textures.push({ name: `sprite:${k}`, width: SPR * ATLAS, height: SPR * ATLAS, data: cellSprite(k, `cell-${k}`), codec: 'webp', quality: 90 });
+    textures.push({ name: `sprite:${k}`, width: SPR * ATLAS, height: SPR * ATLAS, data: cellSprite(k, `cell-${k}`) });
     const list = cells[k], a = new Float32Array(list.length * 5);
     list.forEach((c, i) => { a[i * 5] = c.x; a[i * 5 + 1] = c.y; a[i * 5 + 2] = c.s; a[i * 5 + 3] = c.rot; a[i * 5 + 4] = c.shade; });
     arrays.push({ name: `cells:${k}`, data: a, itemSize: 5 });

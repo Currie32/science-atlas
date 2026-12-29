@@ -10,7 +10,7 @@ import { CA, DG, KIND, classify, at, caEdges, CA1_LAYERS, CA1_MM, DG_LAYERS, UNI
 import { smoothPoints } from './kit/tube.js';
 import { buildOrgan } from './kit/hippoOrgan.js';
 import { CA1_ANCHOR, cellSprite, SPR, ATLAS } from './levels/hippocampus/bake.js';
-import { softGeometry, unevenFibres, GLOW_MAX, SHEEN_MAX } from './levels/hippocampus/runtime.js';
+import { softMask, unevenFibres, GLOW_MAX, SHEEN_MAX } from './levels/hippocampus/runtime.js';
 import { loadLevelsForNode } from './levels/node.js';
 
 await loadLevelsForNode();   // the place is a level package: it builds from its baked files, the generators are tested below
@@ -245,23 +245,24 @@ describe('hippocampus place', () => {
 
   // ----- the slice close up (step hr-2) -----
   it('highlights lie between the cells and the face, are light, and fade in from their edge', () => {
-    const b = build(), names = new Map();
-    b.root.traverse(o => { if (o.isMesh && o.geometry.attributes.aSoft) names.set(o, o); });
-    expect(names.size).toBeGreaterThan(10);
-    for (const m of names.values()) {
-      const a = m.geometry.attributes.aSoft.array;
-      expect(Math.min(...a)).toBe(0);
-      expect(Math.max(...a)).toBeGreaterThan(0.7);
-    }
-    expect([...names.values()].filter(m => m.renderOrder < 0).length).toBeGreaterThanOrEqual(names.size - 1);
+    const b = build(), overlays = [];
+    b.root.traverse(o => { if (o.isMesh && o.material.transparent && o.material.depthWrite === false && o.material.envMapIntensity === 0) overlays.push(o); });
+    expect(overlays.length).toBeGreaterThan(10);
+    expect(overlays.filter(m => m.renderOrder < 0).length).toBeGreaterThanOrEqual(overlays.length - 1);
     expect(GLOW_MAX).toBeLessThanOrEqual(0.3);
-    // the vertices on the outline are at 0: a square of side 1 fades in to its middle
-    const g = softGeometry(new THREE.ShapeGeometry(new THREE.Shape([[0, 0], [1, 0], [1, 1], [0, 1]].map(([x, y]) => new THREE.Vector2(x, y)))));
-    const p = g.attributes.position.array, soft = g.attributes.aSoft.array;
-    for (let i = 0; i < soft.length; i++) {
-      const [x, y] = [p[i * 3], p[i * 3 + 1]], edge = Math.min(x, 1 - x, y, 1 - y);
-      if (edge <= 0) expect(soft[i]).toBe(0);
-      if (edge > 0.2) expect(soft[i]).toBe(1);
+    // every shape reaches nearly full tint inside and nothing at its edge
+    for (const m of overlays) {
+      const mask = softMask(m.geometry);
+      expect(Math.max(...mask.data)).toBeGreaterThan(180);
+      expect(mask.data[0]).toBe(0);
+    }
+    // a square of side 1 fades in from its edges to its middle
+    const g = softMask(new THREE.ShapeGeometry(new THREE.Shape([[0, 0], [1, 0], [1, 1], [0, 1]].map(([x, y]) => new THREE.Vector2(x, y)))));
+    for (let j = 0; j < g.height; j++) for (let i = 0; i < g.width; i++) {
+      const x = g.x0 + (i + 0.5) * g.step, y = g.y0 + (j + 0.5) * g.step, edge = Math.min(x, 1 - x, y, 1 - y), v = g.data[j * g.width + i];
+      if (edge <= 0) expect(v).toBe(0);
+      if (edge > 0.2) expect(v).toBe(255);
+      if (edge > 0.02 && edge < 0.05) { expect(v).toBeGreaterThan(0); expect(v).toBeLessThan(128); }
     }
   }, 30000);
 
@@ -304,24 +305,16 @@ describe('hippocampus place', () => {
 
   it('fibres are uneven and thin and fade towards both ends; their ends are not cut in one line', () => {
     const b = build();
-    const fibre = [...b.root.children].flatMap(o => [o, ...o.children]).find(o => o.isMesh && o.geometry.attributes.color && o.geometry.attributes.color.itemSize === 4);
+    const fibre = [...b.root.children].flatMap(o => [o, ...o.children]).find(o => o.isMesh && o.geometry.attributes.aThick);
     expect(fibre).toBeTruthy();
     // one straight tube: rings of 5 vertices round the x axis
-    const points = 91, sides = 4, radius = 0.01, position = new Float32Array(points * 5 * 3), normal = new Float32Array(points * 5 * 3);
-    for (let i = 0; i < points; i++) for (let j = 0; j <= sides; j++) {
-      const t = j / sides * Math.PI * 2, o = (i * 5 + j) * 3;
-      normal[o + 1] = Math.cos(t); normal[o + 2] = Math.sin(t);
-      position[o] = i; position[o + 1] = radius * normal[o + 1]; position[o + 2] = radius * normal[o + 2];
-    }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(position, 3)); g.setAttribute('normal', new THREE.BufferAttribute(normal, 3));
-    const out = unevenFibres(g, { count: 1, points, sides, radius });
-    const radii = Array.from({ length: points }, (_, i) => Math.hypot(out.attributes.position.array[i * 15 + 1], out.attributes.position.array[i * 15 + 2]));
+    const points = 91, sides = 4;
+    const out = unevenFibres(new THREE.BufferGeometry(), { count: 1, points, sides });
+    const radii = Array.from({ length: points }, (_, i) => out.attributes.aThick.array[i * 5]);
     const mid = radii.slice(30, 60);
     expect(radii[0]).toBeLessThan(Math.min(...mid) * 0.8);
     expect(Math.max(...mid) / Math.min(...mid)).toBeGreaterThan(1.4);
     expect(out.attributes.color.array[3]).toBeLessThan(0.2);
     expect(out.attributes.color.array[45 * 5 * 4 + 3]).toBeCloseTo(1, 5);
-    expect(position[1]).toBeCloseTo(radius, 8);   // the package's arrays are only read
   });
 });
