@@ -14,7 +14,7 @@
     "actionPotential": { "triangles": 673000, "calls": 27, "open": 4000, "block": 500 },
     "membrane": { "triangles": 429000, "calls": 21, "open": 4000, "block": 500 },
     "ampa": { "triangles": 164000, "calls": 35, "open": 4000, "block": 500 },
-    "neuronCell": { "triangles": 1654000, "calls": 55, "open": 5000, "block": 500, "why": "open: 4.4 s on 28 Dec 2026 after perf-16, over the 4 s target; what is left is mostly the file (1.86 MB) and the shaders of the first frame" },
+    "neuronCell": { "triangles": 1654000, "calls": 55, "open": 4000, "block": 500 },
     "mitochondrion": { "triangles": 795000, "calls": 18, "open": 4000, "block": 500 },
     "nucleus": { "triangles": 250000, "calls": 16, "open": 4000, "block": 500 },
     "chromatin": { "triangles": 495000, "calls": 117, "open": 4000, "block": 500 },

@@ -97,7 +97,7 @@ On a mid-range phone, and in the cloud setting of `scripts/perf-levels.mjs` wher
 
 | Target | How it is checked | Now |
 |---|---|---|
-| A level opens in under 4 s | "nothing drawn" open time (processor and network only; the graphics part needs a real phone) | 16 of 17 meet it: `nucleosome` 3.2 to 3.4 s after mob-9 (4.3 the same hour); `neuronCell` 4.4 s after perf-16 (4.9 the same hour) does not (28 December). Checked by `check-level-limits.mjs` in every full check |
+| A level opens in under 4 s | "nothing drawn" open time (processor and network only; the graphics part needs a real phone) | all 17 meet it: `nucleosome` 3.2 to 3.4 s after mob-9 (4.3 the same hour); `neuronCell` 3.7 s after perf-17 (4.55 the same hour; 29 December). Checked by `check-level-limits.mjs` in every full check |
 | It follows a finger: 9 frames in 10 under 33 ms of script | `--drag` | all 17 meet it: `nucleosome` after mob-6 17 / 17 / 33 ms (middle, 9 in 10, longest; 3 runs, the branch's first commit 17 / 33 / 50 to 67 the same hour); `neuronCell` 17 ms |
 | Nothing hitches while it is not touched: no long task in 6 s | `--drag` | all 17 meet it (mob-2: `nucleosome` and `neuronCell` have 0 long tasks; they were 4 and 3) |
 | No block over 0.5 s after it has opened | "nothing drawn" run | all 17 meet it: `chromatin` and `dna` 0.2 to 0.3 s after mob-9 (were 0.8 to 1.5 s: the nucleosome, their neighbour, built in an idle moment) |
@@ -116,7 +116,9 @@ On a mid-range phone, and in the cloud setting of `scripts/perf-levels.mjs` wher
 
 6. **perf-16, mob-9, mob-10. Done, 28 December.** The neuron's branches are sent as lines and swept by the decoder ([plan](perf-16-branches-as-lines.md); `neuronCell` 2.47 to 1.86 MB, `neuron` 1.07 to 0.46 MB), the nucleosome's empty stores are made without a loop per sphere ([plan](mob-9-nucleosome-first-build.md)), and every level has a limit in the full check (step 4 above; [plan](mob-10-level-limits.md), `docs/CHECKS.md` 11b).
 
-Next: `neuronCell` from 4.4 s to under 4 s. Its first drawn frame links about 27 shader programs one by one, about 20 of them its own (4 variants of the neuron-cell material, 12 of the standard material for the organelles; perf-16, "As built"): fewer variants, or compiled while the file is on its way. In the nucleosome, about 105 MB of instance buffers are sent in its first frame, at full room and not what is used (mob-9, "Results"). The phone budget (`mob-4`) still waits for the owner's try on a phone.
+7. **perf-17. Done, 29 December** ([plan](perf-17-neuroncell-shaders.md)). `neuronCell` opens in 3.7 s (was 4.55 the same hour): a level opened by a link has its shaders compiled while its file is on its way (a level's runtime may export `standIns()`; only `neuronCell` does so far), and four of its variants are merged.
+
+Next: any other level whose first frame links many shaders can export `standIns()` (measure first: a level under 4 s gains little). In the nucleosome, about 105 MB of instance buffers are sent in its first frame, at full room and not what is used (mob-9, "Results"). The phone budget (`mob-4`) still waits for the owner's try on a phone.
 
 ## Rules
 - The owner's rule of complete detail stands ("All levels should have complete detail", 7 Dec 2026): simpler forms only where the difference cannot be seen on a phone's screen; if that cannot be kept on some level, it is a question for the owner, with pictures.
