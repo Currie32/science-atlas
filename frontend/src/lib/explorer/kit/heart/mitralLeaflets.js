@@ -16,7 +16,7 @@ import { RING, ringPoint, ringOutward } from './mitralRing.js';
 
 export const LEAFLET = {
   uc: RING.anteriorShare / 2,   // the commissures are at u = +/- uc
-  antLength: 28.5, postLength: 18, commLength: 9,
+  antLength: 28.5, postLength: 18, commLength: 10,
   thickness: { anterior: 1.6, posterior: 1.13 },
   clefts: [0.30, 0.70],         // where the posterior leaflet is notched (share of its own length of ring)
 };
@@ -39,7 +39,7 @@ export const closureS = u => (isAnterior(u) ? wrapU(u) / UC : 1 - 2 * postP(u));
 export const uOfS = (s, anterior) => (anterior ? s * UC : uOfP((1 - s) / 2));
 
 // ----- the closure line: a crescent in the x-z plane, from commissure to commissure -----
-const CLOSE = { xm: 5.5, k: 14, zc: 15.5, yMid: -3.9, yComm: -6.5 };
+const CLOSE = { xm: 5.5, k: 12, zc: 15.5, yMid: -3.9, yComm: -6.5 };
 export function closureLine(s) {
   return [CLOSE.xm - CLOSE.k * s * s, CLOSE.yMid + (CLOSE.yComm - CLOSE.yMid) * s * s, CLOSE.zc * s];
 }
@@ -189,4 +189,20 @@ export function leafletMeasures() {
 export function ringLineY(x) {
   const front = ringPoint(0), back = ringPoint(0.5);
   return front[1] + (back[1] - front[1]) * clamp((x - front[0]) / (back[0] - front[0]));
+}
+
+// Where the two leaflets meet, at `open`, in the middle (the front-to-back plane, z = 0): the points of the anterior leaflet's middle surface
+// that are within the two half thicknesses (and `slack`) of the posterior one. depth: the lowest of them below the line from the ring's
+// front to its back; length: how far up that contact runs.
+export function coaptation(open = 0, slack = 0.35) {
+  const N2 = 400, post = [];
+  for (let i = 0; i <= N2; i++) post.push([leafletPoint(0.5, i / N2, open), leafletThickness(0.5, i / N2)]);
+  const touch = [];
+  for (let i = 0; i <= N2; i++) {
+    const v = i / N2, a = leafletPoint(0, v, open), t = leafletThickness(0, v);
+    for (const [p, tp] of post) if (Math.hypot(a[0] - p[0], a[1] - p[1], a[2] - p[2]) <= (t + tp) / 2 + slack) { touch.push(a); break; }
+  }
+  if (!touch.length) return { depth: null, length: 0 };
+  const low = touch.reduce((m, p) => (p[1] < m[1] ? p : m)), high = touch.reduce((m, p) => (p[1] > m[1] ? p : m));
+  return { depth: ringLineY(low[0]) - low[1], length: high[1] - low[1] };
 }

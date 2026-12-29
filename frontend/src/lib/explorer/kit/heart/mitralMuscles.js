@@ -12,7 +12,7 @@ const noise = makeNoise3('mitral-muscle');
 // the heads at closed (their tips); in an open valve the ventricle is larger and relaxed, so the tips sit a little lower (mv-3 moves them)
 export const HEAD_DROP = 8;   // mm at open = 1
 export const MUSCLES = {
-  al: { name: 'anterolateral', base: [8, -52, 20], fork: [7, -37, 14], heads: [[4, -27.5, 8], [6, -20, 13]], out: 1 },
+  al: { name: 'anterolateral', base: [8, -52, 20], fork: [7, -37, 14], heads: [[4, -27.5, 8], [5, -20, 13.8]], out: 1 },
   pm: { name: 'posteromedial', base: [8, -52, -20], fork: [7.5, -36.5, -13.5], heads: [[4.5, -27, -8], [7.5, -18.6, -13]], out: -1 },
 };
 export const HEAD_R = [2.8, 3.0];

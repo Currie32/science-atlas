@@ -111,7 +111,7 @@ export function leafletGeometry(open, inserts = []) {
         const i = at(k), u = cols[i], col = [];
         for (let j = 0; j <= NV; j++) {
           const v = vRow(j), n = N[i][j];
-          const h = H[i][j] / 2 + bump(u, j, atrial ? 1 : 2) + (atrial ? 0 : 0.16 * R[i][j]);
+          const h = H[i][j] / 2 + bump(u, j, atrial ? 1 : 2) + (atrial ? 0 : 0.34 * R[i][j]);
           col.push(push(add(M[i][j], scl(n, sign * h)), colourAt(u, v, i, j, atrial), scl(n, sign)));
         }
         ids.push(col);
@@ -199,7 +199,7 @@ export function cordGeometry(built) {
     for (let i = 0; i < P.count; i++) {
       const p = [P.getX(i), P.getY(i), P.getZ(i)];
       let c = mulc(C.cord, 1 + 0.1 * noise(p[0] * 0.5, p[1] * 0.5, p[2] * 0.5) + 0.05 * noise(p[0] * 3, p[1] * 0.6, p[2] * 3));
-      if (t.ins) c = mixc(c, C.edge, Math.exp(-Math.hypot(...sub(p, end)) / 1.6) * 0.8);
+      if (t.ins) c = mixc(c, C.rough, Math.exp(-Math.hypot(...sub(p, end)) / 2.2));
       if (!t.ins || t.muscle) c = mixc(c, C.cordTip, t.ins ? 0 : Math.exp(-Math.hypot(...sub(p, start)) / 2.2) * 0.6);
       col.set(c, i * 3);
     }
@@ -214,9 +214,10 @@ export function cordGeometry(built) {
     const P = g.attributes.position, col = new Float32Array(P.count * 3);
     for (let i = 0; i < P.count; i++) col.set(mulc(C.cord, 1 + 0.08 * noise(P.getX(i) * 0.5, P.getY(i) * 0.5, P.getZ(i) * 0.5)), i * 3);
     g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-    g.deleteAttribute('uv');
+    g.deleteAttribute('uv'); g.deleteAttribute('normal');
     const h = mergeVertices(g);
     g.dispose();
+    h.computeVertexNormals();
     parts.push(h);
   }
   // the thin webs at the forks

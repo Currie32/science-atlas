@@ -29,7 +29,7 @@ function cordPlan(which) {
   const P = (segment, p) => ({ kind: 'rough', leaflet: 'posterior', segment, head: 1, u: uOfP(p) });
   const strut = { kind: 'strut', leaflet: 'anterior', segment: al ? 'A2' : 'A2', head: 0, u: uOfS(s * 0.42, true) };
   const comm = { kind: 'commissural', leaflet: 'both', segment: al ? 'commAL' : 'commPM', head: 1, u: al ? UC : 1 - UC };
-  if (al) return [A('A1', 0.86), A('A1', 0.62), A('A1', 0.44), A('A2', 0.27), A('A2', 0.09), P('P1', 0.07), P('P1', 0.15), P('P1', 0.24), P('P2', 0.37), P('P2', 0.46), strut, comm];
+  if (al) return [A('A1', 0.86), A('A1', 0.62), A('A1', 0.44), A('A2', 0.27), A('A2', 0.09), P('P1', 0.11), P('P1', 0.18), P('P1', 0.26), P('P2', 0.37), P('P2', 0.46), strut, comm];
   return [A('A3', 0.85), A('A3', 0.63), A('A3', 0.45), A('A2', 0.16), P('P3', 0.79), P('P3', 0.90), P('P2', 0.55), P('P2', 0.64), strut, comm];
 }
 
@@ -56,7 +56,7 @@ function bow(pts, dir, amp) {
 function radii(pts, r, { flareEnd = 0, flareStart = 0 } = {}) {
   const total = polyLength(pts);
   let d = 0;
-  return pts.map((p, i) => { if (i) d += len(sub(p, pts[i - 1])); return r * (1 + flareStart * Math.exp(-d / 1.0) + flareEnd * Math.exp(-(total - d) / 0.8)); });
+  return pts.map((p, i) => { if (i) d += len(sub(p, pts[i - 1])); return r * (1 + flareStart * Math.exp(-d / 1.0) + flareEnd * Math.exp(-(total - d) / (flareEnd < 0 ? 1.6 : 0.8))); });
 }
 
 // the leaflets as triangles in a grid of cells, to ask whether a stretch of cord goes through one (the last bit before an insertion is where it
@@ -186,7 +186,7 @@ export function buildCords(open = 0) {
         targets = [[-0.008, 0.66, 0.4], [0.003, 0.62, 0.42], [0.011, 0.69, 0.36]];
       } else {
         const s = which === 'al' ? 1 : -1;
-        targets = [[-0.016 * s, 0.93, 0.2], [-0.006 * s, 1, 0.24], [0.006 * s, 0.98, 0.22], [0.016 * s, 0.92, 0.19]];
+        targets = [[0.004 * s, 1, 0.24], [-0.016 * s, 0.93, 0.2], [-0.006 * s, 0.98, 0.22], [0.016 * s, 0.92, 0.19]];
       }
       let marginal = null;
       const paths = [];
@@ -195,18 +195,18 @@ export function buildCords(open = 0) {
         const path = branchPath(fk, ins, rng, sag * (c.kind === 'strut' ? 0.2 : 0.5), c.kind === 'strut' ? 1.6 : 2.2, sub(fk, trunk[trunk.length - 2]));
         paths.push({ path, r });
         if (bi === 0) marginal = path;
-        if (!split) { tubes.push(buried({ pts: path, r: radii(path, r, { flareEnd: 0.25, flareStart: 0.45 }), sides: 6, muscle: which, ins: true }, c.u + du, v)); inserts.push({ u: c.u + du, v, side: side >= 0 ? 1 : -1, kind: c.kind, r }); return; }
+        if (!split) { tubes.push(buried({ pts: path, r: radii(path, r, { flareEnd: -0.42, flareStart: 0.45 }), sides: 6, muscle: which, ins: true }, c.u + du, v)); inserts.push({ u: c.u + du, v, side: side >= 0 ? 1 : -1, kind: c.kind, r }); return; }
         const cut = 7 + Math.floor(rng.next() * 3), stem = path.slice(0, cut + 1);
         const forks = [-1, 1].map(s => {
           const du2 = du + s * rng.range(0.003, 0.007), v2 = Math.max(0.7, Math.min(1, v + (s > 0 ? 0 : -rng.range(0, 0.05)))), ins2 = at(du2, v2);
           return { du2, v2, path: branchPath(stem[stem.length - 1], ins2, rng, sag * 0.2, 1.4, sub(stem[stem.length - 1], stem[stem.length - 2])) };
         });
         // a split that would take a strand through a leaflet is left whole
-        if (forks.some(f => hit.count(f.path, 0.9))) { tubes.push(buried({ pts: path, r: radii(path, r, { flareEnd: 0.25, flareStart: 0.45 }), sides: 6, muscle: which, ins: true }, c.u + du, v)); inserts.push({ u: c.u + du, v, side: side >= 0 ? 1 : -1, kind: c.kind, r }); return; }
+        if (forks.some(f => hit.count(f.path, 0.9))) { tubes.push(buried({ pts: path, r: radii(path, r, { flareEnd: -0.42, flareStart: 0.45 }), sides: 6, muscle: which, ins: true }, c.u + du, v)); inserts.push({ u: c.u + du, v, side: side >= 0 ? 1 : -1, kind: c.kind, r }); return; }
         tubes.push({ pts: stem, r: radii(stem, r, { flareStart: 0.45 }), sides: 6, muscle: which });
         joint(stem[stem.length - 1], r * 0.82);
         for (const f of forks) {
-          tubes.push(buried({ pts: f.path, r: radii(f.path, r * 0.72, { flareEnd: 0.3, flareStart: 0.3 }), sides: 5, muscle: which, ins: true }, c.u + f.du2, f.v2));
+          tubes.push(buried({ pts: f.path, r: radii(f.path, r * 0.72, { flareEnd: -0.38, flareStart: 0.3 }), sides: 5, muscle: which, ins: true }, c.u + f.du2, f.v2));
           inserts.push({ u: c.u + f.du2, v: f.v2, side: side >= 0 ? 1 : -1, kind: c.kind, r: r * 0.72 });
         }
       });
@@ -229,7 +229,7 @@ export function buildCords(open = 0) {
     [[-0.006, 0.02], [0.007, -0.03]].forEach(([du, dv]) => {
       const v = Math.max(0.15, 0.26 + dv), t = onLeaflet(u + du, v, open);
       const path = curve([fk, mix(fk, t.p, 0.35), add(t.p, scl(t.n, 1.0)), t.p], 8);
-      tubes.push(buried({ pts: path, r: radii(path, DIAMETER.basal / 2 * 0.7, { flareEnd: 0.3 }), sides: 5, basal: true, ins: true }, u + du, v));
+      tubes.push(buried({ pts: path, r: radii(path, DIAMETER.basal / 2 * 0.7, { flareEnd: -0.3 }), sides: 5, basal: true, ins: true }, u + du, v));
       inserts.push({ u: u + du, v, side: 1, kind: 'basal', r: 0.27 });
     });
     cords.push({ muscle: null, kind: 'basal', leaflet: 'posterior', segment: 'basal', u, taut: polyLength(stem) + len(sub(ins.p, fk)), drawn: polyLength(stem) + len(sub(ins.p, fk)), trunk: stem });
