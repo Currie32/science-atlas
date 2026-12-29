@@ -148,7 +148,7 @@ export function buildCords(open = 0) {
       const a = o.approach * k;
       const c2 = add(add(A.p, add(scl(tin, -a), scl(n, a * 0.25))), side);
       let pts = curve([from, c1, c2, A.p], 14);
-      pts = bow(wave(pts, createRng(`mitral-wave-${u.toFixed(4)}`), o.kind === 'commissural' ? 0.04 : 0.14), unit([n[0], -0.7, n[2]]), amp * b);
+      pts = bow(wave(pts, createRng(`mitral-wave-${u.toFixed(4)}`), o.kind === 'commissural' ? 0.55 : 0.14), unit([n[0], -0.7, n[2]]), (o.kind === 'commissural' ? Math.max(0.7, amp) : amp) * b);
       const count = hit.count(pts, 0.5);
       if (count < worst) { best = pts; worst = count; }
       if (!count) break;
@@ -177,11 +177,11 @@ export function buildCords(open = 0) {
       // how long the cord is: from the head to the edge of the closed valve, when it is pulled straight (heads at closed)
       const Hc = muscleModel(which, 0).heads[c.head], taut = len(sub(closedTip, Hc));
       const now = len(sub(tip.origin, O.at)), slack = Math.max(0, taut - now);
-      const sag = Math.min(1.7, Math.sqrt(0.375 * now * slack)) * (c.kind === 'commissural' ? 0.35 : 1);
+      const sag = Math.min(1.7, Math.sqrt(0.375 * now * slack)) * (c.kind === 'commissural' ? 0.8 : 1);
       const size = rng.range(0.72, 1.3);
-      const thick = c.kind === 'strut' ? 0.66 * rng.range(0.93, 1.1) : (c.kind === 'commissural' ? 0.41 : 0.35) * size;
+      const thick = c.kind === 'strut' ? 0.66 * rng.range(0.93, 1.1) : (c.kind === 'commissural' ? 0.36 : 0.35) * size;
       // the cap: a low pale mound on the head (part of the muscle's surface), and the cord's own wide collar rising out of it
-      caps[which].push({ a: add(O.at, scl(O.dir, -2.3)), b: add(O.at, scl(O.dir, 0.8)), ra: 1.3 + thick * 1.4, rb: thick * 1.7 + 0.12 });
+      caps[which].push({ a: add(O.at, scl(O.dir, -3.8)), b: add(O.at, scl(O.dir, 2.3)), ra: 1.35 + thick, rb: thick * 1.2 + 0.08 });
       const P0 = add(O.at, scl(O.dir, -0.9));
       const f = c.kind === 'strut' ? rng.range(0.66, 0.72) : c.kind === 'commissural' ? rng.range(0.28, 0.34) : rng.range(0.42, 0.62);
       let fork = mix(O.at, tip.origin, f);
@@ -199,7 +199,7 @@ export function buildCords(open = 0) {
       }
       const fk = trunk[trunk.length - 1];
       // the cord swells into its cap, so that the two are one rising shape
-      const stemTube = tube(trunk, radii(trunk, thick, 1.7, 1.1).map((r, i) => r * (1 - 0.14 * Math.max(0, (i / (trunk.length - 1) - 0.6) / 0.4))), { muscle: which, kind: c.kind });
+      const stemTube = tube(trunk, radii(trunk, thick, 2.0, 1.5).map((r, i) => r * (1 - 0.14 * Math.max(0, (i / (trunk.length - 1) - 0.6) / 0.4))), { muscle: which, kind: c.kind });
       // the branches
       let targets;
       const br = () => (c.kind === 'commissural' ? 0.215 : 0.255) * size * rng.range(0.85, 1.2);
@@ -218,7 +218,7 @@ export function buildCords(open = 0) {
         const u = c.u + du, split = c.kind === 'rough' && bi < 2 && rng.chance(0.6);
         const F = c.kind === 'strut' ? 3.4 : rng.range(1.9, 2.7);
         const before = arrivals.length;
-        const path = arrive(fk, u, v, rng, { r, sag: sag * (c.kind === 'strut' ? 0.2 : c.kind === 'commissural' ? 0.15 : 0.5), approach: c.kind === 'strut' ? 1.6 : c.kind === 'commissural' ? 0.6 : 2.0, along: sub(fk, trunk[trunk.length - 2]), foot: F, kind: c.kind, muscle: which });
+        const path = arrive(fk, u, v, rng, { r, sag: sag * (c.kind === 'strut' ? 0.2 : c.kind === 'commissural' ? 0.6 : 0.5), approach: c.kind === 'strut' ? 1.6 : c.kind === 'commissural' ? 1.4 : 2.0, along: sub(fk, trunk[trunk.length - 2]), foot: F, kind: c.kind, muscle: which });
         let main = path;
         if (split) {
           const cut = 6 + Math.floor(rng.next() * 3), stem = path.pts.slice(0, cut + 1);

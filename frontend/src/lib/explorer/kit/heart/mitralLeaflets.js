@@ -90,6 +90,7 @@ export function leafletThickness(u, v) {
   const rough = smooth(0.55, 0.75, v);
   t *= 1 + rough * 0.14 * noise(u * 75, v * 12, 3.1) + 0.06 * noise(u * 30, v * 6, 4.4);
   t *= 1 - 0.2 * smooth(0.93, 1.0, v);   // the edge itself is a little thinner
+  t *= 0.55 + 0.45 * smooth(0.008, 0.055, commissureDistance(u));   // the small fan of tissue at each commissure is thin
   return t;
 }
 
@@ -162,12 +163,15 @@ export function profileCurve(u, open) {
 // the middle surface of the leaflets. At the commissures the two leaflets' curves turn a corner tighter than the leaflet is thick (its two
 // faces would pass through each other), so the surface is rounded there over about a millimetre of the ring
 export function leafletPoint(u, v, open = 0) {
-  const d = Math.abs(Math.abs(wrapU(u)) - UC), w = 0.024 * (1 - smooth(0.012, 0.045, d));
+  // over about 7 mm of ring on each side the corner is turned as a broad thin fan, more broadly toward the free edge
+  const d = commissureDistance(u), w = (0.026 + 0.026 * smooth(0.25, 0.85, v)) * (1 - smooth(0.012, 0.075, d));
   if (w < 1e-5) return rawPoint(u, v, open);
   const out = [0, 0, 0];
-  [[-1, 1], [-0.5, 2], [0, 3], [0.5, 2], [1, 1]].forEach(([k, weight]) => rawPoint(u + k * w, v, open).forEach((x, i) => { out[i] += x * weight / 9; }));
+  [[-1, 1], [-0.75, 2], [-0.5, 3], [-0.25, 4], [0, 5], [0.25, 4], [0.5, 3], [0.75, 2], [1, 1]].forEach(([k, weight]) => rawPoint(u + k * w, v, open).forEach((x, i) => { out[i] += x * weight / 25; }));
   return out;
 }
+// how far (in u) from the nearer commissure
+export const commissureDistance = u => Math.abs(Math.abs(wrapU(u)) - UC);
 function rawPoint(u, v, open) {
   const c = profileCurve(u, open), t = clamp(v) * N, i = Math.min(N - 1, Math.floor(t)), f = t - i, a = c[i], b = c[i + 1];
   return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];

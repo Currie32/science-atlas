@@ -190,11 +190,15 @@ export function paintedMuscle(which, open, cell, caps) {
     const r = muscleRidge(model, x, y, z);
     let c = mixc(C.muscle, C.groove, clamp(-r * 0.6 - 0.08));
     c = mixc(c, C.sheen, 0.7 * clamp(r * 0.5 - 0.15) + 0.3 * clamp(noise.fbm(x * 0.16, y * 0.1, z * 0.16, 3) * 2));
-    // white only on the tendon caps where the cords leave, running a very little way down as streaks
-    const streak = noise(x * 1.1, y * 0.2, z * 1.1);
-    c = mixc(c, C.tip, clamp((0.4 + 0.7 * streak - capSd(model, [x, y, z])) / 1.0) * 0.95);
-    // the fibres of the muscle, running along it
-    c = mulc(c, 1 + 0.08 * noise(x * 0.9, y * 0.13, z * 0.9) + 0.07 * noise.fbm(x * 0.3, y * 0.3, z * 0.3, 3));
+    // the tendon comes up out of the muscle where the cords leave: first pale flecks and strands running down with the muscle's fibres,
+    // then all pale toward the top
+    const reach = capSd(model, [x, y, z]);
+    const strands = noise(x * 1.3, y * 0.28, z * 1.3) + 0.5 * noise(x * 3.0, y * 0.8, z * 3.0), patches = noise.fbm(x * 0.55, y * 0.45, z * 0.55, 3);
+    c = mixc(c, C.sheen, 0.35 * clamp(1 - (reach - 0.3) / 2.5));
+    c = mixc(c, C.tip, clamp((0.95 + 1.0 * strands + 0.9 * patches - reach) / 1.5) * 0.93);
+    c = mixc(c, C.cord, clamp((0.55 + 0.5 * strands - reach) / 0.9) * 0.75);   // as pale as the cord right where it leaves
+    // the fibres of the muscle, running along it, broken into short bundles
+    c = mulc(c, 1 + 0.06 * noise(x * 0.9, y * 0.3, z * 0.9) + 0.05 * noise(x * 2.1, y * 0.85, z * 2.1) + 0.07 * noise.fbm(x * 0.35, y * 0.35, z * 0.35, 3));
     // the plate of wall: pale lining on its inner face, the muscle's layers on its cut edge
     const onPlate = clamp(1 - (plate(model.patch, [x, y, z]) - 0.2) / 2.5);
     if (onPlate > 0) {
@@ -262,7 +266,7 @@ export function cordGeometry(built, open, relief) {
         c = mixc(c, C.cordTip, clamp(noise.fbm(p[0] * 0.3, p[1] * 0.3, p[2] * 0.3, 2) * 1.6));
         // where it goes into the leaflet it takes the leaflet's colour there; the first of it, at the muscle, is pinker and whiter
         if (lay) c = mixc(c, lay, smooth(total - 3.2, total - 1.2, s));
-        if (t.muscle) c = mixc(c, C.tip, Math.exp(-((Math.hypot(...sub(p, start)) / 2.4) ** 3)));
+        if (t.muscle) c = mixc(c, mixc(C.cord, C.tip, 0.6), Math.exp(-((Math.hypot(...sub(p, start)) / 3.0) ** 2)));
         return c;
       },
     });

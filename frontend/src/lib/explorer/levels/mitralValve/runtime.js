@@ -56,7 +56,7 @@ export function build(ctx, pkg) {
   const mats = {
     leaflet: textured(moist({ r: 0.44, cc: 0.48, ccr: 0.28 }), { scale: [1.3, 1.1, 1.3], relief: 0.07, colour: 0.05, key: 'leaflet' }),
     cord: textured(moist({ r: 0.43, cc: 0.48, ccr: 0.28 }), { scale: [4.2, 0.45, 4.2], relief: 0.03, colour: 0.08, key: 'cord' }),
-    muscle: textured(moist({ r: 0.56, cc: 0.3, ccr: 0.45 }), { scale: [1.0, 0.28, 1.0], relief: 0.3, colour: 0.1, key: 'muscle' }),
+    muscle: textured(moist({ r: 0.56, cc: 0.3, ccr: 0.45 }), { scale: [1.5, 0.62, 1.5], relief: 0.16, colour: 0.08, key: 'muscle' }),
     fibrous: textured(moist({ r: 0.5, cc: 0.45, ccr: 0.35 }), { scale: [1.2, 1.2, 1.2], relief: 0.25, colour: 0.12, key: 'fibrous' }),
     rim: textured(moist({ r: 0.55, cc: 0.45, ccr: 0.4 }), { scale: [0.9, 0.9, 0.9], relief: 0.35, colour: 0.1, key: 'rim' }),
   };

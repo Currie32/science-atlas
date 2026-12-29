@@ -91,7 +91,7 @@ export function muscleRidge(m, x, y, z) {
 // how far p is from the nearest tendon cap (the pale caps the cords grow out of)
 export function capSd(m, p) {
   let d = 1e9;
-  for (const c of m.caps) d = Math.min(d, cone(p, c.a, c.b, c.ra, c.rb));
+  for (const c of m.caps) d = d > 1e8 ? cone(p, c.a, c.b, c.ra, c.rb) : smin(d, cone(p, c.a, c.b, c.ra, c.rb), 0.8);
   return d;
 }
 
@@ -103,7 +103,7 @@ export function muscleSd(m) {
     d = smin(d, plate(m.patch, p), 3.2);
     const rough = Math.max(0, 1 - Math.max(0, y - m.base[1] - 8) / 8);   // the wall patch is rougher than the muscle
     d += (0.4 + 0.2 * rough) * noise.fbm(x * 0.3, y * 0.3, z * 0.3, 3) + 0.14 * noise.fbm(x * 1.0, y * 1.0, z * 1.0, 2) - 0.34 * muscleRidge(m, x, y, z) * (1 - 0.7 * rough);
-    return m.caps.length ? smin(d, capSd(m, p), 1.0) : d;
+    return m.caps.length ? smin(d, capSd(m, p), 1.9) : d;   // the tendon rises out of the muscle over some millimetres
   };
 }
 

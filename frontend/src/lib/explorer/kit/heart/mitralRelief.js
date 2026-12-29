@@ -5,7 +5,7 @@
 // lies across the fibres (for their fine lines). It is a function of the leaflet's own (u, v), so it follows `open`. Pure and seeded;
 // 1 unit = 1 mm. No source gives these shapes: they are our own, from photographs of human valves.
 import { createRng } from '../../rng.js';
-import { leafletPoint, leafletLength, wrapU, smooth } from './mitralLeaflets.js';
+import { leafletPoint, leafletLength, wrapU, smooth, commissureDistance } from './mitralLeaflets.js';
 import { noise, clamp, len, sub } from './mitralSurface.js';
 
 // per kind: strands, the half angle of the fan (degrees), their length (mm)
@@ -159,7 +159,8 @@ export function buildRelief(arrivals, open) {
     }
     // the ridges (a soft union, so that neighbours flow into one another) on the low broad mound of the tendon
     const under = Math.sqrt(Math.sqrt(mound)), ridge = Math.sqrt(sum);
-    const h = Math.min(Math.sqrt(ridge * ridge + under * under), Math.max(best, under) + 0.35 * Math.min(best, under) + 0.08 * ridge);
+    // lower over the thin fan of the commissure, where the surface turns
+    const h = (0.45 + 0.55 * smooth(0.0, 0.045, commissureDistance(u))) * Math.min(Math.sqrt(ridge * ridge + under * under), Math.max(best, under) + 0.35 * Math.min(best, under) + 0.08 * ridge);
     const k = smooth(0.0, 0.2, h);
     const fib = k > 0 ? Math.cos(across * 2 * Math.PI / 0.5 + phase + 2.5 * noise(u * 90, v * 14, 7.7)) * smooth(0.03, 0.16, best) : 0;
     return { h, k, fib };

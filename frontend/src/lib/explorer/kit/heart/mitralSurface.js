@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { makeNoise3 } from '../noise.js';
 import { RING_LENGTH } from './mitralRing.js';
-import { leafletPoint, leafletNormal, leafletThickness, leafletLength, smooth, isAnterior } from './mitralLeaflets.js';
+import { leafletPoint, leafletNormal, leafletThickness, leafletLength, smooth, isAnterior, commissureDistance } from './mitralLeaflets.js';
 
 export const noise = makeNoise3('mitral-paint');
 export const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -42,7 +42,8 @@ export function bumpAt(u, v, atrial, near) {
   const rough = smooth(0.52, 0.74, v), x = u * RING_LENGTH, y = v * 22, side = atrial ? 1.0 : 2.0;
   const low = Math.max(0, noise(x * 0.62, y * 0.58, side * 3.7) + 0.25 * noise(x * 1.0, y * 0.95, side * 7.1));
   const k = atrial ? 0.45 : 1;
-  return rough * k * (0.05 * noise(x * 0.5, y * 0.55, side * 1.9) + (0.05 + 0.2 * near) * low) + 0.012 * noise(x * 0.3, y * 0.35, side);
+  const comm = 0.3 + 0.7 * smooth(0.012, 0.06, commissureDistance(u));   // smooth at the commissures
+  return comm * rough * k * (0.05 * noise(x * 0.5, y * 0.55, side * 1.9) + (0.05 + 0.2 * near) * low) + 0.012 * noise(x * 0.3, y * 0.35, side);
 }
 
 // half the thickness plus the bumps: how far a face of the leaflet stands from the middle surface at (u, v), at point p
