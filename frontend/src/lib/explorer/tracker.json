@@ -63,6 +63,13 @@
   "now": [],
   "queue": [
     {
+      "id": "mitral-valve",
+      "area": "body",
+      "title": "The mitral valve",
+      "summary": "Owner 28 Dec: at the top of the plan. The valve between the heart's left atrium and left ventricle: its ring, two leaflets, cords and papillary muscles, at true size and realistic from the first build. The heart is not built yet, so its plan must first say what the valve hangs in. Plan to write.",
+      "plan": null
+    },
+    {
       "id": "mobile-levels",
       "area": "platform",
       "title": "Every level works on a phone",

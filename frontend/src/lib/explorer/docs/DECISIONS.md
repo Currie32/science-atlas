@@ -214,3 +214,7 @@ Short dated entries, newest first within each group. Each has the decision, why,
 ### 2026-12-24: the site opens on the body, and every level comes ready-made
 - **Decision.** Asked whether the plain address should open on the body instead of the brain, the owner: "Open in the body, but why does the brain and other levels have to be built in the browser? Why can't they be ready to go immediately? I'd like everything to feel as instant as possible." So the start is the body, and the nine levels that are still built in the browser become baked packages, loaded ahead of the zoom.
 - **Where.** `plans/performance/perf-2-brain-anchor.md` (the start), `plans/performance/instant-levels.md` (the packages); `tracker.json` queue.
+
+### 2026-12-28: the mitral valve goes to the top of the plan
+- **Decision.** The owner: "Add to the top of the plan the mitral valve". It is first in the queue, before `mobile-levels`. Only its place in the order is decided: the scope (part of the heart, or a level of its own) and what of the heart must exist first are for its plan. The simple outer heart is still to come in the chest organs (6e), and the heart slice (`heart`) after that.
+- **Where.** `tracker.json` queue `mitral-valve`; no plan file yet.
