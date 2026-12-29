@@ -75,7 +75,7 @@
       "title": "The hippocampus slice close up (hr-2)",
       "plan": "plans/hippocampus/hr-2-close-up.md",
       "summary": "A lighter highlight, no white glare, cells with a body, fibres that fade out.",
-      "step": "building",
+      "step": "merged",
       "activity": "An explorer-step agent is building it in its own worktree.",
       "updated": "29 Dec 2026"
     },

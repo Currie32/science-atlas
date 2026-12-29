@@ -436,7 +436,6 @@ function grainDir(x, y) {
   }
   return 0.5 * Math.atan2(s, c);
 }
-const isWhiteKind = k => k === KIND.white || k === KIND.phwm || k === KIND.alveus;
 
 // ---------- blood vessels: cut across (a ring) or along (a short wandering line) ----------
 export function makeVessels(seed = 'hippo-vessels') {
@@ -471,13 +470,16 @@ function distToLine(x, y, pts) {
   }
   return best;
 }
+export const NATURAL_TOP = 244;
 // where two kinds of tissue of very different tone meet, the border is a little blurred, as in a section of some thickness
 function soften(images, kinds, w, h, r) {
   const pale = k => k === KIND.white || k === KIND.phwm || k === KIND.alveus || k === KIND.fissure;
   const edge = [];
   for (let j = r; j < h - r; j++) for (let i = r; i < w - r; i++) {
     const q = j * w + i, a = pale(kinds[q]);
-    if (kinds[q] && [q - r, q + r, q - r * w, q + r * w].some(n => kinds[n] && pale(kinds[n]) !== a)) edge.push(q);
+    // only a step in tone is blurred: where the tone runs on smoothly (the strata fading into white, step hr-2) a blur would leave
+    // a smooth line in the grain
+    if (kinds[q] && [q - r, q + r, q - r * w, q + r * w].some(n => kinds[n] && pale(kinds[n]) !== a && [0, 1, 2].some(c => Math.abs(images[0][n * 4 + c] - images[0][q * 4 + c]) > 14))) edge.push(q);
   }
   for (const d of images) {
     const src = d.slice();
@@ -540,17 +542,23 @@ export function paintSection(looks = 'nissl', w = 1280, seed = 'hippo-paint') {
   // where a point of the section falls in the picture
   const idx = (x, y) => { const i = Math.floor((x - x0) / px), j = Math.floor((y0 + H - y) / px); return i < 0 || j < 0 || i >= w || j >= h ? -1 : j * w + i; };
   const blend = (look, q, col, a) => { const d = images[look]; if (!d[q * 4 + 3]) return; for (let c = 0; c < 3; c++) d[q * 4 + c] += (col[c] - d[q * 4 + c]) * a; };
-  // the grain of the white matter: short strokes along the fibres, lighter and darker
+  // the grain of the white matter: short strokes along the fibres, lighter and darker, as strong as the point is white, so that
+  // it thins away with the white matter and never ends in a line (step hr-2)
   const sr = createRng(seed + '-grain');
+  const key = list.includes('natural') ? 'natural' : list[0], pic = images[key].slice(), C = LOOKS[key];
+  const axis = [0, 1, 2].map(c => C.wm[c] - C.bg[c]), len2 = axis.reduce((a, v) => a + v * v, 0);
+  const whiteness = q => {
+    if (q < 0 || !pic[q * 4 + 3] || kinds[q] === KIND.fimbria) return 0;
+    return sm(0.35, 0.85, axis.reduce((a, v, c) => a + v * (pic[q * 4 + c] - C.bg[c]), 0) / len2);
+  };
   for (let n = 0; n < 26000; n++) {
     let x = sr.range(BOX.x0, BOX.x1), y = sr.range(BOX.y0, BOX.y1);
-    const q0 = idx(x, y);
-    if (q0 < 0 || !isWhiteKind(kinds[q0])) continue;
+    if (whiteness(idx(x, y)) <= 0) continue;
     const dark = sr.next() < 0.6, tone = sr.range(0.04, 0.1), len = sr.int(4, 13), dir = sr.next() < 0.5 ? -1 : 1;
     for (let s = 0; s < len; s++) {
-      const q = idx(x, y);
-      if (q < 0 || !isWhiteKind(kinds[q])) break;
-      const fade = Math.sin(Math.PI * (s + 0.5) / len) * tone;
+      const q = idx(x, y), white = whiteness(q);
+      if (white <= 0) break;
+      const fade = Math.sin(Math.PI * (s + 0.5) / len) * tone * white;
       for (const look of list) { const d = images[look]; for (let c = 0; c < 3; c++) d[q * 4 + c] = clamp(d[q * 4 + c] * (dark ? 1 - fade : 1 + fade * 0.7), 0, 255); }
       const th = grainDir(x, y) + sr.gaussian(0, 0.12);
       x += Math.cos(th) * px * 1.2 * dir; y += Math.sin(th) * px * 1.2 * dir;
@@ -570,6 +578,8 @@ export function paintSection(looks = 'nissl', w = 1280, seed = 'hippo-paint') {
       for (const look of list) { blend(look, j * w + i, LOOKS[look].vessel, wall * (v.pts ? 0.5 : 0.75)); blend(look, j * w + i, LOOKS[look].lumen, lumen * 0.75); }
     }
   }
+  // the fresh tissue's palest point stays below white, so that the moist sheen over it can never burn it out (step hr-2)
+  if (images.natural) { const d = images.natural; for (let i = 0; i < d.length; i += 4) for (let c = 0; c < 3; c++) if (d[i + c] > NATURAL_TOP) d[i + c] = NATURAL_TOP; }
   return { data: images[list[0]], images, w, h, x0, y0, W, H };
 }
 
@@ -578,7 +588,7 @@ export function paintSection(looks = 'nissl', w = 1280, seed = 'hippo-paint') {
 // interneurons, cortical neurons), 'glia' (small dark dots). Sizes are cell diameters in units (1 unit = 1.2 mm).
 const D_PYR = 0.0158, D_GRAN = 0.0115, D_CORT = 0.017, D_BIG = 0.021, D_GLIA = 0.0085;
 // pyramidal cell bodies per field (a sample of the real count, as a section of a few tens of micrometres would show)
-export const PYR_COUNT = { sub: 1400, ca1: 5400, ca2: 750, ca3: 2600 };
+export const PYR_COUNT = { sub: 1600, ca1: 5400, ca2: 750, ca3: 2600 };
 
 // dart throwing with a grid so cells do not overlap: returns accepted points
 class Darts {
@@ -611,7 +621,8 @@ export function makeCells(seed = 'hippo-cells') {
   const darts = new Darts(0.0135), e = [0, 0, 0, 0, 0, 0];
   const clump = makeNoise3(91);
   // --- pyramidal cells: subiculum and CA1 broad and loosely, unevenly filled; CA2 dense and narrow; CA3 a little looser
-  const ranges = { sub: [0.004, FIELDS.sub[1]], ca1: FIELDS.ca1, ca2: FIELDS.ca2, ca3: [FIELDS.ca3[0], 0.93] };
+  // (the subiculum's reach back past its start into the parahippocampal cortex, thinning there, so no band of cells stops)
+  const ranges = { sub: [-1.2 / CA_LEN, FIELDS.sub[1]], ca1: FIELDS.ca1, ca2: FIELDS.ca2, ca3: [FIELDS.ca3[0], 0.93] };
   for (const [field, [ua, ub]] of Object.entries(ranges)) {
     for (let n = 0, tries = 0; n < PYR_COUNT[field] && tries < PYR_COUNT[field] * 14; tries++) {
       const u = ua + rng.next() * (ub - ua);
@@ -635,13 +646,15 @@ export function makeCells(seed = 'hippo-cells') {
         gap = D_PYR * (u < FIELDS.ca2[1] ? 0.8 : 0.9);
       }
       const s = u * CA_LEN, share = caShare(s);
-      if (s < 1.2) {
+      if (s < 1.6) {
         if (rng.next() > share) continue;
-        [x, y] = sheetAt(s, d);
+        // the shared sheet's own line runs a little differently from CA's: pass from one to the other, or a seam shows
+        const [sx, sy] = sheetAt(s, d), [cx, cy] = at(CA, u, d), t = sm(0.3, 1.6, s);
+        x = lerp(sx, cx, t); y = lerp(sy, cy, t);
       } else [x, y] = at(CA, u, d);
       if (!darts.tryAdd(x, y, gap)) continue;
       const size = D_PYR * (u < FIELDS.ca2[1] ? 1 : 1.12) * rng.range(0.78, 1.22);
-      out.pyr.push({ x, y, rot: rot + rng.gaussian(0, narrow > 0.5 ? 0.2 : 0.38), s: size, shade: rng.range(0.78, 1.1), u }); n++;
+      out.pyr.push({ x, y, rot: rot + rng.gaussian(0, narrow > 0.5 ? 0.2 : 0.38), s: size, shade: rng.range(0.78, 1.1), u: Math.max(0, u) }); n++;
     }
   }
   // scattered large cells in the hook (CA4)

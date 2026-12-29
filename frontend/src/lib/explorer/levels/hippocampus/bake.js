@@ -65,42 +65,115 @@ function ellipsePoly(f, g = 1, n = 48) {
   return out;
 }
 
-// ---------- cell sprites: a procedural picture of one stained cell body (a small texture; value = how dark) ----------
-const SPR = 64;
-function cellSprite(kind, seed) {
-  const rng = createRng(seed), data = new Uint8Array(SPR * SPR * 4);
-  const sd = (x, y) => {
-    if (kind === 'pyr') {                 // a triangle with its apex up, rounded
-      const px = Math.abs(x) * 0.95, py = (y + 0.62) / 1.5;   // 0 at the base, 1 at the apex
-      return Math.max(px - (1 - py) * 0.78, -py, py - 1) - 0.0 + 0.0;
+// ---------- cell sprites: procedural pictures of single cell bodies as a section shows them ----------
+// Four shapes of each kind, in a 2 x 2 atlas (the runtime mirrors them too). Red = how pale the spot is (1 the pale nucleus,
+// about 0.4 the cytoplasm with its clumps of Nissl substance, 0 the nucleolus); alpha = how much of the cell there is.
+// +y of a picture is the cell's apex: towards stratum radiatum in the cornu ammonis, so the picture's lower half holds the
+// cortex cells' apical dendrite (their rows point at the white matter, their dendrites at the pia).
+export const SPR = 64, ATLAS = 2;
+// how wide the quad of each kind is, as a multiple of the cell body's diameter: room for the stumps of dendrites round the body
+export const CELL_SCALE = { pyr: 2.0, gran: 1.35, big: 2.0, glia: 1.3, cort: 2.0 };
+
+const clamp01 = v => Math.min(1, Math.max(0, v));
+const smooth = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+// signed distance to a tapering stroke from a to b, radius ra to rb; `s` is how far along it the nearest point lies
+function taper(x, y, ax, ay, bx, by, ra, rb) {
+  const dx = bx - ax, dy = by - ay, s = clamp01(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1));
+  return { d: Math.hypot(x - ax - dx * s, y - ay - dy * s) - (ra + (rb - ra) * s), s };
+}
+// one shape's pixels, written into `data` (RGBA, the atlas is SPR * ATLAS wide) at the tile (tx, ty); y points up, row 0 of the
+// atlas is the bottom of the picture
+function drawShape(data, kind, variant, seed, tx, ty) {
+  const rng = createRng(seed), W = SPR * ATLAS;
+  const jit = (a, b) => rng.range(a, b);
+  const lobes = [jit(0, 6.28), jit(0, 6.28), jit(0, 6.28)], wob = kind === 'big' ? 0.09 : kind === 'glia' ? 0.07 : 0.05;
+  const wobble = (x, y, cx, cy) => { const a = Math.atan2(y - cy, x - cx); return wob * (Math.sin(2 * a + lobes[0]) * 0.6 + Math.sin(3 * a + lobes[1]) * 0.8 + Math.sin(5 * a + lobes[2]) * 0.5); };
+  // the body (radius about 0.5 of the tile is the cell's diameter / 2 once the quad is CELL_SCALE wide), its dendrite stumps and nucleus
+  let body, stumps = [], nuc, nucleolus;
+  if (kind === 'pyr' || kind === 'cort') {
+    const lean = jit(-0.12, 0.12), rx = jit(0.43, 0.54), ry = jit(0.38, 0.45), tip = jit(0.35, 0.55);
+    body = (x, y) => Math.min((Math.hypot(x / rx, (y + 0.1) / ry) - 1) * Math.min(rx, ry), taper(x, y, 0, -0.08, lean * 0.6, tip, rx * 0.72, 0.13).d) + wobble(x, y, 0, -0.1);
+    const top = jit(0.82, 0.98);
+    stumps = [[lean * 0.5, tip - 0.12, lean * 1.8 + jit(-0.12, 0.12), top, 0.18, 0.07]];
+    if (rng.next() < 0.75) stumps.push([-0.3, -0.34, jit(-0.82, -0.6), jit(-0.78, -0.5), 0.1, 0.03]);
+    if (rng.next() < 0.75) stumps.push([0.3, -0.34, jit(0.6, 0.82), jit(-0.78, -0.5), 0.1, 0.03]);
+    nuc = [jit(-0.07, 0.07), jit(-0.14, -0.02), jit(0.2, 0.26), jit(0.22, 0.29)];
+    nucleolus = 0.078;
+  } else if (kind === 'big') {
+    const rx = jit(0.42, 0.55), ry = jit(0.36, 0.48);
+    body = (x, y) => (Math.hypot(x / rx, y / ry) - 1) * Math.min(rx, ry) + wobble(x, y, 0, 0);
+    const start = jit(0, 6.28), count = 3 + (variant % 2);
+    for (let i = 0; i < count; i++) {
+      const a = start + i / count * 6.28 + jit(-0.4, 0.4), r = jit(0.75, 0.95);
+      stumps.push([Math.cos(a) * 0.3, Math.sin(a) * 0.3, Math.cos(a) * r, Math.sin(a) * r, 0.12, 0.03]);
     }
-    if (kind === 'glia') return Math.hypot(x, y) - 0.8;
-    return Math.hypot(x * 0.92, y) - 0.86;
-  };
-  for (let j = 0; j < SPR; j++) for (let i = 0; i < SPR; i++) {
-    const x = (i + 0.5) / SPR * 2 - 1, y = 1 - (j + 0.5) / SPR * 2;
-    const d = sd(x, y), a = Math.min(1, Math.max(0, 0.5 - d * 6.5));
-    let v = kind === 'glia' ? 0.62 + 0.25 * (1 - Math.hypot(x, y)) : kind === 'gran' ? 0.86 : kind === 'big' ? 0.72 : 0.62;
-    const nx = x, ny = kind === 'pyr' ? y + 0.12 : y;
-    const rn = Math.hypot(nx, ny);
-    if (kind === 'pyr' || kind === 'big' || kind === 'cort') {
-      const nucR = kind === 'big' ? 0.52 : 0.4;
-      if (rn < nucR) v = 1.0 - 0.1 * (rn / nucR);                       // the nucleus: paler
-      if (Math.hypot(nx - 0.07, ny + 0.03) < 0.1) v = 0.4;              // nucleolus
-    } else if (kind === 'gran') {
-      v = 0.8 + 0.1 * (0.5 - rn);
-      for (const [cx, cy] of [[-0.3, 0.2], [0.25, 0.3], [0.1, -0.35], [-0.2, -0.3]]) if (Math.hypot(x - cx, y - cy) < 0.17) v = 0.56;   // clumped chromatin
-    }
-    v *= 1 + (rng.next() - 0.5) * 0.14;
-    const o = (j * SPR + i) * 4, g = Math.round(255 * Math.min(1, Math.max(0, v)));
-    data[o] = data[o + 1] = data[o + 2] = g; data[o + 3] = Math.round(255 * a);
+    nuc = [jit(-0.08, 0.08), jit(-0.08, 0.08), jit(0.24, 0.3), jit(0.22, 0.28)];
+    nucleolus = 0.085;
+  } else if (kind === 'gran') {
+    const rx = jit(0.6, 0.74), ry = jit(0.54, 0.66);
+    body = (x, y) => (Math.hypot(x / rx, y / ry) - 1) * Math.min(rx, ry) + wobble(x, y, 0, 0) * 0.6;
+    nuc = [jit(-0.05, 0.05), jit(-0.05, 0.05), rx * 0.76, ry * 0.76];
+    nucleolus = variant % 2 ? 0.1 : 0;
+  } else {   // glia: a small dark nucleus and hardly any cytoplasm
+    const rx = jit(0.5, 0.74), ry = jit(0.45, 0.66);
+    body = (x, y) => (Math.hypot(x / rx, y / ry) - 1) * Math.min(rx, ry) + wobble(x, y, 0, 0);
+    nuc = [0, 0, rx * 0.9, ry * 0.9];
+    nucleolus = 0;
   }
+  if (kind === 'cort') { const b0 = body; body = (x, y) => b0(x, -y); stumps = stumps.map(([ax, ay, bx, by, ra, rb]) => [ax, -ay, bx, -by, ra, rb]); nuc[1] = -nuc[1]; }
+  // clumps of Nissl substance in the cytoplasm, and of chromatin in a small nucleus
+  const clumps = [], flecks = [];
+  for (let i = 0; i < 16; i++) clumps.push([jit(-0.5, 0.5), jit(-0.5, 0.5), jit(0.045, 0.1)]);
+  for (let i = 0; i < (kind === 'gran' || kind === 'glia' ? 9 : 4); i++) flecks.push([nuc[0] + jit(-0.7, 0.7) * nuc[2], nuc[1] + jit(-0.7, 0.7) * nuc[3], jit(0.04, 0.1)]);
+  const nol = [nuc[0] + jit(-0.07, 0.07), nuc[1] + jit(-0.07, 0.07)];
+  const v = new Float32Array(SPR * SPR), a = new Float32Array(SPR * SPR);
+  const px = 2 / SPR;
+  for (let j = 0; j < SPR; j++) for (let i = 0; i < SPR; i++) {
+    const x = (i + 0.5) * px - 1, y = (j + 0.5) * px - 1, o = j * SPR + i;
+    const d = body(x, y);
+    let val = 0.36, alpha = smooth(px, -px * 1.6, d);
+    for (const [ax, ay, bx, by, ra, rb] of stumps) {
+      const s = taper(x, y, ax, ay, bx, by, ra, rb), cover = smooth(px, -px * 1.6, s.d) * (0.85 - 0.7 * s.s);   // the dendrite leaves the plane of the section
+      if (cover > alpha) { alpha = cover; val = 0.46; }
+    }
+    if (d < 0) {
+      for (const [cx, cy, r] of clumps) if (Math.hypot(x - cx, y - cy) < r) val = 0.14;
+      const rn = Math.hypot((x - nuc[0]) / nuc[2], (y - nuc[1]) / nuc[3]);
+      if (kind === 'glia') val = 0.2 + 0.2 * clamp01(rn);
+      else if (rn < 1) val = kind === 'gran' ? 0.66 : 0.95 - 0.12 * rn * rn;
+      else if (rn < (kind === 'gran' ? 1.12 : 1.2)) val = 0.3;   // the nuclear membrane
+      if (rn < 0.95) for (const [cx, cy, r] of flecks) if (Math.hypot(x - cx, y - cy) < r) val = kind === 'gran' ? 0.2 : kind === 'glia' ? 0.05 : 0.6;
+      if (nucleolus && Math.hypot(x - nol[0], y - nol[1]) < nucleolus) val = 0.03;
+    }
+    v[o] = clamp01(val); a[o] = alpha;
+  }
+  // the last shape lies out of the focal plane: a section is tens of micrometres thick, so some cells are soft and faint
+  if (variant === ATLAS * ATLAS - 1) {
+    for (const f of [v, a]) for (let pass = 0; pass < 2; pass++) {
+      const src = f.slice();
+      for (let j = 0; j < SPR; j++) for (let i = 0; i < SPR; i++) {
+        let sum = 0;
+        for (let q = -2; q <= 2; q++) for (let r = -2; r <= 2; r++) sum += src[Math.min(SPR - 1, Math.max(0, j + q)) * SPR + Math.min(SPR - 1, Math.max(0, i + r))];
+        f[j * SPR + i] = sum / 25;
+      }
+    }
+    for (let o = 0; o < a.length; o++) a[o] *= 0.72;
+  }
+  for (let j = 0; j < SPR; j++) for (let i = 0; i < SPR; i++) {
+    const o = j * SPR + i, q = ((ty * SPR + j) * W + tx * SPR + i) * 4;
+    data[q] = data[q + 1] = data[q + 2] = Math.round(255 * v[o]);
+    data[q + 3] = Math.round(255 * a[o]);
+  }
+}
+export function cellSprite(kind, seed) {
+  const data = new Uint8Array(SPR * ATLAS * SPR * ATLAS * 4);
+  for (let k = 0; k < ATLAS * ATLAS; k++) drawShape(data, kind, k, `${seed}-${k}`, k % ATLAS, Math.floor(k / ATLAS));
   return data;
 }
-// cell colours per look (the texture multiplies them: cytoplasm about 0.62, nucleus 1.0)
+// the pale tone of each kind per look (the nucleus; the runtime darkens it for the cytoplasm)
 const CELL_TONE = {
-  nissl: { pyr: 0x8a72cf, gran: 0x6c58b4, big: 0x9484d2, glia: 0x6f5fa6, cort: 0x8a74cc },
-  natural: { pyr: 0xcdb0a6, gran: 0xc6a79d, big: 0xd0b6ad, glia: 0xc2a79d, cort: 0xcdb2a8 },
+  nissl: { pyr: 0x9e89d4, gran: 0x7a64b6, big: 0xa593da, glia: 0x7c69b6, cort: 0x9a85d2 },
+  natural: { pyr: 0xd9c2ba, gran: 0xcdb0a8, big: 0xdac4bc, glia: 0xc9aea7, cort: 0xd9c3ba },
 };
 const CELL_KINDS = ['pyr', 'gran', 'big', 'glia', 'cort'];
 
@@ -239,7 +312,7 @@ export function generate() {
   // ----- cell bodies: a sprite per kind, and [x, y, size, rotation, shade] per cell -----
   const cells = makeCells();
   for (const k of CELL_KINDS) {
-    textures.push({ name: `sprite:${k}`, width: SPR, height: SPR, data: cellSprite(k, `cell-${k}`) });
+    textures.push({ name: `sprite:${k}`, width: SPR * ATLAS, height: SPR * ATLAS, data: cellSprite(k, `cell-${k}`) });
     const list = cells[k], a = new Float32Array(list.length * 5);
     list.forEach((c, i) => { a[i * 5] = c.x; a[i * 5 + 1] = c.y; a[i * 5 + 2] = c.s; a[i * 5 + 3] = c.rot; a[i * 5 + 4] = c.shade; });
     arrays.push({ name: `cells:${k}`, data: a, itemSize: 5 });
@@ -285,12 +358,16 @@ export function generate() {
       const n = ri < pw.routes.length ? pw.fibres : Math.max(4, Math.round(pw.fibres / 2));
       const base = smoothPoints(route.map(([x, y]) => [x, y, 0]), 90);
       for (let f = 0; f < n; f++) {
-        const off = jr.gaussian(0, 1), ph = jr.range(0, 6.28), amp = pw.spread * jr.range(0.5, 1.2);
-        const pts = base.map((p, i) => {
-          const a = base[Math.max(0, i - 1)], b = base[Math.min(base.length - 1, i + 1)];
-          const tx = b.x - a.x, ty = b.y - a.y, l = Math.hypot(tx, ty) || 1, u = i / (base.length - 1);
+        const off = jr.gaussian(0, 1), ph = jr.range(0, 6.28), ph2 = jr.range(0, 6.28), amp = pw.spread * jr.range(0.5, 1.2);
+        // each fibre starts and ends a little differently, so a bundle does not end in one cut
+        const u0 = jr.range(0, 0.04), u1 = 1 - jr.range(0, 0.06);
+        const pts = base.map((_, i) => {
+          const u = i / (base.length - 1), q = (u0 + (u1 - u0) * u) * (base.length - 1), j = Math.min(base.length - 2, Math.floor(q)), w = q - j;
+          const p = new THREE.Vector3().lerpVectors(base[j], base[j + 1], w);
+          const a = base[Math.max(0, j - 1)], b = base[Math.min(base.length - 1, j + 2)];
+          const tx = b.x - a.x, ty = b.y - a.y, l = Math.hypot(tx, ty) || 1;
           const fan = 0.45 + 0.9 * (Math.abs(u - 0.5) * 2) ** 2;       // bundles are tight in the middle and fan out at the ends
-          const o = (off * amp * fan) + Math.sin(u * 17 + ph) * 0.012;
+          const o = (off * amp * fan) + Math.sin(u * 17 + ph) * 0.012 + Math.sin(u * 43 + ph2) * 0.007 + Math.sin(u * 89 + ph) * 0.0035;
           return new THREE.Vector3(p.x + (ty / l) * o, p.y - (tx / l) * o, Z_FIBRE + 0.002 * Math.sin(ph + u * 9));
         });
         samples.push(pts);
@@ -340,7 +417,7 @@ export function generate() {
 
   const extra = {
     z: { face: Z_FACE, cell: Z_CELL, over: Z_OVER, fibre: Z_FIBRE },
-    ext, cellKinds: CELL_KINDS, cellTone: CELL_TONE, fibres,
+    ext, cellKinds: CELL_KINDS, cellTone: CELL_TONE, cellScale: CELL_SCALE, fibreTube: FIBRE_TUBE, fibres,
     pulseOrder: ['perforant', 'mossy', 'schaffer', 'ca1sub'],
   };
   return { place: placeDescriptor(), meshes, textures, arrays, parts, extra };

@@ -6,10 +6,11 @@ import { createRng } from './rng.js';
 import * as kit from './kit/index.js';
 import { stateAt } from './timeline.js';
 import { XREFS } from './xrefs.js';
-import { CA, DG, KIND, classify, at, caEdges, CA1_LAYERS, CA1_MM, DG_LAYERS, UNIT, OUTLINE, BOX, FIELDS, makeCells, pathways, srEnd, slmEnd, insideOutline } from './kit/hippoSection.js';
+import { CA, DG, KIND, classify, at, caEdges, CA1_LAYERS, CA1_MM, DG_LAYERS, UNIT, OUTLINE, BOX, FIELDS, makeCells, pathways, srEnd, slmEnd, insideOutline, paintSection } from './kit/hippoSection.js';
 import { smoothPoints } from './kit/tube.js';
 import { buildOrgan } from './kit/hippoOrgan.js';
-import { CA1_ANCHOR } from './levels/hippocampus/bake.js';
+import { CA1_ANCHOR, cellSprite, SPR, ATLAS } from './levels/hippocampus/bake.js';
+import { softMask, unevenFibres, GLOW_MAX, SHEEN_MAX } from './levels/hippocampus/runtime.js';
 import { loadLevelsForNode } from './levels/node.js';
 
 await loadLevelsForNode();   // the place is a level package: it builds from its baked files, the generators are tested below
@@ -240,5 +241,80 @@ describe('hippocampus place', () => {
 
   it('standard ids exist for the parts that have one, with labels', () => {
     for (const id of ['fimbria', 'alveus', 'so', 'sp', 'sr', 'slm', 'sulcus', 'ca2', 'ca3', 'dml', 'gcl', 'hilus', 'entorhinal', 'perforant', 'mossy']) expect(XREFS[`hippocampus/${id}`], id).toBeTruthy();
+  });
+
+  // ----- the slice close up (step hr-2) -----
+  it('highlights lie between the cells and the face, are light, and fade in from their edge', () => {
+    const b = build(), overlays = [];
+    b.root.traverse(o => { if (o.isMesh && o.material.transparent && o.material.depthWrite === false && o.material.envMapIntensity === 0) overlays.push(o); });
+    expect(overlays.length).toBeGreaterThan(10);
+    expect(overlays.filter(m => m.renderOrder < 0).length).toBeGreaterThanOrEqual(overlays.length - 1);
+    expect(GLOW_MAX).toBeLessThanOrEqual(0.3);
+    // every shape reaches nearly full tint inside and nothing at its edge
+    for (const m of overlays) {
+      const mask = softMask(m.geometry);
+      expect(Math.max(...mask.data)).toBeGreaterThan(180);
+      expect(mask.data[0]).toBe(0);
+    }
+    // a square of side 1 fades in from its edges to its middle
+    const g = softMask(new THREE.ShapeGeometry(new THREE.Shape([[0, 0], [1, 0], [1, 1], [0, 1]].map(([x, y]) => new THREE.Vector2(x, y)))));
+    for (let j = 0; j < g.height; j++) for (let i = 0; i < g.width; i++) {
+      const x = g.x0 + (i + 0.5) * g.step, y = g.y0 + (j + 0.5) * g.step, edge = Math.min(x, 1 - x, y, 1 - y), v = g.data[j * g.width + i];
+      if (edge <= 0) expect(v).toBe(0);
+      if (edge > 0.2) expect(v).toBe(255);
+      if (edge > 0.02 && edge < 0.05) { expect(v).toBeGreaterThan(0); expect(v).toBeLessThan(128); }
+    }
+  }, 30000);
+
+  it('no point of the natural cut face can burn out: the painted face, with the moist sheen screened over it at its strongest', () => {
+    const d = paintSection('natural', 400).data;
+    let worst = 0;
+    for (let i = 0; i < d.length; i += 4) {
+      if (!d[i + 3]) continue;
+      worst = Math.max(worst, Math.min(...[0, 1, 2].map(c => d[i + c] + (255 - d[i + c]) * SHEEN_MAX)));
+    }
+    expect(worst).toBeLessThan(250);
+  }, 30000);
+
+  // the mean of the sprite's red (how pale) and alpha in a ring of radius [r0, r1] of one shape of an atlas; y is up
+  const ringMean = (data, shape, r0, r1, side = 0, mid = -0.08) => {
+    const tx = shape % ATLAS, ty = Math.floor(shape / ATLAS), W = SPR * ATLAS;
+    let v = 0, a = 0, n = 0;
+    for (let j = 0; j < SPR; j++) for (let i = 0; i < SPR; i++) {
+      const x = (i + 0.5) / SPR * 2 - 1, y = (j + 0.5) / SPR * 2 - 1, r = Math.hypot(x, y - mid);
+      if (r < r0 || r >= r1 || (side && Math.sign(y) !== side)) continue;
+      const o = ((ty * SPR + j) * W + tx * SPR + i) * 4;
+      v += data[o] * data[o + 3]; a += data[o + 3]; n++;
+    }
+    return { pale: a ? v / a : 0, cover: a / n / 255 };
+  };
+
+  it('a stained cell has a body shape with a pale nucleus and a dark nucleolus, its apex towards the radiatum', () => {
+    const pyr = cellSprite('pyr', 'cell-pyr'), cort = cellSprite('cort', 'cell-cort');
+    for (let shape = 0; shape < 3; shape++) {
+      const nucleus = ringMean(pyr, shape, 0.1, 0.18), cytoplasm = ringMean(pyr, shape, 0.3, 0.4);
+      expect(nucleus.pale, `nucleus ${shape}`).toBeGreaterThan(cytoplasm.pale * 1.4);
+      expect(ringMean(pyr, shape, 0, 0.05).pale, `nucleolus ${shape}`).toBeLessThan(nucleus.pale * 0.7);
+      // more of the cell above the middle than below (the apical dendrite); the cortex cells' the other way (towards the pia)
+      expect(ringMean(pyr, shape, 0.5, 1, 1).cover, `apex ${shape}`).toBeGreaterThan(ringMean(pyr, shape, 0.5, 1, -1).cover);
+      expect(ringMean(cort, shape, 0.5, 1, -1, 0.08).cover, `cortex apex ${shape}`).toBeGreaterThan(ringMean(cort, shape, 0.5, 1, 1, 0.08).cover);
+    }
+    // the last shape lies out of the focal plane: fainter
+    expect(ringMean(pyr, 3, 0, 0.3).cover).toBeLessThan(ringMean(pyr, 0, 0, 0.3).cover);
+  });
+
+  it('fibres are uneven and thin and fade towards both ends; their ends are not cut in one line', () => {
+    const b = build();
+    const fibre = [...b.root.children].flatMap(o => [o, ...o.children]).find(o => o.isMesh && o.geometry.attributes.aThick);
+    expect(fibre).toBeTruthy();
+    // one straight tube: rings of 5 vertices round the x axis
+    const points = 91, sides = 4;
+    const out = unevenFibres(new THREE.BufferGeometry(), { count: 1, points, sides });
+    const radii = Array.from({ length: points }, (_, i) => out.attributes.aThick.array[i * 5]);
+    const mid = radii.slice(30, 60);
+    expect(radii[0]).toBeLessThan(Math.min(...mid) * 0.8);
+    expect(Math.max(...mid) / Math.min(...mid)).toBeGreaterThan(1.4);
+    expect(out.attributes.color.array[3]).toBeLessThan(0.2);
+    expect(out.attributes.color.array[45 * 5 * 4 + 3]).toBeCloseTo(1, 5);
   });
 });
