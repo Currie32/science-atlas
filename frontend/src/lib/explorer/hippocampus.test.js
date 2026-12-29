@@ -6,10 +6,11 @@ import { createRng } from './rng.js';
 import * as kit from './kit/index.js';
 import { stateAt } from './timeline.js';
 import { XREFS } from './xrefs.js';
-import { CA, DG, KIND, classify, at, caEdges, CA1_LAYERS, CA1_MM, DG_LAYERS, UNIT, OUTLINE, BOX, FIELDS, makeCells, pathways, srEnd, slmEnd, insideOutline } from './kit/hippoSection.js';
+import { CA, DG, KIND, classify, at, caEdges, CA1_LAYERS, CA1_MM, DG_LAYERS, UNIT, OUTLINE, BOX, FIELDS, makeCells, pathways, srEnd, slmEnd, insideOutline, paintSection } from './kit/hippoSection.js';
 import { smoothPoints } from './kit/tube.js';
 import { buildOrgan } from './kit/hippoOrgan.js';
-import { CA1_ANCHOR } from './levels/hippocampus/bake.js';
+import { CA1_ANCHOR, cellSprite, SPR, ATLAS } from './levels/hippocampus/bake.js';
+import { softGeometry, unevenFibres, GLOW_MAX, SHEEN_MAX } from './levels/hippocampus/runtime.js';
 import { loadLevelsForNode } from './levels/node.js';
 
 await loadLevelsForNode();   // the place is a level package: it builds from its baked files, the generators are tested below
@@ -240,5 +241,87 @@ describe('hippocampus place', () => {
 
   it('standard ids exist for the parts that have one, with labels', () => {
     for (const id of ['fimbria', 'alveus', 'so', 'sp', 'sr', 'slm', 'sulcus', 'ca2', 'ca3', 'dml', 'gcl', 'hilus', 'entorhinal', 'perforant', 'mossy']) expect(XREFS[`hippocampus/${id}`], id).toBeTruthy();
+  });
+
+  // ----- the slice close up (step hr-2) -----
+  it('highlights lie between the cells and the face, are light, and fade in from their edge', () => {
+    const b = build(), names = new Map();
+    b.root.traverse(o => { if (o.isMesh && o.geometry.attributes.aSoft) names.set(o, o); });
+    expect(names.size).toBeGreaterThan(10);
+    for (const m of names.values()) {
+      const a = m.geometry.attributes.aSoft.array;
+      expect(Math.min(...a)).toBe(0);
+      expect(Math.max(...a)).toBeGreaterThan(0.7);
+    }
+    expect([...names.values()].filter(m => m.renderOrder < 0).length).toBeGreaterThanOrEqual(names.size - 1);
+    expect(GLOW_MAX).toBeLessThanOrEqual(0.3);
+    // the vertices on the outline are at 0: a square of side 1 fades in to its middle
+    const g = softGeometry(new THREE.ShapeGeometry(new THREE.Shape([[0, 0], [1, 0], [1, 1], [0, 1]].map(([x, y]) => new THREE.Vector2(x, y)))));
+    const p = g.attributes.position.array, soft = g.attributes.aSoft.array;
+    for (let i = 0; i < soft.length; i++) {
+      const [x, y] = [p[i * 3], p[i * 3 + 1]], edge = Math.min(x, 1 - x, y, 1 - y);
+      if (edge <= 0) expect(soft[i]).toBe(0);
+      if (edge > 0.2) expect(soft[i]).toBe(1);
+    }
+  }, 30000);
+
+  it('no point of the natural cut face can burn out: the painted face, with the moist sheen screened over it at its strongest', () => {
+    const d = paintSection('natural', 400).data;
+    let worst = 0;
+    for (let i = 0; i < d.length; i += 4) {
+      if (!d[i + 3]) continue;
+      worst = Math.max(worst, Math.min(...[0, 1, 2].map(c => d[i + c] + (255 - d[i + c]) * SHEEN_MAX)));
+    }
+    expect(worst).toBeLessThan(250);
+  }, 30000);
+
+  // the mean of the sprite's red (how pale) and alpha in a ring of radius [r0, r1] of one shape of an atlas; y is up
+  const ringMean = (data, shape, r0, r1, side = 0, mid = -0.08) => {
+    const tx = shape % ATLAS, ty = Math.floor(shape / ATLAS), W = SPR * ATLAS;
+    let v = 0, a = 0, n = 0;
+    for (let j = 0; j < SPR; j++) for (let i = 0; i < SPR; i++) {
+      const x = (i + 0.5) / SPR * 2 - 1, y = (j + 0.5) / SPR * 2 - 1, r = Math.hypot(x, y - mid);
+      if (r < r0 || r >= r1 || (side && Math.sign(y) !== side)) continue;
+      const o = ((ty * SPR + j) * W + tx * SPR + i) * 4;
+      v += data[o] * data[o + 3]; a += data[o + 3]; n++;
+    }
+    return { pale: a ? v / a : 0, cover: a / n / 255 };
+  };
+
+  it('a stained cell has a body shape with a pale nucleus and a dark nucleolus, its apex towards the radiatum', () => {
+    const pyr = cellSprite('pyr', 'cell-pyr'), cort = cellSprite('cort', 'cell-cort');
+    for (let shape = 0; shape < 3; shape++) {
+      const nucleus = ringMean(pyr, shape, 0.1, 0.18), cytoplasm = ringMean(pyr, shape, 0.3, 0.4);
+      expect(nucleus.pale, `nucleus ${shape}`).toBeGreaterThan(cytoplasm.pale * 1.4);
+      expect(ringMean(pyr, shape, 0, 0.05).pale, `nucleolus ${shape}`).toBeLessThan(nucleus.pale * 0.7);
+      // more of the cell above the middle than below (the apical dendrite); the cortex cells' the other way (towards the pia)
+      expect(ringMean(pyr, shape, 0.5, 1, 1).cover, `apex ${shape}`).toBeGreaterThan(ringMean(pyr, shape, 0.5, 1, -1).cover);
+      expect(ringMean(cort, shape, 0.5, 1, -1, 0.08).cover, `cortex apex ${shape}`).toBeGreaterThan(ringMean(cort, shape, 0.5, 1, 1, 0.08).cover);
+    }
+    // the last shape lies out of the focal plane: fainter
+    expect(ringMean(pyr, 3, 0, 0.3).cover).toBeLessThan(ringMean(pyr, 0, 0, 0.3).cover);
+  });
+
+  it('fibres are uneven and thin and fade towards both ends; their ends are not cut in one line', () => {
+    const b = build();
+    const fibre = [...b.root.children].flatMap(o => [o, ...o.children]).find(o => o.isMesh && o.geometry.attributes.color && o.geometry.attributes.color.itemSize === 4);
+    expect(fibre).toBeTruthy();
+    // one straight tube: rings of 5 vertices round the x axis
+    const points = 91, sides = 4, radius = 0.01, position = new Float32Array(points * 5 * 3), normal = new Float32Array(points * 5 * 3);
+    for (let i = 0; i < points; i++) for (let j = 0; j <= sides; j++) {
+      const t = j / sides * Math.PI * 2, o = (i * 5 + j) * 3;
+      normal[o + 1] = Math.cos(t); normal[o + 2] = Math.sin(t);
+      position[o] = i; position[o + 1] = radius * normal[o + 1]; position[o + 2] = radius * normal[o + 2];
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(position, 3)); g.setAttribute('normal', new THREE.BufferAttribute(normal, 3));
+    const out = unevenFibres(g, { count: 1, points, sides, radius });
+    const radii = Array.from({ length: points }, (_, i) => Math.hypot(out.attributes.position.array[i * 15 + 1], out.attributes.position.array[i * 15 + 2]));
+    const mid = radii.slice(30, 60);
+    expect(radii[0]).toBeLessThan(Math.min(...mid) * 0.8);
+    expect(Math.max(...mid) / Math.min(...mid)).toBeGreaterThan(1.4);
+    expect(out.attributes.color.array[3]).toBeLessThan(0.2);
+    expect(out.attributes.color.array[45 * 5 * 4 + 3]).toBeCloseTo(1, 5);
+    expect(position[1]).toBeCloseTo(radius, 8);   // the package's arrays are only read
   });
 });

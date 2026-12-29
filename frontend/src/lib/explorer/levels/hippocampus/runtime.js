@@ -19,18 +19,224 @@ function setFade(mat, o) {
   mat.opacity = o; mat.transparent = o < 0.999; mat.depthWrite = o >= 0.999;
 }
 
-// highlight overlay material: invisible until the engine tints it (hover, selection, step highlight), then it glows in its own colour
+// highlight overlay material: invisible until the engine tints it (hover, selection, step highlight), then it lightly tints the
+// tissue between the cells, which are drawn over it, and fades out towards its edges (softGeometry)
+export const GLOW_MAX = 0.3;
 function glow(color, k = 1) {
   const m = new THREE.MeshStandardMaterial({ color: 0x000000, roughness: 1, metalness: 0, transparent: true, opacity: 0, depthWrite: false, envMapIntensity: 0 });
   const tint = new THREE.Color(color);
   m.onBeforeCompile = sh => {
     sh.uniforms.uTint = { value: tint };
-    sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'uniform vec3 uTint;\nvoid main() {').replace('#include <opaque_fragment>', `
-      float glw = dot(totalEmissiveRadiance, vec3(0.3333)) * ${(k * 6).toFixed(2)};
+    sh.vertexShader = sh.vertexShader.replace('void main() {', 'attribute float aSoft;\nvarying float vSoft;\nvoid main() {\n  vSoft = aSoft;');
+    sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'uniform vec3 uTint;\nvarying float vSoft;\nvoid main() {').replace('#include <opaque_fragment>', `
+      float glw = dot(totalEmissiveRadiance, vec3(0.3333)) * ${(k * 4.5).toFixed(2)};
       vec3 gc_ = totalEmissiveRadiance / max(1e-4, max(max(totalEmissiveRadiance.r, totalEmissiveRadiance.g), totalEmissiveRadiance.b));
-      gl_FragColor = vec4(mix(gc_, uTint, 0.6), clamp(glw, 0.0, 0.42));`);
+      gl_FragColor = vec4(mix(gc_, uTint, 0.6), clamp(glw, 0.0, ${GLOW_MAX.toFixed(2)}) * smoothstep(0.0, 1.0, vSoft));`);
   };
   return m;
+}
+
+// The overlay shapes in the package are flat polygons. This makes, out of each, a fine grid over the same shape whose corners
+// know how far inside it they are (aSoft, 0 at the edge to 1 at SOFT inside, or 0.8 of the shape's own half width where it is
+// thinner), so that a highlight fades in from its edge and has no ruled line. Pure: a new geometry, the package's arrays are only read.
+const SOFT = 0.14;   // units, about 170 µm
+export function softGeometry(geo, soft = SOFT) {
+  const pos = geo.attributes.position.array, idx = geo.index.array, z = pos[2];
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, area = 0;
+  for (let i = 0; i < pos.length; i += 3) { x0 = Math.min(x0, pos[i]); x1 = Math.max(x1, pos[i]); y0 = Math.min(y0, pos[i + 1]); y1 = Math.max(y1, pos[i + 1]); }
+  // the outline: the edges that belong to one triangle only
+  const seen = new Map();
+  for (let i = 0; i < idx.length; i += 3) {
+    const [a, b, c] = [idx[i], idx[i + 1], idx[i + 2]];
+    area += Math.abs((pos[b * 3] - pos[a * 3]) * (pos[c * 3 + 1] - pos[a * 3 + 1]) - (pos[c * 3] - pos[a * 3]) * (pos[b * 3 + 1] - pos[a * 3 + 1])) / 2;
+    for (const [u, v] of [[a, b], [b, c], [c, a]]) {
+      const key = u < v ? u * 65536 + v : v * 65536 + u;
+      if (seen.has(key)) seen.delete(key); else seen.set(key, [u, v]);
+    }
+  }
+  const edges = [...seen.values()];
+  let length = 0;
+  for (const [a, b] of edges) length += Math.hypot(pos[a * 3] - pos[b * 3], pos[a * 3 + 1] - pos[b * 3 + 1]);
+  const half = 2 * area / length;                                   // the half width of a long band
+  const fade = Math.max(0.012, Math.min(soft, 0.6 * half));
+  const step = Math.max(0.012, Math.min(0.06, fade * 0.5));
+  const nx = Math.ceil((x1 - x0) / step) + 3, ny = Math.ceil((y1 - y0) / step) + 3;
+  x0 -= step; y0 -= step;
+  // which grid corners are inside (crossings of the outline along each row), and how far they are from the edge
+  const inside = new Uint8Array(nx * ny), dist = new Float32Array(nx * ny).fill(1e9);
+  for (let j = 0; j < ny; j++) {
+    const y = y0 + j * step + 1e-6, xs = [];
+    for (const [a, b] of edges) {
+      const ya = pos[a * 3 + 1], yb = pos[b * 3 + 1];
+      if ((ya > y) !== (yb > y)) xs.push(pos[a * 3] + (pos[b * 3] - pos[a * 3]) * (y - ya) / (yb - ya));
+    }
+    xs.sort((p, q) => p - q);
+    for (let k = 0; k + 1 < xs.length; k += 2) for (let i = Math.max(0, Math.ceil((xs[k] - x0) / step)); i < nx && x0 + i * step < xs[k + 1]; i++) inside[j * nx + i] = 1;
+  }
+  for (const [a, b] of edges) {   // exact distances in a band of a few cells round every edge
+    const ax = pos[a * 3], ay = pos[a * 3 + 1], dx = pos[b * 3] - ax, dy = pos[b * 3 + 1] - ay, l2 = dx * dx + dy * dy || 1;
+    const reach = fade + step;
+    for (let j = Math.max(0, Math.floor((Math.min(ay, ay + dy) - reach - y0) / step)); j < ny && y0 + j * step <= Math.max(ay, ay + dy) + reach; j++) {
+      for (let i = Math.max(0, Math.floor((Math.min(ax, ax + dx) - reach - x0) / step)); i < nx && x0 + i * step <= Math.max(ax, ax + dx) + reach; i++) {
+        const px = x0 + i * step - ax, py = y0 + j * step - ay, t = Math.min(1, Math.max(0, (px * dx + py * dy) / l2));
+        dist[j * nx + i] = Math.min(dist[j * nx + i], Math.hypot(px - dx * t, py - dy * t));
+      }
+    }
+  }
+  // a quad for every grid square with a corner inside
+  const vertex = new Int32Array(nx * ny).fill(-1), position = [], aSoft = [], index = [];
+  const at = (i, j) => {
+    const q = j * nx + i;
+    if (vertex[q] < 0) { vertex[q] = aSoft.length; position.push(x0 + i * step, y0 + j * step, z); aSoft.push(inside[q] ? Math.min(1, dist[q] / fade) : 0); }
+    return vertex[q];
+  };
+  const full = q => inside[q] && dist[q] >= fade;
+  const solid = (i, j) => full(j * nx + i) && full(j * nx + i + 1) && full((j + 1) * nx + i) && full((j + 1) * nx + i + 1);
+  for (let j = 0; j + 1 < ny; j++) for (let i = 0; i + 1 < nx; i++) {
+    if (!(inside[j * nx + i] || inside[j * nx + i + 1] || inside[(j + 1) * nx + i] || inside[(j + 1) * nx + i + 1])) continue;
+    let k = i;
+    if (solid(i, j)) while (k + 2 < nx && solid(k + 1, j)) k++;   // a run of full squares is one quad
+    const a = at(i, j), b = at(k + 1, j), c = at(k + 1, j + 1), d = at(i, j + 1);
+    index.push(a, b, c, a, c, d);
+    i = k;
+  }
+  const out = new THREE.BufferGeometry(), n = aSoft.length;
+  out.setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
+  out.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(n * 3).map((_, i) => (i % 3 === 2 ? 1 : 0)), 3));
+  out.setAttribute('aSoft', new THREE.Float32BufferAttribute(aSoft, 1));
+  out.setIndex(index);
+  out.computeBoundingSphere();
+  return out;
+}
+
+// ---------- the grain of the tissue, in the shaders ----------
+// smooth value noise on the cut face (object space, so it turns with the organ); `fine` fades a scale out when it is smaller
+// than about two pixels, so it never shimmers
+const NOISE_GLSL = `
+float hpHash(vec2 p) { p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }
+float hpNoise(vec2 p) {
+  vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hpHash(i), hpHash(i + vec2(1.0, 0.0)), f.x), mix(hpHash(i + vec2(0.0, 1.0)), hpHash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+float hpGrain(vec2 p, float per) {   // noise of \`per\` cells per unit, centred on 0, or nothing when too small to see
+  float px = length(fwidth(p)) * per;
+  return (hpNoise(p * per) - 0.5) * (1.0 - smoothstep(0.35, 0.9, px));
+}`;
+const withPlace = sh => {
+  sh.vertexShader = sh.vertexShader.replace('void main() {', 'varying vec2 vCut;\nvoid main() {\n  vCut = position.xy;');
+  sh.fragmentShader = sh.fragmentShader.replace('void main() {', `varying vec2 vCut;\n${NOISE_GLSL}\nvoid main() {`);
+};
+// close to, the painted cut face shows the grain of its neuropil (dendrites, small vessels, glia), about 10 to 30 µm across
+function grainy(mat) {
+  mat.onBeforeCompile = sh => {
+    withPlace(sh);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+      diffuseColor.rgb *= 1.0 + 0.2 * hpGrain(vCut, 34.0) + 0.14 * hpGrain(vCut + 3.1, 80.0) + 0.1 * hpGrain(vCut + 7.7, 12.0);`);
+  };
+  return mat;
+}
+
+// The moist surface of the fresh tissue. A wet cut face is uneven, so it shows small broken glints, not one white field: a soft
+// sheen whose strength wanders with the tissue's grain, and specks where a tilted spot of the surface catches the light. It is added
+// as a screen blend (s + d (1 - s)), which can never turn a pixel of the face white.
+export const SHEEN_MAX = 0.3;
+function moist() {
+  const uOpacity = { value: 1 };
+  const m = new THREE.ShaderMaterial({
+    uniforms: { uOpacity },
+    transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcColorFactor,
+    vertexShader: `
+      varying vec2 vCut; varying vec3 vAx, vAy, vN, vView;
+      void main() {
+        vCut = position.xy;
+        vAx = normalize(normalMatrix * vec3(1.0, 0.0, 0.0)); vAy = normalize(normalMatrix * vec3(0.0, 1.0, 0.0)); vN = normalize(normalMatrix * vec3(0.0, 0.0, 1.0));
+        vec4 mv = modelViewMatrix * vec4(position, 1.0); vView = -mv.xyz;
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: `
+      uniform float uOpacity;
+      varying vec2 vCut; varying vec3 vAx, vAy, vN, vView;
+      ${NOISE_GLSL}
+      float hump(vec2 p) { return hpNoise(p) + 0.5 * hpNoise(p * 2.3 + 17.0); }
+      void main() {
+        float px = length(fwidth(vCut)), e = 0.25;
+        vec2 slope = vec2(0.0);
+        for (int k = 0; k < 2; k++) {   // bumps about 60 and 25 µm across
+          float per = k == 0 ? 17.0 : 45.0, keep = 1.0 - smoothstep(0.3, 0.8, px * per * 2.3);
+          vec2 q = vCut * per + float(k) * 11.3;
+          float h = hump(q);
+          slope += keep * 0.42 * vec2(hump(q + vec2(e, 0.0)) - h, hump(q + vec2(0.0, e)) - h) / e;
+        }
+        vec3 n = normalize(vN + vAx * slope.x + vAy * slope.y);
+        vec3 half_ = normalize(normalize(vec3(-0.35, 0.55, 0.75)) + normalize(vView));
+        float glint = pow(max(dot(n, half_), 0.0), 220.0);
+        // the broad part of the light: a soft patch, uneven over a few tenths of a millimetre
+        float wet = 0.55 + 0.9 * hpNoise(vCut * 1.4 + 4.0);
+        float soft = pow(max(dot(vN, half_), 0.0), 6.0);
+        float cluster = smoothstep(0.38, 0.72, hpNoise(vCut * 3.1 + 9.0));
+        // break each glint into small specks, where they are big enough to see
+        float fine = 1.0 - smoothstep(0.3, 0.8, px * 110.0);
+        glint *= mix(0.5, smoothstep(0.42, 0.72, hpNoise(vCut * 110.0 + 2.0)) * 1.6, fine);
+        float s = min(0.45 * glint * cluster * wet + 0.09 * soft * wet, ${SHEEN_MAX.toFixed(2)});
+        gl_FragColor = vec4(vec3(1.0, 0.99, 0.97) * s * uOpacity, uOpacity);
+      }`,
+  });
+  m.onBeforeRender = () => { uOpacity.value = m.opacity; };
+  return m;
+}
+
+// ---------- the cell bodies ----------
+// One quad per cell, with its picture out of a 2 x 2 atlas of four shapes, mirrored or not (eight looks). The picture's red channel is
+// how pale the spot is (1 the nucleus, 0 the nucleolus): the cell's colour runs from its pale tone to that tone times uDark (cytoplasm,
+// chromatin). uDark is shared by all kinds and follows the stain.
+function cellMaterial(map, uDark) {
+  const mat = new THREE.MeshBasicMaterial({ map, alphaTest: 0.02, transparent: true, depthWrite: false, side: THREE.DoubleSide, color: 0xffffff });
+  mat.onBeforeCompile = sh => {
+    sh.uniforms.uDark = uDark;
+    sh.vertexShader = sh.vertexShader.replace('void main() {', 'varying float vShape;\nvoid main() {\n  vShape = float(gl_InstanceID % 8);');
+    sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'uniform vec3 uDark;\nvarying float vShape;\nvoid main() {')
+      .replace('#include <map_fragment>', `
+      {
+        float v_ = floor(vShape + 0.5), tile = mod(v_, 4.0);
+        vec2 at_ = vMapUv;
+        if (v_ > 3.5) at_.x = 1.0 - at_.x;
+        vec4 tex_ = texture2D(map, (at_ + vec2(mod(tile, 2.0), floor(tile / 2.0))) * 0.5);
+        diffuseColor.rgb *= mix(uDark, vec3(1.0), tex_.r);
+        diffuseColor.a *= tex_.a;
+      }`);
+  };
+  return mat;
+}
+// the cytoplasm and chromatin of each look, as a multiplier of the cell's tone
+const CELL_DARK = { nissl: 0x62509a, natural: 0xd5c4c0 };
+
+// ---------- the fibre bundles ----------
+// The package holds each fibre as a tube of one radius. Here each is made uneven (swellings along it, thicker and thinner
+// fibres) and thinned and faded at both ends, so a bundle ends as fibres that fade into the layer, not as a cut.
+const ramp = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+export function unevenFibres(geo, { count, points, sides, radius }) {
+  const pos = geo.attributes.position.array, nor = geo.attributes.normal.array, ring = sides + 1;
+  const out = new Float32Array(pos.length), col = new Float32Array(count * points * ring * 4);
+  for (let f = 0; f < count; f++) {
+    const thick = 0.65 + 0.8 * ((f * 0.618) % 1), p1 = f * 2.399, p2 = f * 5.17;
+    for (let i = 0; i < points; i++) {
+      const u = i / (points - 1), end = ramp(0, 0.07, u) * ramp(0, 0.13, 1 - u);
+      const bead = 1 + 0.34 * Math.sin(u * 61 + p1) * Math.sin(u * 23 + p2) + 0.18 * Math.sin(u * 137 + p2);
+      const k = thick * bead * (0.45 + 0.55 * end);
+      for (let j = 0; j < ring; j++) {
+        const v = (f * points + i) * ring + j;
+        for (let c = 0; c < 3; c++) out[v * 3 + c] = pos[v * 3 + c] + nor[v * 3 + c] * radius * (k - 1);
+        col.set([1, 1, 1, 0.12 + 0.88 * end], v * 4);
+      }
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(out, 3));
+  g.setAttribute('normal', geo.attributes.normal);
+  g.setAttribute('color', new THREE.BufferAttribute(col, 4));
+  g.setIndex(geo.index);
+  g.computeBoundingSphere();
+  return g;
 }
 
 // the colour of each highlight overlay (the shapes are in the package)
@@ -43,7 +249,7 @@ const OVER_COLOURS = {
 const YAW = 1.4, PITCH = 0.3;
 
 export function build(ctx, pkg, place) {
-  const { z: Z, cellKinds, cellTone, fibres, pulseOrder } = pkg.manifest.extra;
+  const { z: Z, cellKinds, cellTone, cellScale, fibreTube, fibres, pulseOrder } = pkg.manifest.extra;
   const root = new THREE.Group();
   const S = new THREE.Group();       // everything that turns in step 1
   root.add(S);
@@ -77,21 +283,25 @@ export function build(ctx, pkg, place) {
 
   // ----- the cut face: the painted section, unlit like a slide under a microscope. The natural look is the base;
   // the stained look lies over it and fades in. -----
-  const matNat = new THREE.MeshBasicMaterial({ map: tex('face:natural', 4), side: THREE.DoubleSide });
-  const matNis = new THREE.MeshBasicMaterial({ map: tex('face:nissl', 4), side: THREE.DoubleSide, transparent: true, opacity: 0, depthWrite: false });
+  const matNat = grainy(new THREE.MeshBasicMaterial({ map: tex('face:natural', 4), side: THREE.DoubleSide }));
+  const matNis = grainy(new THREE.MeshBasicMaterial({ map: tex('face:nissl', 4), side: THREE.DoubleSide, transparent: true, opacity: 0, depthWrite: false }));
   S.add(mesh('face:nat', pkg.geometry('face:nat'), matNat), mesh('face:nis', pkg.geometry('face:nis'), matNis), mesh('oval:nat', pkg.geometry('oval:nat'), matNat), mesh('oval:nis', pkg.geometry('oval:nis'), matNis));
-  // moist sheen for the natural look: a black layer that adds only its specular reflection
-  const sheenMat = new THREE.MeshStandardMaterial({ color: 0x000000, roughness: 0.22, metalness: 0, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, envMapIntensity: 1.4 });
+  for (const k of ['face:nis', 'oval:nis']) byName.get(k).renderOrder = -4;   // under the highlights while it fades in
+  // the moist sheen of the natural look: a black layer that adds only its specular reflection
+  const sheenMat = moist();
   S.add(mesh('sheen', pkg.geometry('sheen'), sheenMat));
+  byName.get('sheen').renderOrder = -1;
 
   // ----- cell bodies (instanced sprites): the package holds [x, y, size, rotation, shade] per cell -----
   const quad = new THREE.PlaneGeometry(1, 1);
   const cellSets = {};
+  const uDark = { value: new THREE.Color(CELL_DARK.nissl) };
   for (const k of cellKinds) {
     const a = pkg.array(`cells:${k}`), n = a.length / 5;
-    const mat = new THREE.MeshBasicMaterial({ map: tex(`sprite:${k}`), alphaTest: 0.02, transparent: true, depthWrite: false, side: THREE.DoubleSide, color: 0xffffff });
-    const set = new InstSet(quad, mat, n, 14);
-    for (let i = 0; i < n; i++) { const s = a[i * 5 + 2]; set.set(i, a[i * 5], a[i * 5 + 1], Z.cell + (k === 'glia' ? -0.001 : 0), s, s * (k === 'pyr' ? 1.15 : 1), 1, 0, 0, a[i * 5 + 3]); }
+    const t = tex(`sprite:${k}`);
+    t.colorSpace = THREE.NoColorSpace;   // the picture holds how pale each spot is, not a colour
+    const set = new InstSet(quad, cellMaterial(t, uDark), n, 14);
+    for (let i = 0; i < n; i++) { const s = a[i * 5 + 2] * cellScale[k]; set.set(i, a[i * 5], a[i * 5 + 1], Z.cell + (k === 'glia' ? -0.001 : 0), s, s, 1, 0, 0, a[i * 5 + 3]); }
     set.flush(); S.add(set.mesh);
     set.mesh.raycast = () => {};   // tens of thousands of instances: ray tests (hover, labels) would cost far too much; the overlays and the cut face take the clicks
     cellSets[k] = { set, a, n };
@@ -103,6 +313,7 @@ export function build(ctx, pkg, place) {
     const q = Math.round(mix * 12) / 12;
     if (q === toned) return;
     toned = q;
+    uDark.value.set(CELL_DARK.natural).lerp(cC.set(CELL_DARK.nissl), q);
     for (const [k, { set, a, n }] of Object.entries(cellSets)) {
       cA.set(cellTone.natural[k]); cB.set(cellTone.nissl[k]); cC.copy(cA).lerp(cB, q);
       for (let i = 0; i < n; i++) set.mesh.setColorAt(i, cA.copy(cC).multiplyScalar(a[i * 5 + 4]));
@@ -112,13 +323,17 @@ export function build(ctx, pkg, place) {
   toneCells(1);
 
   // ----- highlight overlays (invisible until highlighted; they carry the parts' names and clicks) -----
-  for (const [key, color] of Object.entries(OVER_COLOURS)) S.add(mesh(`over:${key}`, pkg.geometry(`over:${key}`), glow(color)));
+  for (const [key, color] of Object.entries(OVER_COLOURS)) {
+    const m = mesh(`over:${key}`, softGeometry(pkg.geometry(`over:${key}`)), glow(color));
+    if (key !== 'fimbria') m.renderOrder = -2;   // drawn before the cells, so the tint lies between them
+    S.add(m);
+  }
 
   // ----- fibre pathways -----
   const fibreData = {}, color = {};
   for (const f of fibres) {
-    const mat = new THREE.MeshStandardMaterial({ color: f.color, emissive: f.color, emissiveIntensity: 0.55, roughness: 0.6, transparent: true, opacity: 0.8, depthWrite: false });
-    const m = mesh(`fibre:${f.id}`, pkg.geometry(`fibre:${f.id}`), mat); m.visible = false; S.add(m);
+    const mat = new THREE.MeshStandardMaterial({ color: f.color, emissive: f.color, emissiveIntensity: 0.55, roughness: 0.6, transparent: true, opacity: 0.8, depthWrite: false, vertexColors: true });
+    const m = mesh(`fibre:${f.id}`, unevenFibres(pkg.geometry(`fibre:${f.id}`), { ...fibreTube, count: f.count, points: f.points }), mat); m.visible = false; S.add(m);
     const a = pkg.array(`fibreSamples:${f.id}`), list = [];
     for (let i = 0; i < f.count; i++) { const pts = []; for (let j = 0; j < f.points; j++) { const o = (i * f.points + j) * 3; pts.push({ x: a[o], y: a[o + 1] }); } list.push(pts); }
     fibreData[f.id] = list; color[f.id] = f.color;
