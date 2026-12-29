@@ -10,7 +10,7 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import { decodeData } from './format.js';
 import LEVELS from './levels.json';
 import { loadLevelsForNode, levelFiles, decodeWebp } from './node.js';
-import { loadLevel, releaseLevel, isReady, isLoaded, setLevelSource } from './loader.js';
+import { loadLevel, releaseLevel, isReady, isLoaded, setLevelSource, setShaderWarmer } from './loader.js';
 import { installFastRaycast, prepareRaycast, MIN_TRIS } from '../kit/raycast.js';
 
 const place = () => registry.get('hippocampus');
@@ -88,6 +88,25 @@ describe('level loader', () => {
 });
 
 // what index.html asked for before the page's script ran (scripts/level-ahead-plugin.mjs); here without the Node source, as in a browser
+describe('shaders compiled while the file is on its way', () => {
+  it('hands the warmer the place and its runtime once a load, before the data has arrived, and none when the load has already finished', async () => {
+    await loadLevelsForNode();
+    releaseLevel('neuronCell');
+    const calls = [];
+    let release;
+    const held = new Promise(done => { release = done; });
+    setLevelSource({ ...nodeSource, data: async id => { await held; return nodeSource.data(id); }, decoder: MeshoptDecoder, webp: decodeWebp });
+    setShaderWarmer((p, runtime) => calls.push({ id: p.id, standIns: typeof runtime.standIns, ready: isReady(p.id) }));
+    try {
+      const load = loadLevel('neuronCell');
+      await vi.waitFor(() => expect(calls).toEqual([{ id: 'neuronCell', standIns: 'function', ready: false }]), { timeout: 30000 });
+      release();
+      await load;
+      expect(calls.length).toBe(1);
+    } finally { setShaderWarmer(null); setLevelSource(null); releaseLevel('neuronCell'); }
+  }, 60000);
+});
+
 describe('level files asked for ahead', () => {
   const id = 'ampa', dir = () => LEVELS.levels[id].dir;
   const served = async () => {
