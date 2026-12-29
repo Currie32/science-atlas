@@ -64,10 +64,10 @@
     {
       "id": "mv-1",
       "title": "The valve itself (mv-1)",
-      "plan": "plans/heart/mv-1-valve.md",
+      "plan": "plans/heart/mv-1c-relief.md",
       "summary": "The ring, leaflets, cords and papillary muscles at true size, still, partly open; reached by its link only.",
       "step": "building",
-      "activity": "An explorer-step agent is building it in its own worktree.",
+      "activity": "Two rounds built: real from a distance and from the atrium. Close up, where the cords join the leaflet, not yet; a third round comes next before it is merged.",
       "updated": "29 Dec 2026"
     },
     {
