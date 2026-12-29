@@ -805,6 +805,8 @@ step:hippocampus/layers,step:hippocampus/fields,next
 step:hippocampus/layers,source:amaral-witter-1989,cites
 step:hippocampus/layers,source:duvernoy-2005,cites
 step:hippocampus/layers,source:kadar-2009,cites
+step:hippocampus/layers,source:montero-crespo-2020,cites
+step:hippocampus/layers,source:mertens-2024,cites
 step:hippocampus/fields,place:hippocampus,located-in
 step:hippocampus/fields,step:hippocampus/circuit,next
 step:hippocampus/fields,source:amaral-witter-1989,cites

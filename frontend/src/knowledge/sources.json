@@ -3645,5 +3645,62 @@
     "url": "https://doi.org/10.1097/md.0000000000043189",
     "verified": "2026-12-24",
     "note": "Table 4, 320 men, left hand, nail width by length: index 1.00 by 1.22 cm, middle 1.03 by 1.18, ring 0.96 by 1.16. No figure for the thumb, the little finger or the toes."
+  },
+  "montero-crespo-2020": {
+    "id": "montero-crespo-2020",
+    "type": "article",
+    "authors": [
+      "Montero-Crespo M",
+      "Dominguez-Alvaro M",
+      "Rondon-Carrillo P",
+      "Alonso-Nanclares L",
+      "DeFelipe J",
+      "Blazquez-Llorca L"
+    ],
+    "title": "Three-dimensional synaptic organization of the human hippocampal CA1 field",
+    "container": "eLife",
+    "year": 2020,
+    "volume": "9",
+    "pages": "e57013",
+    "doi": "10.7554/eLife.57013",
+    "url": "https://doi.org/10.7554/eLife.57013",
+    "verified": "2026-12-29",
+    "note": "Human CA1 from autopsy tissue: layer thicknesses (alveus 0.34, oriens 0.06, pyramidale 1.13, radiatum 0.55, lacunosum-moleculare 0.62 mm), and volume taken by cell bodies and blood vessels."
+  },
+  "mertens-2024": {
+    "id": "mertens-2024",
+    "type": "article",
+    "authors": [
+      "Mertens EJ",
+      "Leibner Y",
+      "Pie J",
+      "Galakhova AA",
+      "Waleboer F",
+      "Meijer J",
+      "Heistek TS",
+      "Wilbers R",
+      "Heyer D",
+      "Goriounova NA",
+      "Idema S",
+      "Verhoog MB",
+      "Kalmbach BE",
+      "Lee BR",
+      "Gwinn RP",
+      "Lein ES",
+      "Aronica E",
+      "Ting J",
+      "Mansvelder HD",
+      "Segev I",
+      "de Kock CP"
+    ],
+    "title": "Morpho-electric diversity of human hippocampal CA1 pyramidal neurons",
+    "container": "Cell Reports",
+    "year": 2024,
+    "volume": "43",
+    "pages": "114100",
+    "doi": "10.1016/j.celrep.2024.114100",
+    "url": "https://doi.org/10.1016/j.celrep.2024.114100",
+    "verified": "2026-12-29",
+    "note": "Human CA1 pyramidal neurons from surgical tissue: thickness of stratum pyramidale (median 1.11 mm), cell body about 19 µm."
   }
 }

@@ -23,15 +23,15 @@ import { createRng } from '../../rng.js';
 import { attachKnowledge } from '../../../../knowledge/steps.js';
 import { VIEWS, anchorFor } from '../../places/layout.js';
 import {
-  CA, DG, PH, FIELDS, STRATA_END, CA_LAYERS, DG_LAYERS, PH_DEPTH0, OUTLINE, FIMBRIA, srEnd, slmEnd, at,
+  CA, DG, PH, FIELDS, STRATA_END, DG_LAYERS, PH_DEPTH0, OUTLINE, FIMBRIA, caEdges, slmEnd, gclHalf, mlEnd, hookHalf, at,
   paintSection, makeCells, pathways,
 } from '../../kit/hippoSection.js';
 import { buildOrgan, buildFimbria } from '../../kit/hippoOrgan.js';
 import { sourceRefs } from '../refs.js';
 import { HIPPO } from '../../kit/brain.js';
 
-// where the child place (CA1 neurons) hangs: in stratum radiatum of CA1, on the cut face
-export const CA1_ANCHOR = [...at(CA, 0.3, 0.55), 0];
+// where the child place (CA1 neurons) hangs: in the cell-body layer of CA1 (stratum pyramidale, towards radiatum), on the cut face
+export const CA1_ANCHOR = [...at(CA, 0.3, 0.2), 0];
 
 const Z_FACE = 0, Z_CELL = 0.004, Z_OVER = 0.008, Z_FIBRE = 0.016;
 const PAINT_W = 1100;
@@ -55,7 +55,7 @@ function varBand(c, u0, u1, aFn, bFn, n = 140) {
 // the fissure: the narrow space between the two sheets, from the dentate molecular layer to the lacunosum-moleculare
 function fissurePolygon() {
   const a = [], b = [];
-  for (let k = 0; k <= 60; k++) { const u = 0.03 + 0.62 * k / 60; a.push(at(DG, u, DG_LAYERS.ml[1] - 0.02)); }
+  for (let k = 0; k <= 60; k++) { const u = 0.03 + 0.62 * k / 60; a.push(at(DG, u, mlEnd(u) - 0.02)); }
   for (let k = 0; k <= 60; k++) { const u = 0.55 - 0.45 * k / 60; b.push(at(CA, u, slmEnd(u) - 0.03)); }
   return [...a, ...b];
 }
@@ -127,15 +127,15 @@ const timeline = {
         { part: 'fimbria', text: 'fimbria, then the fornix:\nthe main output cable', side: 1, up: 1 },
       ] },
     { id: 'layers', t0: 6, t1: 12, title: 'Cut across: layers folded into two C shapes',
-      text: 'Cut across the body, the hippocampus is two sheets of cortex folded into interlocking C shapes: the cornu ammonis ("Ammon\'s horn", CA) and the dentate gyrus. Each sheet is layered. Starting from the white matter (the alveus), a CA sheet has stratum oriens, a dense band of pyramidal cell bodies, stratum radiatum and stratum lacunosum-moleculare, then the narrow hippocampal sulcus. All layers are drawn at their true thickness.',
+      text: 'Cut across the body, the hippocampus is two sheets of cortex folded into interlocking C shapes: the cornu ammonis ("Ammon\'s horn", CA) and the dentate gyrus. Each sheet is layered. Starting from the white matter (the alveus), a CA sheet has a thin stratum oriens, a layer of pyramidal cell bodies, stratum radiatum and stratum lacunosum-moleculare, then the narrow hippocampal sulcus. In people CA1\'s cell layer is broad and loosely filled, about 1.1 mm; CA2\'s is narrow and packed.',
       highlight: ['alveus', 'so', 'sr', 'slm', 'ca1', 'subiculum', 'sulcus'], focusOn: [spot([-0.3, 0.9, 0], 20)],
       labels: [
         { at: sec(0.46, -0.69), text: 'alveus: white matter\n(a sheet of axons)', side: -1, up: 1 },
-        { at: sec(0.40, -0.34), text: 'stratum oriens', side: -1, up: -1 },
-        { at: sec(0.34, 0.0), text: 'stratum pyramidale:\ncell bodies, packed', side: -1, up: -1 },
-        { at: sec(0.27, 0.5), text: 'stratum radiatum', side: 1, up: 1 },
-        { at: sec(0.20, 1.14), text: 'stratum lacunosum-moleculare', side: 1, up: -1 },
-        { at: [...at(CA, 0.17, slmEnd(0.17) + 0.28), Z_OVER], text: 'hippocampal sulcus', side: -1, up: -1 },
+        { at: sec(0.40, -0.51), text: 'stratum oriens', side: -1, up: -1 },
+        { at: sec(0.34, 0.0), text: 'stratum pyramidale:\ncell bodies, loose and broad', side: -1, up: -1 },
+        { at: sec(0.27, 0.75), text: 'stratum radiatum', side: 1, up: 1 },
+        { at: sec(0.20, 1.35), text: 'stratum lacunosum-moleculare', side: 1, up: -1 },
+        { at: [...at(CA, 0.17, slmEnd(0.17) + 0.1), Z_OVER], text: 'hippocampal sulcus', side: -1, up: -1 },
       ] },
     { id: 'fields', t0: 12, t1: 18, title: 'CA1, CA3 and the dentate gyrus',
       text: 'Along the pyramidal band the cornu ammonis changes: the subiculum, then CA1, CA2 and CA3, which ends in the hilus inside the dentate gyrus. The dentate gyrus has a molecular layer, a very dense layer of granule cells, and the hilus. CA3 is where signals can reach many neighbours at once; CA1 is the main output, and is where the next level zooms in.',
@@ -155,8 +155,8 @@ const timeline = {
         { at: php(0.3, -0.5), text: 'entorhinal cortex (start)', side: -1, up: -1 },
         { at: [...at(DG, 0.15, 0.34), Z_FIBRE], text: 'perforant path\n→ dentate gyrus', side: 1, up: 1 },
         { at: [...at(CA, 0.9, 0.17), Z_FIBRE], text: 'mossy fibres\n→ CA3', side: 1, up: -1 },
-        { at: [...at(CA, 0.44, 0.49), Z_FIBRE], text: 'Schaffer collaterals\nCA3 → CA1', side: 1, up: 1 },
-        { at: [...at(CA, 0.16, -0.3), Z_FIBRE], text: 'CA1 → subiculum', side: -1, up: -1 },
+        { at: [...at(CA, 0.44, 0.72), Z_FIBRE], text: 'Schaffer collaterals\nCA3 → CA1', side: 1, up: 1 },
+        { at: [...at(CA, 0.16, -0.51), Z_FIBRE], text: 'CA1 → subiculum', side: -1, up: -1 },
       ] },
     { id: 'memory', t0: 24, t1: 30, title: 'Why it matters: memory, and Alzheimer\'s',
       text: 'New memories depend on this loop: after both hippocampi were removed, the patient H.M. could no longer form lasting new memories. In Alzheimer\'s disease the first tangles appear in the entorhinal cortex (Braak stages I and II), and CA1 neurons are among the first to be lost. By stages III and IV the tangles reach the hippocampus itself. Click a part for its card and the link to the Alzheimer\'s map.',
@@ -173,7 +173,7 @@ function placeDescriptor() {
   return {
     id: 'hippocampus', name: 'Hippocampus', body: 'hippocampus', parent: 'brain',
     text: 'The hippocampus at life size (4 to 4.5 cm long), and one cut across its body. The two interlocking C shapes of the cornu ammonis and the dentate gyrus are layered like the pages of a book. Zoom into the marker in CA1 to see its neurons.',
-    what: 'a curved fold of cortex about 4 to 4.5 cm long, and (from step 2) a slice cut across its body, seen as it looks under a microscope. In the slice, dark purple dots are cell bodies packed into bands; the pale bands between them are the fibres and dendrites that connect the cells. At the start of step 2 the cut face is shown fresh and unstained (grey matter pinkish grey, white matter cream), then stained.',
+    what: 'a curved fold of cortex about 4 to 4.5 cm long, and (from step 2) a slice cut across its body, seen as it looks under a microscope. In the slice, dark purple dots are cell bodies gathered into layers, loose and broad in CA1, packed in CA2 and the dentate gyrus; the paler layers between them are the fibres and dendrites that connect the cells. At the start of step 2 the cut face is shown fresh and unstained (grey matter pinkish grey, white matter cream), then stained.',
     legend: { title: 'Colours', items: [['#6c58b4', 'cell bodies (Nissl stain: dark purple dots)'], ['#dcd5ea', 'dendrites and fibres between the cell bodies (pale lilac)'], ['#f2efe9', 'white matter: axons wrapped in myelin (cream)'], ['#e8a838', 'gold ring: where the slice is cut'], ['#4f78c0', 'perforant path'], ['#2f9a7e', 'mossy fibres'], ['#d48a2a', 'Schaffer collaterals'], ['#b1509a', 'CA1 to subiculum']] },
     looksSteps: ['layers', 'fields', 'circuit', 'memory'],   // step 1 shows only the outside of the organ, which a stain does not change
     looks: [
@@ -247,19 +247,22 @@ export function generate() {
 
   // ----- highlight overlays (invisible until highlighted; they carry the parts' names and clicks) -----
   const U = FIELDS;
+  const edge = (layer, side) => u => caEdges(u)[layer][side];
+  const band = (layer, u0, u1) => varBand(CA, u0, u1, edge(layer, 0), edge(layer, 1));
+  const cellBand = side => u => (u > STRATA_END ? side * hookHalf(u) : caEdges(u).sp[side < 0 ? 0 : 1]);
   const overs = {
-    alveus: varBand(CA, 0.0, STRATA_END, () => CA_LAYERS.alveus[0], () => CA_LAYERS.alveus[1]),
-    so: varBand(CA, 0.0, STRATA_END, () => CA_LAYERS.so[0], () => CA_LAYERS.so[1]),
-    sr: varBand(CA, 0.12, STRATA_END, () => CA_LAYERS.sr[0], srEnd),
-    slm: varBand(CA, 0.12, STRATA_END, srEnd, slmEnd),
-    sub: varBand(CA, U.sub[0], U.sub[1], () => -0.16, () => 0.16),
-    ca1: varBand(CA, U.ca1[0], U.ca1[1], () => -0.16, () => 0.16),
-    ca2: varBand(CA, U.ca2[0], U.ca2[1], () => -0.16, () => 0.16),
-    ca3: varBand(CA, U.ca3[0], 1.0, () => -0.18, () => 0.18),
-    dml: varBand(DG, 0.0, 1.0, () => DG_LAYERS.ml[0], () => DG_LAYERS.ml[1]),
-    gcl: varBand(DG, 0.0, 1.0, () => DG_LAYERS.gcl[0], () => DG_LAYERS.gcl[1]),
-    hilus: varBand(DG, 0.1, 0.9, () => -1.15, () => DG_LAYERS.hilus[1]),
-    entorhinal: varBand(PH, 0.0, 0.97, () => -PH_DEPTH0, () => 0.8),
+    alveus: band('alveus', 0.0, 0.9),
+    so: band('so', 0.0, 0.9),
+    sr: band('sr', 0.08, STRATA_END),
+    slm: band('slm', 0.08, STRATA_END),
+    sub: varBand(CA, U.sub[0], U.sub[1], edge('sp', 0), edge('sp', 1)),
+    ca1: varBand(CA, U.ca1[0], U.ca1[1], edge('sp', 0), edge('sp', 1)),
+    ca2: varBand(CA, U.ca2[0], U.ca2[1], edge('sp', 0), edge('sp', 1)),
+    ca3: varBand(CA, U.ca3[0], 1.0, cellBand(-1), cellBand(1)),
+    dml: varBand(DG, 0.0, 1.0, gclHalf, mlEnd),
+    gcl: varBand(DG, 0.0, 1.0, u => -gclHalf(u), gclHalf),
+    hilus: varBand(DG, 0.1, 0.9, () => -1.15, u => -gclHalf(u)),
+    entorhinal: varBand(PH, 0.0, 0.9, () => -PH_DEPTH0, () => 0.8),
     sulcus: fissurePolygon(),
   };
   for (const [key, poly] of Object.entries(overs)) mesh(`over:${key}`, shapeGeo(poly, Z_OVER));

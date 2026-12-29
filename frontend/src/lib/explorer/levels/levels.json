@@ -2164,11 +2164,11 @@
    }
   },
   "hippocampus": {
-   "dir": "hippocampus.29fe411c0f",
-   "hash": "29fe411c0f",
+   "dir": "hippocampus.53c788109b",
+   "hash": "53c788109b",
    "bytes": {
-    "manifest": 44580,
-    "data": 1026982
+    "manifest": 45689,
+    "data": 1040695
    },
    "place": {
     "id": "hippocampus",
@@ -2176,7 +2176,7 @@
     "body": "hippocampus",
     "parent": "brain",
     "text": "The hippocampus at life size (4 to 4.5 cm long), and one cut across its body. The two interlocking C shapes of the cornu ammonis and the dentate gyrus are layered like the pages of a book. Zoom into the marker in CA1 to see its neurons.",
-    "what": "a curved fold of cortex about 4 to 4.5 cm long, and (from step 2) a slice cut across its body, seen as it looks under a microscope. In the slice, dark purple dots are cell bodies packed into bands; the pale bands between them are the fibres and dendrites that connect the cells. At the start of step 2 the cut face is shown fresh and unstained (grey matter pinkish grey, white matter cream), then stained.",
+    "what": "a curved fold of cortex about 4 to 4.5 cm long, and (from step 2) a slice cut across its body, seen as it looks under a microscope. In the slice, dark purple dots are cell bodies gathered into layers, loose and broad in CA1, packed in CA2 and the dentate gyrus; the paler layers between them are the fibres and dendrites that connect the cells. At the start of step 2 the cut face is shown fresh and unstained (grey matter pinkish grey, white matter cream), then stained.",
     "legend": {
      "title": "Colours",
      "items": [
@@ -2370,7 +2370,7 @@
        "t0": 6,
        "t1": 12,
        "title": "Cut across: layers folded into two C shapes",
-       "text": "Cut across the body, the hippocampus is two sheets of cortex folded into interlocking C shapes: the cornu ammonis (\"Ammon's horn\", CA) and the dentate gyrus. Each sheet is layered. Starting from the white matter (the alveus), a CA sheet has stratum oriens, a dense band of pyramidal cell bodies, stratum radiatum and stratum lacunosum-moleculare, then the narrow hippocampal sulcus. All layers are drawn at their true thickness.",
+       "text": "Cut across the body, the hippocampus is two sheets of cortex folded into interlocking C shapes: the cornu ammonis (\"Ammon's horn\", CA) and the dentate gyrus. Each sheet is layered. Starting from the white matter (the alveus), a CA sheet has a thin stratum oriens, a layer of pyramidal cell bodies, stratum radiatum and stratum lacunosum-moleculare, then the narrow hippocampal sulcus. In people CA1's cell layer is broad and loosely filled, about 1.1 mm; CA2's is narrow and packed.",
        "highlight": [
         "alveus",
         "so",
@@ -2403,8 +2403,8 @@
         },
         {
          "at": [
-          0.2555478716619391,
-          3.399511813366293,
+          0.25735486518257505,
+          3.5695022094903575,
           0.008
          ],
          "text": "stratum oriens",
@@ -2417,14 +2417,14 @@
           2.974206614494324,
           0.008
          ],
-         "text": "stratum pyramidale:\ncell bodies, packed",
+         "text": "stratum pyramidale:\ncell bodies, loose and broad",
          "side": -1,
          "up": -1
         },
         {
          "at": [
-          -2.382274372140751,
-          2.116059123225403,
+          -2.2888733130100154,
+          1.8841620724609383,
           0.008
          ],
          "text": "stratum radiatum",
@@ -2433,8 +2433,8 @@
         },
         {
          "at": [
-          -2.94376174914279,
-          0.996653857283278,
+          -2.795189997876612,
+          0.8482408028517313,
           0.008
          ],
          "text": "stratum lacunosum-moleculare",
@@ -2443,8 +2443,8 @@
         },
         {
          "at": [
-          -2.7895172570611613,
-          0.49519594578493287,
+          -2.6174055933157794,
+          0.38382920145606336,
           0.008
          ],
          "text": "hippocampal sulcus",
@@ -2459,7 +2459,9 @@
        "sourceIds": [
         "amaral-witter-1989",
         "duvernoy-2005",
-        "kadar-2009"
+        "kadar-2009",
+        "montero-crespo-2020",
+        "mertens-2024"
        ],
        "sources": [
         {
@@ -2476,6 +2478,16 @@
          "id": "kadar-2009",
          "cite": "Kádár et al. 2009",
          "note": "Improved method for combination of immunocytochemistry and Nissl staining"
+        },
+        {
+         "id": "montero-crespo-2020",
+         "cite": "Montero-Crespo et al. 2020",
+         "note": "Three-dimensional synaptic organization of the human hippocampal CA1 field"
+        },
+        {
+         "id": "mertens-2024",
+         "cite": "Mertens et al. 2024",
+         "note": "Morpho-electric diversity of human hippocampal CA1 pyramidal neurons"
         }
        ]
       },
@@ -2647,8 +2659,8 @@
         },
         {
          "at": [
-          1.0350868648527571,
-          2.5338145568438506,
+          1.016926111528607,
+          2.304532662576773,
           0.016
          ],
          "text": "Schaffer collaterals\nCA3 → CA1",
@@ -2657,8 +2669,8 @@
         },
         {
          "at": [
-          -4.478287108747072,
-          1.3290327855348163,
+          -4.663679938965481,
+          1.4276710058330768,
           0.016
          ],
          "text": "CA1 → subiculum",
@@ -2778,8 +2790,8 @@
     },
     "points": {
      "ca1Anchor": [
-      -1.7882487895090404,
-      2.257280754805619,
+      -1.878434522657648,
+      2.595461968855791,
       0
      ]
     }
@@ -5072,8 +5084,8 @@
     },
     "anchor": {
      "at": [
-      -1.7882487895090404,
-      2.257280754805619,
+      -1.878434522657648,
+      2.595461968855791,
       0
      ],
      "radius": 0.19706174304936472
