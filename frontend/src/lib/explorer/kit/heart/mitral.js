@@ -229,7 +229,7 @@ const toGeometry = m => {
   g.computeVertexNormals();
   return g;
 };
-// The leaflet face's normal (out of the ventricular face) under the point p, near (u0, v0).
+// The leaflet face under the point p, near (u0, v0): its normal (out of the ventricular face) and how far p stands off it.
 function faceNormalUnder(p, u0, v0, open, points, relief) {
   let u = u0, v = v0;
   const e = 0.003, M = (a, b) => leafletPoint(a, b, open);
@@ -241,8 +241,9 @@ function faceNormalUnder(p, u0, v0, open, points, relief) {
   }
   const at = (a, b) => { const m = M(a, b); return add(m, scl(leafletNormal(a, b, open), -faceShade(a, b, m, points, relief).h)); };
   const du = 0.0016, dv = 0.008;
-  const n = unit(cross(sub(at(u + du, v), at(u - du, v)), sub(at(u, v + dv), at(u, v - dv))));
-  return dot(n, leafletNormal(u, v, open)) > 0 ? scl(n, -1) : n;
+  let n = unit(cross(sub(at(u + du, v), at(u - du, v)), sub(at(u, v + dv), at(u, v - dv))));
+  if (dot(n, leafletNormal(u, v, open)) > 0) n = scl(n, -1);
+  return { n, above: dot(sub(p, at(u, v)), n) };
 }
 // the tubes (flattened, swelling and thinning, streaked lengthwise), with the webs at their forks
 export function cordGeometry(built, open, relief) {
@@ -254,8 +255,6 @@ export function cordGeometry(built, open, relief) {
     const tone = 1 + 0.08 * noise(ti * 7.7, 0.4, 0.9), seed = (ti * 2.399) % 6.283;
     const start = t.pts[0];
     const sides = t.r[0] > 0.45 ? 10 : 7, first = out.P.length / 3;
-    // the colour of the leaflet's face where this cord goes into it
-    const lay = t.ins ? faceShade(t.end.u, t.end.v, leafletPoint(t.end.u, t.end.v, open), points, relief).c : null;
     sweep(out, {
       pts: rs.pts, r: rs.per.r, e: rs.per.e, major: rs.per.major, w: rs.per.w, sides, seed, capEnd: true,
       calm: t.ins ? rs.s.map(s => smooth(total - 3.5, total - 1.5, s)) : null,
@@ -264,23 +263,29 @@ export function cordGeometry(built, open, relief) {
         const streak = noise(Math.cos(th) * 1.7 + seed, Math.sin(th) * 1.7, s * 0.09) + 0.5 * noise(Math.cos(th) * 3.4, Math.sin(th) * 3.4 + seed, s * 0.2);
         let c = mulc(C.cord, tone * (1 + 0.19 * streak + 0.07 * noise(p[0] * 0.7, p[1] * 0.7, p[2] * 0.7)));
         c = mixc(c, C.cordTip, clamp(noise.fbm(p[0] * 0.3, p[1] * 0.3, p[2] * 0.3, 2) * 1.6));
-        // where it goes into the leaflet it takes the leaflet's colour there; the first of it, at the muscle, is pinker and whiter
-        if (lay) c = mixc(c, lay, smooth(total - 3.2, total - 1.2, s));
+        // the first of it, at the muscle, is pinker and whiter
         if (t.muscle) c = mixc(c, mixc(C.cord, C.tip, 0.6), Math.exp(-((Math.hypot(...sub(p, start)) / 3.0) ** 2)));
         return c;
       },
     });
     if (t.ins) for (let k = first; k < out.P.length / 3; k++) {
-      const w = smooth(total - 3.0, total - 1.2, rs.s[Math.min(rs.s.length - 1, Math.floor((k - first) / sides))]);
+      const w = smooth(total - 2.6, total - 0.9, rs.s[Math.min(rs.s.length - 1, Math.floor((k - first) / sides))]);
       if (w > 0) lean.push([k, w, t]);
     }
   });
   webGeometry(out, built.webs);
   const g = toGeometry(out), N = g.attributes.normal;
+  // where a cord has come down onto the leaflet it takes the face's normal and colour there, so that no edge shows where it goes in
+  const lay = new Map();
   for (const [k, w, t] of lean) {
     const p = [out.P[k * 3], out.P[k * 3 + 1], out.P[k * 3 + 2]], f = faceNormalUnder(p, t.end.u, t.end.v, open, points, relief);
-    const n = unit(add(scl([N.getX(k), N.getY(k), N.getZ(k)], 1 - w), scl(f, w)));
+    const near = w * (1 - smooth(0.6, 1.8, f.above));
+    if (near <= 0) continue;
+    const n = unit(add(scl([N.getX(k), N.getY(k), N.getZ(k)], 1 - near), scl(f.n, near)));
     N.setXYZ(k, n[0], n[1], n[2]);
+    if (!lay.has(t)) lay.set(t, faceShade(t.end.u, t.end.v, leafletPoint(t.end.u, t.end.v, open), points, relief).c);
+    const col = g.attributes.color, c = mixc([col.getX(k), col.getY(k), col.getZ(k)], lay.get(t), near * 0.8);
+    col.setXYZ(k, c[0], c[1], c[2]);
   }
   // the free cords, and their ends on their own: only the ends need their normals sent to the page
   const turned = new Set(lean.map(([k]) => k));

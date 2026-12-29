@@ -13,7 +13,7 @@ const FAN = {
   rough: { n: 3, spread: 30, length: [2.6, 5.0] },
   strut: { n: 4, spread: 44, length: [4.2, 8.0] },
   commissural: { n: 3, spread: 48, length: [2.2, 3.8] },
-  basal: { n: 3, spread: 34, length: [2.6, 4.6] },
+  basal: { n: 3, spread: 34, length: [2.6, 4.6], lift: 1.25 },
 };
 export const FOOT_HEIGHT = 1.2;   // the ridge stands this many cord radii out where the cord touches the face
 
@@ -43,7 +43,7 @@ function lead(strand, from, rise = 1) {
 
 // the strands of one arrival, in its own coordinates: x across the leaflet, y along the way the fibres run (away from the free cord)
 function strandsOf(a, room) {
-  const rng = createRng('mitral-fan-' + a.seed), F = FAN[a.kind], r = a.r, H = FOOT_HEIGHT * r;
+  const rng = createRng('mitral-fan-' + a.seed), F = FAN[a.kind], r = a.r, H = FOOT_HEIGHT * r * (F.lift ?? 1);
   const spread = F.spread * Math.PI / 180, out = [];
   const F0 = a.foot;
   const n = F.n + (rng.chance(0.3) ? 1 : 0);
@@ -161,7 +161,7 @@ export function buildRelief(arrivals, open) {
     const under = Math.sqrt(Math.sqrt(mound)), ridge = Math.sqrt(sum);
     // lower over the thin fan of the commissure, where the surface turns
     const h = (0.45 + 0.55 * smooth(0.0, 0.045, commissureDistance(u))) * Math.min(Math.sqrt(ridge * ridge + under * under), Math.max(best, under) + 0.35 * Math.min(best, under) + 0.08 * ridge);
-    const k = smooth(0.0, 0.2, h);
+    const k = smooth(0.025, 0.21, h);
     const fib = k > 0 ? Math.cos(across * 2 * Math.PI / 0.5 + phase + 2.5 * noise(u * 90, v * 14, 7.7)) * smooth(0.03, 0.16, best) : 0;
     return { h, k, fib };
   }

@@ -233,7 +233,7 @@ export function buildCords(open = 0) {
             const stemPart = tube(stem, path.r.slice(0, cut + 1));
             main = join(stemPart, forks[0].path);
             tubes.push({ ...forks[1].path, muscle: which, kind: c.kind });
-            web(forks[0].path.pts, forks[1].path.pts, 1.5);
+            web(forks[0].path.pts, forks[1].path.pts, 0.8);
           }
         }
         paths.push({ path, r });
@@ -242,7 +242,7 @@ export function buildCords(open = 0) {
           marginal = [...path.pts.slice(0, path.free + 4), mix(path.pts[path.free + 3], path.pts[path.free + 4], 0.67)]; first = join(stemTube, main); tubes.push({ ...first, muscle: which, kind: c.kind }); } else tubes.push({ ...main, muscle: which, kind: c.kind });
       });
       // thin webs where the branches leave the trunk
-      for (let bi = 1; bi < paths.length; bi++) web(paths[0].path.pts, paths[bi].path.pts, c.kind === 'commissural' ? 2.6 : rng.range(1.3, 2.3));
+      for (let bi = 1; bi < paths.length; bi++) web(paths[0].path.pts, paths[bi].path.pts, c.kind === 'commissural' ? 2.0 : rng.range(0.7, 1.2));
       cords.push({ muscle: which, kind: c.kind, leaflet: c.leaflet, segment: c.segment, u: c.u, head: c.head, taut: taut + 0, drawn: polyLength(trunk) - 0.9 + polyLength(marginal), trunk, marginal });
     });
   }
@@ -265,7 +265,7 @@ export function buildCords(open = 0) {
     paths.forEach((path, k) => {
       if (!k) { marginal = path.pts; tubes.push({ ...join(stemTube, path), muscle: null, kind: 'basal', basal: true }); } else tubes.push({ ...path, muscle: null, kind: 'basal', basal: true });
     });
-    web(paths[0].pts, paths[1].pts, 1.6);
+    web(paths[0].pts, paths[1].pts, 1.0);
     cords.push({ muscle: null, kind: 'basal', leaflet: 'posterior', segment: 'basal', u, taut: polyLength(stem) + len(sub(to, fk)), drawn: polyLength(stem) + polyLength(marginal), trunk: stem });
   });
   return { tubes, webs, cords, arrivals, caps, inserts: arrivals, points: insertPoints(arrivals, open) };
