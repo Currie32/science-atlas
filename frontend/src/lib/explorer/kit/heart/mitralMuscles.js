@@ -96,14 +96,17 @@ export function capSd(m, p) {
 }
 
 export function muscleSd(m) {
+  const bumps = (x, y, z, rough) => (0.4 + 0.2 * rough) * noise.fbm(x * 0.3, y * 0.3, z * 0.3, 3) + 0.14 * noise.fbm(x * 1.0, y * 1.0, z * 1.0, 2) - 0.34 * muscleRidge(m, x, y, z) * (1 - 0.7 * rough);
   return (x, y, z) => {
     const p = [x, y, z];
     let d = 1e9;
     for (const [a, b, ra, rb, k] of m.pieces) d = k ? smin(d, cone(p, a, b, ra, rb), k) : Math.min(d, cone(p, a, b, ra, rb));
     d = smin(d, plate(m.patch, p), 3.2);
     const rough = Math.max(0, 1 - Math.max(0, y - m.base[1] - 8) / 8);   // the wall patch is rougher than the muscle
-    d += (0.4 + 0.2 * rough) * noise.fbm(x * 0.3, y * 0.3, z * 0.3, 3) + 0.14 * noise.fbm(x * 1.0, y * 1.0, z * 1.0, 2) - 0.34 * muscleRidge(m, x, y, z) * (1 - 0.7 * rough);
-    return m.caps.length ? smin(d, capSd(m, p), 1.9) : d;   // the tendon rises out of the muscle over some millimetres
+    if (!m.caps.length) return d + bumps(x, y, z, rough);
+    // smooth at the tendon caps (the coarse muscle mesh then follows them closely, and the cords' trees meet them there)
+    const cap = capSd(m, p), damp = 0.15 + 0.85 * Math.min(1, Math.max(0, (cap - 0.2) / 1.8));
+    return smin(d + damp * bumps(x, y, z, rough), cap, 1.9);   // the tendon rises out of the muscle over some millimetres
   };
 }
 

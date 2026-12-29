@@ -9,11 +9,11 @@ import { tubeGeometry } from '../tube.js';
 import { makeNoise3 } from '../noise.js';
 import { ringPoint, ringOutward, RING_LENGTH, wallDepth } from './mitralRing.js';
 import { LEAFLET, leafletPoint, leafletNormal, leafletThickness, wrapU, smooth } from './mitralLeaflets.js';
-import { muscleGeometry, muscleRidge, capSd, plate } from './mitralMuscles.js';
+import { muscleGeometry, muscleRidge, muscleSd, capSd, plate } from './mitralMuscles.js';
 import { buildCords } from './mitralCords.js';
-import { meshParts, resample, sweep, webGeometry } from './mitralSweep.js';
+import { treeMesh, gridField } from './mitralCordMesh.js';
 import { buildRelief } from './mitralRelief.js';
-import { COLORS, C, mixc, mulc, sub, add, scl, cross, unit, dot, insertPoints, density, bumpAt, leafletColour } from './mitralSurface.js';
+import { faceFrame, COLORS, C, mixc, mulc, sub, add, scl, len, cross, unit, dot, insertPoints, density, bumpAt, leafletColour } from './mitralSurface.js';
 
 export { COLORS };
 
@@ -41,8 +41,8 @@ function faceShade(u, v, m, points, relief) {
   return { h, c: mulc(c, 1 + 0.085 * rel.fib * rel.k) };
 }
 
-// The two faces and the edge between them. The atrial face is the base grid; the ventricular face is the same grid cut finer (2 or 3
-// times) where the arriving cords' fibres stand out of it (mitralRelief.js), the cells next to a finer one closed by fans, so that the face
+// The two faces and the edge between them. The atrial face is the base grid; the ventricular face is the same grid cut finer (2 or, on
+// the anterior leaflet, 3 times) where the arriving cords' fibres stand out of it (mitralRelief.js), the cells next to a finer one closed by fans, so that the face
 // has no gap. A point of the fine grid is named by (I, J) in 1/U of a cell.
 const U = 12;
 export function leafletGeometry(open, inserts = [], relief = buildRelief(inserts, open)) {
@@ -78,7 +78,8 @@ export function leafletGeometry(open, inserts = [], relief = buildRelief(inserts
         n = Math.max(n, near);
         if (n === 2) break;
       }
-      col.push(n === 2 ? 3 : n === 1 ? 2 : 1);
+      // (the posterior leaflet, whose scallops carry many small arrivals, is cut no finer than 2: room in the package for the cords' trees)
+      col.push(n === 2 ? (i < NA ? 3 : 2) : n === 1 ? 2 : 1);
     }
     level.push(col);
   }
@@ -182,33 +183,34 @@ export function leafletGeometry(open, inserts = [], relief = buildRelief(inserts
 }
 
 // ---------- the muscles ----------
+// the muscle's colour at a point of its surface (also the colour of a cord's root, where the two surfaces are one)
+export function muscleColour(model, x, y, z) {
+  const r = muscleRidge(model, x, y, z);
+  let c = mixc(C.muscle, C.groove, clamp(-r * 0.6 - 0.08));
+  c = mixc(c, C.sheen, 0.7 * clamp(r * 0.5 - 0.15) + 0.3 * clamp(noise.fbm(x * 0.16, y * 0.1, z * 0.16, 3) * 2));
+  // the tendon comes up out of the muscle where the cords leave: first pale flecks and strands running down with the muscle's fibres,
+  // then all pale toward the top
+  const reach = capSd(model, [x, y, z]);
+  const strands = noise(x * 1.3, y * 0.28, z * 1.3) + 0.5 * noise(x * 3.0, y * 0.8, z * 3.0), patches = noise.fbm(x * 0.55, y * 0.45, z * 0.55, 3);
+  c = mixc(c, C.sheen, 0.35 * clamp(1 - (reach - 0.3) / 2.5));
+  c = mixc(c, C.tip, clamp((0.95 + 1.0 * strands + 0.9 * patches - reach) / 1.5) * 0.93);
+  c = mixc(c, C.cord, clamp((0.55 + 0.5 * strands - reach) / 0.9) * 0.75);   // as pale as the cord right where it leaves
+  // the fibres of the muscle, running along it, broken into short bundles
+  c = mulc(c, 1 + 0.06 * noise(x * 0.9, y * 0.3, z * 0.9) + 0.05 * noise(x * 2.1, y * 0.85, z * 2.1) + 0.07 * noise.fbm(x * 0.35, y * 0.35, z * 0.35, 3));
+  // the plate of wall: pale lining on its inner face, the muscle's layers on its cut edge
+  const onPlate = clamp(1 - (plate(model.patch, [x, y, z]) - 0.2) / 2.5);
+  if (onPlate > 0) {
+    const q = sub([x, y, z], model.patch.c), inner = -(q[0] * model.patch.n[0] + q[2] * model.patch.n[2]);
+    c = mixc(c, C.endocardium, onPlate * clamp(inner * 0.5) * clamp(0.15 + noise.fbm(x * 0.22, y * 0.22, z * 0.22, 3) * 2.2) * 0.7);
+    const layers = mulc(C.cut, 1 + 0.22 * noise(x * 0.5, y * 0.8, z * 0.5) + 0.16 * noise(x * 1.5, y * 1.5, z * 1.5));
+    c = mixc(c, mixc(layers, C.pale, clamp(noise.fbm(x * 0.3, y * 0.35, z * 0.3, 3) * 4 - 0.6) * 0.6), onPlate * clamp(1 - inner / 1.6));
+  }
+  return c;
+}
 export function paintedMuscle(which, open, cell, caps) {
   const { geometry, model } = muscleGeometry(which, open, cell, caps);
   const P = geometry.attributes.position, col = new Float32Array(P.count * 3);
-  for (let i = 0; i < P.count; i++) {
-    const x = P.getX(i), y = P.getY(i), z = P.getZ(i);
-    const r = muscleRidge(model, x, y, z);
-    let c = mixc(C.muscle, C.groove, clamp(-r * 0.6 - 0.08));
-    c = mixc(c, C.sheen, 0.7 * clamp(r * 0.5 - 0.15) + 0.3 * clamp(noise.fbm(x * 0.16, y * 0.1, z * 0.16, 3) * 2));
-    // the tendon comes up out of the muscle where the cords leave: first pale flecks and strands running down with the muscle's fibres,
-    // then all pale toward the top
-    const reach = capSd(model, [x, y, z]);
-    const strands = noise(x * 1.3, y * 0.28, z * 1.3) + 0.5 * noise(x * 3.0, y * 0.8, z * 3.0), patches = noise.fbm(x * 0.55, y * 0.45, z * 0.55, 3);
-    c = mixc(c, C.sheen, 0.35 * clamp(1 - (reach - 0.3) / 2.5));
-    c = mixc(c, C.tip, clamp((0.95 + 1.0 * strands + 0.9 * patches - reach) / 1.5) * 0.93);
-    c = mixc(c, C.cord, clamp((0.55 + 0.5 * strands - reach) / 0.9) * 0.75);   // as pale as the cord right where it leaves
-    // the fibres of the muscle, running along it, broken into short bundles
-    c = mulc(c, 1 + 0.06 * noise(x * 0.9, y * 0.3, z * 0.9) + 0.05 * noise(x * 2.1, y * 0.85, z * 2.1) + 0.07 * noise.fbm(x * 0.35, y * 0.35, z * 0.35, 3));
-    // the plate of wall: pale lining on its inner face, the muscle's layers on its cut edge
-    const onPlate = clamp(1 - (plate(model.patch, [x, y, z]) - 0.2) / 2.5);
-    if (onPlate > 0) {
-      const q = sub([x, y, z], model.patch.c), inner = -(q[0] * model.patch.n[0] + q[2] * model.patch.n[2]);
-      c = mixc(c, C.endocardium, onPlate * clamp(inner * 0.5) * clamp(0.15 + noise.fbm(x * 0.22, y * 0.22, z * 0.22, 3) * 2.2) * 0.7);
-      const layers = mulc(C.cut, 1 + 0.22 * noise(x * 0.5, y * 0.8, z * 0.5) + 0.16 * noise(x * 1.5, y * 1.5, z * 1.5));
-      c = mixc(c, mixc(layers, C.pale, clamp(noise.fbm(x * 0.3, y * 0.35, z * 0.3, 3) * 4 - 0.6) * 0.6), onPlate * clamp(1 - inner / 1.6));
-    }
-    col.set(c, i * 3);
-  }
+  for (let i = 0; i < P.count; i++) col.set(muscleColour(model, P.getX(i), P.getY(i), P.getZ(i)), i * 3);
   geometry.setAttribute('color', new THREE.BufferAttribute(col, 3));
   return { geometry, model };
 }
@@ -221,95 +223,61 @@ function outward(g) {
 }
 
 // ---------- the cords ----------
-const toGeometry = m => {
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(m.P, 3));
-  g.setAttribute('color', new THREE.Float32BufferAttribute(m.COL, 3));
-  g.setIndex(m.IDX);
-  g.computeVertexNormals();
-  return g;
-};
-// The leaflet face under the point p, near (u0, v0): its normal (out of the ventricular face) and how far p stands off it.
-function faceNormalUnder(p, u0, v0, open, points, relief) {
-  let u = u0, v = v0;
-  const e = 0.003, M = (a, b) => leafletPoint(a, b, open);
-  for (let i = 0; i < 6; i++) {
-    const r = sub(p, M(u, v)), a = scl(sub(M(u + e, v), M(u - e, v)), 1 / (2 * e)), b = scl(sub(M(u, v + e), M(u, v - e)), 1 / (2 * e));
-    const aa = dot(a, a) || 1, ab = dot(a, b), bb = dot(b, b) || 1, det = aa * bb - ab * ab || 1;
-    u += clamp((bb * dot(a, r) - ab * dot(b, r)) / det, -0.02, 0.02);
-    v = clamp(v + clamp((aa * dot(b, r) - ab * dot(a, r)) / det, -0.08, 0.08), 0.02, 0.985);
+// The ventricular face round an end: a grid of its points (0.25 mm apart) with their normals (out of the face) and colours, and the frame
+// they are laid in
+export function faceSamples(end, open, points, relief) {
+  const frame = faceFrame(end.u, end.v, open, []), N = 12, step = 0.25, u0 = end.u, v0 = end.v;
+  const span = len(sub(leafletPoint(u0 + 0.002, v0, open), leafletPoint(u0 - 0.002, v0, open))) / 0.004 || 1;
+  const grid = Array.from({ length: 2 * N + 1 }, (_, i) => Array.from({ length: 2 * N + 1 }, (_, j) => {
+    const u = u0 + (i - N) * step / span, v = v0 - (j - N) * step / frame.L;
+    if (v >= 0.999 || v <= 0.021) return null;   // past the free edge or the ring: no face there
+    const m = leafletPoint(u, v, open), shade = faceShade(u, v, m, points, relief);
+    return { p: add(m, scl(leafletNormal(u, v, open), -shade.h)), c: shade.c };
+  }));
+  for (let i = 0; i <= 2 * N; i++) for (let j = 0; j <= 2 * N; j++) {
+    const q = grid[i][j];
+    if (!q) continue;
+    const a = grid[Math.min(2 * N, i + 1)][j] || q, b = grid[Math.max(0, i - 1)][j] || q, c = grid[i][Math.min(2 * N, j + 1)] || q, d = grid[i][Math.max(0, j - 1)] || q;
+    let n = unit(cross(sub(a.p, b.p), sub(c.p, d.p)));
+    if (dot(n, frame.normal) < 0) n = scl(n, -1);
+    q.n = n;
   }
-  const at = (a, b) => { const m = M(a, b); return add(m, scl(leafletNormal(a, b, open), -faceShade(a, b, m, points, relief).h)); };
-  const du = 0.0016, dv = 0.008;
-  let n = unit(cross(sub(at(u + du, v), at(u - du, v)), sub(at(u, v + dv), at(u, v - dv))));
-  if (dot(n, leafletNormal(u, v, open)) > 0) n = scl(n, -1);
-  return { n, above: dot(sub(p, at(u, v)), n) };
+  const across = unit(sub(frame.across, scl(frame.normal, dot(frame.across, frame.normal))));
+  return { origin: frame.origin, across, toRing: unit(cross(frame.normal, across)), normal: frame.normal, grid };
 }
-// the tubes (flattened, swelling and thinning, streaked lengthwise), with the webs at their forks
-export function cordGeometry(built, open, relief) {
-  const out = meshParts(), points = insertPoints(built.arrivals, open);
-  const lean = [];   // [vertex, weight, tube]: whose normal turns toward the leaflet's where the cord goes into it
-  built.tubes.forEach((t, ti) => {
-    const rs = resample(t.pts, { r: t.r, e: t.e, major: t.major, w: t.w }, 0.55, t.ins ? 2.6 : 0, 0.3);
-    const total = rs.s[rs.s.length - 1];
-    const tone = 1 + 0.08 * noise(ti * 7.7, 0.4, 0.9), seed = (ti * 2.399) % 6.283;
-    const start = t.pts[0];
-    const sides = t.r[0] > 0.45 ? 10 : 7, first = out.P.length / 3;
-    sweep(out, {
-      pts: rs.pts, r: rs.per.r, e: rs.per.e, major: rs.per.major, w: rs.per.w, sides, seed, capEnd: true,
-      calm: t.ins ? rs.s.map(s => smooth(total - 3.5, total - 1.5, s)) : null,
-      tint: (i, s, th) => {
-        const p = rs.pts[i];
-        const streak = noise(Math.cos(th) * 1.7 + seed, Math.sin(th) * 1.7, s * 0.09) + 0.5 * noise(Math.cos(th) * 3.4, Math.sin(th) * 3.4 + seed, s * 0.2);
-        let c = mulc(C.cord, tone * (1 + 0.19 * streak + 0.07 * noise(p[0] * 0.7, p[1] * 0.7, p[2] * 0.7)));
-        c = mixc(c, C.cordTip, clamp(noise.fbm(p[0] * 0.3, p[1] * 0.3, p[2] * 0.3, 2) * 1.6));
-        // the first of it, at the muscle, is pinker and whiter
-        if (t.muscle) c = mixc(c, mixc(C.cord, C.tip, 0.6), Math.exp(-((Math.hypot(...sub(p, start)) / 3.0) ** 2)));
-        return c;
-      },
-    });
-    if (t.ins) for (let k = first; k < out.P.length / 3; k++) {
-      const w = smooth(total - 2.6, total - 0.9, rs.s[Math.min(rs.s.length - 1, Math.floor((k - first) / sides))]);
-      if (w > 0) lean.push([k, w, t]);
+// The trees of cords (mitralCordMesh.js): one closed surface each, from inside its muscle's tendon cap (or the wall behind the ring) to
+// under the leaflet's ridge. caps: the tendon caps of each muscle, as the muscles are built with them.
+export function cordTrees(built, open, relief, muscles) {
+  const points = insertPoints(built.arrivals, open);
+  const samples = end => faceSamples(end, open, points, relief);
+  const fields = Object.fromEntries(Object.entries(muscles).map(([k, m]) => [k, gridField(m.sd, 0.22)]));
+  return built.cords.map((cord, i) => {
+    const tubes = built.tubes.filter(t => t.tree === i);
+    const rooted = tubes.find(t => t.root);
+    let root = null;
+    if (rooted) {
+      const { model } = muscles[rooted.muscle];
+      root = { at: rooted.root.at, radius: 1.3 + 1.8 * rooted.root.thick, sd: fields[rooted.muscle], dir: { gx: 0, gy: 1, gz: 0 }, colour: (x, y, z) => muscleColour(model, x, y, z) };
     }
+    return { ...treeMesh({ tubes, root }, { samples, index: i }), muscle: cord.muscle, kind: cord.kind, root: root && root.at, tubes };
   });
-  webGeometry(out, built.webs);
-  const g = toGeometry(out), N = g.attributes.normal;
-  // where a cord has come down onto the leaflet it takes the face's normal and colour there, so that no edge shows where it goes in
-  const lay = new Map();
-  for (const [k, w, t] of lean) {
-    const p = [out.P[k * 3], out.P[k * 3 + 1], out.P[k * 3 + 2]], f = faceNormalUnder(p, t.end.u, t.end.v, open, points, relief);
-    const near = w * (1 - smooth(0.6, 1.8, f.above));
-    if (near <= 0) continue;
-    const n = unit(add(scl([N.getX(k), N.getY(k), N.getZ(k)], 1 - near), scl(f.n, near)));
-    N.setXYZ(k, n[0], n[1], n[2]);
-    if (!lay.has(t)) lay.set(t, faceShade(t.end.u, t.end.v, leafletPoint(t.end.u, t.end.v, open), points, relief).c);
-    const col = g.attributes.color, c = mixc([col.getX(k), col.getY(k), col.getZ(k)], lay.get(t), near * 0.8);
-    col.setXYZ(k, c[0], c[1], c[2]);
-  }
-  // the free cords, and their ends on their own: only the ends need their normals sent to the page
-  const turned = new Set(lean.map(([k]) => k));
-  return { free: subset(g, t => !t.some(k => turned.has(k))), ends: subset(g, t => t.some(k => turned.has(k))) };
 }
-// the triangles of g that `take` picks, with only the vertices they use
-function subset(g, take) {
-  const I = g.index.array, ids = new Map(), at = { position: [], normal: [], color: [] }, idx = [];
-  for (let i = 0; i < I.length; i += 3) {
-    const tri = [I[i], I[i + 1], I[i + 2]];
-    if (!take(tri)) continue;
-    for (const k of tri) {
-      if (!ids.has(k)) {
-        ids.set(k, ids.size);
-        for (const name of Object.keys(at)) { const a = g.attributes[name]; at[name].push(a.getX(k), a.getY(k), a.getZ(k)); }
-      }
-      idx.push(ids.get(k));
-    }
+// the trees in one mesh for the package (their normals are sent: they are the field's, and turn into the leaflet's at the ends)
+function merge(trees) {
+  const P = [], N = [], COL = [], IDX = [];
+  for (const t of trees) {
+    const first = P.length / 3;
+    for (let i = 0; i < t.position.length; i++) { P.push(t.position[i]); N.push(t.normal[i]); COL.push(t.color[i]); }
+    for (const k of t.index) IDX.push(k + first);
   }
-  const out = new THREE.BufferGeometry();
-  for (const name of Object.keys(at)) out.setAttribute(name, new THREE.Float32BufferAttribute(at[name], 3));
-  out.setIndex(idx);
-  return out;
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(COL, 3));
+  g.setIndex(IDX);
+  return g;
 }
+
 // ---------- the ring: the fibrous cord of the hinge, and the rim of cut tissue round it ----------
 export function ringGeometry() {
   const NS = 260;
@@ -386,12 +354,16 @@ export function mitralValve({ open = OPEN_SHOWN, cell = 0.6 } = {}) {
   const leaflets = leafletGeometry(open, cords.inserts, relief);
   const ring = ringGeometry();
   const al = paintedMuscle('al', open, cell, cords.caps.al), pm = paintedMuscle('pm', open, cell, cords.caps.pm);
-  const drawn = cordGeometry(cords, open, relief);
+  const muscles = {
+    al: { model: al.model, sd: muscleSd(al.model) },
+    pm: { model: pm.model, sd: muscleSd(pm.model) },
+  };
+  const trees = cordTrees(cords, open, relief, muscles);
   return {
     open,
     ring: ring.fibrous, rim: ring.rim,
     anterior: leaflets.anterior, posterior: leaflets.posterior,
-    cords: drawn.free, cordEnds: drawn.ends, cordList: cords.cords,
+    cords: merge(trees), trees, cordList: cords.cords,
     papillaryAL: al.geometry, papillaryPM: pm.geometry,
     models: { al: al.model, pm: pm.model },
     inserts: cords.inserts,

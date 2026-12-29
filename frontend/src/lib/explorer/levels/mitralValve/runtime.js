@@ -55,7 +55,7 @@ export function build(ctx, pkg) {
   const byName = new Map();
   const mats = {
     leaflet: textured(moist({ r: 0.44, cc: 0.48, ccr: 0.28 }), { scale: [1.3, 1.1, 1.3], relief: 0.07, colour: 0.05, key: 'leaflet' }),
-    cord: textured(moist({ r: 0.43, cc: 0.48, ccr: 0.28 }), { scale: [4.2, 0.45, 4.2], relief: 0.03, colour: 0.08, key: 'cord' }),
+    cord: textured(moist({ r: 0.43, cc: 0.48, ccr: 0.28 }), { scale: [2.2, 0.35, 2.2], relief: 0.012, colour: 0.08, key: 'cord' }),
     muscle: textured(moist({ r: 0.56, cc: 0.3, ccr: 0.45 }), { scale: [1.5, 0.62, 1.5], relief: 0.16, colour: 0.08, key: 'muscle' }),
     fibrous: textured(moist({ r: 0.5, cc: 0.45, ccr: 0.35 }), { scale: [1.2, 1.2, 1.2], relief: 0.25, colour: 0.12, key: 'fibrous' }),
     rim: textured(moist({ r: 0.55, cc: 0.45, ccr: 0.4 }), { scale: [0.9, 0.9, 0.9], relief: 0.35, colour: 0.1, key: 'rim' }),
@@ -66,7 +66,7 @@ export function build(ctx, pkg) {
   add('anterior', mats.leaflet); add('posterior', mats.leaflet.clone());
   byName.get('posterior').material.onBeforeCompile = mats.leaflet.onBeforeCompile;
   byName.get('posterior').material.customProgramCacheKey = mats.leaflet.customProgramCacheKey;
-  add('cords', mats.cord); add('cordEnds', mats.cord);
+  add('cords', mats.cord);
   add('papillaryAL', mats.muscle); add('papillaryPM', mats.muscle.clone());
   byName.get('papillaryPM').material.onBeforeCompile = mats.muscle.onBeforeCompile;
   byName.get('papillaryPM').material.customProgramCacheKey = mats.muscle.customProgramCacheKey;
