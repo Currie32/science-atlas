@@ -1,25 +1,19 @@
-// The tendinous cords (step mv-1): from the heads of the two papillary muscles to the leaflets (each muscle serves its half of BOTH
+// The tendinous cords (steps mv-1, mv-1b): from the heads of the two papillary muscles to the leaflets (each muscle serves its half of BOTH
 // leaflets), by kind (Lam 1970): rough zone cords that split into about three before the leaflet, two thick strut cords to the underside of
-// the anterior leaflet, fan-shaped commissural cords, and basal cords from the wall to the posterior leaflet. Pure and seeded.
+// the anterior leaflet, fan-shaped commissural cords, and basal cords from the wall to the posterior leaflet. Each cord grows out of a pale
+// tendon cap on its muscle (the caps are part of the muscle's surface) and arrives at the leaflet flat: it lies down on its ventricular face,
+// widens, and fans out into fine strands and webs (mitralArrivals.js). Pure and seeded.
 //
 // Numbers (plans/heart/PLAN-mitral-valve.md): main cords anterolateral 11.7 ± 2.2, posteromedial 9.6 ± 2.0; length to the free edge
-// A1, A2, A3 17.5, 19.4, 17.6 mm, P1, P2, P3 13.3, 14.5, 13.3 mm, commissural 13.2 and 15.0 mm (Barry 2023); diameter marginal 0.57, basal
-// 0.78, strut 1.27 mm (Zuo 2016). Their places, forks, webs, curves and the slack are ours.
+// A1, A2, A3 17.5, 19.4, 17.6 mm, P1, P2, P3 13.3, 14.5, 13.3 mm, commissural 13.2 and 15.0 mm (Barry 2023); diameter marginal 0.57 ± 0.11,
+// basal 0.78 ± 0.18, strut 1.27 ± 0.27 mm (Zuo 2016). Their places, forks, webs, curves, caps and the slack are ours.
 import { createRng } from '../../rng.js';
-import { leafletPoint, leafletNormal, leafletThickness, uOfS, uOfP, LEAFLET, profile } from './mitralLeaflets.js';
+import { leafletPoint, uOfS, uOfP, LEAFLET } from './mitralLeaflets.js';
 import { muscleModel, muscleSd } from './mitralMuscles.js';
 import { ringPoint, ringOutward, wallDepth } from './mitralRing.js';
+import { faceFrame, sub, add, scl, len, unit, mix, cross, dot, insertPoints } from './mitralSurface.js';
 
 export const DIAMETER = { marginal: 0.57, basal: 0.78, strut: 1.27 };
-
-const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
-const scl = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
-const len = a => Math.hypot(...a);
-const unit = a => scl(a, 1 / (len(a) || 1));
-const mix = (a, b, t) => add(a, scl(sub(b, a), t));
-const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const UC = LEAFLET.uc;
 
 // the plan of the main cords of one muscle: head 0 (toward the anterior leaflet) or 1 (posterior), what it goes to
@@ -31,32 +25,6 @@ function cordPlan(which) {
   const comm = { kind: 'commissural', leaflet: 'both', segment: al ? 'commAL' : 'commPM', head: 1, u: al ? UC : 1 - UC };
   if (al) return [A('A1', 0.86), A('A1', 0.62), A('A1', 0.44), A('A2', 0.27), A('A2', 0.09), P('P1', 0.11), P('P1', 0.18), P('P1', 0.26), P('P2', 0.37), P('P2', 0.46), strut, comm];
   return [A('A3', 0.85), A('A3', 0.63), A('A3', 0.45), A('A2', 0.16), P('P3', 0.79), P('P3', 0.90), P('P2', 0.55), P('P2', 0.64), strut, comm];
-}
-
-// where a cord meets a leaflet's ventricular face at (u, v): just outside it, so that the flare sinks into the leaflet but never comes through
-function onLeaflet(u, v, open, out = 0.15) {
-  const p = leafletPoint(u, v, open), n = leafletNormal(u, v, open), h = leafletThickness(u, v);
-  // at the edge a cord comes in from beyond it, running on along the leaflet's own direction
-  const edge = v > 0.95 ? unit(sub(leafletPoint(u, 1, open), leafletPoint(u, 0.92, open))) : null;
-  return { p: sub(p, scl(n, h / 2 - out)), n: scl(n, -1), edge };   // n: the ventricular normal
-}
-
-const bezier = (P, t) => { const m = 1 - t; return add(add(scl(P[0], m * m * m), scl(P[1], 3 * m * m * t)), add(scl(P[2], 3 * m * t * t), scl(P[3], t * t * t))); };
-const curve = (P, n) => Array.from({ length: n + 1 }, (_, i) => bezier(P, i / n));
-export const polyLength = pts => pts.reduce((s, p, i) => (i ? s + len(sub(p, pts[i - 1])) : 0), 0);
-
-// add a soft bow to a path (the slack of a cord that is not pulled tight)
-function bow(pts, dir, amp) {
-  const total = polyLength(pts);
-  let d = 0;
-  return pts.map((p, i) => { if (i) d += len(sub(p, pts[i - 1])); return add(p, scl(dir, amp * Math.sin(Math.PI * d / (total || 1)))); });
-}
-
-// radius along a path: flared into both ends
-function radii(pts, r, { flareEnd = 0, flareStart = 0 } = {}) {
-  const total = polyLength(pts);
-  let d = 0;
-  return pts.map((p, i) => { if (i) d += len(sub(p, pts[i - 1])); return r * (1 + flareStart * Math.exp(-d / 1.0) + flareEnd * Math.exp(-(total - d) / (flareEnd < 0 ? 1.6 : 0.8))); });
 }
 
 // the leaflets as triangles in a grid of cells, to ask whether a stretch of cord goes through one (the last bit before an insertion is where it
@@ -106,113 +74,169 @@ export function leafletCollider(open) {
   return hit;
 }
 
+const bezier = (P, t) => { const m = 1 - t; return add(add(scl(P[0], m * m * m), scl(P[1], 3 * m * m * t)), add(scl(P[2], 3 * m * t * t), scl(P[3], t * t * t))); };
+const curve = (P, n) => Array.from({ length: n + 1 }, (_, i) => bezier(P, i / n));
+export const polyLength = pts => pts.reduce((s, p, i) => (i ? s + len(sub(p, pts[i - 1])) : 0), 0);
+
+// add a soft bow to a path (the slack of a cord that is not pulled tight)
+function bow(pts, dir, amp) {
+  const total = polyLength(pts);
+  let d = 0;
+  return pts.map((p, i) => { if (i) d += len(sub(p, pts[i - 1])); return add(p, scl(dir, amp * Math.sin(Math.PI * d / (total || 1)))); });
+}
+// a little irregular waviness, none at the two ends
+function wave(pts, rng, amp) {
+  const total = polyLength(pts), a = [rng.range(-1, 1), rng.range(-0.4, 0.4), rng.range(-1, 1)], k = rng.range(1.4, 2.6), ph = rng.next() * 6;
+  let d = 0;
+  return pts.map((p, i) => { if (i) d += len(sub(p, pts[i - 1])); const t = d / (total || 1); return add(p, scl(a, amp * Math.sin(Math.PI * t) * Math.sin(k * Math.PI * t + ph))); });
+}
+
+// radius along a path: thicker where it grows out (flareStart)
+function radii(pts, r, flareStart = 0, reach = 1.0) {
+  let d = 0;
+  return pts.map((p, i) => { if (i) d += len(sub(p, pts[i - 1])); return r * (1 + flareStart * Math.exp(-d / reach)); });
+}
+
+// a tube of the cords: points, radius, flatness, width direction (near the leaflet) and how much it counts
+const tube = (pts, r, more = {}) => ({ pts, r, e: pts.map(() => 1.2), major: pts.map(() => null), w: pts.map(() => 0), ...more });
+// join two pieces of one cord into one tube (b starts where a ends); the radius blends over the first millimetre or so of b
+function join(a, b) {
+  let d = 0;
+  const from = a.r[a.r.length - 1];
+  const rb = b.r.map((r, i) => { if (i) d += len(sub(b.pts[i], b.pts[i - 1])); const t = Math.min(1, d / 1.6); return from + (r - from) * t; });
+  return {
+    ...b, pts: [...a.pts, ...b.pts.slice(1)], r: [...a.r, ...rb.slice(1)], e: [...a.e, ...b.e.slice(1)], major: [...a.major, ...b.major.slice(1)], w: [...a.w, ...b.w.slice(1)],
+    free: b.free === undefined ? undefined : a.pts.length - 1 + b.free,
+  };
+}
+
 export function buildCords(open = 0) {
-  const tubes = [], webs = [], cords = [], inserts = [], joints = [];
-  const joint = (p, r) => joints.push({ p, r: r * 1.04 });
+  const tubes = [], webs = [], cords = [], arrivals = [], caps = { al: [], pm: [] };
   const hit = leafletCollider(open);
-  const sds = { al: muscleSd(muscleModel('al', open)), pm: muscleSd(muscleModel('pm', open)) };
   const models = { al: muscleModel('al', open), pm: muscleModel('pm', open) };
-  // where a cord leaves a head: from the head's tip toward where it is going, the first point outside the muscle, then a hair back in
+  const sds = { al: muscleSd(models.al), pm: muscleSd(models.pm) };
+  // where a cord leaves a head: from inside the head's dome, out toward where it is going, to the surface
   const origin = (which, head, toward, rng) => {
-    const H = add(models[which].heads[head], [rng.range(-1.2, 1.2), rng.range(-0.8, 0.4), rng.range(-1.2, 1.2)]);
-    const dir = unit(sub(toward, H));
-    let p = H, i = 0;
-    while (sds[which](...p) < -0.15 && i++ < 60) p = add(p, scl(dir, 0.15));
-    return sub(p, scl(dir, 0.35));
+    const m = models[which], H = m.heads[head], axis = unit(sub(H, m.fork));
+    let from = add(H, add(scl(axis, -2.2), [rng.range(-1.5, 1.5), rng.range(-0.5, 0.3), rng.range(-1.5, 1.5)]));
+    for (let k = 0; k < 4 && sds[which](...from) > -0.4; k++) from = mix(from, add(H, scl(axis, -3.2)), 0.5);
+    const d = unit(add(scl(unit(sub(toward, from)), 0.8), scl(axis, 0.7)));
+    let p = from, i = 0;
+    while (sds[which](...p) < 0 && i++ < 90) p = add(p, scl(d, 0.12));
+    return { at: p, dir: d };
   };
-  // the last of a cord lies on the leaflet and goes into it, thinning
-  const buried = (tube, u, v) => {
-    const L = profile(u).L, pts = [...tube.pts], r = [...tube.r], at = pts.length - 1, base = r[at];
-    [[0.55, 0.45, 0.62], [1.1, 0.8, 0.3], [1.6, 1.0, 0.08]].forEach(([back, sink, thin]) => {
-      pts.push(onLeaflet(u, Math.max(0.05, v - back / L), open, 0.3 + sink * 0.45).p);
-      r.push(base * thin);
-    });
-    return { ...tube, pts, r, at };
-  };
-  const branchPath = (from, ins, rng, sag, approach = 2.2, along = null) => {
-    const d = sub(ins.p, from), lead = along ? unit(add(scl(unit(along), 0.75), scl(unit(d), 0.6))) : unit(d);
+
+  // The last of a cord lies on the leaflet: it comes in along the ventricular face from below, flattens and widens there and sinks into it.
+  // Returns the path from `from` (the fork) to the insertion at (u, v), and records the arrival for mitralArrivals.js.
+  const arrive = (from, u, v, rng, o) => {
+    const frame = faceFrame(u, v, open, [leafletPoint(u, v, open)]);
+    const F = o.foot, r = o.r;
+    const lay = (y, lift) => frame.at(0, y, lift);
+    // the foot: flatter and wider all the way, its height falling until it is level with the face
+    const FOOT = [[-1, 1.15, 1.0, 1.5], [-0.62, 0.8, 0.95, 2.4], [-0.28, 0.5, 0.82, 3.8], [0.15, 0.22, 0.58, 6.0], [0.65, -0.12, 0.2, 8]];
+    const at = FOOT.map(([y, lift]) => lay(y * F, lift * r)), A = at[0];
+    const tin = unit(sub(lay(-F + 0.35, r * 1.15).p, A.p)), n = A.n;
+    const d = sub(A.p, from), lead = o.along ? unit(add(scl(unit(o.along), 0.75), scl(unit(d), 0.6))) : unit(d);
     const c1 = add(add(from, scl(lead, len(d) * 0.34)), [rng.range(-0.5, 0.5), rng.range(-0.3, 0.4), rng.range(-0.5, 0.5)]);
-    const side = [rng.range(-0.3, 0.3), 0, rng.range(-0.3, 0.3)], amp = sag * rng.range(0.6, 1.1);
+    const side = [rng.range(-0.3, 0.3), 0, rng.range(-0.3, 0.3)], amp = o.sag * rng.range(0.6, 1.1);
     let best, worst = 1e9;
-    for (const [k, b] of [[1, 1], [1.5, 1], [2.2, 0.5], [1.2, 0], [3, 0.3], [4, 0]]) {
-      const a = approach * k;
-      const c2 = ins.edge
-        ? add(add(ins.p, add(scl(ins.edge, a), scl(ins.n, a * 0.12))), side)
-        : add(add(ins.p, scl(ins.n, a * 0.45)), add(side, [0, -a, 0]));
-      let pts = curve([from, c1, c2, ins.p], 14);
-      pts = bow(pts, unit([ins.n[0], -0.7, ins.n[2]]), amp * b);
-      const n = hit.count(pts, 0.9);
-      if (n < worst) { best = pts; worst = n; }
-      if (!n) break;
+    for (const [k, b] of [[1, 1], [1.5, 1], [2.2, 0.5], [1.2, 0], [0.6, 0], [3, 0.3], [4, 0]]) {
+      const a = o.approach * k;
+      const c2 = add(add(A.p, add(scl(tin, -a), scl(n, a * 0.25))), side);
+      let pts = curve([from, c1, c2, A.p], 14);
+      pts = bow(wave(pts, createRng(`mitral-wave-${u.toFixed(4)}`), 0.14), unit([n[0], -0.7, n[2]]), amp * b);
+      const count = hit.count(pts, 0.5);
+      if (count < worst) { best = pts; worst = count; }
+      if (!count) break;
     }
-    return best;
+    const along = frame.across;
+    const out = {
+      pts: [...best, ...at.slice(1).map(q => q.p)],
+      r: [...radii(best, r, o.flare ?? 0.45), ...FOOT.slice(1).map(q => r * q[2])],
+      e: [...best.map((p, i) => 1.2 + 0.3 * Math.max(0, i / (best.length - 1) - 0.7) / 0.3), ...FOOT.slice(1).map(q => q[3])],
+      major: [...best.map(() => along), ...at.slice(1).map(() => along)],
+      w: [...best.map((p, i) => Math.max(0, i / (best.length - 1) - 0.6) / 0.4), ...at.slice(1).map(() => 1)],
+      free: best.length - 1, ins: true, end: { u, v },
+    };
+    arrivals.push({ u, v, r, kind: o.kind, muscle: o.muscle, foot: F, side: u > 0.5 || u < 0 ? -1 : 1, seed: `${o.muscle}-${o.kind}-${u.toFixed(4)}-${v.toFixed(3)}` });
+    return out;
   };
+  const web = (a, b, reach) => webs.push({ a, b, reach });
+
   for (const which of ['al', 'pm']) {
     cordPlan(which).forEach((c, ci) => {
       const rng = createRng(`mitral-cord-${which}-${ci}`);
-      const side = c.u > 0.5 ? c.u - 1 : c.u;
-      const at = (du, v) => onLeaflet(c.u + du, v, open);
-      const tip = c.kind === 'commissural' ? at(0, 0.98) : c.kind === 'strut' ? at(0, 0.64) : at(0, 1);
-      const closedTip = c.kind === 'commissural' ? onLeaflet(c.u, 0.98, 0) : c.kind === 'strut' ? onLeaflet(c.u, 0.64, 0) : onLeaflet(c.u, 1, 0);
-      const O = origin(which, c.head, tip.p, rng);
+      const tipV = c.kind === 'commissural' ? 0.98 : c.kind === 'strut' ? 0.64 : 1;
+      const tip = faceFrame(c.u, tipV, open, []);
+      const closedTip = faceFrame(c.u, tipV, 0, []).origin;
+      const O = origin(which, c.head, tip.origin, rng);
       // how long the cord is: from the head to the edge of the closed valve, when it is pulled straight (heads at closed)
-      const Hc = muscleModel(which, 0).heads[c.head], taut = len(sub(closedTip.p, Hc));
-      const now = len(sub(tip.p, O)), slack = Math.max(0, taut - now);
+      const Hc = muscleModel(which, 0).heads[c.head], taut = len(sub(closedTip, Hc));
+      const now = len(sub(tip.origin, O.at)), slack = Math.max(0, taut - now);
       const sag = Math.min(1.7, Math.sqrt(0.375 * now * slack));
-      const thick = c.kind === 'strut' ? DIAMETER.strut / 2 : c.kind === 'commissural' ? 0.5 : DIAMETER.marginal / 2 * 1.55 * rng.range(0.82, 1.18);
+      const size = rng.range(0.72, 1.3);
+      const thick = c.kind === 'strut' ? 0.66 * rng.range(0.93, 1.1) : (c.kind === 'commissural' ? 0.41 : 0.35) * size;
+      // the cap: a low pale mound on the head (part of the muscle's surface), and the cord's own wide collar rising out of it
+      caps[which].push({ a: add(O.at, scl(O.dir, -2.3)), b: add(O.at, scl(O.dir, 0.8)), ra: 1.3 + thick * 1.4, rb: thick * 1.7 + 0.12 });
+      const P0 = add(O.at, scl(O.dir, -0.9));
       const f = c.kind === 'strut' ? rng.range(0.66, 0.72) : c.kind === 'commissural' ? rng.range(0.38, 0.45) : rng.range(0.42, 0.62);
-      let fork = mix(O, tip.p, f);
+      let fork = mix(O.at, tip.origin, f);
       // a strut cord goes under the free edge to the underside of the leaflet
-      if (c.kind === 'strut') fork = add(add(tip.p, scl(tip.n, 5)), [0, -6.5, 0]);
+      if (c.kind === 'strut') fork = add(add(tip.origin, scl(tip.normal, 5)), [0, -6.5, 0]);
       fork = add(fork, [rng.range(-0.8, 0.8), rng.range(-0.9, 0.4), rng.range(-0.8, 0.8)]);
-      const j1 = [rng.range(-0.5, 0.5), rng.range(-0.3, 0.7), rng.range(-0.5, 0.5)], j2 = [rng.range(-0.5, 0.5), 0, rng.range(-0.5, 0.5)];
+      const j2 = [rng.range(-0.5, 0.5), 0, rng.range(-0.5, 0.5)];
       let trunk;
       for (const [back, b] of [[0, 1], [0, 0], [0.15, 0], [0.3, 0]]) {   // if it goes through a leaflet: less slack, then fork sooner
-        const fk0 = mix(fork, O, back);
-        const ahead = unit(sub(tip.p, fk0));
-        trunk = curve([O, add(mix(O, fk0, 0.35), j1), add(sub(fk0, scl(ahead, len(sub(fk0, O)) * 0.3)), j2), fk0], 12);
-        trunk = bow(trunk, unit([ringOutward(c.u)[0], -0.5, ringOutward(c.u)[2]]), sag * 0.45 * b);
+        const fk0 = mix(fork, O.at, back);
+        const ahead = unit(sub(tip.origin, fk0));
+        trunk = curve([P0, add(O.at, scl(O.dir, 2.4)), add(sub(fk0, scl(ahead, len(sub(fk0, O.at)) * 0.3)), j2), fk0], 14);
+        trunk = bow(wave(trunk, createRng(`mitral-trunk-${which}-${ci}`), 0.2), unit([ringOutward(c.u)[0], -0.5, ringOutward(c.u)[2]]), sag * 0.45 * b);
         if (!hit.count(trunk)) break;
       }
       const fk = trunk[trunk.length - 1];
-      tubes.push({ pts: trunk, r: radii(trunk, thick, { flareStart: 1.1 }).map((r, i) => r * (1 - 0.22 * Math.max(0, (i / (trunk.length - 1) - 0.6) / 0.4))), sides: 7, muscle: which });
-      joint(fk, thick * 0.76);
+      // the cord swells into its cap, so that the two are one rising shape
+      const stemTube = tube(trunk, radii(trunk, thick, 1.7, 1.1).map((r, i) => r * (1 - 0.14 * Math.max(0, (i / (trunk.length - 1) - 0.6) / 0.4))), { muscle: which, kind: c.kind });
       // the branches
       let targets;
+      const br = () => (c.kind === 'commissural' ? 0.215 : 0.255) * size * rng.range(0.85, 1.2);
       if (c.kind === 'rough') {
         const w = () => rng.range(-0.006, 0.006);
-        targets = [[w(), 1, DIAMETER.marginal / 2 * rng.range(0.9, 1.15)], [rng.range(0.006, 0.013), rng.range(0.85, 0.9), DIAMETER.marginal / 2 * rng.range(0.8, 1.05)], [-rng.range(0.006, 0.013), rng.range(0.72, 0.8), DIAMETER.marginal / 2 * rng.range(0.85, 1.15)]];
+        targets = [[w(), 1, br() * 1.1], [rng.range(0.006, 0.013), rng.range(0.85, 0.9), br()], [-rng.range(0.006, 0.013), rng.range(0.72, 0.8), br()]];
       } else if (c.kind === 'strut') {
-        targets = [[-0.008, 0.66, 0.4], [0.003, 0.62, 0.42], [0.011, 0.69, 0.36]];
+        targets = [[-0.008, 0.66, 0.5], [0.003, 0.62, 0.54], [0.011, 0.69, 0.45]];
       } else {
         const s = which === 'al' ? 1 : -1;
-        targets = [[0.004 * s, 1, 0.24], [-0.016 * s, 0.93, 0.2], [-0.006 * s, 0.98, 0.22], [0.016 * s, 0.92, 0.19]];
+        targets = [[0.012 * s, 1, br() * 1.1], [-0.021 * s, 0.94, br()], [-0.012 * s, 0.98, br()], [0.022 * s, 0.93, br() * 0.9]];
       }
-      let marginal = null;
+      let marginal = null, first = null;
       const paths = [];
       targets.forEach(([du, v, r], bi) => {
-        const ins = at(du, v), split = c.kind === 'rough' && bi < 2 && rng.chance(0.6);
-        const path = branchPath(fk, ins, rng, sag * (c.kind === 'strut' ? 0.2 : 0.5), c.kind === 'strut' ? 1.6 : 2.2, sub(fk, trunk[trunk.length - 2]));
-        paths.push({ path, r });
-        if (bi === 0) marginal = path;
-        if (!split) { tubes.push(buried({ pts: path, r: radii(path, r, { flareEnd: -0.42, flareStart: 0.45 }), sides: 6, muscle: which, ins: true }, c.u + du, v)); inserts.push({ u: c.u + du, v, side: side >= 0 ? 1 : -1, kind: c.kind, r }); return; }
-        const cut = 7 + Math.floor(rng.next() * 3), stem = path.slice(0, cut + 1);
-        const forks = [-1, 1].map(s => {
-          const du2 = du + s * rng.range(0.003, 0.007), v2 = Math.max(0.7, Math.min(1, v + (s > 0 ? 0 : -rng.range(0, 0.05)))), ins2 = at(du2, v2);
-          return { du2, v2, path: branchPath(stem[stem.length - 1], ins2, rng, sag * 0.2, 1.4, sub(stem[stem.length - 1], stem[stem.length - 2])) };
-        });
-        // a split that would take a strand through a leaflet is left whole
-        if (forks.some(f => hit.count(f.path, 0.9))) { tubes.push(buried({ pts: path, r: radii(path, r, { flareEnd: -0.42, flareStart: 0.45 }), sides: 6, muscle: which, ins: true }, c.u + du, v)); inserts.push({ u: c.u + du, v, side: side >= 0 ? 1 : -1, kind: c.kind, r }); return; }
-        tubes.push({ pts: stem, r: radii(stem, r, { flareStart: 0.45 }), sides: 6, muscle: which });
-        joint(stem[stem.length - 1], r * 0.82);
-        for (const f of forks) {
-          tubes.push(buried({ pts: f.path, r: radii(f.path, r * 0.72, { flareEnd: -0.38, flareStart: 0.3 }), sides: 5, muscle: which, ins: true }, c.u + f.du2, f.v2));
-          inserts.push({ u: c.u + f.du2, v: f.v2, side: side >= 0 ? 1 : -1, kind: c.kind, r: r * 0.72 });
+        const u = c.u + du, split = c.kind === 'rough' && bi < 2 && rng.chance(0.6);
+        const F = c.kind === 'strut' ? 3.4 : rng.range(1.9, 2.7);
+        const before = arrivals.length;
+        const path = arrive(fk, u, v, rng, { r, sag: sag * (c.kind === 'strut' ? 0.2 : 0.5), approach: c.kind === 'strut' ? 1.6 : 2.0, along: sub(fk, trunk[trunk.length - 2]), foot: F, kind: c.kind, muscle: which });
+        let main = path;
+        if (split) {
+          const cut = 6 + Math.floor(rng.next() * 3), stem = path.pts.slice(0, cut + 1);
+          const forks = [-1, 1].map(s => {
+            const du2 = du + s * rng.range(0.003, 0.007), v2 = Math.max(0.7, Math.min(1, v + (s > 0 ? 0 : -rng.range(0, 0.05))));
+            return { du2, v2, path: arrive(stem[stem.length - 1], c.u + du2, v2, rng, { r: r * 0.76, sag: sag * 0.2, approach: 1.3, along: sub(stem[stem.length - 1], stem[stem.length - 2]), foot: rng.range(1.4, 2.0), kind: c.kind, muscle: which, flare: 0.25 }) };
+          });
+          // a split that would take a strand through a leaflet is left whole
+          if (forks.some(f => hit.count(f.path.pts.slice(0, f.path.free + 1), 0.5))) arrivals.length = before + 1;
+          else {
+            arrivals.splice(before, 1);   // the whole path was only needed for its stem
+            const stemPart = tube(stem, path.r.slice(0, cut + 1));
+            main = join(stemPart, forks[0].path);
+            tubes.push({ ...forks[1].path, muscle: which, kind: c.kind });
+            web(forks[0].path.pts, forks[1].path.pts, 1.5);
+          }
         }
+        paths.push({ path, r });
+        if (bi === 0) { marginal = path.pts; first = join(stemTube, main); tubes.push({ ...first, muscle: which, kind: c.kind }); } else tubes.push({ ...main, muscle: which, kind: c.kind });
       });
-      // a thin web where the branches leave the trunk
-      const a = paths[0].path, b = paths[Math.min(1, paths.length - 1)].path;
-      webs.push({ a: a.slice(0, 4), b: b.slice(0, 4), muscle: which });
+      // thin webs where the branches leave the trunk
+      for (let bi = 1; bi < paths.length; bi++) web(paths[0].path.pts, paths[bi].path.pts, c.kind === 'commissural' ? 2.6 : rng.range(1.3, 2.3));
       cords.push({ muscle: which, kind: c.kind, leaflet: c.leaflet, segment: c.segment, u: c.u, head: c.head, taut: taut + 0, drawn: polyLength(trunk) + polyLength(marginal), trunk, marginal });
     });
   }
@@ -220,19 +244,23 @@ export function buildCords(open = 0) {
   [0.22, 0.33, 0.45, 0.56, 0.67, 0.79].forEach((p, i) => {
     const rng = createRng(`mitral-basal-${i}`);
     const u = uOfP(p + rng.range(-0.02, 0.02)), R = ringPoint(u), out = ringOutward(u);
-    const from = add(R, add(scl(out, 1.1), [0, -(wallDepth(u) - 1.6), 0]));
-    const ins = onLeaflet(u + rng.range(-0.008, 0.008), rng.range(0.2, 0.3), open);
-    const fk = add(mix(from, ins.p, 0.55), [rng.range(-0.5, 0.5), rng.range(-0.3, 0.3), rng.range(-0.5, 0.5)]);
-    const stem = curve([from, add(mix(from, fk, 0.33), [0, -0.3, 0]), add(mix(from, fk, 0.66), [0, -0.3, 0]), fk], 8);
-    tubes.push({ pts: stem, r: radii(stem, DIAMETER.basal / 2, { flareStart: 0.6 }), sides: 6, basal: true });
-    joint(fk, DIAMETER.basal / 2);
-    [[-0.006, 0.02], [0.007, -0.03]].forEach(([du, dv]) => {
-      const v = Math.max(0.15, 0.26 + dv), t = onLeaflet(u + du, v, open);
-      const path = curve([fk, mix(fk, t.p, 0.35), add(t.p, scl(t.n, 1.0)), t.p], 8);
-      tubes.push(buried({ pts: path, r: radii(path, DIAMETER.basal / 2 * 0.7, { flareEnd: -0.3 }), sides: 5, basal: true, ins: true }, u + du, v));
-      inserts.push({ u: u + du, v, side: 1, kind: 'basal', r: 0.27 });
+    const from = add(R, add(scl(out, 1.75), [0, -(wallDepth(u) - 1.6), 0]));
+    const to = faceFrame(u, 0.26, open, []).origin;
+    const fk = add(mix(from, to, 0.45), [rng.range(-0.5, 0.5), rng.range(-0.3, 0.3), rng.range(-0.5, 0.5)]);
+    const stem = curve([from, add(mix(from, fk, 0.33), [0, -0.5, 0]), add(mix(from, fk, 0.66), [0, -0.5, 0]), fk], 10);
+    // a spreading root on the wall
+    const size = rng.range(0.85, 1.15), stemTube = tube(stem, radii(stem, 0.41 * size, 2.0, 0.9), { muscle: null, kind: 'basal', basal: true });
+    stemTube.e = stem.map((p, i) => 1.2 + 0.9 * Math.exp(-i / 2.0));
+    let marginal = null;
+    const paths = [[-0.006, 0.02], [0.007, -0.03]].map(([du, dv]) => {
+      const v = Math.max(0.17, 0.27 + dv);
+      return arrive(fk, u + du, v, rng, { r: 0.33 * size, sag: 0.3, approach: 1.1, along: sub(fk, stem[stem.length - 2]), foot: rng.range(1.5, 2.0), kind: 'basal', muscle: 'wall', flare: 0.2 });
     });
-    cords.push({ muscle: null, kind: 'basal', leaflet: 'posterior', segment: 'basal', u, taut: polyLength(stem) + len(sub(ins.p, fk)), drawn: polyLength(stem) + len(sub(ins.p, fk)), trunk: stem });
+    paths.forEach((path, k) => {
+      if (!k) { marginal = path.pts; tubes.push({ ...join(stemTube, path), muscle: null, kind: 'basal', basal: true }); } else tubes.push({ ...path, muscle: null, kind: 'basal', basal: true });
+    });
+    web(paths[0].pts, paths[1].pts, 1.6);
+    cords.push({ muscle: null, kind: 'basal', leaflet: 'posterior', segment: 'basal', u, taut: polyLength(stem) + len(sub(to, fk)), drawn: polyLength(stem) + polyLength(marginal), trunk: stem });
   });
-  return { tubes, webs, cords, inserts, joints };
+  return { tubes, webs, cords, arrivals, caps, inserts: arrivals, points: insertPoints(arrivals, open) };
 }

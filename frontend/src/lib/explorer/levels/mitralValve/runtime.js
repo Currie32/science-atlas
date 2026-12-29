@@ -10,6 +10,18 @@ float vn(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(mix(vh(i), vh(i + vec3(1,0,0)), f.x), mix(vh(i + vec3(0,1,0)), vh(i + vec3(1,1,0)), f.x), f.y),
              mix(mix(vh(i + vec3(0,0,1)), vh(i + vec3(1,0,1)), f.x), mix(vh(i + vec3(0,1,1)), vh(i + vec3(1,1,1)), f.x), f.y), f.z); }`;
 
+// The engine's back light is bluish; at a grazing angle it paints thin blue-white slivers on the edges of these pale, rough surfaces. So the
+// lit colour keeps its brightness but takes the surface's own hue, most of all at grazing angles. (The light itself is shared by every level.)
+const OWN_HUE = `{ float nv = saturate(dot(normal, normalize(vViewPosition)));
+  float gz = 1.0 - smoothstep(0.15, 0.7, nv);
+  vec3 lw = vec3(0.2126, 0.7152, 0.0722);
+  float l = dot(outgoingLight, lw);
+  vec3 own = diffuseColor.rgb * (l / max(dot(diffuseColor.rgb, lw), 0.02));
+  outgoingLight = mix(outgoingLight, own, 0.55 + 0.4 * gz);
+  // a soft fill from where the eye is, so that the faces turned away from the lights (the leaflets' undersides) still show their shape
+  outgoingLight += diffuseColor.rgb * 0.13 * nv;
+}`;
+
 // relief: heights in mm; scale: the grains per mm along each axis; colour: the swing of the colour
 function textured(m, { scale, relief, colour, key }) {
   m.onBeforeCompile = sh => {
@@ -27,7 +39,8 @@ diffuseColor.rgb *= 1.0 + ${colour.toFixed(3)} * (surfaceHeight(vMv) - 0.82);`)
   float det = dot(sx, r1);
   vec3 g = sign(det) * (dFdx(h) * r1 + dFdy(h) * r2);
   normal = normalize(abs(det) * normal - g);
-}`);
+}`)
+      .replace('#include <opaque_fragment>', OWN_HUE + '\n#include <opaque_fragment>');
   };
   m.customProgramCacheKey = () => 'mitral-' + key;
   return m;
@@ -39,19 +52,20 @@ export function build(ctx, pkg) {
   const root = new THREE.Group();
   const byName = new Map();
   const mats = {
-    leaflet: textured(moist({ r: 0.52, cc: 0.35, ccr: 0.36 }), { scale: [1.3, 1.1, 1.3], relief: 0.1, colour: 0.05, key: 'leaflet' }),
-    cord: textured(moist({ r: 0.34, cc: 0.7, ccr: 0.22 }), { scale: [5, 1.4, 5], relief: 0.05, colour: 0.08, key: 'cord' }),
+    leaflet: textured(moist({ r: 0.46, cc: 0.45, ccr: 0.3 }), { scale: [1.3, 1.1, 1.3], relief: 0.1, colour: 0.05, key: 'leaflet' }),
+    cord: textured(moist({ r: 0.34, cc: 0.6, ccr: 0.22 }), { scale: [4.2, 0.45, 4.2], relief: 0.035, colour: 0.13, key: 'cord' }),
     muscle: textured(moist({ r: 0.56, cc: 0.3, ccr: 0.45 }), { scale: [1.0, 0.28, 1.0], relief: 0.3, colour: 0.1, key: 'muscle' }),
     fibrous: textured(moist({ r: 0.5, cc: 0.45, ccr: 0.35 }), { scale: [1.2, 1.2, 1.2], relief: 0.25, colour: 0.12, key: 'fibrous' }),
     rim: textured(moist({ r: 0.55, cc: 0.45, ccr: 0.4 }), { scale: [0.9, 0.9, 0.9], relief: 0.35, colour: 0.1, key: 'rim' }),
   };
   mats.leaflet.side = THREE.FrontSide;
-  const add = (name, mat) => { const m = new THREE.Mesh(pkg.geometry(name), mat); m.name = name; byName.set(name, m); root.add(m); return m; };
+  const add = (name, mat) => { const g = pkg.geometry(name); if (!g.attributes.normal) g.computeVertexNormals(); const m = new THREE.Mesh(g, mat); m.name = name; byName.set(name, m); root.add(m); return m; };
   add('ring', mats.fibrous); add('rim', mats.rim);
   add('anterior', mats.leaflet); add('posterior', mats.leaflet.clone());
   byName.get('posterior').material.onBeforeCompile = mats.leaflet.onBeforeCompile;
   byName.get('posterior').material.customProgramCacheKey = mats.leaflet.customProgramCacheKey;
   add('cords', mats.cord);
+  add('arrivals', mats.leaflet);   // the fans of the arriving cords: the leaflet's own surface look, so they have no seam on it
   add('papillaryAL', mats.muscle); add('papillaryPM', mats.muscle.clone());
   byName.get('papillaryPM').material.onBeforeCompile = mats.muscle.onBeforeCompile;
   byName.get('papillaryPM').material.customProgramCacheKey = mats.muscle.customProgramCacheKey;

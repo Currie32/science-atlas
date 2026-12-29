@@ -1,8 +1,9 @@
-// The two papillary muscles (step mv-1): anterolateral (+z) and posteromedial (-z), each a ridged blunt cone with several heads, ending at
+// The two papillary muscles (steps mv-1, mv-1b): anterolateral (+z) and posteromedial (-z), each a ridged muscle with blunt rounded heads
+// parted by grooves and pale tendon caps where the cords leave them, ending at
 // the bottom in thick trabeculae that fan out as they will run into the wall (mv-2 makes the wall). One signed distance field each (kit/sdf.js). Pure, seeded.
 //
 // Numbers (plans/heart/PLAN-mitral-valve.md, Barry 2023, 31 fixed hearts): length 30.9 ± 7.2 and 30.0 ± 8.8 mm, heads 1.7 and 1.5 (drawn: two,
-// each with small knobs where the cords leave), head to ring 21.9 ± 7.3 and 21.0 ± 5.4 mm. The radii, the ridges, the trabeculae and the colours
+// each rounded, with a low swelling), head to ring 21.9 ± 7.3 and 21.0 ± 5.4 mm. The radii, the ridges, the trabeculae and the colours
 // are our own, from photographs of opened ventricles.
 import { makeNoise3 } from '../noise.js';
 import { createRng } from '../../rng.js';
@@ -15,7 +16,7 @@ export const MUSCLES = {
   al: { name: 'anterolateral', base: [8, -52, 20], fork: [7, -37, 14], heads: [[4, -27.5, 8], [5, -20, 13.8]], out: 1 },
   pm: { name: 'posteromedial', base: [8, -52, -20], fork: [7.5, -36.5, -13.5], heads: [[4.5, -27, -8], [7.5, -18.6, -13]], out: -1 },
 };
-export const HEAD_R = [2.8, 3.0];
+export const HEAD_R = [3.5, 3.3];   // blunt, rounded
 
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
@@ -49,31 +50,27 @@ export function plate(patch, p) {
 }
 
 // the pieces of one muscle at `open`
-export function muscleModel(which, open = 0) {
+export function muscleModel(which, open = 0, caps = []) {
   const M = MUSCLES[which], rng = createRng('mitral-muscle-' + which);
   const heads = muscleHeads(which, open);
   const B = M.base, F = M.fork;
   const pieces = [];   // [a, b, ra, rb, k]
   const mid = add(B, scl(sub(F, B), 0.5));
   pieces.push([B, mid, 6.4, 6.3, 0], [mid, F, 6.3, 5.4, 2]);
-  const knobs = [];
   heads.forEach((H, i) => {
-    const dir = unit(sub(H, F)), r = HEAD_R[i], E = sub(H, scl(dir, r * 0.75));
+    const dir = unit(sub(H, F)), r = HEAD_R[i], E = sub(H, scl(dir, r));
     const half = add(F, scl(sub(E, F), 0.55));
-    pieces.push([F, half, 4.8, 3.7 + (i === 1 ? 0.2 : 0), 2.2], [half, E, 3.7, r * 0.9, 0.7]);
-    // small blunt knobs round the tip
-    const side = unit(cross(dir, [1, 0, 0.3])), other = cross(dir, side);
-    for (let k = 0; k < 3; k++) {
-      const a = k * 2.1 + rng.next(), c = add(H, add(scl(side, Math.cos(a) * 1.7), scl(other, Math.sin(a) * 1.7)));
-      const p = sub(c, scl(dir, 1.3 + rng.next() * 0.6));
-      knobs.push([sub(p, scl(dir, 2.2)), p, 1.5, 1.0 + rng.next() * 0.3]);
-    }
+    pieces.push([F, half, 4.8, 3.6 + (i === 1 ? 0.2 : 0), 2.2], [half, E, 3.6 + (i === 1 ? 0.2 : 0), r, 0.9]);
+    // one low blunt swelling on the side of each head, so the two heads are not the same shape
+    const side = unit(cross(dir, [1, 0, 0.3])), other = cross(dir, side), a = rng.next() * 6.28;
+    const c = add(sub(H, scl(dir, r * 1.25)), add(scl(side, Math.cos(a) * r * 0.55), scl(other, Math.sin(a) * r * 0.55)));
+    pieces.push([sub(c, scl(dir, 2.0)), c, r * 0.55, r * 0.55, 0.8]);
   });
   // the foot: a small piece of the ventricle's wall that the muscle grows out of, cut roughly round (the wall itself comes with mv-2): a thick
   // curved plate behind the muscle's base with ridges (trabeculae) over its inner face
   const n = unit([B[0], 0, B[2]]), t = unit(cross([0, 1, 0], n));
   const patch = { c: add(B, add(scl(n, 4.2), [0, -0.5, 0])), n, t, rn: 3.1, rt: 10.5, ry: 9.5, seed: B[2] };
-  return { which, heads, pieces, knobs, patch, base: B, fork: F };
+  return { which, heads, pieces, patch, caps, base: B, fork: F };
 }
 
 // the axis of the muscle at height y (to lay the ridges round it)
@@ -85,8 +82,17 @@ function axisAt(m, y) {
 }
 export function muscleRidge(m, x, y, z) {
   const [ax, az] = axisAt(m, y), th = Math.atan2(z - az, x - ax);
-  const w = Math.min(1, Math.max(0, (y - m.base[1] - 2) / 8));
+  // none near the heads' tips: they are smooth and rounded, not a crown of teeth
+  const tip = Math.min(1, Math.max(0, (m.heads[0][1] - 1.0 - y) / 4.5));
+  const w = Math.min(1, Math.max(0, (y - m.base[1] - 2) / 8)) * Math.min(1, Math.max(0.15, tip));
   return w * (Math.sin(7 * th + 2.4 * noise(x * 0.12, y * 0.14, z * 0.12) + y * 0.11) + 0.45 * Math.sin(13 * th - y * 0.2));
+}
+
+// how far p is from the nearest tendon cap (the pale caps the cords grow out of)
+export function capSd(m, p) {
+  let d = 1e9;
+  for (const c of m.caps) d = Math.min(d, cone(p, c.a, c.b, c.ra, c.rb));
+  return d;
 }
 
 export function muscleSd(m) {
@@ -94,17 +100,15 @@ export function muscleSd(m) {
     const p = [x, y, z];
     let d = 1e9;
     for (const [a, b, ra, rb, k] of m.pieces) d = k ? smin(d, cone(p, a, b, ra, rb), k) : Math.min(d, cone(p, a, b, ra, rb));
-    let kn = 1e9;
-    for (const [a, b, ra, rb] of m.knobs) kn = Math.min(kn, cone(p, a, b, ra, rb));
-    d = smin(d, kn, 0.9);
     d = smin(d, plate(m.patch, p), 3.2);
     const rough = Math.max(0, 1 - Math.max(0, y - m.base[1] - 8) / 8);   // the wall patch is rougher than the muscle
-    return d + (0.4 + 0.2 * rough) * noise.fbm(x * 0.3, y * 0.3, z * 0.3, 3) + 0.14 * noise.fbm(x * 1.0, y * 1.0, z * 1.0, 2) - 0.34 * muscleRidge(m, x, y, z) * (1 - 0.7 * rough);
+    d += (0.4 + 0.2 * rough) * noise.fbm(x * 0.3, y * 0.3, z * 0.3, 3) + 0.14 * noise.fbm(x * 1.0, y * 1.0, z * 1.0, 2) - 0.34 * muscleRidge(m, x, y, z) * (1 - 0.7 * rough);
+    return m.caps.length ? smin(d, capSd(m, p), 1.0) : d;
   };
 }
 
-export function muscleGeometry(which, open = 0, cell = 0.6) {
-  const m = muscleModel(which, open), sd = muscleSd(m);
+export function muscleGeometry(which, open = 0, cell = 0.6, caps = []) {
+  const m = muscleModel(which, open, caps), sd = muscleSd(m);
   const pts = [m.base, m.fork, ...m.heads];
   const lo = [0, 1, 2].map(k => Math.min(...pts.map(p => p[k]))), hi = [0, 1, 2].map(k => Math.max(...pts.map(p => p[k])));
   const geo = sdfGeometry(sd, [lo[0] - 19, lo[1] - 16, lo[2] - 19], [hi[0] + 19, hi[1] + 7, hi[2] + 19], cell);

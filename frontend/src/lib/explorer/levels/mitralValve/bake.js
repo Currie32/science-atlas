@@ -6,8 +6,11 @@
 import { mitralValve, OPEN_SHOWN, COLORS } from '../../kit/heart/mitral.js';
 import { VIEWS } from '../../places/layout.js';
 
-const meshOf = (name, g) => {
-  const a = g.attributes, m = { name, position: a.position.array, normal: a.normal.array };
+// normals are sent only where the page cannot make them as well from the triangles (that saves about a quarter of the package): the ring's
+// tube, and the arrivals, whose normals come from their surface's own function
+const meshOf = (name, g, normals = false) => {
+  const a = g.attributes, m = { name, position: a.position.array };
+  if (normals) m.normal = a.normal.array;
   if (a.color) m.color = a.color.array;
   if (g.index) m.index = g.index.array.length && a.position.count <= 65535 ? Uint16Array.from(g.index.array) : Uint32Array.from(g.index.array);
   return m;
@@ -41,16 +44,16 @@ function placeDescriptor() {
 export function generate() {
   const v = mitralValve({ open: OPEN_SHOWN });
   const meshes = [
-    meshOf('ring', v.ring), meshOf('rim', v.rim),
+    meshOf('ring', v.ring, true), meshOf('rim', v.rim),
     meshOf('anterior', v.anterior), meshOf('posterior', v.posterior),
-    meshOf('cords', v.cords),
+    meshOf('cords', v.cords), meshOf('arrivals', v.arrivals, true),
     meshOf('papillaryAL', v.papillaryAL), meshOf('papillaryPM', v.papillaryPM),
   ];
   const parts = [
     { id: 'ring', objects: ['ring', 'rim'] },
     { id: 'anterior-leaflet', objects: ['anterior'] },
     { id: 'posterior-leaflet', objects: ['posterior'] },
-    { id: 'cords', objects: ['cords'] },
+    { id: 'cords', objects: ['cords', 'arrivals'] },
     { id: 'papillary-anterolateral', objects: ['papillaryAL'] },
     { id: 'papillary-posteromedial', objects: ['papillaryPM'] },
   ];

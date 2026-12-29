@@ -49,23 +49,33 @@ function closureNormal(s) {
   return [dz / l, -dx / l];   // (x, z)
 }
 
+// the lesser of the two, with a rounded corner
+const rounded = (a, b) => { const h = Math.max(0, 0.3 - Math.abs(a - b)) / 0.3; return Math.max(0, Math.min(a, b) - h * h * 0.075); };
+
 // ----- the free edge: how long the leaflet is at u, from the ring to the edge, along the leaflet -----
 export function leafletLength(u) {
   const irregular = 0.8 * noise(u * 45, 2.3, 0.7) + 0.55 * noise(u * 110, 5.1, 1.9) + TABS.reduce((s, t) => s + t.a * Math.exp(-(((wrapU(u - t.u)) / t.w) ** 2)), 0) * 1.0 - 0.45;
+  const edgeFade = smooth(0, 0.03, Math.abs(Math.abs(wrapU(u)) - UC));   // no jump at the commissures
+  return smoothLength(u) + irregular * edgeFade;
+}
+
+// the length without the small unevenness of the free edge: the leaflet's SHAPE goes by this one (the edge's unevenness only cuts or adds at
+// the end), so that the columns next to each other do not fold into pleats
+export function smoothLength(u) {
   let L;
   if (isAnterior(u)) {
     const p = wrapU(u) / UC;   // -1 .. 1
-    L = LEAFLET.commLength + (LEAFLET.antLength - LEAFLET.commLength) * Math.max(0, Math.cos(p * Math.PI / 2)) ** 0.55;
+    // rising from the commissure as a rounded wedge, not a sharp notch
+    L = LEAFLET.commLength + (LEAFLET.antLength - LEAFLET.commLength) * rounded(Math.max(0, Math.cos(p * Math.PI / 2)) ** 0.55, (1 - Math.abs(p)) * 3);
   } else {
     const p = postP(u), [c1, c2] = LEAFLET.clefts, C = LEAFLET.commLength;
-    const lobe = (a, b, lo0, lo1, hi) => { const t = clamp((p - a) / (b - a)), base = lo0 + (lo1 - lo0) * t; return base + (hi - base) * Math.sin(Math.PI * t) ** 0.55; };
+    const lobe = (a, b, lo0, lo1, hi) => { const t = clamp((p - a) / (b - a)), base = lo0 + (lo1 - lo0) * t; return base + (hi - base) * rounded(Math.sin(Math.PI * t) ** 0.55, Math.min(a === 0 ? t * 3 : 9, b === 1 ? (1 - t) * 3 : 9)); };
     if (p < c1) L = lobe(0, c1, C, 10.8, 15.2);
     else if (p < c2) L = lobe(c1, c2, 10.8, 10.8, LEAFLET.postLength);
     else L = lobe(c2, 1, 10.8, C, 15.0);
     for (const c of LEAFLET.clefts) L -= 1.6 * Math.exp(-(((p - c) / 0.018) ** 2));   // the deepest of each notch
   }
-  const edgeFade = smooth(0, 0.03, Math.abs(Math.abs(wrapU(u)) - UC));   // no jump at the commissures
-  return L + irregular * edgeFade;
+  return L;
 }
 
 // ----- thickness, mm: zones (hinge, clear, rough), each leaflet's mean about its sourced value -----
@@ -78,7 +88,7 @@ export function leafletThickness(u, v) {
   const ant = zone(1.9, 1.15, 2.15, 0.63), post = zone(1.35, 0.8, 1.33, 0.5);
   let t = ant + (post - ant) * a;
   const rough = smooth(0.55, 0.75, v);
-  t *= 1 + rough * (0.22 * noise(u * 110, v * 17, 3.1) + 0.14 * noise(u * 260, v * 40, 8.8)) + 0.06 * noise(u * 30, v * 6, 4.4);
+  t *= 1 + rough * 0.14 * noise(u * 75, v * 12, 3.1) + 0.06 * noise(u * 30, v * 6, 4.4);
   t *= 1 - 0.2 * smooth(0.93, 1.0, v);   // the edge itself is a little thinner
   return t;
 }
@@ -110,7 +120,7 @@ function makeProfile(u) {
   const acc = [0];
   for (let i = 1; i < pts.length; i++) acc.push(acc[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
   let j = 0;
-  const closed = [];
+  const closed = [], Ls = smoothLength(u);
   for (let i = 0; i < N; i++) {
     const sm = (i + 0.5) / N * L;
     while (j < pts.length - 2 && acc[j + 1] < sm) j++;
@@ -119,7 +129,7 @@ function makeProfile(u) {
   // open: the leaflets hang down into the ventricle, the edges turned back toward the wall
   const open = [];
   for (let i = 0; i < N; i++) {
-    const v = (i + 0.5) / N, w = smooth(0, 0.7, v);
+    const v = (i + 0.5) / N * L / Ls, w = smooth(0, 0.7, v);
     open.push(ant ? (60 + (94 - 60) * w) * DEG : (82 + (97 - 82) * w) * DEG);
   }
   const vClose = Math.min(1, acc[80] / L);
