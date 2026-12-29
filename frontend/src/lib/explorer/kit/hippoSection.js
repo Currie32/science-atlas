@@ -764,8 +764,8 @@ export function pathways() {
   P.mossy = {
     id: 'mossy', color: 0x2f9a7e, fibres: 12, spread: 0.05,
     routes: [
-      [at(DG, 0.22, 0), at(DG, 0.22, -0.55), [1.6, 0.3], at(CA, 1.0, 0.12), at(CA, 0.94, 0.16), at(CA, 0.88, 0.18), at(CA, 0.8, 0.2), at(CA, 0.72, 0.2), at(CA, 0.64, 0.2)],
-      [at(DG, 0.75, 0), at(DG, 0.75, -0.55), [1.6, -0.35], at(CA, 1.0, 0.1), at(CA, 0.94, 0.14), at(CA, 0.88, 0.16), at(CA, 0.8, 0.18), at(CA, 0.7, 0.18)],
+      [at(DG, 0.22, 0), at(DG, 0.22, -0.55), [1.4, 0.15], at(CA, 0.94, 0.16), at(CA, 0.88, 0.18), at(CA, 0.8, 0.2), at(CA, 0.72, 0.2), at(CA, 0.64, 0.2)],
+      [at(DG, 0.75, 0), at(DG, 0.75, -0.55), [1.4, -0.4], at(CA, 0.94, 0.14), at(CA, 0.88, 0.16), at(CA, 0.8, 0.18), at(CA, 0.7, 0.18)],
     ],
   };
   // Schaffer collaterals: from CA3 across CA2 into CA1 stratum radiatum
@@ -776,7 +776,7 @@ export function pathways() {
   // CA1 -> subiculum (along stratum oriens), then subiculum -> entorhinal cortex
   P.ca1sub = {
     id: 'ca1sub', color: 0xb1509a, fibres: 10, spread: 0.03,
-    routes: [[mid(0.3, 'sp', 0.45), mid(0.28, 'so'), mid(0.2, 'so'), mid(0.12, 'so'), at(CA, 0.05, -0.3), at(CA, 0.0, -0.2), at(PH, 0.98, -0.1), at(PH, 0.85, -0.3), at(PH, 0.7, -0.4)]],
+    routes: [[mid(0.3, 'sp', 0.45), mid(0.28, 'so'), mid(0.2, 'so'), mid(0.12, 'so'), at(CA, 0.05, -0.3), at(PH, 0.96, -0.15), at(PH, 0.85, -0.3), at(PH, 0.7, -0.4)]],
   };
   return P;
 }

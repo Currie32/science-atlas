@@ -127,7 +127,7 @@ const timeline = {
         { part: 'fimbria', text: 'fimbria, then the fornix:\nthe main output cable', side: 1, up: 1 },
       ] },
     { id: 'layers', t0: 6, t1: 12, title: 'Cut across: layers folded into two C shapes',
-      text: 'Cut across the body, the hippocampus is two sheets of cortex folded into interlocking C shapes: the cornu ammonis ("Ammon\'s horn", CA) and the dentate gyrus. Each sheet is layered. Starting from the white matter (the alveus), a CA sheet has a thin stratum oriens, a layer of pyramidal cell bodies, stratum radiatum and stratum lacunosum-moleculare, then the narrow hippocampal sulcus. In people CA1\'s cell layer is broad and loosely filled, about 1.1 mm; CA2\'s is narrow and packed.',
+      text: 'Cut across the body, the hippocampus is two sheets of cortex folded into interlocking C shapes: the cornu ammonis ("Ammon\'s horn", CA) and the dentate gyrus. Each sheet is layered. From the white matter (the alveus), a CA sheet has a thin stratum oriens, pyramidal cell bodies (broad and loose in CA1, about 1.1 mm in people), stratum radiatum, stratum lacunosum-moleculare and the hippocampal sulcus.',
       highlight: ['alveus', 'so', 'sr', 'slm', 'ca1', 'subiculum', 'sulcus'], focusOn: [spot([-0.3, 0.9, 0], 20)],
       labels: [
         { at: sec(0.46, -0.69), text: 'alveus: white matter\n(a sheet of axons)', side: -1, up: 1 },
@@ -248,7 +248,13 @@ export function generate() {
   // ----- highlight overlays (invisible until highlighted; they carry the parts' names and clicks) -----
   const U = FIELDS;
   const edge = (layer, side) => u => caEdges(u)[layer][side];
-  const band = (layer, u0, u1) => varBand(CA, u0, u1, edge(layer, 0), edge(layer, 1));
+  // a band that ends inside the section ends rounded, not in a straight cut: its two edges close over the last `run` of the path
+  const rounded = (lo, hi, from, to, run) => {
+    const w = u => Math.sqrt(Math.max(0.04, 1 - Math.max(0, 1 - Math.min(u - from, to - u) / run) ** 2));
+    const mid = u => (lo(u) + hi(u)) / 2;
+    return [u => mid(u) + (lo(u) - mid(u)) * w(u), u => mid(u) + (hi(u) - mid(u)) * w(u)];
+  };
+  const band = (layer, u0, u1) => varBand(CA, u0, u1, ...rounded(edge(layer, 0), edge(layer, 1), u0, u1, 0.07));
   const cellBand = side => u => (u > STRATA_END ? side * hookHalf(u) : caEdges(u).sp[side < 0 ? 0 : 1]);
   const overs = {
     alveus: band('alveus', 0.0, 0.9),
@@ -262,7 +268,7 @@ export function generate() {
     dml: varBand(DG, 0.0, 1.0, gclHalf, mlEnd),
     gcl: varBand(DG, 0.0, 1.0, u => -gclHalf(u), gclHalf),
     hilus: varBand(DG, 0.1, 0.9, () => -1.15, u => -gclHalf(u)),
-    entorhinal: varBand(PH, 0.0, 0.9, () => -PH_DEPTH0, () => 0.8),
+    entorhinal: varBand(PH, 0.0, 0.96, ...rounded(() => -PH_DEPTH0, () => 0.8, -1, 0.96, 0.3)),
     sulcus: fissurePolygon(),
   };
   for (const [key, poly] of Object.entries(overs)) mesh(`over:${key}`, shapeGeo(poly, Z_OVER));

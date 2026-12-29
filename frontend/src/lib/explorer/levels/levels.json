@@ -2164,11 +2164,11 @@
    }
   },
   "hippocampus": {
-   "dir": "hippocampus.53c788109b",
-   "hash": "53c788109b",
+   "dir": "hippocampus.24e8181567",
+   "hash": "24e8181567",
    "bytes": {
     "manifest": 45689,
-    "data": 1040695
+    "data": 1040534
    },
    "place": {
     "id": "hippocampus",
@@ -2370,7 +2370,7 @@
        "t0": 6,
        "t1": 12,
        "title": "Cut across: layers folded into two C shapes",
-       "text": "Cut across the body, the hippocampus is two sheets of cortex folded into interlocking C shapes: the cornu ammonis (\"Ammon's horn\", CA) and the dentate gyrus. Each sheet is layered. Starting from the white matter (the alveus), a CA sheet has a thin stratum oriens, a layer of pyramidal cell bodies, stratum radiatum and stratum lacunosum-moleculare, then the narrow hippocampal sulcus. In people CA1's cell layer is broad and loosely filled, about 1.1 mm; CA2's is narrow and packed.",
+       "text": "Cut across the body, the hippocampus is two sheets of cortex folded into interlocking C shapes: the cornu ammonis (\"Ammon's horn\", CA) and the dentate gyrus. Each sheet is layered. From the white matter (the alveus), a CA sheet has a thin stratum oriens, pyramidal cell bodies (broad and loose in CA1, about 1.1 mm in people), stratum radiatum, stratum lacunosum-moleculare and the hippocampal sulcus.",
        "highlight": [
         "alveus",
         "so",
