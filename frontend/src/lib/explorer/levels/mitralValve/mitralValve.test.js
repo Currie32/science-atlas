@@ -8,7 +8,8 @@ import LEVELS from '../levels.json';
 import { generate } from './bake.js';
 import { VIEWS } from '../../places/layout.js';
 import { RING, ringPoint, ringMeasures } from '../../kit/heart/mitralRing.js';
-import { LEAFLET, leafletPoint, leafletThickness, leafletLength, leafletMeasures, profileCurve, coaptation, isAnterior } from '../../kit/heart/mitralLeaflets.js';
+import { LEAFLET, leafletPoint, leafletThickness, leafletLength, leafletMeasures, profileCurve, coaptation, isAnterior, commissureDistance } from '../../kit/heart/mitralLeaflets.js';
+import { buildRelief } from '../../kit/heart/mitralRelief.js';
 import { muscleSd, muscleModel, muscleMeasures } from '../../kit/heart/mitralMuscles.js';
 import { buildCords, leafletCollider } from '../../kit/heart/mitralCords.js';
 import { faceOffset } from '../../kit/heart/mitralSurface.js';
@@ -204,5 +205,41 @@ describe('mitral valve: the package', () => {
     expect(triangles).toBeLessThanOrEqual(300000);
     expect(triangles).toBeGreaterThan(50000);
     expect(manifest.extra.open).toBe(OPEN_SHOWN);
+  }, 60000);
+});
+
+describe('mitral valve: the cords arrive as relief of the leaflet itself (step mv-1c)', () => {
+  const built = buildCords(OPEN_SHOWN), relief = buildRelief(built.arrivals, OPEN_SHOWN);
+  const clearOfCommissures = a => commissureDistance(a.u) > 0.045;
+  it('raises a ridge as high as the cord where each cord goes in, and has let it sink away within 9 mm', () => {
+    for (const a of built.arrivals.filter(clearOfCommissures)) {
+      expect(relief.at(a.u, a.v).h).toBeGreaterThan(0.8 * a.r);
+      const L = leafletLength(a.u), way = a.kind === 'basal' ? -1 : 1, far = a.v - way * 9 / L;
+      // further along the fibres than any of them runs, no other arrival near: the face is where it was
+      if (far > 0.05 && far < 0.98 && built.arrivals.every(b => Math.hypot(Math.min(Math.abs(b.u - a.u), 1 - Math.abs(b.u - a.u)) * 118, (b.v - far) * L) > 9)) expect(relief.at(a.u, far).h).toBeLessThan(0.05);
+    }
+  });
+  it('lays no other piece on the leaflet: its two meshes have no hole or open seam anywhere but round the ring', () => {
+    const { meshes } = generate();
+    expect(meshes.map(m => m.name)).not.toContain('arrivals');
+    const at = new Map(), edges = new Map(), points = [];
+    for (const m of meshes.filter(m => m.name === 'anterior' || m.name === 'posterior')) {
+      const id = i => {
+        const p = [m.position[i * 3], m.position[i * 3 + 1], m.position[i * 3 + 2]], key = p.map(x => Math.round(x * 500)).join(',');
+        if (!at.has(key)) { at.set(key, points.length); points.push(p); }
+        return at.get(key);
+      };
+      for (let t = 0; t < m.index.length; t += 3) for (let k = 0; k < 3; k++) {
+        const a = id(m.index[t + k]), b = id(m.index[t + (k + 1) % 3]);
+        if (a === b) continue;
+        const key = a < b ? `${a}-${b}` : `${b}-${a}`;
+        edges.set(key, (edges.get(key) || 0) + 1);
+      }
+    }
+    const ring = Array.from({ length: 1440 }, (_, i) => ringPoint(i / 1440));
+    const open = [...edges].filter(([, n]) => n === 1).map(([k]) => k.split('-').map(i => points[+i]));
+    const away = open.filter(([a, b]) => [a, b].some(p => Math.min(...ring.map(q => dist(p, q))) > 1.6));
+    expect(away.map(([a]) => a.map(x => +x.toFixed(1)).join(','))).toEqual([]);
+    expect(open.length).toBeGreaterThan(300);   // (the two faces are open along the ring)
   }, 60000);
 });
