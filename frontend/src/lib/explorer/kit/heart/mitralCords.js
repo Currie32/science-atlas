@@ -255,14 +255,15 @@ export function buildCords(open = 0) {
   [0.22, 0.33, 0.45, 0.56, 0.67, 0.79].forEach((p, i) => {
     const rng = createRng(`mitral-basal-${i}`);
     const u = uOfP(p + rng.range(-0.02, 0.02)), R = ringPoint(u), out = ringOutward(u);
-    const from = add(R, add(scl(out, 1.75), [0, -(wallDepth(u) - 1.6), 0]));
+    const from = add(R, add(scl(out, 1.35), [0, -(wallDepth(u) - 1.6), 0]));
     const to = faceFrame(u, 0.26, open, []).origin;
     const fk = add(mix(from, to, 0.45), [rng.range(-0.5, 0.5), rng.range(-0.3, 0.3), rng.range(-0.5, 0.5)]);
     const stem = curve([from, add(mix(from, fk, 0.33), [0, -0.5, 0]), add(mix(from, fk, 0.66), [0, -0.5, 0]), fk], 10);
     // a spreading root on the wall
     const tree = cords.length;
-    const size = rng.range(0.85, 1.15), stemTube = tube(stem, radii(stem, 0.41 * size, 2.0, 0.9), { muscle: null, kind: 'basal', basal: true, tree });
-    stemTube.e = stem.map((p, i) => 1.2 + 0.9 * Math.exp(-i / 2.0));
+    const size = rng.range(0.85, 1.15), stemTube = tube(stem, radii(stem, 0.41 * size, 1.0, 0.9), { muscle: null, kind: 'basal', basal: true, tree });
+    // (no wider than the cut wall it grows out of: the rounded foot must stay inside it)
+    stemTube.e = stem.map((p, i) => 1.2 + 0.3 * Math.exp(-i / 2.0));
     let marginal = null;
     const paths = [[-0.006, 0.02], [0.007, -0.03]].map(([du, dv]) => {
       const v = Math.max(0.17, 0.27 + dv);
