@@ -14,7 +14,7 @@ describe('levels and the walk', () => {
     for (const id of BEING_CHANGED) expect(LEVELS).toContain(id);
   });
   it('walks down and up, one parent or child at a time, through every level', () => {
-    expect(new Set(ROUTE)).toEqual(new Set(LEVELS));
+    expect(new Set(ROUTE)).toEqual(new Set(LEVELS.filter(id => !registry.get(id).detached)));   // a detached place (the mitral valve) has no parent to walk to
     for (let k = 1; k < ROUTE.length; k++) {
       const a = registry.get(ROUTE[k - 1]), b = registry.get(ROUTE[k]);
       expect(b.parent === a.id || a.parent === b.id, `${a.id} > ${b.id}`).toBe(true);

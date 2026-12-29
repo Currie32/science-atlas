@@ -25,3 +25,13 @@ If it still fails close up, the choice is to end the camera's reach where the de
 
 ## Rules
 The brief rules.
+
+## Built (29 December 2026)
+- **Relief** (`kit/heart/mitralRelief.js`): from where a cord touches the ventricular face, a rounded ridge of the cord's own size that forks into strands and sometimes bridges to its neighbour, on a low broad mound, fading over 2 to 8 mm. It is a function of the leaflet's `(u, v)`, so it follows `open`. The ventricular face is meshed on the base grid cut 2 or 3 times only where the relief stands, the cells beside a finer one closed by fans (no gaps; a test counts them). The fine fibres are in the colour and, slightly, in the height. The fans of ribbons, the webs on the leaflet and `mitralArrivals.js` are gone.
+- **The smooth union** is not a distance field (a field over the whole leaflet would not follow `open` cheaply): the cord's last stretch flattens and sinks into a ridge of its own shape, and within about 2.5 mm of its end its normals and colour turn into the leaflet face's. That is what took away the cut edge; only these ends send their normals (mesh `cordEnds`), the rest of the cords are as before.
+- **The commissures**: the corner is turned over about 7 mm of ring (more broadly toward the edge), thinner (0.55 of the leaflet), with fewer bumps and lower ridges, a thin fan. The commissural branches bow a little.
+- **The caps**: the tendon cones reach further out and down, joined to the muscle by a wider smooth union; their colour comes up through the muscle in flecks and strands, and the muscle's grain is shorter and weaker. The cords start wider.
+- **Numbers**: 248,423 triangles (limit moved to 255,000), 975 KB, 9 draw calls, opens in 3.07 s on the phone setting (2.34 before). Widths marginal 0.56, basal 0.81, strut 1.15 mm. The branch codec for the free cords was not needed.
+- **Also**: the level was missing from `scripts/baseline-lib.mjs`'s list of places (`baseline.test.js` failed on the branch); added.
+- **Still not right**: at 6 to 9 mm a strut or basal cord's end can still be made out as a soft step where it goes into its ridge; the basal ridges look a little soft; the muscle tips are more blotched than in photographs and the cords cross closely there; a wet highlight on the atrial face at each commissure looks streaked (it was there before this step).
+

@@ -33,6 +33,8 @@ export const VIEWS = {
   actionPotential: view([0, 2.55, 6.4], [0, 2.07, -0.3], 100e-9),
   ampa: view([8.0, 4.6, 19.2], [0, 1.3, -0.2], 2e-9),
   membrane: view([2.4, 2.1, 15.2], [0, 1.0, -0.6], 2.5e-9),
+  // The mitral valve (step mv-1, detached): 1 unit = 1 mm, the origin at the middle of its ring. The camera looks from the ventricle's side, in front (-x, the aortic side) and to one side, a little above the muscle heads; about 8 cm in view.
+  mitralValve: view([-106, -8.5, 77], [0, -27, 0], 1e-3),
 };
 
 // Anchor of a child inside its parent: the child's origin sits at `at`, and its radius is

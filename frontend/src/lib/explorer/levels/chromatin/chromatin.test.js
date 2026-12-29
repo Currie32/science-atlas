@@ -40,7 +40,7 @@ describe('chromatin place: registration and structure', () => {
     expect(place.anchor.radius).toBeGreaterThan(0); expect(place.anchor.at.length).toBe(3);
     expect(registry.validate()).toEqual([]);
     expect(registry.all().filter(p => !p.parent && !p.detached).map(p => p.id)).toEqual(['body']);   // the tree has a single root, the body (step 6c2)
-    expect(registry.all().filter(p => p.detached).map(p => p.id)).toEqual([]);   // nothing is detached
+    expect(registry.all().filter(p => p.detached).map(p => p.id)).toEqual(['mitralValve']);   // only the mitral valve (step mv-1) is detached
     expect(registry.path('dna').slice(-5)).toEqual(['neuronCell', 'nucleus', 'chromatin', 'nucleosome', 'dna']);
     expect(registry.path('dna').slice(0, 2)).toEqual(['body', 'brain']);
     expect(registry.path('chromatin').slice(-3)).toEqual(['neuronCell', 'nucleus', 'chromatin']);

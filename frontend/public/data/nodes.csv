@@ -16,6 +16,7 @@ source:attwell-2001,source,Attwell D et al. (2001) An Energy Budget for Signalin
 source:baas-1988,source,Baas PW et al. (1988) Polarity orientation of microtubules in hippocampal neurons: uniformity in the axon and nonuniformity in the dendrite.,,10.1073/pnas.85.21.8335,https://doi.org/10.1073/pnas.85.21.8335
 source:baloyannis-2006,source,Baloyannis SJ (2006) Mitochondrial alterations in Alzheimer's disease,,10.3233/jad-2006-9204,https://doi.org/10.3233/jad-2006-9204
 source:bannister-larkman-1995,source,Bannister NJ et al. (1995) Dendritic morphology of CA1 pyramidal neurones from the rat hippocampus: I. Branching patterns,,10.1002/cne.903600111,https://doi.org/10.1002/cne.903600111
+source:barry-2023,source,Barry M et al. (2023) Anatomical and biometric study of the mitral valve apparatus: application in valve repair surgery,,10.1186/s13019-023-02232-2,https://doi.org/10.1186/s13019-023-02232-2
 source:beck-2017,source,Beck M et al. (2017) The nuclear pore complex: understanding its function through structural insight,,10.1038/nrm.2016.147,https://doi.org/10.1038/nrm.2016.147
 source:bednar-2017,source,Bednar J et al. (2017) Structure and Dynamics of a 197 bp Nucleosome in Complex with Linker Histone H1,,10.1016/j.molcel.2017.04.012,https://doi.org/10.1016/j.molcel.2017.04.012
 source:beer-2001,source,Beer GM et al. (2001) Configuration and Localization of the Nipple-Areola Complex in Men,,10.1097/00006534-200112000-00015,https://doi.org/10.1097/00006534-200112000-00015
@@ -80,6 +81,7 @@ source:grundke-iqbal-1986,source,Grundke-Iqbal I et al. (1986) Abnormal phosphor
 source:gu-2016,source,Gu J et al. (2016) The architecture of the mammalian respirasome,,10.1038/nature19359,https://doi.org/10.1038/nature19359
 source:haering-2002,source,Haering CH et al. (2002) Molecular Architecture of SMC Proteins and the Yeast Cohesin Complex,,10.1016/S1097-2765(02)00515-4,https://doi.org/10.1016/S1097-2765(02)00515-4
 source:hanus-2008,source,Hanus C et al. (2008) Secretory Outposts for the Local Processing of Membrane Cargo in Neuronal Dendrites,,10.1111/j.1600-0854.2008.00775.x,https://doi.org/10.1111/j.1600-0854.2008.00775.x
+source:henry-2022,source,Henry MP et al. (2022) Three-Dimensional Transthoracic Static and Dynamic Normative Values of the Mitral Valve Apparatus: Results from the Multicenter World Alliance Societies of Echocardiography Study,,10.1016/j.echo.2022.02.010,https://doi.org/10.1016/j.echo.2022.02.010
 source:hetzer-2010,source,Hetzer MW (2010) The Nuclear Envelope,,10.1101/cshperspect.a000539,https://doi.org/10.1101/cshperspect.a000539
 source:hirai-2001,source,Hirai K et al. (2001) Mitochondrial Abnormalities in Alzheimer's Disease,,10.1523/jneurosci.21-09-03017.2001,https://doi.org/10.1523/jneurosci.21-09-03017.2001
 source:hirokawa-1989,source,Hirokawa N et al. (1989) Submolecular domains of bovine brain kinesin identified by electron microscopy and monoclonal antibody decoration,,10.1016/0092-8674(89)90691-0,https://doi.org/10.1016/0092-8674(89)90691-0
@@ -106,6 +108,7 @@ source:kornberg-mcconnell-1971,source,Kornberg RD et al. (1971) Inside-outside t
 source:krull-2010,source,Krull S et al. (2010) Protein Tpr is required for establishing nuclear pore-associated zones of heterochromatin exclusion,,10.1038/emboj.2010.54,https://doi.org/10.1038/emboj.2010.54
 source:kukat-2011,source,Kukat C et al. (2011) Super-resolution microscopy reveals that mammalian mitochondrial nucleoids have a uniform size and frequently contain a single copy of mtDNA,,10.1073/pnas.1109263108,https://doi.org/10.1073/pnas.1109263108
 source:lai-pugh-2017,source,Lai WKM et al. (2017) Understanding nucleosome dynamics and their links to gene expression and DNA replication,,10.1038/nrm.2017.47,https://doi.org/10.1038/nrm.2017.47
+source:lam-1970,source,Lam JHC et al. (1970) Morphology of the Human Mitral Valve,,10.1161/01.cir.41.3.449,https://doi.org/10.1161/01.cir.41.3.449
 source:lancaster-2007,source,Lancaster JL et al. (2007) Bias between MNI and Talairach coordinates analyzed using the ICBM-152 brain template,,10.1002/hbm.20345,https://doi.org/10.1002/hbm.20345
 source:li-2005,source,Li G et al. (2005) Rapid spontaneous accessibility of nucleosomal DNA,,10.1038/nsmb869,https://doi.org/10.1038/nsmb869
 source:li-2025,source,Li G et al. (2025) Investigation and analysis of hand characteristics of Chinese Han youth in Shandong province: A cross-sectional study,,10.1097/md.0000000000043189,https://doi.org/10.1097/md.0000000000043189
@@ -137,12 +140,14 @@ source:pasternak-woolsey-1975,source,"Pasternak JF et al. (1975) On the ""select
 source:perkins-1997,source,Perkins G et al. (1997) Electron Tomography of Neuronal Mitochondria: Three-Dimensional Structure and Organization of Cristae and Membrane Contacts,,10.1006/jsbi.1997.3885,https://doi.org/10.1006/jsbi.1997.3885
 source:pfanner-2014,source,Pfanner N et al. (2014) Uniform nomenclature for the mitochondrial contact site and cristae organizing system,,10.1083/jcb.201401006,https://doi.org/10.1083/jcb.201401006
 source:piovesan-2019,source,"Piovesan A et al. (2019) On the length, weight and GC content of the human genome",,10.1186/s13104-019-4137-z,https://doi.org/10.1186/s13104-019-4137-z
+source:ranganathan-1970,source,Ranganathan N et al. (1970) Morphology of the Human Mitral Valve,,10.1161/01.cir.41.3.459,https://doi.org/10.1161/01.cir.41.3.459
 source:rao-2014,source,Rao SS et al. (2014) A 3D Map of the Human Genome at Kilobase Resolution Reveals Principles of Chromatin Looping,,10.1016/j.cell.2014.11.021,https://doi.org/10.1016/j.cell.2014.11.021
 source:reck-peterson-2006,source,Reck-Peterson SL et al. (2006) Single-Molecule Analysis of Dynein Processivity and Stepping Behavior,,10.1016/j.cell.2006.05.046,https://doi.org/10.1016/j.cell.2006.05.046
 source:rhodes-klug-1980,source,Rhodes D et al. (1980) Helical periodicity of DNA determined by enzyme digestion,,10.1038/286573a0,https://doi.org/10.1038/286573a0
 source:ricci-2015,source,Ricci MA et al. (2015) Chromatin Fibers Are Formed by Heterogeneous Groups of Nucleosomes In Vivo,,10.1016/j.cell.2015.01.054,https://doi.org/10.1016/j.cell.2015.01.054
 source:richmond-davey-2003,source,Richmond TJ et al. (2003) The structure of DNA in the nucleosome core,,10.1038/nature01595,https://doi.org/10.1038/nature01595
 source:rufer-2005,source,Rüfer F et al. (2005) White-to-white corneal diameter: normal values in healthy humans obtained with the Orbscan II topography system,,10.1097/01.ico.0000148312.01805.53,https://doi.org/10.1097/01.ico.0000148312.01805.53
+source:sahasakul-1988,source,Sahasakul Y et al. (1988) Age-related changes in aortic and mitral valve thickness: Implications for two-dimensional echocardiography based on an autopsy study of 200 normal human hearts,,10.1016/0002-9149(88)90971-x,https://doi.org/10.1016/0002-9149(88)90971-x
 source:saifuddin-1998,source,Saifuddin A et al. (1998) The variation of position of the conus medullaris in an adult population: a magnetic resonance imaging study,,10.1097/00007632-199807010-00005,https://doi.org/10.1097/00007632-199807010-00005
 source:schneider-2017,source,Schneider VA et al. (2017) Evaluation of GRCh38 and de novo haploid genome assemblies demonstrates the enduring quality of the reference assembly,,10.1101/gr.213611.116,https://doi.org/10.1101/gr.213611.116
 source:schnitzer-block-1997,source,Schnitzer MJ et al. (1997) Kinesin hydrolyses one ATP per 8-nm step,,10.1038/41111,https://doi.org/10.1038/41111
@@ -186,6 +191,7 @@ source:witter-2007,source,Witter MP (2007) The perforant path: projections from 
 source:xiang-2019,source,Xiang L et al. (2019) Cerebral torque is human specific and unrelated to brain size,,10.1007/s00429-018-01818-0,https://doi.org/10.1007/s00429-018-01818-0
 source:yildiz-2004,source,Yildiz A et al. (2004) Kinesin Walks Hand-Over-Hand,,10.1126/science.1093753,https://doi.org/10.1126/science.1093753
 source:yuan-2017,source,Yuan A et al. (2017) Neurofilaments and Neurofilament Proteins in Health and Disease,,10.1101/cshperspect.a018309,https://doi.org/10.1101/cshperspect.a018309
+source:zuo-2016,source,Zuo K et al. (2016) Characterization of biomechanical properties of aged human and ovine mitral valve chordae tendineae,,10.1016/j.jmbbm.2016.05.034,https://doi.org/10.1016/j.jmbbm.2016.05.034
 model:hodgkin-huxley,model,Hodgkin-Huxley model of the action potential,sourced,,
 place:brain,place,Brain,,,
 xref:UBERON:0000955,xref,brain,,,http://purl.obolibrary.org/obo/UBERON_0000955
@@ -195,6 +201,7 @@ place:dna,place,DNA,,,
 place:hippocampus,place,Hippocampus,,,
 xref:UBERON:0002421,xref,hippocampal formation,,,http://purl.obolibrary.org/obo/UBERON_0002421
 place:mitochondrion,place,Inside a mitochondrion,,,
+place:mitralValve,place,The mitral valve,,,
 place:nucleosome,place,The nucleosome,,,
 place:nucleus,place,Inside the nucleus,,,
 place:transport,place,Transport on a microtubule,,,
@@ -353,6 +360,16 @@ xref:GO:0042645,xref,mitochondrial nucleoid,,,http://purl.obolibrary.org/obo/GO_
 xref:GO:0000262,xref,mitochondrial chromosome,,,http://purl.obolibrary.org/obo/GO_0000262
 part:mitochondrion/mitoribosome,part,Mitoribosome,,,
 xref:GO:0005761,xref,mitochondrial ribosome,,,http://purl.obolibrary.org/obo/GO_0005761
+part:mitralValve/ring,part,Ring of the valve,,,
+part:mitralValve/anterior-leaflet,part,Anterior leaflet,,,
+xref:UBERON:0014854,xref,anterior leaflet of mitral valve,,,http://purl.obolibrary.org/obo/UBERON_0014854
+part:mitralValve/posterior-leaflet,part,Posterior leaflet,,,
+xref:UBERON:0014855,xref,posterior leaflet of mitral valve,,,http://purl.obolibrary.org/obo/UBERON_0014855
+part:mitralValve/cords,part,Tendinous cords (chordae tendineae),,,
+xref:UBERON:0014851,xref,chorda tendinea of left ventricle,,,http://purl.obolibrary.org/obo/UBERON_0014851
+part:mitralValve/papillary-anterolateral,part,Anterolateral papillary muscle,,,
+xref:UBERON:0004524,xref,papillary muscle of left ventricle,,,http://purl.obolibrary.org/obo/UBERON_0004524
+part:mitralValve/papillary-posteromedial,part,Posteromedial papillary muscle,,,
 part:nucleosome/dna,part,Wrapped DNA (147 base pairs),,,
 xref:GO:0031492,xref,nucleosomal DNA binding,,,http://purl.obolibrary.org/obo/GO_0031492
 part:nucleosome/linker,part,Linker DNA,,,

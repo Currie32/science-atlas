@@ -214,6 +214,17 @@ part:mitochondrion/nucleoid,xref:GO:0000262,xref
 part:mitochondrion/nucleoid,body-page:mitochondrion,described-by
 part:mitochondrion/mitoribosome,place:mitochondrion,located-in
 part:mitochondrion/mitoribosome,xref:GO:0005761,xref
+part:mitralValve/ring,place:mitralValve,located-in
+part:mitralValve/anterior-leaflet,place:mitralValve,located-in
+part:mitralValve/anterior-leaflet,xref:UBERON:0014854,xref
+part:mitralValve/posterior-leaflet,place:mitralValve,located-in
+part:mitralValve/posterior-leaflet,xref:UBERON:0014855,xref
+part:mitralValve/cords,place:mitralValve,located-in
+part:mitralValve/cords,xref:UBERON:0014851,xref
+part:mitralValve/papillary-anterolateral,place:mitralValve,located-in
+part:mitralValve/papillary-anterolateral,xref:UBERON:0004524,xref
+part:mitralValve/papillary-posteromedial,place:mitralValve,located-in
+part:mitralValve/papillary-posteromedial,xref:UBERON:0004524,xref
 part:nucleosome/dna,place:nucleosome,located-in
 part:nucleosome/dna,xref:GO:0000786,xref
 part:nucleosome/dna,xref:GO:0031492,xref

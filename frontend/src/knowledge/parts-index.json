@@ -53,6 +53,13 @@
    "xrefs": []
   },
   {
+   "id": "mitralValve",
+   "name": "The mitral valve",
+   "parent": null,
+   "body": null,
+   "xrefs": []
+  },
+  {
    "id": "nucleosome",
    "name": "The nucleosome",
    "parent": "chromatin",
@@ -1082,6 +1089,73 @@
     [
      "GO:0005761",
      "mitochondrial ribosome"
+    ]
+   ]
+  },
+  {
+   "place": "mitralValve",
+   "id": "ring",
+   "name": "Ring of the valve",
+   "body": null,
+   "xrefs": []
+  },
+  {
+   "place": "mitralValve",
+   "id": "anterior-leaflet",
+   "name": "Anterior leaflet",
+   "body": null,
+   "xrefs": [
+    [
+     "UBERON:0014854",
+     "anterior leaflet of mitral valve"
+    ]
+   ]
+  },
+  {
+   "place": "mitralValve",
+   "id": "posterior-leaflet",
+   "name": "Posterior leaflet",
+   "body": null,
+   "xrefs": [
+    [
+     "UBERON:0014855",
+     "posterior leaflet of mitral valve"
+    ]
+   ]
+  },
+  {
+   "place": "mitralValve",
+   "id": "cords",
+   "name": "Tendinous cords (chordae tendineae)",
+   "body": null,
+   "xrefs": [
+    [
+     "UBERON:0014851",
+     "chorda tendinea of left ventricle"
+    ]
+   ]
+  },
+  {
+   "place": "mitralValve",
+   "id": "papillary-anterolateral",
+   "name": "Anterolateral papillary muscle",
+   "body": null,
+   "xrefs": [
+    [
+     "UBERON:0004524",
+     "papillary muscle of left ventricle"
+    ]
+   ]
+  },
+  {
+   "place": "mitralValve",
+   "id": "papillary-posteromedial",
+   "name": "Posteromedial papillary muscle",
+   "body": null,
+   "xrefs": [
+    [
+     "UBERON:0004524",
+     "papillary muscle of left ventricle"
     ]
    ]
   },
