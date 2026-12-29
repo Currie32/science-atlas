@@ -206,7 +206,7 @@ describe('mitral valve: the package', () => {
     expect(triangles).toBeLessThanOrEqual(300000);
     expect(triangles).toBeGreaterThan(50000);
     expect(manifest.extra.open).toBe(OPEN_SHOWN);
-  }, 60000);
+  }, 180000);   // (three bakes of about 17 s each, longer on a loaded machine)
 });
 
 describe('mitral valve: the cords arrive as relief of the leaflet itself (step mv-1c)', () => {
