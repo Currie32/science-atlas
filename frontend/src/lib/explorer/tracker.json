@@ -66,8 +66,8 @@
       "title": "The valve itself (mv-1)",
       "plan": "plans/heart/mv-1-valve.md",
       "summary": "The ring, leaflets, cords and papillary muscles at true size, still, partly open; reached by its link only.",
-      "step": "building",
-      "activity": "An explorer-step agent is building it in its own worktree.",
+      "step": "review",
+      "activity": "Built on branch cd-mv-1 (a still valve, reached by #mitralValve); waiting for review of the pictures.",
       "updated": "29 Dec 2026"
     },
     {
