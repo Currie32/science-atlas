@@ -87,6 +87,15 @@
       "step": "merged",
       "activity": "Merged on the integration branch; waits for the run's full check.",
       "updated": "30 Dec 2026"
+    },
+    {
+      "id": "6s58",
+      "title": "The spinal cord's own smooth line (6s58)",
+      "plan": "plans/whole-body/6s58-cord-line.md",
+      "summary": "Seen from the side the cord has a kink in the neck, because it copies the skin of the nape. It gets one smooth line of its own.",
+      "step": "building",
+      "activity": "An explorer-step agent is building it in its own worktree.",
+      "updated": "30 Dec 2026"
     }
   ],
   "queue": [
@@ -146,6 +155,14 @@
       "title": "The body realism loop",
       "summary": "Owner 15 Dec: keep making the body look realistic. After 6s5b, 6s6 and 6s7, each run reviews the whole body from every side, logs the faults and turns the worst into small steps (6s8, 6s9, ...) until nothing looks unrealistic. Before the chest organs.",
       "plan": "plans/whole-body/realism-loop.md"
+    },
+    {
+      "id": "6s59",
+      "parent": "p6",
+      "area": "realism",
+      "title": "The curve of the back (6s59)",
+      "summary": "From the side the back is a straight board. A real hollow in the loin, about 3 to 4 cm deep, measured from standing men.",
+      "plan": "plans/whole-body/6s59-back-curve.md"
     },
     {
       "id": "p6-e",
