@@ -194,7 +194,7 @@ const CELL_KINDS = ['pyr', 'gran', 'big', 'glia', 'cort'];
 // ---------- the timeline ----------
 const DURATION = 30;
 const spot = (at, dist) => ({ at, r: dist / 9.2 });   // framing radius for a camera distance (the engine frames about 9.2 radii away)
-const WHOLE_SPOT = spot([-3.8, 6.0, -0.5], 49);
+const WHOLE_SPOT = spot([-3.8, 5.4, -0.5], 59);
 const sec = (u, d) => [...at(CA, u, d), Z_OVER];
 const dgp = (u, d) => [...at(DG, u, d), Z_OVER];
 const shp = (s, d) => [...shAt(s, d), Z_OVER];
@@ -216,7 +216,7 @@ const timeline = {
       ] },
     { id: 'layers', t0: 6, t1: 12, title: 'Cut across: layers folded into two C shapes',
       text: 'Cut across the body, the hippocampus is two sheets of cortex folded into interlocking C shapes: the cornu ammonis ("Ammon\'s horn", CA) and the dentate gyrus. Each sheet is layered. From the white matter (the alveus), a CA sheet has a thin stratum oriens, pyramidal cell bodies (broad and loose in CA1, about 1.1 mm in people), stratum radiatum, stratum lacunosum-moleculare and the hippocampal sulcus.',
-      highlight: ['alveus', 'so', 'sr', 'slm', 'ca1', 'subiculum', 'sulcus'], focusOn: [spot([0.1, -0.6, 0], 23)],
+      highlight: ['alveus', 'so', 'sr', 'slm', 'ca1', 'subiculum', 'sulcus'], focusOn: [spot([0.2, 0.5, 0], 26)],
       labels: [
         { at: sec(0.46, -0.69), text: 'alveus: white matter\n(a sheet of axons)', side: -1, up: 1 },
         { at: sec(0.40, -0.51), text: 'stratum oriens', side: -1, up: -1 },
@@ -226,8 +226,8 @@ const timeline = {
         { at: [...at(CA, 0.17, slmEnd(0.17) + 0.1), Z_OVER], text: 'hippocampal sulcus', side: -1, up: -1 },
       ] },
     { id: 'fields', t0: 12, t1: 18, title: 'CA1, CA3 and the dentate gyrus',
-      text: 'Along the pyramidal band the cornu ammonis changes: the subiculum, then CA1, CA2 and CA3, which ends in the hilus inside the dentate gyrus. The dentate gyrus has a molecular layer, a very dense layer of granule cells, and the hilus. CA3 is where signals can reach many neighbours at once; CA1 is the main output, and is where the next level zooms in.',
-      highlight: ['subiculum', 'ca1', 'ca2', 'ca3', 'dentate'], focusOn: [spot([0.0, -0.5, 0], 22)],
+      text: 'Along the pyramidal band the cornu ammonis changes: the subiculum (under the dentate gyrus), then CA1, CA2 and CA3, which ends in the hilus inside the dentate gyrus. The dentate gyrus has a molecular layer, a very dense layer of granule cells, and the hilus. CA3 is where signals can reach many neighbours at once; CA1 is the main output, and is where the next level zooms in.',
+      highlight: ['subiculum', 'ca1', 'ca2', 'ca3', 'dentate'], focusOn: [spot([0.2, 0.3, 0], 25.5)],
       labels: [
         { at: sec(0.3, 0.0), text: 'CA1 (zoom in here)', side: -1, up: -1 },
         { at: sec(0.545, 0), text: 'CA2', side: 1, up: 1 },
@@ -238,7 +238,7 @@ const timeline = {
       ] },
     { id: 'circuit', t0: 18, t1: 24, title: 'A loop with one direction',
       text: 'Signals run round the hippocampus one way. The perforant path carries them from the entorhinal cortex into the dentate gyrus; mossy fibres link its granule cells to CA3; Schaffer collaterals link CA3 to CA1; and CA1 projects to the subiculum, which returns to the entorhinal cortex. The fibres are bundles of axons, drawn thin, with a signal running along each.',
-      highlight: ['perforant', 'mossy', 'schaffer', 'ca1sub', 'entorhinal'], focusOn: [spot([0.3, -1.5, 0], 24)],
+      highlight: ['perforant', 'mossy', 'schaffer', 'ca1sub', 'entorhinal'], focusOn: [spot([0.3, 0.2, 0], 26)],
       labels: [
         { at: deepP(13.4, 0.36), text: 'entorhinal cortex (start)', side: 1, up: -1 },
         { at: [...at(DG, 0.15, 0.34), Z_FIBRE], text: 'perforant path\n→ dentate gyrus', side: 1, up: 1 },
@@ -248,7 +248,7 @@ const timeline = {
       ] },
     { id: 'memory', t0: 24, t1: 30, title: 'Why it matters: memory, and Alzheimer\'s',
       text: 'New memories depend on this loop: after both hippocampi were removed, the patient H.M. could no longer form lasting new memories. In Alzheimer\'s disease the first tangles appear in the entorhinal cortex (Braak stages I and II), and CA1 neurons are among the first to be lost. By stages III and IV the tangles reach the hippocampus itself. Click a part for its card and the link to the Alzheimer\'s map.',
-      highlight: ['entorhinal', 'ca1'], focusOn: [spot([-0.2, -1.3, 0], 24)],
+      highlight: ['entorhinal', 'ca1'], focusOn: [spot([0.0, 0.3, 0], 26)],
       labels: [
         { at: deepP(13.4, 0.36), text: 'entorhinal cortex:\nfirst tangles (Braak I–II)', side: 1, up: -1 },
         { at: sec(0.3, 0.0), text: 'CA1: neurons lost early', side: -1, up: 1 },
@@ -261,7 +261,7 @@ function placeDescriptor() {
   return {
     id: 'hippocampus', name: 'Hippocampus', body: 'hippocampus', parent: 'brain',
     text: 'The hippocampus at life size (4 to 4.5 cm long), and one cut across its body. The two interlocking C shapes of the cornu ammonis and the dentate gyrus are layered like the pages of a book. Zoom into the marker in CA1 to see its neurons.',
-    what: 'a curved fold of cortex about 4 to 4.5 cm long, and (from step 2) a slice cut across its body, seen as it looks under a microscope. In the slice, dark purple dots are cell bodies gathered into layers, loose and broad in CA1, packed in CA2 and the dentate gyrus; the paler layers between them are the fibres and dendrites that connect the cells. At the start of step 2 the cut face is shown fresh and unstained (grey matter pinkish grey, white matter cream), then stained.',
+    what: 'a curved fold of cortex about 4 to 4.5 cm long, and (from step 2) a slice cut across its body, seen as it looks under a microscope. In the slice, dark purple dots are cell bodies gathered into layers, loose and broad in CA1, packed in CA2 and the dentate gyrus; the paler layers between them are the fibres and dendrites that connect the cells. Below the folds the sheet runs on from CA1 as the subiculum, under the dentate gyrus, and rounds down at the inner edge of the parahippocampal gyrus. At the start of step 2 the cut face is shown fresh and unstained (grey matter pinkish grey, white matter cream), then stained.',
     legend: { title: 'Colours', items: [['#6c58b4', 'cell bodies (Nissl stain: dark purple dots)'], ['#dcd5ea', 'dendrites and fibres between the cell bodies (pale lilac)'], ['#f2efe9', 'white matter: axons wrapped in myelin (cream)'], ['#e8a838', 'gold ring: where the slice is cut'], ['#4f78c0', 'perforant path'], ['#2f9a7e', 'mossy fibres'], ['#d48a2a', 'Schaffer collaterals'], ['#b1509a', 'CA1 to subiculum']] },
     looksSteps: ['layers', 'fields', 'circuit', 'memory'],   // step 1 shows only the outside of the organ, which a stain does not change
     looks: [
@@ -358,14 +358,14 @@ export function generate() {
     so: band('so', J, 0.9),
     sr: band('sr', J, STRATA_END),
     slm: band('slm', J, STRATA_END),
-    sub: sheetBand(0, SH_FIELDS.ento[0], ...rounded(subLo, subHi, 0, SH_FIELDS.ento[0], 0.3)),
+    sub: sheetBand(0, SH_FIELDS.ento[0], ...rounded(subLo, subHi, 0, SH_FIELDS.ento[0], 1.3)),
     ca1: varBand(CA, U.ca1[0], U.ca1[1], edge('sp', 0), edge('sp', 1)),
     ca2: varBand(CA, U.ca2[0], U.ca2[1], edge('sp', 0), edge('sp', 1)),
     ca3: varBand(CA, U.ca3[0], 1.0, cellBand(-1), cellBand(1)),
     dml: varBand(DG, 0.0, 1.0, gclHalf, mlEnd),
     gcl: varBand(DG, 0.0, 1.0, u => -gclHalf(u), gclHalf),
     hilus: varBand(DG, 0.1, 0.9, () => -1.15, u => -gclHalf(u)),
-    entorhinal: sheetBand(SH_FIELDS.ento[0], SH_END - 0.4, ...rounded(s => shTop(s) - cortexEdges(s)[5], s => shTop(s) - 0.02, SH_FIELDS.ento[0], SH_END - 0.4, 0.5)),
+    entorhinal: sheetBand(SH_FIELDS.ento[0], SH_END - 0.4, ...rounded(s => shTop(s) - cortexEdges(s)[5], s => shTop(s) - 0.02, SH_FIELDS.ento[0], SH_END - 0.4, 1.5)),
     sulcus: fissurePolygon(),
   };
   for (const [key, poly] of Object.entries(overs)) mesh(`over:${key}`, shapeGeo(poly, Z_OVER));

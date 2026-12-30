@@ -1039,11 +1039,11 @@
    }
   },
   "body": {
-   "dir": "body.521942a7e9",
-   "hash": "521942a7e9",
+   "dir": "body.48e7ce7561",
+   "hash": "48e7ce7561",
    "bytes": {
     "manifest": 17887,
-    "data": 341209
+    "data": 341111
    },
    "place": {
     "id": "body",
@@ -1079,11 +1079,11 @@
    }
   },
   "brain": {
-   "dir": "brain.d670319bb9",
-   "hash": "d670319bb9",
+   "dir": "brain.bdc400c4de",
+   "hash": "bdc400c4de",
    "bytes": {
     "manifest": 10888,
-    "data": 797988
+    "data": 798711
    },
    "place": {
     "id": "brain",
@@ -2164,11 +2164,11 @@
    }
   },
   "hippocampus": {
-   "dir": "hippocampus.53da34e5ef",
-   "hash": "53da34e5ef",
+   "dir": "hippocampus.8ee1d4efe9",
+   "hash": "8ee1d4efe9",
    "bytes": {
-    "manifest": 45817,
-    "data": 959489
+    "manifest": 46482,
+    "data": 1031043
    },
    "place": {
     "id": "hippocampus",
@@ -2176,7 +2176,7 @@
     "body": "hippocampus",
     "parent": "brain",
     "text": "The hippocampus at life size (4 to 4.5 cm long), and one cut across its body. The two interlocking C shapes of the cornu ammonis and the dentate gyrus are layered like the pages of a book. Zoom into the marker in CA1 to see its neurons.",
-    "what": "a curved fold of cortex about 4 to 4.5 cm long, and (from step 2) a slice cut across its body, seen as it looks under a microscope. In the slice, dark purple dots are cell bodies gathered into layers, loose and broad in CA1, packed in CA2 and the dentate gyrus; the paler layers between them are the fibres and dendrites that connect the cells. At the start of step 2 the cut face is shown fresh and unstained (grey matter pinkish grey, white matter cream), then stained.",
+    "what": "a curved fold of cortex about 4 to 4.5 cm long, and (from step 2) a slice cut across its body, seen as it looks under a microscope. In the slice, dark purple dots are cell bodies gathered into layers, loose and broad in CA1, packed in CA2 and the dentate gyrus; the paler layers between them are the fibres and dendrites that connect the cells. Below the folds the sheet runs on from CA1 as the subiculum, under the dentate gyrus, and rounds down at the inner edge of the parahippocampal gyrus. At the start of step 2 the cut face is shown fresh and unstained (grey matter pinkish grey, white matter cream), then stained.",
     "legend": {
      "title": "Colours",
      "items": [
@@ -2247,11 +2247,11 @@
      },
      {
       "at": [
-       1.6,
-       -3.7,
+       0.6,
+       -4.8,
        0
       ],
-      "text": "white matter beneath",
+      "text": "white matter of the gyrus",
       "steps": [
        "layers"
       ]
@@ -2306,10 +2306,10 @@
         {
          "at": [
           -3.8,
-          6,
+          5.4,
           -0.5
          ],
-         "r": 5.326086956521739
+         "r": 6.41304347826087
         }
        ],
        "labels": [
@@ -2383,11 +2383,11 @@
        "focusOn": [
         {
          "at": [
-          -0.3,
-          0.9,
+          0.2,
+          0.5,
           0
          ],
-         "r": 2.173913043478261
+         "r": 2.8260869565217392
         }
        ],
        "labels": [
@@ -2461,7 +2461,8 @@
         "duvernoy-2005",
         "kadar-2009",
         "montero-crespo-2020",
-        "mertens-2024"
+        "mertens-2024",
+        "gonzalez-arnay-2024"
        ],
        "sources": [
         {
@@ -2488,6 +2489,11 @@
          "id": "mertens-2024",
          "cite": "Mertens et al. 2024",
          "note": "Morpho-electric diversity of human hippocampal CA1 pyramidal neurons"
+        },
+        {
+         "id": "gonzalez-arnay-2024",
+         "cite": "González-Arnay et al. 2024",
+         "note": "Immunohistochemical field parcellation of the human hippocampus along its antero-posterior axis"
         }
        ]
       },
@@ -2496,7 +2502,7 @@
        "t0": 12,
        "t1": 18,
        "title": "CA1, CA3 and the dentate gyrus",
-       "text": "Along the pyramidal band the cornu ammonis changes: the subiculum, then CA1, CA2 and CA3, which ends in the hilus inside the dentate gyrus. The dentate gyrus has a molecular layer, a very dense layer of granule cells, and the hilus. CA3 is where signals can reach many neighbours at once; CA1 is the main output, and is where the next level zooms in.",
+       "text": "Along the pyramidal band the cornu ammonis changes: the subiculum (under the dentate gyrus), then CA1, CA2 and CA3, which ends in the hilus inside the dentate gyrus. The dentate gyrus has a molecular layer, a very dense layer of granule cells, and the hilus. CA3 is where signals can reach many neighbours at once; CA1 is the main output, and is where the next level zooms in.",
        "highlight": [
         "subiculum",
         "ca1",
@@ -2507,11 +2513,11 @@
        "focusOn": [
         {
          "at": [
-          -0.3,
+          0.2,
           0.3,
           0
          ],
-         "r": 1.956521739130435
+         "r": 2.7717391304347827
         }
        ],
        "labels": [
@@ -2567,8 +2573,8 @@
         },
         {
          "at": [
-          -4.533974814414978,
-          -0.8743932902812958,
+          -2.777857339341643,
+          -2.864967821928984,
           0.008
          ],
          "text": "subiculum",
@@ -2583,7 +2589,8 @@
        "sourceIds": [
         "amaral-witter-1989",
         "duvernoy-2005",
-        "ding-van-hoesen-2015"
+        "ding-van-hoesen-2015",
+        "gonzalez-arnay-2024"
        ],
        "sources": [
         {
@@ -2600,6 +2607,11 @@
          "id": "ding-van-hoesen-2015",
          "cite": "Ding & Van Hoesen 2015",
          "note": "Organization and detailed parcellation of human hippocampal head and body regions based on a combined analysis of cyto- and chemoarchitecture"
+        },
+        {
+         "id": "gonzalez-arnay-2024",
+         "cite": "González-Arnay et al. 2024",
+         "note": "Immunohistochemical field parcellation of the human hippocampus along its antero-posterior axis"
         }
        ]
       },
@@ -2619,22 +2631,22 @@
        "focusOn": [
         {
          "at": [
-          -0.3,
           0.3,
+          0.2,
           0
          ],
-         "r": 2.0108695652173916
+         "r": 2.8260869565217392
         }
        ],
        "labels": [
         {
          "at": [
-          -2.4698401231387406,
-          -4.115018950450826,
+          5.713425066130821,
+          -5.191274406112604,
           0.008
          ],
          "text": "entorhinal cortex (start)",
-         "side": -1,
+         "side": 1,
          "up": -1
         },
         {
@@ -2724,22 +2736,22 @@
        "focusOn": [
         {
          "at": [
-          -1.8,
-          0.6,
+          0,
+          0.3,
           0
          ],
-         "r": 2.1195652173913047
+         "r": 2.8260869565217392
         }
        ],
        "labels": [
         {
          "at": [
-          -2.4698401231387406,
-          -4.115018950450826,
+          5.713425066130821,
+          -5.191274406112604,
           0.008
          ],
          "text": "entorhinal cortex:\nfirst tangles (Braak I–II)",
-         "side": -1,
+         "side": 1,
          "up": -1
         },
         {
