@@ -14,6 +14,10 @@ export const COLORS = {
   cord: 0xe7dabd, cordTip: 0xd9c0ac,
   muscle: 0x8a3b31, groove: 0x5f251f, sheen: 0xab5a4c, tip: 0xdcc3ae,
   fibrous: 0xd9c0a4, endocardium: 0xcda390, cut: 0x935447, wallInner: 0xbc8273, pale: 0xc79a86,
+  // the ventricle and the atrium round the valve (step mv-2)
+  endo: 0x8c473d, endoDeep: 0x6d332d, endoPale: 0xb98a78, wallShadow: 0x2c1211, wallMuscle: 0x90473b, epicardium: 0xb98474,
+  cutMuscle: 0x8e3d32, cutDeep: 0x762e28, cutLining: 0xc99c88, fat: 0xdbbc7a, fatShade: 0xbe9457,
+  atrium: 0xc9a092, atriumOuter: 0xa86a5d, curtain: 0xdcc7a9, aorta: 0xd6b39c,
 };
 export const C = Object.fromEntries(Object.entries(COLORS).map(([k, v]) => [k, lin(v)]));
 export const mixc = (a, b, t) => { const k = clamp(t); return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; };

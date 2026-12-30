@@ -6,8 +6,6 @@
 // height of the saddle 8.9 ± 2.4 mm, bend between the front and back halves 141 ± 17 degrees (Henry 2022, 378 men, 3D echo). Drawn:
 // front to back 32 mm (inside 1 SD, so that the leaflets' measured lengths close), side to side 38 mm, height 8.9 mm. The front half
 // is flat (the D's straight side, next to the aorta).
-import { makeNoise3 } from '../noise.js';
-
 export const RING = { ap: 32, width: 38, height: 8.9, backPeak: 4.0, anteriorShare: 0.36 };
 const N = 720;
 
@@ -72,13 +70,6 @@ export function ringOutward(u) {
   const t = ringTangent(u), x = t[2], z = -t[0], l = Math.hypot(x, z);   // the tangent turned a quarter turn in the x-z plane
   const p = ringPoint(u), sign = x * p[0] + z * p[2] > 0 ? 1 : -1;
   return [sign * x / l, 0, sign * z / l];
-}
-
-// how far the cut wall of the ventricle hangs under the ring behind (mm): the rim of mitral.js and the basal cords' start both use it
-const wallNoise = makeNoise3('mitral-wall');
-export function wallDepth(u) {
-  const w = (((u % 1) + 1) % 1), a = Math.abs(w > 0.5 ? w - 1 : w), t = Math.min(1, Math.max(0, (a - 0.14) / 0.22)), back = t * t * (3 - 2 * t);
-  return 1.2 + back * Math.max(0, 6.2 + 3.0 * wallNoise(u * 13, 8.8, 0.4) + 0.6 * wallNoise(u * 40, 4.4, 0.2));
 }
 
 // Measures of the built ring (the tests compare these with the table above).

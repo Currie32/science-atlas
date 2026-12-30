@@ -4,6 +4,7 @@
 // it has no parent, anchor or timeline. The valve is kit/heart/mitral.js's (our own geometry; the header of each file there says which
 // number is sourced and what is our own).
 import { mitralValve, OPEN_SHOWN, COLORS } from '../../kit/heart/mitral.js';
+import { ventricle } from '../../kit/heart/ventricle.js';
 import { VIEWS } from '../../places/layout.js';
 import { KEEP } from './keepOff.js';
 
@@ -44,19 +45,23 @@ function placeDescriptor() {
 
 export function generate() {
   const v = mitralValve({ open: OPEN_SHOWN });
+  const w = ventricle({ cords: v.built });
   const meshes = [
-    meshOf('ring', v.ring, true), meshOf('rim', v.rim),
+    meshOf('ring', v.ring, true),
     meshOf('anterior', v.anterior), meshOf('posterior', v.posterior),
     meshOf('cords', v.cords, true),
     meshOf('papillaryAL', v.papillaryAL), meshOf('papillaryPM', v.papillaryPM),
+    meshOf('wall', w.wall, true), meshOf('meshwork', w.meshwork, true), meshOf('cutFaces', w.cut, true),
   ];
   const parts = [
-    { id: 'ring', objects: ['ring', 'rim'] },
+    { id: 'ring', objects: ['ring'] },
     { id: 'anterior-leaflet', objects: ['anterior'] },
     { id: 'posterior-leaflet', objects: ['posterior'] },
     { id: 'cords', objects: ['cords'] },
     { id: 'papillary-anterolateral', objects: ['papillaryAL'] },
     { id: 'papillary-posteromedial', objects: ['papillaryPM'] },
+    { id: 'ventricle-wall', objects: ['wall', 'cutFaces'] },
+    { id: 'meshwork', objects: ['meshwork'] },
   ];
   return { place: placeDescriptor(), meshes, textures: [], arrays: [], parts, extra: { open: v.open } };
 }

@@ -5,6 +5,7 @@
 // with a solid (engine/freecam.js, nav.distance): below 0 inside it, its slope pointing out; outside, the distance to the nearest part.
 // Plain numbers, no three.js.
 export const KEEP = 25;    // mm
+export const WALL_KEEP = 9;    // mm: the wall, its meshwork and the sheets round the valve hold up much closer (step mv-2)
 const CELL = 2.5;          // mm: a voxel
 const PAD = KEEP + 10;
 
@@ -33,21 +34,31 @@ function distanceTransform(at, n) {
   return out;
 }
 
-// positions: arrays of x, y, z (one per mesh) -> distance({ x, y, z })
-export function keepOff(positions, keep = KEEP) {
+// positions: arrays of x, y, z (one per mesh) of the valve's parts, kept `keep` away, and of the wall's, kept `wallKeep` away
+// -> distance({ x, y, z })
+export function keepOff(positions, walls = [], keep = KEEP, wallKeep = WALL_KEEP) {
   const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
-  for (const P of positions) for (let i = 0; i < P.length; i += 3) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], P[i + k]); hi[k] = Math.max(hi[k], P[i + k]); }
+  for (const P of [...positions, ...walls]) for (let i = 0; i < P.length; i += 3) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], P[i + k]); hi[k] = Math.max(hi[k], P[i + k]); }
   const origin = lo.map(x => x - PAD), n = origin.map((x, k) => Math.ceil((hi[k] + PAD - x) / CELL) + 1), [nx, ny, nz] = n, total = nx * ny * nz;
-  const parts = new Uint8Array(total);
-  for (const P of positions) for (let i = 0; i < P.length; i += 3) {
-    const a = Math.round((P[i] - origin[0]) / CELL), b = Math.round((P[i + 1] - origin[1]) / CELL), c = Math.round((P[i + 2] - origin[2]) / CELL);
-    parts[a + nx * (b + ny * c)] = 1;
+  const marked = list => {
+    const at = new Uint8Array(total);
+    for (const P of list) for (let i = 0; i < P.length; i += 3) {
+      const a = Math.round((P[i] - origin[0]) / CELL), b = Math.round((P[i + 1] - origin[1]) / CELL), c = Math.round((P[i + 2] - origin[2]) / CELL);
+      at[a + nx * (b + ny * c)] = 1;
+    }
+    return distanceTransform(at, n);
+  };
+  const near = marked(positions), nearWall = walls.length ? marked(walls) : null;
+  // how much room there is beyond each one's reach, and the distance to the nearest of all
+  const room = new Float32Array(total), nearest = new Float32Array(total);
+  for (let i = 0; i < total; i++) {
+    const a = Math.sqrt(near[i]) * CELL, b = nearWall ? Math.sqrt(nearWall[i]) * CELL : 1e6;
+    room[i] = Math.min(a - keep, b - wallKeep); nearest[i] = Math.min(a, b);
   }
-  const near = distanceTransform(parts, n);
   // free: far enough from every part, and joined to the outside of the grid
-  const free = new Uint8Array(total), far = i => Math.sqrt(near[i]) * CELL >= keep, queue = new Int32Array(total);
+  const free = new Uint8Array(total), queue = new Int32Array(total);
   let tail = 0;
-  const take = i => { if (!free[i] && far(i)) { free[i] = 1; queue[tail++] = i; } };
+  const take = i => { if (!free[i] && room[i] >= 0) { free[i] = 1; queue[tail++] = i; } };
   for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) if (!i || !j || !k || i === nx - 1 || j === ny - 1 || k === nz - 1) take(i + nx * (j + ny * k));
   for (let head = 0; head < tail; head++) {
     const q = queue[head], i = q % nx, j = Math.floor(q / nx) % ny, k = Math.floor(q / (nx * ny));
@@ -57,18 +68,18 @@ export function keepOff(positions, keep = KEEP) {
   }
   const depth = distanceTransform(free, n);
   const value = new Float32Array(total);
-  for (let i = 0; i < total; i++) value[i] = free[i] ? Math.sqrt(near[i]) * CELL - keep : -Math.sqrt(depth[i]) * CELL;
+  for (let i = 0; i < total; i++) value[i] = free[i] ? room[i] : -Math.sqrt(depth[i]) * CELL;
 
   return p => {
     const c = [p.x, p.y, p.z].map((x, k) => (x - origin[k]) / CELL), t = c.map((x, k) => Math.min(n[k] - 1.001, Math.max(0, x)));
     const out = Math.hypot(c[0] - t[0], c[1] - t[1], c[2] - t[2]) * CELL;
     const [i, j, k] = t.map(Math.floor), [fx, fy, fz] = t.map(x => x - Math.floor(x));
-    let s = 0;
+    let s = 0, d = 0;
     for (let q = 0; q < 8; q++) {
-      const a = q & 1, b = (q >> 1) & 1, d = q >> 2;
-      s += (a ? fx : 1 - fx) * (b ? fy : 1 - fy) * (d ? fz : 1 - fz) * value[i + a + nx * (j + b + ny * (k + d))];
+      const a = q & 1, b = (q >> 1) & 1, e = q >> 2, w = (a ? fx : 1 - fx) * (b ? fy : 1 - fy) * (e ? fz : 1 - fz), at = i + a + nx * (j + b + ny * (k + e));
+      s += w * value[at]; d += w * nearest[at];
     }
     // (outside: the true distance, so that the near plane and the flight speed go by it; never near 0)
-    return s < 0 && !out ? s - 0.5 : s + keep + out;
+    return s < 0 && !out ? s - 0.5 : d + out;
   };
 }

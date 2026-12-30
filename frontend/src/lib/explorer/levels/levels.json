@@ -3820,11 +3820,11 @@
    }
   },
   "mitralValve": {
-   "dir": "mitralValve.13a4393f5e",
-   "hash": "13a4393f5e",
+   "dir": "mitralValve.eabf22f7e0",
+   "hash": "eabf22f7e0",
    "bytes": {
-    "manifest": 10444,
-    "data": 960706
+    "manifest": 14445,
+    "data": 1476143
    },
    "place": {
     "id": "mitralValve",

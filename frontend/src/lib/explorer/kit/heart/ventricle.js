@@ -1,0 +1,335 @@
+// The left ventricle round the mitral valve (step mv-2; plans/heart/mv-2-opened-heart.md): the solid wall and its meshwork of muscle
+// ridges (trabeculae), opened by one dissection cut, from the ring to just below the papillary muscles' feet. One signed distance field:
+// the wall between its inner and outer radius (ventricleShape.js), smoothly joined with the ridges and with the lower ends of the feet, a
+// little fat in the groove under the ring, then cut by the opening and the lower plane. It is meshed by marching cubes and simplified.
+// Pure and seeded; 1 unit = 1 mm.
+//
+// Numbers (the plan's "Numbers checked"): the meshwork is 15.6 ± 1.7 % of the wall's volume and 0.57 ± 0.11 of the solid wall's
+// thickness (10.1111/joa.13559, six fixed hearts); muscle feet are many slender ridges (Khan 2018). The ridges' widths, how they run,
+// fork and join, the fat, and all colours are our own, from photographs of opened human left ventricles (no source gives them).
+import * as THREE from 'three';
+import { MeshoptSimplifier } from 'meshoptimizer/simplifier';
+import { sdfGeometry, smin, tubeSd } from '../sdf.js';
+import { makeNoise3 } from '../noise.js';
+import { createRng } from '../../rng.js';
+import { muscleModel, muscleSd, footSd } from './mitralMuscles.js';
+import { leafletPoint } from './mitralLeaflets.js';
+import { BOTTOM, CUT, cutOut, theta, atTheta, ringAt, innerRadius, outerRadius, solidThickness, meshworkDepth, meshworkThere } from './ventricleShape.js';
+import { C, mixc, mulc, clamp } from './mitralSurface.js';
+
+await MeshoptSimplifier.ready;
+
+const noise = makeNoise3('mitral-ventricle');
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+export const CELL = 0.5;          // mm: the grid
+const BOX = { min: [-24.5, -74, -39], max: [40, 9, 39] };
+const JOIN = 1.0;                 // mm: the soft union of the ridges with the wall
+
+// ---------- the solid wall ----------
+// the wall's inner and outer radius on a table (the shape's functions are smooth, and the grid asks for them millions of times)
+const NT = 360, H0 = -8, H1 = 80, NH = (H1 - H0) * 2;
+const table = f => {
+  const out = new Float32Array((NT + 1) * (NH + 1));
+  for (let i = 0; i <= NT; i++) for (let j = 0; j <= NH; j++) out[i * (NH + 1) + j] = f(-Math.PI + i / NT * 2 * Math.PI, H0 + j / 2);
+  return (t, h) => {
+    const x = clamp((t + Math.PI) / (2 * Math.PI) * NT, 0, NT - 1e-6), y = clamp((h - H0) * 2, 0, NH - 1e-6), i = Math.floor(x), j = Math.floor(y), a = x - i, b = y - j;
+    const k = i * (NH + 1) + j;
+    return (out[k] * (1 - b) + out[k + 1] * b) * (1 - a) + (out[k + NH + 1] * (1 - b) + out[k + NH + 2] * b) * a;
+  };
+};
+const RI = table(innerRadius), RO = table(outerRadius);
+const TOP = table(t => ringAt(t).top);
+
+// how far into the wall (mm) the point is from its two faces, negative inside; with its fine unevenness
+function solidSd(x, y, z) {
+  const t = theta(x, z), h = -y, r = Math.hypot(x, z);
+  const inner = RI(t, h) + 0.45 * noise.fbm(x * 0.22, y * 0.16, z * 0.22, 3) + 0.12 * noise(x * 0.9, y * 0.7, z * 0.9);
+  const outer = RO(t, h) + 0.5 * noise.fbm(x * 0.12, y * 0.12, z * 0.12, 3);
+  const d = Math.max(inner - r, r - outer);
+  return -smin(-d, -(TOP(t, 0) - h), 2.0);   // the top, under the ring, rounded
+}
+// the fat in the groove where the atrium meets the ventricle: lumps round the top of the outer face, away from the front
+export function fatSd(x, y, z) {
+  const t = theta(x, z), h = -y, ring = ringAt(t), r = Math.hypot(x, z), deg = Math.abs(t * 180 / Math.PI);
+  const room = smooth(55, 100, deg);
+  if (room <= 0 || h > ring.top + 14 || h < ring.top - 4 || r < ring.r + 3) return 9;
+  const out = RO(t, h), dr = r - (out - 1.6), dh = h - (ring.top + 4.2);
+  const lumps = 0.9 * noise(x * 0.55, y * 0.55, z * 0.55) + 0.5 * noise(x * 1.3, y * 1.3, z * 1.3);
+  return Math.hypot(dr * 1.05, dh * 0.62) - 3.4 * room - lumps * 1.1 * room + 0.6 * (1 - room);
+}
+const wallSd = (x, y, z) => smin(solidSd(x, y, z), fatSd(x, y, z), 0.9);
+export const cutSd = (x, y, z) => Math.max(cutOut(x, y, z), -y - BOTTOM);
+
+// ---------- the ridges ----------
+// The meshwork as centre lines with radii: long ridges that run up from the tip's side, wander, fork and join; many short fine ones that
+// make the wall's face itself uneven and dark between; and bridges from one ridge to another, standing free. `keepClear(p)` gives how far
+// p is from everything the meshwork must not touch (the muscles, the cords, the leaflets).
+export function ridges(keepClear) {
+  const rng = createRng('mitral-ventricle-ridges'), list = [];
+  const R = 24.5;   // a radius to turn millimetres round the axis into angle
+  const at = (t, h, lift) => atTheta(t, RI(t, h) - lift, h);
+  // how far the ridge's centre stands in from the solid wall's face, at (t, h), for a ridge of radius rad; `free` 0 (attached) .. 1
+  const liftAt = (t, h, rad, free) => 0.25 * rad + Math.max(0, meshworkDepth(t, h) - 1.35 * rad) * free;
+  const gap = (p, rad) => keepClear(p) - rad;
+  // a ridge from its samples [t, h, free, rad]; the lift is drawn in toward the wall where something is near, and the ridge is broken
+  // where even that is not enough
+  const lay = (samples, kind) => {
+    let pts = [], r = [];
+    const flush = () => { if (pts.length > 1) list.push({ pts, r, kind }); pts = []; r = []; };
+    for (const [t, h, free, rad] of samples) {
+      let f = free, p = at(t, h, liftAt(t, h, rad, f)), k = rad;
+      for (let i = 0; i < 5 && gap(p, k) < 0.9; i++) { f *= 0.55; k *= 0.93; p = at(t, h, liftAt(t, h, k, f) - (i > 2 ? 0.5 : 0)); }
+      if (gap(p, k) < 0.3 || h < ringAt(t).top + 6) { flush(); continue; }
+      pts.push(p); r.push(k);
+    }
+    flush();
+  };
+  const near = (p, skip) => {
+    let best = 1e9, at_ = null;
+    for (let i = 0; i < list.length; i++) {
+      if (i === skip) continue;
+      const q = list[i];
+      for (let j = 0; j < q.pts.length; j += 1) {
+        const a = q.pts[j], d = (a[0] - p[0]) ** 2 + (a[1] - p[1]) ** 2 + (a[2] - p[2]) ** 2;
+        if (d < best) { best = d; at_ = [i, j]; }
+      }
+    }
+    return { d: Math.sqrt(best), at: at_ };
+  };
+  // the angles where anything can be left after the cut
+  const seen = (t, h) => cutOut(...at(t, h, 0)) < 5;
+
+  // 1. the long ridges
+  const grow = (t, h, a, r0, stop, depth) => {
+    const samples = [], seed = rng.range(0, 40);
+    let joined = false;
+    for (let i = 0; i < 60 && h > stop; i++) {
+      const rad = r0 * (0.5 + 0.5 * smooth(8, 50, h)) * (1 + 0.22 * noise(i * 0.4, seed, 1.3));
+      const free = smooth(-0.15, 0.45, noise(i * 0.27, seed, 7.7) + 0.25);
+      samples.push([t, h, free, rad]);
+      a = a * 0.72 + rng.range(-0.55, 0.55);
+      a = clamp(a, -1.15, 1.15);
+      h -= 2.0 * Math.cos(a); t += 2.0 * Math.sin(a) / R;
+      if (depth < 2 && i > 2 && h > 22 && rng.next() < 0.085) grow(t, h, a + (rng.next() < 0.5 ? -0.8 : 0.8), r0 * 0.74, Math.max(stop, h - rng.range(10, 28)), depth + 1);
+      if (i > 4 && rng.next() < 0.3) {
+        const p = at(t, h, liftAt(t, h, rad, free)), n = near(p, -1);
+        if (n.d < 2.2 && n.at) { const q = list[n.at[0]]; samples.push([t, h, free * 0.5, rad]); joined = true; lay(samples, 'long'); list.push({ pts: [p, q.pts[n.at[1]]], r: [rad * 0.85, q.r[n.at[1]] * 0.8], kind: 'join' }); break; }
+      }
+    }
+    if (!joined) lay(samples, 'long');
+  };
+  for (let k = 0; k < 24; k++) {
+    const t = -Math.PI + (k + rng.range(-0.3, 0.3)) / 24 * 2 * Math.PI, h = 75 + rng.range(-2, 3);
+    if (!seen(t, 40) && !seen(t, 68)) continue;
+    const stop = rng.next() < 0.3 ? rng.range(7, 14) : rng.range(16, 36);
+    grow(t, h, rng.range(-0.4, 0.4), rng.range(1.15, 1.85), stop, 0);
+  }
+  // 2. the fine ones: the face of the solid wall is never smooth below the ring
+  for (let n = 0; n < 900; n++) {
+    let t = rng.range(-Math.PI, Math.PI), h = rng.range(9, 76);
+    if (rng.next() > 0.35 + 0.65 * smooth(10, 46, h) * meshworkThere(t, h) || !seen(t, h)) continue;
+    let a = rng.range(-1.5, 1.5);
+    const rad = rng.range(0.5, 0.95) * (0.6 + 0.4 * smooth(10, 40, h)), samples = [], free = rng.range(0, 0.25);
+    const len = 2 + Math.floor(rng.range(0, 4));
+    for (let i = 0; i <= len; i++) {
+      samples.push([t, h, free * Math.sin(Math.PI * i / len), rad * (1 - 0.25 * Math.abs(i / len - 0.5))]);
+      a += rng.range(-0.5, 0.5); h -= 1.7 * Math.cos(a); t += 1.7 * Math.sin(a) / R;
+    }
+    lay(samples, 'fine');
+  }
+  // 3. bridges between neighbouring ridges, standing free of the wall
+  const long = list.filter(q => q.kind === 'long');
+  let made = 0;
+  for (let n = 0; n < 900 && made < 90; n++) {
+    const a = long[Math.floor(rng.next() * long.length)], i = Math.floor(rng.next() * a.pts.length);
+    const b = long[Math.floor(rng.next() * long.length)], j = Math.floor(rng.next() * b.pts.length);
+    if (a === b) continue;
+    const p = a.pts[i], q = b.pts[j], d = Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]);
+    const t = theta((p[0] + q[0]) / 2, (p[2] + q[2]) / 2), h = -(p[1] + q[1]) / 2;
+    if (d < 4 || d > 11 || h < 20 || rng.next() > meshworkThere(t, h)) continue;
+    const rad = rng.range(0.55, 1.0), D = meshworkDepth(t, h), inward = [-(p[0] + q[0]) / 2, 0, -(p[2] + q[2]) / 2], il = Math.hypot(...inward) || 1;
+    const sag = rng.range(0.3, 1.0) * D * 0.45;
+    const pts = [], r = [];
+    for (let s = 0; s <= 6; s++) {
+      const f = s / 6, w = Math.sin(Math.PI * f) * sag / il;
+      pts.push([p[0] + (q[0] - p[0]) * f + inward[0] * w, p[1] + (q[1] - p[1]) * f + rng.range(-0.3, 0.3), p[2] + (q[2] - p[2]) * f + inward[2] * w]);
+      r.push(rad * (1 + 0.55 * Math.abs(f - 0.5) ** 2 * 4));
+    }
+    // (no farther in from the solid wall than the meshwork reaches there)
+    if (pts.every((x, s) => gap(x, r[s]) > 0.9 && RI(theta(x[0], x[2]), -x[1]) - Math.hypot(x[0], x[2]) + r[s] < D + 1.2)) { list.push({ pts, r, kind: 'bridge' }); made++; }
+  }
+  return list;
+}
+
+// what the meshwork must keep clear of: the muscles above their feet, the cords and the leaflets -> distance(p)
+export function obstacles(cords) {
+  const muscles = ['al', 'pm'].map(w => muscleSd(muscleModel(w, 0.35, cords ? cords.caps[w] : [])));
+  const points = [];
+  if (cords) for (const t of cords.tubes) for (let i = 0; i < t.pts.length; i++) points.push([t.pts[i], t.r[i]]);
+  for (const open of [0, 0.35, 1]) for (let i = 0; i < 160; i++) for (let j = 1; j <= 8; j++) points.push([leafletPoint(i / 160, j / 8, open), 1.0]);
+  return p => {
+    let d = 1e9;
+    // (the muscles' feet are meant to be joined; above them the ridges keep off)
+    if (p[1] > -55) for (const m of muscles) d = Math.min(d, m(p[0], p[1], p[2]) + Math.max(0, -48 - p[1]) * 0.9);
+    for (const [q, r] of points) {
+      const x = p[0] - q[0], y = p[1] - q[1], z = p[2] - q[2];
+      if (Math.abs(x) < 6 && Math.abs(y) < 6 && Math.abs(z) < 6) d = Math.min(d, Math.sqrt(x * x + y * y + z * z) - r);
+    }
+    return d;
+  };
+}
+
+// ---------- the field on the grid ----------
+export function ventricleField({ cords = null, cell = CELL } = {}) {
+  const [x0, y0, z0] = BOX.min;
+  const n = BOX.max.map((v, k) => Math.ceil((v - BOX.min[k]) / cell) + 1), [nx, ny, nz] = n, total = nx * ny * nz;
+  const list = ridges(obstacles(cords));
+  const trab = new Float32Array(total).fill(9), one = new Float32Array(total).fill(9), touched = new Int32Array(1 << 19);
+  // one ridge: the distance to its tube (the least over its pieces), then joined softly to the others
+  const add = (pts, r, k) => {
+    let count = 0;
+    for (let s = 0; s + 1 < pts.length; s++) {
+      const a = pts[s], b = pts[s + 1], pad = Math.max(r[s], r[s + 1]) + 1.3;
+      const lo = [0, 1, 2].map(q => Math.max(0, Math.floor((Math.min(a[q], b[q]) - pad - BOX.min[q]) / cell)));
+      const hi = [0, 1, 2].map(q => Math.min(n[q] - 1, Math.ceil((Math.max(a[q], b[q]) + pad - BOX.min[q]) / cell)));
+      const P = [...a, ...b], R = [r[s], r[s + 1]];
+      for (let K = lo[2]; K <= hi[2]; K++) for (let J = lo[1]; J <= hi[1]; J++) for (let I = lo[0]; I <= hi[0]; I++) {
+        const i = I + nx * (J + ny * K), d = tubeSd(x0 + I * cell, y0 + J * cell, z0 + K * cell, P, R);
+        if (d < one[i]) { if (one[i] === 9) touched[count++] = i; one[i] = d; }
+      }
+    }
+    for (let q = 0; q < count; q++) { const i = touched[q]; trab[i] = trab[i] === 9 ? one[i] : smin(trab[i], one[i], k); one[i] = 9; }
+  };
+  for (const q of list) add(q.pts, q.r, 0.8);
+  // the feet's lower ends, a little inside the muscle's own surface, so that they go into the wall with a soft join
+  for (const which of ['al', 'pm']) for (const f of muscleModel(which).feet) {
+    const i = f.pts.findIndex(p => p[1] < -55);
+    if (i >= 0) add(f.pts.slice(i), f.r.slice(i).map(r => r - 0.2), 0.8);
+  }
+  const uncut = new Float32Array(total), cut = new Float32Array(total);
+  for (let K = 0; K < nz; K++) for (let J = 0; J < ny; J++) for (let I = 0; I < nx; I++) {
+    const i = I + nx * (J + ny * K), x = x0 + I * cell, y = y0 + J * cell, z = z0 + K * cell;
+    const c = cutSd(x, y, z), r = Math.hypot(x, z);
+    // (far from the wall there is nothing to work out)
+    let u = 9;
+    if (c < 1.5 && r > 10 && r < 42 && y < 8) {
+      u = wallSd(x, y, z);
+      if (trab[i] < 9) u = smin(u, trab[i] + 0.22 * noise(x * 0.8, y * 0.55, z * 0.8) + 0.1 * noise(x * 2.0, y * 1.6, z * 2.0), JOIN);
+    }
+    uncut[i] = u;
+    cut[i] = -smin(-u, -c, 0.35);
+  }
+  const look = F => (x, y, z) => {
+    const fx = clamp((x - x0) / cell, 0, nx - 1.001), fy = clamp((y - y0) / cell, 0, ny - 1.001), fz = clamp((z - z0) / cell, 0, nz - 1.001);
+    const I = Math.floor(fx), J = Math.floor(fy), K = Math.floor(fz), a = fx - I, b = fy - J, c = fz - K, i = I + nx * (J + ny * K), Y = nx, Z = nx * ny;
+    const l = (p, q, t) => p + (q - p) * t;
+    return l(l(l(F[i], F[i + 1], a), l(F[i + Y], F[i + Y + 1], a), b), l(l(F[i + Z], F[i + Z + 1], a), l(F[i + Z + Y], F[i + Z + Y + 1], a), b), c);
+  };
+  const grid = F => (x, y, z) => F[Math.round((x - x0) / cell) + nx * (Math.round((y - y0) / cell) + ny * Math.round((z - z0) / cell))];
+  return { list, n, cell, box: BOX, field: look(cut), uncut: look(uncut), onGrid: grid(cut) };
+}
+
+// ---------- paint ----------
+// how shut in the point is (0 deep in a crevice .. 1 open), from the field along the normal
+function openness(sd, p, n) {
+  let occ = 0;
+  for (const [h, w] of [[0.8, 0.24], [1.7, 0.25], [3.2, 0.27], [6, 0.24]]) occ += w * clamp((h - sd(p[0] + n[0] * h, p[1] + n[1] * h, p[2] + n[2] * h)) / h);
+  return clamp(1 - occ * 1.25);
+}
+function faceColour(sd, p, n) {
+  const [x, y, z] = p, r = Math.hypot(x, z), t = theta(x, z), h = -y;
+  const open = openness(sd, p, n);
+  const inner = RI(t, h), outer = RO(t, h);
+  if (r > inner + 0.55 * (outer - inner)) {
+    // the outer face: the thin outer skin over muscle, paler, with fat in the groove
+    let c = mixc(C.epicardium, C.wallMuscle, clamp(0.25 + 1.6 * noise.fbm(x * 0.14, y * 0.14, z * 0.14, 3)));
+    c = mulc(c, 1 + 0.12 * noise(x * 0.5, y * 0.28, z * 0.5) + 0.07 * noise(x * 1.6, y * 1.6, z * 1.6));
+    const fat = clamp((1.2 - fatSd(x, y, z)) / 1.0) + 0.5 * smooth(0.25, 0.6, noise.fbm(x * 0.2, y * 0.2, z * 0.2, 3)) * (1 - smooth(8, 24, h));
+    if (fat > 0) c = mixc(c, mixc(C.fatShade, C.fat, clamp(0.55 + 1.2 * noise(x * 1.1, y * 1.1, z * 1.1))), fat);
+    return mulc(c, 0.55 + 0.45 * open);
+  }
+  // the inner face: a thin, moist lining over red-brown muscle; paler on the ridges' crests and on the smooth way out to the aorta
+  const stands = smooth(0.2, 2.2, inner - r);
+  let c = mixc(C.endoDeep, C.endo, 0.35 + 0.65 * stands);
+  c = mixc(c, C.endoPale, clamp(0.55 * stands * smooth(-0.05, 0.45, noise.fbm(x * 0.2, y * 0.12, z * 0.2, 3)) + (1 - meshworkThere(t, h)) * 0.65 + 0.7 * (1 - smooth(7, 16, h))));
+  c = mulc(c, 1 + 0.09 * noise(x * 0.75, y * 0.3, z * 0.75) + 0.07 * noise.fbm(x * 0.3, y * 0.3, z * 0.3, 3) + 0.04 * noise(x * 2.2, y * 1.1, z * 2.2));
+  c = mixc(C.wallShadow, c, smooth(0.0, 0.85, open));
+  return mulc(c, 0.62 + 0.38 * open);
+}
+// the cut face: muscle, the thin pale lining along the inside, fat outside near the ring (the fibres are drawn in the page's shader)
+function cutColour(uncut, p) {
+  const [x, y, z] = p, r = Math.hypot(x, z), t = theta(x, z), h = -y;
+  const u = uncut(x, y, z), inner = RI(t, h), outer = RO(t, h), depth = (r - inner) / Math.max(3, outer - inner);
+  let c = mixc(C.cutMuscle, C.cutDeep, clamp(0.45 + 1.5 * noise.fbm(x * 0.22, y * 0.22, z * 0.22, 3)));
+  c = mulc(c, 1 + 0.1 * noise(x * 0.55, y * 0.55, z * 0.55) - 0.1 * clamp(1 - Math.abs(depth - 0.5) * 2.5));
+  const lining = clamp((0.75 + u + 0.18 * noise(x * 0.9, y * 0.9, z * 0.9)) / 0.4);
+  if (lining > 0) c = mixc(c, depth > 0.75 ? C.epicardium : C.cutLining, lining * 0.9);
+  if (fatSd(x, y, z) < 0.35) c = mixc(C.fatShade, C.fat, clamp(0.6 + 1.5 * noise(x * 1.3, y * 1.3, z * 1.3)));
+  return c;
+}
+
+// ---------- the meshes ----------
+const onCut = (x, y, z) => Math.abs(cutSd(x, y, z)) < 0.14;
+function simplify(P, COL, N, tris, error, target) {
+  const map = new Int32Array(P.length / 3).fill(-1), pos = [], att = [], idx = [];
+  for (const i of tris) {
+    if (map[i] < 0) { map[i] = pos.length / 3; pos.push(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); att.push(N[i * 3], N[i * 3 + 1], N[i * 3 + 2], COL[i * 3], COL[i * 3 + 1], COL[i * 3 + 2]); }
+    idx.push(map[i]);
+  }
+  const positions = Float32Array.from(pos), attrs = Float32Array.from(att);
+  let out;
+  for (let e = error; ; e *= 1.25) {
+    [out] = MeshoptSimplifier.simplifyWithAttributes(Uint32Array.from(idx), positions, 3, attrs, 6, [0.25, 0.25, 0.25, 0.7, 0.7, 0.7], null, 0, e, ['LockBorder', 'ErrorAbsolute']);
+    if (out.length / 3 <= target || e > 1) break;
+  }
+  return { positions, attrs, index: out };
+}
+function geometryOf({ positions, attrs, index }, flat) {
+  const map = new Int32Array(positions.length / 3).fill(-1), P = [], N = [], COL = [], IDX = [];
+  for (const i of index) {
+    if (map[i] < 0) {
+      map[i] = P.length / 3;
+      // (rounded to 1/256 mm and 1/255 of a colour, far under what shows: the package then packs much smaller)
+      for (let k = 0; k < 3; k++) P.push(Math.round(positions[i * 3 + k] * 256) / 256);
+      const n = flat ? flat(positions.subarray(i * 3, i * 3 + 3)) : attrs.subarray(i * 6, i * 6 + 3);
+      for (let k = 0; k < 3; k++) N.push(n[k]);
+      for (let k = 0; k < 3; k++) COL.push(Math.round(clamp(attrs[i * 6 + 3 + k]) * 255) / 255);
+    }
+    IDX.push(map[i]);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(COL, 3));
+  g.setIndex(IDX);
+  return g;
+}
+const cutNormal = p => (Math.abs(cutOut(p[0], p[1], p[2])) < Math.abs(-p[1] - BOTTOM) ? CUT.n : [0, -1, 0]);
+
+// The wall, the meshwork and the cut faces, each a mesh. -> { wall, meshwork, cut, field, uncut, list }
+export function ventricle({ cords = null, cell = CELL, budget = { wall: 34000, meshwork: 62000, cut: 9000 } } = {}) {
+  const F = ventricleField({ cords, cell });
+  const raw = sdfGeometry(F.onGrid, F.box.min, F.box.min.map((v, k) => v + (F.n[k] - 1) * cell), cell);
+  const P = raw.attributes.position.array, N = raw.attributes.normal.array, I = raw.index.array;
+  const count = P.length / 3, cutting = new Uint8Array(count);
+  for (let i = 0; i < count; i++) cutting[i] = onCut(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]) ? 1 : 0;
+  const groups = { wall: [], meshwork: [], cut: [] };
+  for (let t = 0; t < I.length; t += 3) {
+    const a = I[t], b = I[t + 1], c = I[t + 2];
+    if (cutting[a] && cutting[b] && cutting[c]) { groups.cut.push(a, b, c); continue; }
+    const m = [0, 1, 2].map(k => (P[a * 3 + k] + P[b * 3 + k] + P[c * 3 + k]) / 3);
+    const inside = RI(theta(m[0], m[2]), -m[1]) - Math.hypot(m[0], m[2]);
+    groups[inside > 0.55 ? 'meshwork' : 'wall'].push(a, b, c);
+  }
+  const col = new Float32Array(count * 3), done = new Uint8Array(count);
+  const paint = (tris, f) => { for (const i of tris) if (done[i] !== 1) { done[i] = 1; col.set(f(i), i * 3); } };
+  const at = (A, i) => [A[i * 3], A[i * 3 + 1], A[i * 3 + 2]];
+  paint(groups.wall, i => faceColour(F.field, at(P, i), at(N, i)));
+  paint(groups.meshwork, i => faceColour(F.field, at(P, i), at(N, i)));
+  const wall = simplify(P, col, N, groups.wall, 0.07, budget.wall), meshwork = simplify(P, col, N, groups.meshwork, 0.06, budget.meshwork);
+  done.fill(0);
+  paint(groups.cut, i => cutColour(F.uncut, at(P, i)));
+  const cut = simplify(P, col, N, groups.cut, 0.04, budget.cut);
+  return { wall: geometryOf(wall), meshwork: geometryOf(meshwork), cut: geometryOf(cut, cutNormal), F };
+}
+export { footSd };

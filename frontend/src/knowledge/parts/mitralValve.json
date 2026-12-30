@@ -5,7 +5,7 @@
   {
    "id": "ring",
    "name": "Ring of the valve",
-   "text": "The ring (annulus) where the two leaflets hang. It is not flat: it is a saddle shape, high at the front and at the back and low at the two sides where the leaflets meet. In living men (ultrasound of 378 healthy men) it is about 34 mm from front to back and 38 mm from side to side, about 122 mm round, and about 9 mm from its lowest to its highest point. The flat side faces the aorta. Drawn 32 by 38 mm, about 119 mm round. The thin rim of cut tissue round it (atrium, and behind it some of the ventricle's wall) stands in for the heart, which is not drawn yet. The valve is shown still and without the heart round it.",
+   "text": "The ring (annulus) where the two leaflets hang. It is not flat: it is a saddle shape, high at the front and at the back and low at the two sides where the leaflets meet. In living men (ultrasound of 378 healthy men) it is about 34 mm from front to back and 38 mm from side to side, about 122 mm round, and about 9 mm from its lowest to its highest point. The flat side faces the aorta. Drawn 32 by 38 mm, about 119 mm round. The valve is shown still.",
    "sources": [
     "henry-2022"
    ],
@@ -66,9 +66,10 @@
   {
    "id": "papillary-anterolateral",
    "name": "Anterolateral papillary muscle",
-   "text": "One of the two blunt muscles that grow from the wall of the left ventricle and hold the cords; it lies under the front and side place where the leaflets meet. It is about 31 mm long (31 fixed hearts), with about two blunt heads whose tips are some 22 mm below the ring, pale where the cords grow out of them. It tightens as the ventricle squeezes, which the still picture does not show. It ends here in a rough patch of wall: the wall itself is not drawn yet.",
+   "text": "One of the two blunt muscles that grow from the wall of the left ventricle and hold the cords; it lies under the front and side place where the leaflets meet. It is about 31 mm long (31 fixed hearts), with about two blunt heads whose tips are some 22 mm below the ring, pale where the cords grow out of them. At the bottom it does not sit on the wall as one trunk: it splits into slender ridges, over 1 cm long, that run down into the meshwork of the wall (seen so in 249 of 255 people). It tightens as the ventricle squeezes, which the still picture does not show.",
    "sources": [
-    "barry-2023"
+    "barry-2023",
+    "khan-2018"
    ],
    "xrefs": [
     [
@@ -81,14 +82,46 @@
   {
    "id": "papillary-posteromedial",
    "name": "Posteromedial papillary muscle",
-   "text": "The other papillary muscle, under the back and middle place where the leaflets meet. It is about 30 mm long (31 fixed hearts), with its head tips some 21 mm below the ring. It ends here in a rough patch of wall: the wall itself is not drawn yet.",
+   "text": "The other papillary muscle, under the back and middle place where the leaflets meet. It is about 30 mm long (31 fixed hearts), with its head tips some 21 mm below the ring. Like the other one it ends in slender ridges that run into the wall's meshwork.",
    "sources": [
-    "barry-2023"
+    "barry-2023",
+    "khan-2018"
    ],
    "xrefs": [
     [
      "UBERON:0004524",
      "papillary muscle of left ventricle"
+    ]
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "ventricle-wall",
+   "name": "Wall of the left ventricle",
+   "text": "The solid muscle wall of the left ventricle, the chamber that pumps blood to the body, here opened by one straight cut on the side toward you (as in a dissection) so that the valve can be seen. In living men it is about 8 to 9 mm thick near the ring, about 7 mm half way down and 6 to 7 mm near the tip, and the chamber is about 53 mm across. On the cut face the muscle's fibres run one way under the thin lining, round the heart in the middle and the other way outside; the yellow near the ring is fat in the groove under the atrium, where the vessels of the heart run (they are not drawn). The lower edge is a second cut, a little below the muscles' feet: the tip of the heart is not drawn.",
+   "sources": [
+    "kawel-boehm-2020",
+    "riekerk-2022"
+   ],
+   "xrefs": [
+    [
+     "UBERON:0002084",
+     "heart left ventricle"
+    ]
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "meshwork",
+   "name": "Meshwork of muscle ridges (trabeculae)",
+   "text": "The inside of the ventricle is not smooth: ridges of muscle (trabeculae) run mostly from the tip toward the ring, fork and join, and stand free of the wall in places, with dark gaps behind them. They are dense and deep low down and between the muscles' feet, and fade out toward the ring; the upper part of the wall between the two ventricles (the septum) and the way out to the aorta are smooth. In six normal hearts they made up about 16 % of the wall's volume, and the layer was on average about 0.57 times as thick as the solid wall. How the single ridges run and how wide they are (from a fraction of a millimetre to a few millimetres) is our estimate from pictures.",
+   "sources": [
+    "riekerk-2022"
+   ],
+   "xrefs": [
+    [
+     "UBERON:0006571",
+     "trabecula carnea of left ventricle"
     ]
    ],
    "status": "draft"
