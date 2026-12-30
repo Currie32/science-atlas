@@ -125,6 +125,33 @@
     ]
    ],
    "status": "draft"
+  },
+  {
+   "id": "atrium-floor",
+   "name": "Floor of the left atrium",
+   "text": "A collar of the floor of the left atrium, the chamber the blood comes from, cut off about 12 mm above the ring. Its wall is thin and its lining pale and smooth, and it runs into the leaflets at the ring without a step. The atrium is much larger than this: in living men about 30 mm from front to back, 43 mm across and 58 mm long at its fullest. The height and thickness of the collar drawn here are our estimate.",
+   "sources": [
+    "kawel-boehm-2020"
+   ],
+   "xrefs": [
+    [
+     "UBERON:0002079",
+     "left cardiac atrium"
+    ]
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "curtain",
+   "name": "Curtain to the aortic valve",
+   "text": "The front leaflet does not hang from muscle: its base runs on as a sheet of pale fibrous tissue, between two tough fibrous corners about 25 mm apart, up to the ring of the aortic valve, where blood leaves the ventricle for the body. So blood going out passes right in front of this leaflet. The aortic ring is about 23 mm across and lies at about 120 degrees to the mitral ring. Only the near part of it is drawn, with a little of the wall of the aorta, cut; the three cusps of the aortic valve are left out. The length of the curtain (about 7 mm) is our estimate.",
+   "sources": [
+    "barry-2023",
+    "kawel-boehm-2020",
+    "bai-2014"
+   ],
+   "xrefs": [],
+   "status": "draft"
   }
  ]
 }

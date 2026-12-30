@@ -35,10 +35,10 @@ function cone(p, a, b, ra, rb) {
 }
 
 // The foot (step mv-2): not one trunk on the wall but many slender ridges, over 1 cm long, that leave the lower end of the muscle and run
-// down and out into the wall's meshwork (Khan 2018, 249 of 255 people). Their number, places, thicknesses and curves are our own. The trunk
-// is cut off below FOOT (mm); the ridges carry on from inside it, and their last part is also in the wall's own field (ventricle.js), so
-// that they go into it with a soft join.
-export const FOOT = -49.5;
+// down and out into the wall's meshwork (Khan 2018, 249 of 255 people). Their number, places, thicknesses and curves are our own. Below
+// FOOT (mm) the trunk narrows until nothing of it is left; the ridges begin inside it and carry on, and their last part is also in the
+// wall's own field (ventricle.js), so that they go into it with a soft join.
+export const FOOT = -43;
 const FEET = 7;
 function footRidges(which, base) {
   const rng = createRng('mitral-foot-' + which), t0 = theta(base[0], base[2]), out = [];
@@ -51,28 +51,29 @@ function footRidges(which, base) {
     }
     return q;
   };
-  const ax = [base[0] - 0.4, -46, base[2] - (base[2] > 0 ? 1.2 : -1.2)];   // on the trunk, above the cut
+  const ax = [base[0] - 0.4, -43.5, base[2] - (base[2] > 0 ? 2.4 : -2.4)];   // on the trunk, where it begins to narrow
   const make = (start, mid, end, r0, r1, r2) => {
     const pts = curve([start, mid, end], 20);
     const r = pts.map((p, i) => {
       const f = i / (pts.length - 1), base_ = f < 0.5 ? r0 + (r1 - r0) * f * 2 : r1 + (r2 - r1) * (f * 2 - 1);
-      return base_ * (1 + 0.16 * noise(i * 0.35, start[0] + start[2], 6.1) + (i === pts.length - 1 ? 0.15 : 0));
+      // (spreading again where it goes into the wall)
+      return base_ * (1 + 0.18 * noise(i * 0.35, start[0] + start[2], 6.1) + 0.55 * Math.max(0, (f - 0.75) * 4) ** 2);
     });
     return { pts, r };
   };
   for (let i = 0; i < FEET; i++) {
     const a = (i + rng.range(-0.25, 0.25)) / (FEET - 1) - 0.5;          // across: -0.5 .. 0.5
-    const t = t0 + a * 0.95, h = 60 + rng.range(-2, 5) - 2.5 * Math.abs(a);
+    const side0 = Math.sign(t0), t = t0 + side0 * 0.16 + a * 0.85, h = 63 + rng.range(-2, 3) - 3 * Math.abs(a);
     const end = wallPoint(t, h, 1.4);
-    const start = [ax[0] + a * 4 * Math.sin(t0) + rng.range(-1, 1), ax[1] + rng.range(-1.2, 1.2), ax[2] + a * 4 * Math.cos(t0) + rng.range(-1, 1)];
-    const hm = (-start[1] + h) * 0.5 + rng.range(-1, 2), tm = t0 + a * 0.6 + rng.range(-0.07, 0.07);
-    const mid = wallPoint(tm, hm, -rng.range(1.2, 4.6));
-    const path = make(start, mid, end, rng.range(1.9, 2.5), rng.range(1.15, 1.75), rng.range(0.85, 1.2));
+    const start = [ax[0] + a * 6 * Math.sin(t0) + rng.range(-1, 1), ax[1] + rng.range(-2.5, 1.2), ax[2] + a * 6 * Math.cos(t0) + rng.range(-1, 1)];
+    const hm = (-start[1] + h) * 0.5 + rng.range(-1, 2), tm = t0 + side0 * 0.08 + a * 0.55 + rng.range(-0.07, 0.07);
+    const mid = wallPoint(tm, hm, -rng.range(3.2, 6.4));
+    const path = make(start, mid, end, rng.range(2.3, 3.0), rng.range(1.2, 1.8), rng.range(0.85, 1.25));
     out.push(path);
     // every other one forks, its branch running into the wall a little higher or lower
     if (i % 2 === 0) {
       const from = path.pts[9], side = rng.next() < 0.5 ? -1 : 1;
-      const e2 = wallPoint(t + side * rng.range(0.14, 0.24), h - rng.range(-2, 5), 1.2);
+      const e2 = wallPoint(t + (i ? side : side0) * rng.range(0.12, 0.2), h - rng.range(-2, 5), 1.2);
       const m2 = [0, 1, 2].map(k => from[k] + (e2[k] - from[k]) * 0.5 + rng.range(-0.8, 0.8));
       out.push(make(from, m2, e2, path.r[9] * 0.75, path.r[9] * 0.6, 0.75));
     }
@@ -142,10 +143,11 @@ export function muscleSd(m) {
     const p = [x, y, z];
     let d = 1e9;
     for (const [a, b, ra, rb, k] of m.pieces) d = k ? smin(d, cone(p, a, b, ra, rb), k) : Math.min(d, cone(p, a, b, ra, rb));
-    // the trunk ends in a ragged, rounded stump, and the foot's ridges leave it (smin and its mirror: a soft cut)
-    d = -smin(-d, -(FOOT + 1.4 * noise(x * 0.3, 2.2, z * 0.3) - y), 2.4);
-    d = smin(d, footSd(m.feet, x, y, z), 1.6);
-    const rough = Math.max(0, 1 - Math.max(0, y - m.base[1] - 8) / 8);   // the foot is rougher than the muscle
+    // the trunk narrows away under FOOT, unevenly round it, and the foot's ridges carry on from inside it
+    const below = FOOT + 2.2 * noise(x * 0.32, 2.2, z * 0.32) - y;
+    if (below > 0) d += 0.55 * below + 0.04 * below * below;
+    d = smin(d, footSd(m.feet, x, y, z), 2.0);
+    const rough = Math.max(0, 1 - Math.max(0, y - m.base[1] - 6) / 8);   // the foot is rougher than the muscle
     if (!m.caps.length) return d + bumps(x, y, z, rough);
     // smooth at the tendon caps (the coarse muscle mesh then follows them closely, and the cords' trees meet them there)
     const cap = capSd(m, p), damp = 0.15 + 0.85 * Math.min(1, Math.max(0, (cap - 0.2) / 1.8));
@@ -153,12 +155,16 @@ export function muscleSd(m) {
   };
 }
 
+// Below SEAM (mm) the muscle and its foot are meshed with the wall (ventricle.js), as one surface with the meshwork they run into; the
+// muscle's own mesh ends there, its flat bottom inside that surface.
+export const SEAM = -44;
+
 export function muscleGeometry(which, open = 0, cell = 0.6, caps = []) {
-  const m = muscleModel(which, open, caps), sd = muscleSd(m);
+  const m = muscleModel(which, open, caps), whole = muscleSd(m), sd = (x, y, z) => Math.max(whole(x, y, z), SEAM - y);
   const pts = [m.base, m.fork, ...m.heads];
   const lo = [0, 1, 2].map(k => Math.min(...pts.map(p => p[k]))), hi = [0, 1, 2].map(k => Math.max(...pts.map(p => p[k])));
   const geo = sdfGeometry(sd, [lo[0] - 19, lo[1] - 16, lo[2] - 19], [hi[0] + 19, hi[1] + 7, hi[2] + 19], cell);
-  return { geometry: geo, model: m, sd };
+  return { geometry: geo, model: m, sd: whole };
 }
 
 // the muscle's measures: its length from the base to the highest head's top, and that top

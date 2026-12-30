@@ -9,7 +9,7 @@
 // how the meshwork's depth changes with height, and where the cut goes are our own.
 import { ringPoint } from './mitralRing.js';
 
-export const CHAMBER = { radius: 26.5, full: 38, apex: 104 };   // mm: compact inner radius, down to where it is that wide, the tip
+export const CHAMBER = { radius: 26.5, full: 30, apex: 100 };   // mm: compact inner radius, down to where it is that wide, the tip
 export const BOTTOM = 72;   // mm below the ring: the lower cut, just under the muscles' feet
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -43,7 +43,7 @@ function ringTable(t) {
   return [RING_TABLE.r[a] + (RING_TABLE.r[b] - RING_TABLE.r[a]) * f, RING_TABLE.y[a] + (RING_TABLE.y[b] - RING_TABLE.y[a]) * f];
 }
 // the depth where the wall's muscle ends under the ring, and the ring's radius there
-export const ringAt = t => { const [r, y] = ringTable(t); return { r, y, top: -y + 0.8 }; };
+export const ringAt = t => { const [r, y] = ringTable(t); return { r, y, top: -y - 0.6 }; };
 
 // the chamber's radius at depth h (below the shelf under the ring)
 export function chamberRadius(h) {
@@ -88,8 +88,8 @@ export function solidThickness(t, h) {
 export function outerRadius(t, h) {
   const { r, top } = ringAt(t);
   const full = innerRadius(t, Math.max(h, top + 11)) + solidThickness(t, h);
-  const k = step(top, top + 9, h);
-  return r + 7 + (full - r - 7) * k;
+  const k = step(top, top + 10, h);
+  return r + 5.5 + (full - r - 5.5) * k;
 }
 
 // the meshwork's depth against the solid wall, by depth below the ring: little near the ring, deep low down

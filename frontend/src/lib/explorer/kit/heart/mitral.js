@@ -10,6 +10,7 @@ import { makeNoise3 } from '../noise.js';
 import { ringPoint, ringOutward, RING_LENGTH } from './mitralRing.js';
 import { LEAFLET, leafletPoint, leafletNormal, leafletThickness, wrapU, smooth } from './mitralLeaflets.js';
 import { muscleGeometry, muscleRidge, muscleSd, capSd } from './mitralMuscles.js';
+import { theta, innerRadius } from './ventricleShape.js';
 import { buildCords } from './mitralCords.js';
 import { treeMesh, gridField } from './mitralCordMesh.js';
 import { buildRelief } from './mitralRelief.js';
@@ -197,9 +198,10 @@ export function muscleColour(model, x, y, z) {
   c = mixc(c, C.cord, clamp((0.55 + 0.5 * strands - reach) / 0.9) * 0.75);   // as pale as the cord right where it leaves
   // the fibres of the muscle, running along it, broken into short bundles
   c = mulc(c, 1 + 0.06 * noise(x * 0.9, y * 0.3, z * 0.9) + 0.05 * noise(x * 2.1, y * 0.85, z * 2.1) + 0.07 * noise.fbm(x * 0.35, y * 0.35, z * 0.35, 3));
-  // the foot takes on the colour of the wall it runs into: the thin lining paler over it, down its ridges
-  const foot = clamp((-46 - y) / 12);
-  if (foot > 0) c = mixc(c, mulc(mixc(C.endo, C.endoPale, clamp(0.35 + 1.4 * noise.fbm(x * 0.2, y * 0.12, z * 0.2, 3))), 1 + 0.1 * noise(x * 0.75, y * 0.3, z * 0.75)), 0.8 * foot);
+  // the foot takes on the colour of the wall it runs into: the thin lining paler over it, down its ridges and more as they near the wall
+  const t = theta(x, z), near = clamp(1 - (innerRadius(t, -y) - Math.hypot(x, z)) / 3.5);
+  const foot = y < -44 ? Math.max(clamp((-44 - y) / 14), 1.7 * near * clamp((-44 - y) / 4)) : 0;
+  if (foot > 0) c = mixc(c, mulc(mixc(C.endo, C.endoPale, clamp(0.2 + 1.4 * noise.fbm(x * 0.2, y * 0.12, z * 0.2, 3))), 1 + 0.1 * noise(x * 0.75, y * 0.3, z * 0.75)), Math.min(1, 0.55 * foot));
   return c;
 }
 export function paintedMuscle(which, open, cell, caps) {

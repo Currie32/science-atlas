@@ -5,6 +5,7 @@
 // number is sourced and what is our own).
 import { mitralValve, OPEN_SHOWN, COLORS } from '../../kit/heart/mitral.js';
 import { ventricle } from '../../kit/heart/ventricle.js';
+import { atriumSheet, aorticRoot } from '../../kit/heart/atrium.js';
 import { VIEWS } from '../../places/layout.js';
 import { KEEP } from './keepOff.js';
 
@@ -24,8 +25,8 @@ function placeDescriptor() {
   return {
     id: 'mitralValve', name: 'The mitral valve',
     detached: true,
-    text: 'The mitral valve, between the left atrium and the left ventricle of the heart, at true size: the ring, the two leaflets, the tendinous cords and the two papillary muscles. It is shown still, about a third open, and without the rest of the heart round it. The camera stops a short way off: a closer look, at the cords and at where they run into the leaflets, will come later.',
-    what: 'two pale, thin flaps (the leaflets) hanging from a saddle-shaped ring: a tall rounded one in front and a shorter one behind, cut into three scallops. From their edges many cream-white cords run down to two blunt red-brown muscles (the papillary muscles). Round the ring is a narrow rim of cut tissue of the atrium, and behind it a little of the ventricle\'s wall. The rest of the heart is not drawn.',
+    text: 'The mitral valve, between the left atrium and the left ventricle of the heart, at true size, in the opened left side of a heart: the ring, the two leaflets, the tendinous cords, the two papillary muscles, the wall of the ventricle with its meshwork of muscle ridges, the floor of the atrium and the sheet that runs up to the aortic valve. It is shown still, about a third open. The camera stops a short way off: a closer look, at the cords and at where they run into the leaflets, will come later.',
+    what: 'two pale, thin flaps (the leaflets) hanging from a saddle-shaped ring: a tall rounded one in front and a shorter one behind, cut into three scallops. From their edges many cream-white cords run down to two blunt red-brown muscles (the papillary muscles), which split at the bottom into slender ridges in a meshwork of muscle. Round them is the thick red-brown wall of the left ventricle, cut open on the side toward you; above the ring the thin pale floor of the left atrium, and at the front a pale sheet running up to the aortic valve. The rest of the heart is not drawn.',
     legend: {
       title: 'Colours',
       items: [
@@ -33,35 +34,41 @@ function placeDescriptor() {
         [hex(COLORS.cord), 'tendinous cords (chordae tendineae)'],
         [hex(COLORS.muscle), 'papillary muscles'],
         [hex(COLORS.fibrous), 'ring of the valve'],
+        [hex(COLORS.endo), 'wall of the ventricle and its muscle ridges'],
+        [hex(COLORS.atrium), 'lining of the left atrium'],
+        [hex(COLORS.fat), 'fat in the groove under the atrium'],
       ],
     },
     span: VIEWS.mitralValve.span,
     camera: { ...VIEWS.mitralValve.camera, minDist: KEEP, maxDist: 260 },
-    // the built extent is x -21 to 23, y -66 to 6, z -29 to 29 mm
+    // the built extent is x -36 to 40, y -72 to 20, z -39 to 39 mm
     nav: { bounds: { center: [0, -24, 0], radius: 260 } },
-    fitWidth: 70,
+    fitWidth: 82,
   };
 }
 
 export function generate() {
   const v = mitralValve({ open: OPEN_SHOWN });
-  const w = ventricle({ cords: v.built });
+  const w = ventricle({ cords: v.built }), up = atriumSheet();
   const meshes = [
     meshOf('ring', v.ring, true),
     meshOf('anterior', v.anterior), meshOf('posterior', v.posterior),
     meshOf('cords', v.cords, true),
     meshOf('papillaryAL', v.papillaryAL), meshOf('papillaryPM', v.papillaryPM),
-    meshOf('wall', w.wall, true), meshOf('meshwork', w.meshwork, true), meshOf('cutFaces', w.cut, true),
+    meshOf('wall', w.wall), meshOf('meshwork', w.meshwork), meshOf('footAL', w.footAL), meshOf('footPM', w.footPM), meshOf('cutFaces', w.cut),
+    meshOf('atrium', up.atrium), meshOf('curtain', up.curtain), meshOf('aorta', aorticRoot()),
   ];
   const parts = [
     { id: 'ring', objects: ['ring'] },
     { id: 'anterior-leaflet', objects: ['anterior'] },
     { id: 'posterior-leaflet', objects: ['posterior'] },
     { id: 'cords', objects: ['cords'] },
-    { id: 'papillary-anterolateral', objects: ['papillaryAL'] },
-    { id: 'papillary-posteromedial', objects: ['papillaryPM'] },
+    { id: 'papillary-anterolateral', objects: ['papillaryAL', 'footAL'] },
+    { id: 'papillary-posteromedial', objects: ['papillaryPM', 'footPM'] },
     { id: 'ventricle-wall', objects: ['wall', 'cutFaces'] },
     { id: 'meshwork', objects: ['meshwork'] },
+    { id: 'atrium-floor', objects: ['atrium'] },
+    { id: 'curtain', objects: ['curtain', 'aorta'] },
   ];
   return { place: placeDescriptor(), meshes, textures: [], arrays: [], parts, extra: { open: v.open } };
 }
