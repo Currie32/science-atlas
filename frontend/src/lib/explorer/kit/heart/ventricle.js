@@ -7,18 +7,15 @@
 // Numbers (the plan's "Numbers checked"): the meshwork is 15.6 ± 1.7 % of the wall's volume and 0.57 ± 0.11 of the solid wall's
 // thickness (10.1111/joa.13559, six fixed hearts); muscle feet are many slender ridges (Khan 2018). The ridges' widths, how they run,
 // fork and join, the fat, and all colours are our own, from photographs of opened human left ventricles (no source gives them).
-import * as THREE from 'three';
-import { MeshoptSimplifier } from 'meshoptimizer/simplifier';
 import { sdfGeometry, smin, tubeSd } from '../sdf.js';
 import { makeNoise3 } from '../noise.js';
 import { createRng } from '../../rng.js';
 import { muscleModel, muscleSd, SEAM, OVER } from './mitralMuscles.js';
 import { muscleColour } from './mitral.js';
+import { simplifyMesh, geometryOf } from './meshTools.js';
 import { leafletPoint } from './mitralLeaflets.js';
 import { BOTTOM, CUT, cutOut, theta, atTheta, ringAt, innerRadius, outerRadius, meshworkDepth, meshworkThere } from './ventricleShape.js';
 import { C, mixc, mulc, clamp } from './mitralSurface.js';
-
-await MeshoptSimplifier.ready;
 
 const noise = makeNoise3('mitral-ventricle');
 const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -338,41 +335,6 @@ function snapToCut(P) {
     if (-P[i + 1] - BOTTOM > -0.52) P[i + 1] = -BOTTOM;
   }
 }
-function simplify(P, COL, N, tris, error, target, colourWeight = 0.7) {
-  const map = new Int32Array(P.length / 3).fill(-1), pos = [], att = [], idx = [];
-  for (const i of tris) {
-    if (map[i] < 0) { map[i] = pos.length / 3; pos.push(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); att.push(N[i * 3], N[i * 3 + 1], N[i * 3 + 2], COL[i * 3], COL[i * 3 + 1], COL[i * 3 + 2]); }
-    idx.push(map[i]);
-  }
-  const positions = Float32Array.from(pos), attrs = Float32Array.from(att);
-  let out;
-  for (let e = error; ; e *= 1.25) {
-    [out] = MeshoptSimplifier.simplifyWithAttributes(Uint32Array.from(idx), positions, 3, attrs, 6, [0.25, 0.25, 0.25, colourWeight, colourWeight, colourWeight], null, 0, e, ['LockBorder', 'ErrorAbsolute']);
-    if (out.length / 3 <= target || e > 1) break;
-  }
-  return { positions, attrs, index: out };
-}
-function geometryOf({ positions, attrs, index }, flat) {
-  const map = new Int32Array(positions.length / 3).fill(-1), P = [], N = [], COL = [], IDX = [];
-  for (const i of index) {
-    if (map[i] < 0) {
-      map[i] = P.length / 3;
-      // (rounded to 1/256 mm and 1/255 of a colour, far under what shows: the package then packs much smaller)
-      for (let k = 0; k < 3; k++) P.push(Math.round(positions[i * 3 + k] * 256) / 256);
-      const n = flat ? flat(positions.subarray(i * 3, i * 3 + 3)) : attrs.subarray(i * 6, i * 6 + 3);
-      for (let k = 0; k < 3; k++) N.push(n[k]);
-      for (let k = 0; k < 3; k++) COL.push(Math.round(clamp(attrs[i * 6 + 3 + k]) * 255) / 255);
-    }
-    IDX.push(map[i]);
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
-  g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
-  g.setAttribute('color', new THREE.Float32BufferAttribute(COL, 3));
-  g.setIndex(IDX);
-  return g;
-}
-const cutNormal = p => (Math.abs(cutOut(p[0], p[1], p[2])) < Math.abs(-p[1] - BOTTOM) ? CUT.n : [0, -1, 0]);
 
 // The wall, the meshwork and the cut faces, each a mesh. -> { wall, meshwork, cut, field, uncut, list }
 export function ventricle({ cords = null, cell = CELL, budget = { wall: 34000, meshwork: 62000, foot: 6000, cut: 9000 } } = {}) {
@@ -398,10 +360,10 @@ export function ventricle({ cords = null, cell = CELL, budget = { wall: 34000, m
   paint(groups.meshwork, i => faceColour(F.field, at(P, i), at(N, i)));
   paint(groups.footAL, i => footColour(F.field, F.feet[0], at(P, i), at(N, i)));
   paint(groups.footPM, i => footColour(F.field, F.feet[1], at(P, i), at(N, i)));
-  const wall = simplify(P, col, N, groups.wall, 0.07, budget.wall), meshwork = simplify(P, col, N, groups.meshwork, 0.06, budget.meshwork);
-  const footAL = simplify(P, col, N, groups.footAL, 0.05, budget.foot), footPM = simplify(P, col, N, groups.footPM, 0.05, budget.foot);
+  const wall = simplifyMesh(P, col, N, groups.wall, 0.07, budget.wall), meshwork = simplifyMesh(P, col, N, groups.meshwork, 0.06, budget.meshwork);
+  const footAL = simplifyMesh(P, col, N, groups.footAL, 0.05, budget.foot), footPM = simplifyMesh(P, col, N, groups.footPM, 0.05, budget.foot);
   done.fill(0);
   paint(groups.cut, i => cutColour(F.uncut, at(P, i)));
-  const cut = simplify(P, col, N, groups.cut, 0.03, budget.cut, 1.6);
-  return { wall: geometryOf(wall), meshwork: geometryOf(meshwork), footAL: geometryOf(footAL), footPM: geometryOf(footPM), cut: geometryOf(cut, cutNormal), F };
+  const cut = simplifyMesh(P, col, N, groups.cut, 0.03, budget.cut, 1.6);
+  return { wall: geometryOf(wall), meshwork: geometryOf(meshwork), footAL: geometryOf(footAL), footPM: geometryOf(footPM), cut: geometryOf(cut, CUT.n), F };
 }

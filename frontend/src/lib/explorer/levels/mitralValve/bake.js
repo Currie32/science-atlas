@@ -5,7 +5,7 @@
 // number is sourced and what is our own).
 import { mitralValve, OPEN_SHOWN, COLORS } from '../../kit/heart/mitral.js';
 import { ventricle } from '../../kit/heart/ventricle.js';
-import { atriumSheet, aorticRoot } from '../../kit/heart/atrium.js';
+import { atriumBody } from '../../kit/heart/atrium.js';
 import { VIEWS } from '../../places/layout.js';
 import { KEEP } from './keepOff.js';
 
@@ -49,14 +49,13 @@ function placeDescriptor() {
 
 export function generate() {
   const v = mitralValve({ open: OPEN_SHOWN });
-  const w = ventricle({ cords: v.built }), up = atriumSheet();
+  const w = ventricle({ cords: v.built }), up = atriumBody();
   const meshes = [
-    meshOf('ring', v.ring, true),
     meshOf('anterior', v.anterior), meshOf('posterior', v.posterior),
     meshOf('cords', v.cords, true),
     meshOf('papillaryAL', v.papillaryAL), meshOf('papillaryPM', v.papillaryPM),
     meshOf('wall', w.wall), meshOf('meshwork', w.meshwork), meshOf('footAL', w.footAL), meshOf('footPM', w.footPM), meshOf('cutFaces', w.cut),
-    meshOf('atrium', up.atrium), meshOf('curtain', up.curtain), meshOf('aorta', aorticRoot()),
+    meshOf('ring', up.ring, true), meshOf('atrium', up.atrium, true), meshOf('curtain', up.curtain, true), meshOf('aorta', up.aorta, true),
   ];
   const parts = [
     { id: 'ring', objects: ['ring'] },

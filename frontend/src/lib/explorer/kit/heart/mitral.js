@@ -5,10 +5,9 @@
 // mitralCords.js (their lines) and mitralCordMesh.js (each cord tree one surface). This file meshes them and paints them. The numbers and their sources are at the top of each; the colours, the surface
 // bumps and the exact shapes are our own, from photographs of human and animal valves and ventricles (no source gives them).
 import * as THREE from 'three';
-import { tubeGeometry } from '../tube.js';
 import { makeNoise3 } from '../noise.js';
-import { ringPoint, ringOutward, RING_LENGTH } from './mitralRing.js';
-import { LEAFLET, leafletPoint, leafletNormal, leafletThickness, wrapU } from './mitralLeaflets.js';
+import { RING_LENGTH } from './mitralRing.js';
+import { LEAFLET, leafletPoint, leafletNormal, leafletThickness } from './mitralLeaflets.js';
 import { muscleGeometry, muscleRidge, muscleSd, capSd } from './mitralMuscles.js';
 import { theta, innerRadius } from './ventricleShape.js';
 import { buildCords } from './mitralCords.js';
@@ -212,13 +211,6 @@ export function paintedMuscle(which, open, cell, caps) {
   return { geometry, model };
 }
 
-// kit/tube.js winds its triangles against its normals: turn them round, so that the tubes show their outside
-function outward(g) {
-  const I = g.index.array;
-  for (let t = 0; t < I.length; t += 3) { const s = I[t + 1]; I[t + 1] = I[t + 2]; I[t + 2] = s; }
-  return g;
-}
-
 // ---------- the cords ----------
 // The ventricular face round an end: a grid of its points (0.17 mm apart) with their normals (out of the face) and colours, and the frame
 // they are laid in
@@ -277,35 +269,12 @@ function merge(trees) {
   return g;
 }
 
-// ---------- the ring: the fibrous cord of the hinge ----------
-export function ringGeometry() {
-  const NS = 260;
-  const thick = u => { const front = Math.max(0, Math.cos(wrapU(u) * Math.PI / 0.36 / 2 * 1.6)); return 0.8 + 0.3 * front + 0.14 * noise(u * 40, 1.1, 0.5) + 0.06 * noise(u * 140, 3.3, 0.9); };   // (mostly inside the atrium's floor)
-  const pts = [], radius = [];
-  for (let i = 0; i <= NS + 2; i++) {
-    const u = i / NS, p = ringPoint(u), o = ringOutward(u), r = thick(u);
-    pts.push(new THREE.Vector3(...add(p, scl(o, r * 0.7))));
-    radius.push(r);
-  }
-  const fib = outward(tubeGeometry(pts, radius, 12, false));
-  fib.deleteAttribute('uv');
-  paint(fib, (x, y, z) => mulc(mixc(C.fibrous, C.hinge, 0.3), 1 + 0.08 * noise.fbm(x * 0.5, y * 0.8, z * 0.5, 3) + 0.03 * noise(x * 2.5, y * 2.5, z * 2.5)));
-
-  return fib;
-}
-function paint(g, f) {
-  const P = g.attributes.position, col = new Float32Array(P.count * 3);
-  for (let i = 0; i < P.count; i++) col.set(f(P.getX(i), P.getY(i), P.getZ(i)), i * 3);
-  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-}
-
 // ---------- the whole valve ----------
 export function mitralValve({ open = OPEN_SHOWN, cell = 0.6 } = {}) {
   const cords = buildCords(open);
   const relief = buildRelief(cords.inserts, open);
   const leaflets = leafletGeometry(open, cords.inserts, relief);
-  const ring = ringGeometry();
-  const al = paintedMuscle('al', open, cell, cords.caps.al), pm = paintedMuscle('pm', open, cell, cords.caps.pm);
+    const al = paintedMuscle('al', open, cell, cords.caps.al), pm = paintedMuscle('pm', open, cell, cords.caps.pm);
   const muscles = {
     al: { model: al.model, sd: muscleSd(al.model) },
     pm: { model: pm.model, sd: muscleSd(pm.model) },
@@ -313,7 +282,6 @@ export function mitralValve({ open = OPEN_SHOWN, cell = 0.6 } = {}) {
   const trees = cordTrees(cords, open, relief, muscles);
   return {
     open,
-    ring,
     anterior: leaflets.anterior, posterior: leaflets.posterior,
     cords: merge(trees), trees, cordList: cords.cords,
     papillaryAL: al.geometry, papillaryPM: pm.geometry,

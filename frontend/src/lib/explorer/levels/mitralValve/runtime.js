@@ -76,14 +76,12 @@ export function build(ctx, pkg, place) {
     leaflet: textured(moist({ r: 0.44, cc: 0.48, ccr: 0.28 }), { scale: [1.3, 1.1, 1.3], relief: 0.07, colour: 0.05, key: 'leaflet' }),
     cord: textured(moist({ r: 0.43, cc: 0.48, ccr: 0.28 }), { scale: [1.6, 0.3, 1.6], relief: 0.012, colour: 0.07, fine: 0, key: 'cord' }),
     muscle: textured(moist({ r: 0.56, cc: 0.3, ccr: 0.45 }), { scale: [1.5, 0.62, 1.5], relief: 0.16, colour: 0.08, key: 'muscle' }),
-    fibrous: textured(moist({ r: 0.5, cc: 0.45, ccr: 0.35 }), { scale: [1.2, 1.2, 1.2], relief: 0.08, colour: 0.07, key: 'fibrous' }),
     wall: textured(moist({ r: 0.6, cc: 0.2, ccr: 0.45 }), { scale: [1.1, 0.8, 1.1], relief: 0.2, colour: 0.1, key: 'wall' }),
     cut: textured(moist({ r: 0.5, cc: 0.3, ccr: 0.35 }), { scale: [1.0, 1.0, 1.0], relief: 0.1, colour: 0.05, key: 'cut', fibres: true }),
     sheet: textured(moist({ r: 0.46, cc: 0.45, ccr: 0.3 }), { scale: [0.8, 0.8, 0.8], relief: 0.12, colour: 0.08, key: 'sheet' }),
   };
   mats.leaflet.side = THREE.FrontSide;
   const add = (name, mat) => { const g = pkg.geometry(name); if (!g.attributes.normal) g.computeVertexNormals(); const m = new THREE.Mesh(g, mat); m.name = name; byName.set(name, m); root.add(m); return m; };
-  add('ring', mats.fibrous);
   add('anterior', mats.leaflet); add('posterior', mats.leaflet.clone());
   byName.get('posterior').material.onBeforeCompile = mats.leaflet.onBeforeCompile;
   byName.get('posterior').material.customProgramCacheKey = mats.leaflet.customProgramCacheKey;
@@ -93,7 +91,7 @@ export function build(ctx, pkg, place) {
   byName.get('papillaryPM').material.customProgramCacheKey = mats.muscle.customProgramCacheKey;
   add('wall', mats.wall); add('meshwork', mats.wall); add('cutFaces', mats.cut);
   add('footAL', mats.muscle); add('footPM', mats.muscle);
-  add('atrium', mats.sheet); add('curtain', mats.sheet); add('aorta', mats.sheet);
+  add('ring', mats.sheet); add('atrium', mats.sheet); add('curtain', mats.sheet); add('aorta', mats.sheet);
 
   const parts = [];
   for (const p of pkg.manifest.parts) {

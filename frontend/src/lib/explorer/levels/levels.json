@@ -3820,11 +3820,11 @@
    }
   },
   "mitralValve": {
-   "dir": "mitralValve.bd53c6aa06",
-   "hash": "bd53c6aa06",
+   "dir": "mitralValve.2a64834356",
+   "hash": "2a64834356",
    "bytes": {
-    "manifest": 18577,
-    "data": 1418104
+    "manifest": 19261,
+    "data": 1453191
    },
    "place": {
     "id": "mitralValve",
@@ -3856,7 +3856,7 @@
        "wall of the ventricle and its muscle ridges"
       ],
       [
-       "#c9a092",
+       "#c4998b",
        "lining of the left atrium"
       ],
       [

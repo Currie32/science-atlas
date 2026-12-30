@@ -7,7 +7,7 @@
 export const KEEP = 25;    // mm
 export const WALL_KEEP = 11;   // mm: the muscles, the wall, its meshwork and the sheets round the valve hold up closer (mv-2; nearer, their
 // facets show). With 25 mm from the muscles there would be no room in the chamber at all, and much over 11 mm from the wall none either.
-export const FINE = ['ring', 'anterior', 'posterior', 'cords'];   // the meshes kept KEEP away; all others WALL_KEEP
+export const FINE = ['anterior', 'posterior', 'cords'];   // the meshes kept KEEP away; all others WALL_KEEP
 const CELL = 2.5;          // mm: a voxel
 const PAD = KEEP + 10;
 

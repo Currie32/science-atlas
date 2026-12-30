@@ -10,7 +10,7 @@ import { muscleModel, SEAM } from '../../kit/heart/mitralMuscles.js';
 import { ringPoint } from '../../kit/heart/mitralRing.js';
 import { ventricleField, solidSd, fatSd } from '../../kit/heart/ventricle.js';
 import { SEGMENTS, atTheta, cutOut, solidThickness, BOTTOM } from '../../kit/heart/ventricleShape.js';
-import { AORTIC, AORTA } from '../../kit/heart/atrium.js';
+import { AORTIC, AORTA, rootRadius } from '../../kit/heart/atrium.js';
 
 const within = (x, mean, sd) => { expect(x).toBeGreaterThanOrEqual(mean - sd); expect(x).toBeLessThanOrEqual(mean + sd); };
 const built = buildCords(OPEN_SHOWN);
@@ -20,6 +20,27 @@ const mesh = name => meshes.find(m => m.name === name);
 const points = name => { const P = mesh(name).position; return Array.from({ length: P.length / 3 }, (_, i) => [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]]); };
 // the distance to the nearer muscle with its foot
 const muscleD = p => Math.min(...F.feet.map(f => f.sd(...p)));
+// points of several meshes made one where they coincide
+const weld = () => {
+  const ids = new Map();
+  return { ids, id: (m, i) => { const key = [0, 1, 2].map(k => Math.round(m.position[i * 3 + k] * 128)).join(','); if (!ids.has(key)) ids.set(key, ids.size); return ids.get(key); } };
+};
+// the sizes (in points) of the connected pieces of several meshes together, largest first
+function pieces(names) {
+  const { ids, id } = weld(), parent = [];
+  const find = i => { while (parent[i] !== i) i = parent[i] = parent[parent[i]]; return i; };
+  for (const name of names) {
+    const m = mesh(name);
+    for (let t = 0; t < m.index.length; t += 3) {
+      const q = [0, 1, 2].map(k => id(m, m.index[t + k]));
+      while (parent.length < ids.size) parent.push(parent.length);
+      for (const b of q.slice(1)) parent[find(b)] = find(q[0]);
+    }
+  }
+  const size = new Map();
+  for (let i = 0; i < parent.length; i++) size.set(find(i), (size.get(find(i)) || 0) + 1);
+  return [...size.values()].sort((a, b) => b - a);
+}
 // the solid wall's two faces along a ray from the long axis
 const faces = (t, h) => {
   let a = null, b = null;
@@ -93,11 +114,26 @@ describe('above the ring (Kawel-Boehm 2020, Bai 2014)', () => {
   });
   it('runs the atrium\'s floor and the curtain from the ring without a gap between them', () => {
     const near = (p, list) => Math.min(...list.map(q => Math.hypot(...p.map((v, k) => v - q[k]))));
-    const atrium = points('atrium'), curtain = points('curtain');
-    for (let i = 0; i < 180; i++) {
-      const u = i / 180;
-      expect(near(ringPoint(u), atrium.concat(curtain))).toBeLessThan(2.6);
+    const round = ['ring', 'atrium', 'curtain'].flatMap(points);
+    for (let i = 0; i < 180; i++) expect(near(ringPoint(i / 180), round)).toBeLessThan(2.6);
+  });
+  it('makes them and the root of the aorta one closed body, the root swelling into its sinuses', () => {
+    const names = ['ring', 'atrium', 'curtain', 'aorta'];
+    expect(new Set(pieces(names).filter(n => n > 40)).size).toBe(1);
+    // every edge is shared by two triangles (nothing is a sheet touching another)
+    const edges = new Map(), { id } = weld();
+    for (const name of names) {
+      const m = mesh(name);
+      for (let t = 0; t < m.index.length; t += 3) for (let k = 0; k < 3; k++) {
+        const a = id(m, m.index[t + k]), b = id(m, m.index[t + (k + 1) % 3]);
+        if (a === b) continue;
+        const key = a < b ? a + '-' + b : b + '-' + a;
+        edges.set(key, (edges.get(key) || 0) + 1);
+      }
     }
+    expect([...edges.values()].filter(n => n === 1).length).toBeLessThan(10);
+    for (const sinus of [60, -60]) expect(rootRadius(sinus * Math.PI / 180, 6)).toBeGreaterThan(rootRadius(0, 6) + 1.5);
+    expect(rootRadius(Math.PI / 3, 6)).toBeGreaterThan(rootRadius(Math.PI / 3, 14) + 1.5);
   });
 });
 
@@ -141,19 +177,6 @@ describe('the muscles\' feet and the pieces', () => {
     }
   });
   it('leaves no floating piece in the wall, the meshwork, the feet and the cut faces', () => {
-    const ids = new Map(), parent = [];
-    const find = i => { while (parent[i] !== i) i = parent[i] = parent[parent[i]]; return i; };
-    for (const name of ['wall', 'meshwork', 'footAL', 'footPM', 'cutFaces']) {
-      const m = mesh(name), id = i => {
-        const key = [0, 1, 2].map(k => Math.round(m.position[i * 3 + k] * 128)).join(',');
-        if (!ids.has(key)) { ids.set(key, parent.length); parent.push(parent.length); }
-        return ids.get(key);
-      };
-      for (let t = 0; t < m.index.length; t += 3) { const a = find(id(m.index[t])); for (const q of [1, 2]) parent[find(id(m.index[t + q]))] = a; }
-    }
-    const size = new Map();
-    for (let i = 0; i < parent.length; i++) size.set(find(i), (size.get(find(i)) || 0) + 1);
-    const sorted = [...size.values()].sort((a, b) => b - a);
-    expect(sorted.slice(1).filter(n => n > 40)).toEqual([]);
+    expect(pieces(['wall', 'meshwork', 'footAL', 'footPM', 'cutFaces']).slice(1).filter(n => n > 40)).toEqual([]);
   });
 });
