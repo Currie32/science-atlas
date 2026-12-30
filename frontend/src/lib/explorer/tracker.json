@@ -84,8 +84,8 @@
       "title": "The shoulder's top and the arm's outline (6s57)",
       "summary": "From the front the shoulder is a flat shelf with a corner and the arm's edge is straight pieces. A sloping, rounded shoulder and a smooth outline.",
       "plan": "plans/whole-body/6s57-shoulder-outline.md",
-      "step": "building",
-      "activity": "An explorer-step agent is building it in its own worktree.",
+      "step": "merged",
+      "activity": "Merged on the integration branch; waits for the run's full check.",
       "updated": "30 Dec 2026"
     }
   ],

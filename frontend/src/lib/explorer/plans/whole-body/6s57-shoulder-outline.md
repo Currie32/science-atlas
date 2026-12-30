@@ -27,3 +27,13 @@ Not in this step: the back fold, the ridge above the elbow, the ulnar head.
 
 ## Rules
 The brief rules (the explorer-step agent type has them). The skin stays see-through. One extra round of your own at most.
+
+## Built (30 December 2026)
+
+Numbers measured again first (field at `03acdfbc`): top level from z 16 to 21 (146.2 to 145.3), outer side nearly straight from y 140 to 122; mesh silhouette 38,932 triangles, largest turn 26 degrees, pieces up to 6 cm.
+
+- **Shape** (`kit/body/arm.js`, `index.js`: the trapezius, clavicle and clavicle slope tubes are there, not in `torso.js`): the top now falls in one line from the trapezius, flatter for a short way at the acromion, then rounds (y 147.6 at z 12, 144.9 at z 18, 143.9 at z 21, 140.8 at z 24). Deltoid heads shorter and set for one round; the loft's first section narrower (its flat end stuck out as a corner at z 23.6, y 141.6); the upper arm's rows 0.4 to 1 cm narrower outside and up to 1.3 cm deeper (biceps girth 35.0 cm against 35.8); the triceps' lateral head 0.8 cm further in. Bideltoid breadth and acromion height keep their tests.
+- **Tier** (`skin.js` `SHOULDER_TIERS`): shoulder cap at error 0.035, outer arm down to y 116 at 0.07. 41,098 triangles, package 370,345 of 409,600 bytes. Outline: largest turn 10 degrees (19 with the shape alone).
+- **What bound the size** was the phone limit, not the cap: `body` may draw 162,000 triangles (the skin twice) and draws 161,000 now. A first tier of 42,486 triangles was over it. About 340 skin triangles of room are left.
+- **Scan**: no new high spot. Upper arm facets and creases fewer; the neck has 3 sharp edges and 1 flipped sliver (3.1 mm2) at (-1.7, 150.3, 5.2), not visible; upper arm flipped slivers in the armpit's fold 3/1 to 5/2 (left), 1/1 to 3/1 (right). Baseline written again.
+- **Left**: the inner side of the upper arm, the elbow and the forearm keep the body's own coarseness, so their outlines still show corners.
