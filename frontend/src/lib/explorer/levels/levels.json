@@ -1039,11 +1039,11 @@
    }
   },
   "body": {
-   "dir": "body.e43aac5800",
-   "hash": "e43aac5800",
+   "dir": "body.436cdb012d",
+   "hash": "436cdb012d",
    "bytes": {
-    "manifest": 17887,
-    "data": 341364
+    "manifest": 17888,
+    "data": 358418
    },
    "place": {
     "id": "body",

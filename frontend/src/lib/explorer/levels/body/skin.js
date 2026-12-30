@@ -57,6 +57,14 @@ export const VAULT_TIERS = [
   { box: { min: [-14, 168, -9.5], max: [14, 180, 9.5] }, error: 0.12, normals: 0.5, regularize: true },
 ];
 
+// The outline of the shoulder and the outer upper arm (6s57). Seen from the front or the back against the background, the skin's outline was a polygon: pieces 1.2 cm (shoulder top) to 1.7 cm (upper arm)
+// apart, turning by up to 26 degrees. The strip that makes that outline (the shoulder's top from the outer trapezius, the deltoid's side and the outer side of the upper arm to the elbow; the skin seen
+// edge on from x, so near the middle plane in x) is simplified finer with the field's normals: about 3,500 triangles more, vertices about 0.6 cm apart, the outline's largest turn under 10 degrees
+// (skin.test.js "6s57"). The three boxes are one mesh part (no ring of locked vertices between them), mirrored for both arms.
+export const SHOULDER_TIERS = [
+  { boxes: [{ min: [-2.5, 138, 17], max: [3.2, 152, 27] }, { min: [-2.5, 126, 22], max: [3.2, 138, 29.5] }, { min: [-2.5, 108, 26], max: [3.2, 126, 36] }], mirror: true, error: 0.035, normals: 0.8 },
+];
+
 // The field with its far part left out: in a block of BLOCK cm the field is evaluated once at the block's centre, and when that is farther
 // than BAND from the skin the whole block is taken as that one value (it can only matter for its sign: no skin passes through the block).
 // Near the skin the field is the true one, so the mesh is the same as from the full field, with one grid for the whole body.
@@ -117,7 +125,7 @@ function orient(tri, P, sd) {
 }
 
 // -> { position: Float32Array, normal: Float32Array, index: Uint16Array | Uint32Array, stats }
-export function skinMesh(frame, { cell = CELL, slab = SLAB, box = BOX, error = ERROR, shift = SHIFT, tiers = [...FACE_TIERS, ...LIMB_TIERS, ...VAULT_TIERS], restNormals = REST_NORMALS } = {}) {
+export function skinMesh(frame, { cell = CELL, slab = SLAB, box = BOX, error = ERROR, shift = SHIFT, tiers = [...FACE_TIERS, ...LIMB_TIERS, ...VAULT_TIERS, ...SHOULDER_TIERS], restNormals = REST_NORMALS } = {}) {
   const SHIFT = shift;
   const sd0 = (x, y, z) => bodySd(x, y, z, frame), sd = (x, y, z) => bodySd(x + SHIFT[0], y + SHIFT[1], z + SHIFT[2], frame);
   const field = banded(sd, box);
@@ -147,7 +155,7 @@ export function skinMesh(frame, { cell = CELL, slab = SLAB, box = BOX, error = E
   // simplify (a closed surface; the error is a distance in cm): the face finer than the rest
   const tierOf = t => {
     const a = I[3 * t] * 3, b = I[3 * t + 1] * 3, c = I[3 * t + 2] * 3, m = [0, 1, 2].map(k => (P[a + k] + P[b + k] + P[c + k]) / 3 + SHIFT[k]), mz = Math.abs(m[2]);
-    return tiers.findIndex(({ box: B, mirror }) => m.every((v, k) => { if (k === 2 && mirror) v = mz; return v >= B.min[k] && v <= B.max[k]; }));
+    return tiers.findIndex(({ box, boxes = [box], mirror }) => boxes.some(B => m.every((v, k) => { if (k === 2 && mirror) v = mz; return v >= B.min[k] && v <= B.max[k]; })));
   };
   const parts = tiers.map(() => []), restI = [];
   for (let t = 0; t < I.length / 3; t++) (parts[tierOf(t)] || restI).push(I[3 * t], I[3 * t + 1], I[3 * t + 2]);
