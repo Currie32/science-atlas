@@ -411,7 +411,7 @@ export function generate() {
   // ----- parts: which objects each is (specific parts come after their umbrella parts, so a click picks the more specific one) -----
   const named = pred => pieceNames.filter(k => pred(organ.pieces[k].userData)).map(k => `organ:${k}`);
   const seg = names => named(u => names.includes(u.seg));
-  const dg3 = named(u => u.arc === 'dg'), ph3 = named(u => u.arc === 'ph');
+  const dg3 = named(u => u.arc === 'dg'), sub3 = named(u => u.arc === 'sub'), ph3 = named(u => u.arc === 'ph');
   const parts = [
     { id: 'head', objects: seg(['head']) },
     { id: 'body', objects: seg(['bodyA', 'bodyP']) },
@@ -424,7 +424,7 @@ export function generate() {
     { id: 'sr', objects: ['over:sr'] },
     { id: 'slm', objects: ['over:slm'] },
     { id: 'sulcus', objects: ['over:sulcus'] },
-    { id: 'subiculum', objects: ['over:sub'] },
+    { id: 'subiculum', objects: ['over:sub', ...sub3] },
     { id: 'ca1', objects: ['over:ca1'] },
     { id: 'ca2', objects: ['over:ca2'] },
     { id: 'ca3', objects: ['over:ca3'] },

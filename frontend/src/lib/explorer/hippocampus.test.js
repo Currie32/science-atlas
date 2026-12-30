@@ -183,7 +183,7 @@ describe('hippocampus place', () => {
 
   it('the outline is one loop whose surfaces (ventricle side, dentate and sulcus, pial side) each run unbroken', () => {
     const runs = OUTLINE_ARC.filter((t, i) => t !== OUTLINE_ARC[(i + OUTLINE_ARC.length - 1) % OUTLINE_ARC.length]);
-    expect(runs.sort()).toEqual(['alveus', 'dg', 'ph']);
+    expect(runs.sort()).toEqual(['alveus', 'dg', 'ph', 'sub']);
   });
 
   // The longest straight run (units) of borders between two kinds of tissue inside a window: a ruled edge. The same

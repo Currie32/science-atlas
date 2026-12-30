@@ -88,7 +88,7 @@ function outlineInfo() {
     const tx = b[0] - a[0], ty = b[1] - a[1], l = Math.hypot(tx, ty) || 1;
     // the outline runs clockwise (top, then right, bottom, left): the outward normal is (ty, -tx) rotated; check with area sign below
     nx.push(ty / l); ny.push(-tx / l);
-    arc.push(OUTLINE_ARC[i]);   // ventricle side, the dentate gyrus and sulcus, or the pial side of the sheet
+    arc.push(OUTLINE_ARC[i]);   // ventricle side, the dentate gyrus and sulcus, the pial side of the subiculum or of the entorhinal cortex
     if (i) len.push(len[i - 1] + Math.hypot(OUTLINE[i][0] - OUTLINE[i - 1][0], OUTLINE[i][1] - OUTLINE[i - 1][1]));
   }
   // make the normals point outward
@@ -106,7 +106,7 @@ function outlineInfo() {
 }
 
 const COLOURS = {
-  alveus: [0.90, 0.85, 0.75], dg: [0.74, 0.62, 0.58], ph: [0.78, 0.63, 0.59], fimbria: [0.96, 0.93, 0.86],
+  alveus: [0.90, 0.85, 0.75], dg: [0.74, 0.62, 0.58], sub: [0.78, 0.63, 0.59], ph: [0.78, 0.63, 0.59], fimbria: [0.96, 0.93, 0.86],
 };
 
 // every `step`-th index of first..last, both ends kept (the coarser meshes of the brain and body levels)
@@ -182,7 +182,7 @@ export function buildOrgan(mat, matFim, detail = null) {
   // pieces: [ring range] x [arc]
   const cut = sp.iCut;
   const segs = { head: [0, Math.round(0.3 * sp.organRings)], bodyA: [Math.round(0.3 * sp.organRings), cut], bodyP: [cut, Math.round(0.76 * sp.organRings)], tail: [Math.round(0.76 * sp.organRings), sp.organRings] };
-  const arcs = ['alveus', 'dg', 'ph'];
+  const arcs = ['alveus', 'dg', 'sub', 'ph'];
   const pieces = {};
   for (const [sn, [r0, r1]] of Object.entries(segs)) for (const an of arcs) {
     const cols = [];

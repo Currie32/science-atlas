@@ -150,8 +150,8 @@ class Nearest {
 // Along the top and the left it hugs the alveus (the CA path offset by -0.82); past the fimbria it comes round the dentate gyrus's free
 // edge, into the open mouth of the hippocampal sulcus, and out again along the pial surface of the subiculum and the parahippocampal
 // gyrus, round its medial end and back along its underside; on the side away from the middle the white matter is cut off.
-// Each point is tagged with what surface it is: 'alveus' (ventricle side), 'dg' (the dentate gyrus and the sulcus) or 'ph' (the pial
-// side of the sheet).
+// Each point is tagged with what surface it is: 'alveus' (ventricle side), 'dg' (the dentate gyrus and the sulcus), 'sub' (the pial side
+// of the subiculum with the pre- and parasubiculum) or 'ph' (the pial side of the gyrus's entorhinal cortex).
 function closedSpline(pts, n) {
   const P = smoothPoints(pts.map(([x, y]) => [x, y, 0]), n, true);
   return P.slice(0, n).map(p => [p.x, p.y]);
@@ -260,7 +260,7 @@ const TOP_STEP = 0.1, TOP_FROM = -1;
 const TOP = (() => {
   const ndg = new Nearest(DG, false), n = Math.ceil((SH_END - TOP_FROM) / TOP_STEP) + 2, raw = new Float32Array(n);
   for (let i = 0; i < n; i++) {
-    const s = TOP_FROM + i * TOP_STEP, k = clamp((J_S - s) / SH_ARC[SH.n - 1], 0, 1);   // the fraction along SH
+    const s = TOP_FROM + i * TOP_STEP;
     const t = tmax(s);
     // under the dentate gyrus the surfaces lie a sulcus width apart
     raw[i] = s < 0 || s > SH_FIELDS.para[0] ? t : Math.min(t, dgGap(ndg, SH, shFraction(s)) - CLEFT);
@@ -309,7 +309,7 @@ function buildOutline() {
   let end = SH_END;
   while (end > sm0 && shAt(end, shTop(end))[0] < -4.75) end -= 0.05;
   const n = Math.ceil((end - sm0) / 0.62);
-  for (let k = 0; k <= n; k++) { const s = sm0 + (end - sm0) * k / n; push('ph', shAt(s, shTop(s))); }
+  for (let k = 0; k <= n; k++) { const s = sm0 + (end - sm0) * k / n; push(s < SH_FIELDS.ento[0] ? 'sub' : 'ph', shAt(s, shTop(s))); }
   push('ph', [-4.95, -6.2], [-5.0, -5.0]);
   push('alveus', [-5.04, -4.0], [-5.04, -3.1]);
   return { pts, tags };
@@ -329,7 +329,7 @@ const tagOf = ([x, y]) => {
 };
 const TAGS = SPLINED.map(tagOf);
 // the list starts where the ventricle side starts (after the pial side), so that each surface is one unbroken run of points
-const FIRST = Math.max(0, TAGS.findIndex((t, i) => t === 'alveus' && TAGS[(i + TAGS.length - 1) % TAGS.length] === 'ph'));
+const FIRST = Math.max(0, TAGS.findIndex((t, i) => t === 'alveus' && TAGS[(i + TAGS.length - 1) % TAGS.length] === 'ph'));   // (the last surface is the entorhinal one)
 const turnList = a => a.slice(FIRST).concat(a.slice(0, FIRST));
 export const OUTLINE = turnList(SPLINED);
 export const OUTLINE_ARC = turnList(TAGS);
@@ -716,9 +716,9 @@ export function paintSection(looks = 'nissl', w = 1280, seed = 'hippo-paint') {
 // interneurons, cortical neurons), 'glia' (small dark dots). Sizes are cell diameters in units (1 unit = 1.2 mm).
 const D_PYR = 0.0158, D_GRAN = 0.0115, D_CORT = 0.017, D_BIG = 0.021, D_GLIA = 0.0085;
 // pyramidal cell bodies per field (a sample of the real count, as a section of a few tens of micrometres would show)
-export const PYR_COUNT = { sub: 2700, ca1: 5400, ca2: 750, ca3: 2600 };
+export const PYR_COUNT = { sub: 2300, ca1: 5400, ca2: 750, ca3: 2600 };
 // the cortex cells: presubiculum, parasubiculum and the entorhinal cortex
-export const CORTEX_COUNT = { pre: 620, para: 340, ento: 3240 };
+export const CORTEX_COUNT = { pre: 520, para: 290, ento: 2790 };
 
 // dart throwing with a grid so cells do not overlap: returns accepted points
 class Darts {
@@ -858,7 +858,7 @@ export function makeCells(seed = 'hippo-cells') {
   }
   // rows of glial nuclei along the fibres in the white matter
   const kk = {};
-  for (let rows = 0, tries = 0; rows < 260 && tries < 30000; tries++) {
+  for (let rows = 0, tries = 0; rows < 220 && tries < 30000; tries++) {
     let x = rng.range(BOX.x0, BOX.x1), y = rng.range(BOX.y0, BOX.y1);
     if (!insideOutline(x, y)) continue;
     classify(x, y, kk);

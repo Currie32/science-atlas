@@ -439,7 +439,7 @@ describe('kit/brain: the hippocampus, the entorhinal cortex and the see-through 
     expect(H.hippocampus.index.length / 3).toBeGreaterThan(8000); expect(H.hippocampus.index.length / 3).toBeLessThan(12500);
     expect(L.hippocampus.index.length / 3).toBeGreaterThan(900); expect(L.hippocampus.index.length / 3).toBeLessThan(1500);
     const m = buildOrgan(new THREE.MeshBasicMaterial());
-    expect(Object.keys(m.pieces).length).toBe(12);
+    expect(Object.keys(m.pieces).length).toBe(16);   // four stretches of the organ round four surfaces (step hr-3)
     expect(Object.values(m.pieces).reduce((s, p) => s + p.geometry.index.count / 3, 0)).toBe(78000);   // 200 outline points round 195 ring steps (step hr-3: the pieces meet)
   });
 
