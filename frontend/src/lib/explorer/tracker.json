@@ -75,8 +75,8 @@
       "title": "The hippocampus joins its neighbouring gyrus (hr-3)",
       "plan": "plans/hippocampus/hr-3-outline.md",
       "summary": "The cortex keeps one side to the brain's surface all the way from the gyrus through a broad subiculum.",
-      "step": "building",
-      "activity": "An explorer-step agent is building it in its own worktree.",
+      "step": "merged",
+      "activity": "Merged on the integration branch; waits for the run's full check.",
       "updated": "30 Dec 2026"
     },
     {

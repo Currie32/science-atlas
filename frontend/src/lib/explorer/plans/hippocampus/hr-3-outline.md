@@ -39,3 +39,14 @@ Length 42.6 mm along the axis as built (4 to 4.5 cm in people; the source of tha
 
 ## Rules
 The brief rules, for both.
+
+## hr-3 built (30 Dec): what was done
+
+- **One sheet beyond CA1** (`kit/hippoSection.js`, `SH`): it leaves CA at the CA1 and subiculum border (`u` 0.12), runs under the dentate gyrus as the subiculum, presubiculum and parasubiculum, rounds down at the medial end and comes back along the underside of the gyrus. Its normal points to the pia all the way, and CA's does too where they meet, so the alveus and white matter are always on the other side. The old `PH` and `SHEET` lines are gone.
+- **The sulcus** is a closed seam under the lower blade and opens into a narrow mouth at the medial end. The pial surface follows the dentate gyrus at the width of the sulcus.
+- **Widths, our estimate** (no measured figure was found; González-Arnay et al. 2024 was looked at for the order and shape, not traced): subiculum molecular layer about 0.9 mm, pyramidal layer about 1.35 mm, alveus about 0.4 mm; presubiculum, parasubiculum and entorhinal cortex about 1.4, 1.25 and 1.15 mm from the pia to the middle of the cells, the cortex layers 2.2 mm deep in all. The white matter of the gyrus is what lies between the two layers of cortex.
+- **The section** is now 13.9 by 13.3 mm (was 12.3 by 10.7). CA1, CA2, CA3, the dentate gyrus, the fimbria, `ca1Anchor` and the point the solid's long axis passes through have not moved; the test that held the whole outline now holds those.
+- **The solid** takes its surface tags from the outline (`OUTLINE_ARC`: ventricle side, dentate gyrus and sulcus, pial side). Before, the ventricle-side mesh ran round the whole outline and drew the other two under it.
+- **Cells:** 2,300 subiculum pyramidal cells; 3,600 cortex cells (presubiculum and parasubiculum small and crowded in layer II, then the entorhinal cortex).
+- **Pathways:** the perforant path leaves layer II of the entorhinal cortex, runs in the white matter of the gyrus, climbs through the subiculum and crosses the closed sulcus into the dentate molecular layer; CA1's output runs through the subiculum and back through the white matter.
+- **Camera:** steps 2 to 5 look lower and from farther (the section is taller and wider). Step 1 was held at 30 units by the place's bounds sphere and cut the gyrus off at the bottom: the sphere is now 36 and the step stands back to 36. The pin of the fimbria's label moved down its stem, clear of the buttons.

@@ -408,10 +408,10 @@ describe('kit/brain: the cortex\'s outline (6s38)', () => {
 describe('kit/brain: the hippocampus, the entorhinal cortex and the see-through temporal lobe (6s40)', () => {
   const ATLAS = [[-0.5, -3.20, 1.67], [-0.1, -3.00, 1.83], [0.3, -2.78, 2.02], [0.7, -2.51, 2.09], [1.1, -2.25, 2.00]];
   const off = { clone: () => undefined };
-  const full = buildOrgan(off, off, { ringStep: 1, pointStep: 1 }).surface.position, NP = 200;
-  // the organ's centre line: the middle of every ring of the section, in brain units, and its (y, z) at a given x
-  const centre = [];
-  for (let r = 0; r < full.length / 3 / NP; r++) { const m = [0, 0, 0]; for (let i = 0; i < NP; i++) for (let k = 0; k < 3; k++) m[k] += full[(r * NP + i) * 3 + k] / NP; centre.push(hippoToBrain(...m)); }
+  // the organ's centre line: its long axis (the point of the section the rings are built round, step hr-3; the ring's middle would also count
+  // the parahippocampal gyrus under it, which the atlas's hippocampus does not), in brain units, and its (y, z) at a given x
+  const spine = buildOrgan(off, off, { ringStep: 1, pointStep: 1 }).sp;
+  const centre = spine.P.slice(0, spine.organRings + 1).map(p => hippoToBrain(p.x, p.y, p.z));
   const at = (line, x) => { for (let i = 0; i + 1 < line.length; i++) { const a = line[i], b = line[i + 1]; if (a[0] !== b[0] && (a[0] - x) * (b[0] - x) <= 0) { const t = (x - a[0]) / (b[0] - a[0]); return a.map((v, k) => v + t * (b[k] - v)); } } return null; };
   const worst = line => Math.max(...ATLAS.map(([x, y, z]) => { const p = at(line, x); return p ? Math.hypot(p[1] - y, p[2] - z) : 9; }));
   const H = brainGeometry({ detail: 'high' }), L = brainGeometry({ detail: 'low' });
@@ -439,8 +439,8 @@ describe('kit/brain: the hippocampus, the entorhinal cortex and the see-through 
     expect(H.hippocampus.index.length / 3).toBeGreaterThan(8000); expect(H.hippocampus.index.length / 3).toBeLessThan(12500);
     expect(L.hippocampus.index.length / 3).toBeGreaterThan(900); expect(L.hippocampus.index.length / 3).toBeLessThan(1500);
     const m = buildOrgan(new THREE.MeshBasicMaterial());
-    expect(Object.keys(m.pieces).length).toBe(12);
-    expect(Object.values(m.pieces).reduce((s, p) => s + p.geometry.index.count / 3, 0)).toBe(76830);
+    expect(Object.keys(m.pieces).length).toBe(16);   // four stretches of the organ round four surfaces (step hr-3)
+    expect(Object.values(m.pieces).reduce((s, p) => s + p.geometry.index.count / 3, 0)).toBe(78000);   // 200 outline points round 195 ring steps (step hr-3: the pieces meet)
   });
 
   it('the entorhinal cortex is a patch below, in front of and medial to the hippocampus\'s head, which touches it, inside the atlas\'s box', () => {
