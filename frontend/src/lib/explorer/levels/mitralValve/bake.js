@@ -40,10 +40,10 @@ function placeDescriptor() {
       ],
     },
     span: VIEWS.mitralValve.span,
-    camera: { ...VIEWS.mitralValve.camera, minDist: KEEP, maxDist: 260 },
-    // the built extent is x -36 to 40, y -72 to 20, z -39 to 39 mm
-    nav: { bounds: { center: [0, -24, 0], radius: 260 } },
-    fitWidth: 82,
+    camera: { ...VIEWS.mitralValve.camera, minDist: KEEP, maxDist: 340 },
+    // the built extent is x -40 to 40, y -103 to 28, z -39 to 39 mm
+    nav: { bounds: { center: [0, -38, 0], radius: 340 } },
+    fitWidth: 90,
   };
 }
 

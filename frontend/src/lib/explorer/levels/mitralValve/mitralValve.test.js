@@ -32,7 +32,7 @@ describe('mitral valve place: registration', () => {
     expect(place.parent).toBeFalsy();
     expect(place.timeline).toBeUndefined();
     expect(place.span).toBe(VIEWS.mitralValve.span);
-    expect(place.span).toBeGreaterThan(0.085); expect(place.span).toBeLessThan(0.1);   // about 9 cm in view
+    expect(place.span).toBeGreaterThan(0.13); expect(place.span).toBeLessThan(0.16);   // about 14 cm in view
     expect(VIEWS.mitralValve.unit).toBe(1e-3);
     expect(registry.validate()).toEqual([]);
     expect(registry.all().filter(p => p.detached).map(p => p.id)).toEqual(['mitralValve']);
@@ -197,12 +197,12 @@ describe('mitral valve: the cords and muscles (Barry 2023)', () => {
 });
 
 describe('mitral valve: the package', () => {
-  it('bakes to the same bytes twice, matches levels.json, and stays inside 1.5 MB and 400,000 triangles', async () => {
+  it('bakes to the same bytes twice, matches levels.json, and stays inside 1.7 MB and 400,000 triangles', async () => {
     const a = await bakeLevel('mitralValve'), b = await bakeLevel('mitralValve');
     expect(a.hash).toBe(b.hash);
     expect(a.hash).toBe(LEVELS.levels.mitralValve.hash);
     const files = await levelFiles('mitralValve');
-    expect(files.data.length + files.manifestText.length).toBeLessThanOrEqual(1.5e6);
+    expect(files.data.length + files.manifestText.length).toBeLessThanOrEqual(1.7e6);
     const triangles = generate().meshes.reduce((s, m) => s + m.index.length / 3, 0);
     expect(triangles).toBeLessThanOrEqual(400000);
     const wall = generate().meshes.filter(m => ['wall', 'meshwork', 'footAL', 'footPM', 'cutFaces'].includes(m.name)).reduce((s, m) => s + m.index.length / 3, 0);

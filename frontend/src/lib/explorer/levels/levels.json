@@ -3820,11 +3820,11 @@
    }
   },
   "mitralValve": {
-   "dir": "mitralValve.2a64834356",
-   "hash": "2a64834356",
+   "dir": "mitralValve.8a75f33d35",
+   "hash": "8a75f33d35",
    "bytes": {
-    "manifest": 19261,
-    "data": 1453191
+    "manifest": 19266,
+    "data": 1505422
    },
    "place": {
     "id": "mitralValve",
@@ -3865,32 +3865,32 @@
       ]
      ]
     },
-    "span": 0.094130054721115,
+    "span": 0.1450001642932208,
     "camera": {
      "pos": [
-      -119.5,
-      -8.2,
-      87
+      -184.1,
+      -6,
+      134
      ],
      "target": [
       0,
-      -29,
+      -38,
       0
      ],
      "minDist": 25,
-     "maxDist": 260
+     "maxDist": 340
     },
     "nav": {
      "bounds": {
       "center": [
        0,
-       -24,
+       -38,
        0
       ],
-      "radius": 260
+      "radius": 340
      }
     },
-    "fitWidth": 82
+    "fitWidth": 90
    }
   },
   "neuron": {

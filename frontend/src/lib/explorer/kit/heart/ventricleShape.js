@@ -4,13 +4,13 @@
 // theta = atan2(z, -x): 0 to the front (the aorta), +90 degrees to +z, 180 to the back. Depth below the ring's plane is h = -y.
 //
 // Numbers (the plan's "Numbers checked"): inner width, short axis, 53 ± 5 mm (Kawel-Boehm 2020), taken as the compact wall's inner
-// surface; length ring to tip about 100 mm (worked out from the ring's movement, the same paper); solid wall by segment from its table
+// surface; length ring to tip about 100 mm (worked out from the ring's movement, the same paper; drawn 101, step mv-2b); solid wall by segment from its table
 // 26; meshwork's depth against the solid wall 0.57 ± 0.11, mean of segments 1 to 16 (10.1111/joa.13559). The bullet shape itself,
-// how the meshwork's depth changes with height, and where the cut goes are our own.
+// the thinning to 4 mm at the very tip, how the meshwork's depth changes with height, and where the cut goes are our own.
 import { ringPoint } from './mitralRing.js';
 
-export const CHAMBER = { radius: 26.5, full: 30, apex: 100 };   // mm: compact inner radius, down to where it is that wide, the tip
-export const BOTTOM = 72;   // mm below the ring: the lower cut, just under the muscles' feet
+export const CHAMBER = { radius: 26.5, full: 28, apex: 97 };   // mm: compact inner radius, down to where it is that wide, the inner tip
+export const TIP_WALL = 4.0;   // mm: the solid wall at the very tip
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const step = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -48,8 +48,8 @@ export const ringAt = t => { const [r, y] = ringTable(t); return { r, y, top: -y
 // the chamber's radius at depth h (below the shelf under the ring)
 export function chamberRadius(h) {
   if (h <= CHAMBER.full) return CHAMBER.radius;
-  const k = (h - CHAMBER.full) / (CHAMBER.apex - CHAMBER.full);
-  return CHAMBER.radius * Math.sqrt(Math.max(0, 1 - k * k));
+  const k = clamp((h - CHAMBER.full) / (CHAMBER.apex - CHAMBER.full));
+  return CHAMBER.radius * Math.pow(Math.max(0, 1 - Math.pow(k, 1.8)), 0.7);   // a rounded cone
 }
 // the compact wall's inner radius: from just outside the ring it flares out over some 10 mm to the chamber's radius (the wall's shelf)
 export function innerRadius(t, h) {
@@ -77,6 +77,10 @@ function aroundAt(list, t) {
   return a[1] + (b[1] - a[1]) * s;
 }
 export function solidThickness(t, h) {
+  const k = step(82, CHAMBER.apex, h);
+  return k ? segmentThickness(t, h) * (1 - k) + TIP_WALL * k : segmentThickness(t, h);
+}
+function segmentThickness(t, h) {
   const [B, M, A] = SEGMENTS;
   if (h <= B.h) return aroundAt(B.at, t);
   if (h <= M.h) { const f = step(B.h, M.h, h); return aroundAt(B.at, t) * (1 - f) + aroundAt(M.at, t) * f; }
@@ -84,12 +88,12 @@ export function solidThickness(t, h) {
   return aroundAt(A.at, t);
 }
 
-// the compact wall's outer radius: near the ring it draws in (the groove where the atrium meets the ventricle)
+// the compact wall's outer radius: near the ring it draws in with a round shoulder (the groove where the atrium meets the ventricle)
 export function outerRadius(t, h) {
   const { r, top } = ringAt(t);
   const full = innerRadius(t, Math.max(h, top + 11)) + solidThickness(t, h);
-  const k = step(top, top + 10, h);
-  return r + 5.5 + (full - r - 5.5) * k;
+  const k = clamp((h - top) / 11), round = Math.sqrt(1 - (1 - k) * (1 - k));
+  return r + 3.6 + (full - r - 3.6) * round;
 }
 
 // the meshwork's depth against the solid wall, by depth below the ring: little near the ring, deep low down
@@ -108,7 +112,8 @@ export function meshworkThere(t, h) {
   const septal = step(-105, -75, deg) * (1 - step(40, 75, deg));
   return 1 - 0.85 * septal * (1 - step(26, 46, h));
 }
-export const meshworkDepth = (t, h) => solidThickness(t, h) * depthRatio(h) * meshworkThere(t, h);
+// (never more than the room near the tip leaves)
+export const meshworkDepth = (t, h) => Math.min(solidThickness(t, h) * depthRatio(h) * meshworkThere(t, h), 0.7 * chamberRadius(h));
 
 // a point on the compact wall's inner surface (+ into the wall, - into the chamber)
 export const wallPoint = (t, h, into = 0) => atTheta(t, innerRadius(t, h) + into, h);

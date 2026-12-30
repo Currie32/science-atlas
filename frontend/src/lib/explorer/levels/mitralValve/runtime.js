@@ -30,8 +30,10 @@ const OWN_HUE = `{ float nv = saturate(dot(normal, normalize(vViewPosition)));
 // The cut face of the muscle: its fibres, in bundles whose direction turns through the wall's depth (from one slant under the lining, round
 // the axis in the middle, to the other slant outside). Where a bundle runs along the face it shows as short streaks, where it runs through it
 // as dots; thin pale connective tissue between them. Our own drawing, from the look of cut heart muscle.
+// (the chamber's rounded cone, to know how deep in the wall a point is: the same numbers as the wall's shape)
 const FIBRES = `float fr = length(vMv.xz);
-float depth = clamp((fr - 23.0) / 11.0, 0.0, 1.0);
+float cone = 26.5 * pow(max(0.0, 1.0 - pow(clamp((-vMv.y - 28.0) / 69.0, 0.0, 1.0), 1.8)), 0.7);
+float depth = clamp((fr - cone) / 8.0, 0.0, 1.0);
 float helix = mix(1.05, -1.05, depth) + 0.35 * (vn(vMv * 0.21) - 0.5);
 vec3 around = vec3(-vMv.z, 0.0, vMv.x) / max(fr, 1.0);
 vec3 fib = around * cos(helix) + vec3(0.0, sin(helix), 0.0);

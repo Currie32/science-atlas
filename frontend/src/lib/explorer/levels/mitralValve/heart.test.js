@@ -9,7 +9,7 @@ import { leafletPoint, leafletThickness } from '../../kit/heart/mitralLeaflets.j
 import { muscleModel, SEAM } from '../../kit/heart/mitralMuscles.js';
 import { ringPoint } from '../../kit/heart/mitralRing.js';
 import { ventricleField, solidSd, fatSd } from '../../kit/heart/ventricle.js';
-import { SEGMENTS, atTheta, cutOut, solidThickness, BOTTOM } from '../../kit/heart/ventricleShape.js';
+import { SEGMENTS, atTheta, cutOut, solidThickness, chamberRadius, CHAMBER, TIP_WALL } from '../../kit/heart/ventricleShape.js';
 import { AORTIC, AORTA, rootRadius } from '../../kit/heart/atrium.js';
 
 const within = (x, mean, sd) => { expect(x).toBeGreaterThanOrEqual(mean - sd); expect(x).toBeLessThanOrEqual(mean + sd); };
@@ -44,7 +44,7 @@ function pieces(names) {
 // the solid wall's two faces along a ray from the long axis
 const faces = (t, h) => {
   let a = null, b = null;
-  for (let r = 12; r < 45; r += 0.05) { if (solidSd(...atTheta(t, r, h)) < 0) { if (a === null) a = r; b = r; } else if (a !== null) break; }
+  for (let r = 2; r < 45; r += 0.05) { if (solidSd(...atTheta(t, r, h)) < 0) { if (a === null) a = r; b = r; } else if (a !== null) break; }
   return [a, b];
 };
 // the solid wall over a patch of about 6 x 6 mm (its unevenness averages out): thickness and inner radius
@@ -62,16 +62,25 @@ describe('the ventricle: true sizes (Kawel-Boehm 2020, Riekerk 2022)', () => {
     for (let deg = -180; deg < 180; deg += 15) for (const h of [24, 30, 36]) { w += patch(deg * Math.PI / 180, h)[1]; n++; }
     within(2 * w / n, 53, 5);
   }, 60000);
+  it('closes at a rounded tip about 100 to 106 mm under the ring, the wall thinner there', () => {
+    expect(chamberRadius(CHAMBER.apex)).toBe(0);
+    expect(chamberRadius(60)).toBeLessThan(chamberRadius(30) - 3);
+    let tip = 0;
+    for (let h = 90; h < 112; h += 0.1) if (solidSd(0.3, -h, 0.3) < 0) tip = h;
+    expect(tip).toBeGreaterThanOrEqual(99); expect(tip).toBeLessThanOrEqual(106);
+    expect(solidThickness(0, CHAMBER.apex)).toBeCloseTo(TIP_WALL, 6);
+    expect(cutOut(0, -tip, 0)).toBeLessThan(0);   // the tip is whole: the opening does not take it off
+  });
   it('makes about 15.6 ± 1.7 % of the wall\'s volume a meshwork of ridges', () => {
     let solid = 0, ridge = 0;
-    for (let y = -BOTTOM; y <= 5; y += 0.8) for (let x = -24; x <= 40; x += 0.8) for (let z = -39; z <= 39; z += 0.8) {
+    for (let y = -104; y <= 5; y += 0.8) for (let x = -24; x <= 40; x += 0.8) for (let z = -39; z <= 39; z += 0.8) {
       if (F.field(x, y, z) >= 0 || fatSd(x, y, z) < 0.3 || muscleD([x, y, z]) < 0.4) continue;   // (not the fat, not the muscles)
       if (solidSd(x, y, z) < 0.2) solid++; else if (Math.hypot(x, z) < 30) ridge++;
     }
     within(100 * ridge / (solid + ridge), 15.6, 1.7);
   }, 120000);
   it('has a meshwork 0.57 ± 0.11 times as deep as the solid wall, over the segments that the cut leaves, deeper low down than near the ring', () => {
-    const rows = [[SEGMENTS[0].at, 4, 32, 30], [SEGMENTS[1].at, 33, 65, 30], [SEGMENTS[2].at, 66, 72, 45]], ratios = [], byRow = [];
+    const rows = [[SEGMENTS[0].at, 4, 32, 30], [SEGMENTS[1].at, 33, 65, 30], [SEGMENTS[2].at, 66, 84, 45]], ratios = [], byRow = [];
     for (const [list, lo, hi, half] of rows) {
       const row = [];
       for (const [deg] of list) {
@@ -161,6 +170,28 @@ describe('the wall and the meshwork keep clear of the valve', () => {
     let worst = Infinity;
     for (const name of ['papillaryAL', 'papillaryPM']) for (const p of points(name)) if (p[1] > SEAM + 3) worst = Math.min(worst, F.field(...p));
     expect(worst).toBeGreaterThan(-0.3);
+  });
+});
+
+describe('the dissection\'s cut is exact (step mv-2b)', () => {
+  const names = ['wall', 'meshwork', 'footAL', 'footPM', 'cutFaces'];
+  it('takes away all that lies beyond its plane, and lays the cut face in the plane', () => {
+    for (const name of names) expect(Math.max(...points(name).map(p => cutOut(...p)))).toBeLessThan(0.02);
+    expect(Math.max(...points('cutFaces').map(p => Math.abs(cutOut(...p))))).toBeLessThan(0.02);
+    expect(points('cutFaces').length).toBeGreaterThan(2000);
+  });
+  it('closes the edge: every edge of the wall, the meshwork, the feet and the cut face together is shared by two triangles', () => {
+    const edges = new Map(), { id } = weld();
+    for (const name of names) {
+      const m = mesh(name);
+      for (let t = 0; t < m.index.length; t += 3) for (let k = 0; k < 3; k++) {
+        const a = id(m, m.index[t + k]), b = id(m, m.index[t + (k + 1) % 3]);
+        if (a === b) continue;
+        const key = a < b ? a + '-' + b : b + '-' + a;
+        edges.set(key, (edges.get(key) || 0) + 1);
+      }
+    }
+    expect([...edges.values()].filter(n => n === 1).length).toBeLessThan(10);
   });
 });
 
