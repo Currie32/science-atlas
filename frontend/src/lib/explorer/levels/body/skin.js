@@ -62,7 +62,7 @@ export const VAULT_TIERS = [
 // edge on from x, so near the middle plane in x) is simplified finer with the field's normals: about 3,500 triangles more, vertices about 0.6 cm apart, the outline's largest turn under 10 degrees
 // (skin.test.js "6s57"). The three boxes are one mesh part (no ring of locked vertices between them), mirrored for both arms.
 export const SHOULDER_TIERS = [
-  { boxes: [{ min: [-2.5, 138, 17], max: [3.2, 152, 27] }, { min: [-2.5, 126, 22], max: [3.2, 138, 29.5] }, { min: [-2.5, 108, 26], max: [3.2, 126, 36] }], mirror: true, error: 0.035, normals: 0.8 },
+  { boxes: [{ min: [-2.5, 138, 17], max: [4.5, 152, 27] }, { min: [-2.5, 126, 22], max: [4.5, 138, 29.5] }, { min: [-2.5, 108, 26], max: [4.5, 126, 36] }], mirror: true, error: 0.035, normals: 0.8 },
 ];
 
 // The field with its far part left out: in a block of BLOCK cm the field is evaluated once at the block's centre, and when that is farther
