@@ -12,7 +12,16 @@ The heart round the valve passes beside a photograph of an opened left ventricle
 4. **The cut face**: it reads as one red with faint pale scratches; the turning of the fibres through the depth hardly shows.
 5. **The meshwork close up**: ridges are smooth, even rods and the lower edge is faceted. Finer cross strings, flattened and creased ridges.
 
+## Decided by the coordinator (30 December 2026, after looking at mv-2's pictures)
+Kept as they are: the meshwork, the muscles' feet, the valve. In this round points 1, 2 and 3, in this order; 4 and 5 only if time is left, else they go to `mv-5`.
+- **1, one body above the ring**: curtain, aortic root and atrium's floor become ONE distance field with smooth unions and real thickness, meshed once, not three sheets that touch. No rod, no hoop, no gap line at the ring (`atrium.png` shows a dark slit round it). The root swells into its three sinuses where the curtain ends. The torn or cut rim is one plane or a soft uneven cut, not a wave.
+- **2, the wall goes on to the tip**: no flat lower cut. The chamber and its wall taper and close at the heart's tip (about 100 to 106 mm under the ring, wall thinner there; a rounded cone, not a barrel), opened by the same dissection plane. At the base the shoulder is round, not an edge. Fat as lobules along the groove, thicker and thinner, with an uneven lower border.
+- **3, the cut's edge** exact, by clipping the mesh with the plane. Slabs that the plane leaves standing free in front of the wall (left in `default.png`) go: a ridge is cut whole or stays whole.
+- The default view shows the whole piece, not cropped at the top or the bottom.
+- Room: up to 400,000 triangles and 1.7 MB, if the level still opens in under 4 s on the phone setting.
+
 ## Before starting
+Photographs of opened hearts: try the figures of PMC6203870 and PMC8742974 by the `pmc-oa-opendata` route (`docs/LOOSE-ENDS.md`), which works from here. Look, never copy or trace.
 Look at photographs of opened human left ventricles (never copy): the mv-2 machine could not reach any.
 
 ## Numbers checked
