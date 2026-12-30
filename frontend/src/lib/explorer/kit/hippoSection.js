@@ -315,9 +315,9 @@ function buildOutline() {
   return { pts, tags };
 }
 const BUILT = buildOutline();
-export const OUTLINE = closedSpline(BUILT.pts, 200);
+const SPLINED = closedSpline(BUILT.pts, 200);
 // what surface each point of the outline lies on: the tag of the nearest stretch of the listed points
-export const OUTLINE_ARC = OUTLINE.map(([x, y]) => {
+const tagOf = ([x, y]) => {
   let best = 0, bd = 1e9;
   const P = BUILT.pts, n = P.length;
   for (let i = 0; i < n; i++) {
@@ -326,7 +326,13 @@ export const OUTLINE_ARC = OUTLINE.map(([x, y]) => {
     if (d < bd) { bd = d; best = t < 0.5 ? i : (i + 1) % n; }
   }
   return BUILT.tags[best];
-});
+};
+const TAGS = SPLINED.map(tagOf);
+// the list starts where the ventricle side starts (after the pial side), so that each surface is one unbroken run of points
+const FIRST = Math.max(0, TAGS.findIndex((t, i) => t === 'alveus' && TAGS[(i + TAGS.length - 1) % TAGS.length] === 'ph'));
+const turnList = a => a.slice(FIRST).concat(a.slice(0, FIRST));
+export const OUTLINE = turnList(SPLINED);
+export const OUTLINE_ARC = turnList(TAGS);
 export const BOX = (() => { const xs = OUTLINE.map(p => p[0]), ys = OUTLINE.map(p => p[1]); return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) }; })();
 // The point of the section the solid's long axis passes through (the middle of the box of the outline before step hr-3, kept so that the
 // cornu ammonis, the dentate gyrus and the fimbria of the solid stay where they were)
@@ -402,13 +408,16 @@ export function classify(x, y, out = {}) {
         out.family = 'sub';
         // the first stretch continues CA1's strata; beyond it one molecular layer
         const near = ss + 0.45 * fbm(x * 3, y * 3, 2.6, 2) < 1.0;
+        // under the subiculum the cells and the alveus run into each other unevenly: the borders there wander more
+        const jS = out.jS = jB * 0.6 + 0.24 * fbm(x * 1.9, y * 1.9, 21.7, 3);
         if (near) { edgesAt(J_U, e); out.kind = caKind(d - (d < 0 ? jA : jB), e); }
-        else out.kind = d - jB > E.c1 ? KIND.phI : d - (d < 0 ? jA : jB) > E.c0 ? KIND.subp : d > E.alveus + jA ? KIND.alveus : KIND.white;
-        if (d < AL0 + jA) out.kind = KIND.alveus;   // the thin rim outside the alveus belongs to it
+        else out.kind = d - jB > E.c1 ? KIND.phI : d - jS > E.c0 ? KIND.subp : d > E.alveus + jS * 1.4 ? KIND.alveus : KIND.white;
+        if (ss < 2.0 && d < AL0 + jA && d > AL0 - 0.18) out.kind = KIND.alveus;   // near CA1 the thin rim outside the alveus belongs to it
         return out;
       }
       out.family = 'ph';
       out.kind = cortexKind(p, cortexEdges(ss, out.cortex || (out.cortex = [0, 0, 0, 0, 0, 0])));
+      if (out.kind === KIND.phwm) out.kind = KIND.white;   // under layer VI it is the same white matter as elsewhere
       return out;
     }
   }
@@ -470,7 +479,7 @@ function caColour(C, u, d, k) {
 // the colour of the subiculum across its depth: the alveus, a broad loose layer of pyramidal cells and a molecular layer whose outer
 // part is a little denser (it carries on from CA1's stratum radiatum and lacunosum-moleculare), with pia on top
 function subColour(C, k) {
-  const E = subEdges(k.u), d = k.d, dA = d - (d < 0 ? k.jA : k.jB), dB = d - k.jB, spread = sm(0.0, 2.6, k.u);
+  const E = subEdges(k.u), d = k.d, dA = d - (k.jS || 0), dB = d - k.jB, spread = sm(0.0, 2.6, k.u);
   let col = mix(C.alveus, mix(C.loose, C.so, 0.45), sm(E.c0 - 0.06, E.c0 + 0.14, dA));
   const inner = E.c1 + (E.top - E.c1) * 0.5;
   const mol = mix(mix(C.sr, C.slm, sm(inner - 0.18, inner + 0.18, dB)), C.cortex[0], 0.55 * spread);
@@ -509,7 +518,7 @@ function paintColour(k, look, n1, n2) {
     const join = sm(0.0, 1.8, k.u);
     if (join < 1) col = mix(caColour(C, J_U, k.d, { ...k, edges: edgesAt(J_U, k.joined || (k.joined = [0, 0, 0, 0, 0, 0])) }), col, join);
     // the deep edge fades into the white matter, and the free surface carries the pia
-    const deep = k.family === 'sub' ? sm(AL0 - 0.02, AL0 - 0.18, k.d - k.jA) : sm(cortexEdges(k.u, k.cortex || [])[5] - 0.1, cortexEdges(k.u, k.cortex || [])[5] + 0.3, k.top - k.d - k.jD * 0.7);
+    const deep = k.family === 'sub' ? sm(AL0 - 0.02, AL0 - 0.22, k.d - (k.jS || 0) * 1.4) : sm(cortexEdges(k.u, k.cortex || [])[5] - 0.1, cortexEdges(k.u, k.cortex || [])[5] + 0.3, k.top - k.d - k.jD * 0.7);
     col = mix(col, white, deep);
     col = mix(col, C.pia, 0.65 * sm(0.09, 0.01, k.top - k.d + k.jB * 0.5) * join);
   } else switch (k.kind) {
@@ -781,7 +790,7 @@ export function makeCells(seed = 'hippo-cells') {
     const E = subEdges(s), d = E.c0 + (E.c1 - E.c0) * t;
     const [x, y] = shAt(s, d);
     if (!insideOutline(x, y) || !darts.tryAdd(x, y, 0.019 + 0.005 * rng.next())) continue;
-    out.pyr.push({ x, y, rot: shRot(s) + rng.gaussian(0, 0.45), s: D_PYR * rng.range(0.82, 1.35), shade: rng.range(0.75, 1.05), u: s }); n++;
+    out.pyr.push({ x, y, rot: shRot(s) + rng.gaussian(0, 0.45), s: D_PYR * rng.range(0.82, 1.35), shade: rng.range(0.75, 1.05), u: -1 }); n++;   // u -1: not on CA
   }
   // scattered large cells in the hook (CA4)
   for (let k = 0, tries = 0; k < 90 && tries < 5000; tries++) {
