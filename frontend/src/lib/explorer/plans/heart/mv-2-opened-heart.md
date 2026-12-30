@@ -52,3 +52,11 @@ mv-1d's views before and after, and new ones: into the meshwork between the feet
 
 ## Rules
 The brief rules. If it does not reach the realism bar it stays on its branch, and the report says so.
+
+## Built (30 December 2026)
+- **Code:** `kit/heart/ventricleShape.js` (radii, thickness by segment, meshwork depth, the cut planes), `ventricle.js` (one distance field of the wall, meshwork, muscles' feet and fat; meshed and simplified), `atrium.js` (collar, curtain, aortic ring and root). The `rim` mesh and the muscles' wall plates are gone; the basal cords start on the real wall.
+- **The cut:** one plane, 9 mm in front of the long axis, turned 22 degrees to +z; a second, flat one 72 mm under the ring.
+- **The feet:** the muscles' trunks narrow away under 43 mm; 11 ridges a muscle. Below `SEAM` (-44 mm) they are meshed with the meshwork, one surface; the muscles above are the old field.
+- **Measured:** inner width 53.0 mm; segments within 0.3 mm of the table; meshwork about 14 % of the wall's volume and 0.62 of its thickness (both inside 1 SD); aortic ring 23 mm at 122 degrees.
+- **Differs from the plan:** the camera keeps 25 mm from the leaflets, cords and ring but 11 mm from the muscles and the wall (at 15 mm or more there is no free room inside the cut). The ring's tube is thinner, so that it lies in the atrium's floor. No aortic cusps. No photographs could be opened from the cloud machine, so nothing was held beside one.
+- **What still reads as modelled:** [mv-2b](mv-2b-real-surfaces.md).
