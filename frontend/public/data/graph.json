@@ -1531,6 +1531,29 @@
    "verified": "2026-11-10"
   },
   {
+   "id": "source:gonzalez-arnay-2024",
+   "kind": "source",
+   "label": "González-Arnay E et al. (2024) Immunohistochemical field parcellation of the human hippocampus along its antero-posterior axis",
+   "type": "article",
+   "authors": [
+    "González-Arnay E",
+    "Pérez-Santos I",
+    "Jiménez-Sánchez L",
+    "Cid E",
+    "Gal B",
+    "de la Prida LM",
+    "Cavada C"
+   ],
+   "title": "Immunohistochemical field parcellation of the human hippocampus along its antero-posterior axis",
+   "container": "Brain Structure and Function",
+   "year": 2024,
+   "volume": "229",
+   "pages": "359-385",
+   "doi": "10.1007/s00429-023-02725-9",
+   "url": "https://doi.org/10.1007/s00429-023-02725-9",
+   "verified": "2026-12-30"
+  },
+  {
    "id": "source:gordon-2014",
    "kind": "source",
    "label": "Gordon CC et al. (2014) 2012 Anthropometric Survey of U.S. Army Personnel: Methods and Summary Statistics (ANSUR II)",
@@ -12528,6 +12551,11 @@
    "kind": "cites"
   },
   {
+   "source": "step:hippocampus/layers",
+   "target": "source:gonzalez-arnay-2024",
+   "kind": "cites"
+  },
+  {
    "source": "step:hippocampus/fields",
    "target": "place:hippocampus",
    "kind": "located-in"
@@ -12550,6 +12578,11 @@
   {
    "source": "step:hippocampus/fields",
    "target": "source:ding-van-hoesen-2015",
+   "kind": "cites"
+  },
+  {
+   "source": "step:hippocampus/fields",
+   "target": "source:gonzalez-arnay-2024",
    "kind": "cites"
   },
   {

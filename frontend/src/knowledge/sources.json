@@ -3646,6 +3646,28 @@
     "verified": "2026-12-24",
     "note": "Table 4, 320 men, left hand, nail width by length: index 1.00 by 1.22 cm, middle 1.03 by 1.18, ring 0.96 by 1.16. No figure for the thumb, the little finger or the toes."
   },
+  "gonzalez-arnay-2024": {
+    "id": "gonzalez-arnay-2024",
+    "type": "article",
+    "authors": [
+      "González-Arnay E",
+      "Pérez-Santos I",
+      "Jiménez-Sánchez L",
+      "Cid E",
+      "Gal B",
+      "de la Prida LM",
+      "Cavada C"
+    ],
+    "title": "Immunohistochemical field parcellation of the human hippocampus along its antero-posterior axis",
+    "container": "Brain Structure and Function",
+    "year": 2024,
+    "volume": "229",
+    "pages": "359-385",
+    "doi": "10.1007/s00429-023-02725-9",
+    "url": "https://doi.org/10.1007/s00429-023-02725-9",
+    "verified": "2026-12-30",
+    "note": "Open access. Human hippocampus in coronal sections from head to tail, Nissl and antibody stains: the order and shape of the fields, with the subiculum running under the dentate gyrus on into the parahippocampal gyrus, which the cut face follows (looked at, not traced). Gives no layer thicknesses for the subiculum."
+  },
   "montero-crespo-2020": {
     "id": "montero-crespo-2020",
     "type": "article",

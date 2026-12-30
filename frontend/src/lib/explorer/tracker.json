@@ -60,7 +60,35 @@
       "explain": "Deployed to the site and verified there."
     }
   ],
-  "now": [],
+  "now": [
+    {
+      "id": "mv-2",
+      "title": "The opened heart round the mitral valve (mv-2)",
+      "plan": "plans/heart/mv-2-opened-heart.md",
+      "summary": "The left ventricle's wall with its meshwork, the muscles' feet, the atrium's floor and the curtain to the aortic valve.",
+      "step": "building",
+      "activity": "An explorer-step agent is building it in its own worktree.",
+      "updated": "30 Dec 2026"
+    },
+    {
+      "id": "hr-3",
+      "title": "The hippocampus joins its neighbouring gyrus (hr-3)",
+      "plan": "plans/hippocampus/hr-3-outline.md",
+      "summary": "The cortex keeps one side to the brain's surface all the way from the gyrus through a broad subiculum.",
+      "step": "merged",
+      "activity": "Merged on the integration branch; waits for the run's full check.",
+      "updated": "30 Dec 2026"
+    },
+    {
+      "id": "6s57",
+      "title": "The shoulder's top and the arm's outline (6s57)",
+      "summary": "From the front the shoulder is a flat shelf with a corner and the arm's edge is straight pieces. A sloping, rounded shoulder and a smooth outline.",
+      "plan": "plans/whole-body/6s57-shoulder-outline.md",
+      "step": "merged",
+      "activity": "Merged on the integration branch; waits for the run's full check.",
+      "updated": "30 Dec 2026"
+    }
+  ],
   "queue": [
     {
       "id": "mitral-valve",
@@ -118,14 +146,6 @@
       "title": "The body realism loop",
       "summary": "Owner 15 Dec: keep making the body look realistic. After 6s5b, 6s6 and 6s7, each run reviews the whole body from every side, logs the faults and turns the worst into small steps (6s8, 6s9, ...) until nothing looks unrealistic. Before the chest organs.",
       "plan": "plans/whole-body/realism-loop.md"
-    },
-    {
-      "id": "6s57",
-      "parent": "p6",
-      "area": "realism",
-      "title": "The shoulder's top and the arm's outline (6s57)",
-      "summary": "From the front the shoulder is a flat shelf with a corner and the arm's edge is straight pieces. A sloping, rounded shoulder and a smooth outline.",
-      "plan": "plans/whole-body/6s57-shoulder-outline.md"
     },
     {
       "id": "p6-e",

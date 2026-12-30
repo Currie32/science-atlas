@@ -6,7 +6,7 @@
 // with the head at -z (anterior) and the tail at +z (posterior), curving up (+y).
 import * as THREE from 'three';
 import { makeNoise3 } from './noise.js';
-import { OUTLINE, CENTRE, FIMBRIA } from './hippoSection.js';
+import { OUTLINE, OUTLINE_ARC, CENTRE, FIMBRIA } from './hippoSection.js';
 
 const LENGTH = 35.5;       // organ length along its curved axis, units: 42.6 mm (the human hippocampus is about 4 to 4.5 cm)
 export const S_CUT = 0.52; // where the slice is, as a fraction of the length (the body, behind the head)
@@ -88,19 +88,25 @@ function outlineInfo() {
     const tx = b[0] - a[0], ty = b[1] - a[1], l = Math.hypot(tx, ty) || 1;
     // the outline runs clockwise (top, then right, bottom, left): the outward normal is (ty, -tx) rotated; check with area sign below
     nx.push(ty / l); ny.push(-tx / l);
-    const [x, y] = OUTLINE[i];
-    arc.push(y < -2.1 && x > -0.6 && x < 3.6 ? 'dg' : x < -0.6 && y < -1.85 ? 'ph' : 'alveus');
+    arc.push(OUTLINE_ARC[i]);   // ventricle side, the dentate gyrus and sulcus, the pial side of the subiculum or of the entorhinal cortex
     if (i) len.push(len[i - 1] + Math.hypot(OUTLINE[i][0] - OUTLINE[i - 1][0], OUTLINE[i][1] - OUTLINE[i - 1][1]));
   }
   // make the normals point outward
   let area = 0;
   for (let i = 0; i < n; i++) { const [x0, y0] = OUTLINE[i], [x1, y1] = OUTLINE[(i + 1) % n]; area += x0 * y1 - x1 * y0; }
   if (area > 0) for (let i = 0; i < n; i++) { nx[i] = -nx[i]; ny[i] = -ny[i]; }
-  return { n, nx, ny, arc, len };
+  // how far each point is from any other stretch of the outline (not its neighbours): small only in the mouth of the sulcus, where
+  // the two walls face each other and must not be pushed through one another
+  const gap = OUTLINE.map(([x, y], i) => {
+    let best = 1e9;
+    for (let j = 0; j < n; j++) if (Math.min(Math.abs(i - j), n - Math.abs(i - j)) > 8) best = Math.min(best, Math.hypot(OUTLINE[j][0] - x, OUTLINE[j][1] - y));
+    return best;
+  });
+  return { n, nx, ny, arc, len, gap };
 }
 
 const COLOURS = {
-  alveus: [0.90, 0.85, 0.75], dg: [0.74, 0.62, 0.58], ph: [0.78, 0.63, 0.59], fimbria: [0.96, 0.93, 0.86],
+  alveus: [0.90, 0.85, 0.75], dg: [0.74, 0.62, 0.58], sub: [0.78, 0.63, 0.59], ph: [0.78, 0.63, 0.59], fimbria: [0.96, 0.93, 0.86],
 };
 
 // every `step`-th index of first..last, both ends kept (the coarser meshes of the brain and body levels)
@@ -134,10 +140,12 @@ export function buildOrgan(mat, matFim, detail = null) {
       } else {
         disp += 0.14 * noise.fbm(i * 0.07, r * 0.07, 9, 3) * f;   // gyral lumps
       }
+      disp *= smoothstep(0.1, 0.5, oi.gap[i]);
       const lx = ox * f + oi.nx[i] * disp * 1, ly = oy * f + oi.ny[i] * disp * 1;
       const k = idx(r, i) * 3;
       pos[k] = P.x + E1.x * lx + E2.x * ly; pos[k + 1] = P.y + E1.y * lx + E2.y * ly; pos[k + 2] = P.z + E1.z * lx + E2.z * ly;
-      const c = COLOURS[a], v = 0.9 + 0.12 * noise.fbm(i * 0.2, r * 0.15, 2, 2) + (a === 'alveus' ? (disp > 0.2 ? 0.07 : -0.05 * (1 - head)) : 0);
+      // (deep in the mouth of the sulcus, between two walls, less light reaches the surface)
+      const c = COLOURS[a], v = (0.9 + 0.12 * noise.fbm(i * 0.2, r * 0.15, 2, 2) + (a === 'alveus' ? (disp > 0.2 ? 0.07 : -0.05 * (1 - head)) : 0)) * (0.84 + 0.16 * smoothstep(0.1, 0.9, oi.gap[i]));
       col[k] = c[0] * v; col[k + 1] = c[1] * v; col[k + 2] = c[2] * v;
     }
   }
@@ -174,18 +182,19 @@ export function buildOrgan(mat, matFim, detail = null) {
   // pieces: [ring range] x [arc]
   const cut = sp.iCut;
   const segs = { head: [0, Math.round(0.3 * sp.organRings)], bodyA: [Math.round(0.3 * sp.organRings), cut], bodyP: [cut, Math.round(0.76 * sp.organRings)], tail: [Math.round(0.76 * sp.organRings), sp.organRings] };
-  const arcs = ['alveus', 'dg', 'ph'];
+  const arcs = ['alveus', 'dg', 'sub', 'ph'];
   const pieces = {};
   for (const [sn, [r0, r1]] of Object.entries(segs)) for (const an of arcs) {
     const cols = [];
     for (let i = 0; i < nPts; i++) if (oi.arc[i] === an) cols.push(i);
     if (!cols.length) continue;
-    // contiguous run (the outline starts inside the alveus arc, so this arc may wrap round the start: handle by index order)
-    const i0 = cols[0], i1 = cols[cols.length - 1];
+    // one unbroken run of the outline (it starts at the start of the ventricle side), reaching one point into the next run, so that
+    // the pieces meet without a gap
+    const i0 = cols[0], i1 = cols[cols.length - 1] + 1;
     const ncol = i1 - i0 + 1, nr = r1 - r0 + 1;
     const p = new Float32Array(nr * ncol * 3), n = new Float32Array(nr * ncol * 3), c = new Float32Array(nr * ncol * 3), ind = [];
     for (let r = 0; r < nr; r++) for (let j = 0; j < ncol; j++) {
-      const src = idx(r0 + r, i0 + j) * 3, dst = (r * ncol + j) * 3;
+      const src = idx(r0 + r, (i0 + j) % nPts) * 3, dst = (r * ncol + j) * 3;
       for (let q = 0; q < 3; q++) { p[dst + q] = pos[src + q]; n[dst + q] = nrm[src + q]; c[dst + q] = col[src + q]; }
     }
     for (let r = 0; r < nr - 1; r++) for (let j = 0; j < ncol - 1; j++) {
