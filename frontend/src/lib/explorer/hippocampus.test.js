@@ -6,7 +6,7 @@ import { createRng } from './rng.js';
 import * as kit from './kit/index.js';
 import { stateAt } from './timeline.js';
 import { XREFS } from './xrefs.js';
-import { CA, DG, KIND, classify, at, caEdges, CA1_LAYERS, CA1_MM, DG_LAYERS, UNIT, OUTLINE, BOX, FIELDS, makeCells, pathways, srEnd, slmEnd, insideOutline, paintSection } from './kit/hippoSection.js';
+import { CA, DG, KIND, classify, at, caEdges, CA1_LAYERS, CA1_MM, DG_LAYERS, UNIT, OUTLINE, OUTLINE_ARC, FIMBRIA, CENTRE, mlEnd, shAt, shTop, SH_FIELDS, SH_END, FIELDS, makeCells, pathways, srEnd, slmEnd, insideOutline, paintSection } from './kit/hippoSection.js';
 import { smoothPoints } from './kit/tube.js';
 import { buildOrgan } from './kit/hippoOrgan.js';
 import { CA1_ANCHOR, cellSprite, SPR, ATLAS } from './levels/hippocampus/bake.js';
@@ -123,12 +123,67 @@ describe('hippocampus place', () => {
     expect(mm(DG_LAYERS.gcl)).toBeGreaterThan(0.1); expect(mm(DG_LAYERS.gcl)).toBeLessThan(0.3);
   });
 
-  it('the outline has not moved (the organ and the brain are built from it)', () => {
-    let sx = 0, sy = 0, len = 0;
-    OUTLINE.forEach(([x, y], i) => { const [a, b] = OUTLINE[(i + 1) % OUTLINE.length]; sx += x; sy += y; len += Math.hypot(a - x, b - y); });
-    expect(OUTLINE.length).toBe(200);
-    expect(sx).toBeCloseTo(-95.16644, 3); expect(sy).toBeCloseTo(-157.52056, 3); expect(len).toBeCloseTo(31.73041, 3);
-    expect(BOX.x0).toBeCloseTo(-5.418326, 4); expect(BOX.x1).toBeCloseTo(4.800794, 4); expect(BOX.y0).toBeCloseTo(-4.989323, 4); expect(BOX.y1).toBeCloseTo(3.899082, 4);
+  it('CA1, CA2, CA3, the dentate gyrus, the fimbria and the point for CA1 neurons have not moved (the way down hangs on them)', () => {
+    // as they were before step hr-3 made the outline anew: the middle line of CA at u, then the outer edge and the five inner edges of its strata
+    const ca = {
+      0.12: [-4.4942, 0.4173, -0.82, -0.537, -0.487, 0.455, 1.035, 1.635], 0.3: [-1.93, 2.7887, -0.82, -0.537, -0.487, 0.455, 1.013, 1.613],
+      0.4: [0.2519, 3.0595, -0.82, -0.537, -0.487, 0.455, 0.925, 1.454], 0.55: [2.9859, 2.3367, -0.82, -0.56, -0.12, 0.12, 0.823, 1.133],
+      0.65: [3.8982, 1.0645, -0.82, -0.56, -0.16, 0.16, 0.697, 0.967], 0.86: [2.695, -0.5242, -0.291, -0.239, -0.16, 0.16, 0.241, 0.287],
+    };
+    for (const [u, [x, y, ...edges]] of Object.entries(ca)) {
+      const p = at(CA, +u, 0), e = caEdges(+u);
+      expect(p[0], `CA x at ${u}`).toBeCloseTo(x, 3); expect(p[1], `CA y at ${u}`).toBeCloseTo(y, 3);
+      [e.alveus[0], e.alveus[1], e.so[1], e.sp[1], e.sr[1], e.slm[1]].forEach((v, i) => expect(v, `edge ${i} at ${u}`).toBeCloseTo(edges[i], 2));
+    }
+    for (const [u, x, y] of [[0, 2.7, 0.85], [0.25, -0.1554, 0.9297], [0.5, -2.0937, -0.1969], [0.75, -0.6015, -1.3968], [1, 2.4, -1.2]]) {
+      const p = at(DG, u, 0); expect(p[0]).toBeCloseTo(x, 3); expect(p[1]).toBeCloseTo(y, 3);
+    }
+    expect(mlEnd(0.5)).toBeCloseTo(0.58, 3);
+    expect(FIMBRIA).toEqual({ c: [4.7, 2.8], rx: 0.95, ry: 0.5, rot: 0.85 });
+    expect(CA1_ANCHOR[0]).toBeCloseTo(-1.8784, 3); expect(CA1_ANCHOR[1]).toBeCloseTo(2.5955, 3);
+    expect(CENTRE[0]).toBeCloseTo(-0.3088, 3); expect(CENTRE[1]).toBeCloseTo(-0.5451, 3);   // the solid's long axis passes where it did
+  });
+
+  // Walking along the surface of the section, just under it, from the underside of the parahippocampal gyrus to the dentate gyrus: in the
+  // brain the sheet keeps one side to the pia, so only its pial layers (layer I, the molecular layers) are met on the way, never alveus
+  // or white matter. The outline before step hr-3 fails it (the gyrus's pial side ran into the alveus of CA).
+  it('the sheet keeps one side to the pia: from the gyrus to the dentate gyrus the surface never meets alveus or white matter', () => {
+    const n = OUTLINE.length, k = {};
+    let low = 0;
+    OUTLINE.forEach((p, i) => { if (p[1] < OUTLINE[low][1]) low = i; });
+    const inward = i => {
+      const [ax, ay] = OUTLINE[(i + n - 1) % n], [bx, by] = OUTLINE[(i + 1) % n], [x, y] = OUTLINE[i];
+      let nx = by - ay, ny = ax - bx; const l = Math.hypot(nx, ny) || 1; nx /= l; ny /= l;
+      if (!insideOutline(x + nx * 0.07, y + ny * 0.07)) { nx = -nx; ny = -ny; }
+      return [x + nx * 0.07, y + ny * 0.07];
+    };
+    const walk = dir => {
+      const met = [];
+      for (let j = 0; j < n; j++) {
+        const kind = classify(...inward((low + dir * j + n * 2) % n), k).kind;
+        met.push(kind);
+        if (kind === KIND.ml) return { reached: true, met };
+      }
+      return { reached: false, met };
+    };
+    const ways = [walk(1), walk(-1)].filter(w => w.reached && !w.met.some(m => [KIND.alveus, KIND.white, KIND.phwm, KIND.so].includes(m)));
+    expect(ways.length, 'a way along the surface to the dentate gyrus with only pial layers').toBeGreaterThan(0);
+    expect(ways[0].met.length).toBeGreaterThan(40);
+  });
+
+  it('along the whole sheet beyond CA1 the pial layer lies on one side and the alveus or white matter on the other', () => {
+    const k = {}, pia = [KIND.phI, KIND.sr, KIND.slm, KIND.fissure], deep = [KIND.alveus, KIND.white, KIND.phwm];
+    let ok = 0, n = 0;
+    for (let s = 0.5; s < SH_END - 0.8; s += 0.25) {
+      const outer = classify(...shAt(s, shTop(s) - 0.1), k).kind, inner = classify(...shAt(s, s < SH_FIELDS.pre[0] - 1 ? -0.68 : shTop(s) - 2.05), k).kind;
+      n++; if (pia.includes(outer) && deep.includes(inner)) ok++;
+    }
+    expect(ok / n).toBeGreaterThan(0.95);
+  });
+
+  it('the outline is one loop whose surfaces (ventricle side, dentate and sulcus, pial side) each run unbroken', () => {
+    const runs = OUTLINE_ARC.filter((t, i) => t !== OUTLINE_ARC[(i + OUTLINE_ARC.length - 1) % OUTLINE_ARC.length]);
+    expect(runs.sort()).toEqual(['alveus', 'dg', 'ph', 'sub']);
   });
 
   // The longest straight run (units) of borders between two kinds of tissue inside a window: a ruled edge. The same
@@ -166,6 +221,7 @@ describe('hippocampus place', () => {
     const windows = {
       subiculum: [-4.9, -2.4, -3.0, -0.4], strataOnTheLeft: [-3.9, -2.0, -2.4, 0.0], dentateTipsAndHilus: [1.9, -1.6, 3.2, 1.3],
       hook: [0.8, -1.0, 2.4, 0.3], lowerBladeTip: [1.6, -1.8, 3.0, -0.6],
+      subiculumToPre: [0.0, -4.5, 2.2, -2.0], preToEntorhinal: [2.4, -4.3, 4.2, -2.0], whiteUnderSubiculum: [-3.0, -5.0, -0.8, -3.6],
     };
     for (const [name, w] of Object.entries(windows)) expect(longestStraightEdge(w), name).toBeLessThan(0.55);
   }, 30000);
