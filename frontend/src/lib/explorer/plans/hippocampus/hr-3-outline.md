@@ -49,4 +49,4 @@ The brief rules, for both.
 - **The solid** takes its surface tags from the outline (`OUTLINE_ARC`: ventricle side, dentate gyrus and sulcus, pial side). Before, the ventricle-side mesh ran round the whole outline and drew the other two under it.
 - **Cells:** 2,300 subiculum pyramidal cells; 3,600 cortex cells (presubiculum and parasubiculum small and crowded in layer II, then the entorhinal cortex).
 - **Pathways:** the perforant path leaves layer II of the entorhinal cortex, runs in the white matter of the gyrus, climbs through the subiculum and crosses the closed sulcus into the dentate molecular layer; CA1's output runs through the subiculum and back through the white matter.
-- **Camera spots** of steps 2 to 5 moved down and back (the section is taller and wider).
+- **Camera:** steps 2 to 5 look lower and from farther (the section is taller and wider). Step 1 was held at 30 units by the place's bounds sphere and cut the gyrus off at the bottom: the sphere is now 36 and the step stands back to 36. The pin of the fimbria's label moved down its stem, clear of the buttons.

@@ -194,7 +194,7 @@ const CELL_KINDS = ['pyr', 'gran', 'big', 'glia', 'cort'];
 // ---------- the timeline ----------
 const DURATION = 30;
 const spot = (at, dist) => ({ at, r: dist / 9.2 });   // framing radius for a camera distance (the engine frames about 9.2 radii away)
-const WHOLE_SPOT = spot([-3.8, 5.4, -0.5], 59);
+const WHOLE_SPOT = spot([-3.8, 2.8, -0.5], 36);
 const sec = (u, d) => [...at(CA, u, d), Z_OVER];
 const dgp = (u, d) => [...at(DG, u, d), Z_OVER];
 const shp = (s, d) => [...shAt(s, d), Z_OVER];
@@ -276,8 +276,9 @@ function placeDescriptor() {
     span: VIEWS.hippocampus.span,
     camera: { ...VIEWS.hippocampus.camera, minDist: 0.9, maxDist: 70 },
     nav: {
-      // built extent from LENGTH (35.5 units = 42.6 mm), CRUS (14) and OUTLINE in kit/hippoOrgan.js, sphere covering step-1 rotation and 1.7x zoom-out
-      bounds: { radius: 30 },
+      // built extent from LENGTH (35.5 units = 42.6 mm), CRUS (14) and OUTLINE in kit/hippoOrgan.js, sphere covering step-1 rotation and 2x zoom-out
+      // (the camera is held inside it, so it sets how far step 1 can stand back to show the organ with its gyrus)
+      bounds: { radius: 36 },
     },
     anchor: anchorFor('brain', 'hippocampus', HIPPO.origin),   // the organ's origin in the brain: the brain's hippocampus is this organ, placed there (kit/brain.js HIPPO)
     fitWidth: 12.5,
