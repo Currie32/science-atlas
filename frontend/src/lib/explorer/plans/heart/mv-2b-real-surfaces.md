@@ -35,3 +35,11 @@ mv-2's views before and after; its tests; the second bake "up to date"; the leve
 
 ## Rules
 The brief rules.
+
+## The last round (coordinator, 30 December 2026, evening, after looking at `dfeec27a` from eight sides)
+Points 1 to 5 are built and good: one body above the ring, a closed tip, an exact cut, fibres in the cut face. The machine that built them was lost before the checks. What is left, and nothing more:
+1. **The slit at the hinge**: from below the front leaflet (camera [-60, -30, 50], target [5, 5, -5]) a bright line runs between the leaflet and the curtain, and a second one between the ring and the atrium's floor on the right; the backdrop shows through. Close them (overlap or a shared edge), do not hide them with a colour. Look along the whole ring, from above and below, for more.
+2. **Bright red and pale specks** along the edge where the meshwork meets the cut and beside the muscle on the right (camera [-55, -60, 55], target [5, -65, -5]): slivers or flipped triangles of the clipping. Remove them in the mesh; a test counts slivers and flipped triangles along the cut.
+3. **The default view** leaves half the picture empty: nearer, the whole piece in frame at 1440x900, 1100x820 and on a phone, nothing cropped.
+4. **The checks**: all tests of `levels/mitralValve` and `kit/heart` and the related ones, eslint, `packages.test.js`, knowledge, a second bake "up to date", the level's phone limits (at most 400,000 triangles and 1.7 MB, open in under 4 s), the label check at 1100x820. Texts of parts and level still true for what is drawn now.
+5. A "Built" section here: what mv-2b built, its numbers, what is left for `mv-5`.
