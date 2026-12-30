@@ -192,7 +192,7 @@ function footFields() {
     hi[1] = FEET_TOP + 1;
     const at = (x, y, z) => {
       if (x < lo[0] || x > hi[0] || y < lo[1] || y > hi[1] || z < lo[2] || z > hi[2]) return 9;
-      return Math.max(sd(x, y, z) + 0.32 * clamp((y - (SEAM - OVER)) / 0.8), y - FEET_TOP);
+      return Math.max(sd(x, y, z) + 0.36 * clamp((y - (SEAM - OVER)) / 0.7), y - FEET_TOP);
     };
     return { which, model, sd, at };
   });
@@ -312,7 +312,7 @@ function faceColour(sd, p, n) {
 }
 // the muscles' feet keep the muscle's own colour from the seam and take on the wall's shading lower down
 function footColour(sd, foot, p, n) {
-  const c = muscleColour(foot.model, p[0], p[1], p[2]), open = openness(sd, p, n), k = clamp((SEAM - p[1]) / 7);
+  const c = muscleColour(foot.model, p[0], p[1], p[2]), open = openness(sd, p, n), k = clamp((SEAM - OVER - p[1]) / 6);
   return mulc(mixc(c, C.wallShadow, k * (1 - smooth(0, 0.85, open))), 1 - k * (0.38 - 0.38 * open));
 }
 // the cut face: muscle, the thin pale lining along the inside, fat outside near the ring (the fibres are drawn in the page's shader)
@@ -322,7 +322,7 @@ function cutColour(uncut, p) {
   let c = mixc(C.cutMuscle, C.cutDeep, clamp(0.45 + 1.5 * noise.fbm(x * 0.22, y * 0.22, z * 0.22, 3)));
   c = mulc(c, 1 + 0.1 * noise(x * 0.55, y * 0.55, z * 0.55) - 0.1 * clamp(1 - Math.abs(depth - 0.5) * 2.5));
   const lining = clamp((0.5 + u + 0.14 * noise(x * 0.9, y * 0.9, z * 0.9)) / 0.3);
-  if (lining > 0) c = mixc(c, depth > 0.75 ? C.epicardium : C.cutLining, lining * 0.7);
+  if (lining > 0) c = mixc(c, depth > 0.75 ? C.epicardium : C.cutLining, lining * 0.5);
   if (fatSd(x, y, z) < 0.35) c = mixc(C.fatShade, C.fat, clamp(0.6 + 1.5 * noise(x * 1.3, y * 1.3, z * 1.3)));
   return c;
 }
@@ -334,8 +334,8 @@ const onCut = (x, y, z) => Math.abs(cutSd(x, y, z)) < 0.005;
 function snapToCut(P) {
   for (let i = 0; i < P.length; i += 3) {
     const out = cutOut(P[i], P[i + 1], P[i + 2]);
-    if (out > -0.33) { P[i] -= CUT.n[0] * out; P[i + 2] -= CUT.n[2] * out; }
-    if (-P[i + 1] - BOTTOM > -0.33) P[i + 1] = -BOTTOM;
+    if (out > -0.52) { P[i] -= CUT.n[0] * out; P[i + 2] -= CUT.n[2] * out; }
+    if (-P[i + 1] - BOTTOM > -0.52) P[i + 1] = -BOTTOM;
   }
 }
 function simplify(P, COL, N, tris, error, target, colourWeight = 0.7) {

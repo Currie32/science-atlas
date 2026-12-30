@@ -5,7 +5,9 @@
 // with a solid (engine/freecam.js, nav.distance): below 0 inside it, its slope pointing out; outside, the distance to the nearest part.
 // Plain numbers, no three.js.
 export const KEEP = 25;    // mm
-export const WALL_KEEP = 9;    // mm: the wall, its meshwork and the sheets round the valve hold up much closer (step mv-2)
+export const WALL_KEEP = 11;   // mm: the muscles, the wall, its meshwork and the sheets round the valve hold up closer (mv-2; nearer, their
+// facets show). With 25 mm from the muscles there would be no room in the chamber at all, and much over 11 mm from the wall none either.
+export const FINE = ['ring', 'anterior', 'posterior', 'cords'];   // the meshes kept KEEP away; all others WALL_KEEP
 const CELL = 2.5;          // mm: a voxel
 const PAD = KEEP + 10;
 

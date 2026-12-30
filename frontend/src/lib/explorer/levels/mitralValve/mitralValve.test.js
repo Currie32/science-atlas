@@ -6,8 +6,9 @@ import { loadLevelsForNode, levelManifests, levelFiles } from '../node.js';
 import { bakeLevel } from '../bake.js';
 import LEVELS from '../levels.json';
 import { generate } from './bake.js';
-import { keepOff, KEEP, WALL_KEEP } from './keepOff.js';
+import { keepOff, KEEP, WALL_KEEP, FINE } from './keepOff.js';
 import { VIEWS } from '../../places/layout.js';
+import { cutOut } from '../../kit/heart/ventricleShape.js';
 import { RING, ringPoint, ringMeasures } from '../../kit/heart/mitralRing.js';
 import { LEAFLET, leafletPoint, leafletThickness, leafletLength, leafletMeasures, profileCurve, coaptation, isAnterior, commissureDistance } from '../../kit/heart/mitralLeaflets.js';
 import { buildRelief } from '../../kit/heart/mitralRelief.js';
@@ -310,8 +311,8 @@ describe('mitral valve: each cord tree is one closed surface (step mv-1d)', () =
 });
 
 describe('mitral valve: the camera stops short of the parts (steps mv-1d, mv-2)', () => {
-  const meshes = generate().meshes, VALVE = ['ring', 'anterior', 'posterior', 'cords', 'papillaryAL', 'papillaryPM'];
-  const of = valve => meshes.filter(m => VALVE.includes(m.name) === valve).map(m => m.position);
+  const meshes = generate().meshes;
+  const of = fine => meshes.filter(m => FINE.includes(m.name) === fine).map(m => m.position);
   const distance = keepOff(of(true), of(false));
   const cloud = list => list.flatMap(P => Array.from({ length: Math.ceil(P.length / 30) }, (_, i) => Array.from(P.slice(i * 30, i * 30 + 3))));
   const valve = cloud(of(true)), wall = cloud(of(false));
@@ -340,7 +341,11 @@ describe('mitral valve: the camera stops short of the parts (steps mv-1d, mv-2)'
     }
     expect(tried).toBeGreaterThan(100);
   });
-  it('lets the camera fly in through the cut, to some 25 mm in front of the cords', () => {
-    expect(sd([-45, -30, 25])).toBeGreaterThan(0);
+  it('lets the camera fly in through the cut, into the chamber below the cords, to the meshwork between the feet', () => {
+    for (let k = 0; k <= 20; k++) {   // a straight way in, from well outside the cut to inside it
+      const f = k / 20, p = [-70 + 70 * f, -52 - 8 * f, 26 - 26 * f];
+      expect(sd(p), p.join(',')).toBeGreaterThan(-1);
+    }
+    expect(cutOut(0, -60, 0)).toBeLessThan(-8);   // inside the opening's plane
   });
 });

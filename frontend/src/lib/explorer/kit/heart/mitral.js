@@ -280,16 +280,16 @@ function merge(trees) {
 // ---------- the ring: the fibrous cord of the hinge ----------
 export function ringGeometry() {
   const NS = 260;
-  const thick = u => { const front = Math.max(0, Math.cos(wrapU(u) * Math.PI / 0.36 / 2 * 1.6)); return 1.0 + 0.55 * front + 0.28 * noise(u * 40, 1.1, 0.5) + 0.12 * noise(u * 140, 3.3, 0.9); };
+  const thick = u => { const front = Math.max(0, Math.cos(wrapU(u) * Math.PI / 0.36 / 2 * 1.6)); return 0.8 + 0.3 * front + 0.14 * noise(u * 40, 1.1, 0.5) + 0.06 * noise(u * 140, 3.3, 0.9); };   // (mostly inside the atrium's floor)
   const pts = [], radius = [];
   for (let i = 0; i <= NS + 2; i++) {
     const u = i / NS, p = ringPoint(u), o = ringOutward(u), r = thick(u);
-    pts.push(new THREE.Vector3(...add(p, scl(o, r * 0.55))));
+    pts.push(new THREE.Vector3(...add(p, scl(o, r * 0.7))));
     radius.push(r);
   }
   const fib = outward(tubeGeometry(pts, radius, 12, false));
   fib.deleteAttribute('uv');
-  paint(fib, (x, y, z) => mulc(C.fibrous, 1 + 0.1 * noise.fbm(x * 0.5, y * 0.8, z * 0.5, 3) + 0.06 * noise(x * 2.5, y * 2.5, z * 2.5)));
+  paint(fib, (x, y, z) => mulc(mixc(C.fibrous, C.hinge, 0.3), 1 + 0.08 * noise.fbm(x * 0.5, y * 0.8, z * 0.5, 3) + 0.03 * noise(x * 2.5, y * 2.5, z * 2.5)));
 
   return fib;
 }

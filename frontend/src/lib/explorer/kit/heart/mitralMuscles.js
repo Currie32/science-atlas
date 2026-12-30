@@ -5,6 +5,7 @@
 // Numbers (plans/heart/PLAN-mitral-valve.md, Barry 2023, 31 fixed hearts): length 30.9 ± 7.2 and 30.0 ± 8.8 mm, heads 1.7 and 1.5 (drawn: two,
 // each rounded, with a low swelling), head to ring 21.9 ± 7.3 and 21.0 ± 5.4 mm. The radii, the ridges, the trabeculae and the colours
 // are our own, from photographs of opened ventricles.
+import * as THREE from 'three';
 import { makeNoise3 } from '../noise.js';
 import { createRng } from '../../rng.js';
 import { sdfGeometry, smin, tubeSd } from '../sdf.js';
@@ -162,19 +163,29 @@ export const OVER = 1.6;   // mm: the muscle's mesh runs this far below the seam
 
 
 export function muscleGeometry(which, open = 0, cell = 0.6, caps = []) {
-  const m = muscleModel(which, open, caps), whole = muscleSd(m), sd = (x, y, z) => Math.max(whole(x, y, z), SEAM - OVER - y);
+  const m = muscleModel(which, open, caps), whole = muscleSd(m);
+  // (in the overlap under the seam a hair fuller, none at its lower edge, so that there this mesh is the one seen and ends without a step)
+  const floor = SEAM - OVER, sd = (x, y, z) => whole(x, y, z) - 0.14 * Math.max(0, Math.min(1, (y - floor) / 0.6, (SEAM + 0.8 - y) / 0.8));
   const pts = [m.base, m.fork, ...m.heads];
   const lo = [0, 1, 2].map(k => Math.min(...pts.map(p => p[k]))), hi = [0, 1, 2].map(k => Math.max(...pts.map(p => p[k])));
   const geo = sdfGeometry(sd, [lo[0] - 19, lo[1] - 16, lo[2] - 19], [hi[0] + 19, hi[1] + 7, hi[2] + 19], cell);
-  openBelow(geo, SEAM - OVER);
+  openBelow(geo, floor);
   return { geometry: geo, model: m, sd: whole };
 }
 
-// the flat bottom that the cut leaves is taken away (its rim then takes its normals from the sides alone)
+// what lies under the floor is taken away (triangle by triangle, so that no groove is left at the edge: the foot's mesh lies under it)
 function openBelow(g, floor) {
-  const P = g.attributes.position, I = g.index.array, kept = [], low = i => P.getY(i) < floor + 0.05;
+  const P = g.attributes.position, I = g.index.array, kept = [], low = i => P.getY(i) < floor;
   for (let t = 0; t < I.length; t += 3) if (!(low(I[t]) && low(I[t + 1]) && low(I[t + 2]))) kept.push(I[t], I[t + 1], I[t + 2]);
-  g.setIndex(kept);
+  // (only the points that are still used are kept)
+  const map = new Int32Array(P.count).fill(-1), N = g.attributes.normal, pos = [], nor = [];
+  const idx = kept.map(i => {
+    if (map[i] < 0) { map[i] = pos.length / 3; pos.push(P.getX(i), P.getY(i), P.getZ(i)); nor.push(N.getX(i), N.getY(i), N.getZ(i)); }
+    return map[i];
+  });
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  g.setIndex(idx);
 }
 
 // the muscle's measures: its length from the base to the highest head's top, and that top

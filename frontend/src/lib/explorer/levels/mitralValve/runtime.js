@@ -4,7 +4,7 @@
 // glassy one), and a fine grain and relief in the shading (value noise of the surface's own position, so it stays put as the camera moves),
 // drawn out along the muscles' fibres. These are our own drawing choices; no source gives the look.
 import * as THREE from 'three';
-import { keepOff } from './keepOff.js';
+import { keepOff, FINE } from './keepOff.js';
 
 const NOISE = `float vh(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float vn(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
@@ -67,9 +67,6 @@ diffuseColor.rgb *= 1.0 + ${colour.toFixed(3)} * (surfaceHeight(vMv) - 0.82);
   return m;
 }
 
-// the meshes of the valve itself (the camera keeps farther from them than from the wall round them)
-const VALVE = ['ring', 'anterior', 'posterior', 'cords', 'papillaryAL', 'papillaryPM'];
-
 const moist = (o) => new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: o.r, metalness: 0, clearcoat: o.cc, clearcoatRoughness: o.ccr, sheen: o.sheen ?? 0, sheenColor: new THREE.Color(0xffd9c8), sheenRoughness: 0.5 });
 
 export function build(ctx, pkg, place) {
@@ -79,7 +76,7 @@ export function build(ctx, pkg, place) {
     leaflet: textured(moist({ r: 0.44, cc: 0.48, ccr: 0.28 }), { scale: [1.3, 1.1, 1.3], relief: 0.07, colour: 0.05, key: 'leaflet' }),
     cord: textured(moist({ r: 0.43, cc: 0.48, ccr: 0.28 }), { scale: [1.6, 0.3, 1.6], relief: 0.012, colour: 0.07, fine: 0, key: 'cord' }),
     muscle: textured(moist({ r: 0.56, cc: 0.3, ccr: 0.45 }), { scale: [1.5, 0.62, 1.5], relief: 0.16, colour: 0.08, key: 'muscle' }),
-    fibrous: textured(moist({ r: 0.5, cc: 0.45, ccr: 0.35 }), { scale: [1.2, 1.2, 1.2], relief: 0.25, colour: 0.12, key: 'fibrous' }),
+    fibrous: textured(moist({ r: 0.5, cc: 0.45, ccr: 0.35 }), { scale: [1.2, 1.2, 1.2], relief: 0.08, colour: 0.07, key: 'fibrous' }),
     wall: textured(moist({ r: 0.6, cc: 0.2, ccr: 0.45 }), { scale: [1.1, 0.8, 1.1], relief: 0.2, colour: 0.1, key: 'wall' }),
     cut: textured(moist({ r: 0.5, cc: 0.3, ccr: 0.35 }), { scale: [1.0, 1.0, 1.0], relief: 0.1, colour: 0.05, key: 'cut', fibres: true }),
     sheet: textured(moist({ r: 0.46, cc: 0.45, ccr: 0.3 }), { scale: [0.8, 0.8, 0.8], relief: 0.12, colour: 0.08, key: 'sheet' }),
@@ -109,7 +106,7 @@ export function build(ctx, pkg, place) {
   // the camera is kept off the parts (keepOff.js): the engine reads nav.distance every frame
   if (place?.nav) {
     const at = names => names.map(n => byName.get(n).geometry.attributes.position.array);
-    place.nav.distance = keepOff(at(VALVE), at([...byName.keys()].filter(n => !VALVE.includes(n))));
+    place.nav.distance = keepOff(at(FINE), at([...byName.keys()].filter(n => !FINE.includes(n))));
   }
   return { root, parts, update() {}, info: () => ({ open: pkg.manifest.extra.open }) };
 }
