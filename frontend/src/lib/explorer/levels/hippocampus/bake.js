@@ -9,6 +9,10 @@
 // cell body of the pyramidal, granule and cortical layers an instance on top. Thin fibre bundles show the loop
 // entorhinal cortex -> dentate gyrus -> CA3 -> CA1 -> subiculum.
 //
+// The cut face shows one sheet running on from CA1 through the subiculum (under the dentate gyrus, its pial side up, the hippocampal
+// sulcus between them), the presubiculum and parasubiculum, into the parahippocampal gyrus, which rounds down at the medial end with
+// layer I on the outside all the way; the white matter of the gyrus lies under the subiculum.
+//
 // Orientation: the cut face looks towards +z; medial is +x (a left hippocampus seen from behind); the head is at -z
 // (front of the brain), the tail at +z, curling up. The child place (CA1 neurons) hangs at a point in CA1.
 // The camera of a step cannot be turned by the engine, so step 1 turns the whole solid instead (about a vertical
@@ -23,8 +27,8 @@ import { createRng } from '../../rng.js';
 import { attachKnowledge } from '../../../../knowledge/steps.js';
 import { VIEWS, anchorFor } from '../../places/layout.js';
 import {
-  CA, DG, PH, FIELDS, STRATA_END, DG_LAYERS, PH_DEPTH0, OUTLINE, FIMBRIA, caEdges, slmEnd, gclHalf, mlEnd, hookHalf, at,
-  paintSection, makeCells, pathways,
+  CA, DG, FIELDS, STRATA_END, OUTLINE, FIMBRIA, SH_FIELDS, SH_END, MOUTH_U, caEdges, slmEnd, gclHalf, mlEnd, hookHalf, at,
+  shAt, shTop, subEdges, cortexEdges, paintSection, makeCells, pathways,
 } from '../../kit/hippoSection.js';
 import { buildOrgan, buildFimbria } from '../../kit/hippoOrgan.js';
 import { sourceRefs } from '../refs.js';
@@ -34,6 +38,7 @@ import { HIPPO } from '../../kit/brain.js';
 export const CA1_ANCHOR = [...at(CA, 0.3, 0.2), 0];
 
 const Z_FACE = 0, Z_CELL = 0.004, Z_OVER = 0.008, Z_FIBRE = 0.016;
+const clamp01 = v => Math.min(1, Math.max(0, v));
 const PAINT_W = 1100;
 const FIBRE_TUBE = { radius: 0.0105, sides: 4 };   // a thin bundle of axons, about 25 µm across
 
@@ -52,11 +57,21 @@ function varBand(c, u0, u1, aFn, bFn, n = 140) {
   for (let k = 0; k <= n; k++) { const u = u0 + (u1 - u0) * k / n; lo.push(at(c, u, aFn(u))); hi.push(at(c, u, bFn(u))); }
   return [...lo, ...hi.reverse()];
 }
-// the fissure: the narrow space between the two sheets, from the dentate molecular layer to the lacunosum-moleculare
+// a band of the sheet beyond CA1 between two arc lengths, whose edges may change along it
+function sheetBand(s0, s1, aFn, bFn, n = 90) {
+  const lo = [], hi = [];
+  for (let k = 0; k <= n; k++) { const s = s0 + (s1 - s0) * k / n; lo.push(shAt(s, aFn(s))); hi.push(shAt(s, bFn(s))); }
+  return [...lo, ...hi.reverse()];
+}
+// where the sheet's surface passes the mouth of the sulcus (the arc length from the junction)
+const MOUTH_S = (() => { const x = at(DG, MOUTH_U, mlEnd(MOUTH_U))[0]; let s = 3; while (s < SH_FIELDS.ento[0] && shAt(s, shTop(s))[0] < x) s += 0.05; return s; })();
+// the fissure: the closed sulcus between the two sheets, from the dentate molecular layer to CA1's lacunosum-moleculare and the
+// molecular layer of the subiculum
 function fissurePolygon() {
   const a = [], b = [];
-  for (let k = 0; k <= 60; k++) { const u = 0.03 + 0.62 * k / 60; a.push(at(DG, u, mlEnd(u) - 0.02)); }
-  for (let k = 0; k <= 60; k++) { const u = 0.55 - 0.45 * k / 60; b.push(at(CA, u, slmEnd(u) - 0.03)); }
+  for (let k = 0; k <= 60; k++) { const u = 0.03 + (MOUTH_U - 0.03) * k / 60; a.push(at(DG, u, mlEnd(u) - 0.02)); }
+  for (let k = 0; k <= 30; k++) { const s = MOUTH_S * (1 - k / 30); b.push(shAt(s, shTop(s) - 0.03)); }
+  for (let k = 0; k <= 60; k++) { const u = FIELDS.ca1[0] + (0.55 - FIELDS.ca1[0]) * k / 60; b.push(at(CA, u, slmEnd(u) - 0.03)); }
   return [...a, ...b];
 }
 function ellipsePoly(f, g = 1, n = 48) {
@@ -74,7 +89,6 @@ export const SPR = 64, ATLAS = 2;
 // how wide the quad of each kind is, as a multiple of the cell body's diameter: room for the stumps of dendrites round the body
 export const CELL_SCALE = { pyr: 2.0, gran: 1.35, big: 2.0, glia: 1.3, cort: 2.0 };
 
-const clamp01 = v => Math.min(1, Math.max(0, v));
 const smooth = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 // signed distance to a tapering stroke from a to b, radius ra to rb; `s` is how far along it the nearest point lies
 function taper(x, y, ax, ay, bx, by, ra, rb) {
@@ -180,10 +194,11 @@ const CELL_KINDS = ['pyr', 'gran', 'big', 'glia', 'cort'];
 // ---------- the timeline ----------
 const DURATION = 30;
 const spot = (at, dist) => ({ at, r: dist / 9.2 });   // framing radius for a camera distance (the engine frames about 9.2 radii away)
-const WHOLE_SPOT = spot([-3.8, 6.0, -0.5], 49);
+const WHOLE_SPOT = spot([-3.8, 2.8, -0.5], 36);
 const sec = (u, d) => [...at(CA, u, d), Z_OVER];
 const dgp = (u, d) => [...at(DG, u, d), Z_OVER];
-const php = (u, d) => [...at(PH, u, d), Z_OVER];
+const shp = (s, d) => [...shAt(s, d), Z_OVER];
+const deepP = (s, p) => shp(s, shTop(s) - p);   // at depth p below the pia
 
 // the steps' sources are not written here: they come from src/knowledge/steps/hippocampus.json (attachKnowledge adds the ids)
 const timeline = {
@@ -201,7 +216,7 @@ const timeline = {
       ] },
     { id: 'layers', t0: 6, t1: 12, title: 'Cut across: layers folded into two C shapes',
       text: 'Cut across the body, the hippocampus is two sheets of cortex folded into interlocking C shapes: the cornu ammonis ("Ammon\'s horn", CA) and the dentate gyrus. Each sheet is layered. From the white matter (the alveus), a CA sheet has a thin stratum oriens, pyramidal cell bodies (broad and loose in CA1, about 1.1 mm in people), stratum radiatum, stratum lacunosum-moleculare and the hippocampal sulcus.',
-      highlight: ['alveus', 'so', 'sr', 'slm', 'ca1', 'subiculum', 'sulcus'], focusOn: [spot([-0.3, 0.9, 0], 20)],
+      highlight: ['alveus', 'so', 'sr', 'slm', 'ca1', 'subiculum', 'sulcus'], focusOn: [spot([0.2, 0.5, 0], 26)],
       labels: [
         { at: sec(0.46, -0.69), text: 'alveus: white matter\n(a sheet of axons)', side: -1, up: 1 },
         { at: sec(0.40, -0.51), text: 'stratum oriens', side: -1, up: -1 },
@@ -211,21 +226,21 @@ const timeline = {
         { at: [...at(CA, 0.17, slmEnd(0.17) + 0.1), Z_OVER], text: 'hippocampal sulcus', side: -1, up: -1 },
       ] },
     { id: 'fields', t0: 12, t1: 18, title: 'CA1, CA3 and the dentate gyrus',
-      text: 'Along the pyramidal band the cornu ammonis changes: the subiculum, then CA1, CA2 and CA3, which ends in the hilus inside the dentate gyrus. The dentate gyrus has a molecular layer, a very dense layer of granule cells, and the hilus. CA3 is where signals can reach many neighbours at once; CA1 is the main output, and is where the next level zooms in.',
-      highlight: ['subiculum', 'ca1', 'ca2', 'ca3', 'dentate'], focusOn: [spot([-0.3, 0.3, 0], 18)],
+      text: 'Along the pyramidal band the cornu ammonis changes: the subiculum (under the dentate gyrus), then CA1, CA2 and CA3, which ends in the hilus inside the dentate gyrus. The dentate gyrus has a molecular layer, a very dense layer of granule cells, and the hilus. CA3 is where signals can reach many neighbours at once; CA1 is the main output, and is where the next level zooms in.',
+      highlight: ['subiculum', 'ca1', 'ca2', 'ca3', 'dentate'], focusOn: [spot([0.2, 0.3, 0], 25.5)],
       labels: [
         { at: sec(0.3, 0.0), text: 'CA1 (zoom in here)', side: -1, up: -1 },
         { at: sec(0.545, 0), text: 'CA2', side: 1, up: 1 },
         { at: sec(0.8, 0.0), text: 'CA3', side: 1, up: -1 },
         { at: dgp(0.22, 0), text: 'dentate gyrus:\ngranule cells', side: 1, up: -1 },
         { at: [...at(DG, 0.5, -0.55), Z_OVER], text: 'hilus', side: 1, up: 1 },
-        { at: sec(0.05, 0.0), text: 'subiculum', side: -1, up: 1 },
+        { at: shp(4.0, 0.0), text: 'subiculum', side: -1, up: 1 },
       ] },
     { id: 'circuit', t0: 18, t1: 24, title: 'A loop with one direction',
       text: 'Signals run round the hippocampus one way. The perforant path carries them from the entorhinal cortex into the dentate gyrus; mossy fibres link its granule cells to CA3; Schaffer collaterals link CA3 to CA1; and CA1 projects to the subiculum, which returns to the entorhinal cortex. The fibres are bundles of axons, drawn thin, with a signal running along each.',
-      highlight: ['perforant', 'mossy', 'schaffer', 'ca1sub', 'entorhinal'], focusOn: [spot([-0.3, 0.3, 0], 18.5)],
+      highlight: ['perforant', 'mossy', 'schaffer', 'ca1sub', 'entorhinal'], focusOn: [spot([0.3, 0.2, 0], 26)],
       labels: [
-        { at: php(0.3, -0.5), text: 'entorhinal cortex (start)', side: -1, up: -1 },
+        { at: deepP(13.4, 0.36), text: 'entorhinal cortex (start)', side: 1, up: -1 },
         { at: [...at(DG, 0.15, 0.34), Z_FIBRE], text: 'perforant path\n→ dentate gyrus', side: 1, up: 1 },
         { at: [...at(CA, 0.9, 0.17), Z_FIBRE], text: 'mossy fibres\n→ CA3', side: 1, up: -1 },
         { at: [...at(CA, 0.44, 0.72), Z_FIBRE], text: 'Schaffer collaterals\nCA3 → CA1', side: 1, up: 1 },
@@ -233,9 +248,9 @@ const timeline = {
       ] },
     { id: 'memory', t0: 24, t1: 30, title: 'Why it matters: memory, and Alzheimer\'s',
       text: 'New memories depend on this loop: after both hippocampi were removed, the patient H.M. could no longer form lasting new memories. In Alzheimer\'s disease the first tangles appear in the entorhinal cortex (Braak stages I and II), and CA1 neurons are among the first to be lost. By stages III and IV the tangles reach the hippocampus itself. Click a part for its card and the link to the Alzheimer\'s map.',
-      highlight: ['entorhinal', 'ca1'], focusOn: [spot([-1.8, 0.6, 0], 19.5)],
+      highlight: ['entorhinal', 'ca1'], focusOn: [spot([0.0, 0.3, 0], 26)],
       labels: [
-        { at: php(0.3, -0.5), text: 'entorhinal cortex:\nfirst tangles (Braak I–II)', side: -1, up: -1 },
+        { at: deepP(13.4, 0.36), text: 'entorhinal cortex:\nfirst tangles (Braak I–II)', side: 1, up: -1 },
         { at: sec(0.3, 0.0), text: 'CA1: neurons lost early', side: -1, up: 1 },
       ] },
   ]).map(s => ({ ...s, sources: sourceRefs(s.sourceIds) })),
@@ -246,7 +261,7 @@ function placeDescriptor() {
   return {
     id: 'hippocampus', name: 'Hippocampus', body: 'hippocampus', parent: 'brain',
     text: 'The hippocampus at life size (4 to 4.5 cm long), and one cut across its body. The two interlocking C shapes of the cornu ammonis and the dentate gyrus are layered like the pages of a book. Zoom into the marker in CA1 to see its neurons.',
-    what: 'a curved fold of cortex about 4 to 4.5 cm long, and (from step 2) a slice cut across its body, seen as it looks under a microscope. In the slice, dark purple dots are cell bodies gathered into layers, loose and broad in CA1, packed in CA2 and the dentate gyrus; the paler layers between them are the fibres and dendrites that connect the cells. At the start of step 2 the cut face is shown fresh and unstained (grey matter pinkish grey, white matter cream), then stained.',
+    what: 'a curved fold of cortex about 4 to 4.5 cm long, and (from step 2) a slice cut across its body, seen as it looks under a microscope. In the slice, dark purple dots are cell bodies gathered into layers, loose and broad in CA1, packed in CA2 and the dentate gyrus; the paler layers between them are the fibres and dendrites that connect the cells. Below the folds the sheet runs on from CA1 as the subiculum, under the dentate gyrus, and rounds down at the inner edge of the parahippocampal gyrus. At the start of step 2 the cut face is shown fresh and unstained (grey matter pinkish grey, white matter cream), then stained.',
     legend: { title: 'Colours', items: [['#6c58b4', 'cell bodies (Nissl stain: dark purple dots)'], ['#dcd5ea', 'dendrites and fibres between the cell bodies (pale lilac)'], ['#f2efe9', 'white matter: axons wrapped in myelin (cream)'], ['#e8a838', 'gold ring: where the slice is cut'], ['#4f78c0', 'perforant path'], ['#2f9a7e', 'mossy fibres'], ['#d48a2a', 'Schaffer collaterals'], ['#b1509a', 'CA1 to subiculum']] },
     looksSteps: ['layers', 'fields', 'circuit', 'memory'],   // step 1 shows only the outside of the organ, which a stain does not change
     looks: [
@@ -256,13 +271,14 @@ function placeDescriptor() {
     labels: [],
     regions: [
       { at: [-0.3, 4.9, 0], text: 'side of the ventricle (above)', steps: ['layers'] },
-      { at: [1.6, -3.7, 0], text: 'white matter beneath', steps: ['layers'] },
+      { at: [0.6, -4.8, 0], text: 'white matter of the gyrus', steps: ['layers'] },
     ],
     span: VIEWS.hippocampus.span,
     camera: { ...VIEWS.hippocampus.camera, minDist: 0.9, maxDist: 70 },
     nav: {
-      // built extent from LENGTH (35.5 units = 42.6 mm), CRUS (14) and OUTLINE in kit/hippoOrgan.js, sphere covering step-1 rotation and 1.7x zoom-out
-      bounds: { radius: 30 },
+      // built extent from LENGTH (35.5 units = 42.6 mm), CRUS (14) and OUTLINE in kit/hippoOrgan.js, sphere covering step-1 rotation and 2x zoom-out
+      // (the camera is held inside it, so it sets how far step 1 can stand back to show the organ with its gyrus)
+      bounds: { radius: 36 },
     },
     anchor: anchorFor('brain', 'hippocampus', HIPPO.origin),   // the organ's origin in the brain: the brain's hippocampus is this organ, placed there (kit/brain.js HIPPO)
     fitWidth: 12.5,
@@ -319,7 +335,7 @@ export function generate() {
   }
 
   // ----- highlight overlays (invisible until highlighted; they carry the parts' names and clicks) -----
-  const U = FIELDS;
+  const U = FIELDS, J = U.ca1[0];
   const edge = (layer, side) => u => caEdges(u)[layer][side];
   // a band that ends inside the section ends rounded, not in a straight cut: its two edges close over the last `run` of the path
   const rounded = (lo, hi, from, to, run) => {
@@ -329,19 +345,28 @@ export function generate() {
   };
   const band = (layer, u0, u1) => varBand(CA, u0, u1, ...rounded(edge(layer, 0), edge(layer, 1), u0, u1, 0.07));
   const cellBand = side => u => (u > STRATA_END ? side * hookHalf(u) : caEdges(u).sp[side < 0 ? 0 : 1]);
+  // the subiculum's cells (with the dense layer II of the pre- and parasubiculum beyond it), and the alveus under its start
+  const PRE = SH_FIELDS.pre[0], turn = s => { const t = clamp01((s - (PRE - 0.8)) / 1.6); return t * t * (3 - 2 * t); };
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const subLo = s => lerp(subEdges(s).c0, shTop(s) - cortexEdges(s)[4], turn(s)), subHi = s => lerp(subEdges(s).c1, shTop(s) - cortexEdges(s)[0], turn(s));
+  const alveusEnd = 3.4, caAlv = varBand(CA, J, 0.9, ...rounded(edge('alveus', 0), edge('alveus', 1), J - 1, 0.9, 0.07));
+  const subAlv = sheetBand(0, alveusEnd, ...rounded(s => subEdges(s).alveus, s => subEdges(s).c0, -5, alveusEnd, 0.6));
+  // the two stretches of the alveus as one outline: along the sheet towards CA1 on one edge, then CA, and back
+  const half = a => a.length / 2;
+  const alveusPoly = [...subAlv.slice(0, half(subAlv)).reverse(), ...caAlv.slice(0, half(caAlv)), ...caAlv.slice(half(caAlv)), ...subAlv.slice(half(subAlv)).reverse()];
   const overs = {
-    alveus: band('alveus', 0.0, 0.9),
-    so: band('so', 0.0, 0.9),
-    sr: band('sr', 0.08, STRATA_END),
-    slm: band('slm', 0.08, STRATA_END),
-    sub: varBand(CA, U.sub[0], U.sub[1], edge('sp', 0), edge('sp', 1)),
+    alveus: alveusPoly,
+    so: band('so', J, 0.9),
+    sr: band('sr', J, STRATA_END),
+    slm: band('slm', J, STRATA_END),
+    sub: sheetBand(0, SH_FIELDS.ento[0], ...rounded(subLo, subHi, 0, SH_FIELDS.ento[0], 1.3)),
     ca1: varBand(CA, U.ca1[0], U.ca1[1], edge('sp', 0), edge('sp', 1)),
     ca2: varBand(CA, U.ca2[0], U.ca2[1], edge('sp', 0), edge('sp', 1)),
     ca3: varBand(CA, U.ca3[0], 1.0, cellBand(-1), cellBand(1)),
     dml: varBand(DG, 0.0, 1.0, gclHalf, mlEnd),
     gcl: varBand(DG, 0.0, 1.0, u => -gclHalf(u), gclHalf),
     hilus: varBand(DG, 0.1, 0.9, () => -1.15, u => -gclHalf(u)),
-    entorhinal: varBand(PH, 0.0, 0.96, ...rounded(() => -PH_DEPTH0, () => 0.8, -1, 0.96, 0.3)),
+    entorhinal: sheetBand(SH_FIELDS.ento[0], SH_END - 0.4, ...rounded(s => shTop(s) - cortexEdges(s)[5], s => shTop(s) - 0.02, SH_FIELDS.ento[0], SH_END - 0.4, 1.5)),
     sulcus: fissurePolygon(),
   };
   for (const [key, poly] of Object.entries(overs)) mesh(`over:${key}`, shapeGeo(poly, Z_OVER));
@@ -387,7 +412,7 @@ export function generate() {
   // ----- parts: which objects each is (specific parts come after their umbrella parts, so a click picks the more specific one) -----
   const named = pred => pieceNames.filter(k => pred(organ.pieces[k].userData)).map(k => `organ:${k}`);
   const seg = names => named(u => names.includes(u.seg));
-  const dg3 = named(u => u.arc === 'dg'), ph3 = named(u => u.arc === 'ph');
+  const dg3 = named(u => u.arc === 'dg'), sub3 = named(u => u.arc === 'sub'), ph3 = named(u => u.arc === 'ph');
   const parts = [
     { id: 'head', objects: seg(['head']) },
     { id: 'body', objects: seg(['bodyA', 'bodyP']) },
@@ -400,7 +425,7 @@ export function generate() {
     { id: 'sr', objects: ['over:sr'] },
     { id: 'slm', objects: ['over:slm'] },
     { id: 'sulcus', objects: ['over:sulcus'] },
-    { id: 'subiculum', objects: ['over:sub'] },
+    { id: 'subiculum', objects: ['over:sub', ...sub3] },
     { id: 'ca1', objects: ['over:ca1'] },
     { id: 'ca2', objects: ['over:ca2'] },
     { id: 'ca3', objects: ['over:ca3'] },

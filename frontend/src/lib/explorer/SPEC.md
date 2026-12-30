@@ -224,7 +224,7 @@ Levels and content. Upper levels may be simple, but they must be correctly arran
    - The hippocampus shows through a translucent or cut-away temporal lobe as a curved structure in the medial temporal lobe.
    - Parts: the four lobes, cerebellum, brainstem, hippocampus (body `hippocampus`), entorhinal cortex (body `entorhinal`). The brain itself has body `brain`.
 2. **hippocampus** (span about 1 cm). A transverse slice.
-   - The interlocking C shapes of the dentate gyrus and the cornu ammonis (CA1, CA3), with the subiculum and the parahippocampal cortex running on into each other.
+   - The interlocking C shapes of the dentate gyrus and the cornu ammonis (CA1, CA3), with the sheet running on from CA1 as the subiculum (pre- and parasubiculum) under the dentate gyrus, the hippocampal sulcus between them, and into the cortex of the parahippocampal gyrus, which rounds down at the medial end: one side of the sheet faces the pia all the way, the alveus and white matter lie on the other.
    - Layers as measured in human CA1 (Montero-Crespo 2020): alveus 0.34, stratum oriens 0.06, stratum pyramidale 1.13 (broad and loosely filled with cell bodies), stratum radiatum 0.55, stratum lacunosum-moleculare 0.62 mm. CA2's cell layer is narrow and dense, CA3's a little looser; radiatum and lacunosum-moleculare narrow where the dentate gyrus lies close. The borders wander, and no band ends in a straight cut.
    - Anchor for the next level: CA1 stratum pyramidale.
 3. **neurons** (span about 300 µm). 3–5 CA1 pyramidal neurons grown by the neuron grower.
