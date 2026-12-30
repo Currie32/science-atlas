@@ -158,13 +158,23 @@ export function muscleSd(m) {
 // Below SEAM (mm) the muscle and its foot are meshed with the wall (ventricle.js), as one surface with the meshwork they run into; the
 // muscle's own mesh ends there, its flat bottom inside that surface.
 export const SEAM = -44;
+export const OVER = 1.6;   // mm: the muscle's mesh runs this far below the seam, over the foot's
+
 
 export function muscleGeometry(which, open = 0, cell = 0.6, caps = []) {
-  const m = muscleModel(which, open, caps), whole = muscleSd(m), sd = (x, y, z) => Math.max(whole(x, y, z), SEAM - y);
+  const m = muscleModel(which, open, caps), whole = muscleSd(m), sd = (x, y, z) => Math.max(whole(x, y, z), SEAM - OVER - y);
   const pts = [m.base, m.fork, ...m.heads];
   const lo = [0, 1, 2].map(k => Math.min(...pts.map(p => p[k]))), hi = [0, 1, 2].map(k => Math.max(...pts.map(p => p[k])));
   const geo = sdfGeometry(sd, [lo[0] - 19, lo[1] - 16, lo[2] - 19], [hi[0] + 19, hi[1] + 7, hi[2] + 19], cell);
+  openBelow(geo, SEAM - OVER);
   return { geometry: geo, model: m, sd: whole };
+}
+
+// the flat bottom that the cut leaves is taken away (its rim then takes its normals from the sides alone)
+function openBelow(g, floor) {
+  const P = g.attributes.position, I = g.index.array, kept = [], low = i => P.getY(i) < floor + 0.05;
+  for (let t = 0; t < I.length; t += 3) if (!(low(I[t]) && low(I[t + 1]) && low(I[t + 2]))) kept.push(I[t], I[t + 1], I[t + 2]);
+  g.setIndex(kept);
 }
 
 // the muscle's measures: its length from the base to the highest head's top, and that top

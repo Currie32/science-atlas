@@ -61,26 +61,27 @@ function thickness(u, s) {
 }
 
 // a mesh from a grid of points with their colours; flip: which way round its triangles go
-function grid(nu, nv, f, wrap) {
-  const P = [], COL = [], IDX = [];
-  for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) { const q = f(wrap ? (i % nu) / nu : i / nu, j / nv); P.push(...q.p); COL.push(...q.c); }
+function grid(nu, nv, f) {
+  const P = [], COL = [], IDX = [], want = [];
+  for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) { const q = f(i / nu, j / nv); P.push(...q.p); COL.push(...q.c); want.push(q.n || null); }
   for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) {
     const a = i * (nv + 1) + j, b = a + nv + 1;
     IDX.push(a, b, b + 1, a, b + 1, a + 1);
   }
-  return { P, COL, IDX };
+  return { P, COL, IDX, want };
 }
-// joins pieces into one geometry; each is turned so that its faces look along want(centroid)
+// joins pieces into one geometry; each is turned so that its faces look along its points' own normals, or along want(centroid)
 function join(pieces) {
   const P = [], COL = [], IDX = [];
-  for (const [g, want] of pieces) {
+  for (const piece of pieces) {
+    const [g, want] = Array.isArray(piece) ? piece : [piece, null];
     const first = P.length / 3, pt = i => [g.P[i * 3], g.P[i * 3 + 1], g.P[i * 3 + 2]];
     P.push(...g.P); COL.push(...g.COL);
     for (let t = 0; t < g.IDX.length; t += 3) {
       const [a, b, c] = [g.IDX[t], g.IDX[t + 1], g.IDX[t + 2]], A = pt(a), B = pt(b), D = pt(c);
       const f = cross(sub(B, A), sub(D, A));
       if (len(f) < 1e-9) continue;
-      const w = want(scl(add(add(A, B), D), 1 / 3));
+      const w = want ? want(scl(add(add(A, B), D), 1 / 3)) : add(add(g.want[a], g.want[b]), g.want[c]);
       if (dot(f, w) >= 0) IDX.push(first + a, first + b, first + c); else IDX.push(first + a, first + c, first + b);
     }
   }
@@ -101,7 +102,7 @@ function sheetColour(u, s, p, atrial, k) {
   if (k > 0) {
     // the curtain: pale, glistening fibres running from the ring up to the aorta
     const strands = noise(u * 260, s * 2.2, 1.7) * 0.6 + noise(u * 700, s * 4, 3.3) * 0.4;
-    let f = mulc(C.curtain, 1 + 0.12 * strands + 0.06 * noise.fbm(p[0] * 0.35, p[1] * 0.35, p[2] * 0.35, 3));
+    let f = mulc(C.curtain, 1 + 0.2 * strands + 0.06 * noise.fbm(p[0] * 0.35, p[1] * 0.35, p[2] * 0.35, 3));
     f = mixc(f, C.atriumOuter, 0.35 * smooth(0.1, 0.5, noise.fbm(p[0] * 0.18, p[1] * 0.18, p[2] * 0.18, 3)) * (atrial ? 0.6 : 1));
     c = mixc(c, f, k);
   }
@@ -112,48 +113,41 @@ function sheetColour(u, s, p, atrial, k) {
 
 // the collar and the curtain, as two meshes of one sheet
 export function atriumSheet() {
-  const NS = 22, make = (from, to, nu) => {
-    const at = x => from + (to - from) * x;
+  const NS = 22;
+  // toward the atrium's cavity, from the two directions of the sheet (the same way round everywhere, so that it never flips)
+  const inward = (du, ds) => unit(cross(ds, du));
+  const make = (from, to, nu) => {
+    const at = x => from + (to - from) * x, e = 0.002;
     const face = side => grid(nu, NS, (x, s) => {
-      const u = at(x), m = middle(u, s), e = 0.002;
+      const u = at(x), m = middle(u, s);
       const du = sub(middle(u + e, s).p, middle(u - e, s).p), ds = sub(middle(u, Math.min(1, s + 0.01)).p, middle(u, Math.max(0, s - 0.01)).p);
-      let n = unit(cross(du, ds));
-      if (dot(n, scl(m.o, -1)) + 0.3 * n[1] < 0) n = scl(n, -1);
-      const p = add(m.p, scl(n, side * thickness(u, s) / 2));
-      return { p, c: sheetColour(u, s, p, side > 0, m.k), n };
+      const n = inward(du, ds), p = add(m.p, scl(n, side * thickness(u, s) / 2));
+      return { p, c: sheetColour(u, s, p, side > 0, m.k), n: scl(n, side) };
     });
     // the cut edge along the top: rounded from one face to the other
     const rim = grid(nu, 6, (x, v) => {
-      const u = at(x), m = middle(u, 1), below = middle(u, 0.98), e = 0.002;
-      const du = sub(middle(u + e, 1).p, middle(u - e, 1).p), up = unit(sub(m.p, below.p));
-      let n = unit(cross(du, up));
-      if (dot(n, scl(m.o, -1)) + 0.3 * n[1] < 0) n = scl(n, -1);
+      const u = at(x), m = middle(u, 1), below = middle(u, 0.98);
+      const du = sub(middle(u + e, 1).p, middle(u - e, 1).p), up = unit(sub(m.p, below.p)), n = inward(du, up);
       const a = Math.PI * v, th = thickness(u, 1) / 2;
       const p = add(m.p, add(scl(n, th * Math.cos(a)), scl(up, th * 0.55 * Math.sin(a))));
       const edge = Math.abs(v - 0.5) * 2;
       let c = mixc(C.cutMuscle, C.cutDeep, 0.4 + 1.6 * noise(p[0] * 0.8, p[1] * 0.8, p[2] * 0.8));
       c = mixc(c, C.cutLining, smooth(0.55, 0.95, edge));
       c = mixc(c, mulc(C.curtain, 0.95), m.k);
-      return { p, c: mulc(c, mottle(p, 0.14)) };
+      return { p, c: mulc(c, mottle(p, 0.14)), n: unit(add(scl(n, Math.cos(a)), scl(up, Math.sin(a)))) };
     });
-    const centreline = p => {   // out of the sheet: from the middle surface to the point
-      const u = (Math.atan2(p[2], -p[0]) / (2 * Math.PI) + 1) % 1;
-      return ringOutward(u);
-    };
-    const inner = face(1), outer = face(-1);
-    const out = q => scl(centreline(q), -1), upward = () => [0, 1, 0];
-    return join([[inner, out], [outer, centreline], [rim, upward]]);
+    return join([face(1), face(-1), rim]);
   };
   return { atrium: make(UT, 1 - UT, 190), curtain: make(-UT, UT, 60) };
 }
 
 // the near part of the aortic ring (a fibrous cord) and a little of the aorta's wall above it, cut at the top and at both sides
 export function aorticRoot() {
-  const { at, normal } = AORTIC, B = 95 * Math.PI / 180, W = 80 * Math.PI / 180;
+  const { at, normal } = AORTIC, B = 80 * Math.PI / 180, W = 76 * Math.PI / 180;
   const radial = b => unit(sub(at(b), AORTIC.centre));
   const cord = grid(80, 10, (x, y) => {
-    const b = -B + 2 * B * x, a = y * 2 * Math.PI, r = 1.15 + 0.25 * noise(x * 40, 3.3, 0.2) + 0.45 * Math.exp(-(((Math.abs(b) - BETA0) / 0.25) ** 2));
-    const end = Math.min(1, 0.15 + 4 * Math.min(x, 1 - x));
+    const b = -B + 2 * B * x, a = y * 2 * Math.PI, r = 0.95 + 0.12 * noise(x * 22, 3.3, 0.2) + 0.25 * Math.exp(-(((Math.abs(b) - BETA0) / 0.25) ** 2));
+    const end = Math.min(1, 0.2 + 5 * Math.min(x, 1 - x));
     const p = add(at(b), add(scl(radial(b), r * end * Math.cos(a)), scl(normal, r * end * Math.sin(a))));
     return { p, c: mulc(C.fibrous, mottle(p, 0.14)) };
   });

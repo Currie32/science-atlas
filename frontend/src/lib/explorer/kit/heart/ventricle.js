@@ -12,7 +12,7 @@ import { MeshoptSimplifier } from 'meshoptimizer/simplifier';
 import { sdfGeometry, smin, tubeSd } from '../sdf.js';
 import { makeNoise3 } from '../noise.js';
 import { createRng } from '../../rng.js';
-import { muscleModel, muscleSd, SEAM } from './mitralMuscles.js';
+import { muscleModel, muscleSd, SEAM, OVER } from './mitralMuscles.js';
 import { muscleColour } from './mitral.js';
 import { leafletPoint } from './mitralLeaflets.js';
 import { BOTTOM, CUT, cutOut, theta, atTheta, ringAt, innerRadius, outerRadius, solidThickness, meshworkDepth, meshworkThere } from './ventricleShape.js';
@@ -24,7 +24,7 @@ const noise = makeNoise3('mitral-ventricle');
 const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 export const CELL = 0.5;          // mm: the grid
 const BOX = { min: [-24.5, -74, -39], max: [40, 9, 39] };
-const JOIN = 1.0;                 // mm: the soft union of the ridges with the wall
+const JOIN = 0.75;                // mm: the soft union of the ridges with the wall
 
 // ---------- the solid wall ----------
 // the wall's inner and outer radius on a table (the shape's functions are smooth, and the grid asks for them millions of times)
@@ -42,7 +42,7 @@ const RI = table(innerRadius), RO = table(outerRadius);
 const TOP = table(t => ringAt(t).top);
 
 // how far into the wall (mm) the point is from its two faces, negative inside; with its fine unevenness
-function solidSd(x, y, z) {
+export function solidSd(x, y, z) {
   const t = theta(x, z), h = -y, r = Math.hypot(x, z);
   const inner = RI(t, h) + 0.45 * noise.fbm(x * 0.22, y * 0.16, z * 0.22, 3) + 0.12 * noise(x * 0.9, y * 0.7, z * 0.9);
   const outer = RO(t, h) + 0.9 * noise.fbm(x * 0.09, y * 0.09, z * 0.09, 3) + 0.3 * noise.fbm(x * 0.3, y * 0.14, z * 0.3, 2);
@@ -106,7 +106,7 @@ export function ridges(keepClear) {
     let joined = false;
     for (let i = 0; i < 60 && h > stop; i++) {
       const rad = r0 * (0.5 + 0.5 * smooth(8, 50, h)) * (1 + 0.22 * noise(i * 0.4, seed, 1.3));
-      const free = smooth(-0.15, 0.45, noise(i * 0.27, seed, 7.7) + 0.25);
+      const free = smooth(-0.2, 0.35, noise(i * 0.27, seed, 7.7) + 0.42);
       samples.push([t, h, free, rad]);
       a = a * 0.65 + rng.range(-0.42, 0.42);
       a = clamp(a, -0.95, 0.95);
@@ -119,18 +119,18 @@ export function ridges(keepClear) {
     }
     if (!joined) lay(samples, 'long');
   };
-  for (let k = 0; k < 24; k++) {
-    const t = -Math.PI + (k + rng.range(-0.3, 0.3)) / 24 * 2 * Math.PI, h = 75 + rng.range(-2, 3);
+  for (let k = 0; k < 30; k++) {
+    const t = -Math.PI + (k + rng.range(-0.3, 0.3)) / 30 * 2 * Math.PI, h = 75 + rng.range(-2, 3);
     if (!seen(t, 40) && !seen(t, 68)) continue;
-    const stop = rng.next() < 0.3 ? rng.range(7, 14) : rng.range(16, 36);
-    grow(t, h, rng.range(-0.3, 0.3), rng.range(1.3, 2.05), stop, 0);
+    const stop = rng.next() < 0.45 ? rng.range(7, 13) : rng.range(13, 30);
+    grow(t, h, rng.range(-0.3, 0.3), rng.range(1.55, 2.3), stop, 0);
   }
   // 2. the fine ones: the face of the solid wall is never smooth below the ring
-  for (let n = 0; n < 650; n++) {
+  for (let n = 0; n < 950; n++) {
     let t = rng.range(-Math.PI, Math.PI), h = rng.range(9, 76);
     if (rng.next() > 0.35 + 0.65 * smooth(10, 46, h) * meshworkThere(t, h) || !seen(t, h)) continue;
     let a = rng.range(-1.1, 1.1);
-    const rad = rng.range(0.5, 0.95) * (0.6 + 0.4 * smooth(10, 40, h)), samples = [], free = rng.range(0, 0.25);
+    const rad = rng.range(0.55, 1.0) * (0.65 + 0.35 * smooth(10, 40, h)), samples = [], free = rng.range(0, 0.25);
     const len = 2 + Math.floor(rng.range(0, 4));
     for (let i = 0; i <= len; i++) {
       samples.push([t, h, free * Math.sin(Math.PI * i / len), rad * (1 - 0.25 * Math.abs(i / len - 0.5))]);
@@ -183,7 +183,7 @@ export function obstacles(cords) {
 // ---------- the muscles' feet ----------
 // The muscle below SEAM as a field of its own: its trunk narrowing into the ridges of its foot, a little inside the muscle's own surface
 // where the two overlap just above the seam.
-const FEET_TOP = SEAM + 2.5;
+const FEET_TOP = SEAM + 0.8;
 function footFields(cell) {
   return ['al', 'pm'].map(which => {
     const model = muscleModel(which, 0.35), sd = muscleSd(model);
@@ -192,7 +192,7 @@ function footFields(cell) {
     hi[1] = FEET_TOP + 1;
     const at = (x, y, z) => {
       if (x < lo[0] || x > hi[0] || y < lo[1] || y > hi[1] || z < lo[2] || z > hi[2]) return 9;
-      return Math.max(sd(x, y, z) + 0.2 * clamp((y - SEAM + 0.8) / 1.0), y - FEET_TOP);
+      return Math.max(sd(x, y, z) + 0.32 * clamp((y - (SEAM - OVER)) / 0.8), y - FEET_TOP);
     };
     return { which, model, sd, at };
   });
@@ -219,7 +219,7 @@ export function ventricleField({ cords = null, cell = CELL } = {}) {
     }
     for (let q = 0; q < count; q++) { const i = touched[q]; trab[i] = trab[i] === 9 ? one[i] : smin(trab[i], one[i], k); one[i] = 9; }
   };
-  for (const q of list) add(q.pts, q.r, 0.8);
+  for (const q of list) add(q.pts, q.r, 0.55);
   // where each ridge of a foot goes in, the wall comes up round it
   const feet = footFields();
   for (const { model } of feet) for (const f of model.feet) {

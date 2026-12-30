@@ -93,7 +93,7 @@ export function outerRadius(t, h) {
 }
 
 // the meshwork's depth against the solid wall, by depth below the ring: little near the ring, deep low down
-const DEPTH = [[4, 0.05], [10, 0.2], [20, 0.42], [34, 0.62], [50, 0.73], [64, 0.82], [90, 0.85]];
+const DEPTH = [[4, 0.15], [10, 0.55], [20, 0.75], [34, 0.8], [50, 0.9], [64, 0.95], [90, 0.95]];
 export function depthRatio(h) {
   if (h <= DEPTH[0][0]) return DEPTH[0][1];
   for (let i = 1; i < DEPTH.length; i++) if (h <= DEPTH[i][0]) {

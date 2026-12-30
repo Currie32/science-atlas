@@ -38,10 +38,10 @@ vec3 fib = around * cos(helix) + vec3(0.0, sin(helix), 0.0);
 vec3 wob = vMv + 0.6 * vec3(vn(vMv * 0.55), vn(vMv * 0.55 + 11.0), vn(vMv * 0.55 + 23.0));
 vec3 q = wob - fib * dot(wob, fib) * 0.8;
 float bundle = vn(q * 1.7) * 0.6 + vn(q * 3.9 + 5.0) * 0.4;
-float gap = 1.0 - smoothstep(0.0, 0.075, abs(vn(q * 1.05 + 31.0) - 0.5));
+float gap = 1.0 - smoothstep(0.0, 0.05, abs(vn(q * 1.05 + 31.0) - 0.5));
 gap *= smoothstep(0.35, 0.6, vn(vMv * 0.45 + 2.0));
 diffuseColor.rgb *= 0.74 + 0.52 * bundle;
-diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.50, 0.27, 0.19), 0.5 * gap);`;
+diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.45, 0.23, 0.17), 0.28 * gap);`;
 
 function textured(m, { scale, relief, colour, fine = 0.2, key, fibres = false }) {
   m.onBeforeCompile = sh => {
