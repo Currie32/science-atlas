@@ -44,8 +44,8 @@ export function armPiece(P0, dir, tE, F, s) {
   // sections [t, half width across, half depth in front, half depth behind, centre across, centre in front], t from the joint centre
   const rows = [
     [0.0, 4.8, 4.9, 3.4, 0, 0],   // the loft starts inside the deltoid and the shoulder girdle (its flat end is hidden there; 1.5 cm higher it cut a sliver at the shoulder's top; 6s53: shallower behind, 3.4 and not 4.9, as the end showed as a short bright edge)
-    [5.0, 4.4, 4.6, 4.6, 0, 0], [10.0, 4.8, 3.9, 3.9, 0, 0], [15.0, 5.5, 3.7, 3.7, 0, 0],
-    [20.0, 5.5, 3.7, 3.8, 0, 0], [25.0, 4.4, 3.6, 3.8, 0, 0],
+    [5.0, 4.4, 4.6, 4.6, 0, 0], [10.0, 4.4, 3.8, 3.8, -0.4, 0], [15.0, 5.05, 5.0, 5.0, -0.5, 0],
+    [20.0, 5.05, 5.0, 5.1, -0.55, 0], [25.0, 4.4, 3.6, 3.8, 0, 0],
   ];
   const E = tE / s;   // the elbow's distance from the joint, in unscaled cm
   const fore = [
@@ -58,7 +58,7 @@ export function armPiece(P0, dir, tE, F, s) {
   const solids = [
     el(17.2, 0.4, 2.8, 9.0, 3.0, 3.5, 1.6),       // the biceps: a long belly in front
     el(14.0, -0.8, -2.7, 10, 3.0, 3.5, 1.6),       // the triceps, long head (toward the body)
-    el(13.0, 2.4, -2.2, 9, 2.4, 2.8, 1.4),         // the triceps, lateral head (outside)
+    el(13.0, 1.6, -2.2, 9, 2.4, 2.8, 1.4),         // the triceps, lateral head (outside)
     el(26.0, 0, -3.2, 4, 2.4, 1.0, 1.0),           // the triceps tendon: a flatter plate above the elbow
     el(25.0, -2.9, 1.0, 4, 1.4, 1.6, 1.0),         // the brachialis, inner side
     el(25.0, 3.0, 1.0, 4, 1.3, 1.5, 1.0),          // the brachialis, outer side
@@ -82,9 +82,9 @@ export function armPiece(P0, dir, tE, F, s) {
   ];
   // the deltoid: the three heads [t, u, q, half sizes, blend], united with the shoulder girdle (not with the arm), tapering to a point on the outside
   const deltoid = [
-    el(6.5, 1.6, 2.9, 9.5, 3.2, 3.4, 0.8),        // the collarbone's head, in front
-    el(6.0, 2.3, 0.0, 9.5, 2.7, 3.7, 0.8),        // the acromion's head, on top and outside
-    el(6.5, 1.8, -3.0, 9.5, 3.2, 3.3, 0.8),       // the shoulder blade's head, behind
+    el(6.3, 2.05, 3.25, 8.4, 3.2, 3.4, 0.8),        // the collarbone's head, in front
+    el(7.2, 1.9, 0.0, 8.3, 3.1, 3.7, 0.8),        // the acromion's head, on top and outside
+    el(6.3, 2.25, -3.35, 8.4, 3.2, 3.3, 0.8),       // the shoulder blade's head, behind
   ];
   // 6s53: the rear head does not end as a cap: it runs in and up to the outer part of the blade's spine [x, y, z, radius], as the posterior deltoid's fibres do (a tube in the arm's coordinates; shape)
   const rear = { P: [], R: [], k: 1.6 * s };
