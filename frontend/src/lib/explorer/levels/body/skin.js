@@ -57,12 +57,13 @@ export const VAULT_TIERS = [
   { box: { min: [-14, 168, -9.5], max: [14, 180, 9.5] }, error: 0.12, normals: 0.5, regularize: true },
 ];
 
-// The outline of the shoulder and the outer upper arm (6s57). Seen from the front or the back against the background, the skin's outline was a polygon: pieces 1.2 cm (shoulder top) to 1.7 cm (upper arm)
-// apart, turning by up to 26 degrees. The strip that makes that outline (the shoulder's top from the outer trapezius, the deltoid's side and the outer side of the upper arm to the elbow; the skin seen
-// edge on from x, so near the middle plane in x) is simplified finer with the field's normals: about 3,500 triangles more, vertices about 0.6 cm apart, the outline's largest turn under 10 degrees
-// (skin.test.js "6s57"). The three boxes are one mesh part (no ring of locked vertices between them), mirrored for both arms.
+// The outline of the shoulder and the outer upper arm (6s57). Seen from the front or the back against the background, the skin's outline was a polygon: straight pieces of up to 6 cm, turning by up to
+// 26 degrees. The strip that makes that outline (the skin seen edge on from x, so near the middle plane in x) is simplified finer with the field's normals: the shoulder's top from the outer trapezius and
+// the deltoid's side at 0.035, the outer side of the upper arm down to y 116 more coarsely; about 1,700 triangles more, the outline's largest turn about 10 degrees (skin.test.js "6s57"). The boxes of a
+// tier are one mesh part (no ring of locked vertices between them), mirrored for both arms. Sized to stay inside the body's phone limit of triangles (scripts/level-limits.json; the skin is drawn twice).
 export const SHOULDER_TIERS = [
-  { boxes: [{ min: [-2.5, 138, 17], max: [4.5, 152, 27] }, { min: [-2.5, 126, 22], max: [4.5, 138, 29.5] }, { min: [-2.5, 108, 26], max: [4.5, 126, 36] }], mirror: true, error: 0.035, normals: 0.8 },
+  { boxes: [{ min: [-2, 138, 19], max: [3, 152, 27] }, { min: [-2, 126, 22], max: [3, 138, 29.5] }], mirror: true, error: 0.035, normals: 0.8 },
+  { boxes: [{ min: [-2, 116, 26], max: [3, 126, 36] }], mirror: true, error: 0.07, normals: 0.8 },
 ];
 
 // The field with its far part left out: in a block of BLOCK cm the field is evaluated once at the block's centre, and when that is farther
