@@ -27,23 +27,27 @@ const OWN_HUE = `{ float nv = saturate(dot(normal, normalize(vViewPosition)));
 
 // relief: heights in mm; scale: the grains per mm along each axis; colour: the swing of the colour; fine: how much of the finest grain (none
 // on the thin cords: it would be finer than a pixel and show as hatching)
-// The cut face of the muscle: its fibres, in bundles whose direction turns through the wall's depth (from one slant under the lining, round
-// the axis in the middle, to the other slant outside). Where a bundle runs along the face it shows as short streaks, where it runs through it
-// as dots; thin pale connective tissue between them. Our own drawing, from the look of cut heart muscle.
+// The cut face of the muscle: its fibres, in bundles whose direction turns through the wall's depth. Under the lining they run aslant one way
+// and show as streaks; in the middle they run round the chamber, through the cut, and show as end-on dots; toward the outside they run aslant
+// the other way. Thin pale connective tissue lies between the bundles. Our own drawing, from the look of cut heart muscle.
 // (the chamber's rounded cone, to know how deep in the wall a point is: the same numbers as the wall's shape)
 const FIBRES = `float fr = length(vMv.xz);
 float cone = 26.5 * pow(max(0.0, 1.0 - pow(clamp((-vMv.y - 28.0) / 69.0, 0.0, 1.0), 1.8)), 0.7);
-float depth = clamp((fr - cone) / 8.0, 0.0, 1.0);
-float helix = mix(1.05, -1.05, depth) + 0.35 * (vn(vMv * 0.21) - 0.5);
-vec3 around = vec3(-vMv.z, 0.0, vMv.x) / max(fr, 1.0);
-vec3 fib = around * cos(helix) + vec3(0.0, sin(helix), 0.0);
-vec3 wob = vMv + 0.6 * vec3(vn(vMv * 0.55), vn(vMv * 0.55 + 11.0), vn(vMv * 0.55 + 23.0));
-vec3 q = wob - fib * dot(wob, fib) * 0.8;
-float bundle = vn(q * 1.7) * 0.6 + vn(q * 3.9 + 5.0) * 0.4;
-float gap = 1.0 - smoothstep(0.0, 0.05, abs(vn(q * 1.05 + 31.0) - 0.5));
-gap *= smoothstep(0.35, 0.6, vn(vMv * 0.45 + 2.0));
-diffuseColor.rgb *= 0.74 + 0.52 * bundle;
-diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.45, 0.23, 0.17), 0.28 * gap);`;
+float depth = clamp((fr - cone) / 8.0 + 0.3 * (vn(vMv * 0.23) - 0.5), 0.0, 1.0);
+vec2 at = vec2(fr, vMv.y) + 0.8 * vec2(vn(vMv * 0.4), vn(vMv * 0.4 + 17.0));
+vec3 streak;
+for (int k = 0; k < 2; k++) {
+  float a = k == 0 ? 0.55 : -0.55;
+  vec2 q = vec2(at.x * cos(a) - at.y * sin(a), at.x * sin(a) + at.y * cos(a));
+  float b = vn(vec3(q.x * 1.9, q.y * 0.32, vMv.z * 0.3)) * 0.65 + vn(vec3(q.x * 4.3, q.y * 0.8, 5.0)) * 0.35;
+  if (k == 0) streak.x = b; else streak.y = b;
+}
+streak.z = vn(vMv * 2.3) * 0.6 + vn(vMv * 4.6 + 9.0) * 0.4;
+float wi = 1.0 - smoothstep(0.22, 0.45, depth), wo = smoothstep(0.55, 0.8, depth), wm = max(0.0, 1.0 - wi - wo);
+float bundle = streak.x * wi + streak.y * wo + streak.z * wm;
+diffuseColor.rgb *= (0.55 + 0.9 * bundle) * (1.0 - 0.14 * wm);
+float thread = 1.0 - smoothstep(0.0, 0.07, abs(bundle - 0.66));
+diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.45, 0.23, 0.17), 0.22 * thread * smoothstep(0.35, 0.65, vn(vMv * 0.45 + 2.0)));`;
 
 function textured(m, { scale, relief, colour, fine = 0.2, key, fibres = false }) {
   m.onBeforeCompile = sh => {
