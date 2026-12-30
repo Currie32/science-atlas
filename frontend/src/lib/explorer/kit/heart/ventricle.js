@@ -15,7 +15,7 @@ import { createRng } from '../../rng.js';
 import { muscleModel, muscleSd, SEAM, OVER } from './mitralMuscles.js';
 import { muscleColour } from './mitral.js';
 import { leafletPoint } from './mitralLeaflets.js';
-import { BOTTOM, CUT, cutOut, theta, atTheta, ringAt, innerRadius, outerRadius, solidThickness, meshworkDepth, meshworkThere } from './ventricleShape.js';
+import { BOTTOM, CUT, cutOut, theta, atTheta, ringAt, innerRadius, outerRadius, meshworkDepth, meshworkThere } from './ventricleShape.js';
 import { C, mixc, mulc, clamp } from './mitralSurface.js';
 
 await MeshoptSimplifier.ready;
@@ -184,7 +184,7 @@ export function obstacles(cords) {
 // The muscle below SEAM as a field of its own: its trunk narrowing into the ridges of its foot, a little inside the muscle's own surface
 // where the two overlap just above the seam.
 const FEET_TOP = SEAM + 0.8;
-function footFields(cell) {
+function footFields() {
   return ['al', 'pm'].map(which => {
     const model = muscleModel(which, 0.35), sd = muscleSd(model);
     const pts = model.feet.flatMap(f => f.pts);
@@ -199,6 +199,31 @@ function footFields(cell) {
 }
 
 // ---------- the field on the grid ----------
+// what the cut leaves joined to nothing (a ridge whose ends were both cut away) is taken out, only what the solid wall holds stays; and a
+// hollow shut in on every side, which nobody can see, is filled
+function dropLoose(F, nx, ny, nz, inWall) {
+  const total = F.length, queue = new Int32Array(total);
+  // the voxels reached from the seeds through voxels where `same` holds
+  const flood = (seeds, same) => {
+    const held = new Uint8Array(total);
+    let tail = 0;
+    const take = n => { if (!held[n] && same(n)) { held[n] = 1; queue[tail++] = n; } };
+    for (let i = 0; i < total; i++) if (seeds(i)) take(i);
+    for (let head = 0; head < tail; head++) {
+      const q = queue[head], i = q % nx, j = Math.floor(q / nx) % ny, k = Math.floor(q / (nx * ny));
+      if (i) take(q - 1); if (i < nx - 1) take(q + 1);
+      if (j) take(q - nx); if (j < ny - 1) take(q + nx);
+      if (k) take(q - nx * ny); if (k < nz - 1) take(q + nx * ny);
+    }
+    return held;
+  };
+  const held = flood(inWall, i => F[i] < 0);
+  for (let i = 0; i < total; i++) if (F[i] < 0 && !held[i]) F[i] = 0.3;
+  const edge = i => { const a = i % nx, b = Math.floor(i / nx) % ny, c = Math.floor(i / (nx * ny)); return !a || !b || !c || a === nx - 1 || b === ny - 1 || c === nz - 1; };
+  const air = flood(edge, i => F[i] >= 0);
+  for (let i = 0; i < total; i++) if (F[i] >= 0 && !air[i]) F[i] = -0.3;
+}
+
 export function ventricleField({ cords = null, cell = CELL } = {}) {
   const [x0, y0, z0] = BOX.min;
   const n = BOX.max.map((v, k) => Math.ceil((v - BOX.min[k]) / cell) + 1), [nx, ny, nz] = n, total = nx * ny * nz;
@@ -240,6 +265,10 @@ export function ventricleField({ cords = null, cell = CELL } = {}) {
     uncut[i] = u;
     cut[i] = Math.max(u, c);
   }
+  dropLoose(cut, nx, ny, nz, i => {
+    const x = x0 + (i % nx) * cell, y = y0 + (Math.floor(i / nx) % ny) * cell, z = z0 + Math.floor(i / (nx * ny)) * cell;
+    return solidSd(x, y, z) < -0.5;
+  });
   const look = F => (x, y, z) => {
     const fx = clamp((x - x0) / cell, 0, nx - 1.001), fy = clamp((y - y0) / cell, 0, ny - 1.001), fz = clamp((z - z0) / cell, 0, nz - 1.001);
     const I = Math.floor(fx), J = Math.floor(fy), K = Math.floor(fz), a = fx - I, b = fy - J, c = fz - K, i = I + nx * (J + ny * K), Y = nx, Z = nx * ny;

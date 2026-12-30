@@ -292,6 +292,28 @@
    "verified": "2026-11-12"
   },
   {
+   "id": "source:bai-2014",
+   "kind": "source",
+   "label": "Bai W et al. (2014) Assessment of aortic and mitral annuli dynamics during the cardiac cycle using speckle tracking echocardiography",
+   "type": "article",
+   "authors": [
+    "Bai W",
+    "Li H",
+    "Tang H",
+    "Zhang Q",
+    "Zhu Y",
+    "Rao L"
+   ],
+   "title": "Assessment of aortic and mitral annuli dynamics during the cardiac cycle using speckle tracking echocardiography",
+   "container": "Echo Research and Practice",
+   "year": 2014,
+   "volume": "1",
+   "pages": "11-16",
+   "doi": "10.1530/ERP-14-0019",
+   "url": "https://doi.org/10.1530/ERP-14-0019",
+   "verified": "2026-12-30"
+  },
+  {
    "id": "source:baloyannis-2006",
    "kind": "source",
    "label": "Baloyannis SJ (2006) Mitochondrial alterations in Alzheimer's disease",
@@ -2072,6 +2094,33 @@
    "verified": "2026-11-12"
   },
   {
+   "id": "source:kawel-boehm-2020",
+   "kind": "source",
+   "label": "Kawel-Boehm N et al. (2020) Reference ranges (“normal values”) for cardiovascular magnetic resonance (CMR) in adults and children: 2020 update",
+   "type": "article",
+   "authors": [
+    "Kawel-Boehm N",
+    "Hetzel SJ",
+    "Ambale-Venkatesh B",
+    "Captur G",
+    "Francois CJ",
+    "Jerosch-Herold M",
+    "Salerno M",
+    "Teague SD",
+    "Valsangiacomo-Buechel E",
+    "van der Geest RJ",
+    "Bluemke DA"
+   ],
+   "title": "Reference ranges (“normal values”) for cardiovascular magnetic resonance (CMR) in adults and children: 2020 update",
+   "container": "Journal of Cardiovascular Magnetic Resonance",
+   "year": 2020,
+   "volume": "22",
+   "pages": "87",
+   "doi": "10.1186/s12968-020-00683-3",
+   "url": "https://doi.org/10.1186/s12968-020-00683-3",
+   "verified": "2026-12-30"
+  },
+  {
    "id": "source:kellogg-2018",
    "kind": "source",
    "label": "Kellogg EH et al. (2018) Near-atomic model of microtubule-tau interactions",
@@ -2119,6 +2168,24 @@
    "doi": "10.1186/s13293-016-0076-8",
    "url": "https://doi.org/10.1186/s13293-016-0076-8",
    "verified": "2026-12-21"
+  },
+  {
+   "id": "source:khan-2018",
+   "kind": "source",
+   "label": "Khan MS et al. (2018) Dynamic cardiac anatomy: the \"cypress tree\" papillary muscle root",
+   "type": "article",
+   "authors": [
+    "Khan MS",
+    "Biederman R"
+   ],
+   "title": "Dynamic cardiac anatomy: the \"cypress tree\" papillary muscle root",
+   "container": "Journal of Cardiovascular and Thoracic Research",
+   "year": 2018,
+   "volume": "10",
+   "pages": "138-143",
+   "doi": "10.15171/jcvtr.2018.22",
+   "url": "https://doi.org/10.15171/jcvtr.2018.22",
+   "verified": "2026-12-30"
   },
   {
    "id": "source:ko-2004",
@@ -3073,6 +3140,31 @@
    "doi": "10.1038/nature01595",
    "url": "https://doi.org/10.1038/nature01595",
    "verified": "2026-11-29"
+  },
+  {
+   "id": "source:riekerk-2022",
+   "kind": "source",
+   "label": "Riekerk HCE et al. (2022) Higher spatial resolution improves the interpretation of the extent of ventricular trabeculation",
+   "type": "article",
+   "authors": [
+    "Riekerk HCE",
+    "Coolen BF",
+    "Strijkers GJ",
+    "van der Wal AC",
+    "Petersen SE",
+    "Sheppard MN",
+    "Oostra RJ",
+    "Christoffels VM",
+    "Jensen B"
+   ],
+   "title": "Higher spatial resolution improves the interpretation of the extent of ventricular trabeculation",
+   "container": "Journal of Anatomy",
+   "year": 2022,
+   "volume": "240",
+   "pages": "357-375",
+   "doi": "10.1111/joa.13559",
+   "url": "https://doi.org/10.1111/joa.13559",
+   "verified": "2026-12-30"
   },
   {
    "id": "source:rufer-2005",
@@ -5409,6 +5501,48 @@
    "id": "part:mitralValve/papillary-posteromedial",
    "kind": "part",
    "label": "Posteromedial papillary muscle",
+   "body": null
+  },
+  {
+   "id": "part:mitralValve/ventricle-wall",
+   "kind": "part",
+   "label": "Wall of the left ventricle",
+   "body": null
+  },
+  {
+   "id": "xref:UBERON:0002084",
+   "kind": "xref",
+   "label": "heart left ventricle",
+   "url": "http://purl.obolibrary.org/obo/UBERON_0002084"
+  },
+  {
+   "id": "part:mitralValve/meshwork",
+   "kind": "part",
+   "label": "Meshwork of muscle ridges (trabeculae)",
+   "body": null
+  },
+  {
+   "id": "xref:UBERON:0006571",
+   "kind": "xref",
+   "label": "trabecula carnea of left ventricle",
+   "url": "http://purl.obolibrary.org/obo/UBERON_0006571"
+  },
+  {
+   "id": "part:mitralValve/atrium-floor",
+   "kind": "part",
+   "label": "Floor of the left atrium",
+   "body": null
+  },
+  {
+   "id": "xref:UBERON:0002079",
+   "kind": "xref",
+   "label": "left cardiac atrium",
+   "url": "http://purl.obolibrary.org/obo/UBERON_0002079"
+  },
+  {
+   "id": "part:mitralValve/curtain",
+   "kind": "part",
+   "label": "Curtain to the aortic valve",
    "body": null
   },
   {
@@ -9561,6 +9695,41 @@
    "source": "part:mitralValve/papillary-posteromedial",
    "target": "xref:UBERON:0004524",
    "kind": "xref"
+  },
+  {
+   "source": "part:mitralValve/ventricle-wall",
+   "target": "place:mitralValve",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:mitralValve/ventricle-wall",
+   "target": "xref:UBERON:0002084",
+   "kind": "xref"
+  },
+  {
+   "source": "part:mitralValve/meshwork",
+   "target": "place:mitralValve",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:mitralValve/meshwork",
+   "target": "xref:UBERON:0006571",
+   "kind": "xref"
+  },
+  {
+   "source": "part:mitralValve/atrium-floor",
+   "target": "place:mitralValve",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:mitralValve/atrium-floor",
+   "target": "xref:UBERON:0002079",
+   "kind": "xref"
+  },
+  {
+   "source": "part:mitralValve/curtain",
+   "target": "place:mitralValve",
+   "kind": "located-in"
   },
   {
    "source": "part:nucleosome/dna",

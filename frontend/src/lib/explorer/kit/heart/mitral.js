@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import { tubeGeometry } from '../tube.js';
 import { makeNoise3 } from '../noise.js';
 import { ringPoint, ringOutward, RING_LENGTH } from './mitralRing.js';
-import { LEAFLET, leafletPoint, leafletNormal, leafletThickness, wrapU, smooth } from './mitralLeaflets.js';
+import { LEAFLET, leafletPoint, leafletNormal, leafletThickness, wrapU } from './mitralLeaflets.js';
 import { muscleGeometry, muscleRidge, muscleSd, capSd } from './mitralMuscles.js';
 import { theta, innerRadius } from './ventricleShape.js';
 import { buildCords } from './mitralCords.js';

@@ -1160,6 +1160,49 @@
    ]
   },
   {
+   "place": "mitralValve",
+   "id": "ventricle-wall",
+   "name": "Wall of the left ventricle",
+   "body": null,
+   "xrefs": [
+    [
+     "UBERON:0002084",
+     "heart left ventricle"
+    ]
+   ]
+  },
+  {
+   "place": "mitralValve",
+   "id": "meshwork",
+   "name": "Meshwork of muscle ridges (trabeculae)",
+   "body": null,
+   "xrefs": [
+    [
+     "UBERON:0006571",
+     "trabecula carnea of left ventricle"
+    ]
+   ]
+  },
+  {
+   "place": "mitralValve",
+   "id": "atrium-floor",
+   "name": "Floor of the left atrium",
+   "body": null,
+   "xrefs": [
+    [
+     "UBERON:0002079",
+     "left cardiac atrium"
+    ]
+   ]
+  },
+  {
+   "place": "mitralValve",
+   "id": "curtain",
+   "name": "Curtain to the aortic valve",
+   "body": null,
+   "xrefs": []
+  },
+  {
    "place": "nucleosome",
    "id": "dna",
    "name": "Wrapped DNA (147 base pairs)",
