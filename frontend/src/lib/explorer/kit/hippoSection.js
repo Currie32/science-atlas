@@ -156,7 +156,7 @@ function closedSpline(pts, n) {
   const P = smoothPoints(pts.map(([x, y]) => [x, y, 0]), n, true);
   return P.slice(0, n).map(p => [p.x, p.y]);
 }
-export const MOUTH_U = 0.855;   // the sulcus is open from the tip of the lower blade to about here on the dentate gyrus; further in, it is closed
+export const MOUTH_U = 0.9;   // the sulcus is open from the tip of the lower blade to about here on the dentate gyrus; further in, it is closed
 // the fimbria: an oval of white matter on the top right edge (a cut across the bundle)
 export const FIMBRIA = { c: [4.7, 2.8], rx: 0.95, ry: 0.5, rot: 0.85 };
 

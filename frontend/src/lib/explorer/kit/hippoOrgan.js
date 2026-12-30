@@ -145,7 +145,7 @@ export function buildOrgan(mat, matFim, detail = null) {
       const k = idx(r, i) * 3;
       pos[k] = P.x + E1.x * lx + E2.x * ly; pos[k + 1] = P.y + E1.y * lx + E2.y * ly; pos[k + 2] = P.z + E1.z * lx + E2.z * ly;
       // (deep in the mouth of the sulcus, between two walls, less light reaches the surface)
-      const c = COLOURS[a], v = (0.9 + 0.12 * noise.fbm(i * 0.2, r * 0.15, 2, 2) + (a === 'alveus' ? (disp > 0.2 ? 0.07 : -0.05 * (1 - head)) : 0)) * (0.72 + 0.28 * smoothstep(0.1, 0.9, oi.gap[i]));
+      const c = COLOURS[a], v = (0.9 + 0.12 * noise.fbm(i * 0.2, r * 0.15, 2, 2) + (a === 'alveus' ? (disp > 0.2 ? 0.07 : -0.05 * (1 - head)) : 0)) * (0.84 + 0.16 * smoothstep(0.1, 0.9, oi.gap[i]));
       col[k] = c[0] * v; col[k + 1] = c[1] * v; col[k + 2] = c[2] * v;
     }
   }
