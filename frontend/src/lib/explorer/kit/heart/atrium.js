@@ -204,6 +204,14 @@ function describe(F, p, n) {
 }
 
 export const PARTS = ['ring', 'atrium', 'curtain', 'aorta'];
+// the triangles of the largest connected piece, and of any other that is not tiny
+function largest(index) {
+  const parent = new Map(), find = i => { if (!parent.has(i)) parent.set(i, i); while (parent.get(i) !== i) { parent.set(i, parent.get(parent.get(i))); i = parent.get(i); } return i; };
+  for (let t = 0; t < index.length; t += 3) for (let k = 1; k < 3; k++) parent.set(find(index[t + k]), find(index[t]));
+  const size = new Map();
+  for (let t = 0; t < index.length; t += 3) size.set(find(index[t]), (size.get(find(index[t])) || 0) + 1);
+  return index.filter((_, i) => size.get(find(index[i - (i % 3)])) >= 100);
+}
 // the body, meshed once; -> { ring, atrium, curtain, aorta } (one surface, split by part)
 export function atriumBody({ budget = 26000 } = {}) {
   const F = field();
@@ -219,9 +227,11 @@ export function atriumBody({ budget = 26000 } = {}) {
   const source = new Map();
   for (let i = 0; i < count; i++) source.set(P[i * 3] + ',' + P[i * 3 + 1] + ',' + P[i * 3 + 2], of[i]);
   const partOf = i => source.get(whole.positions[i * 3] + ',' + whole.positions[i * 3 + 1] + ',' + whole.positions[i * 3 + 2]);
+  // (the grid leaves a fleck or two of a few triangles at the fibrous corners, floating free: they are taken out)
+  const index = largest(whole.index);
   const tris = Object.fromEntries(PARTS.map(k => [k, []]));
-  for (let t = 0; t < whole.index.length; t += 3) {
-    const [a, b, c] = [whole.index[t], whole.index[t + 1], whole.index[t + 2]], pa = partOf(a), pb = partOf(b), pc = partOf(c);
+  for (let t = 0; t < index.length; t += 3) {
+    const [a, b, c] = [index[t], index[t + 1], index[t + 2]], pa = partOf(a), pb = partOf(b), pc = partOf(c);
     tris[pa === pb || pa === pc ? pa : pb].push(a, b, c);
   }
   return Object.fromEntries(PARTS.map(k => [k, geometryOf({ ...whole, index: tris[k] })]));

@@ -9,7 +9,7 @@ import { leafletPoint, leafletThickness } from '../../kit/heart/mitralLeaflets.j
 import { muscleModel, SEAM } from '../../kit/heart/mitralMuscles.js';
 import { ringPoint } from '../../kit/heart/mitralRing.js';
 import { ventricleField, solidSd, fatSd } from '../../kit/heart/ventricle.js';
-import { SEGMENTS, atTheta, cutOut, solidThickness, chamberRadius, CHAMBER, TIP_WALL } from '../../kit/heart/ventricleShape.js';
+import { SEGMENTS, CUT, atTheta, cutOut, solidThickness, chamberRadius, CHAMBER, TIP_WALL } from '../../kit/heart/ventricleShape.js';
 import { AORTIC, AORTA, rootRadius } from '../../kit/heart/atrium.js';
 
 const within = (x, mean, sd) => { expect(x).toBeGreaterThanOrEqual(mean - sd); expect(x).toBeLessThanOrEqual(mean + sd); };
@@ -128,7 +128,7 @@ describe('above the ring (Kawel-Boehm 2020, Bai 2014)', () => {
   });
   it('makes them and the root of the aorta one closed body, the root swelling into its sinuses', () => {
     const names = ['ring', 'atrium', 'curtain', 'aorta'];
-    expect(new Set(pieces(names).filter(n => n > 40)).size).toBe(1);
+    expect(pieces(names).length).toBe(1);   // (no fleck floats free)
     // every edge is shared by two triangles (nothing is a sheet touching another)
     const edges = new Map(), { id } = weld();
     for (const name of names) {
@@ -192,6 +192,37 @@ describe('the dissection\'s cut is exact (step mv-2b)', () => {
       }
     }
     expect([...edges.values()].filter(n => n === 1).length).toBeLessThan(10);
+  });
+});
+
+describe('the clipping leaves no broken triangles at the cut', () => {
+  const sub = (a, b) => a.map((v, k) => v - b[k]);
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  // the triangles with a corner on the cut's plane: each one's face (twice its area), its least height, and its corners' normals as the page
+  // makes them from the triangles
+  const atCut = name => {
+    const m = mesh(name), pt = i => [0, 1, 2].map(k => m.position[i * 3 + k]), N = new Float64Array(m.position.length), all = [];
+    for (let t = 0; t < m.index.length; t += 3) {
+      const ids = [0, 1, 2].map(k => m.index[t + k]), p = ids.map(pt), face = cross(sub(p[1], p[0]), sub(p[2], p[0]));
+      for (const i of ids) for (let k = 0; k < 3; k++) N[i * 3 + k] += face[k];
+      const long = Math.max(...[0, 1, 2].map(k => Math.hypot(...sub(p[(k + 1) % 3], p[k]))));
+      if (p.some(q => Math.abs(cutOut(...q)) < 0.05)) all.push({ ids, face, height: Math.hypot(...face) / long });
+    }
+    const dot = (f, n) => (f[0] * n[0] + f[1] * n[1] + f[2] * n[2]) / (Math.hypot(...f) * Math.hypot(...n) || 1);
+    for (const t of all) t.against = t.ids.filter(i => dot(t.face, [N[i * 3], N[i * 3 + 1], N[i * 3 + 2]]) < 0).length;
+    return all;
+  };
+  it('has next to no slivers and no flipped triangles in the wall and the meshwork along it', () => {
+    const all = [...atCut('wall'), ...atCut('meshwork')];
+    expect(all.length).toBeGreaterThan(1000);
+    expect(all.filter(t => !(t.height > 0)).length).toBe(0);
+    expect(all.filter(t => t.height < 0.03).length).toBeLessThan(30);
+    expect(all.filter(t => t.against >= 2).length).toBeLessThan(10);
+  });
+  it('has no flat or turned-back triangle in the cut face', () => {
+    const all = atCut('cutFaces');
+    expect(all.filter(t => !(t.height > 0)).length).toBe(0);
+    expect(all.filter(t => t.face.reduce((s, v, k) => s + v * CUT.n[k], 0) < 0).length).toBe(0);
   });
 });
 

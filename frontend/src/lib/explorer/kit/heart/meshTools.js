@@ -46,11 +46,52 @@ export function geometryOf({ positions, attrs, index }, flat) {
 }
 
 // ----- the dissection's cut, exact -----
+export const WELD = 0.14;   // mm: points at the cut nearer than this are made one (else the clipping leaves slivers)
+// The meshes with every edge at the cut that is shorter than WELD drawn together: onto the point on the plane, if one of the two is on it.
+// The same point of two meshes moves the same way, and a triangle that loses a side goes.
+function weldCut(meshes, out, key) {
+  const points = new Map(), edges = [];
+  for (const { positions, index } of meshes) {
+    const id = i => {
+      const p = [positions[i * 3], positions[i * 3 + 1], positions[i * 3 + 2]], k = key(...p);
+      if (!points.has(k)) points.set(k, { p, on: Math.abs(out(...p)) < 0.004, to: null, held: [p] });
+      return points.get(k);
+    };
+    for (let t = 0; t < index.length; t += 3) for (let q = 0; q < 3; q++) {
+      const a = id(index[t + q]), b = id(index[t + (q + 1) % 3]);
+      if (a !== b && (a.on || b.on)) edges.push([Math.hypot(a.p[0] - b.p[0], a.p[1] - b.p[1], a.p[2] - b.p[2]), a, b]);
+    }
+  }
+  const find = q => { while (q.to) q = q.to; return q; };
+  for (const [d, x, y] of edges.sort((a, b) => a[0] - b[0])) {
+    if (d >= WELD) break;
+    let a = find(x), b = find(y);
+    if (a === b) continue;
+    if (b.on && !a.on) [a, b] = [b, a];
+    // (no chain of short edges draws a long stretch together)
+    if (b.held.some(p => Math.hypot(p[0] - a.p[0], p[1] - a.p[1], p[2] - a.p[2]) >= WELD)) continue;
+    b.to = a; a.held.push(...b.held);
+  }
+  return meshes.map(({ positions, attrs, index }) => {
+    const pos = [], att = [], idx = [], made = new Map();
+    const vertex = i => {
+      const k = key(positions[i * 3], positions[i * 3 + 1], positions[i * 3 + 2]), q = points.get(k), to = q ? find(q) : null;
+      const p = to ? to.p : [positions[i * 3], positions[i * 3 + 1], positions[i * 3 + 2]], at = key(...p);
+      if (!made.has(at)) { made.set(at, pos.length / 3); pos.push(...p); att.push(...attrs.subarray(i * 6, i * 6 + 6)); }
+      return made.get(at);
+    };
+    for (let t = 0; t < index.length; t += 3) {
+      const [a, b, c] = [vertex(index[t]), vertex(index[t + 1]), vertex(index[t + 2])];
+      if (a !== b && b !== c && c !== a) idx.push(a, b, c);
+    }
+    return { positions: Float32Array.from(pos), attrs: Float32Array.from(att), index: idx };
+  });
+}
 // Every triangle of the simplified meshes is cut off at the plane: out(x, y, z) above 0 is taken away (out is the signed distance to the
 // plane, n its normal). -> the meshes (same form), and the cut's outline: the edges on the plane that only one triangle has.
 export function clipByPlane(meshes, out, n) {
   const key = (x, y, z) => Math.round(x * 256) + ',' + Math.round(y * 256) + ',' + Math.round(z * 256);
-  const clipped = meshes.map(({ positions, attrs, index }) => {
+  const cut = meshes.map(({ positions, attrs, index }) => {
     const pos = [], att = [], idx = [], made = new Map(), d = new Float64Array(positions.length / 3);
     for (let i = 0; i < d.length; i++) {
       d[i] = out(positions[i * 3], positions[i * 3 + 1], positions[i * 3 + 2]);
@@ -90,6 +131,7 @@ export function clipByPlane(meshes, out, n) {
     }
     return { positions: Float32Array.from(pos), attrs: Float32Array.from(att), index: idx };
   });
+  const clipped = weldCut(cut, out, key);
   const edges = new Map(), at = new Map();
   for (const { positions, index } of clipped) {
     const id = i => {
@@ -176,9 +218,12 @@ export function capOutline({ outline, points }, n, colour, edge = 1.3) {
         if (other === undefined) { seen.set(key, [t, k]); continue; }
         const [s, j] = other;
         if (done[s] || done[t]) continue;
-        const c = tris[t][(k + 2) % 3], d = tris[s][(j + 2) % 3], sign = Math.sign(turn(a, b, c));
-        if (!sign || inCircle(a, b, c, d) * sign <= 1e-9) continue;
-        if (Math.sign(turn(a, d, c)) !== sign || Math.sign(turn(d, b, c)) !== sign) continue;
+        const c = tris[t][(k + 2) % 3], d = tris[s][(j + 2) % 3];
+        // a triangle with (next to) no area: its long side is given to the neighbour; else the usual rule
+        const flat = i => Math.abs(i) < 1e-3, mine = turn(a, b, c), theirs = turn(b, a, d);
+        const sign = Math.sign(flat(mine) ? theirs : mine);
+        if (!sign || (!flat(mine) && !flat(theirs) && inCircle(a, b, c, d) * sign <= 1e-9)) continue;
+        if (flat(turn(a, d, c)) || flat(turn(d, b, c)) || Math.sign(turn(a, d, c)) !== sign || Math.sign(turn(d, b, c)) !== sign) continue;
         tris[t] = [a, d, c]; tris[s] = [d, b, c]; done[s] = done[t] = 1; flips++;
       }
       if (!flips) break;
@@ -210,9 +255,10 @@ export function capOutline({ outline, points }, n, colour, edge = 1.3) {
   }
   const attrs = new Float32Array(P.length * 6);
   P.forEach((p, i) => attrs.set([...n, ...colour(p)], i * 6));
+  const rounded = P.map(p => p.map(v => Math.round(v * 256) / 256));   // as geometryOf will write them: the winding goes by these
   const index = [];
   for (const [a, b, c] of tris) {
-    const u = [0, 1, 2].map(k => P[b][k] - P[a][k]), v = [0, 1, 2].map(k => P[c][k] - P[a][k]);
+    const u = [0, 1, 2].map(k => rounded[b][k] - rounded[a][k]), v = [0, 1, 2].map(k => rounded[c][k] - rounded[a][k]);
     const f = (u[1] * v[2] - u[2] * v[1]) * n[0] + (u[2] * v[0] - u[0] * v[2]) * n[1] + (u[0] * v[1] - u[1] * v[0]) * n[2];
     if (f >= 0) index.push(a, b, c); else index.push(a, c, b);
   }

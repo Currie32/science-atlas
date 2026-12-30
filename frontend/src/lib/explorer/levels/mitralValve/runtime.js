@@ -25,6 +25,19 @@ const OWN_HUE = `{ float nv = saturate(dot(normal, normalize(vViewPosition)));
   outgoingLight = outgoingLight * 0.93 + diffuseColor.rgb * (0.02 + 0.24 * fill * fill * fill);
 }`;
 
+// The gloss at a grazing angle. A clear coat (and any smooth surface) mirrors the bright room almost fully where it is seen edge-on; with the
+// wall, muscles and sheets round the valve that drew bright hairlines along every edge where one of them lies over another (the ring over the
+// front leaflet, the atrium's floor over the ring), which read as slits with the backdrop behind them, and red and pale specks along the
+// ridges at the cut and beside the muscles. Neither is a hole or a broken triangle. So their gloss fades out where the surface is turned far
+// from the eye; faces turned toward it stay moist. The leaflets and cords keep theirs.
+const NO_RIM = `#include <lights_physical_fragment>
+{ float face = smoothstep(0.2, 0.7, saturate(dot(nonPerturbedNormal, normalize(vViewPosition))));
+  material.specularF90 *= face;
+#ifdef USE_CLEARCOAT
+  material.clearcoat *= face;
+#endif
+}`;
+
 // relief: heights in mm; scale: the grains per mm along each axis; colour: the swing of the colour; fine: how much of the finest grain (none
 // on the thin cords: it would be finer than a pixel and show as hatching)
 // The cut face of the muscle: its fibres, in bundles whose direction turns through the wall's depth. Under the lining they run aslant one way
@@ -49,7 +62,7 @@ diffuseColor.rgb *= (0.55 + 0.9 * bundle) * (1.0 - 0.14 * wm);
 float thread = 1.0 - smoothstep(0.0, 0.07, abs(bundle - 0.66));
 diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.45, 0.23, 0.17), 0.22 * thread * smoothstep(0.35, 0.65, vn(vMv * 0.45 + 2.0)));`;
 
-function textured(m, { scale, relief, colour, fine = 0.2, key, fibres = false }) {
+function textured(m, { scale, relief, colour, fine = 0.2, key, fibres = false, rim = true }) {
   m.onBeforeCompile = sh => {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vMv;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvMv = position;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
@@ -68,6 +81,7 @@ diffuseColor.rgb *= 1.0 + ${colour.toFixed(3)} * (surfaceHeight(vMv) - 0.82);
   normal = normalize(abs(det) * normal - g);
 }`)
       .replace('#include <opaque_fragment>', OWN_HUE + '\n#include <opaque_fragment>');
+    if (!rim) sh.fragmentShader = sh.fragmentShader.replace('#include <lights_physical_fragment>', NO_RIM);
   };
   m.customProgramCacheKey = () => 'mitral-' + key;
   return m;
@@ -81,10 +95,10 @@ export function build(ctx, pkg, place) {
   const mats = {
     leaflet: textured(moist({ r: 0.44, cc: 0.48, ccr: 0.28 }), { scale: [1.3, 1.1, 1.3], relief: 0.07, colour: 0.05, key: 'leaflet' }),
     cord: textured(moist({ r: 0.43, cc: 0.48, ccr: 0.28 }), { scale: [1.6, 0.3, 1.6], relief: 0.012, colour: 0.07, fine: 0, key: 'cord' }),
-    muscle: textured(moist({ r: 0.56, cc: 0.3, ccr: 0.45 }), { scale: [1.5, 0.62, 1.5], relief: 0.16, colour: 0.08, key: 'muscle' }),
-    wall: textured(moist({ r: 0.6, cc: 0.2, ccr: 0.45 }), { scale: [1.1, 0.8, 1.1], relief: 0.2, colour: 0.1, key: 'wall' }),
-    cut: textured(moist({ r: 0.5, cc: 0.3, ccr: 0.35 }), { scale: [1.0, 1.0, 1.0], relief: 0.1, colour: 0.05, key: 'cut', fibres: true }),
-    sheet: textured(moist({ r: 0.46, cc: 0.45, ccr: 0.3 }), { scale: [0.8, 0.8, 0.8], relief: 0.12, colour: 0.08, key: 'sheet' }),
+    muscle: textured(moist({ r: 0.56, cc: 0.3, ccr: 0.45 }), { scale: [1.5, 0.62, 1.5], relief: 0.16, colour: 0.08, key: 'muscle', rim: false }),
+    wall: textured(moist({ r: 0.6, cc: 0.2, ccr: 0.45 }), { scale: [1.1, 0.8, 1.1], relief: 0.2, colour: 0.1, key: 'wall', rim: false }),
+    cut: textured(moist({ r: 0.5, cc: 0.3, ccr: 0.35 }), { scale: [1.0, 1.0, 1.0], relief: 0.1, colour: 0.05, key: 'cut', fibres: true, rim: false }),
+    sheet: textured(moist({ r: 0.46, cc: 0.45, ccr: 0.3 }), { scale: [0.8, 0.8, 0.8], relief: 0.12, colour: 0.08, key: 'sheet', rim: false }),
   };
   mats.leaflet.side = THREE.FrontSide;
   const add = (name, mat) => { const g = pkg.geometry(name); if (!g.attributes.normal) g.computeVertexNormals(); const m = new THREE.Mesh(g, mat); m.name = name; byName.set(name, m); root.add(m); return m; };

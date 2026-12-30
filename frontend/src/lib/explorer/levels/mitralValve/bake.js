@@ -26,7 +26,7 @@ function placeDescriptor() {
     id: 'mitralValve', name: 'The mitral valve',
     detached: true,
     text: 'The mitral valve, between the left atrium and the left ventricle of the heart, at true size, in the opened left side of a heart: the ring, the two leaflets, the tendinous cords, the two papillary muscles, the wall of the ventricle with its meshwork of muscle ridges, the floor of the atrium and the sheet that runs up to the aortic valve. It is shown still, about a third open. The camera stops a short way off: a closer look, at the cords and at where they run into the leaflets, will come later.',
-    what: 'two pale, thin flaps (the leaflets) hanging from a saddle-shaped ring: a tall rounded one in front and a shorter one behind, cut into three scallops. From their edges many cream-white cords run down to two blunt red-brown muscles (the papillary muscles), which split at the bottom into slender ridges in a meshwork of muscle. Round them is the thick red-brown wall of the left ventricle, cut open on the side toward you; above the ring the thin pale floor of the left atrium, and at the front a pale sheet running up to the aortic valve. The rest of the heart is not drawn.',
+    what: 'two pale, thin flaps (the leaflets) hanging from a saddle-shaped ring: a tall rounded one in front and a shorter one behind, cut into three scallops. From their edges many cream-white cords run down to two blunt red-brown muscles (the papillary muscles), which split at the bottom into slender ridges in a meshwork of muscle. Round them is the thick red-brown wall of the left ventricle, closing to its rounded tip below and cut open on the side toward you; above the ring the thin pale floor of the left atrium, and at the front a pale sheet running up to the aortic valve. The rest of the heart is not drawn.',
     legend: {
       title: 'Colours',
       items: [
@@ -36,14 +36,14 @@ function placeDescriptor() {
         [hex(COLORS.fibrous), 'ring of the valve'],
         [hex(COLORS.endo), 'wall of the ventricle and its muscle ridges'],
         [hex(COLORS.atrium), 'lining of the left atrium'],
-        [hex(COLORS.fat), 'fat in the groove under the atrium'],
+        [hex(COLORS.fat), 'fat on the outside, most in the groove under the atrium'],
       ],
     },
     span: VIEWS.mitralValve.span,
     camera: { ...VIEWS.mitralValve.camera, minDist: KEEP, maxDist: 340 },
     // the built extent is x -40 to 40, y -103 to 28, z -39 to 39 mm
     nav: { bounds: { center: [0, -38, 0], radius: 340 } },
-    fitWidth: 90,
+    fitWidth: 84,   // the piece is about 72 mm wide as seen: a phone, where the width binds, shows it nearly edge to edge
   };
 }
 
