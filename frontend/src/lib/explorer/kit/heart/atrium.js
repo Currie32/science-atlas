@@ -8,7 +8,7 @@
 // 131 ± 7 over a beat, Bai 2014: 122 drawn). The fibrous corners (trigones) are 25.2 ± 3.5 mm apart (Barry 2023). Our estimate, with no
 // source: the walls' thicknesses (atrium 2.4, curtain 1.9, aorta 2 mm), the collar's height, the curtain's length (7 mm), the root's height
 // and how far its sinuses swell. The aortic valve's cusps are left out. The shapes are our own, from photographs of opened hearts.
-import { sdfGeometry, smin } from '../sdf.js';
+import { sdfGeometry, smin, tubeSd } from '../sdf.js';
 import { makeNoise3 } from '../noise.js';
 import { ringPoint, ringOutward } from './mitralRing.js';
 import { C, mixc, mulc, clamp, add, scl, sub, unit, dot, mix, len } from './mitralSurface.js';
@@ -18,7 +18,7 @@ const noise = makeNoise3('mitral-atrium');
 const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 
 export const COLLAR = { height: 16, thick: 2.4, top: 12.5 };
-export const AORTA = { diameter: 23, angle: 122, curtain: 7, wall: 2.0, height: 15, sinus: 3.4 };
+export const AORTA = { diameter: 23, angle: 122, curtain: 7, wall: 2.0, height: 15, sinus: 4.2 };
 export const TRIGONES = 25.2;
 
 // the u of the fibrous corners: where the front of the ring is half the distance between them to either side
@@ -83,6 +83,17 @@ const rootCut = (t, a, x, z) => -smin(-(t - AORTA.height - 0.25 * noise(x * 0.1,
 // a cut face with rounded edges, as soft tissue has: the greater of the two, smoothly
 const cutOff = (d, c) => -smin(-d, -c, 0.9);
 
+// Where the three cusps hung (the cusps themselves are left out): a pale raised line in each sinus, shaped like a U, from a low point just
+// above the ring up to where it meets the next one (the commissure).
+const POST = 10.5;   // mm above the ring: the commissures' height
+export const hingeHeight = d => 0.7 + (POST - 0.7) * Math.pow(Math.min(1, Math.abs(d) / (Math.PI / 3)), 2.2);
+const HINGES = SINUS.map(s => Array.from({ length: 25 }, (_, i) => {
+  const d = (i - 12) / 12 * Math.PI / 3, t = hingeHeight(d), R = rootRadius(s + d, t) - AORTA.wall / 2 + 0.1;
+  return AORTIC.at(s + d, R - AORTIC.radius).map((v, k) => v + AORTIC.normal[k] * t);
+}).flat());
+const HINGE_R = Array.from({ length: 25 }, () => 0.85);
+const hingeSd = (x, y, z) => Math.min(...HINGES.map(P => tubeSd(x, y, z, P, HINGE_R)));
+
 // ----- the one field -----
 const CELL = 0.45, BOX = { min: [-36, -9, -30], max: [26, 32, 30] };
 function field() {
@@ -123,6 +134,7 @@ function field() {
     if (L.t > -2 && L.t < AORTA.height + 2 && L.rho < 22 && L.rho > 6) {
       const Rm = rootRadius(L.beta, L.t);
       r = Math.max(Math.abs(L.rho - Rm) - H - 0.12 * noise(x * 0.4, y * 0.4, z * 0.4), -0.9 - L.t);
+      if (r < 2 && L.t < POST + 2) r = smin(r, hingeSd(x, y, z), 0.7);
       cutR = rootCut(L.t, L.a, x, z);
     }
     // nothing of the atrium's wall stands inside the aorta
@@ -151,7 +163,7 @@ function describe(F, p, n) {
   const inward = q ? sub(q.p, p) : [0, 0, 0];
   const atrial = q ? dot(sub(p, q.p), unit([-ringOutward(q.u)[0], 0.35, -ringOutward(q.u)[2]])) > 0 : len(inward) === 0;
   let c = atrial ? mixc(C.atrium, C.endocardium, 0.35 + 1.2 * noise.fbm(x * 0.2, y * 0.2, z * 0.2, 3))
-    : mixc(C.atriumOuter, C.cutMuscle, clamp(0.25 + 2 * noise.fbm(x * 0.28, y * 0.28, z * 0.28, 3)));
+    : mixc(C.epicardium, C.atriumOuter, clamp(0.45 + 1.6 * noise.fbm(x * 0.16, y * 0.3, z * 0.16, 3)));
   const k = q ? q.k : 0;
   if (k > 0) {
     // the curtain: pale, glistening fibres running from the ring up to the aorta
@@ -165,7 +177,17 @@ function describe(F, p, n) {
   const rootness = smooth(-0.6, 2.2, L.t) * (L.a > 0 ? 1 : 0) * clamp(1 - (Math.abs(L.rho - Rm) - 1.2) / 1.6);
   if (rootness > 0) {
     let a = lining ? mixc(C.aorta, C.curtain, clamp(0.45 + 1.5 * noise.fbm(x * 0.25, y * 0.25, z * 0.25, 3))) : mixc(C.aorta, C.atriumOuter, clamp(0.4 + 1.8 * noise.fbm(x * 0.3, y * 0.3, z * 0.3, 3)));
-    if (lining) a = mulc(a, 1 - 0.16 * clamp((Rm - AORTIC.radius - 1.6) / 2.4));
+    if (lining) {
+      // the pocket behind each cusp is shaded; the hinge line stands pale above it
+      let under = 0;
+      for (const s of SINUS) {
+        const d = Math.atan2(Math.sin(L.beta - s), Math.cos(L.beta - s));
+        if (Math.abs(d) < Math.PI / 3) under = Math.max(under, smooth(0.2, 2.0, hingeHeight(d) - L.t));
+      }
+      a = mulc(a, 1 - 0.3 * under - 0.12 * clamp((Rm - AORTIC.radius - 1.6) / 2.8));
+      const line = hingeSd(x, y, z);
+      if (line < 0.8) a = mixc(a, C.tip, 0.8 * (1 - smooth(0.1, 0.8, line)));
+    }
     else a = mixc(mixc(a, C.atriumOuter, 0.2), C.fat, smooth(0.25, 0.55, noise.fbm(x * 0.3, y * 0.3, z * 0.3, 3)) * 0.5);
     c = mixc(c, a, rootness);
   }

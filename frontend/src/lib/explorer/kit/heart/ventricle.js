@@ -89,6 +89,13 @@ export const LOBULES = (() => {
       const p = atTheta(t, RO(t, h) - 0.55 * size, h);
       list.push({ p, size, shade: rng.next(), n: [p[0] / Math.hypot(p[0], p[2]), p[2] / Math.hypot(p[0], p[2])] });
     }
+    // some lie in the hollow of the groove and climb the foot of the atrium, filled here and bare there
+    for (let n = 0; n < 4; n++) {
+      if (rng.next() > fill * 0.8) continue;
+      const t = (deg + rng.range(-3.5, 3.5)) * Math.PI / 180, top = ringAt(t).top, size = rng.range(1.0, 2.6) * room * (0.5 + 0.5 * fill);
+      const out = rng.range(0, 1), p = atTheta(t, ringAt(t).r + 3.3 + 3.6 * out, top + 0.3 + 1.6 * out * out - rng.range(0, 1.4) * (1 - out) * fill);
+      list.push({ p, size, shade: rng.next(), n: [p[0] / Math.hypot(p[0], p[2]), p[2] / Math.hypot(p[0], p[2])] });
+    }
   }
   return list;
 })();
@@ -295,6 +302,12 @@ export function ventricleField({ cords = null, cell = CELL } = {}) {
     for (let q = 0; q < count; q++) { const i = touched[q]; trab[i] = trab[i] === 9 ? one[i] : smin(trab[i], one[i], k); one[i] = 9; }
   };
   for (const q of list) add(q.pts, q.r, 0.55);
+  // each basal cord grows out of a small blunt point of muscle that rises from the wall, pale where the cord leaves it
+  const roots = cords ? cords.cords.filter(c => c.kind === 'basal').map(c => c.trunk[0]) : [];
+  for (const p of roots) {
+    const l = Math.hypot(p[0], p[2]), ox = p[0] / l, oz = p[2] / l;
+    add([[p[0] + 2.2 * ox, p[1] - 5.2, p[2] + 2.2 * oz], [p[0] - 0.2 * ox, p[1] - 2.0, p[2] - 0.2 * oz], [p[0] - 1.0 * ox, p[1], p[2] - 1.0 * oz]], [2.0, 1.7, 1.15], 0.8);
+  }
   // where each ridge of a foot goes in, the wall comes up round it
   const feet = footFields();
   for (const { model } of feet) for (const f of model.feet) {
@@ -328,7 +341,7 @@ export function ventricleField({ cords = null, cell = CELL } = {}) {
     return l(l(l(F[i], F[i + 1], a), l(F[i + Y], F[i + Y + 1], a), b), l(l(F[i + Z], F[i + Z + 1], a), l(F[i + Z + Y], F[i + Z + Y + 1], a), b), c);
   };
   const grid = F => (x, y, z) => F[Math.round((x - x0) / cell) + nx * (Math.round((y - y0) / cell) + ny * Math.round((z - z0) / cell))];
-  return { list, feet, n, cell, box: BOX, field: look(cut), uncut: look(uncut), onGrid: grid(uncut) };
+  return { list, feet, roots, n, cell, box: BOX, field: look(cut), uncut: look(uncut), onGrid: grid(uncut) };
 }
 
 // ---------- paint ----------
@@ -338,17 +351,27 @@ function openness(sd, p, n) {
   for (const [h, w] of [[0.8, 0.24], [1.7, 0.25], [3.2, 0.27], [6, 0.24]]) occ += w * clamp((h - sd(p[0] + n[0] * h, p[1] + n[1] * h, p[2] + n[2] * h)) / h);
   return clamp(1 - occ * 1.25);
 }
-function faceColour(sd, p, n) {
+function faceColour(sd, p, n, roots = []) {
   const [x, y, z] = p, t = theta(x, z), h = -y;
   const open = openness(sd, p, n);
   const { out, thick } = wallAt(x, y, z);
   if (out > 0.55 * thick) {
     // the outer face: the thin outer skin over muscle, paler, with fat in the groove
-    let c = mixc(C.epicardium, C.wallMuscle, clamp(0.25 + 1.6 * noise.fbm(x * 0.14, y * 0.14, z * 0.14, 3)));
-    c = mulc(c, 1 + 0.12 * noise(x * 0.5, y * 0.28, z * 0.5) + 0.07 * noise(x * 1.6, y * 1.6, z * 1.6));
+    // (a thin clear skin over red-brown muscle: the muscle's outer bundles run aslant and show through)
+    const along = t * 22 + h * 0.75, across = t * 22 - h * 0.75;
+    const bundles = noise(along * 0.09, across * 0.55, 3.3) * 0.65 + noise(along * 0.2, across * 1.3, 8.1) * 0.35;
+    let c = mixc(C.epicardium, C.wallMuscle, clamp(0.36 + 0.9 * noise.fbm(x * 0.075, y * 0.075, z * 0.075, 3) + 0.55 * bundles));
+    c = mulc(c, 1 + 0.06 * noise(x * 0.5, y * 0.28, z * 0.5) + 0.06 * noise(x * 1.6, y * 1.6, z * 1.6));
     const shade = { v: 0.5 }, near = fatSd(x, y, z, shade);
     const thin = 0.6 * smooth(0.2, 0.55, noise.fbm(x * 0.2, y * 0.12, z * 0.2, 3)) * (1 - smooth(10, 45, h));   // thin films of fat lower down
-    const fat = Math.max(clamp((0.9 - near) / 1.3) * (0.8 + 0.4 * noise(x * 0.8, y * 0.8, z * 0.8)), thin);
+    // two streaks of fat down toward the tip, where the vessels between the two ventricles run (no vessels are drawn)
+    let streak = 0;
+    for (const [at0, lean, reach] of [[1.75, 0.006, 88], [-1.9, -0.004, 66]]) {
+      const off = Math.atan2(Math.sin(t - at0 - lean * h), Math.cos(t - at0 - lean * h)) * Math.hypot(x, z) + 2.2 * noise.fbm(h * 0.08, at0, 0.4, 3);
+      const wide = 4.2 * (1 - smooth(16, reach, h)) * (0.55 + 1.3 * noise(h * 0.13, at0 * 3, 2.2));
+      if (wide > 0.1 && h > 4) streak = Math.max(streak, (1 - smooth(wide * 0.3, wide * 1.6, Math.abs(off) + 2.4 * noise(x * 0.4, y * 0.3, z * 0.4) + 1.2 * noise(x * 1.1, y * 0.9, z * 1.1))) * (0.45 + 0.45 * smooth(-0.3, 0.4, noise(x * 0.22, y * 0.16, z * 0.22))));
+    }
+    const fat = Math.max(clamp((0.9 - near) / 1.3) * (0.8 + 0.4 * noise(x * 0.8, y * 0.8, z * 0.8)), thin, streak);
     if (fat > 0) c = mixc(c, mixc(C.fatShade, C.fat, clamp(shade.v + 0.35 * noise(x * 1.6, y * 1.6, z * 1.6))), fat);
     return mulc(c, 0.45 + 0.55 * open);
   }
@@ -357,6 +380,10 @@ function faceColour(sd, p, n) {
   let c = mixc(C.endoDeep, C.endo, 0.35 + 0.65 * stands);
   c = mixc(c, C.endoPale, clamp(0.55 * stands * smooth(-0.05, 0.45, noise.fbm(x * 0.2, y * 0.12, z * 0.2, 3)) + (1 - meshworkThere(t, h)) * 0.65 + 0.7 * (1 - smooth(7, 16, h))));
   c = mulc(c, 1 + 0.09 * noise(x * 0.75, y * 0.3, z * 0.75) + 0.07 * noise.fbm(x * 0.3, y * 0.3, z * 0.3, 3) + 0.04 * noise(x * 2.2, y * 1.1, z * 2.2));
+  for (const q of roots) {
+    const d = Math.hypot(x - q[0], y - q[1], z - q[2]);
+    if (d < 4) c = mixc(c, C.tip, 0.85 * (1 - smooth(1.4, 4, d)) * clamp(0.8 + noise(x * 1.5, y * 0.6, z * 1.5)));
+  }
   c = mixc(C.wallShadow, c, smooth(0.0, 0.85, open));
   return mulc(c, 0.62 + 0.38 * open);
 }
@@ -399,8 +426,8 @@ export function ventricle({ cords = null, cell = CELL, budget = { wall: 36000, m
   const paint = (tris, f) => { for (const i of tris) if (done[i] !== 1) { done[i] = 1; col.set(f(i), i * 3); } };
   const at = (A, i) => [A[i * 3], A[i * 3 + 1], A[i * 3 + 2]];
   // (shaded by the opened shape: what the cut lets the light reach)
-  paint(groups.wall, i => faceColour(F.field, at(P, i), at(N, i)));
-  paint(groups.meshwork, i => faceColour(F.field, at(P, i), at(N, i)));
+  paint(groups.wall, i => faceColour(F.field, at(P, i), at(N, i), F.roots));
+  paint(groups.meshwork, i => faceColour(F.field, at(P, i), at(N, i), F.roots));
   paint(groups.footAL, i => footColour(F.field, F.feet[0], at(P, i), at(N, i)));
   paint(groups.footPM, i => footColour(F.field, F.feet[1], at(P, i), at(N, i)));
   const simple = [['wall', 0.07], ['meshwork', 0.065], ['footAL', 0.05], ['footPM', 0.05]].map(([k, e]) => simplifyMesh(P, col, N, groups[k], e, budget[k] ?? budget.foot));
