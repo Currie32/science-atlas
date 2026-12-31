@@ -24,3 +24,15 @@ Before/after of `profile`, `neckside`, `face3q`, `side3q`, `side`, `back`, `nape
 
 ## Rules
 The brief rules.
+
+## What was built (31 December 2026)
+`cordLine` is a cubic spline through six knots (`KNOTS` in `anchor.js`), clamped at the top to 4 degrees back of straight down (the brainstem ends at 4.5, measured on its mesh), with no curvature at its lower end. Our estimate; no knot is from a measurement. `DEPTH` and `depthAt` are gone.
+
+| | Before | After |
+|---|---|---|
+| Largest turn, degrees per cm | 32 (at y 155.7) | 2.5 (at y 154.3) |
+| Direction where it leaves the brainstem (positive: back) | -19.8 | 3.8 |
+| Tip height, cm | 118.73 | 118.4 |
+| Distance from the skin of the back, cm | | 3.9 to 5.7 |
+
+"From the skin of the back" is measured to the nearest point of the back's outline on the midline: straight back, the top of the cord (which is the brainstem's end) is 6.2 cm in, behind the hollow of the nape. The skin and every other array of the package are unchanged to the byte (only `cord.position` and `cord.normal` differ).
