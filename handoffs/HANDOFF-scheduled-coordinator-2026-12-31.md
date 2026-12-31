@@ -18,7 +18,7 @@ Both runs of 30 December (08:03 and 20:04 UTC) vanished without a handoff or a d
 The integration checkout is the clone's root, on `main`. No worktrees. On origin, all merged: `cd-mv-2`, `cd-hr-3`, `cd-6s57`, `cd-6s58`, `cd-hr-4`, and `cd-run-1231` (this run's backup of `main`).
 
 ## Current state
-- Live: `7950880` pushed 31 Dec, 21:50 UTC; Action run 53043952977 was still building when this was written: check it first.
+- Live: `7950880`, Action run 53043952977: green (31 Dec, 21:55 UTC), with its live check of every place.
 - Full check on `fea8fd8` (31 Dec, 21:22 to 21:50 UTC): all 12 steps pass (1,476 tests, eslint, tracker, knowledge, build, limits of all 18 levels, phone layout, labels of `body`, `brain`, `hippocampus`, `mitralValve` with 0 problems). The two commits deployed after it change docs and the tracker only. Not label-checked: the other 14 places.
 - Tracker: nothing in progress, no open questions.
 
