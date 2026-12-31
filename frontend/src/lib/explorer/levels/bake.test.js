@@ -153,9 +153,9 @@ describe('decoded geometry matches what the generators make', () => {
     }
     expect(gen.meshes.filter(x => x.tube).map(m => m.name)).toEqual(['fibre:perforant', 'fibre:mossy', 'fibre:schaffer', 'fibre:ca1sub']);
   });
-  it('the cell sprites are exact; the two cut faces are WebP with exact alpha and a mean colour error under 3/255', () => {
+  it('the cell sprites are exact; the skin of the solid and the two cut faces are WebP with exact alpha and a mean colour error under 3/255', () => {
     const faces = gen.textures.filter(t => t.codec === 'webp');
-    expect(faces.map(t => t.name)).toEqual(['face:natural', 'face:nissl']);
+    expect(faces.map(t => t.name)).toEqual(['skin', 'face:natural', 'face:nissl']);
     for (const t of gen.textures) {
       const rec = first.manifest.textures.find(x => x.name === t.name);
       expect([rec.width, rec.height]).toEqual([t.width, t.height]);

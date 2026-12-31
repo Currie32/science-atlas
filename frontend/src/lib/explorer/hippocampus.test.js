@@ -8,7 +8,8 @@ import { stateAt } from './timeline.js';
 import { XREFS } from './xrefs.js';
 import { CA, DG, KIND, classify, at, caEdges, CA1_LAYERS, CA1_MM, DG_LAYERS, UNIT, OUTLINE, OUTLINE_ARC, FIMBRIA, CENTRE, mlEnd, shAt, shTop, SH_FIELDS, SH_END, FIELDS, makeCells, pathways, srEnd, slmEnd, insideOutline, paintSection } from './kit/hippoSection.js';
 import { smoothPoints } from './kit/tube.js';
-import { buildOrgan } from './kit/hippoOrgan.js';
+import { buildOrgan, buildFimbria, fissureVessels } from './kit/hippoOrgan.js';
+import { ARC_B, B_TOTAL, LENGTH, A_CUT, TEETH, MARGIN_B, digitations, teeth, vesselLines, paintSkin } from './kit/hippoSkin.js';
 import { CA1_ANCHOR, cellSprite, SPR, ATLAS } from './levels/hippocampus/bake.js';
 import { softMask, unevenFibres, GLOW_MAX, SHEEN_MAX } from './levels/hippocampus/runtime.js';
 import { loadLevelsForNode } from './levels/node.js';
@@ -372,5 +373,53 @@ describe('hippocampus place', () => {
     expect(Math.max(...mid) / Math.min(...mid)).toBeGreaterThan(1.4);
     expect(out.attributes.color.array[3]).toBeLessThan(0.2);
     expect(out.attributes.color.array[45 * 5 * 4 + 3]).toBeCloseTo(1, 5);
+  });
+
+  // step hr-4: the solid
+  it('the head has its digitations side by side and running forwards, not rings: at one place along it, three swellings round it', () => {
+    const across = a => Array.from({ length: 120 }, (_, i) => digitations(a, 4 + i * 0.1).d);
+    for (const a of [6, 8]) {
+      const d = across(a), peaks = d.filter((v, i) => i > 0 && i < d.length - 1 && v > d[i - 1] && v >= d[i + 1] && v > 0.3);
+      expect(peaks.length, `a ${a}`).toBe(3);
+      expect(Math.max(...peaks) / Math.min(...peaks)).toBeGreaterThan(1.2);   // of uneven size
+    }
+    expect(Math.max(...across(16).map(Math.abs))).toBe(0);   // the body has none
+  });
+  it('the dentate margin is a row of teeth 1.6 to 3 mm wide (haladaj-2019), none at the cut in the solid\'s own shape', () => {
+    for (const t of TEETH) { const mm = (t.a1 - t.a0) * UNIT * 1000; expect(mm).toBeGreaterThan(1.6); expect(mm).toBeLessThan(3.1); }
+    const b = (MARGIN_B[0] + MARGIN_B[1]) / 2, along = Array.from({ length: 160 }, (_, i) => teeth(14 + i * 0.1, b).d);
+    const dips = along.filter((v, i) => i > 0 && i < along.length - 1 && v < along[i - 1] && v <= along[i + 1]);
+    expect(dips.length).toBeGreaterThanOrEqual(6);
+  });
+  it('near the cut nothing is added: the solid\'s ring there is the section outline, and the vessels are inside the organ\'s length', () => {
+    const o = organ(), r = o.sp.iCut;
+    for (let i = 0; i < OUTLINE.length; i += 5) {
+      const k = o.grid.idx(r, i) * 3;
+      expect(Math.hypot(o.grid.pos[k] - OUTLINE[i][0], o.grid.pos[k + 1] - OUTLINE[i][1]), `point ${i}`).toBeLessThan(0.02);
+    }
+    const lines = fissureVessels(o);
+    expect(lines.length).toBeGreaterThan(4);
+    for (const l of lines) for (const v of l.points) expect(Number.isFinite(v.x + v.y + v.z)).toBe(true);
+  });
+  it('the fimbria is a flat band away from the cut, the section\'s oval at it', () => {
+    const o = organ(), f = buildFimbria(o, new THREE.MeshBasicMaterial());
+    const extents = (g, ring) => {   // the widest and the narrowest diameter of one ring of 29
+      const pts = Array.from({ length: 28 }, (_, i) => new THREE.Vector3().fromBufferAttribute(g.attributes.position, ring * 29 + i));
+      const d = Array.from({ length: 14 }, (_, i) => pts[i].distanceTo(pts[i + 14]));
+      return [Math.max(...d), Math.min(...d)];
+    };
+    const [w0, t0] = extents(f.post.geometry, 0), [w1, t1] = extents(f.post.geometry, 50);
+    expect(w0 / t0).toBeLessThan(2.3);
+    expect(w1 / t1).toBeGreaterThan(3);
+  });
+  it('the painted skin is seeded and has vessels on the white sheet and on the gyrus', () => {
+    const lines = vesselLines();
+    expect(lines).toEqual(vesselLines());
+    const bs = lines.flatMap(l => l.pts.map(q => q[1]));
+    expect(bs.filter(b => b < 16).length).toBeGreaterThan(500);
+    expect(bs.filter(b => b > ARC_B[ARC_B.length - 1] - 10).length).toBeGreaterThan(300);
+    const a = paintSkin(64, 64);
+    expect(a).toEqual(paintSkin(64, 64));
+    expect(B_TOTAL).toBeGreaterThan(40); expect(LENGTH).toBeGreaterThan(A_CUT);
   });
 });

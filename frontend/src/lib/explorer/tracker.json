@@ -102,8 +102,8 @@
       "title": "The solid hippocampus, not plastic (hr-4)",
       "plan": "plans/hippocampus/hr-3-outline.md",
       "summary": "Uneven swellings on the head, a thin fibrous white sheet with the grey showing through, fine vessels and a broken moist sheen.",
-      "step": "building",
-      "activity": "An explorer-step agent is building it in its own worktree.",
+      "step": "merged",
+      "activity": "Merged on the integration branch; waits for the run's full check.",
       "updated": "31 Dec 2026"
     }
   ],

@@ -1039,11 +1039,11 @@
    }
   },
   "body": {
-   "dir": "body.c92fec1d42",
-   "hash": "c92fec1d42",
+   "dir": "body.f73a19ff99",
+   "hash": "f73a19ff99",
    "bytes": {
     "manifest": 17888,
-    "data": 351750
+    "data": 352019
    },
    "place": {
     "id": "body",
@@ -1079,11 +1079,11 @@
    }
   },
   "brain": {
-   "dir": "brain.affd659ad3",
-   "hash": "affd659ad3",
+   "dir": "brain.6c1b627883",
+   "hash": "6c1b627883",
    "bytes": {
     "manifest": 10888,
-    "data": 798467
+    "data": 800367
    },
    "place": {
     "id": "brain",
@@ -2164,11 +2164,11 @@
    }
   },
   "hippocampus": {
-   "dir": "hippocampus.0c43a12eeb",
-   "hash": "0c43a12eeb",
+   "dir": "hippocampus.50e449c37d",
+   "hash": "50e449c37d",
    "bytes": {
-    "manifest": 49835,
-    "data": 1013006
+    "manifest": 51576,
+    "data": 850561
    },
    "place": {
     "id": "hippocampus",
@@ -2345,7 +2345,11 @@
        "sourceIds": [
         "amaral-witter-1989",
         "duvernoy-2005",
-        "ding-van-hoesen-2015"
+        "ding-van-hoesen-2015",
+        "patra-2018",
+        "haladaj-2019",
+        "insausti-2017",
+        "piccirilli-2026"
        ],
        "sources": [
         {
@@ -2362,6 +2366,26 @@
          "id": "ding-van-hoesen-2015",
          "cite": "Ding & Van Hoesen 2015",
          "note": "Organization and detailed parcellation of human hippocampal head and body regions based on a combined analysis of cyto- and chemoarchitecture"
+        },
+        {
+         "id": "patra-2018",
+         "cite": "Patra et al. 2018",
+         "note": "Microsurgical anatomy of medial temporal lobe in North-West Indian population: Cadaveric brain dissection"
+        },
+        {
+         "id": "haladaj-2019",
+         "cite": "Haładaj 2019",
+         "note": "Anatomical variations of the dentate gyrus in normal adult brain"
+        },
+        {
+         "id": "insausti-2017",
+         "cite": "Insausti et al. 2017",
+         "note": "The Human Periallocortex: Layer Pattern in Presubiculum, Parasubiculum and Entorhinal Cortex. A Review"
+        },
+        {
+         "id": "piccirilli-2026",
+         "cite": "Piccirilli et al. 2026",
+         "note": "Growing Folds: Fetal MR Imaging Anatomy of the Hippocampal Head Digitations"
         }
        ]
       },

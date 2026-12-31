@@ -3961,5 +3961,82 @@
     "url": "https://doi.org/10.1530/ERP-14-0019",
     "verified": "2026-12-30",
     "note": "Step mv-2: title, authors, journal, volume, issue and pages checked on Crossref; read as PMC4676444. 74 healthy adults: angle between the aortic and the mitral ring 112 ± 7 to 131 ± 7 degrees over the beat (table 2)."
+  },
+  "patra-2018": {
+    "id": "patra-2018",
+    "type": "article",
+    "authors": [
+      "Patra D",
+      "Tewari M",
+      "Sahni D",
+      "Mathuriya S"
+    ],
+    "title": "Microsurgical anatomy of medial temporal lobe in North-West Indian population: Cadaveric brain dissection",
+    "container": "Asian Journal of Neurosurgery",
+    "year": 2018,
+    "volume": "13",
+    "pages": "674-680",
+    "doi": "10.4103/1793-5482.238077",
+    "url": "https://doi.org/10.4103/1793-5482.238077",
+    "verified": "2026-12-31",
+    "note": "Open access. Twelve fixed human brains dissected: head of the hippocampus 12.8 mm long and 11.3 mm wide, body 23.0 mm long and 7.9 mm wide; three or four digitations on the head."
+  },
+  "haladaj-2019": {
+    "id": "haladaj-2019",
+    "type": "article",
+    "authors": [
+      "Haładaj R"
+    ],
+    "title": "Anatomical variations of the dentate gyrus in normal adult brain",
+    "container": "Surgical and Radiologic Anatomy",
+    "year": 2019,
+    "volume": "42",
+    "pages": "193-199",
+    "doi": "10.1007/s00276-019-02298-5",
+    "url": "https://doi.org/10.1007/s00276-019-02298-5",
+    "verified": "2026-12-31",
+    "note": "Open access. Forty fixed human hemispheres: where well developed (27 of 40) the dentate gyrus shows under the fimbria, in 14 as rounded prominences 1.7 to 4.0 mm wide (mean 2.4) parted by small vessels; the dentes are largest in the middle. Pictures looked at, not traced."
+  },
+  "insausti-2017": {
+    "id": "insausti-2017",
+    "type": "article",
+    "authors": [
+      "Insausti R",
+      "Muñoz-López M",
+      "Insausti AM",
+      "Artacho-Pérula E"
+    ],
+    "title": "The Human Periallocortex: Layer Pattern in Presubiculum, Parasubiculum and Entorhinal Cortex. A Review",
+    "container": "Frontiers in Neuroanatomy",
+    "year": 2017,
+    "volume": "11",
+    "pages": "84",
+    "doi": "10.3389/fnana.2017.00084",
+    "url": "https://doi.org/10.3389/fnana.2017.00084",
+    "verified": "2026-12-31",
+    "note": "Open access review: the surface of the entorhinal cortex, most in its front half, is bumpy with the verrucae hippocampi (warts), visible to the naked eye."
+  },
+  "piccirilli-2026": {
+    "id": "piccirilli-2026",
+    "type": "article",
+    "authors": [
+      "Piccirilli E",
+      "Troia SG",
+      "Fontanella S",
+      "Tricarico F",
+      "Celentano C",
+      "D’Antonio F",
+      "Ippoliti L",
+      "Caulo M"
+    ],
+    "title": "Growing Folds: Fetal MR Imaging Anatomy of the Hippocampal Head Digitations",
+    "container": "American Journal of Neuroradiology",
+    "year": 2026,
+    "volume": "47",
+    "pages": "2416-2423",
+    "doi": "10.3174/ajnr.A9259",
+    "url": "https://doi.org/10.3174/ajnr.A9259",
+    "verified": "2026-12-31",
+    "note": "Abstract: the hippocampal head has sulci and digitations; the adult classes are one, two or three digitations."
   }
 }

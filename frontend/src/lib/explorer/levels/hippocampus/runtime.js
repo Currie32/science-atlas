@@ -167,6 +167,52 @@ function moist() {
   return m;
 }
 
+// ---------- the solid organ's surface ----------
+// The painted skin (the package's `skin` picture: the white sheet of fibres with the grey showing through, the vessels, the teeth)
+// is laid on by the meshes' uv. A wet organ shows many small broken glints, not one hard one: the surface's normals follow the
+// skin's own relief and a finer grain in the organ's space, and its roughness wanders, so that the light breaks up.
+const NOISE3_GLSL = `
+float hoHash(vec3 p) { p = fract(p * 0.3183099 + vec3(0.1, 0.7, 0.4)); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float hoNoise(vec3 p) {
+  vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(hoHash(i), hoHash(i + vec3(1.0, 0.0, 0.0)), f.x), mix(hoHash(i + vec3(0.0, 1.0, 0.0)), hoHash(i + vec3(1.0, 1.0, 0.0)), f.x), f.y),
+    mix(mix(hoHash(i + vec3(0.0, 0.0, 1.0)), hoHash(i + vec3(1.0, 0.0, 1.0)), f.x), mix(hoHash(i + vec3(0.0, 1.0, 1.0)), hoHash(i + vec3(1.0)), f.x), f.y), f.z);
+}`;
+const BUMP = -0.09;
+function skinMaterial(map) {
+  const mat = phys(0xffffff, { r: 0.44 });
+  mat.map = map; mat.bumpMap = map; mat.bumpScale = BUMP;
+  mat.onBeforeCompile = sh => {
+    sh.vertexShader = sh.vertexShader.replace('void main() {', 'varying vec3 vOrg;\nvoid main() {\n  vOrg = position;');
+    sh.fragmentShader = sh.fragmentShader.replace('void main() {', `varying vec3 vOrg;\n${NOISE3_GLSL}\nvoid main() {`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      {   // the grain of the wet surface, about 0.3 mm and 80 µm across, left out where it is smaller than a few pixels
+        float px = length(fwidth(vOrg));
+        float h = hoNoise(vOrg * 4.0) * (1.0 - smoothstep(0.08, 0.2, px)) * 0.045 + hoNoise(vOrg * 13.0) * (1.0 - smoothstep(0.02, 0.06, px)) * 0.012;
+        normal = perturbNormalArb(-vViewPosition, normal, vec2(dFdx(h), dFdy(h)), faceDirection);
+      }`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  roughnessFactor = clamp(roughnessFactor + 0.3 * (hoNoise(vOrg * 1.3 + 5.0) - 0.5), 0.3, 1.0);');
+  };
+  return mat;
+}
+// the fimbria's fibres run along it: fine streaks from the uv (along the band in units, round it 0 to 1)
+function bandMaterial() {
+  const mat = phys(0xebe2d0, { r: 0.42 });
+  mat.onBeforeCompile = sh => {
+    sh.vertexShader = sh.vertexShader.replace('void main() {', 'varying vec2 vBand;\nvoid main() {\n  vBand = uv;');
+    sh.fragmentShader = sh.fragmentShader.replace('void main() {', `varying vec2 vBand;\n${NOISE_GLSL}\nvoid main() {`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+      {
+        float c_ = cos(vBand.y * 6.28318), s_ = sin(vBand.y * 6.28318), a_ = vBand.x;
+        float k_ = 1.0 - smoothstep(0.25, 0.8, fwidth(vBand.y) * 60.0);
+        float n_ = hpNoise(vec2(a_ * 0.55 + c_ * 0.4, s_ * 9.0 + c_ * 4.0)) - 0.5 + k_ * 0.8 * (hpNoise(vec2(a_ * 1.1, c_ * 23.0 + s_ * 7.0)) - 0.5);
+        diffuseColor.rgb *= 1.0 + 0.3 * n_ - 0.1 * (hpNoise(vec2(a_ * 0.3, s_ * 2.0)) - 0.3);
+        diffuseColor.gb *= 1.0 - 0.05 * max(0.0, -n_);
+      }`);
+  };
+  return mat;
+}
+
 // ---------- the cell bodies ----------
 const SPR_TEXELS = 64;   // the width in texels of one shape of the atlas
 // One quad per cell, with its picture out of a 2 x 2 atlas of four shapes, mirrored or not (eight looks). The picture's red channel is
@@ -237,6 +283,9 @@ const OVER_COLOURS = {
 // step 1 turns the solid: yaw about the vertical (head to the left), then pitch (top towards the camera)
 const YAW = 1.4, PITCH = 0.3;
 
+// (clone() leaves the shader hook behind)
+const sameShader = mat => { const m = mat.clone(); m.onBeforeCompile = mat.onBeforeCompile; return m; };
+
 export function build(ctx, pkg, place) {
   const { z: Z, cellKinds, cellTone, cellScale, fibreTube, fibres, pulseOrder } = pkg.manifest.extra;
   const root = new THREE.Group();
@@ -254,19 +303,32 @@ export function build(ctx, pkg, place) {
   };
 
   // ----- the solid organ -----
-  const organMat = phys(0xffffff, { r: 0.46, cc: 0.62 });
-  organMat.vertexColors = true; organMat.clearcoatRoughness = 0.28;
-  const fimMat = phys(0xf2ece0, { r: 0.4, cc: 0.65 }); fimMat.clearcoatRoughness = 0.3;
+  const skin = tex('skin', 8);
+  skin.wrapT = THREE.RepeatWrapping;   // round the outline
+  const organMat = skinMaterial(skin), fimMat = bandMaterial();
   const ant = new THREE.Group(), post = new THREE.Group();
   for (const rec of pkg.manifest.meshes) {
     if (!rec.name.startsWith('organ:')) continue;
-    const m = mesh(rec.name, pkg.geometry(rec.name), organMat.clone());
+    const m = mesh(rec.name, pkg.geometry(rec.name), sameShader(organMat));
     m.userData = { ...rec.userData };
     ((m.userData.seg === 'bodyP' || m.userData.seg === 'tail') ? post : ant).add(m);
   }
-  const fimAnt = mesh('fimbria:ant', pkg.geometry('fimbria:ant'), fimMat.clone()), fimPost = mesh('fimbria:post', pkg.geometry('fimbria:post'), fimMat.clone());
+  const fimAnt = mesh('fimbria:ant', pkg.geometry('fimbria:ant'), sameShader(fimMat)), fimPost = mesh('fimbria:post', pkg.geometry('fimbria:post'), sameShader(fimMat));
   ant.add(fimAnt); post.add(fimPost);
+  const vesselMat = phys(0x7d302f, { r: 0.35 });
+  post.add(mesh('vessels', pkg.geometry('vessels'), vesselMat));
   S.add(ant, post);
+  // the gyrus's and the dentate gyrus's stretches are parts of their own too, and the engine's tint of a part not named by the step
+  // would take away the step's tint of the head, body or tail they also belong to, leaving a step of brightness with a ruled edge
+  // along the white sheet. So a stretch with no tint of its own takes that of the white sheet beside it.
+  for (const [name, m] of byName) {
+    if (!name.startsWith('organ:') || m.userData.arc === 'alveus') continue;
+    const lead = byName.get(`organ:${m.userData.seg}:alveus`).material;
+    m.onBeforeRender = () => {
+      if (m.material.emissiveIntensity > 0) return;
+      m.material.emissive.copy(lead.emissive); m.material.emissiveIntensity = lead.emissiveIntensity;
+    };
+  }
   const postMats = [];
   post.traverse(o => { if (o.isMesh) postMats.push(o.material); });
 
