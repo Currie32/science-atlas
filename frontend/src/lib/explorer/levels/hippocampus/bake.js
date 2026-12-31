@@ -30,7 +30,9 @@ import {
   CA, DG, FIELDS, STRATA_END, OUTLINE, FIMBRIA, SH_FIELDS, SH_END, MOUTH_U, caEdges, slmEnd, gclHalf, mlEnd, hookHalf, at,
   shAt, shTop, subEdges, cortexEdges, paintSection, makeCells, pathways,
 } from '../../kit/hippoSection.js';
-import { buildOrgan, buildFimbria } from '../../kit/hippoOrgan.js';
+import { buildOrgan, buildFimbria, fissureVessels } from '../../kit/hippoOrgan.js';
+import { paintSkin } from '../../kit/hippoSkin.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { sourceRefs } from '../refs.js';
 import { HIPPO } from '../../kit/brain.js';
 
@@ -40,6 +42,7 @@ export const CA1_ANCHOR = [...at(CA, 0.3, 0.2), 0];
 const Z_FACE = 0, Z_CELL = 0.004, Z_OVER = 0.008, Z_FIBRE = 0.016;
 const clamp01 = v => Math.min(1, Math.max(0, v));
 const PAINT_W = 1100;
+const SKIN = 1024;   // the painted skin of the solid, texels along the organ and round its outline
 const FIBRE_TUBE = { radius: 0.0105, sides: 4 };   // a thin bundle of axons, about 25 µm across
 
 // ---------- helpers ----------
@@ -308,9 +311,14 @@ export function generate() {
   const organ = buildOrgan(dummy);
   const fim = buildFimbria(organ, dummy);
   const pieceNames = Object.keys(organ.pieces);
-  for (const key of pieceNames) mesh(`organ:${key}`, organ.pieces[key].geometry, organ.pieces[key].userData);
-  mesh('fimbria:ant', fim.ant.geometry);
-  mesh('fimbria:post', fim.post.geometry);
+  for (const key of pieceNames) mesh(`organ:${key}`, organ.pieces[key].geometry, organ.pieces[key].userData, true);
+  mesh('fimbria:ant', fim.ant.geometry, null, true);
+  mesh('fimbria:post', fim.post.geometry, null, true);
+  textures.push({ name: 'skin', width: SKIN, height: SKIN, data: paintSkin(SKIN, SKIN), codec: 'webp', quality: 82 });
+  // the vessels of the fissure, as thin tubes (they are removed by the cut with the hind part, so the slice does not see them)
+  const tubes = fissureVessels(organ).map(v => tubeGeometry(v.points, v.radius, 5, false));
+  mesh('vessels', mergeGeometries(tubes, false));
+  for (const t of tubes) t.dispose();
 
   // ----- the cut face: the painted section (both looks painted in one pass) -----
   const r = paintSection(['nissl', 'natural'], PAINT_W);
@@ -406,8 +414,9 @@ export function generate() {
   }
 
   // ----- the slice marker (visible while the organ is whole) -----
-  const ringPts = OUTLINE.concat([OUTLINE[0]]).map(([x, y]) => new THREE.Vector3(x, y, 0.0));
-  mesh('ring', tubeGeometry(ringPts, 0.06, 6, false));
+  // (a little outside the surface, so it is one unbroken line)
+  const ringPts = OUTLINE.concat([OUTLINE[0]]).map((p, i) => new THREE.Vector3(p[0] + organ.oi.nx[i % OUTLINE.length] * 0.07, p[1] + organ.oi.ny[i % OUTLINE.length] * 0.07, 0.0));
+  mesh('ring', tubeGeometry(ringPts, 0.09, 6, false));
 
   // ----- parts: which objects each is (specific parts come after their umbrella parts, so a click picks the more specific one) -----
   const named = pred => pieceNames.filter(k => pred(organ.pieces[k].userData)).map(k => `organ:${k}`);
@@ -415,7 +424,7 @@ export function generate() {
   const dg3 = named(u => u.arc === 'dg'), sub3 = named(u => u.arc === 'sub'), ph3 = named(u => u.arc === 'ph');
   const parts = [
     { id: 'head', objects: seg(['head']) },
-    { id: 'body', objects: seg(['bodyA', 'bodyP']) },
+    { id: 'body', objects: [...seg(['bodyA', 'bodyP']), 'vessels'] },
     { id: 'tail', objects: seg(['tail']) },
     { id: 'fimbria', objects: ['fimbria:post', 'fimbria:ant', 'oval:nat', 'oval:nis', 'over:fimbria'] },
     { id: 'section', noFade: true, objects: ['face:nat', 'face:nis'] },

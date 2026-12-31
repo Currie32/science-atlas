@@ -41,8 +41,8 @@ export function build(ctx, pkg) {
   add('brainstem', stemMat);
 
   // the hippocampus level's own colours (in the vertex colours) and its moist sheen
-  const hipMat = phys(0xffffff, { r: 0.46, cc: 0.62 });
-  hipMat.vertexColors = true; hipMat.clearcoatRoughness = 0.28;
+  const hipMat = phys(0xffffff, { r: 0.42 });
+  hipMat.vertexColors = true;
   add('hippocampus', hipMat);
 
   const entoMat = phys(0xffffff, { r: 0.55, cc: 0.2 });
