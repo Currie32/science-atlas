@@ -5,14 +5,15 @@
 // BRAIN_AT + p * CM_PER_UNIT, the right hemisphere is the mirror in z. 6c2 hangs the brain level under this with the same numbers.
 //
 // The spinal cord: a swept tube with an elliptical cross-section, from the lower end of the brainstem to the conus medullaris. It lies
-// in the midline plane (z = 0) behind the trunk's middle, a set distance in from the skin of the back (the distance is the shape of
-// the spine: nearest to the back at the thoracic hump, kyphosis; further in at the neck and the loin, lordosis). Sources:
+// in the midline plane (z = 0) behind the trunk's middle and follows its own smooth line (step 6s58), not the skin of the back: from the
+// brainstem's end, in the direction in which the brainstem ends, a gentle forward bow through the neck, a gentle backward bow in the
+// chest, and forward again toward the tip. The shape of the line is our estimate (no measured source of the cord's depth). Sources:
 //   length: 42.3 cm, the mean of 73 men, from the top of the cord to its tip (Boonpirak & Apinhasmit 1994, `boonpirak-1994`)
 //   end: opposite the disc between L1 and L2 on average (Boonpirak 1994); the lower third of L1 on MRI (Saifuddin 1998, `saifuddin-1998`)
 //   widths: transverse 13.3 mm at C5, 8.3 mm at T8, 9.4 mm at L3; front-to-back 7.4, 6.3 and 7.5 mm (Frostell 2016, `frostell-2016`);
 //   the enlargements at C5 and in the lumbar cord (Ko 2004, `ko-2004`)
-// The depth in from the skin, the place of each width along the cord, the 11 mm at the top and the rounded end are drawn without a source.
-import { bodySd, BRAIN_CM_PER_UNIT } from '../../kit/body.js';
+// The line's shape and depth, the place of each width along the cord, the 11 mm at the top and the rounded end are drawn without a source.
+import { bodySd, FIG, BRAIN_CM_PER_UNIT } from '../../kit/body.js';
 
 export const CM_PER_UNIT = BRAIN_CM_PER_UNIT;
 export const CORD_LENGTH = 42.3;   // cm, from the top to the tip (men, Boonpirak 1994)
@@ -53,22 +54,42 @@ export function backX(frame, y) {
   return (lo + hi) / 2;
 }
 
-// how far in from the skin of the back the middle of the cord lies, by height (cm): [y, depth]. Thoracic kyphosis (the spine bows back
-// between the shoulders and the waist) is the nearest, 3.9 cm; the neck and the loin curve forward (lordosis), so the cord lies deeper.
-// The top value is made to meet the brainstem.
-const DEPTH = [[156.0, 5.0], [151.7, 4.5], [143.0, 4.1], [133.0, 3.9], [124.0, 4.5], [116.0, 5.4], [106.0, 6.2]];
-const depthAt = (y, topY, topDepth) => {
-  const rows = [[topY, topDepth], ...DEPTH.filter(r => r[0] < topY - 3)];
-  if (y >= rows[0][0]) return rows[0][1];
-  for (let i = 0; i < rows.length - 1; i++) if (y >= rows[i + 1][0]) return rows[i][1] + (rows[i + 1][1] - rows[i][1]) * sstep((rows[i][0] - y) / (rows[i][0] - rows[i + 1][0]));
-  return rows[rows.length - 1][1];
-};
+// The knots of the cord's own line below the brainstem's end, [y, x] in cm for a man of the figures' stature (a positive x is toward the
+// back): the middle of the neck (forward of the straight line from the top to the neck's base), the neck's base, two in the chest (the
+// backward bow), the loin and below the tip. Our estimate: no knot is from a measurement.
+const KNOTS = [[154, 3.5], [147, 5.0], [139, 6.65], [131, 7.6], [124, 7.25], [117, 6.1]];
+const TOP_SLOPE = Math.tan(4 * Math.PI / 180);   // the direction of the line at the top: 4 degrees back of straight down, as the brainstem's lower end
+
+// x as a function of y: the cubic spline through `points` [y, x] (from the top down), with slope `slope0` (dx per cm downward) at the
+// first and no curvature at the last, so that its direction and its bend change smoothly everywhere
+function spline(points, slope0) {
+  const n = points.length, t = points.map(p => points[0][0] - p[0]), x = points.map(p => p[1]);
+  const b = new Array(n), c = new Array(n), d = new Array(n), M = new Array(n);
+  const h = i => t[i + 1] - t[i];
+  b[0] = 2 * h(0); c[0] = h(0); d[0] = 6 * ((x[1] - x[0]) / h(0) - slope0);
+  for (let i = 1; i < n; i++) {
+    const a = i < n - 1 ? h(i - 1) : 0;
+    b[i] = i < n - 1 ? 2 * (h(i - 1) + h(i)) : 1;
+    c[i] = i < n - 1 ? h(i) : 0;
+    d[i] = i < n - 1 ? 6 * ((x[i + 1] - x[i]) / h(i) - (x[i] - x[i - 1]) / h(i - 1)) : 0;
+    const m = a / b[i - 1]; b[i] -= m * c[i - 1]; d[i] -= m * d[i - 1];
+  }
+  M[n - 1] = d[n - 1] / b[n - 1];
+  for (let i = n - 2; i >= 0; i--) M[i] = (d[i] - c[i] * M[i + 1]) / b[i];
+  return y => {
+    const u = points[0][0] - y;
+    let i = 0; while (i < n - 2 && u > t[i + 1]) i++;
+    const H = h(i), A = (t[i + 1] - u) / H, B = 1 - A;
+    return A * x[i] + B * x[i + 1] + ((A ** 3 - A) * M[i] + (B ** 3 - B) * M[i + 1]) * H * H / 6;
+  };
+}
 
 // The cord's middle line from `top` (the lower end of the brainstem, in cm) down CORD_LENGTH cm along the curve:
 // { points: [[x, y, 0]], len: [length from the top at each point], tip }
 export function cordLine(frame, top, step = 0.35) {
-  const topDepth = backX(frame, top[1]) - top[0];
-  const point = y => [backX(frame, y) - depthAt(y, top[1], topDepth), y, 0];
+  const s = frame.stature / FIG.stature;
+  const xAt = spline([[top[1], top[0]], ...KNOTS.map(([y, x]) => [y * s, x * s])], TOP_SLOPE);
+  const point = y => [xAt(y), y, 0];
   const points = [[top[0], top[1], 0]], len = [0];
   let y = top[1], total = 0;
   while (total < CORD_LENGTH - 1e-9) {

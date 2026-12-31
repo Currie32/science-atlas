@@ -93,8 +93,8 @@
       "title": "The spinal cord's own smooth line (6s58)",
       "plan": "plans/whole-body/6s58-cord-line.md",
       "summary": "Seen from the side the cord has a kink in the neck, because it copies the skin of the nape. It gets one smooth line of its own.",
-      "step": "building",
-      "activity": "An explorer-step agent is building it in its own worktree.",
+      "step": "merged",
+      "activity": "Merged on the integration branch; waits for the run's full check.",
       "updated": "31 Dec 2026"
     },
     {

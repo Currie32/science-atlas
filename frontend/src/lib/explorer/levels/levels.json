@@ -1039,11 +1039,11 @@
    }
   },
   "body": {
-   "dir": "body.09887f32bb",
-   "hash": "09887f32bb",
+   "dir": "body.c92fec1d42",
+   "hash": "c92fec1d42",
    "bytes": {
     "manifest": 17888,
-    "data": 352390
+    "data": 351750
    },
    "place": {
     "id": "body",
@@ -3890,7 +3890,7 @@
       0
      ],
      "minDist": 25,
-     "maxDist": 340
+     "maxDist": 370
     },
     "nav": {
      "bounds": {
@@ -3899,7 +3899,7 @@
        -38,
        0
       ],
-      "radius": 340
+      "radius": 370
      }
     },
     "fitWidth": 84
