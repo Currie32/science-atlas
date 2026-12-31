@@ -2,7 +2,7 @@
 // ({ pts, r, kind }); each must grow out of a muscle (its signed distance) or, for a basal cord, the wall behind the ring, or out of another
 // tube, and each must end inside a leaflet or inside another tube.
 import { leafletPoint, leafletThickness } from '../../kit/heart/mitralLeaflets.js';
-import { ringPoint, ringOutward, wallDepth } from '../../kit/heart/mitralRing.js';
+import { theta, ringAt, innerRadius } from '../../kit/heart/ventricleShape.js';
 
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 const TOLERANCE = 0.2;   // mm
@@ -18,17 +18,10 @@ function outsideTube(p, t) {
   return best;
 }
 
-// how far p is outside the piece of wall under the ring (the rim of kit/heart/mitral.js: 0.8 to 3.2 mm out, down to wallDepth)
+// how far p is outside the ventricle's wall under the ring (kit/heart/ventricleShape.js: its inner face and its top)
 function outsideWall(p) {
-  let best = Infinity;
-  for (let i = 0; i < 720; i++) {
-    const u = i / 720, R = ringPoint(u), o = ringOutward(u);
-    const q = [p[0] - R[0], p[1] - R[1], p[2] - R[2]], rho = q[0] * o[0] + q[2] * o[2], side = Math.abs(q[0] * o[2] - q[2] * o[0]);
-    if (side > 0.6) continue;
-    const out = Math.max(0.8 - rho, rho - 3.2, -wallDepth(u) - q[1], q[1] - 0.9, 0);
-    best = Math.min(best, out);
-  }
-  return best;
+  const t = theta(p[0], p[2]), h = -p[1];
+  return Math.max(innerRadius(t, h) - Math.hypot(p[0], p[2]), ringAt(t).top - h, 0);
 }
 
 // the leaflets' middle surface as points, to ask how far a point is outside a leaflet's face

@@ -3869,5 +3869,97 @@
     "url": "https://doi.org/10.1016/0002-9149(88)90971-x",
     "verified": "2026-12-29",
     "note": "Step mv-1: title, authors, journal, volume and pages checked on Crossref; read as the abstract. 200 normal hearts: mitral leaflet thickness, ages 20 to 59, anterior 1.60 mm, posterior 1.13 mm (the abstract does not say if at the closing edge)."
+  },
+  "kawel-boehm-2020": {
+    "id": "kawel-boehm-2020",
+    "type": "article",
+    "authors": [
+      "Kawel-Boehm N",
+      "Hetzel SJ",
+      "Ambale-Venkatesh B",
+      "Captur G",
+      "Francois CJ",
+      "Jerosch-Herold M",
+      "Salerno M",
+      "Teague SD",
+      "Valsangiacomo-Buechel E",
+      "van der Geest RJ",
+      "Bluemke DA"
+    ],
+    "title": "Reference ranges (“normal values”) for cardiovascular magnetic resonance (CMR) in adults and children: 2020 update",
+    "container": "Journal of Cardiovascular Magnetic Resonance",
+    "year": 2020,
+    "volume": "22",
+    "issue": "1",
+    "pages": "87",
+    "doi": "10.1186/s12968-020-00683-3",
+    "url": "https://doi.org/10.1186/s12968-020-00683-3",
+    "verified": "2026-12-30",
+    "note": "Step mv-2: title, authors, journal, volume and article number checked on Crossref; read as PMC7734766. Men: left ventricle inner width, short axis 53 ± 5 mm (table 6, n 400) and the ring's movement along the long axis; solid wall thickness by segment (table 26, segments 1 to 16); left atrium size (table 15); aortic ring 23 ± 5 mm (table 42)."
+  },
+  "riekerk-2022": {
+    "id": "riekerk-2022",
+    "type": "article",
+    "authors": [
+      "Riekerk HCE",
+      "Coolen BF",
+      "Strijkers GJ",
+      "van der Wal AC",
+      "Petersen SE",
+      "Sheppard MN",
+      "Oostra RJ",
+      "Christoffels VM",
+      "Jensen B"
+    ],
+    "title": "Higher spatial resolution improves the interpretation of the extent of ventricular trabeculation",
+    "container": "Journal of Anatomy",
+    "year": 2022,
+    "volume": "240",
+    "issue": "2",
+    "pages": "357-375",
+    "doi": "10.1111/joa.13559",
+    "url": "https://doi.org/10.1111/joa.13559",
+    "verified": "2026-12-30",
+    "note": "Step mv-2: title, authors, journal, volume, issue and pages checked on Crossref (online 2021); read as PMC8742974. Six normal fixed hearts, table 1: the meshwork is 15.6 ± 1.7 % of the left ventricle wall's volume; its thickness is 0.57 ± 0.11 of the solid wall's, mean of segments 1 to 16."
+  },
+  "khan-2018": {
+    "id": "khan-2018",
+    "type": "article",
+    "authors": [
+      "Khan MS",
+      "Biederman R"
+    ],
+    "title": "Dynamic cardiac anatomy: the \"cypress tree\" papillary muscle root",
+    "container": "Journal of Cardiovascular and Thoracic Research",
+    "year": 2018,
+    "volume": "10",
+    "issue": "3",
+    "pages": "138-143",
+    "doi": "10.15171/jcvtr.2018.22",
+    "url": "https://doi.org/10.15171/jcvtr.2018.22",
+    "verified": "2026-12-30",
+    "note": "Step mv-2: title, authors, journal, volume, issue and pages checked on Crossref; read as PMC6203870. In 249 of 255 people the papillary muscle's base was not one trunk on the wall but many slender ridges, over 1 cm long, joining into it."
+  },
+  "bai-2014": {
+    "id": "bai-2014",
+    "type": "article",
+    "authors": [
+      "Bai W",
+      "Li H",
+      "Tang H",
+      "Zhang Q",
+      "Zhu Y",
+      "Rao L"
+    ],
+    "title": "Assessment of aortic and mitral annuli dynamics during the cardiac cycle using speckle tracking echocardiography",
+    "container": "Echo Research and Practice",
+    "year": 2014,
+    "volume": "1",
+    "issue": "1",
+    "pages": "11-16",
+    "doi": "10.1530/ERP-14-0019",
+    "url": "https://doi.org/10.1530/ERP-14-0019",
+    "verified": "2026-12-30",
+    "note": "Step mv-2: title, authors, journal, volume, issue and pages checked on Crossref; read as PMC4676444. 74 healthy adults: angle between the aortic and the mitral ring 112 ± 7 to 131 ± 7 degrees over the beat (table 2)."
   }
 }

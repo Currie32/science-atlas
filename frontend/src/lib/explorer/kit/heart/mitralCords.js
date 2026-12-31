@@ -11,7 +11,8 @@
 import { createRng } from '../../rng.js';
 import { leafletPoint, leafletLength, uOfS, uOfP, LEAFLET } from './mitralLeaflets.js';
 import { muscleModel, muscleSd } from './mitralMuscles.js';
-import { ringPoint, ringOutward, wallDepth } from './mitralRing.js';
+import { ringPoint, ringOutward } from './mitralRing.js';
+import { theta, ringAt, wallPoint } from './ventricleShape.js';
 import { faceFrame, sub, add, scl, len, unit, mix, cross, dot, insertPoints } from './mitralSurface.js';
 
 export const DIAMETER = { marginal: 0.57, basal: 0.78, strut: 1.27 };
@@ -251,11 +252,12 @@ export function buildCords(open = 0) {
       cords.push({ muscle: which, kind: c.kind, leaflet: c.leaflet, segment: c.segment, u: c.u, head: c.head, taut: taut + 0, drawn: polyLength(trunk) - 0.9 + polyLength(marginal), trunk, marginal });
     });
   }
-  // the basal cords: from the cut wall under the posterior ring to the base of the posterior leaflet
+  // the basal cords: from the ventricle's wall under the posterior ring to the base of the posterior leaflet
   [0.22, 0.33, 0.45, 0.56, 0.67, 0.79].forEach((p, i) => {
     const rng = createRng(`mitral-basal-${i}`);
-    const u = uOfP(p + rng.range(-0.02, 0.02)), R = ringPoint(u), out = ringOutward(u);
-    const from = add(R, add(scl(out, 1.35), [0, -(wallDepth(u) - 1.6), 0]));
+    const u = uOfP(p + rng.range(-0.02, 0.02)), R = ringPoint(u);
+    // (on the wall's face under the ring, its foot a little inside it)
+    const angle = theta(R[0], R[2]), from = wallPoint(angle, ringAt(angle).top + 8.5 + rng.range(-1, 1.5), 0.5);
     const to = faceFrame(u, 0.26, open, []).origin;
     const fk = add(mix(from, to, 0.45), [rng.range(-0.5, 0.5), rng.range(-0.3, 0.3), rng.range(-0.5, 0.5)]);
     const stem = curve([from, add(mix(from, fk, 0.33), [0, -0.5, 0]), add(mix(from, fk, 0.66), [0, -0.5, 0]), fk], 10);

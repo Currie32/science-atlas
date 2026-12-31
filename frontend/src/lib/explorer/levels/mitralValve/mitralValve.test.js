@@ -6,8 +6,9 @@ import { loadLevelsForNode, levelManifests, levelFiles } from '../node.js';
 import { bakeLevel } from '../bake.js';
 import LEVELS from '../levels.json';
 import { generate } from './bake.js';
-import { keepOff, KEEP } from './keepOff.js';
+import { keepOff, KEEP, WALL_KEEP, FINE } from './keepOff.js';
 import { VIEWS } from '../../places/layout.js';
+import { cutOut } from '../../kit/heart/ventricleShape.js';
 import { RING, ringPoint, ringMeasures } from '../../kit/heart/mitralRing.js';
 import { LEAFLET, leafletPoint, leafletThickness, leafletLength, leafletMeasures, profileCurve, coaptation, isAnterior, commissureDistance } from '../../kit/heart/mitralLeaflets.js';
 import { buildRelief } from '../../kit/heart/mitralRelief.js';
@@ -31,17 +32,17 @@ describe('mitral valve place: registration', () => {
     expect(place.parent).toBeFalsy();
     expect(place.timeline).toBeUndefined();
     expect(place.span).toBe(VIEWS.mitralValve.span);
-    expect(place.span).toBeGreaterThan(0.075); expect(place.span).toBeLessThan(0.085);   // about 8 cm in view
+    expect(place.span).toBeGreaterThan(0.13); expect(place.span).toBeLessThan(0.16);   // about 14 cm in view
     expect(VIEWS.mitralValve.unit).toBe(1e-3);
     expect(registry.validate()).toEqual([]);
     expect(registry.all().filter(p => p.detached).map(p => p.id)).toEqual(['mitralValve']);
     expect(registry.root().id).toBe('body');
   });
-  it('has the six parts, each with a text and sources, and says it is shown still and without the heart', () => {
+  it('has the ten parts, each with a text and sources, and says it is shown still, in the opened heart', () => {
     const b = place.build({});
-    expect(b.parts.map(p => p.id)).toEqual(['ring', 'anterior-leaflet', 'posterior-leaflet', 'cords', 'papillary-anterolateral', 'papillary-posteromedial']);
+    expect(b.parts.map(p => p.id)).toEqual(['ring', 'anterior-leaflet', 'posterior-leaflet', 'cords', 'papillary-anterolateral', 'papillary-posteromedial', 'ventricle-wall', 'meshwork', 'atrium-floor', 'curtain']);
     for (const p of b.parts) { expect(p.text.length).toBeGreaterThan(80); expect(p.sources.length).toBeGreaterThan(0); expect(p.objects.length).toBeGreaterThan(0); }
-    expect(place.text).toMatch(/still/); expect(place.text).toMatch(/without the rest of the heart/);
+    expect(place.text).toMatch(/still/); expect(place.text).toMatch(/opened left side of a heart/); expect(place.text).not.toMatch(/without the rest of the heart/);
   });
 });
 
@@ -196,17 +197,19 @@ describe('mitral valve: the cords and muscles (Barry 2023)', () => {
 });
 
 describe('mitral valve: the package', () => {
-  it('bakes to the same bytes twice, matches levels.json, and stays inside 1 MB and 300,000 triangles', async () => {
+  it('bakes to the same bytes twice, matches levels.json, and stays inside 1.7 MB and 400,000 triangles', async () => {
     const a = await bakeLevel('mitralValve'), b = await bakeLevel('mitralValve');
     expect(a.hash).toBe(b.hash);
     expect(a.hash).toBe(LEVELS.levels.mitralValve.hash);
     const files = await levelFiles('mitralValve');
-    expect(files.data.length + files.manifestText.length).toBeLessThanOrEqual(1e6);
+    expect(files.data.length + files.manifestText.length).toBeLessThanOrEqual(1.7e6);
     const triangles = generate().meshes.reduce((s, m) => s + m.index.length / 3, 0);
-    expect(triangles).toBeLessThanOrEqual(300000);
+    expect(triangles).toBeLessThanOrEqual(400000);
+    const wall = generate().meshes.filter(m => ['wall', 'meshwork', 'footAL', 'footPM', 'cutFaces'].includes(m.name)).reduce((s, m) => s + m.index.length / 3, 0);
+    expect(wall).toBeLessThanOrEqual(120000);   // (the plan's room for the wall)
     expect(triangles).toBeGreaterThan(50000);
     expect(manifest.extra.open).toBe(OPEN_SHOWN);
-  }, 180000);   // (three bakes of about 17 s each, longer on a loaded machine)
+  }, 300000);   // (three bakes of about 25 s each, longer on a loaded machine)
 });
 
 describe('mitral valve: the cords arrive as relief of the leaflet itself (step mv-1c)', () => {
@@ -307,21 +310,24 @@ describe('mitral valve: each cord tree is one closed surface (step mv-1d)', () =
   });
 });
 
-describe('mitral valve: the camera stops short of the parts (step mv-1d)', () => {
-  const meshes = generate().meshes, distance = keepOff(meshes.map(m => m.position));
-  const points = meshes.flatMap(m => Array.from({ length: Math.ceil(m.position.length / 30) }, (_, i) => Array.from(m.position.slice(i * 30, i * 30 + 3))));
-  const nearest = p => points.reduce((best, q) => Math.min(best, Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2])), Infinity);
+describe('mitral valve: the camera stops short of the parts (steps mv-1d, mv-2)', () => {
+  const meshes = generate().meshes;
+  const of = fine => meshes.filter(m => FINE.includes(m.name) === fine).map(m => m.position);
+  const distance = keepOff(of(true), of(false));
+  const cloud = list => list.flatMap(P => Array.from({ length: Math.ceil(P.length / 30) }, (_, i) => Array.from(P.slice(i * 30, i * 30 + 3))));
+  const valve = cloud(of(true)), wall = cloud(of(false));
+  const nearest = (p, list) => list.reduce((best, q) => Math.min(best, Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2])), Infinity);
   const sd = p => distance({ x: p[0], y: p[1], z: p[2] });
   it('starts its orbit and its views outside, and says that a closer look comes later', () => {
     expect(place.camera.minDist).toBe(KEEP);
     expect(sd(place.camera.pos)).toBeGreaterThan(0);
     expect(place.text).toMatch(/will come later/);
   });
-  it('is solid near every part, and its slope leads out from anywhere inside, to no nearer than the reach (no pocket to be caught in)', () => {
+  it('is solid near every part of the valve and, closer in, the wall, and its slope leads out from anywhere inside', () => {
     let tried = 0;
     for (let x = -24; x <= 24; x += 12) for (let y = -66; y <= 12; y += 13) for (let z = -30; z <= 30; z += 12) {
       let p = [x, y, z];
-      if (nearest(p) > KEEP - 4) continue;
+      if (nearest(p, valve) > KEEP - 4 && nearest(p, wall) > WALL_KEEP - 4) continue;
       expect(sd(p)).toBeLessThan(0);
       tried++;
       // as the engine pushes a camera out (nav.pushOut): along the slope, by the depth
@@ -330,8 +336,16 @@ describe('mitral valve: the camera stops short of the parts (step mv-1d)', () =>
         p = p.map((q, k) => q - (g[k] / l) * v * 0.6);
       }
       expect(sd(p)).toBeGreaterThanOrEqual(0);
-      expect(nearest(p)).toBeGreaterThan(KEEP - 3);
+      expect(nearest(p, valve)).toBeGreaterThan(KEEP - 3);
+      expect(nearest(p, wall)).toBeGreaterThan(WALL_KEEP - 3);
     }
     expect(tried).toBeGreaterThan(100);
+  });
+  it('lets the camera fly in through the cut, into the chamber below the cords, to the meshwork between the feet', () => {
+    for (let k = 0; k <= 20; k++) {   // a straight way in, from well outside the cut to inside it
+      const f = k / 20, p = [-70 + 70 * f, -52 - 8 * f, 26 - 26 * f];
+      expect(sd(p), p.join(',')).toBeGreaterThan(-1);
+    }
+    expect(cutOut(0, -60, 0)).toBeLessThan(-8);   // inside the opening's plane
   });
 });

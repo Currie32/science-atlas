@@ -4,7 +4,7 @@
 // glassy one), and a fine grain and relief in the shading (value noise of the surface's own position, so it stays put as the camera moves),
 // drawn out along the muscles' fibres. These are our own drawing choices; no source gives the look.
 import * as THREE from 'three';
-import { keepOff } from './keepOff.js';
+import { keepOff, FINE } from './keepOff.js';
 
 const NOISE = `float vh(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float vn(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
@@ -25,9 +25,44 @@ const OWN_HUE = `{ float nv = saturate(dot(normal, normalize(vViewPosition)));
   outgoingLight = outgoingLight * 0.93 + diffuseColor.rgb * (0.02 + 0.24 * fill * fill * fill);
 }`;
 
+// The gloss at a grazing angle. A clear coat (and any smooth surface) mirrors the bright room almost fully where it is seen edge-on; with the
+// wall, muscles and sheets round the valve that drew bright hairlines along every edge where one of them lies over another (the ring over the
+// front leaflet, the atrium's floor over the ring), which read as slits with the backdrop behind them, and red and pale specks along the
+// ridges at the cut and beside the muscles. Neither is a hole or a broken triangle. So their gloss fades out where the surface is turned far
+// from the eye; faces turned toward it stay moist. The leaflets and cords keep theirs.
+const NO_RIM = `#include <lights_physical_fragment>
+{ float face = smoothstep(0.2, 0.7, saturate(dot(nonPerturbedNormal, normalize(vViewPosition))));
+  material.specularF90 *= face;
+#ifdef USE_CLEARCOAT
+  material.clearcoat *= face;
+#endif
+}`;
+
 // relief: heights in mm; scale: the grains per mm along each axis; colour: the swing of the colour; fine: how much of the finest grain (none
 // on the thin cords: it would be finer than a pixel and show as hatching)
-function textured(m, { scale, relief, colour, fine = 0.2, key }) {
+// The cut face of the muscle: its fibres, in bundles whose direction turns through the wall's depth. Under the lining they run aslant one way
+// and show as streaks; in the middle they run round the chamber, through the cut, and show as end-on dots; toward the outside they run aslant
+// the other way. Thin pale connective tissue lies between the bundles. Our own drawing, from the look of cut heart muscle.
+// (the chamber's rounded cone, to know how deep in the wall a point is: the same numbers as the wall's shape)
+const FIBRES = `float fr = length(vMv.xz);
+float cone = 26.5 * pow(max(0.0, 1.0 - pow(clamp((-vMv.y - 28.0) / 69.0, 0.0, 1.0), 1.8)), 0.7);
+float depth = clamp((fr - cone) / 8.0 + 0.3 * (vn(vMv * 0.23) - 0.5), 0.0, 1.0);
+vec2 at = vec2(fr, vMv.y) + 0.8 * vec2(vn(vMv * 0.4), vn(vMv * 0.4 + 17.0));
+vec3 streak;
+for (int k = 0; k < 2; k++) {
+  float a = k == 0 ? 0.55 : -0.55;
+  vec2 q = vec2(at.x * cos(a) - at.y * sin(a), at.x * sin(a) + at.y * cos(a));
+  float b = vn(vec3(q.x * 1.9, q.y * 0.32, vMv.z * 0.3)) * 0.65 + vn(vec3(q.x * 4.3, q.y * 0.8, 5.0)) * 0.35;
+  if (k == 0) streak.x = b; else streak.y = b;
+}
+streak.z = vn(vMv * 2.3) * 0.6 + vn(vMv * 4.6 + 9.0) * 0.4;
+float wi = 1.0 - smoothstep(0.22, 0.45, depth), wo = smoothstep(0.55, 0.8, depth), wm = max(0.0, 1.0 - wi - wo);
+float bundle = streak.x * wi + streak.y * wo + streak.z * wm;
+diffuseColor.rgb *= (0.55 + 0.9 * bundle) * (1.0 - 0.14 * wm);
+float thread = 1.0 - smoothstep(0.0, 0.07, abs(bundle - 0.66));
+diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.45, 0.23, 0.17), 0.22 * thread * smoothstep(0.35, 0.65, vn(vMv * 0.45 + 2.0)));`;
+
+function textured(m, { scale, relief, colour, fine = 0.2, key, fibres = false, rim = true }) {
   m.onBeforeCompile = sh => {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vMv;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvMv = position;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
@@ -35,7 +70,8 @@ varying vec3 vMv;
 ${NOISE}
 float surfaceHeight(vec3 p) { vec3 q = p * vec3(${scale.map(v => v.toFixed(3)).join(',')}); return vn(q) + 0.45 * vn(q * 2.6 + 7.0) + ${fine.toFixed(3)} * vn(q * 6.3 + 3.0) + ${(0.5 * (0.2 - fine)).toFixed(3)}; }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-diffuseColor.rgb *= 1.0 + ${colour.toFixed(3)} * (surfaceHeight(vMv) - 0.82);`)
+diffuseColor.rgb *= 1.0 + ${colour.toFixed(3)} * (surfaceHeight(vMv) - 0.82);
+{ ${fibres ? FIBRES : ''} }`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 { // the relief as a height on the surface, turned into a normal (screen derivatives)
   float h = surfaceHeight(vMv) * ${relief.toFixed(4)};
@@ -45,6 +81,7 @@ diffuseColor.rgb *= 1.0 + ${colour.toFixed(3)} * (surfaceHeight(vMv) - 0.82);`)
   normal = normalize(abs(det) * normal - g);
 }`)
       .replace('#include <opaque_fragment>', OWN_HUE + '\n#include <opaque_fragment>');
+    if (!rim) sh.fragmentShader = sh.fragmentShader.replace('#include <lights_physical_fragment>', NO_RIM);
   };
   m.customProgramCacheKey = () => 'mitral-' + key;
   return m;
@@ -58,13 +95,13 @@ export function build(ctx, pkg, place) {
   const mats = {
     leaflet: textured(moist({ r: 0.44, cc: 0.48, ccr: 0.28 }), { scale: [1.3, 1.1, 1.3], relief: 0.07, colour: 0.05, key: 'leaflet' }),
     cord: textured(moist({ r: 0.43, cc: 0.48, ccr: 0.28 }), { scale: [1.6, 0.3, 1.6], relief: 0.012, colour: 0.07, fine: 0, key: 'cord' }),
-    muscle: textured(moist({ r: 0.56, cc: 0.3, ccr: 0.45 }), { scale: [1.5, 0.62, 1.5], relief: 0.16, colour: 0.08, key: 'muscle' }),
-    fibrous: textured(moist({ r: 0.5, cc: 0.45, ccr: 0.35 }), { scale: [1.2, 1.2, 1.2], relief: 0.25, colour: 0.12, key: 'fibrous' }),
-    rim: textured(moist({ r: 0.55, cc: 0.45, ccr: 0.4 }), { scale: [0.9, 0.9, 0.9], relief: 0.35, colour: 0.1, key: 'rim' }),
+    muscle: textured(moist({ r: 0.56, cc: 0.3, ccr: 0.45 }), { scale: [1.5, 0.62, 1.5], relief: 0.16, colour: 0.08, key: 'muscle', rim: false }),
+    wall: textured(moist({ r: 0.6, cc: 0.2, ccr: 0.45 }), { scale: [1.1, 0.8, 1.1], relief: 0.2, colour: 0.1, key: 'wall', rim: false }),
+    cut: textured(moist({ r: 0.5, cc: 0.3, ccr: 0.35 }), { scale: [1.0, 1.0, 1.0], relief: 0.1, colour: 0.05, key: 'cut', fibres: true, rim: false }),
+    sheet: textured(moist({ r: 0.46, cc: 0.45, ccr: 0.3 }), { scale: [0.8, 0.8, 0.8], relief: 0.12, colour: 0.08, key: 'sheet', rim: false }),
   };
   mats.leaflet.side = THREE.FrontSide;
   const add = (name, mat) => { const g = pkg.geometry(name); if (!g.attributes.normal) g.computeVertexNormals(); const m = new THREE.Mesh(g, mat); m.name = name; byName.set(name, m); root.add(m); return m; };
-  add('ring', mats.fibrous); add('rim', mats.rim);
   add('anterior', mats.leaflet); add('posterior', mats.leaflet.clone());
   byName.get('posterior').material.onBeforeCompile = mats.leaflet.onBeforeCompile;
   byName.get('posterior').material.customProgramCacheKey = mats.leaflet.customProgramCacheKey;
@@ -72,6 +109,9 @@ export function build(ctx, pkg, place) {
   add('papillaryAL', mats.muscle); add('papillaryPM', mats.muscle.clone());
   byName.get('papillaryPM').material.onBeforeCompile = mats.muscle.onBeforeCompile;
   byName.get('papillaryPM').material.customProgramCacheKey = mats.muscle.customProgramCacheKey;
+  add('wall', mats.wall); add('meshwork', mats.wall); add('cutFaces', mats.cut);
+  add('footAL', mats.muscle); add('footPM', mats.muscle);
+  add('ring', mats.sheet); add('atrium', mats.sheet); add('curtain', mats.sheet); add('aorta', mats.sheet);
 
   const parts = [];
   for (const p of pkg.manifest.parts) {
@@ -82,6 +122,9 @@ export function build(ctx, pkg, place) {
     parts.push(part);
   }
   // the camera is kept off the parts (keepOff.js): the engine reads nav.distance every frame
-  if (place?.nav) place.nav.distance = keepOff([...byName.values()].map(m => m.geometry.attributes.position.array));
+  if (place?.nav) {
+    const at = names => names.map(n => byName.get(n).geometry.attributes.position.array);
+    place.nav.distance = keepOff(at(FINE), at([...byName.keys()].filter(n => !FINE.includes(n))));
+  }
   return { root, parts, update() {}, info: () => ({ open: pkg.manifest.extra.open }) };
 }

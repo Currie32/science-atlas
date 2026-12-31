@@ -1,13 +1,15 @@
 // The two papillary muscles (steps mv-1, mv-1b): anterolateral (+z) and posteromedial (-z), each a ridged muscle with blunt rounded heads
 // parted by grooves and pale tendon caps where the cords leave them, ending at
-// the bottom in thick trabeculae that fan out as they will run into the wall (mv-2 makes the wall). One signed distance field each (kit/sdf.js). Pure, seeded.
+// the bottom in a foot of slender ridges that run into the wall's meshwork (mv-2; the wall is kit/heart/ventricle.js). One signed distance field each (kit/sdf.js). Pure, seeded.
 //
 // Numbers (plans/heart/PLAN-mitral-valve.md, Barry 2023, 31 fixed hearts): length 30.9 ± 7.2 and 30.0 ± 8.8 mm, heads 1.7 and 1.5 (drawn: two,
 // each rounded, with a low swelling), head to ring 21.9 ± 7.3 and 21.0 ± 5.4 mm. The radii, the ridges, the trabeculae and the colours
 // are our own, from photographs of opened ventricles.
+import * as THREE from 'three';
 import { makeNoise3 } from '../noise.js';
 import { createRng } from '../../rng.js';
-import { sdfGeometry, smin } from '../sdf.js';
+import { sdfGeometry, smin, tubeSd } from '../sdf.js';
+import { theta, wallPoint } from './ventricleShape.js';
 
 const noise = makeNoise3('mitral-muscle');
 // the heads at closed (their tips); in an open valve the ventricle is larger and relaxed, so the tips sit a little lower (mv-3 moves them)
@@ -33,20 +35,60 @@ function cone(p, a, b, ra, rb) {
   return Math.hypot(q[0] - ab[0] * t, q[1] - ab[1] * t, q[2] - ab[2] * t) - (ra + (rb - ra) * t);
 }
 
-// the plate of wall under a muscle: a rounded, ragged outline in the plane of the wall, a little bowed, its cut edge steep and its inner
-// face ridged
-export function plate(patch, p) {
-  const { c, n, t, rn, rt, ry, seed } = patch, q = sub(p, c);
-  const un = q[0] * n[0] + q[2] * n[2], ut = q[0] * t[0] + q[2] * t[2], y = q[1];
-  const bowed = un + 0.035 * (ut * ut + 0.4 * y * y);   // curved round the axis, as the wall is
-  const wander = 1 + 0.28 * noise(ut * 0.15 + seed, y * 0.15, 4.4) + 0.1 * noise(ut * 0.55, y * 0.55, 2.2);
-  const outline = (Math.pow(Math.pow(Math.abs(ut) / rt, 2.1) + Math.pow(Math.abs(y) / ry, 2.1), 1 / 2.1) - wander) * Math.min(rt, ry);
-  // the inner face carries ridges (trabeculae) running down it and across; the outer, cut face is rough
-  const ridge = noise.ridged(ut * 0.24 + 3, y * 0.13 + seed, 1.7, 2);
-  const lift = bowed < 0 ? 2.6 * Math.max(0, ridge - 0.4) : 0.8 * noise.fbm(ut * 0.4, y * 0.6, seed, 3);
-  const faces = Math.abs(bowed) - rn - lift;
-  const a = Math.max(outline, 0), b = Math.max(faces, 0);
-  return Math.min(Math.max(outline, faces), 0) + Math.hypot(a, b) - 0.5;
+// The foot (step mv-2): not one trunk on the wall but many slender ridges, over 1 cm long, that leave the lower end of the muscle and run
+// down and out into the wall's meshwork (Khan 2018, 249 of 255 people). Their number, places, thicknesses and curves are our own. Below
+// FOOT (mm) the trunk narrows until nothing of it is left; the ridges begin inside it and carry on, and their last part is also in the
+// wall's own field (ventricle.js), so that they go into it with a soft join.
+export const FOOT = -43;
+const FEET = 7;
+function footRidges(which, base) {
+  const rng = createRng('mitral-foot-' + which), t0 = theta(base[0], base[2]), out = [];
+  const curve = (pts, n) => {
+    const q = [];
+    for (let i = 0; i <= n; i++) {
+      const u = i / n * (pts.length - 1), j = Math.min(pts.length - 2, Math.floor(u)), f = u - j;
+      const p0 = pts[Math.max(0, j - 1)], p1 = pts[j], p2 = pts[j + 1], p3 = pts[Math.min(pts.length - 1, j + 2)];
+      q.push([0, 1, 2].map(k => 0.5 * (2 * p1[k] + (p2[k] - p0[k]) * f + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * f * f + (3 * p1[k] - p0[k] - 3 * p2[k] + p3[k]) * f * f * f)));
+    }
+    return q;
+  };
+  const ax = [base[0] - 0.4, -43.5, base[2] - (base[2] > 0 ? 2.4 : -2.4)];   // on the trunk, where it begins to narrow
+  const make = (start, mid, end, r0, r1, r2) => {
+    const pts = curve([start, mid, end], 20);
+    const r = pts.map((p, i) => {
+      const f = i / (pts.length - 1), base_ = f < 0.5 ? r0 + (r1 - r0) * f * 2 : r1 + (r2 - r1) * (f * 2 - 1);
+      // (spreading again where it goes into the wall)
+      return base_ * (1 + 0.18 * noise(i * 0.35, start[0] + start[2], 6.1) + 0.55 * Math.max(0, (f - 0.75) * 4) ** 2);
+    });
+    return { pts, r };
+  };
+  for (let i = 0; i < FEET; i++) {
+    const a = (i + rng.range(-0.25, 0.25)) / (FEET - 1) - 0.5;          // across: -0.5 .. 0.5
+    const side0 = Math.sign(t0), t = t0 + side0 * 0.16 + a * 0.85, h = 63 + rng.range(-2, 3) - 3 * Math.abs(a);
+    const end = wallPoint(t, h, 1.4);
+    const start = [ax[0] + a * 6 * Math.sin(t0) + rng.range(-1, 1), ax[1] + rng.range(-2.5, 1.2), ax[2] + a * 6 * Math.cos(t0) + rng.range(-1, 1)];
+    const hm = (-start[1] + h) * 0.5 + rng.range(-1, 2), tm = t0 + side0 * 0.08 + a * 0.55 + rng.range(-0.07, 0.07);
+    const mid = wallPoint(tm, hm, -rng.range(3.2, 6.4));
+    const path = make(start, mid, end, rng.range(2.3, 3.0), rng.range(1.2, 1.8), rng.range(0.85, 1.25));
+    out.push(path);
+    // every other one forks, its branch running into the wall a little higher or lower
+    if (i % 2 === 0) {
+      const from = path.pts[9], side = rng.next() < 0.5 ? -1 : 1;
+      const e2 = wallPoint(t + (i ? side : side0) * rng.range(0.12, 0.2), h - rng.range(-2, 5), 1.2);
+      const m2 = [0, 1, 2].map(k => from[k] + (e2[k] - from[k]) * 0.5 + rng.range(-0.8, 0.8));
+      out.push(make(from, m2, e2, path.r[9] * 0.75, path.r[9] * 0.6, 0.75));
+    }
+  }
+  return out;
+}
+export function footSd(feet, x, y, z) {
+  let d = 1e9;
+  for (const f of feet) {
+    const b = f.box;
+    if (x < b[0] || x > b[1] || y < b[2] || y > b[3] || z < b[4] || z > b[5]) continue;
+    d = smin(d, tubeSd(x, y, z, f.flat, f.r), 1.0);
+  }
+  return d;
 }
 
 // the pieces of one muscle at `open`
@@ -66,11 +108,12 @@ export function muscleModel(which, open = 0, caps = []) {
     const c = add(sub(H, scl(dir, r * 1.25)), add(scl(side, Math.cos(a) * r * 0.55), scl(other, Math.sin(a) * r * 0.55)));
     pieces.push([sub(c, scl(dir, 2.0)), c, r * 0.55, r * 0.55, 0.8]);
   });
-  // the foot: a small piece of the ventricle's wall that the muscle grows out of, cut roughly round (the wall itself comes with mv-2): a thick
-  // curved plate behind the muscle's base with ridges (trabeculae) over its inner face
-  const n = unit([B[0], 0, B[2]]), t = unit(cross([0, 1, 0], n));
-  const patch = { c: add(B, add(scl(n, 4.2), [0, -0.5, 0])), n, t, rn: 3.1, rt: 10.5, ry: 9.5, seed: B[2] };
-  return { which, heads, pieces, patch, caps, base: B, fork: F };
+  const feet = footRidges(which, B);
+  for (const f of feet) {
+    f.flat = f.pts.flat();
+    f.box = [0, 1, 2].flatMap(k => [Math.min(...f.pts.map(p => p[k])) - 4.5, Math.max(...f.pts.map(p => p[k])) + 4.5]);
+  }
+  return { which, heads, pieces, feet, caps, base: B, fork: F };
 }
 
 // the axis of the muscle at height y (to lay the ridges round it)
@@ -101,8 +144,11 @@ export function muscleSd(m) {
     const p = [x, y, z];
     let d = 1e9;
     for (const [a, b, ra, rb, k] of m.pieces) d = k ? smin(d, cone(p, a, b, ra, rb), k) : Math.min(d, cone(p, a, b, ra, rb));
-    d = smin(d, plate(m.patch, p), 3.2);
-    const rough = Math.max(0, 1 - Math.max(0, y - m.base[1] - 8) / 8);   // the wall patch is rougher than the muscle
+    // the trunk narrows away under FOOT, unevenly round it, and the foot's ridges carry on from inside it
+    const below = FOOT + 2.2 * noise(x * 0.32, 2.2, z * 0.32) - y;
+    if (below > 0) d += 0.55 * below + 0.04 * below * below;
+    d = smin(d, footSd(m.feet, x, y, z), 2.0);
+    const rough = Math.max(0, 1 - Math.max(0, y - m.base[1] - 6) / 8);   // the foot is rougher than the muscle
     if (!m.caps.length) return d + bumps(x, y, z, rough);
     // smooth at the tendon caps (the coarse muscle mesh then follows them closely, and the cords' trees meet them there)
     const cap = capSd(m, p), damp = 0.15 + 0.85 * Math.min(1, Math.max(0, (cap - 0.2) / 1.8));
@@ -110,12 +156,36 @@ export function muscleSd(m) {
   };
 }
 
+// Below SEAM (mm) the muscle and its foot are meshed with the wall (ventricle.js), as one surface with the meshwork they run into; the
+// muscle's own mesh ends there, its flat bottom inside that surface.
+export const SEAM = -44;
+export const OVER = 1.6;   // mm: the muscle's mesh runs this far below the seam, over the foot's
+
+
 export function muscleGeometry(which, open = 0, cell = 0.6, caps = []) {
-  const m = muscleModel(which, open, caps), sd = muscleSd(m);
+  const m = muscleModel(which, open, caps), whole = muscleSd(m);
+  // (in the overlap under the seam a hair fuller, none at its lower edge, so that there this mesh is the one seen and ends without a step)
+  const floor = SEAM - OVER, sd = (x, y, z) => whole(x, y, z) - 0.14 * Math.max(0, Math.min(1, (y - floor) / 0.6, (SEAM + 0.8 - y) / 0.8));
   const pts = [m.base, m.fork, ...m.heads];
   const lo = [0, 1, 2].map(k => Math.min(...pts.map(p => p[k]))), hi = [0, 1, 2].map(k => Math.max(...pts.map(p => p[k])));
   const geo = sdfGeometry(sd, [lo[0] - 19, lo[1] - 16, lo[2] - 19], [hi[0] + 19, hi[1] + 7, hi[2] + 19], cell);
-  return { geometry: geo, model: m, sd };
+  openBelow(geo, floor);
+  return { geometry: geo, model: m, sd: whole };
+}
+
+// what lies under the floor is taken away (triangle by triangle, so that no groove is left at the edge: the foot's mesh lies under it)
+function openBelow(g, floor) {
+  const P = g.attributes.position, I = g.index.array, kept = [], low = i => P.getY(i) < floor;
+  for (let t = 0; t < I.length; t += 3) if (!(low(I[t]) && low(I[t + 1]) && low(I[t + 2]))) kept.push(I[t], I[t + 1], I[t + 2]);
+  // (only the points that are still used are kept)
+  const map = new Int32Array(P.count).fill(-1), N = g.attributes.normal, pos = [], nor = [];
+  const idx = kept.map(i => {
+    if (map[i] < 0) { map[i] = pos.length / 3; pos.push(P.getX(i), P.getY(i), P.getZ(i)); nor.push(N.getX(i), N.getY(i), N.getZ(i)); }
+    return map[i];
+  });
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  g.setIndex(idx);
 }
 
 // the muscle's measures: its length from the base to the highest head's top, and that top

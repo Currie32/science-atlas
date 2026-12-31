@@ -225,6 +225,13 @@ part:mitralValve/papillary-anterolateral,place:mitralValve,located-in
 part:mitralValve/papillary-anterolateral,xref:UBERON:0004524,xref
 part:mitralValve/papillary-posteromedial,place:mitralValve,located-in
 part:mitralValve/papillary-posteromedial,xref:UBERON:0004524,xref
+part:mitralValve/ventricle-wall,place:mitralValve,located-in
+part:mitralValve/ventricle-wall,xref:UBERON:0002084,xref
+part:mitralValve/meshwork,place:mitralValve,located-in
+part:mitralValve/meshwork,xref:UBERON:0006571,xref
+part:mitralValve/atrium-floor,place:mitralValve,located-in
+part:mitralValve/atrium-floor,xref:UBERON:0002079,xref
+part:mitralValve/curtain,place:mitralValve,located-in
 part:nucleosome/dna,place:nucleosome,located-in
 part:nucleosome/dna,xref:GO:0000786,xref
 part:nucleosome/dna,xref:GO:0031492,xref
