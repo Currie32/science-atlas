@@ -6,7 +6,7 @@ import { describe, it, expect } from 'vitest';
 import { Buffer } from 'node:buffer';
 import { readFileSync } from 'node:fs';
 import { bodyFrame, bodySd } from '../../kit/body.js';
-import { skinMesh, banded, BAND, BOX, SLAB, FACE_TIERS, LIMB_TIERS } from './skin.js';
+import { skinMesh, banded, BAND, BOX, SLAB, FACE_TIERS, LIMB_TIERS, SHOULDER_TIERS } from './skin.js';
 import { scanSkin, compareBaseline, BASELINE_FILE, RULES } from '../../../../../scripts/scan-skin.mjs';
 
 const frame = bodyFrame();
@@ -52,6 +52,49 @@ function shading(mesh, region) {
   }
   errs.sort((a, b) => a - b);
   return { n: errs.length, share10: errs.filter(e => e > 10).length / errs.length, median: errs[Math.floor(errs.length / 2)] };
+}
+
+// 6s57: the outline of the skin mesh seen from the front, over the shoulder and the outer upper arm of one side (+1 left, -1 right): the pieces of the silhouette polyline and the turn at each of their joins, in degrees.
+// The outline is the farthest meeting of rays from a point inside (z 10, y 112; from 3 degrees above straight out, at the elbow, to 85 degrees, on the trapezius) with the mesh's edges projected along x;
+// its corners are found by Douglas-Peucker at 0.01 cm (the samples lie on straight pieces) and pieces under 0.25 cm are joined to their neighbours (an edge crossing leaves such stubs).
+function outlineTurns(mesh, side) {
+  const P = mesh.position, I = mesh.index, edges = [], seen = new Set(), o = [10, 112];
+  for (let t = 0; t < I.length; t += 3) for (let k = 0; k < 3; k++) {
+    const a = I[t + k], b = I[t + (k + 1) % 3], key = Math.min(a, b) * 1e6 + Math.max(a, b);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const za = P[a * 3 + 2] * side, zb = P[b * 3 + 2] * side, ya = P[a * 3 + 1], yb = P[b * 3 + 1];
+    if ((za < o[0] && zb < o[0]) || (ya < o[1] - 2 && yb < o[1] - 2) || ya > 160 || yb > 160) continue;
+    edges.push([za - o[0], ya - o[1], zb - o[0], yb - o[1]]);
+  }
+  const pts = [];
+  for (let a = 3; a <= 85; a += 0.03) {
+    const c = Math.cos(a * Math.PI / 180), s = Math.sin(a * Math.PI / 180);
+    let far = 0;
+    for (const [x1, y1, x2, y2] of edges) {
+      const n1 = c * y1 - s * x1, n2 = c * y2 - s * x2;
+      if ((n1 > 0 && n2 > 0) || (n1 < 0 && n2 < 0) || n1 === n2) continue;
+      const u = n1 / (n1 - n2), t = c * (x1 + (x2 - x1) * u) + s * (y1 + (y2 - y1) * u);
+      if (t > far) far = t;
+    }
+    pts.push([o[0] + c * far, o[1] + s * far]);
+  }
+  const keep = new Set([0, pts.length - 1]), todo = [[0, pts.length - 1]];
+  while (todo.length) {
+    const [i, j] = todo.pop(), a = pts[i], c = pts[j], l = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1;
+    let worst = 0.01, at = -1;
+    for (let k = i + 1; k < j; k++) { const d = Math.abs((pts[k][0] - a[0]) * (c[1] - a[1]) - (pts[k][1] - a[1]) * (c[0] - a[0])) / l; if (d > worst) { worst = d; at = k; } }
+    if (at >= 0) { keep.add(at); todo.push([i, at], [at, j]); }
+  }
+  const V = [...keep].sort((a, b) => a - b).map(i => pts[i]), W = [V[0]];
+  for (let i = 1; i < V.length; i++) if (Math.hypot(V[i][0] - W.at(-1)[0], V[i][1] - W.at(-1)[1]) >= 0.25) W.push(V[i]);
+  const joins = [];
+  for (let i = 1; i + 1 < W.length; i++) {
+    let d = (Math.atan2(W[i + 1][1] - W[i][1], W[i + 1][0] - W[i][0]) - Math.atan2(W[i][1] - W[i - 1][1], W[i][0] - W[i - 1][0])) * 180 / Math.PI;
+    if (d > 180) d -= 360; if (d < -180) d += 360;
+    joins.push({ at: W[i], turn: d });
+  }
+  return { pieces: W.length - 1, joins };
 }
 
 describe('Body skin mesh', () => {
@@ -129,6 +172,16 @@ describe('Body skin mesh', () => {
     console.log(`6s41: face shading: ${face.n} triangles, ${(100 * face.share10).toFixed(1)} % over 10 degrees, median ${face.median.toFixed(2)} degrees`);
     expect(face.n).toBeGreaterThan(3500);
     expect(face.median).toBeLessThan(2.3); expect(face.share10).toBeLessThan(0.12);
+  });
+  it('6s57: the outline of the shoulder and the outer upper arm, seen from the front against the background, has no corner: no join of two pieces of the silhouette turns by more than 11 degrees (before: 26, with a flat shelf from z 16 to 21 and straight pieces of up to 6 cm down the arm; the shape alone, without the finer tier: 19)', () => {
+    expect(SHOULDER_TIERS[0].mirror, 'both arms').toBe(true);
+    for (const side of [1, -1]) {
+      const { pieces, joins } = outlineTurns(skin, side);
+      const worst = joins.reduce((a, b) => Math.abs(b.turn) > Math.abs(a.turn) ? b : a);
+      console.log(`6s57: outline ${side > 0 ? 'left' : 'right'}: ${pieces} pieces, largest turn ${worst.turn.toFixed(1)} degrees at z ${worst.at[0].toFixed(1)}, y ${worst.at[1].toFixed(1)}`);
+      expect(pieces).toBeGreaterThan(28);
+      expect(Math.abs(worst.turn), `side ${side}: a corner of ${worst.turn.toFixed(1)} degrees at z ${worst.at[0].toFixed(1)}, y ${worst.at[1].toFixed(1)}`).toBeLessThan(11);
+    }
   });
   // 6s31: the whole skin, scored everywhere (scripts/scan-skin.mjs: facets, creases, sharp mesh edges, flipped triangles, two layers close together, by region). The baseline (skin-scan.baseline.json) is the scan of the
   // skin as it was when it was last written: per region the count of places over each low limit and the worst value, and the high spots that are known (the fingertips', toes' and a few other faults the later steps are to fix).

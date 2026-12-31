@@ -1,6 +1,7 @@
 // The transverse section of the hippocampal body, as data: the centre lines of the three folded
-// sheets (the cornu ammonis with the subiculum, the dentate gyrus, and the parahippocampal cortex),
-// what lies at every point of the section, and a painted picture of it in two looks (a Nissl stain
+// sheets (the cornu ammonis; the dentate gyrus; and the sheet that runs on from CA1 through the
+// subiculum, presubiculum and parasubiculum into the cortex of the parahippocampal gyrus, which keeps
+// one side to the pia all the way), what lies at every point of the section, and a painted picture of it in two looks (a Nissl stain
 // and natural tissue). Pure maths plus one DataTexture-free raster (a Uint8Array); no DOM, so it runs
 // in the tests. 1 unit = 1.2 mm.
 //
@@ -8,8 +9,10 @@
 // 1.13 (broad and loosely filled), stratum radiatum 0.55, stratum lacunosum-moleculare 0.62 mm
 // (Montero-Crespo 2020, eLife; pyramidale again 1.11 mm in Mertens 2024). CA2 keeps a narrow, dense
 // cell layer and CA3 a looser one; the dentate molecular layer is 0.6 mm and the granule cell layer
-// 0.2 mm (Duvernoy; Amaral & Witter). The subiculum, the CA2 and CA3 strata and the cortex of the
-// parahippocampal gyrus have no measured figure here and are our estimate.
+// 0.2 mm (Duvernoy; Amaral & Witter). The order of the fields and the shape of the whole section follow
+// the human body sections of González-Arnay et al. 2024 (looked at, not traced). The widths and layers of
+// the subiculum, presubiculum, parasubiculum, the CA2 and CA3 strata and the cortex of the parahippocampal
+// gyrus have no measured figure here and are our estimate.
 import { smoothPoints } from './tube.js';
 import { makeNoise3 } from './noise.js';
 import { createRng } from '../rng.js';
@@ -20,11 +23,10 @@ export const UNIT = 1.2e-3;
 const CA_PTS = [[-4.3, -1.7], [-4.6, -0.3], [-4.15, 1.3], [-2.95, 2.4], [-1.2, 2.95], [0.6, 3.05], [2.2, 2.8], [3.4, 1.95], [3.95, 0.85], [3.75, -0.1], [3.0, -0.5], [2.0, -0.45], [1.1, -0.2]];
 // centre line of the granule cell layer of the dentate gyrus (a C open to the right)
 const DG_PTS = [[2.7, 0.85], [1.3, 1.0], [-0.6, 0.85], [-1.9, 0.2], [-2.0, -0.6], [-1.0, -1.3], [0.8, -1.5], [2.4, -1.2]];
-// the parahippocampal gyrus (with the entorhinal cortex): runs from the bottom, joins the subiculum
-const PH_PTS = [[-0.9, -3.95], [-2.1, -3.7], [-3.2, -3.3], [-3.95, -2.6], [-4.3, -1.7]];
 
-// field boundaries as fractions of the length of the CA path
-export const FIELDS = { sub: [0, 0.12], ca1: [0.12, 0.5], ca2: [0.5, 0.59], ca3: [0.59, 0.86], ca4: [0.86, 1.0] };
+// field boundaries as fractions of the length of the CA path (the first 12 % of the CA path is not drawn from it: there the sheet
+// below runs on as the subiculum)
+export const FIELDS = { ca1: [0.12, 0.5], ca2: [0.5, 0.59], ca3: [0.59, 0.86], ca4: [0.86, 1.0] };
 export const STRATA_END = 0.86;   // past here the hook has only its cell band; the strata have thinned away by 0.9
 
 // CA1's layers as measured in people, mm (mean, SD): Montero-Crespo 2020; the order goes from the ventricle inwards
@@ -39,8 +41,7 @@ export const CA1_LAYERS = (() => {
 })();
 // across the dentate gyrus (offset e; positive is away from the hilus), at the middle of a blade; the blades thin to their tips
 export const DG_LAYERS = { hilus: [-1.7, -0.09], gcl: [-0.09, 0.09], ml: [0.09, 0.58] };
-// across the parahippocampal cortex: depth below the pial surface, in units (offset e = depth - 1.05)
-export const PH_DEPTH0 = 1.05;
+// across the parahippocampal (entorhinal) cortex: depth below the pial surface, in units
 export const PH_LAYERS = { I: [0, 0.2], II: [0.2, 0.46], III: [0.46, 0.9], IV: [0.9, 1.05], V: [1.05, 1.4], VI: [1.4, 1.85], wm: [1.85, 2.4] };
 
 const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -57,15 +58,9 @@ function makeCentre(pts, n = 280) {
   }
   return c;
 }
-export const CA = makeCentre(CA_PTS), DG = makeCentre(DG_PTS), PH = makeCentre(PH_PTS, 160);
-// one line through the parahippocampal gyrus into the start of CA, so that their layers meet in one smooth sheet
-const SHEET = makeCentre([...PH_PTS, ...CA_PTS.slice(1, 5)], 260);
+export const CA = makeCentre(CA_PTS), DG = makeCentre(DG_PTS);
 const arcOf = c => { const s = new Float32Array(c.n); for (let i = 1; i < c.n; i++) s[i] = s[i - 1] + Math.hypot(c.x[i] - c.x[i - 1], c.y[i] - c.y[i - 1]); return s; };
-export const CA_LEN = arcOf(CA)[CA.n - 1], DG_LEN = arcOf(DG)[DG.n - 1], PH_LEN = arcOf(PH)[PH.n - 1];
-const SHEET_S = arcOf(SHEET);
-const S0 = (() => { let best = 0, bd = 1e9; for (let i = 0; i < SHEET.n; i++) { const d = Math.hypot(SHEET.x[i] + 4.3, SHEET.y[i] + 1.7); if (d < bd) { bd = d; best = i; } } return SHEET_S[best]; })();
-const SHEET_FROM = -1.9, SHEET_TO = 1.44;    // arc length from the junction (parahippocampal side negative) where the two share one sheet
-
+export const CA_LEN = arcOf(CA)[CA.n - 1], DG_LEN = arcOf(DG)[DG.n - 1];
 
 // a point at fraction u along a centre line, offset d to the positive side
 export function at(c, u, d = 0) {
@@ -87,12 +82,38 @@ export function bandOutline(c, u0, u1, a, b, step = 1) {
   return out;
 }
 
+// ---------- the sheet that runs on from CA1: subiculum, presubiculum, parasubiculum and the parahippocampal gyrus ----------
+// Its centre line starts on the underside of the gyrus, comes round the medial end, runs back towards the side under the dentate gyrus
+// and turns up into CA1, where it lies on CA's own line. So its normal (and CA's) points to the pial side all the way, and the alveus and
+// white matter lie on the other: the sheet never turns over.
+const SH_PTS = [[-5.3, -5.3], [-3.9, -5.82], [-2.3, -6.12], [0.0, -6.25], [2.4, -6.12], [4.25, -5.65], [5.3, -4.75], [5.3, -3.95], [4.65, -3.38], [3.55, -3.2], [2.3, -3.33],
+  [0.8, -3.48], [-0.9, -3.45], [-2.4, -3.05], [-3.5, -2.35], [-4.2, -1.45], ...[0.06, 0.09, 0.12, 0.15, 0.18].map(u => at(CA, u, 0))];
+export const SH = makeCentre(SH_PTS, 420);
+const SH_ARC = arcOf(SH);
+const J_U = FIELDS.ca1[0];   // where the sheet leaves CA: the CA1 and subiculum border
+const J_S = (() => { const [jx, jy] = at(CA, J_U, 0); let best = 0, bd = 1e9; for (let i = 0; i < SH.n; i++) { const d = Math.hypot(SH.x[i] - jx, SH.y[i] - jy); if (d < bd) { bd = d; best = i; } } return SH_ARC[best]; })();
+export const SH_END = J_S;   // the length of the sheet from the junction to its far end (under the gyrus)
+// the point at arc length s from the junction (positive away from CA, along the sheet), offset d to the pial side
+export function shFraction(s) {   // the fraction along SH's own line (from its far end) of the point at arc length s from the junction
+  const a = J_S - s;
+  let lo = 0, hi = SH.n - 1;
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; if (SH_ARC[m] < a) lo = m; else hi = m; }
+  return (lo + clamp((a - SH_ARC[lo]) / (SH_ARC[hi] - SH_ARC[lo] || 1), 0, 1)) / (SH.n - 1);
+}
+export const shAt = (s, d = 0) => at(SH, shFraction(s), d);
+export const shTangent = s => tangent(SH, shFraction(s));
+// the fields along the sheet, in units of arc length from the junction: the subiculum (with its pre- and parasubiculum), then the
+// entorhinal cortex on the crown and underside of the gyrus
+export const SH_FIELDS = { sub: [0, 8.4], pre: [8.4, 10.1], para: [10.1, 11.2], ento: [11.2, SH_END] };
+
 // ---------- nearest point on a centre line (a coarse grid finds the neighbourhood, then a short scan) ----------
-const BX0 = -7, BY0 = -7, BW = 14, BH = 14, GC = 0.06;
+const BX0 = -7, BY0 = -8, BW = 14.5, BH = 15, GC = 0.06;
 const GNX = Math.ceil(BW / GC), GNY = Math.ceil(BH / GC);
 class Nearest {
-  constructor(c) {
+  constructor(c, grid = true) {
     this.c = c;
+    this.r = 0; this.d = 0; this.a = 0; this.i = 0;
+    if (!grid) return;   // a full scan for every point: only for the few points the outline is made from
     this.cell = new Int16Array(GNX * GNY);
     for (let gy = 0; gy < GNY; gy++) for (let gx = 0; gx < GNX; gx++) {
       const x = BX0 + (gx + 0.5) * GC, y = BY0 + (gy + 0.5) * GC;
@@ -100,15 +121,17 @@ class Nearest {
       for (let i = 0; i < c.n; i++) { const d = (c.x[i] - x) ** 2 + (c.y[i] - y) ** 2; if (d < bd) { bd = d; best = i; } }
       this.cell[gy * GNX + gx] = best;
     }
-    this.r = 0; this.d = 0; this.a = 0; this.i = 0;
   }
   // sets this.i (index), this.u, this.d (signed offset), this.a (along the line beyond an end), this.r (distance)
   at(x, y) {
-    const c = this.c, gx = Math.min(GNX - 1, Math.max(0, Math.floor((x - BX0) / GC))), gy = Math.min(GNY - 1, Math.max(0, Math.floor((y - BY0) / GC)));
-    const ci = this.cell[gy * GNX + gx];
-    let best = ci, bd = 1e9;
-    const lo = Math.max(0, ci - 6), hi = Math.min(c.n - 1, ci + 6);
-    for (let i = lo; i <= hi; i++) { const d = (c.x[i] - x) ** 2 + (c.y[i] - y) ** 2; if (d < bd) { bd = d; best = i; } }
+    const c = this.c;
+    let from = 0, to = c.n - 1;
+    if (this.cell) {
+      const gx = Math.min(GNX - 1, Math.max(0, Math.floor((x - BX0) / GC))), gy = Math.min(GNY - 1, Math.max(0, Math.floor((y - BY0) / GC)));
+      from = Math.max(0, this.cell[gy * GNX + gx] - 6); to = Math.min(c.n - 1, this.cell[gy * GNX + gx] + 6);
+    }
+    let best = from, bd = 1e9;
+    for (let i = from; i <= to; i++) { const d = (c.x[i] - x) ** 2 + (c.y[i] - y) ** 2; if (d < bd) { bd = d; best = i; } }
     const dx = x - c.x[best], dy = y - c.y[best];
     this.i = best; this.u = best / (c.n - 1);
     const a = dx * c.tx[best] + dy * c.ty[best];
@@ -124,25 +147,16 @@ class Nearest {
   }
 }
 // ---------- the outline of the whole section ----------
-// Along the top and the left it hugs the alveus (the CA path offset by -0.82); the rest is drawn by hand.
+// Along the top and the left it hugs the alveus (the CA path offset by -0.82); past the fimbria it comes round the dentate gyrus's free
+// edge, into the open mouth of the hippocampal sulcus, and out again along the pial surface of the subiculum and the parahippocampal
+// gyrus, round its medial end and back along its underside; on the side away from the middle the white matter is cut off.
+// Each point is tagged with what surface it is: 'alveus' (ventricle side), 'dg' (the dentate gyrus and the sulcus), 'sub' (the pial side
+// of the subiculum with the pre- and parasubiculum) or 'ph' (the pial side of the gyrus's entorhinal cortex).
 function closedSpline(pts, n) {
   const P = smoothPoints(pts.map(([x, y]) => [x, y, 0]), n, true);
   return P.slice(0, n).map(p => [p.x, p.y]);
 }
-function buildOutline() {
-  const pts = [];
-  // CA outer edge from the subiculum round the top to the CA3 end
-  for (let k = 0; k <= 15; k++) { const i = Math.round((0.005 + 0.74 * k / 15) * (CA.n - 1)); pts.push([CA.x[i] + CA.nx[i] * -0.84, CA.y[i] + CA.ny[i] * -0.84]); }
-  // right side and bottom (hand drawn), then the pial surface of the parahippocampal gyrus back up to the start
-  pts.push([4.75, -0.75], [4.55, -1.55], [3.95, -2.15], [2.9, -2.45], [1.5, -2.52], [0.2, -2.55], [-0.45, -2.8], [-0.35, -3.7], [-0.6, -4.55]);
-  // pial surface of the parahippocampal gyrus: the centre line offset by -PH_DEPTH0
-  for (let k = 0; k <= 7; k++) { const i = Math.round(k / 8 * (PH.n - 1)); pts.push([PH.x[i] - PH.nx[i] * PH_DEPTH0, PH.y[i] - PH.ny[i] * PH_DEPTH0]); }
-  return closedSpline(pts, 200);
-}
-export const OUTLINE = buildOutline();
-export const BOX = (() => { const xs = OUTLINE.map(p => p[0]), ys = OUTLINE.map(p => p[1]); return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) }; })();
-export const CENTRE = [(BOX.x0 + BOX.x1) / 2, (BOX.y0 + BOX.y1) / 2];
-
+export const MOUTH_U = 0.9;   // the sulcus is open from the tip of the lower blade to about here on the dentate gyrus; further in, it is closed
 // the fimbria: an oval of white matter on the top right edge (a cut across the bundle)
 export const FIMBRIA = { c: [4.7, 2.8], rx: 0.95, ry: 0.5, rot: 0.85 };
 
@@ -161,8 +175,8 @@ export function insideFimbria(x, y, k = 1) {
 }
 
 // ---------- the nearest-point grids ----------
-let NCA = null, NDG = null, NPH = null, NSH = null;
-function nearests() { if (!NCA) { NCA = new Nearest(CA); NDG = new Nearest(DG); NPH = new Nearest(PH); NSH = new Nearest(SHEET); } return [NCA, NDG, NPH, NSH]; }
+let NCA = null, NDG = null, NSH = null;
+function nearests() { if (!NCA) { NCA = new Nearest(CA); NDG = new Nearest(DG); NSH = new Nearest(SH); } return [NCA, NDG, NSH]; }
 
 // ---------- the dentate gyrus: its blades thin and end rounded ----------
 const dgEndDist = u => Math.min(u, 1 - u) * DG_LEN;
@@ -177,17 +191,17 @@ function capReach(n, x, y, gh, me) {
 }
 
 // ---------- the thickness of the CA layers along the path ----------
-// The distance across CA (offset d) at which the normal first reaches the dentate gyrus's molecular layer
-function dgGapAt(u) {
-  const [, ndg] = nearests();
+// The distance across a line (offset d) at which its normal first reaches the dentate gyrus's molecular layer
+function dgGap(ndg, line, u) {
   for (let d = 0.2; d < 2.8; d += 0.01) {
-    const [x, y] = at(CA, u, d);
+    const [x, y] = at(line, u, d);
     ndg.at(x, y);
     const lim = mlEnd(ndg.u);
     if (ndg.a ? ndg.r < capReach(ndg, x, y, gclHalf(ndg.u), lim) : Math.abs(ndg.d) < lim) return d;
   }
   return 2.8;
 }
+const dgGapAt = u => dgGap(nearests()[1], CA, u);
 const CLEFT = 0.06;   // the hippocampal sulcus: at least about 70 µm between the two molecular layers
 // the six edges [alveus, oriens, pyramidale, radiatum, lacunosum-moleculare, end] as offsets d, at u, with `gap` to the dentate gyrus
 function edgesFor(u, gap) {
@@ -236,9 +250,97 @@ export const slmEnd = u => caEdges(u).slm[1];
 // the half width of the cell band of the hook (CA3c / CA4), which tapers to a rounded end
 export const hookHalf = u => 0.16 + 0.13 * sm(STRATA_END, 0.91, u) - 0.17 * sm(0.91, 1.0, u);
 
+// ---------- the sheet beyond CA1: its pial surface and its layers ----------
+// offsets d as across CA (0 near the middle of the cell layer, positive to the pia). The pial surface follows the dentate gyrus at the
+// width of the sulcus where the dentate gyrus lies over it, and elsewhere is as thick as the field there (all our estimate).
+const E5_J = (() => edgesFor(J_U, dgGap(new Nearest(DG, false), CA, J_U))[5])();   // CA1's pial surface where the sheet leaves it
+const tmax = s => lerp(lerp(lerp(lerp(E5_J, 1.38, sm(0.0, 2.4, s)), 1.15, sm(SH_FIELDS.pre[0] - 1.2, SH_FIELDS.pre[0] + 0.8, s)),
+  1.02, sm(SH_FIELDS.para[0] - 0.4, SH_FIELDS.para[0] + 0.5, s)), 0.95, sm(SH_FIELDS.ento[0] - 0.4, SH_FIELDS.ento[0] + 0.6, s));
+const TOP_STEP = 0.1, TOP_FROM = -1;
+const TOP = (() => {
+  const ndg = new Nearest(DG, false), n = Math.ceil((SH_END - TOP_FROM) / TOP_STEP) + 2, raw = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const s = TOP_FROM + i * TOP_STEP;
+    const t = tmax(s);
+    // under the dentate gyrus the surfaces lie a sulcus width apart
+    raw[i] = s < 0 || s > SH_FIELDS.para[0] ? t : Math.min(t, dgGap(ndg, SH, shFraction(s)) - CLEFT);
+  }
+  return raw.map((_, i) => { let v = 0, w = 0; for (let k = -4; k <= 4; k++) { const j = clamp(i + k, 0, n - 1), q = 5 - Math.abs(k); v += raw[j] * q; w += q; } return v / w; });
+})();
+// the offset of the pial surface at arc length s from the junction
+export function shTop(s) {
+  const f = clamp((s - TOP_FROM) / TOP_STEP, 0, TOP.length - 1.001), i = Math.floor(f);
+  return TOP[i] + (TOP[i + 1] - TOP[i]) * (f - i);
+}
+// the subiculum: a broad molecular layer, a broad and loose layer of pyramidal cells and the alveus under it, from CA1's own edges at the
+// junction (d from the pia side down: c1 top of the cells, c0 their bottom)
+const SUB_C0 = CA1_LAYERS.sp[0], MOL_J = E5_J - CA1_LAYERS.sp[1];
+export function subEdges(s) {
+  const top = shTop(s), mol = lerp(lerp(MOL_J, 0.74, sm(0.0, 2.2, s)), 0.42, sm(SH_FIELDS.pre[0] - 1.8, SH_FIELDS.pre[0] + 0.2, s));
+  return { top, c1: top - mol, c0: SUB_C0, alveus: AL0 };
+}
+// the cortex beyond it: depths below the pia where one layer ends [I, II, III, IV, V, VI], for the presubiculum (a dense layer II of small
+// cells, then a pale gap), the parasubiculum and the entorhinal cortex (PH_LAYERS), blended into each other
+const CORTEX_PRE = [0.42, 0.74, 0.92, 1.08, 1.45, 1.85], CORTEX_PARA = [0.3, 0.72, 0.96, 1.1, 1.45, 1.85];
+const CORTEX_ENTO = [PH_LAYERS.I, PH_LAYERS.II, PH_LAYERS.III, PH_LAYERS.IV, PH_LAYERS.V, PH_LAYERS.VI].map(l => l[1]);
+export function cortexEdges(s, out = []) {
+  const a = sm(SH_FIELDS.para[0] - 0.5, SH_FIELDS.para[0] + 0.5, s), b = sm(SH_FIELDS.ento[0] - 0.6, SH_FIELDS.ento[0] + 0.7, s);
+  for (let i = 0; i < 6; i++) out[i] = lerp(lerp(CORTEX_PRE[i], CORTEX_PARA[i], a), CORTEX_ENTO[i], b);
+  return out;
+}
+
+// ---------- the outline ----------
+// (the points are listed with what surface each is on)
+function buildOutline() {
+  const pts = [], tags = [];
+  const push = (tag, ...p) => { for (const q of p) { pts.push(q); tags.push(tag); } };
+  // the ventricle side: the alveus of the subiculum's start and of CA1, CA2 and CA3, over the top and down to the dentate gyrus
+  push('alveus', [-5.14, -2.1], [-5.3, -1.2]);
+  for (let k = 0; k <= 15; k++) { const u = 0.14 + 0.605 * k / 15, i = Math.round(u * (CA.n - 1)); push('alveus', [CA.x[i] + CA.nx[i] * -0.84, CA.y[i] + CA.ny[i] * -0.84]); }
+  push('alveus', [4.12, -0.86], [3.55, -1.12]);
+  // the dentate gyrus's free edge below the hook, then along its lower blade into the mouth of the sulcus
+  push('dg', [2.98, -1.2], [2.64, -1.26]);
+  for (let k = 0; k <= 4; k++) { const u = 0.975 - (0.975 - MOUTH_U) * k / 4; push('dg', at(DG, u, mlEnd(u) + 0.02)); }
+  // the pial surface of the subiculum, presubiculum, parasubiculum and entorhinal cortex, out along the top, round the medial end and back
+  const mx = at(DG, MOUTH_U, mlEnd(MOUTH_U))[0];
+  let sm0 = 3;
+  while (sm0 < SH_FIELDS.ento[0] && shAt(sm0, shTop(sm0))[0] < mx + 0.05) sm0 += 0.05;
+  // the gyrus runs on out of the picture at the side away from the middle: it is cut straight across there, with the white matter above it
+  let end = SH_END;
+  while (end > sm0 && shAt(end, shTop(end))[0] < -4.75) end -= 0.05;
+  const n = Math.ceil((end - sm0) / 0.62);
+  for (let k = 0; k <= n; k++) { const s = sm0 + (end - sm0) * k / n; push(s < SH_FIELDS.ento[0] ? 'sub' : 'ph', shAt(s, shTop(s))); }
+  push('ph', [-4.95, -6.2], [-5.0, -5.0]);
+  push('alveus', [-5.04, -4.0], [-5.04, -3.1]);
+  return { pts, tags };
+}
+const BUILT = buildOutline();
+const SPLINED = closedSpline(BUILT.pts, 200);
+// what surface each point of the outline lies on: the tag of the nearest stretch of the listed points
+const tagOf = ([x, y]) => {
+  let best = 0, bd = 1e9;
+  const P = BUILT.pts, n = P.length;
+  for (let i = 0; i < n; i++) {
+    const [ax, ay] = P[i], [bx, by] = P[(i + 1) % n], dx = bx - ax, dy = by - ay, t = clamp(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1), 0, 1);
+    const d = Math.hypot(x - ax - dx * t, y - ay - dy * t);
+    if (d < bd) { bd = d; best = t < 0.5 ? i : (i + 1) % n; }
+  }
+  return BUILT.tags[best];
+};
+const TAGS = SPLINED.map(tagOf);
+// the list starts where the ventricle side starts (after the pial side), so that each surface is one unbroken run of points
+const FIRST = Math.max(0, TAGS.findIndex((t, i) => t === 'alveus' && TAGS[(i + TAGS.length - 1) % TAGS.length] === 'ph'));   // (the last surface is the entorhinal one)
+const turnList = a => a.slice(FIRST).concat(a.slice(0, FIRST));
+export const OUTLINE = turnList(SPLINED);
+export const OUTLINE_ARC = turnList(TAGS);
+export const BOX = (() => { const xs = OUTLINE.map(p => p[0]), ys = OUTLINE.map(p => p[1]); return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) }; })();
+// The point of the section the solid's long axis passes through (the middle of the box of the outline before step hr-3, kept so that the
+// cornu ammonis, the dentate gyrus and the fimbria of the solid stay where they were)
+export const CENTRE = [-0.308766, -0.545121];
+
 // ---------- what lies at a point ----------
 // kinds: alveus so sp sr slm ml gcl hilus ca4 | ph(I..VI, wm) | fimbria | fissure | white | out
-export const KIND = { out: 0, alveus: 1, so: 2, sp: 3, sr: 4, slm: 5, ml: 6, gcl: 7, hilus: 8, ca4: 9, phI: 10, phII: 11, phIII: 12, phIV: 13, phV: 14, phVI: 15, phwm: 16, fimbria: 17, fissure: 18, white: 19 };
+export const KIND = { out: 0, alveus: 1, so: 2, sp: 3, sr: 4, slm: 5, ml: 6, gcl: 7, hilus: 8, ca4: 9, phI: 10, phII: 11, phIII: 12, phIV: 13, phV: 14, phVI: 15, phwm: 16, fimbria: 17, fissure: 18, white: 19, subp: 20 };
 const KIND_NAME = Object.fromEntries(Object.entries(KIND).map(([k, v]) => [v, k]));
 export const kindName = k => KIND_NAME[k];
 
@@ -251,21 +353,23 @@ const MOUTH = (() => {
   return closedSpline([a, [2.98, 0.66], [3.2, 0.1], [3.05, -0.5], [2.72, -0.95], b, [2.0, -1.0], [1.6, 0.2], [2.0, 0.8]], 60);
 })();
 
-const cortexKind = p => { const L = PH_LAYERS; return p < L.I[1] ? KIND.phI : p < L.II[1] ? KIND.phII : p < L.III[1] ? KIND.phIII : p < L.IV[1] ? KIND.phIV : p < L.V[1] ? KIND.phV : p < L.VI[1] ? KIND.phVI : KIND.phwm; };
+const cortexKind = (p, b) => (p < b[0] ? KIND.phI : p < b[1] ? KIND.phII : p < b[2] ? KIND.phIII : p < b[3] ? KIND.phIV : p < b[4] ? KIND.phV : p < b[5] ? KIND.phVI : KIND.phwm);
 const caKind = (d, e) => (d < e[1] ? KIND.alveus : d < e[2] ? KIND.so : d < e[3] ? KIND.sp : d < e[4] ? KIND.sr : KIND.slm);
 
-const strataShare = (u, x, y) => sm(0.02, 0.135, u + 0.015 * fbm(x * 2.0, y * 2.0, 5.3, 3));
-
-// out: { kind, family ('ca' | 'dg' | 'ph' | null), u, d } and, for painting, sheet (w, d), the dentate gyrus's offsets and the jitter
+// out: { kind, family ('ca' | 'sub' | 'ph' | 'dg' | null), u, d } and, for painting, the sheet's arc length, pial surface and field
+// (subiculum or cortex), the dentate gyrus's offsets and the jitter. `u` is the fraction along CA or the dentate gyrus, and for the sheet
+// ('sub' and 'ph') the arc length from the junction with CA1, in units.
 export function classify(x, y, out = {}) {
-  const [nca, ndg, nph, nsh] = nearests();
+  const [nca, ndg, nsh] = nearests();
   const e = out.edges || (out.edges = [0, 0, 0, 0, 0, 0]);
-  out.family = null; out.u = 0; out.d = 0; out.kind = KIND.white; out.w = -1; out.fw = 0; out.x = x; out.y = y; out.faded = false;
+  out.family = null; out.u = 0; out.d = 0; out.kind = KIND.white; out.fw = 0; out.x = x; out.y = y; out.top = 0;
   // the wander of the borders: jA for the thin outer layers, jB for the broad ones, jD for the dentate gyrus and cortex
   const jA = 0.022 * fbm(x * 3.3, y * 3.3, 11.5, 2), jB = 0.085 * fbm(x * 2.5, y * 2.5, 3.7, 3), jD = 0.05 * fbm(x * 4.1, y * 4.1, 8.2, 3);
   out.jA = jA; out.jB = jB; out.jD = jD;
   if (insideFimbria(x, y)) { out.kind = KIND.fimbria; return out; }
-  nca.at(x, y); ndg.at(x, y); nph.at(x, y); nsh.at(x, y);
+  nca.at(x, y); ndg.at(x, y); nsh.at(x, y);
+  // the arc length of the nearest point of the sheet, from the junction
+  const ss = J_S - (SH_ARC[nsh.i] + nsh.a);
   // the dentate gyrus: the granule cell layer and the molecular layer, thinning to rounded tips
   const uDg = ndg.u, eDg = ndg.a ? ndg.r : ndg.d, gh = gclHalf(uDg) + 0.034 * fbm(x * 8, y * 8, 2.2, 3), me = mlEnd(uDg) + jD;
   out.eDg = eDg; out.gh = gh; out.me = me; out.uDg = uDg; out.dgEnd = ndg.a !== 0;
@@ -280,51 +384,56 @@ export function classify(x, y, out = {}) {
   if (uu > STRATA_END && Math.abs(nca.a ? nca.r : nca.d) < hookHalf(nca.u) + jB * 0.6) {
     out.family = 'ca'; out.u = nca.u; out.d = nca.a ? nca.r : nca.d; out.kind = KIND.ca4; return out;
   }
-  // where the parahippocampal cortex runs on into the subiculum, one sheet: the layers of each blend over the junction
-  let sheet = null;
-  if (!nsh.a) {
-    const s = SHEET_S[nsh.i] - S0;
-    // towards the CA side the sheet's offset turns smoothly into CA's own, so that nothing jumps where the junction ends
-    const d = lerp(nsh.d, nca.a ? nsh.d : nca.d, sm(0.6, SHEET_TO, s));
-    if (s > SHEET_FROM && s < SHEET_TO && d > -1.2) sheet = { s, d, w: sm(-1.2, 1.2, s + 0.3 * fbm(x * 2.2, y * 2.2, 9.4, 3)), w0: sm(-1.2, 1.2, s) };
-  }
-  let ca = null, ph = null;
-  if (sheet) {
-    const uCa = Math.max(0, sheet.s) / CA_LEN;
-    edgesAt(uCa, e);
-    const inner = lerp(PH_LAYERS.wm[1] - PH_DEPTH0, e[5], sheet.w0) + jB;
-    if (sheet.d < inner) {
-      out.w = sheet.w; out.w0 = sheet.w0; out.sd = sheet.d; out.su = uCa; out.inner = inner;
-      if (sheet.w > 0.5) ca = { u: uCa, d: sheet.d }; else ph = { u: clamp(1 + sheet.s / PH_LEN, 0, 1), d: sheet.d };
+  // CA1, CA2 and CA3
+  if (!nca.a && nca.u >= J_U && nca.u <= STRATA_END + 0.04) {
+    edgesAt(nca.u, e);
+    // the thin rim outside the alveus belongs to it, but not where the strata have thinned into the hook
+    if (nca.d > e[0] - 0.18 * (1 - sm(0.74, 0.86, nca.u)) + jA && nca.d < e[5] + jB) {
+      out.family = 'ca'; out.u = nca.u; out.d = nca.d; out.kind = caKind(nca.d - (nca.d < 0 ? jA : jB), e); out.top = e[5];
+      return out;
     }
   }
-  if (!sheet || out.w < 0) {
-    if (!nca.a && nca.u <= STRATA_END + 0.04) {
-      edgesAt(nca.u, e);
-      // the thin rim outside the alveus belongs to it, but not where the strata have thinned into the hook
-      if (nca.d > e[0] - 0.18 * (1 - sm(0.74, 0.86, nca.u)) + jA && nca.d < e[5] + jB) ca = { u: nca.u, d: nca.d };
+  // the sheet beyond CA1: the subiculum, then the presubiculum, parasubiculum and the cortex of the parahippocampal gyrus
+  if (ss > -0.15 && (!nsh.a || (nsh.i === 0 && nsh.r < 1.6))) {
+    const d = nsh.d, top = shTop(ss);
+    // the fields change across a slanted, wavering border (never along one straight line)
+    const se = ss + 0.4 * fbm(x * 2.2, y * 2.2, 9.4, 3) + 0.55 * clamp(top - d - 0.9, -1, 1);
+    const sub = se < SH_FIELDS.pre[0];
+    const depth = top - d;
+    if (d <= top + jB && depth < (sub ? top - AL0 + 0.18 : 2.5)) {
+      out.u = ss; out.d = d; out.top = top; out.se = se;
+      const p = depth - jD;
+      if (sub) {
+        const E = subEdges(ss);
+        out.family = 'sub';
+        // the first stretch continues CA1's strata; beyond it one molecular layer
+        const near = ss + 0.45 * fbm(x * 3, y * 3, 2.6, 2) < 1.0;
+        // under the subiculum the cells and the alveus run into each other unevenly: the borders there wander more
+        const jS = out.jS = jB * 0.6 + 0.24 * fbm(x * 1.9, y * 1.9, 21.7, 3);
+        if (near) { edgesAt(J_U, e); out.kind = caKind(d - (d < 0 ? jA : jB), e); }
+        else out.kind = d - jB > E.c1 ? KIND.phI : d - jS > E.c0 ? KIND.subp : d > E.alveus + jS * 1.4 ? KIND.alveus : KIND.white;
+        if (ss < 2.0 && d < AL0 + jA && d > AL0 - 0.18) out.kind = KIND.alveus;   // near CA1 the thin rim outside the alveus belongs to it
+        return out;
+      }
+      out.family = 'ph';
+      out.kind = cortexKind(p, cortexEdges(ss, out.cortex || (out.cortex = [0, 0, 0, 0, 0, 0])));
+      if (out.kind === KIND.phwm) out.kind = KIND.white;   // under layer VI it is the same white matter as elsewhere
+      return out;
     }
-    if (!ca && (!nph.a || nph.i === 0) && nph.d >= -PH_DEPTH0 - 0.05 && nph.d < PH_LAYERS.wm[1] - PH_DEPTH0 + jB && (nph.i > 0 || nph.r < 1.6)) ph = { u: nph.u, d: nph.d };
-  }
-  if (ca) {
-    out.family = 'ca'; out.u = ca.u; out.d = ca.d; out.kind = caKind(ca.d - (ca.d < 0 ? jA : jB), e);
-    // radiatum and lacunosum-moleculare fade out into the white matter of the subiculum
-    if ((out.kind === KIND.sr || out.kind === KIND.slm) && strataShare(ca.u, x, y) < 0.5) { out.kind = KIND.white; out.faded = true; }
-    return out;
-  }
-  if (ph) {
-    out.family = 'ph'; out.u = ph.u; out.d = ph.d; out.kind = cortexKind(ph.d - jD + PH_DEPTH0); return out;
   }
   // the hilus: inside the C of the dentate gyrus, and the patch that opens towards CA3
   if ((!ndg.a && ndg.d < -gh && ndg.d > DG_LAYERS.hilus[0]) || insideOutline(x + jB * 1.5, y + jA * 4, MOUTH)) {
     out.family = 'dg'; out.u = uDg; out.d = Math.min(ndg.d, -gh); out.kind = KIND.hilus; return out;
   }
-  // between the sheets: the hippocampal fissure (a thin seam with pia and vessels), else white matter
-  if (!nca.a && nca.u < 0.62) {
-    edgesAt(nca.u, e);
-    if (nca.d > e[5] - 0.05) {
-      out.fw = sm(1.9, 1.2, ndg.r + jB * 2) * sm(0.0, 0.08, nca.u);
-      out.dCa = nca.d; out.u = nca.u;
+  // between the sheets: the closed hippocampal sulcus (a thin seam with pia and vessels), else white matter
+  const nearCa = !nca.a && nca.u >= J_U && nca.u < 0.62, nearSh = !nsh.a && ss > -0.15 && ss < SH_FIELDS.para[0];
+  if (nearCa || nearSh) {
+    let top, d, fwu;
+    if (nearCa && (!nearSh || nca.r <= nsh.r)) { edgesAt(nca.u, e); top = e[5]; d = nca.d; fwu = sm(0.0, 0.08, nca.u - J_U + 0.06); }
+    else { top = shTop(ss); d = nsh.d; fwu = 1; }
+    if (d > top - 0.05) {
+      out.fw = sm(1.9, 1.2, ndg.r + jB * 2) * fwu;
+      out.dCa = d; out.u = 0; out.top = top;
       if (out.fw > 0.5) { out.kind = KIND.fissure; return out; }
     }
   }
@@ -353,18 +462,6 @@ const LOOKS = {
 export const LOOK_NAMES = Object.keys(LOOKS);
 const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 
-const CORTEX_EDGES = [0.2, 0.46, 0.9, 1.05, 1.4, 1.85];
-function cortexColour(C, p, n2, islands) {
-  let idx = 0; while (idx < 6 && p >= CORTEX_EDGES[idx]) idx++;
-  let col = C.cortex[idx];
-  const prev = idx > 0 ? C.cortex[idx - 1] : null, next = idx < 6 ? C.cortex[idx + 1] : null;
-  const lo = idx > 0 ? CORTEX_EDGES[idx - 1] : -1, hi = idx < 6 ? CORTEX_EDGES[idx] : 9;
-  if (prev) col = mix(prev, col, sm(lo - 0.07, lo + 0.07, p));
-  if (next) col = mix(col, next, sm(hi - 0.07, hi + 0.07, p));
-  if (islands) col = mix(col, C.cortex[2], 0.7 * sm(-0.1, 0.25, n2));   // layer II comes in islands of cells
-  return col;
-}
-
 // the colour across CA at offset d (jittered), with soft edges between the layers
 function caColour(C, u, d, k) {
   const e = k.edges, dA = d - (d < 0 ? k.jA : k.jB), dB = d - k.jB;
@@ -376,8 +473,37 @@ function caColour(C, u, d, k) {
   col = mix(col, C.sr, sm(e[3] - soft, e[3] + soft, dB));
   col = mix(col, C.slm, sm(e[4] - 0.12, e[4] + 0.12, dB));
   col = mix(col, C.pia, 0.7 * sm(e[5] - 0.07, e[5] + 0.01, dB));
-  if (u < 0.16) col = mix(col, C.wm, (1 - strataShare(u, k.x, k.y)) * sm(e[3] - 0.15, e[3] + 0.15, dB));
   return col;
+}
+
+// the colour of the subiculum across its depth: the alveus, a broad loose layer of pyramidal cells and a molecular layer whose outer
+// part is a little denser (it carries on from CA1's stratum radiatum and lacunosum-moleculare), with pia on top
+function subColour(C, k) {
+  const E = subEdges(k.u), d = k.d, dA = d - (k.jS || 0), dB = d - k.jB, spread = sm(0.0, 2.6, k.u);
+  let col = mix(C.alveus, mix(C.loose, C.so, 0.45), sm(E.c0 - 0.06, E.c0 + 0.14, dA));
+  const inner = E.c1 + (E.top - E.c1) * 0.5;
+  const mol = mix(mix(C.sr, C.slm, sm(inner - 0.18, inner + 0.18, dB)), C.cortex[0], 0.55 * spread);
+  col = mix(col, mol, sm(E.c1 - 0.14, E.c1 + 0.14, dB));
+  return col;
+}
+
+// the colour of the cortex beyond it, at depth p below the pia: the presubiculum's dense layer II with its pale gap, the parasubiculum,
+// the entorhinal cortex (layer II in islands, so the picture of them is darker in clumps)
+function sheetColour(C, k, n2) {
+  const p = Math.max(0, k.top - k.d - k.jD * 0.7 + 0.09 * fbm(k.x * 1.5, k.y * 1.5, 12.3, 3)), b = cortexEdges(k.u, k.cortex || (k.cortex = [0, 0, 0, 0, 0, 0]));
+  const pre = 1 - sm(SH_FIELDS.para[0] - 0.5, SH_FIELDS.para[0] + 0.5, k.u), ento = sm(SH_FIELDS.ento[0] - 0.6, SH_FIELDS.ento[0] + 0.7, k.u);
+  const tones = [C.cortex[0], mix(C.cortex[1], C.dense, 0.3 * pre), mix(C.cortex[2], C.cortex[3], 0.85 * pre), C.cortex[3], C.cortex[4], C.cortex[5], C.cortex[6]];
+  let col = tones[0];
+  // the layers' borders are soft and wander each its own way, and the layers are not of even tone
+  for (let i = 0; i < 6; i++) {
+    const w = 0.09 * fbm(k.x * 2.1 + i * 7.3, k.y * 2.1, 4.4, 3), soft = i < 2 ? 0.07 : 0.13;
+    col = mix(col, tones[i + 1], sm(b[i] - soft + w, b[i] + soft + w, p));
+  }
+  col = mix(col, C.cortex[3], 0.22 * sm(-0.25, 0.35, fbm(k.x * 1.1, k.y * 1.1, 6.6, 3)) * sm(0.35, 0.8, p) * (1 - sm(1.6, 1.85, p)));
+  // layer II: islands of cells with paler gaps between them
+  const at2 = 1 - sm(0.07, 0.19, Math.abs(p - (b[0] + b[1]) / 2)), clumps = sm(-0.12, 0.2, fbm(k.u * 2.7, 3.1, 8.8, 2));
+  col = mix(col, C.dense, 0.45 * at2 * clumps * (ento + 0.5 * pre));
+  return mix(col, C.cortex[2], 0.85 * at2 * (1 - clumps) * ento * sm(-0.3, 0.2, n2));
 }
 
 // colour (r, g, b, 0..255) at a classified point
@@ -385,14 +511,17 @@ function paintColour(k, look, n1, n2) {
   const C = LOOKS[look];
   const white = mix(C.wm, C.bg, 0.1 + 0.18 * sm(-0.3, 0.4, n1));
   let col;
-  if (k.w >= 0 && k.family !== 'dg' && k.kind !== KIND.ca4) {
-    // the junction of parahippocampal cortex and subiculum: one sheet, its two layerings blended
-    const p = k.sd - k.jD * 0.5 + PH_DEPTH0;
-    const ph = cortexColour(C, p, n2, p >= PH_LAYERS.II[0] && p < PH_LAYERS.II[1]), ca = caColour(C, k.su, k.sd, k);
-    col = mix(ph, ca, k.w);
-    col = mix(col, white, sm(k.inner - 0.22, k.inner, k.sd) * (1 - k.w0));
-  } else if (k.faded) col = caColour(C, k.u, k.d, k);
-  else switch (k.kind) {
+  if (k.family === 'sub' || k.family === 'ph') {
+    const cortex = sm(SH_FIELDS.pre[0] - 0.7, SH_FIELDS.pre[0] + 0.7, k.se);
+    col = k.u < SH_FIELDS.pre[0] + 1 ? mix(subColour(C, k), cortex > 0 ? sheetColour(C, k, n2) : C.bg, cortex) : sheetColour(C, k, n2);
+    // where the sheet leaves CA1 its layers carry on from CA1's, over a stretch of the sheet
+    const join = sm(0.0, 1.8, k.u);
+    if (join < 1) col = mix(caColour(C, J_U, k.d, { ...k, edges: edgesAt(J_U, k.joined || (k.joined = [0, 0, 0, 0, 0, 0])) }), col, join);
+    // the deep edge fades into the white matter, and the free surface carries the pia
+    const deep = k.family === 'sub' ? sm(AL0 - 0.02, AL0 - 0.22, k.d - (k.jS || 0) * 1.4) : sm(cortexEdges(k.u, k.cortex || [])[5] - 0.1, cortexEdges(k.u, k.cortex || [])[5] + 0.3, k.top - k.d - k.jD * 0.7);
+    col = mix(col, white, deep);
+    col = mix(col, C.pia, 0.65 * sm(0.09, 0.01, k.top - k.d + k.jB * 0.5) * join);
+  } else switch (k.kind) {
     case KIND.alveus: case KIND.so: case KIND.sp: case KIND.sr: case KIND.slm: col = caColour(C, k.u, k.d, k); break;
     case KIND.ml: {
       const t = (k.d - k.gh) / (k.me - k.gh);
@@ -406,11 +535,11 @@ function paintColour(k, look, n1, n2) {
       break;
     }
     case KIND.fimbria: col = C.fimbria; break;
-    case KIND.fissure: case KIND.white: {
+    default: {   // white matter and the fissure
       col = white;
       if (k.fw > 0) {
         // a seam between the two molecular layers: pia on each side and a thin cleft in the middle
-        const dc = k.dCa - k.edges[5] - k.jB, dd = k.eDg - k.me;
+        const dc = k.dCa - k.top - k.jB, dd = k.eDg - k.me;
         const near = Math.min(Math.abs(dc), Math.abs(dd));
         let seam = mix(C.fissure, C.slm, 0.35 * sm(-0.2, 0.3, n1));
         seam = mix(seam, C.cleft, sm(0.02, 0.0, Math.abs(dc - dd) * 0.5 - 0.02) * sm(0.02, 0.06, near));
@@ -419,18 +548,17 @@ function paintColour(k, look, n1, n2) {
       }
       break;
     }
-    default: col = cortexColour(C, k.d - k.jD * 0.7 + PH_DEPTH0, n2, k.kind === KIND.phII); break;
   }
   // the hook thins into the hilus
   if (k.family === 'ca' && k.u > 0.76 && k.kind !== KIND.ca4) col = mix(col, mix(C.neuro, col, 0.4), sm(0.8, 0.9, k.u));
   return col;
 }
 
-// ---------- the direction of the fibres in the white matter: a smooth blend of the tangents of the three sheets ----------
+// ---------- the direction of the fibres in the white matter: a smooth blend of the tangents of the two sheets ----------
 function grainDir(x, y) {
-  const [nca, , nph] = nearests();
+  const [nca, , nsh] = nearests();
   let c = 0, s = 0;
-  for (const n of [nca.at(x, y), nph.at(x, y)]) {
+  for (const n of [nca.at(x, y), nsh.at(x, y)]) {
     const a = 2 * Math.atan2(n.c.ty[n.i], n.c.tx[n.i]), w = 1 / (n.r * n.r + 0.12);
     c += w * Math.cos(a); s += w * Math.sin(a);
   }
@@ -588,7 +716,9 @@ export function paintSection(looks = 'nissl', w = 1280, seed = 'hippo-paint') {
 // interneurons, cortical neurons), 'glia' (small dark dots). Sizes are cell diameters in units (1 unit = 1.2 mm).
 const D_PYR = 0.0158, D_GRAN = 0.0115, D_CORT = 0.017, D_BIG = 0.021, D_GLIA = 0.0085;
 // pyramidal cell bodies per field (a sample of the real count, as a section of a few tens of micrometres would show)
-export const PYR_COUNT = { sub: 1600, ca1: 5400, ca2: 750, ca3: 2600 };
+export const PYR_COUNT = { sub: 2300, ca1: 5400, ca2: 750, ca3: 2600 };
+// the cortex cells: presubiculum, parasubiculum and the entorhinal cortex
+export const CORTEX_COUNT = { pre: 520, para: 290, ento: 2790 };
 
 // dart throwing with a grid so cells do not overlap: returns accepted points
 class Darts {
@@ -604,14 +734,8 @@ class Darts {
   }
 }
 
-// where a cell goes that sits at offset d across the sheet, at arc length s from the junction of cortex and subiculum
-const sheetAt = (s, d) => {
-  let i = 1; while (i < SHEET.n - 1 && SHEET_S[i] - S0 < s) i++;
-  const t = (s - (SHEET_S[i - 1] - S0)) / (SHEET_S[i] - SHEET_S[i - 1] || 1);
-  return at(SHEET, (i - 1 + clamp(t, 0, 1)) / (SHEET.n - 1), d);
-};
-// how much of CA (rather than cortex) there is at arc length s from the junction
-const caShare = s => sm(-1.2, 1.2, s);
+// the rotation of a cell picture whose apex points along the sheet's normal (to the pia) at arc length s
+const shRot = s => { const i = Math.round(shFraction(s) * (SH.n - 1)); return Math.atan2(SH.ny[i], SH.nx[i]) - Math.PI / 2; };
 const rotOf = (c, u) => { const i = Math.round(clamp(u, 0, 1) * (c.n - 1)); return Math.atan2(c.ny[i], c.nx[i]) - Math.PI / 2; };
 
 // returns { pyr, gran, big, glia, cort }: arrays of { x, y, rot, s, shade, u }
@@ -620,13 +744,14 @@ export function makeCells(seed = 'hippo-cells') {
   const out = { pyr: [], gran: [], big: [], glia: [] };
   const darts = new Darts(0.0135), e = [0, 0, 0, 0, 0, 0];
   const clump = makeNoise3(91);
-  // --- pyramidal cells: subiculum and CA1 broad and loosely, unevenly filled; CA2 dense and narrow; CA3 a little looser
-  // (the subiculum's reach back past its start into the parahippocampal cortex, thinning there, so no band of cells stops)
-  const ranges = { sub: [-1.2 / CA_LEN, FIELDS.sub[1]], ca1: FIELDS.ca1, ca2: FIELDS.ca2, ca3: [FIELDS.ca3[0], 0.93] };
+  // --- pyramidal cells: CA1 broad and loosely, unevenly filled; CA2 dense and narrow; CA3 a little looser
+  // (CA1's thin out over its border with the subiculum, where the subiculum's take over)
+  const ranges = { ca1: [J_U - 0.03, FIELDS.ca1[1]], ca2: FIELDS.ca2, ca3: [FIELDS.ca3[0], 0.93] };
   for (const [field, [ua, ub]] of Object.entries(ranges)) {
     for (let n = 0, tries = 0; n < PYR_COUNT[field] && tries < PYR_COUNT[field] * 14; tries++) {
       const u = ua + rng.next() * (ub - ua);
       if (field === 'ca3' && rng.next() < sm(0.82, 0.93, u)) continue;
+      if (field === 'ca1' && u < J_U + 0.04 && rng.next() > sm(J_U - 0.03, J_U + 0.04, u)) continue;
       edgesAt(u, e);
       const narrow = sm(0.43, 0.53, u), wide = e[3] - e[2];
       let x, y, d, rot = rotOf(CA, u), gap;
@@ -645,17 +770,27 @@ export function makeCells(seed = 'hippo-cells') {
         d = (e[2] + e[3]) / 2 + clamp(rng.gaussian(0, hw * 0.55), -hw * 1.1, hw * 1.1);
         gap = D_PYR * (u < FIELDS.ca2[1] ? 0.8 : 0.9);
       }
-      const s = u * CA_LEN, share = caShare(s);
-      if (s < 1.6) {
-        if (rng.next() > share) continue;
-        // the shared sheet's own line runs a little differently from CA's: pass from one to the other, or a seam shows
-        const [sx, sy] = sheetAt(s, d), [cx, cy] = at(CA, u, d), t = sm(0.3, 1.6, s);
-        x = lerp(sx, cx, t); y = lerp(sy, cy, t);
-      } else [x, y] = at(CA, u, d);
+      [x, y] = at(CA, u, d);
       if (!darts.tryAdd(x, y, gap)) continue;
       const size = D_PYR * (u < FIELDS.ca2[1] ? 1 : 1.12) * rng.range(0.78, 1.22);
-      out.pyr.push({ x, y, rot: rot + rng.gaussian(0, narrow > 0.5 ? 0.2 : 0.38), s: size, shade: rng.range(0.78, 1.1), u: Math.max(0, u) }); n++;
+      out.pyr.push({ x, y, rot: rot + rng.gaussian(0, narrow > 0.5 ? 0.2 : 0.38), s: size, shade: rng.range(0.78, 1.1), u }); n++;
     }
+  }
+  // --- the subiculum's pyramidal cells: larger, looser and more unevenly spread than CA1's, thinning into CA1 at one end and into
+  // the presubiculum at the other
+  for (let n = 0, tries = 0; n < PYR_COUNT.sub && tries < PYR_COUNT.sub * 16; tries++) {
+    const s = rng.range(-0.7, SH_FIELDS.pre[0] + 0.5);
+    const t = rng.next() < 0.015 ? rng.pick([rng.range(-0.3, -0.05), rng.range(1.02, 1.25)]) : rng.range(-0.1, 1.1);
+    const stray = t < -0.1 || t > 1.1;
+    if (!stray) {
+      const weight = sm(-0.1, 0.18, t) * (1 - sm(0.82, 1.1, t)) * sm(-0.7, 0.7, s) * (1 - sm(SH_FIELDS.pre[0] - 0.8, SH_FIELDS.pre[0] + 0.5, s));
+      const patch = clamp(0.8 + 1.4 * clump.fbm(s * 2.6, t * 3.0, 9.7, 3), 0.25, 1.3);
+      if (rng.next() * 1.2 > weight * patch) continue;
+    }
+    const E = subEdges(s), d = E.c0 + (E.c1 - E.c0) * t;
+    const [x, y] = shAt(s, d);
+    if (!insideOutline(x, y) || !darts.tryAdd(x, y, 0.019 + 0.005 * rng.next())) continue;
+    out.pyr.push({ x, y, rot: shRot(s) + rng.gaussian(0, 0.45), s: D_PYR * rng.range(0.82, 1.35), shade: rng.range(0.75, 1.05), u: -1 }); n++;   // u -1: not on CA
   }
   // scattered large cells in the hook (CA4)
   for (let k = 0, tries = 0; k < 90 && tries < 5000; tries++) {
@@ -693,28 +828,37 @@ export function makeCells(seed = 'hippo-cells') {
   }
   // --- interneurons in the strata (sparse), and the rows of small glial nuclei in the white matter
   for (let k = 0, tries = 0; k < 230 && tries < 9000; tries++) {
-    const u = 0.1 + rng.next() * 0.7;
-    edgesAt(u, e);
-    const d = rng.pick([rng.range(e[0] + 0.06, e[2]), rng.range(e[3], e[5] - 0.05), rng.range(e[3], e[5] - 0.05), rng.range(e[2], e[3])]);
-    const [x, y] = at(CA, u, d);
-    if (!darts.tryAdd(x, y, D_BIG * 1.4)) continue;
+    let x, y, u = 0;
+    if (k < 170) {
+      u = J_U + rng.next() * (0.8 - J_U);
+      edgesAt(u, e);
+      const d = rng.pick([rng.range(e[0] + 0.06, e[2]), rng.range(e[3], e[5] - 0.05), rng.range(e[3], e[5] - 0.05), rng.range(e[2], e[3])]);
+      [x, y] = at(CA, u, d);
+    } else {
+      const s = rng.range(0, SH_FIELDS.pre[0]), E = subEdges(s);
+      [x, y] = shAt(s, rng.next() < 0.6 ? rng.range(E.c1, E.top - 0.08) : rng.range(E.c0 - 0.2, E.c0 + 0.2));
+    }
+    if (!insideOutline(x, y) || !darts.tryAdd(x, y, D_BIG * 1.4)) continue;
     out.big.push({ x, y, rot: rng.range(0, 6.28), s: D_BIG * rng.range(0.7, 1), shade: rng.range(0.8, 1), u }); k++;
   }
-  for (let k = 0; k < 520; k++) {
-    const u = 0.02 + rng.next() * 0.78;
-    edgesAt(u, e);
-    const [x, y] = at(CA, u, rng.range(e[0] + 0.02, e[1]));
-    out.glia.push({ x, y, rot: rng.range(0, 6.28), s: D_GLIA * rng.range(0.8, 1.2), shade: 1, u });
+  // glia in the alveus, and scattered through the grey matter
+  const inAlveus = (lo, hi) => rng.range(lo, hi);
+  for (let k = 0; k < 420; k++) {
+    let x, y;
+    if (k < 300) { const u = J_U + rng.next() * (0.8 - J_U); edgesAt(u, e); [x, y] = at(CA, u, inAlveus(e[0] + 0.02, e[1])); }
+    else { const s = rng.range(0, SH_FIELDS.pre[0]); [x, y] = shAt(s, inAlveus(AL0 + 0.02, subEdges(s).c0)); }
+    out.glia.push({ x, y, rot: rng.range(0, 6.28), s: D_GLIA * rng.range(0.8, 1.2), shade: 1, u: 0 });
   }
-  for (let k = 0; k < 700; k++) {   // glia scattered through the grey matter
-    const u = rng.range(0.02, 0.8);
-    edgesAt(u, e);
-    const [x, y] = at(CA, u, rng.range(e[1], e[5]));
+  for (let k = 0; k < 700; k++) {
+    let x, y, u = 0;
+    if (k < 430) { u = rng.range(J_U, 0.8); edgesAt(u, e); [x, y] = at(CA, u, rng.range(e[1], e[5])); }
+    else { const s = rng.range(0, SH_FIELDS.ento[0]); [x, y] = shAt(s, rng.range(AL0 + 0.3, shTop(s) - 0.05)); }
+    if (!insideOutline(x, y)) continue;
     out.glia.push({ x, y, rot: rng.range(0, 6.28), s: D_GLIA * rng.range(0.8, 1.2), shade: 1, u });
   }
   // rows of glial nuclei along the fibres in the white matter
   const kk = {};
-  for (let rows = 0, tries = 0; rows < 300 && tries < 30000; tries++) {
+  for (let rows = 0, tries = 0; rows < 220 && tries < 30000; tries++) {
     let x = rng.range(BOX.x0, BOX.x1), y = rng.range(BOX.y0, BOX.y1);
     if (!insideOutline(x, y)) continue;
     classify(x, y, kk);
@@ -729,49 +873,56 @@ export function makeCells(seed = 'hippo-cells') {
     }
     rows++;
   }
-  // --- the cortex of the parahippocampal gyrus (entorhinal): layer II in islands, III, V, VI; I and IV nearly empty
+  // --- the cortex beyond the subiculum: the presubiculum's and parasubiculum's small cells crowded in layer II (islands), with few
+  // deeper down, and the entorhinal cortex with layer II in islands, III, V and VI; layers I and IV nearly empty
   const ph = new Darts(0.0145);
-  const noise = makeNoise3(77), cortex = [];
-  const layers = [['II', PH_LAYERS.II], ['III', PH_LAYERS.III], ['V', PH_LAYERS.V], ['VI', PH_LAYERS.VI]];
-  for (let tries = 0; tries < 60000 && cortex.length < 4200; tries++) {
-    const u = rng.range(-0.16, 1), [name, [a, b]] = rng.pick(layers), p = rng.range(a - 0.04, b + 0.04);
-    const s = -(1 - u) * PH_LEN, near = s > -1.2;
-    if (near && rng.next() < caShare(s)) continue;            // the subiculum's cells take over towards the junction
-    let [x, y] = near ? sheetAt(s, p - PH_DEPTH0) : at(PH, u, p - PH_DEPTH0);
-    if (u < 0) {   // past the start of the line the gyrus runs straight on, as far as the outline
-      const [tx, ty] = tangent(PH, 0);
-      x += tx * u * PH_LEN; y += ty * u * PH_LEN;
+  const noise = makeNoise3(77), cortex = [], edges = [];
+  const zones = { pre: [SH_FIELDS.pre[0] - 0.4, SH_FIELDS.pre[1]], para: SH_FIELDS.para, ento: SH_FIELDS.ento };
+  for (const [zone, [s0, s1]] of Object.entries(zones)) {
+    for (let n = 0, tries = 0; n < CORTEX_COUNT[zone] && tries < CORTEX_COUNT[zone] * 20; tries++) {
+      const s = rng.range(s0, s1), small = zone !== 'ento';
+      const [name, i] = rng.pick([['II', 1], ['II', 1], ['III', 2], ['V', 4], ['VI', 5]]);
+      const b = cortexEdges(s, edges), a = b[i - 1], z = b[i], p = rng.range(a - 0.04, z + 0.04);
+      const [x, y] = shAt(s, shTop(s) - p);
+      if (s < SH_FIELDS.pre[0] + 0.3 && rng.next() > sm(SH_FIELDS.pre[0] - 0.4, SH_FIELDS.pre[0] + 0.3, s)) continue;
       if (!insideOutline(x, y)) continue;
+      const isl = noise.fbm(x * 5.5, y * 5.5, 2.2, 2);
+      if (name === 'II' && isl < (small ? -0.12 : 0.02)) continue;                  // islands
+      if (name === 'III' && rng.next() > (zone === 'pre' ? 0.1 : 0.55)) continue;   // the presubiculum's pale gap
+      if (name === 'VI' && rng.next() > 0.45) continue;
+      if (small && name !== 'II' && rng.next() > 0.5) continue;
+      const size = D_CORT * (name === 'II' ? (small ? 0.66 : 0.95) : name === 'V' ? 1.2 : 1) * rng.range(0.85, 1.15);
+      if (!ph.tryAdd(x, y, D_CORT * (name === 'II' ? (small ? 0.62 : 0.82) : 1.0))) continue;
+      // (the cortex cells' picture is drawn upside down, so its turn is the other way round from the pyramidal cells')
+      cortex.push({ x, y, rot: shRot(s) + Math.PI + rng.gaussian(0, 0.3), s: size, shade: rng.range(0.8, 1.05), u: s }); n++;
     }
-    const isl = noise.fbm(x * 5.5, y * 5.5, 2.2, 2);
-    if (name === 'II' && isl < 0.02) continue;                  // islands
-    if (name === 'III' && rng.next() > 0.55) continue;
-    if (name === 'VI' && rng.next() > 0.45) continue;
-    if (!ph.tryAdd(x, y, D_CORT * (name === 'II' ? 0.82 : 1.0))) continue;
-    cortex.push({ x, y, rot: rotOf(PH, u) + rng.gaussian(0, 0.3), s: D_CORT * (name === 'II' ? 0.95 : name === 'V' ? 1.2 : 1) * rng.range(0.85, 1.15), shade: rng.range(0.8, 1.05), u });
   }
   out.cort = cortex;
   return out;
 }
 
 // ---------- the nerve pathways, in section coordinates ----------
-// Control points follow the real routes: perforant path (entorhinal cortex -> fissure -> dentate molecular layer, and -> CA1
-// stratum lacunosum-moleculare), mossy fibres (granule cells -> hilus -> CA3 stratum lucidum), Schaffer collaterals (CA3 -> CA1
-// stratum radiatum), CA1 -> subiculum -> entorhinal cortex. Each is a list of fibre routes (a bundle).
+// Control points follow the real routes: perforant path (entorhinal cortex -> white matter of the gyrus -> through the subiculum and
+// across the closed hippocampal sulcus -> dentate molecular layer, and -> CA1 stratum lacunosum-moleculare), mossy fibres (granule cells
+// -> hilus -> CA3 stratum lucidum), Schaffer collaterals (CA3 -> CA1 stratum radiatum), CA1 -> subiculum -> entorhinal cortex. Each is a
+// list of fibre routes (a bundle).
 export function pathways() {
   const P = {};
-  const ecA = at(PH, 0.22, -0.5 + 0.0), ecB = at(PH, 0.5, -0.35);
+  // a point of the sheet at arc length s from CA1, at a depth below the pia or at an offset d
+  const deep = (s, p) => shAt(s, shTop(s) - p), ofs = (s, d) => shAt(s, d);
+  const ecA = deep(13.4, 0.36), ecB = deep(14.9, 0.34);
   // a point in the middle of a CA layer (layer borders move along the path)
   const mid = (u, layer, t = 0.5) => { const [a, b] = caEdges(u)[layer]; return at(CA, u, a + (b - a) * t); };
-  // perforant path to the dentate molecular layer (top arm, reached through the fissure; and the bottom arm from below)
+  // perforant path to the dentate molecular layer: from layer II of the entorhinal cortex into the white matter of the gyrus, up through
+  // the subiculum and across the closed sulcus (the top blade is reached round the end of the dentate gyrus, the bottom blade straight on)
   P.perforant = {
     id: 'perforant', color: 0x4f78c0, fibres: 14, spread: 0.07,
     routes: [
-      [ecA, at(PH, 0.55, 0.0), at(PH, 0.95, 0.3), at(CA, 0.03, -0.05), at(CA, 0.06, 0.75), [-3.15, -0.6], [-2.75, 0.2], [-2.55, 0.95], at(DG, 0.5, 0.36), at(DG, 0.3, 0.36), at(DG, 0.14, 0.3)],
-      [ecB, at(PH, 0.35, 0.55), [-0.9, -3.0], [-0.55, -2.5], at(DG, 0.86, 0.3), at(DG, 0.92, 0.26), at(DG, 0.98, 0.17)],
+      [ecA, deep(13.0, 1.4), ofs(10.5, -1.15), ofs(8.0, -1.0), ofs(6.0, -0.4), ofs(5.0, 0.55), ofs(4.7, shTop(4.7) - 0.1), at(DG, 0.64, 0.36), at(DG, 0.55, 0.36), at(DG, 0.4, 0.34), at(DG, 0.26, 0.34), at(DG, 0.14, 0.3)],
+      [ecB, deep(14.4, 1.4), ofs(10.8, -1.1), ofs(8.6, -0.6), ofs(7.6, 0.4), ofs(7.1, shTop(7.1) - 0.15), at(DG, 0.82, 0.4), at(DG, 0.88, 0.34), at(DG, 0.93, 0.27), at(DG, 0.98, 0.17)],
     ],
-    // the temporoammonic part: along CA1 stratum lacunosum-moleculare
-    extra: [[at(CA, 0.03, -0.05), mid(0.1, 'slm'), mid(0.2, 'slm'), mid(0.3, 'slm'), mid(0.4, 'slm')]],
+    // the temporoammonic part: into CA1 stratum lacunosum-moleculare and along it
+    extra: [[ofs(5.4, -1.05), ofs(3.0, -0.4), ofs(1.6, 0.55), mid(0.13, 'slm'), mid(0.2, 'slm'), mid(0.3, 'slm'), mid(0.4, 'slm')]],
   };
   // mossy fibres: from the granule cells of both blades, through the hilus, along CA3 (stratum lucidum, just beyond its cells)
   P.mossy = {
@@ -786,10 +937,10 @@ export function pathways() {
     id: 'schaffer', color: 0xd48a2a, fibres: 16, spread: 0.1,
     routes: [[at(CA, 0.66, 0.02), mid(0.64, 'sr', 0.3), mid(0.58, 'sr'), mid(0.52, 'sr'), mid(0.46, 'sr'), mid(0.4, 'sr'), mid(0.33, 'sr'), mid(0.26, 'sr'), mid(0.19, 'sr', 0.4)]],
   };
-  // CA1 -> subiculum (along stratum oriens), then subiculum -> entorhinal cortex
+  // CA1 -> subiculum (along stratum oriens), then subiculum -> entorhinal cortex (through the white matter of the gyrus)
   P.ca1sub = {
     id: 'ca1sub', color: 0xb1509a, fibres: 10, spread: 0.03,
-    routes: [[mid(0.3, 'sp', 0.45), mid(0.28, 'so'), mid(0.2, 'so'), mid(0.12, 'so'), at(CA, 0.05, -0.3), at(PH, 0.96, -0.15), at(PH, 0.85, -0.3), at(PH, 0.7, -0.4)]],
+    routes: [[mid(0.3, 'sp', 0.45), mid(0.28, 'so'), mid(0.2, 'so'), mid(0.13, 'so'), ofs(1.0, -0.4), ofs(2.4, -0.2), ofs(4.0, -0.3), ofs(6.0, -0.72), ofs(8.5, -1.1), ofs(10.8, -1.1), deep(12.6, 1.42), deep(13.2, 1.1)]],
   };
   return P;
 }
