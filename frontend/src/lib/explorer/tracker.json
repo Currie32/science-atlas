@@ -60,53 +60,7 @@
       "explain": "Deployed to the site and verified there."
     }
   ],
-  "now": [
-    {
-      "id": "mv-2",
-      "title": "The opened heart round the mitral valve (mv-2)",
-      "plan": "plans/heart/mv-2-opened-heart.md",
-      "summary": "The left ventricle's wall with its meshwork, the muscles' feet, the atrium's floor and the curtain to the aortic valve.",
-      "step": "merged",
-      "activity": "Merged on the integration branch; waits for the run's full check.",
-      "updated": "31 Dec 2026"
-    },
-    {
-      "id": "hr-3",
-      "title": "The hippocampus joins its neighbouring gyrus (hr-3)",
-      "plan": "plans/hippocampus/hr-3-outline.md",
-      "summary": "The cortex keeps one side to the brain's surface all the way from the gyrus through a broad subiculum.",
-      "step": "merged",
-      "activity": "Merged on the integration branch; waits for the run's full check.",
-      "updated": "30 Dec 2026"
-    },
-    {
-      "id": "6s57",
-      "title": "The shoulder's top and the arm's outline (6s57)",
-      "summary": "From the front the shoulder is a flat shelf with a corner and the arm's edge is straight pieces. A sloping, rounded shoulder and a smooth outline.",
-      "plan": "plans/whole-body/6s57-shoulder-outline.md",
-      "step": "merged",
-      "activity": "Merged on the integration branch; waits for the run's full check.",
-      "updated": "30 Dec 2026"
-    },
-    {
-      "id": "6s58",
-      "title": "The spinal cord's own smooth line (6s58)",
-      "plan": "plans/whole-body/6s58-cord-line.md",
-      "summary": "Seen from the side the cord has a kink in the neck, because it copies the skin of the nape. It gets one smooth line of its own.",
-      "step": "merged",
-      "activity": "Merged on the integration branch; waits for the run's full check.",
-      "updated": "31 Dec 2026"
-    },
-    {
-      "id": "hr-4",
-      "title": "The solid hippocampus, not plastic (hr-4)",
-      "plan": "plans/hippocampus/hr-3-outline.md",
-      "summary": "Uneven swellings on the head, a thin fibrous white sheet with the grey showing through, fine vessels and a broken moist sheen.",
-      "step": "merged",
-      "activity": "Merged on the integration branch; waits for the run's full check.",
-      "updated": "31 Dec 2026"
-    }
-  ],
+  "now": [],
   "queue": [
     {
       "id": "mitral-valve",
@@ -119,7 +73,7 @@
       "id": "hippo-real",
       "area": "realism",
       "title": "A more realistic hippocampus",
-      "summary": "Owner 28 Dec: priority 2, after the mitral valve. Done: the slice with human layers (hr-1) and close up (hr-2). Next: the join with the neighbouring gyrus as in the brain (hr-3), then the solid organ, which still looks like plastic (hr-4).",
+      "summary": "Owner 28 Dec: priority 2, after the mitral valve. Done: the slice with human layers (hr-1), close up (hr-2), its join with the neighbouring gyrus (hr-3) and the solid organ as tissue (hr-4). Left: vessels that branch as trees instead of loose pieces, and a first view that shows the beaded margin.",
       "plan": "plans/hippocampus/hr-3-outline.md"
     },
     {
