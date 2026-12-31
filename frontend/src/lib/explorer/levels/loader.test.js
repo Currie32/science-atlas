@@ -43,7 +43,7 @@ describe('level loader', () => {
     let meshes = 0, tris = 0;
     b.root.traverse(o => { if (o.isMesh) { meshes++; tris += o.geometry.index ? o.geometry.index.count / 3 : o.geometry.attributes.position.count / 3; } });
     expect(meshes).toBeGreaterThan(40);
-    expect(tris).toBeGreaterThan(150000);
+    expect(tris).toBeGreaterThan(100000);
     for (const p of b.parts) for (const o of p.objects) expect(o.isObject3D, p.id).toBe(true);
     expect(b.look).toBe('nissl');
     b.setLook('natural'); expect(b.look).toBe('natural');

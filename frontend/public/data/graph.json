@@ -1721,6 +1721,23 @@
    "verified": "2026-11-29"
   },
   {
+   "id": "source:haladaj-2019",
+   "kind": "source",
+   "label": "Haładaj R (2019) Anatomical variations of the dentate gyrus in normal adult brain",
+   "type": "article",
+   "authors": [
+    "Haładaj R"
+   ],
+   "title": "Anatomical variations of the dentate gyrus in normal adult brain",
+   "container": "Surgical and Radiologic Anatomy",
+   "year": 2019,
+   "volume": "42",
+   "pages": "193-199",
+   "doi": "10.1007/s00276-019-02298-5",
+   "url": "https://doi.org/10.1007/s00276-019-02298-5",
+   "verified": "2026-12-31"
+  },
+  {
    "id": "source:hanus-2008",
    "kind": "source",
    "label": "Hanus C et al. (2008) Secretory Outposts for the Local Processing of Membrane Cargo in Neuronal Dendrites",
@@ -1984,6 +2001,26 @@
    "doi": "10.1038/nature03001",
    "url": "https://doi.org/10.1038/nature03001",
    "verified": "2026-11-29"
+  },
+  {
+   "id": "source:insausti-2017",
+   "kind": "source",
+   "label": "Insausti R et al. (2017) The Human Periallocortex: Layer Pattern in Presubiculum, Parasubiculum and Entorhinal Cortex. A Review",
+   "type": "article",
+   "authors": [
+    "Insausti R",
+    "Muñoz-López M",
+    "Insausti AM",
+    "Artacho-Pérula E"
+   ],
+   "title": "The Human Periallocortex: Layer Pattern in Presubiculum, Parasubiculum and Entorhinal Cortex. A Review",
+   "container": "Frontiers in Neuroanatomy",
+   "year": 2017,
+   "volume": "11",
+   "pages": "84",
+   "doi": "10.3389/fnana.2017.00084",
+   "url": "https://doi.org/10.3389/fnana.2017.00084",
+   "verified": "2026-12-31"
   },
   {
    "id": "source:ishizuka-1990",
@@ -2951,6 +2988,26 @@
    "verified": "2026-11-12"
   },
   {
+   "id": "source:patra-2018",
+   "kind": "source",
+   "label": "Patra D et al. (2018) Microsurgical anatomy of medial temporal lobe in North-West Indian population: Cadaveric brain dissection",
+   "type": "article",
+   "authors": [
+    "Patra D",
+    "Tewari M",
+    "Sahni D",
+    "Mathuriya S"
+   ],
+   "title": "Microsurgical anatomy of medial temporal lobe in North-West Indian population: Cadaveric brain dissection",
+   "container": "Asian Journal of Neurosurgery",
+   "year": 2018,
+   "volume": "13",
+   "pages": "674-680",
+   "doi": "10.4103/1793-5482.238077",
+   "url": "https://doi.org/10.4103/1793-5482.238077",
+   "verified": "2026-12-31"
+  },
+  {
    "id": "source:perkins-1997",
    "kind": "source",
    "label": "Perkins G et al. (1997) Electron Tomography of Neuronal Mitochondria: Three-Dimensional Structure and Organization of Cristae and Membrane Contacts",
@@ -3015,6 +3072,30 @@
    "doi": "10.1083/jcb.201401006",
    "url": "https://doi.org/10.1083/jcb.201401006",
    "verified": "2026-11-28"
+  },
+  {
+   "id": "source:piccirilli-2026",
+   "kind": "source",
+   "label": "Piccirilli E et al. (2026) Growing Folds: Fetal MR Imaging Anatomy of the Hippocampal Head Digitations",
+   "type": "article",
+   "authors": [
+    "Piccirilli E",
+    "Troia SG",
+    "Fontanella S",
+    "Tricarico F",
+    "Celentano C",
+    "D’Antonio F",
+    "Ippoliti L",
+    "Caulo M"
+   ],
+   "title": "Growing Folds: Fetal MR Imaging Anatomy of the Hippocampal Head Digitations",
+   "container": "American Journal of Neuroradiology",
+   "year": 2026,
+   "volume": "47",
+   "pages": "2416-2423",
+   "doi": "10.3174/ajnr.A9259",
+   "url": "https://doi.org/10.3174/ajnr.A9259",
+   "verified": "2026-12-31"
   },
   {
    "id": "source:piovesan-2019",
@@ -12682,6 +12763,26 @@
   {
    "source": "step:hippocampus/where",
    "target": "source:ding-van-hoesen-2015",
+   "kind": "cites"
+  },
+  {
+   "source": "step:hippocampus/where",
+   "target": "source:patra-2018",
+   "kind": "cites"
+  },
+  {
+   "source": "step:hippocampus/where",
+   "target": "source:haladaj-2019",
+   "kind": "cites"
+  },
+  {
+   "source": "step:hippocampus/where",
+   "target": "source:insausti-2017",
+   "kind": "cites"
+  },
+  {
+   "source": "step:hippocampus/where",
+   "target": "source:piccirilli-2026",
    "kind": "cites"
   },
   {

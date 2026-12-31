@@ -2164,10 +2164,10 @@
    }
   },
   "hippocampus": {
-   "dir": "hippocampus.4ba09cf398",
-   "hash": "4ba09cf398",
+   "dir": "hippocampus.63dbed1c0f",
+   "hash": "63dbed1c0f",
    "bytes": {
-    "manifest": 50789,
+    "manifest": 51576,
     "data": 851701
    },
    "place": {
@@ -2345,7 +2345,11 @@
        "sourceIds": [
         "amaral-witter-1989",
         "duvernoy-2005",
-        "ding-van-hoesen-2015"
+        "ding-van-hoesen-2015",
+        "patra-2018",
+        "haladaj-2019",
+        "insausti-2017",
+        "piccirilli-2026"
        ],
        "sources": [
         {
@@ -2362,6 +2366,26 @@
          "id": "ding-van-hoesen-2015",
          "cite": "Ding & Van Hoesen 2015",
          "note": "Organization and detailed parcellation of human hippocampal head and body regions based on a combined analysis of cyto- and chemoarchitecture"
+        },
+        {
+         "id": "patra-2018",
+         "cite": "Patra et al. 2018",
+         "note": "Microsurgical anatomy of medial temporal lobe in North-West Indian population: Cadaveric brain dissection"
+        },
+        {
+         "id": "haladaj-2019",
+         "cite": "Haładaj 2019",
+         "note": "Anatomical variations of the dentate gyrus in normal adult brain"
+        },
+        {
+         "id": "insausti-2017",
+         "cite": "Insausti et al. 2017",
+         "note": "The Human Periallocortex: Layer Pattern in Presubiculum, Parasubiculum and Entorhinal Cortex. A Review"
+        },
+        {
+         "id": "piccirilli-2026",
+         "cite": "Piccirilli et al. 2026",
+         "note": "Growing Folds: Fetal MR Imaging Anatomy of the Hippocampal Head Digitations"
         }
        ]
       },
