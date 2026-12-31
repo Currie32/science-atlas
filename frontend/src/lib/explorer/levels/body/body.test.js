@@ -13,7 +13,7 @@ import { bodyFrame, bodySd, headFrame, brainAnchor, coveringAt, BRAIN_UNITS, FIG
 import { eyeGeometry, openingSd, EYE_COLOURS } from '../../kit/eye.js';
 import { brainGeometry, temporalAlphas, HEMI_CM_PER_UNIT, C0, baseRadiusOf, insideSmooth, CORTEX_COLOUR, CEREBELLUM_COLOUR, BRAINSTEM_COLOUR, GROOVE_COLOUR } from '../../kit/brain.js';
 import { VIEWS } from '../../places/layout.js';
-import { CORD_LENGTH } from './anchor.js';
+import { CORD_LENGTH, backX } from './anchor.js';
 import { stemEnd } from './bake.js';
 import { SKIN, CORD_COLOUR, GLOBE_HIDDEN } from './runtime.js';
 import PARTS from '../../../../knowledge/parts/body.json';
@@ -244,6 +244,44 @@ describe('Body: the spinal cord', () => {
     for (let u = 0.2; u < 0.8; u += 0.1) { expect(at(u)).toBeGreaterThan(7); expect(at(u)).toBeLessThan(14); }   // about 1 cm
     // behind the middle of the cord there is skin within 6 cm (the cord lies close to the back): the distance from the middle of the cord to the skin straight back
     for (let i = 0; i < n; i += 10) { const c = ring(i); let x = c[0]; while (bodySd(x, c[1], 0, frame) < 0) x += 0.05; expect(x - c[0], 'ring ' + i).toBeLessThan(7); expect(x - c[0], 'ring ' + i).toBeGreaterThan(2.5); }
+  });
+  // 6s58: the cord's own smooth line. Its direction in the side view, in degrees from straight down (positive: going back).
+  const degrees = (a, b) => Math.atan2(b[0] - a[0], a[1] - b[1]) * 180 / Math.PI;
+  const centres = Array.from({ length: n }, (_, i) => ring(i));
+  // the direction in which the brainstem ends: the middle of its front and back walls, at its end and about 0.4 cm above it
+  function stemDirection() {
+    const Q = brainGeometry({ detail: 'low' }).brainstem.position, rows = new Map();
+    for (let i = 0; i < Q.length; i += 3) { const y = Math.round(Q[i + 1] * 1000) / 1000; if (!rows.has(y)) rows.set(y, []); rows.get(y).push(Q[i]); }
+    const ys = [...rows.keys()].sort((a, b) => a - b), lo = ys[0], hi = ys.find(y => y >= lo + 0.3);
+    const at = y => { const xs = rows.get(y); return [AT[0] + (Math.min(...xs) + Math.max(...xs)) / 2 * HEMI_CM_PER_UNIT, AT[1] + y * HEMI_CM_PER_UNIT]; };
+    return { from: at(hi), to: at(lo) };
+  }
+  it('turns no more than 6 degrees a centimetre anywhere along its line, the join with the brainstem included (6s58)', () => {
+    const stem = stemDirection(), line = [stem.from, ...centres];   // the stem's last piece, then the cord (its top stands for the stem's end)
+    let worst = 0, at = 0;
+    for (let i = 1; i < line.length - 1; i++) {
+      const [a, b, c] = [line[i - 1], line[i], line[i + 1]];
+      const between = (Math.hypot(b[0] - a[0], b[1] - a[1]) + Math.hypot(c[0] - b[0], c[1] - b[1])) / 2;
+      const turn = Math.abs(degrees(b, c) - degrees(i === 1 ? stem.from : a, i === 1 ? stem.to : b)) / between;
+      if (turn > worst) { worst = turn; at = b[1]; }
+    }
+    console.log(`cord: largest turn ${worst.toFixed(1)} degrees per cm at y ${at.toFixed(1)}; brainstem ends ${degrees(stem.from, stem.to).toFixed(1)} degrees back, the cord starts ${degrees(centres[0], centres[1]).toFixed(1)}`);
+    expect(worst).toBeLessThanOrEqual(6);
+    expect(Math.abs(degrees(centres[0], centres[1]) - degrees(stem.from, stem.to))).toBeLessThan(2);   // no step where it leaves the brainstem
+  });
+  it('bows gently forward in the neck and back in the chest, and runs forward again to the tip (6s58)', () => {
+    const near = y => { let i = 0; while (i < n - 2 && centres[i + 1][1] > y) i++; return degrees(centres[i], centres[i + 1]); };
+    expect(near(147)).toBeGreaterThan(near(157) + 6);   // the neck: turning back going down, so the line's front bulges forward
+    expect(near(147)).toBeGreaterThan(near(135) + 4); expect(near(135)).toBeGreaterThan(near(122) + 8);   // the chest: turning forward all the way
+    expect(near(122)).toBeLessThan(-4);
+    expect(Math.abs(tip[1] - 118.7)).toBeLessThan(0.5);   // the tip stays where it was
+  });
+  it('lies 2.5 to 6 cm from the skin of the back all the way (6s58: the nearest point of the back\'s outline on the midline)', () => {
+    const back = []; for (let y = 110; y <= 168; y += 0.1) back.push([backX(frame, y), y]);
+    let lo = 1e9, hi = 0;
+    for (const c of centres) { let d = 1e9; for (const [x, y] of back) d = Math.min(d, Math.hypot(x - c[0], y - c[1])); lo = Math.min(lo, d); hi = Math.max(hi, d); }
+    console.log(`cord: ${lo.toFixed(2)} to ${hi.toFixed(2)} cm from the skin of the back`);
+    expect(lo).toBeGreaterThan(2.5); expect(hi).toBeLessThan(6);
   });
   it('is opaque and creamy white; the triangles face outward', () => {
     expect(cord.material.opacity).toBe(1); expect(new THREE.Color(CORD_COLOUR).getHex()).toBe(CORD_COLOUR);
