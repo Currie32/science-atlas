@@ -28,7 +28,7 @@ Only what is wrong now. Causes, old numbers and the full 24 Dec list are in [rea
 
 - **Shoulders from behind** (after 6s53): the back fold of the armpit reads as a smooth widening, not a roll of its own, with little groove between it and the blade's muscles; a small dark dimple at the top of the gap between arm and trunk (`backclose`, `axilla`); faint flat shading patches on the upper back.
 - **Back from the side:** a straight board, no hollow in the loin (lumbar arrow 1.5 cm, men 4.1 to 4.3), the buttock a small low bump (`side`, `flank`, `refSide`).
-- **Spinal cord:** a kink of 31 degrees at y 155 and a small S at y 146 (`profile`, `face3q`); a step where it leaves the brainstem.
+- **Spinal cord** (after 6s58): a step in width where it leaves the brainstem (`profile`, `face3q`).
 - **Buttocks** (after 6s54): the fold is one smooth even arc, darker and simpler than a real one (`crotchupb`, `backlow`); a soft upright highlight on the outer side near z 11 (`buttockclose`, solid); a faint line across the outer thigh at y 80; sacral triangle flat.
 - **Knees** (after 6s55): the kneecap is faint from the front, no soft teardrop of the vastus medialis above its inner corner, no hollow beside the tendon above it, tuberosity faint (`kneefront`; `trovato-2022` f2a); the head of the fibula a small separate knob (`kneeside`, `leg3q`); no crease behind the knee.
 - **Eyes** (after 6s56): behind the skin the globe is pale but still a crisp round ball against the brain (no fat or muscle round it); an even tube round the opening reads as a drawn outline (`face3q`, `eyeclose3q`); iris pale and flat; brows smooth bands with no hair.
@@ -68,4 +68,4 @@ Better than at review 9: the shoulder's slope and round (6s57), the back of the 
 
 Older reviews and superseded fault entries: [realism-loop-archive.md](realism-loop-archive.md). Keep only the newest review here; move the one before it to the archive when a new one is written.
 
-Decided by the coordinator (30 Dec 2026, after looking at `s-flank`, the compare with `snodgrass-2021-f1a`, `r-profile` and `r-back`): [6s58](6s58-cord-line.md) (fault 2, no skin) the same evening; then [6s59](6s59-back-curve.md) (fault 1); then a step for the elbow (fault 4), and the nape (fault 3) after 6s59.
+Decided by the coordinator (30 Dec 2026, after looking at `s-flank`, the compare with `snodgrass-2021-f1a`, `r-profile` and `r-back`): [6s58](6s58-cord-line.md) (fault 2, no skin), built on 31 December; then [6s59](6s59-back-curve.md) (fault 1); then a step for the elbow (fault 4), and the nape (fault 3) after 6s59.
