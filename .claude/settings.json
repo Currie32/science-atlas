@@ -1,6 +1,7 @@
 {
   "model": "opus",
   "effortLevel": "high",
+  "subagentPromptCacheTtl": "1h",
   "env": {
     "ANTHROPIC_DEFAULT_SONNET_MODEL": "claude-sonnet-5-6"
   },

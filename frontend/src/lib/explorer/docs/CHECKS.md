@@ -43,17 +43,19 @@ Bake, build, a full vitest run and every headless Chrome run are heavy. Three at
 - With no `checks` folder (another machine, CI) everything runs with no lock. `npm run dev` and `npm test` never take it.
 - Check it: while a check runs, `lockf -t 0 .claude/worktrees/checks/heavy.lock true` must fail.
 - Wait for a job with one background command that exits when it ends, never repeated `sleep`s.
-- `frontend/vitest.config.js` merges `vite.config.js` and sets `pool: 'threads'`, `maxWorkers: 2` (defaults were forks, one worker per core less one). `scripts/tree-mem.mjs <command>` reports wall time and the peak summed memory of the whole process tree (`/usr/bin/time -l` shows only the largest single process).
+- `frontend/vitest.config.js` merges `vite.config.js` and sets `pool: 'threads'`, `maxWorkers: 4` (defaults were forks, one worker per core less one). `scripts/tree-mem.mjs <command>` reports wall time and the peak summed memory of the whole process tree (`/usr/bin/time -l` shows only the largest single process).
 
 Measurements of `npx vitest run src/lib/explorer scripts` on a quiet machine:
 
 | Config | Wall time | Peak memory (whole process tree) | Result |
 |---|---|---|---|
 | Before: no config (forks, one worker per core less one) | 89 s | 2,924 MB (10 processes) | 39 files, 608 tests passed; 1 unhandled `Timeout calling "onTaskUpdate"` error, exit 1 |
-| After: `pool: 'threads'`, `maxWorkers: 2` (kept) | 107 s | 1,349 MB (3 processes) | 608 passed, exit 0 |
+| After: `pool: 'threads'`, `maxWorkers: 2` (kept until 31 Dec 2026) | 107 s | 1,349 MB (3 processes) | 608 passed, exit 0 |
 | After, plus `isolate: false` (3 runs) | 74 to 79 s | 1,833 to 2,077 MB | 608 passed all three times |
 
-Measured 8 December 2026 (step w1), at a load of about 4 to 6, peak memory sampled once a second by `scripts/tree-mem.mjs`. The kept config halves the peak memory and ends the `onTaskUpdate` timeouts, for 20% more time. `isolate: false` is faster but uses about 40% more memory than the kept config, and it shares module state between test files, so it is not used. Memory is the goal here: several agents share one machine.
+Measured 8 December 2026 (step w1), at a load of about 4 to 6, peak memory sampled once a second by `scripts/tree-mem.mjs`. The kept config halves the peak memory and ends the `onTaskUpdate` timeouts, for 20% more time. `isolate: false` is faster but uses about 40% more memory than the kept config, and it shares module state between test files, so it is not used. Memory was the goal then: several agents shared the owner's computer.
+
+On the hosted machine (4 cores, 15 GB) `maxWorkers: 4` is used since 31 December 2026: the 669 tests related to `kit/heart/mitral.js` took 110 s against 176 s with two, and the full suite (96 files, 1,476 tests) passed in 271 s at a peak of 4,939 MB. On a computer with less memory to spare, pass `--maxWorkers=2`.
 
 ## The checks
 
@@ -104,7 +106,7 @@ gtimeout 2400 npx -y node@22 scripts/check-explorer-labels.mjs http://127.0.0.1:
 
 ## 7b. Related tests
 
-During a step run `npm run -s heavy -- npm run -s test:quiet -- related <the files you changed>` and your own new or changed test files (`test:quiet -- <files>`; `npx vitest related --run` is the long form, with every test name); `npm run check:explorer` once per run, after the run's last merge, is the full run (owner, 20 Dec 2026). Measured on 9 December 2026 (w8), in a worktree with the full explorer suite:
+While building, run only the step's own test files (`npm run -s test:quiet -- <files>`). **Shared code** (owner, 31 Dec 2026) is `engine/`, a file directly in the explorer folder or in `levels/`, or a `kit/` file that two or more levels use (`lod.js`, `materials.js`; `grep -rl "<file>" levels places` shows who does): a step that changes it also runs the wider set below once midway, as soon as the shared change works and before building on it, because that is where a change breaks other levels. Once, on the finished code before the report, run `npm run -s heavy -- npm run -s test:quiet -- related <the files you changed>` (`npx vitest related --run` is the long form, with every test name). Why: the level registry pulls most level tests into the wider set, so one mitral valve file picks 37 files, 669 tests (31 Dec 2026: 176 s, against 82 s for the valve's own); `npm run check:explorer` once per run, after the run's last merge, is the full run (owner, 20 Dec 2026). Measured on 9 December 2026 (w8), in a worktree with the full explorer suite:
 
 | Changed file | Tests picked |
 |---|---|
