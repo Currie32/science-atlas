@@ -59,6 +59,6 @@ The brief rules, for both.
 - **Margin:** a row of rounded teeth 1.6 to 3 mm wide under the fimbria, vessels between them, largest in the middle (haladaj-2019, mean 2.4 mm).
 - **Underside:** the warts of the entorhinal cortex in front (insausti-2017), not the CA1 and subiculum dentation of Beattie 2017: that lies on the inner face of the hippocampus against the gyrus and cannot be seen from outside in this solid.
 - **Fimbria and fornix:** a flat band with thin edges and a fibre grain; the oval of the section at the cut.
-- **Cost:** every second ring of the grid (and every second point on the smooth gyrus): the default view went from about 230k to 206k triangles (limit 235k), calls 44 of 45, the package from 1.06 to about 0.93 MB.
+- **Cost:** every second ring of the grid (and every second point on the smooth gyrus): the default view went from about 230k to 206k triangles (limit 235k), calls 44 of 45, the package from 1.06 to 0.90 MB.
 - **Numbers as built:** length 42.7 mm along the axis; width of head 16.8 mm, body 12.1 mm, tail 9.3 mm (without the gyrus). One cadaver study measured 11.3 (head) and 7.9 mm (body) on fixed brains (patra-2018): ours are wider because the section was built to the layers measured in people (hr-1, hr-3) and the slice was not to change. The head to body ratio is 1.39 (1.42 there).
 - **The slice** (steps 2 on) is unchanged; only the solid seen through the mouth of the sulcus behind it differs.
