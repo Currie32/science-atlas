@@ -91,8 +91,9 @@ const SOFT_OUTLINE = (() => {
 })();
 const ROUND_END = ARC_B.map(b => { const t = (205 / 180) * Math.PI - (b / B_TOTAL) * Math.PI * 2; return [0.4 + 5.6 * Math.cos(t), -1.5 + 5.3 * Math.sin(t)]; });
 function outlinePoint(i, b, s, away) {
-  const side = away * Math.max(smoothstep(8, 4, b), smoothstep(B_TOTAL - 5, B_TOTAL - 2, b));
-  const end = Math.max(smoothstep(0.2, 0.03, s), smoothstep(0.93, 1.0, s));
+  // towards the front the corners round off before the fold closes
+  const side = away * Math.max(smoothstep(8, 4, b), smoothstep(B_TOTAL - 5, B_TOTAL - 2, b), smoothstep(0.36, 0.14, s));
+  const end = Math.max(smoothstep(0.3, 0.06, s), smoothstep(0.93, 1.0, s));
   return [0, 1].map(q => { const v = OUTLINE[i][q] + (SOFT_OUTLINE[i][q] - OUTLINE[i][q]) * side; return v + (ROUND_END[i][q] - v) * end; });
 }
 
@@ -102,15 +103,15 @@ function outlineInfo() {
   for (let i = 0; i < n; i++) {
     const a = OUTLINE[(i - 1 + n) % n], b = OUTLINE[(i + 1) % n];
     const tx = b[0] - a[0], ty = b[1] - a[1], l = Math.hypot(tx, ty) || 1;
-    // the outline runs clockwise (top, then right, bottom, left): the outward normal is (ty, -tx) rotated; check with area sign below
+    // (ty, -tx) is to the right of the way round; turned about below so that it points outwards
     nx.push(ty / l); ny.push(-tx / l);
     arc.push(OUTLINE_ARC[i]);   // ventricle side, the dentate gyrus and sulcus, the pial side of the subiculum or of the entorhinal cortex
     if (i) len.push(len[i - 1] + Math.hypot(OUTLINE[i][0] - OUTLINE[i - 1][0], OUTLINE[i][1] - OUTLINE[i - 1][1]));
   }
-  // make the normals point outward
+  // make the normals point outward (they pointed in until step hr-4, so every swelling was a dent)
   let area = 0;
   for (let i = 0; i < n; i++) { const [x0, y0] = OUTLINE[i], [x1, y1] = OUTLINE[(i + 1) % n]; area += x0 * y1 - x1 * y0; }
-  if (area > 0) for (let i = 0; i < n; i++) { nx[i] = -nx[i]; ny[i] = -ny[i]; }
+  if (area < 0) for (let i = 0; i < n; i++) { nx[i] = -nx[i]; ny[i] = -ny[i]; }
   // how far each point is from any other stretch of the outline (not its neighbours): small only in the mouth of the sulcus, where
   // the two walls face each other and must not be pushed through one another
   const gap = OUTLINE.map(([x, y], i) => {
@@ -181,6 +182,11 @@ export function buildOrgan(mat, matFim, detail = null) {
     const out = (pos[k] - P.x) * nrm[k] + (pos[k + 1] - P.y) * nrm[k + 1] + (pos[k + 2] - P.z) * nrm[k + 2];
     if (out < 0) { flipped = true; for (let q = 0; q < nrm.length; q++) nrm[q] = -nrm[q]; } }
   full.dispose();
+  // at the two ends every point of a ring is the same point: it takes one normal, along the axis (or each column would shade by itself)
+  for (const [r, way] of [[0, -1], [nRings - 1, 1]]) for (let i = 0; i < nPts; i++) {
+    const T = sp.T[r], k = idx(r, i) * 3;
+    nrm[k] = way * T.x; nrm[k + 1] = way * T.y; nrm[k + 2] = way * T.z;
+  }
 
   if (detail) {
     const rings = thinned(0, nRings - 1, detail.ringStep), pts = Array.from({ length: Math.floor(nPts / detail.pointStep) }, (_, i) => i * detail.pointStep);
@@ -248,7 +254,7 @@ export function fissureVessels(organ) {
   };
   const lines = [];
   const long = [];
-  for (let a = 8.5; a <= 29; a += 0.55) long.push(at(a, 22.3 + 0.28 * noise(a * 0.7, 1, 2) + 0.12 * noise(a * 2.3, 4, 2), 0.1));
+  for (let a = 11; a <= 29; a += 0.55) long.push(at(a, 22.3 + 0.28 * noise(a * 0.7, 1, 2) + 0.12 * noise(a * 2.3, 4, 2), 0.1));
   lines.push({ points: long, radius: 0.085 });
   TEETH.forEach((tooth, k) => {
     if (tooth.a0 < 11 || tooth.a0 > 27.5 || k % 2) return;

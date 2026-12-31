@@ -318,6 +318,17 @@ export function build(ctx, pkg, place) {
   const vesselMat = phys(0x7d302f, { r: 0.35 });
   post.add(mesh('vessels', pkg.geometry('vessels'), vesselMat));
   S.add(ant, post);
+  // the gyrus's and the dentate gyrus's stretches are parts of their own too, and the engine's tint of a part not named by the step
+  // would take away the step's tint of the head, body or tail they also belong to, leaving a step of brightness with a ruled edge
+  // along the white sheet. So a stretch with no tint of its own takes that of the white sheet beside it.
+  for (const [name, m] of byName) {
+    if (!name.startsWith('organ:') || m.userData.arc === 'alveus') continue;
+    const lead = byName.get(`organ:${m.userData.seg}:alveus`).material;
+    m.onBeforeRender = () => {
+      if (m.material.emissiveIntensity > 0) return;
+      m.material.emissive.copy(lead.emissive); m.material.emissiveIntensity = lead.emissiveIntensity;
+    };
+  }
   const postMats = [];
   post.traverse(o => { if (o.isMesh) postMats.push(o.material); });
 

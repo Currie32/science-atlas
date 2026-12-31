@@ -102,20 +102,23 @@ const TONE = {
   pia: [0.62, 0.45, 0.39],      // the pial surface of the subiculum and the gyrus
 };
 const mix = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t];
-// the direction the fibres of the alveus run, as a unit vector in (a, b): obliquely to the fimbria and on backwards
-const toFimbria = b => (b < 15.7 || b > 36 ? [0.5, 0.866] : [0.5, -0.866]);
+// the fibres of the alveus run obliquely to the fimbria and on backwards, from both sides of it: `field(da, db)` is taken in each
+// of the two directions and the two are blended across a band, so that no line shows where they meet
+const towardsFimbria = (b, field) => {
+  const inner = smooth(14.6, 17, b) * smooth(37, 34.6, b);
+  return (inner < 1 ? (1 - inner) * field(0.5, 0.866) : 0) + (inner > 0 ? inner * field(0.5, -0.866) : 0);
+};
 // the streaks of the fibre bundles at a point: -1 to 1, long along the fibres
 function streaks(a, b) {
-  const [da, db] = toFimbria(b);
-  const along = a * da + b * db, across = a * db - b * da + 0.5 * noise(a * 0.3, b * 0.3, 2);
-  return 0.62 * noise(along * 0.22, across * 2.6, 1.5) + 0.38 * noise(along * 0.55, across * 7.5, 8.5);
+  return towardsFimbria(b, (da, db) => {
+    const along = a * da + b * db, across = a * db - b * da + 0.5 * noise(a * 0.3, b * 0.3, 2);
+    return 0.62 * noise(along * 0.22, across * 2.6, 1.5) + 0.38 * noise(along * 0.55, across * 7.5, 8.5);
+  });
 }
 // how thick the white sheet is at a point: thickest where the fibres gather into the fimbria, thin on the outer side and in patches
 function sheet(a, b) {
-  const [da, db] = toFimbria(b);
-  const along = a * da + b * db, across = a * db - b * da;
-  return clamp01(0.7 + 0.34 * bell(b, 15.7, 4.2) - 0.3 * smooth(7.5, 2.5, b) + 0.38 * noise.fbm(along * 0.13, across * 0.55, 3.3, 3)
-    - 0.2 * digitations(a, b).groove);
+  const patches = towardsFimbria(b, (da, db) => noise.fbm((a * da + b * db) * 0.13, (a * db - b * da) * 0.55, 3.3, 3));
+  return clamp01(0.7 + 0.34 * bell(b, 15.7, 4.2) - 0.3 * smooth(7.5, 2.5, b) * smooth(2, 8, a) + 0.38 * patches - 0.2 * digitations(a, b).groove);
 }
 // the base colour (no vessels) at a point, linear RGB
 export function skinTone(a, b) {
@@ -125,7 +128,9 @@ export function skinTone(a, b) {
   let c = white.map(v => v * (1 + 0.17 * st));
   // the margin of the white sheet against the dentate gyrus, the dentate gyrus, the pial side
   const t = teeth(a, bb);
-  const toDg = smooth(B_DG - 0.5, B_DG + 0.3, bb) * smooth(B_SUB + 0.3, B_SUB - 0.3, bb);
+  // (at the front the sulcus is closed: nothing of the dentate gyrus or its shade shows there)
+  const open = smooth(5, 10.5, a);
+  const toDg = open * smooth(B_DG - 0.5, B_DG + 0.3, bb) * smooth(B_SUB + 0.3, B_SUB - 0.3, bb);
   const dg = TONE.dentate.map(v => v * (0.45 + 0.75 * Math.min(1, t.crest)) * (1 + 0.14 * noise(a * 2.6, bb * 2.6, 3)));
   c = mix(c, dg, Math.max(toDg * 0.8, t.window));
   // the toes of the head: a shade in the sulci between them
@@ -134,11 +139,14 @@ export function skinTone(a, b) {
   const w = warts(a, bb);
   const pia = TONE.pia.map(v => v * (1 + 0.1 * noise.fbm(a * 0.55, bb * 0.55, 7, 3) + 0.06 * noise(a * 3.1, bb * 3.1, 2) + 0.13 * w.top));
   // the pial side begins at the fissure and ends in the soft groove beside the gyrus, where the ventricle side starts again
-  const toPia = bb > B_SUB - 0.3 ? smooth(B_SUB - 0.3, B_SUB + 0.3, bb) * smooth(B_TOTAL + 0.4, B_TOTAL - 1.4, bb) : 0;
+  // (that edge wanders, and widely over the rounded front end, where no ruled line may run)
+  const edge = bb + (0.6 + 1.8 * smooth(9, 2, a)) * noise.fbm(a * 0.6, bb * 0.3, 6.2, 3);
+  const front = smooth(10, 3, a), inner = bb + 3 * front * noise.fbm(a * 0.6, bb * 0.3, 1.9, 3);
+  const toPia = smooth(B_SUB - 0.3 - 3 * front, B_SUB + 0.3 + 2 * front, inner) * smooth(B_TOTAL + 0.9 + 2 * front, B_TOTAL - 1.8 - 2 * front, edge);
   c = mix(c, pia, toPia);
   // deep in the mouth of the sulcus less light arrives
   const deep = bell(bb, B_SUB, 1.0);
-  return c.map(v => clamp01(v * (1 - 0.28 * deep)));
+  return c.map(v => clamp01(v * (1 - 0.28 * deep * open)));
 }
 
 // ---------- the vessels ----------
