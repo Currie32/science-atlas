@@ -43,3 +43,8 @@ Points 1 to 5 are built and good: one body above the ring, a closed tip, an exac
 3. **The default view** leaves half the picture empty: nearer, the whole piece in frame at 1440x900, 1100x820 and on a phone, nothing cropped.
 4. **The checks**: all tests of `levels/mitralValve` and `kit/heart` and the related ones, eslint, `packages.test.js`, knowledge, a second bake "up to date", the level's phone limits (at most 400,000 triangles and 1.7 MB, open in under 4 s), the label check at 1100x820. Texts of parts and level still true for what is drawn now.
 5. A "Built" section here: what mv-2b built, its numbers, what is left for `mv-5`.
+
+## Built (30 and 31 December 2026)
+- **Code:** `atrium.js` (curtain, aortic root with its three sinuses, atrium's floor and ring as one closed field with thickness), `ventricle.js` (the wall runs on to a closed, rounded tip; fat in lobules along the groove with two streaks below), `meshTools.js` (the cut: the meshes are clipped by the plane, the cross-section triangulated, points welded, flecks dropped).
+- **Checked by the coordinator on 31 December** (`d587f28`), because the machine that built it was lost before its report: ten views; the slits at the hinge and the specks beside the cut are gone, the default view shows the whole piece. 47 tests of the level and the packages pass, eslint 0, second bake "up to date"; 314,866 triangles, 15 draw calls.
+- **Left for `mv-5`:** the ridges are still smooth rods close up; fine even dashes on the cut face near the outer skin (camera [-55, -60, 55]); a backdrop glint at the outer end of the front corner of the ring from below; the photographs named above were not opened.

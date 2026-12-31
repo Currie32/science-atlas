@@ -66,8 +66,8 @@
       "title": "The opened heart round the mitral valve (mv-2)",
       "plan": "plans/heart/mv-2-opened-heart.md",
       "summary": "The left ventricle's wall with its meshwork, the muscles' feet, the atrium's floor and the curtain to the aortic valve.",
-      "step": "review",
-      "activity": "Merged on the integration branch; its pictures and limits are being checked.",
+      "step": "merged",
+      "activity": "Merged on the integration branch; waits for the run's full check.",
       "updated": "31 Dec 2026"
     },
     {
@@ -112,8 +112,8 @@
       "id": "mitral-valve",
       "area": "body",
       "title": "The mitral valve",
-      "summary": "Owner 28 Dec: at the top of the plan. A level of its own at true size. Done: the valve itself, reached by its link only (mv-1). Next: the opened heart round it (the ventricle's wall with its meshwork, the atrium's floor, the curtain to the aortic valve), then the beat, then a simple outer heart in the body that leads to it.",
-      "plan": "plans/heart/mv-2-opened-heart.md"
+      "summary": "Owner 28 Dec: at the top of the plan. A level of its own at true size, reached by its link only. Done: the valve (mv-1) and the opened heart round it (mv-2). Next: the beat (mv-3a), its tour (mv-3b), then a simple outer heart in the body that leads to it.",
+      "plan": "plans/heart/mv-3-beat.md"
     },
     {
       "id": "hippo-real",

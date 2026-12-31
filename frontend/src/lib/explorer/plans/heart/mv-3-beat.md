@@ -1,0 +1,58 @@
+# Steps mv-3a and mv-3b: the beat
+
+Written by the coordinator, 31 December 2026, for after mv-2 ([mv-2](mv-2-opened-heart.md), [mv-2b](mv-2b-real-surfaces.md)). Read [PLAN-mitral-valve.md](PLAN-mitral-valve.md) first (frame, sources, realism). Two steps, one agent each, in this order; the level stays detached.
+
+## Goal
+The opened heart beats. The leaflets open and close, the cords stay taut, the muscles shorten and come closer together, the wall thickens and draws in, and the ring comes down toward the tip and goes back, all at the times and by the amounts measured in healthy people. Slowed down on screen, and the text says by how much.
+
+## Numbers checked (31 December 2026; healthy adults, men where given)
+
+| What | Value | Source |
+|---|---|---|
+| One beat at rest | 952 ms (63 ± 10 beats a minute, all ages) | Alhakak 2023, 10.1007/s00392-023-02269-2 (Crossref: 114:430-442), table 1, read as PMC11946970 |
+| Valve shut to aortic valve open / ejection / aortic valve shut to mitral open, men | 38 ± 10 / 286 ± 23 / 100 ± 19 ms | the same, table 2 |
+| So filling, the mitral valve open | about 528 ms: what is left of the beat | worked out |
+| Fall of the first filling wave (deceleration time) | 189 ± 41 ms; first wave 1.4 times the second (1.1 to 1.8) | the same, table 1 |
+| Papillary muscle length, filled / emptied, front / back muscle, men | 21.7 to 34.7 / 15.9 to 26.5 and 23.8 to 32.0 / 17.8 to 24.4 mm (ranges of 130 men) | Zhang 2026, 10.3390/jcm15093496 (Crossref: J Clin Med 15:3496), table 4, read as PMC13163397 |
+| The muscles' shortening, men | 14.1 to 38.7 % and 21.0 to 27.6 % (middle about 26 and 24 %) | the same |
+| Distance between the two muscles, filled / emptied, men | 18.5 to 25.1 / 6.5 to 14.7 mm | the same |
+| Muscle tip to ring, early / late in the contraction, men | 16.6 to 29.6 / 15.4 to 30.2 and 17.5 to 30.9 / 16.4 to 31.0 mm: **it hardly changes** | the same |
+| Ring's travel toward the tip | 14.5 ± 1.6 mm (16 controls); 15 to 18 mm in mv-2's source | Leng 2018, 10.1038/s41598-017-18354-2 (Crossref: Sci Rep 8:81), table 2, read as PMC5758818 |
+| Ring, front to back, filled / emptied | 25.0 ± 2.5 / 32.1 ± 2.5 mm; side to side 34.6 / 35.5 mm; surface 8.7 / 10.8 cm² | the same, table 3 |
+| Ring while the ventricle contracts | nearly constant: front to back 32.3 mm at 10 % of it, 33.7 at its end; area 9.69 to 9.93 cm² | Henry 2022 (748 people) |
+| Cords while the ventricle contracts | up to 1.16 and 1.23 times as long as at its start | 10.4330/wjc.v16.i5.274, 11 people aged 67 to 85, read as PMC11135327: old hearts, long threads measured on CT. Not used for the size of the stretch; it only says that they do not go slack |
+
+**How the two sources of the ring fit:** Henry's first frame is the one after the valve has shut, Leng's is the filled heart just before it. The ring is smallest as the valve shuts and has most of its size back at once. So: Henry's size in the contraction (our ring as built), and Leng's ratio (area 0.81, front to back 0.78) at the end of filling.
+
+**Not found yet:** the first filling wave's rise time, the pause in the middle of filling, when the second wave starts, and how far the leaflets drift together between the waves. Search once (Doppler and M-mode papers); what is not found is called our estimate in the text. Left ventricle's inner width and wall when emptied: Kawel-Boehm 2020 (PMC7734766), already in `sources.json`; read them there.
+
+## mv-3a: the heart moves
+
+### What to build
+1. **One clock**, `kit/heart/beat.js`, pure: time in the beat -> `open` of the leaflets, the ring's travel and size, the muscles' shortening and distance, the wall's drawing in. Smooth and periodic, no jump at the seam. The numbers above are its knots.
+2. **The wall, the meshwork, the feet, the muscles, the atrium's floor and the curtain** move by ONE smooth warp of space computed in the vertex shader from the position alone: the tip nearly still, the ring coming down, the chamber narrowing, the wall thickening as its volume stays the same. Normals follow the warp. No data for each vertex.
+3. **The leaflets and cords**: the mesh stays the one baked at `open` 0.35 and is moved. Each vertex carries its place on the leaflet (`u`, `v`) or its place along its cord (and which end it belongs to) in a few bytes; the displacement comes from a small baked table over (`u`, `v`, pose) made with `leafletPoint(u, v, open)`, about eight poses. A cord's lower end follows its muscle's head through the same warp, so its length changes by less than 5 %.
+4. **When shut, the leaflets meet**: the rough zones lie against each other over several millimetres, the meeting line about 10 mm under the ring, no hole and no crossing.
+5. **The camera's distance** (`keepOff.js`) holds for every moment: it is worked out over the whole beat, not for one pose. The way in through the cut must stay open.
+6. "Pause motion" stops it. With reduced motion set in the browser it stands at 0.35, as now. Before a visitor has done anything it beats, about six times slower than life.
+
+### Build this first and look
+The leaflets and cords alone at eight moments, from the side of the cut and from above, before the wall moves. If moving the baked mesh tears or creases the cords' ends at the leaflet, stop, say so in this plan, and do the wall and the ring first.
+
+### Room
+Now 314,866 triangles, 15 draw calls. Triangles and calls do not rise. The package may grow by 0.25 MB. The phone limits stay (`scripts/level-limits.json`).
+
+### Tests
+Each number above at its moment; the whole beat periodic and smooth; at 24 moments: no leaflet through the other, through a cord, a muscle or the wall; cord lengths within 5 %; the shut valve has no hole seen from above; muscle tip to ring constant within 2 mm; the wall's volume constant within 5 %. The still pose at 0.35 gives today's picture. All tests of mv-1 and mv-2.
+
+### Acceptance
+Sixteen frames of one beat in a grid from three sides (default, above, into the chamber), and close ones at the shut valve and at the widest opening. The level's phone limits, labels at 1100x820, related tests, eslint, a second bake "up to date".
+
+## mv-3b: the tour, labels and cards
+Four steps: filling (first wave, pause, second wave), shutting, the contraction with the cords holding, opening again. In each the motion runs through its part of the beat only. Labels: leaflets, cords, muscles, ring, meshwork, curtain. A card for each part. Pressures are named in words unless a source for the numbers is read.
+
+## Files they may touch
+`kit/heart/`, `levels/mitralValve/`, `levels/levels.json`, `scripts/level-limits.json` and `levels/packages.test.js` (its lines), `src/knowledge/` for this level and `sources.json`, `public/data/`, `pins/`, `places/layout.js` (its line), one paragraph of `SPEC.md`, the plans here.
+
+## Rules
+The brief rules. If the motion does not look like a real valve it stays on its branch.
