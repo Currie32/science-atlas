@@ -381,7 +381,7 @@ part:mitralValve/meshwork,part,Meshwork of muscle ridges (trabeculae),,,
 xref:UBERON:0006571,xref,trabecula carnea of left ventricle,,,http://purl.obolibrary.org/obo/UBERON_0006571
 part:mitralValve/atrium-floor,part,Floor of the left atrium,,,
 xref:UBERON:0002079,xref,left cardiac atrium,,,http://purl.obolibrary.org/obo/UBERON_0002079
-part:mitralValve/curtain,part,Curtain to the aortic valve,,,
+part:mitralValve/curtain,part,Curtain and root of the aorta,,,
 part:nucleosome/dna,part,Wrapped DNA (147 base pairs),,,
 xref:GO:0031492,xref,nucleosomal DNA binding,,,http://purl.obolibrary.org/obo/GO_0031492
 part:nucleosome/linker,part,Linker DNA,,,

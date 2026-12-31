@@ -66,9 +66,9 @@
       "title": "The opened heart round the mitral valve (mv-2)",
       "plan": "plans/heart/mv-2-opened-heart.md",
       "summary": "The left ventricle's wall with its meshwork, the muscles' feet, the atrium's floor and the curtain to the aortic valve.",
-      "step": "building",
-      "activity": "An explorer-step agent is building it in its own worktree.",
-      "updated": "30 Dec 2026"
+      "step": "review",
+      "activity": "Merged on the integration branch; its pictures and limits are being checked.",
+      "updated": "31 Dec 2026"
     },
     {
       "id": "hr-3",
@@ -95,7 +95,16 @@
       "summary": "Seen from the side the cord has a kink in the neck, because it copies the skin of the nape. It gets one smooth line of its own.",
       "step": "building",
       "activity": "An explorer-step agent is building it in its own worktree.",
-      "updated": "30 Dec 2026"
+      "updated": "31 Dec 2026"
+    },
+    {
+      "id": "hr-4",
+      "title": "The solid hippocampus, not plastic (hr-4)",
+      "plan": "plans/hippocampus/hr-3-outline.md",
+      "summary": "Uneven swellings on the head, a thin fibrous white sheet with the grey showing through, fine vessels and a broken moist sheen.",
+      "step": "building",
+      "activity": "An explorer-step agent is building it in its own worktree.",
+      "updated": "31 Dec 2026"
     }
   ],
   "queue": [
