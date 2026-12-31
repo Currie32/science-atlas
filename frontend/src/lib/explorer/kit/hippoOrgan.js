@@ -261,7 +261,7 @@ export function fissureVessels(organ) {
     const top = MARGIN_B[0] + 1.8 + 1.2 * Math.abs(noise(k * 1.7, 2, 3)), pts = [];
     for (let j = 0; j <= 7; j++) {
       const b = 22.3 - (22.3 - top) * j / 7;
-      pts.push(at(tooth.a0 - 0.22 * (b - 19.6) + 0.14 * noise(tooth.a0 * 3, b * 2.2, 6), b, 0.03));
+      pts.push(at(tooth.a0 - 0.22 * (b - 19.6) + 0.14 * noise(tooth.a0 * 3, b * 2.2, 6), b, 0.055));
     }
     lines.push({ points: pts, radius: 0.028 + 0.012 * Math.abs(noise(k, 5, 1)) });
   });

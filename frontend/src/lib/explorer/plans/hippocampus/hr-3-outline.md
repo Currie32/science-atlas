@@ -50,3 +50,15 @@ The brief rules, for both.
 - **Cells:** 2,300 subiculum pyramidal cells; 3,600 cortex cells (presubiculum and parasubiculum small and crowded in layer II, then the entorhinal cortex).
 - **Pathways:** the perforant path leaves layer II of the entorhinal cortex, runs in the white matter of the gyrus, climbs through the subiculum and crosses the closed sulcus into the dentate molecular layer; CA1's output runs through the subiculum and back through the white matter.
 - **Camera:** steps 2 to 5 look lower and from farther (the section is taller and wider). Step 1 was held at 30 units by the place's bounds sphere and cut the gyrus off at the bottom: the sphere is now 36 and the step stands back to 36. The pin of the fimbria's label moved down its stem, clear of the buttons.
+
+## hr-4 built (31 Dec): what was done
+
+- **A fault behind most of the plastic look:** the outline normals in `kit/hippoOrgan.js` pointed into the solid, so every swelling was a dent (the old "ridges" of the head and the toothed margin too). They point out now.
+- **The skin** (`kit/hippoSkin.js`, new): painted at bake time as one 1024 x 1024 picture along the organ and round its outline: the white sheet of fibres running obliquely to the fimbria with grey showing through where thin, fine veins and arteries, pial vessels on the gyrus, the dentate margin. Roughness and fine relief vary in the shader, so the light breaks up. The brain and body levels keep vertex colours from the same function.
+- **Head:** three swellings of uneven size side by side, running forwards, with two sulci between them (adults have one to three, piccirilli-2026, or three or four, patra-2018), and the uncus turning inwards. The front end closes to a rounded dome.
+- **Margin:** a row of rounded teeth 1.6 to 3 mm wide under the fimbria, vessels between them, largest in the middle (haladaj-2019, mean 2.4 mm).
+- **Underside:** the warts of the entorhinal cortex in front (insausti-2017), not the CA1 and subiculum dentation of Beattie 2017: that lies on the inner face of the hippocampus against the gyrus and cannot be seen from outside in this solid.
+- **Fimbria and fornix:** a flat band with thin edges and a fibre grain; the oval of the section at the cut.
+- **Cost:** every second ring of the grid (and every second point on the smooth gyrus): the default view went from about 230k to 206k triangles (limit 235k), calls 44 of 45, the package from 1.06 to about 0.93 MB.
+- **Numbers as built:** length 42.7 mm along the axis; width of head 16.8 mm, body 12.1 mm, tail 9.3 mm (without the gyrus). One cadaver study measured 11.3 (head) and 7.9 mm (body) on fixed brains (patra-2018): ours are wider because the section was built to the layers measured in people (hr-1, hr-3) and the slice was not to change. The head to body ratio is 1.39 (1.42 there).
+- **The slice** (steps 2 on) is unchanged; only the solid seen through the mouth of the sulcus behind it differs.
