@@ -60,7 +60,26 @@
       "explain": "Deployed to the site and verified there."
     }
   ],
-  "now": [],
+  "now": [
+    {
+      "id": "mv-3a",
+      "title": "The heart beats (mv-3a)",
+      "plan": "plans/heart/mv-3-beat.md",
+      "summary": "The leaflets open and close, the cords stay taut, the muscles shorten, the wall thickens and the ring comes down, at the times and by the amounts measured in healthy people, slowed down about six times.",
+      "step": "building",
+      "activity": "First the leaflets and cords alone, looked at in eight moments",
+      "updated": "1 Jan 2027"
+    },
+    {
+      "id": "6s59",
+      "title": "The curve of the back (6s59)",
+      "plan": "plans/whole-body/6s59-back-curve.md",
+      "summary": "From the side the back is a straight board. A real hollow in the loin, about 3 to 4 cm deep, measured from standing men.",
+      "step": "building",
+      "activity": "The hollow of the loin, from the side",
+      "updated": "1 Jan 2027"
+    }
+  ],
   "queue": [
     {
       "id": "mitral-valve",
@@ -118,14 +137,6 @@
       "title": "The body realism loop",
       "summary": "Owner 15 Dec: keep making the body look realistic. After 6s5b, 6s6 and 6s7, each run reviews the whole body from every side, logs the faults and turns the worst into small steps (6s8, 6s9, ...) until nothing looks unrealistic. Before the chest organs.",
       "plan": "plans/whole-body/realism-loop.md"
-    },
-    {
-      "id": "6s59",
-      "parent": "p6",
-      "area": "realism",
-      "title": "The curve of the back (6s59)",
-      "summary": "From the side the back is a straight board. A real hollow in the loin, about 3 to 4 cm deep, measured from standing men.",
-      "plan": "plans/whole-body/6s59-back-curve.md"
     },
     {
       "id": "p6-e",

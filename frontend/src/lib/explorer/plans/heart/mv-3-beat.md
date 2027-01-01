@@ -39,6 +39,10 @@ The opened heart beats. The leaflets open and close, the cords stay taut, the mu
 ### Build this first and look
 The leaflets and cords alone at eight moments, from the side of the cut and from above, before the wall moves. If moving the baked mesh tears or creases the cords' ends at the leaflet, stop, say so in this plan, and do the wall and the ring first.
 
+### In two parts, a fresh agent for each (coordinator, 1 January 2027)
+- **Part 1 (first agent, then report):** the clock (1) with all its knots; the warp of space (2) as a pure, tested function, used so far only to move the cords' lower ends and the ring's edge of the leaflets; the leaflets and cords in motion (3, 4); "Pause motion" and reduced motion (6). Shoot the leaflets and cords alone at eight moments, from the side of the cut and from above, and close at the shut valve and the widest opening. The rest of the heart may stand still in this part: it is not merged on its own.
+- **Part 2 (second agent, same worktree, after the coordinator has looked):** the warp in the shaders of the wall, meshwork, muscles, atrium floor and curtain (2), the camera's distance (5), the whole acceptance.
+
 ### Room
 Now 314,866 triangles, 15 draw calls. Triangles and calls do not rise. The package may grow by 0.25 MB. The phone limits stay (`scripts/level-limits.json`).
 
