@@ -322,7 +322,7 @@ describe('6s35: the back of the head and the nape in profile (the midline, z = 0
 describe('6s61: the nape is one long hollow (the midline, seen from the left)', () => {
   // the back of the skin on the midline at height y (the largest x inside)
   const back = y => { let x = 20; while (sd(x, y, 0) >= 0) x -= 0.2; let lo = x, hi = x + 0.2; for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (sd(m, y, 0) < 0) lo = m; else hi = m; } return lo; };
-  it('the cervical arrow (level distance from the back\'s farthest point between the shoulders to the deepest point of the neck) is 5.4 to 6.2 cm (10.3390/ijerph20054131, yin-2026, roggio-2023; 4.6 before)', () => {
+  it('the cervical arrow (level distance from the back\'s farthest point between the shoulders to the deepest point of the neck) is 5.4 to 6.2 cm (ludwig-2023 measures 6.8 to 7.0 in men, yin-2026 and roggio-2023 5.4 to 6.9; 4.6 before)', () => {
     let deep = { x: 1e9 }, apex = { x: -1e9 };
     for (let y = 150; y <= 160; y += 0.05) { const x = back(y); if (x < deep.x) deep = { x, y }; }
     for (let y = 125; y <= 138; y += 0.05) { const x = back(y); if (x > apex.x) apex = { x, y }; }

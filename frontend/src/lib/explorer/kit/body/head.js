@@ -87,22 +87,21 @@ export const BRAIN_CM_PER_UNIT = 1.2196;   // = HEMI_CM_PER_UNIT of kit/brain.js
 // 0.16 cm from y 162.8 to 165.7. They reach back only to x 9.3, short of the skull's 10.8, so they do not move the back of the head; they only add to the skull, so the brain stays covered.
 const OCC_FILL = [[4.5, 163.4, 4.8, 4.4, 4.6, 2.0], [4.2, 161.2, 4.2, 3.4, 4.4, 3.5]];
 // ---- the nape (6s61): one long hollow ----
-// The back of the neck in profile was two straight lines that met in a corner at y 156 (46 degrees in 4 cm), with a shelf at y 147 to 150 and a step at y 145 below it. Now the midline follows one designed
-// line: the angle of the outline below, degrees from straight down (positive: the line runs forward going down), by height for the mean man. The hollow starts under the occiput and is deepest about y 154,
-// the neck's deepest point 5.4 to 6.2 cm in front of the back's farthest point (the cervical arrow; measured men 68 to 70 mm, 10.3390/ijerph20054131, and 5.4 to 6.9 cm, yin-2026 and roggio-2023),
-// C7 is a soft low bump and from there one even slope runs into the upper back. The height of the deepest point and every angle are shape (our estimate).
-// The shape is not built from the parts' own sizes (they overlap in the neck and made the corners) but by a warp: at each height the field is read at x + d (a point moved toward the back), so the skin comes
-// forward by d. d on the back is what the parts' own midline has over the designed line (measured on them by napeShape, so the line is met whatever the parts are); on the front below the larynx
-// the neck comes forward too (a neck leans forward: the girth the back loses is given back in front). The warp fades out sideways, so the shoulders and the width of the neck from the front stay.
+// On the midline the back of the neck follows one designed line from under the occiput over C7 into the upper back: NAPE_ANGLES, degrees from straight down by height for the mean man (positive: the line
+// runs forward going down). It is deepest about y 155, the cervical arrow (level distance to the back's farthest point) about 5.5 cm; measured men: 68 to 70 mm (ludwig-2023), 54 to 69 mm (yin-2026,
+// roggio-2023). The height of the deepest point and every angle are shape (our estimate).
+// It is made by a warp, not from the parts' sizes (their overlaps made corners): at each height the field is read at x + d (napeShift), so the skin comes forward by d. Behind, d is what the parts' own
+// midline has over the designed line (napeShape measures it), plus two soft muscle columns, a low C7 bump and fuller back corners of the neck (which give back the girth the back loses, as does the front,
+// brought forward a little below the chin: a neck leans forward). A warp along x never changes the outline seen from the front. It fades out at the sides, sooner high up (the ears).
 export const NAPE_ANGLES = [[138, -15.4], [140, -16], [143, -16.5], [146, -17], [148, -17], [149, -16.5], [150, -17], [151.1, -21], [152.1, -20.5], [153.1, -12.8], [154.1, -6.8], [155.1, -0.5], [156.1, 8], [157.05, 16.5], [158, 25], [159, 31], [160, 32.5], [161, 29], [162, 22], [163, 15], [163.5, 12]];
 const NAPE_TOP = 163.5, NAPE_BOTTOM = 138, NAPE_STEP = 0.5;
 const NAPE_FRONT = { d: 1.0, from: 143.5, full: 146.5, high: 0.7, at: 150.5, fade: 151.6, gone: 154 };   // the front of the neck: cm forward, and its heights (none below 145, the notch of the breastbone; none at the chin)
-const NAPE_COLUMNS = { a: 0.4, c: 2.2, w: 1.4 };   // the two columns of the neck's extensor muscles: how far they stand out (cm), where (|z|) and how wide; the furrow between them fades out above C7
+const NAPE_COLUMNS = { a: 0.4, c: 2.2, w: 1.4 };   // the two columns of the neck's extensor muscles: how far they stand out (cm), where (|z|) and how wide; they fade out above C7
 const NAPE_C7 = { h: 0.16, y: 151.4, ry: 1.6, rz: 1.6 };   // the soft bump of the seventh cervical spine
-const NAPE_CORNER = { h: 0.7, z: 4.1, w: 2.3, from: 144, full: 151.5, fade: 152, gone: 161 };
-const NAPE_SIDE = [3.5, 5.5], NAPE_SIDE_HIGH = 3;   // above y 160 the warp is gone at |z| 6.5, clear of the ear   // the warp is whole to |z| 3.5 and gone at 9 (the sides and the trapezius slope keep their places)
+const NAPE_CORNER = { h: 0.71, z: 4.1, w: 2.3, from: 144, full: 151.5, fade: 152, gone: 161 };   // the back corners of the neck (upper trapezius, splenius): cm toward the back, where (|z|), how wide, and its heights
+const NAPE_SIDE = [3.5, 5.5], NAPE_SIDE_HIGH = 3;   // the warp is whole to |z| 3.5 and gone at 9 (the sides and the trapezius slope keep their places); above y 160 gone at 6.5, clear of the ear
 const cm = (p0, p1, p2, p3, t) => 0.5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (3 * p1 - p0 - 3 * p2 + p3) * t * t * t);
-// the nape's data for a frame: `sd` is the field without the warp. The line starts at the parts' own skin at y 161 and is spread so that it ends on theirs at y 138.
+// the nape's data for a frame: `sd` is the field without the warp. The line starts at the parts' own skin at NAPE_TOP and is spread (below y 150) so that it ends on theirs at NAPE_BOTTOM.
 export function napeShape(s, sd) {
   const angle = curveRows(NAPE_ANGLES), out = [0];
   const back = y => { let x = 24 * s; while (sd(x, y * s, 0) >= 0 && x > -5) x -= 0.4 * s; let lo = x, hi = x + 0.4 * s; for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (sd(m, y * s, 0) < 0) lo = m; else hi = m; } return (lo + hi) / 2; };

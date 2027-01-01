@@ -4061,6 +4061,27 @@
     "verified": "2027-01-01",
     "note": "Full text (PMC13662147, CC BY). Rasterstereography of the back, 1,859 adults, 980 men. Lumbar arrow (fleche lombaire): the horizontal distance from the lumbar apex to the vertical line through the kyphotic apex; men 41.22 +- 12.55 mm. Vertical distance below the vertebra prominens (C7), men: kyphotic apex 183.91 +- 35.66 mm, lumbar (lordotic) apex 420.05 +- 34.38 mm. Trunk length C7 to the dimples' middle, men 483.53 +- 27.46 mm."
   },
+  "ludwig-2023": {
+    "id": "ludwig-2023",
+    "type": "article",
+    "authors": [
+      "Ludwig O",
+      "Dindorf C",
+      "Kelm J",
+      "Simon S",
+      "Nimmrichter F",
+      "Fröhlich M"
+    ],
+    "title": "Reference Values for Sagittal Clinical Posture Assessment in People Aged 10 to 69 Years",
+    "container": "International Journal of Environmental Research and Public Health",
+    "year": 2023,
+    "volume": "20",
+    "pages": "4131",
+    "doi": "10.3390/ijerph20054131",
+    "url": "https://doi.org/10.3390/ijerph20054131",
+    "verified": "2027-01-01",
+    "note": "Full text (PMC10001505, open access), read over the Europe PMC XML route. Stereophotogrammetry of 1,127 symptom-free people. Table 2, fleche cervicale (cervical arrow), men: 20 to 29 years (n 126) mean 67.99, median 65.70, quartiles 55.78 to 78.65; 30 to 39 years (n 90) mean 69.68, quartiles 58.78 to 80.85. The table's head says cm; the values are millimetres."
+  },
   "roggio-2023": {
     "id": "roggio-2023",
     "type": "article",
