@@ -1,5 +1,7 @@
 # Step remove-disease: take everything about diseases out of the explorer
 
+**Built 1 January 2027** (owner: "Yes, take the Alzheimer layer off the site now"). One switch, `SHOW_DISEASES` in `diseases.js`, off: no Layer bar, no Diseases list, no disease sentences, legends or disease-only sources on any card or tour stop. Nothing is deleted; `true` brings it all back. Not hidden: the files of `public/data/` (linked from nowhere), and titles of general papers such as "... in health and disease".
+
 The owner (14 Dec 2026, chat): "Add to the plan to remove anything related to diseases. We'll get to that later". Disease layers and medicines were already paused (CLAUDE.md, Content rules); this step removes what is still shown or built. **Not started**: tracker item `remove-disease`, queued after the whole-body items. One subagent turn, about an hour. Re-check the file list below when the step is next (numbers checked 14 Dec).
 
 ## The owner's answer (14 Dec 2026, chat)

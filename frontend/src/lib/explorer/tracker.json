@@ -69,50 +69,59 @@
       "step": "building",
       "activity": "The leaflets and cords beat and look right; next the wall, muscles and ring move with them, then speed on a phone",
       "updated": "1 Jan 2027"
+    },
+    {
+      "id": "remove-disease",
+      "title": "Take diseases off the site (keep the data and code)",
+      "plan": "plans/cleanup/remove-disease.md",
+      "summary": "Owner 14 Dec: remove anything related to diseases from the site, keep the data and code for later. The part card Diseases list, the Disease layer toggle, disease words in place text and the disease links go behind one flag, off by default; nothing deleted.",
+      "step": "merged",
+      "activity": "Every disease layer, list and text is hidden behind one switch; waiting for the full check and the push",
+      "updated": "1 Jan 2027"
     }
   ],
   "queue": [
     {
+      "id": "v1",
+      "area": "body",
+      "title": "The complete atlas",
+      "summary": "Owner 1 Jan: every major organ and the skeletal, muscular, circulatory and lymphatic systems, from the body down to molecules, at the mitral valve’s detail, on a phone too. The plan has the order and how it gets cheaper in tokens.",
+      "plan": "plans/PLAN-v1.md"
+    },
+    {
       "id": "mitral-valve",
       "area": "body",
       "title": "The mitral valve",
-      "summary": "Owner 28 Dec: at the top of the plan. A level of its own at true size, reached by its link only. Done: the valve (mv-1) and the opened heart round it (mv-2). Next: the beat (mv-3a), its tour (mv-3b), then a simple outer heart in the body that leads to it.",
+      "summary": "Owner 28 Dec. A level of its own at true size, reached by its link only. Done: the valve (mv-1) and the opened heart round it (mv-2). Next: the beat (mv-3a). Its tour (mv-3b) and closer view (mv-5) come with the heart.",
       "plan": "plans/heart/mv-3-beat.md"
     },
     {
-      "id": "hippo-real",
-      "area": "realism",
-      "title": "A more realistic hippocampus",
-      "summary": "Owner 28 Dec: priority 2, after the mitral valve. Done: the slice with human layers (hr-1), close up (hr-2), its join with the neighbouring gyrus (hr-3) and the solid organ as tissue (hr-4). Its vessels branch as trees and the first view shows the beaded margin (hr-5). Left: small things close up.",
-      "plan": "plans/hippocampus/hr-5-vessels.md"
+      "id": "body-room",
+      "area": "platform",
+      "title": "Room in the body",
+      "summary": "The body draws 161,000 of the 162,000 triangles a phone is allowed, so no organ fits. Each system becomes its own file, loaded and drawn when you look at it, and a phone gets its own detail budget.",
+      "plan": "plans/PLAN-v1.md"
     },
     {
       "id": "mobile-levels",
       "area": "platform",
       "title": "Every level works on a phone",
-      "summary": "Owner 24 Dec: some levels are too slow and basically unusable on mobile. Done: all 17 measured, the nucleosome follows a finger, memory comes back, the page fits a phone, all 17 levels open in under 4 s in the phone test, and each has a limit in the full check. Next: a phone's own detail budget, after a try on a real phone.",
+      "summary": "Owner 24 Dec: some levels are too slow and basically unusable on mobile. Done: all 17 measured, the nucleosome follows a finger, memory comes back, the page fits a phone, all 17 levels open in under 4 s in the phone test, and each has a limit in the full check. Next: a phone's own detail budget, together with “Room in the body”.",
       "plan": "plans/performance/mobile-levels.md"
     },
     {
-      "id": "ca1-tissue",
-      "area": "explore",
-      "title": "CA1 tissue: a real block between the hippocampus and a neuron",
-      "summary": "Owner 25 Dec: the step from the hippocampus to a few cells is too big a jump. A true-size block cut from the slice, through all the layers of CA1, replaces “CA1 neurons”; the whole neuron becomes one of its cells. First the slice's own layers are put right from human measurements.",
-      "plan": "plans/PLAN-ca1-tissue.md"
-    },
-    {
-      "id": "v1",
-      "area": "body",
-      "title": "Body Explorer v1",
-      "summary": "A whole body you can fly round, every major organ system zoomable from organ to tissue, cell, organelles and molecules, everything clickable. Phase 0 process fixes first, then foundations (levels by button, cell kit, whole-body root), then organ slices.",
+      "id": "guide-1",
+      "area": "platform",
+      "title": "Real structures as a guide",
+      "summary": "Owner 1 Jan: use the protein database as a guide. A tool that measures a real structure and compares ours with it, in numbers and one picture. Nothing of it is shipped; every shape stays our own.",
       "plan": "plans/PLAN-v1.md"
     },
     {
-      "id": "kit",
-      "area": "platform",
-      "title": "Cell, organelle and molecule kit",
-      "summary": "Do this first among the foundations (v1 phase 1): one parameterised cell generator plus a shared organelle library, extracted from the generators we have; proved by rebuilding “Inside a neuron” from the kit with the same look.",
-      "plan": "plans/v1/kit.md"
+      "id": "skeleton",
+      "area": "body",
+      "title": "The skeleton",
+      "summary": "Every bone at true size and place, from one generator and a table of sourced sizes. It carries the organs and muscles, and sets the elbow, knee, shin, collarbone and ankle under the skin right.",
+      "plan": "plans/PLAN-v1.md"
     },
     {
       "id": "p6",
@@ -122,11 +131,41 @@
       "plan": "plans/PLAN-whole-body.md"
     },
     {
+      "id": "p6-e",
+      "parent": "p6",
+      "area": "explore",
+      "title": "Chest organs (6e)",
+      "summary": "At the full bar from the first build. Lungs with lobes, fissures and the cardiac notch, the heart in the pericardium, the great vessels stumps, the diaphragm; each sourced (Crossref-checked); nothing pokes through the skin or another organ. Plan to write: plans/whole-body/6e-chest-organs.md.",
+      "plan": "plans/PLAN-whole-body.md"
+    },
+    {
+      "id": "p6-f",
+      "parent": "p6",
+      "area": "explore",
+      "title": "Belly and pelvis organs (6f)",
+      "summary": "Liver, gallbladder, stomach, spleen, pancreas, kidneys, small intestine, colon and bladder, each sourced and at the full bar.",
+      "plan": "plans/PLAN-whole-body.md"
+    },
+    {
+      "id": "trees",
+      "area": "body",
+      "title": "Blood vessels and the lymphatic system",
+      "summary": "One generator of branching trees: arteries, veins, lymph vessels with their nodes; later the airways and nerves.",
+      "plan": "plans/PLAN-v1.md"
+    },
+    {
+      "id": "muscles",
+      "area": "body",
+      "title": "The muscles",
+      "summary": "One generator (where it starts and ends, its belly, the direction of its fibres, its tendon) and one table of muscles.",
+      "plan": "plans/PLAN-v1.md"
+    },
+    {
       "id": "p6-real",
       "parent": "p6",
       "area": "explore",
       "title": "The body realism loop",
-      "summary": "Owner 15 Dec: keep making the body look realistic. After 6s5b, 6s6 and 6s7, each run reviews the whole body from every side, logs the faults and turns the worst into small steps (6s8, 6s9, ...) until nothing looks unrealistic. Before the chest organs.",
+      "summary": "Owner 15 Dec: keep making the body look realistic, until nothing looks unrealistic. Goes on beside the organs, no longer in front of them: what a bone or muscle causes is fixed from that bone or muscle.",
       "plan": "plans/whole-body/realism-loop.md"
     },
     {
@@ -134,58 +173,8 @@
       "parent": "p6",
       "area": "realism",
       "title": "The elbow from behind (6s60)",
-      "summary": "The point of the elbow is a button on a tube. A real one runs into the tendon above and the forearm's bone below, with a soft groove on each side.",
+      "summary": "The point of the elbow is a button on a tube. A real one runs into the tendon above and the forearm's bone below, with a soft groove on each side. Waits for the skeleton: the point of the elbow is a bone.",
       "plan": "plans/whole-body/6s60-elbow.md"
-    },
-    {
-      "id": "p6-e",
-      "parent": "p6",
-      "area": "explore",
-      "title": "Chest organs (6e)",
-      "summary": "Lungs with lobes, fissures and the cardiac notch, the heart in the pericardium, the great vessels stumps, the diaphragm; each sourced (Crossref-checked); nothing pokes through the skin or another organ. Plan to write: plans/whole-body/6e-chest-organs.md.",
-      "plan": "plans/PLAN-whole-body.md"
-    },
-    {
-      "id": "remove-disease",
-      "area": "explore",
-      "title": "Take diseases off the site (keep the data and code)",
-      "summary": "Owner 14 Dec: remove anything related to diseases from the site, keep the data and code for later. The part card Diseases list, the Disease layer toggle, disease words in place text and the disease links go behind one flag, off by default; nothing deleted.",
-      "plan": "plans/cleanup/remove-disease.md"
-    },
-    {
-      "id": "wheel-speed",
-      "area": "explore",
-      "title": "Mouse wheel: the same zoom speed wherever you point",
-      "summary": "The wheel still dollies by a share of the distance to the point under the cursor (measured 0.38 to 0.43 a 3-notch step, some unexplained 0 cases), as the pinch did before touch-feel-2. Use the pinch rule (NAV.pinchDolly: a share of the distance to the view target, toward the point under the cursor). The wheel eases notches per frame, so not a one-line change. Only if the owner wants it.",
-      "plan": ""
-    },
-    {
-      "id": "p1",
-      "area": "explore",
-      "title": "Instance plumbing (phase 1)",
-      "summary": "Behind-the-scenes groundwork for “zoom into any one”: links such as #mitochondrion@mito-17, an instance-keyed cache, rotation-aware zooms. No visible change.",
-      "plan": "plans/PLAN-free-exploration.md"
-    },
-    {
-      "id": "cards",
-      "area": "platform",
-      "title": "Click-to-learn card pipeline (v1 phase 1)",
-      "summary": "A parts list per slice, cards drafted in batches, every source checked automatically (Crossref, EBI OLS), and a review sheet for each batch.",
-      "plan": "plans/PLAN-v1.md"
-    },
-    {
-      "id": "detail-fix",
-      "area": "detail",
-      "title": "Complete detail: finish 2c2 and 2d",
-      "summary": "Narrowed by the v1 plan: the steps already running or planned finish (2c1, 2e1 and 2e2 are in progress; 2c2 and 2d next). After that, a complete-detail step is done only when it fixes something you would notice; the rest wait for v2 or join the slice that touches that level.",
-      "plan": "plans/PLAN-complete-detail.md"
-    },
-    {
-      "id": "glia",
-      "area": "body",
-      "title": "Glia and the brain capillary",
-      "summary": "Astrocytes round synapses and vessels, microglia, oligodendrocytes with myelin and nodes of Ranvier; a capillary with the blood–brain barrier.",
-      "plan": null
     },
     {
       "id": "heart",
@@ -244,6 +233,70 @@
       "plan": "plans/PLAN-v1.md"
     },
     {
+      "id": "glia",
+      "area": "body",
+      "title": "Glia and the brain capillary",
+      "summary": "Astrocytes round synapses and vessels, microglia, oligodendrocytes with myelin and nodes of Ranvier; a capillary with the blood–brain barrier.",
+      "plan": null
+    },
+    {
+      "id": "ca1-tissue",
+      "area": "explore",
+      "title": "CA1 tissue: a real block between the hippocampus and a neuron",
+      "summary": "Owner 25 Dec: the step from the hippocampus to a few cells is too big a jump. A true-size block cut from the slice, through all the layers of CA1, replaces “CA1 neurons”; the whole neuron becomes one of its cells. First the slice's own layers are put right from human measurements.",
+      "plan": "plans/PLAN-ca1-tissue.md"
+    },
+    {
+      "id": "p5c",
+      "parent": "ca1-tissue",
+      "area": "explore",
+      "title": "Zoom into any neuron in the tissue (phase 5c)",
+      "summary": "Every CA1 neuron grown at true size from the same generator; each one opens into its own cell and nucleus.",
+      "plan": "plans/PLAN-ca1-tissue.md"
+    },
+    {
+      "id": "hippo-real",
+      "area": "realism",
+      "title": "A more realistic hippocampus",
+      "summary": "Owner 28 Dec: priority 2, after the mitral valve. Done: the slice with human layers (hr-1), close up (hr-2), its join with the neighbouring gyrus (hr-3) and the solid organ as tissue (hr-4). Its vessels branch as trees and the first view shows the beaded margin (hr-5). Left: small things close up.",
+      "plan": "plans/hippocampus/hr-5-vessels.md"
+    },
+    {
+      "id": "kit",
+      "area": "platform",
+      "title": "Cell, organelle and molecule kit",
+      "summary": "Do this first among the foundations (v1 phase 1): one parameterised cell generator plus a shared organelle library, extracted from the generators we have; proved by rebuilding “Inside a neuron” from the kit with the same look.",
+      "plan": "plans/v1/kit.md"
+    },
+    {
+      "id": "wheel-speed",
+      "area": "explore",
+      "title": "Mouse wheel: the same zoom speed wherever you point",
+      "summary": "The wheel still dollies by a share of the distance to the point under the cursor (measured 0.38 to 0.43 a 3-notch step, some unexplained 0 cases), as the pinch did before touch-feel-2. Use the pinch rule (NAV.pinchDolly: a share of the distance to the view target, toward the point under the cursor). The wheel eases notches per frame, so not a one-line change. Only if the owner wants it.",
+      "plan": ""
+    },
+    {
+      "id": "p1",
+      "area": "explore",
+      "title": "Instance plumbing (phase 1)",
+      "summary": "Behind-the-scenes groundwork for “zoom into any one”: links such as #mitochondrion@mito-17, an instance-keyed cache, rotation-aware zooms. No visible change.",
+      "plan": "plans/PLAN-free-exploration.md"
+    },
+    {
+      "id": "cards",
+      "area": "platform",
+      "title": "Click-to-learn card pipeline (v1 phase 1)",
+      "summary": "A parts list per slice, cards drafted in batches, every source checked automatically (Crossref, EBI OLS), and a review sheet for each batch.",
+      "plan": "plans/PLAN-v1.md"
+    },
+    {
+      "id": "detail-fix",
+      "area": "detail",
+      "title": "Complete detail: finish 2c2 and 2d",
+      "summary": "Narrowed by the v1 plan: the steps already running or planned finish (2c1, 2e1 and 2e2 are in progress; 2c2 and 2d next). After that, a complete-detail step is done only when it fixes something you would notice; the rest wait for v2 or join the slice that touches that level.",
+      "plan": "plans/PLAN-complete-detail.md"
+    },
+    {
       "id": "p4",
       "area": "explore",
       "title": "Zoom into any mitochondrion (phase 4)",
@@ -263,14 +316,6 @@
       "title": "Zoom into any spine and synapse (phase 5b)",
       "summary": "The dendrite draws its spines from the same generator as the neuron, so every spine leads to its own synapse.",
       "plan": "plans/PLAN-free-exploration.md"
-    },
-    {
-      "id": "p5c",
-      "parent": "ca1-tissue",
-      "area": "explore",
-      "title": "Zoom into any neuron in the tissue (phase 5c)",
-      "summary": "Every CA1 neuron grown at true size from the same generator; each one opens into its own cell and nucleus.",
-      "plan": "plans/PLAN-ca1-tissue.md"
     },
     {
       "id": "v1-pass",
@@ -346,7 +391,7 @@
       "id": "disease",
       "area": "later",
       "title": "Disease layers",
-      "summary": "Paused on 30 November. Existing Alzheimer’s layers stay; new ones wait until you ask.",
+      "summary": "Off the site since 1 January (owner); the data and code stay behind one switch. Comes back when you ask.",
       "plan": null,
       "paused": true
     },
@@ -438,8 +483,8 @@
     },
     {
       "path": "plans/PLAN-v1.md",
-      "title": "Body Explorer v1",
-      "blurb": "The path to v1: a whole body with every organ system as a slice (one deep piece each), the cell kit first, process fixes before that. Sets the priorities for the other plans."
+      "title": "The complete atlas",
+      "blurb": "What we are working towards: every major organ and system at the mitral valve’s detail, in what order, and how it gets cheaper in tokens."
     },
     {
       "path": "plans/PLAN-complete-detail.md",

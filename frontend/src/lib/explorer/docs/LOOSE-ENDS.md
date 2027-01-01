@@ -86,7 +86,8 @@ Format: what; where; since when (date, step); what would close it. Keep each ent
 - The brain is 15 to 19 % short front to back and 18 to 27 % low against Lancaster 2007 (cerebrum; 14 Dec, 6-0c; full text unread). Closes after the owner or a realism review decides.
 - `knowledge/parts/body.json` and the manifest legend still call the skin "almost clear"/"translucent" (it is opacity 0.42; 14 Dec). Closes with a text fix.
 - On arrival in the brain, labels and panel switch only at the end of the fade; the hippocampus arrival still pops (its `arrive()` opens the cut) (14 Dec, arrival-fit). Close with the arrival step.
-- The body panel's "You are looking at ..." and second paragraph overlap a little (14 Dec); the brain card still lists disease sections (paused).
+- The body panel's "You are looking at ..." and second paragraph overlap a little (14 Dec).
+- "Learn more" on the cards goes to `/science#/part/...`, a page of the old site that this one does not have: it only reloads the explorer (1 Jan, older than it). Closes by hiding the button (`components/explorer/PartLinks.jsx`) or giving it a page.
 - Camera (14, 15 Dec): a 300 px drag moves 218 px, a fast flick loses its excess to the 0.2 rad cap, big touch turns can leave the box, long swipes slide close to the brain. Closes with an owner decision.
 - `wheel-speed` (tracker): the wheel's dolly depends on the point under the cursor.
 - 6-0d's notch is subtle at the default zoom (raise its depth 0.35 or add a short dark tube; 14 Dec).

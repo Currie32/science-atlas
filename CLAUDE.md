@@ -57,7 +57,7 @@ Test only what a change can break, with the cheapest check for each risk (the st
 - Levels change only by a button (chip or Up), never automatically.
 - Every fact is sourced in `frontend/src/knowledge/sources.json`. Never invent a source or an id.
 - Plain words.
-- Disease layers and medicines are paused until the owner asks again.
+- Disease layers and medicines are paused until the owner asks again, and off the site (owner, 1 Jan 2027): `SHOW_DISEASES` in `diseases.js` hides them; their data and code stay. New healthy texts name no disease.
 
 ## Deploys
 Deploying is pushing checked work to `main`. The GitHub Action (`.github/workflows/deploy.yml`) builds, deploys to `science-atlas-32` (hosting only) and runs the live check of every place. Never push unchecked work to `main`. **One push that deploys per run** (owner, 20 Dec 2026; 70 tracker-only pushes in a week each ran a 3-minute deploy): merges and tracker moves are committed locally and pushed together after the run's one full check. Never push a `tracker.json` change on its own: every push that touches it deploys. The lock and handoff pushes (`handoffs/**`) do not deploy and go any time. Check the run with the REST API (`gh api repos/Currie32/science-atlas/actions/runs?per_page=3`; GraphQL `gh` commands are refused by the cloud proxy) and tell the owner in one line what went live. Markdown-only, `reports/`, `handoffs/` and `.claude/` changes do not deploy. Never deploy anything but the explorer without asking. M4 (daves-world redirect) is skipped until the owner asks. Details: `docs/WORKFLOW.md` "Deploying".
