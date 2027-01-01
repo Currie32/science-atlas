@@ -7,7 +7,6 @@ Not here: realism faults of the body (they are in [plans/whole-body/realism-loop
 Format: what; where; since when (date, step); what would close it. Keep each entry within three lines. Longer history of an entry, and watches with nothing to do, are in [archive/LOOSE-ENDS.md](archive/LOOSE-ENDS.md).
 
 ## Infra
-- The savings of 31 Dec (workers' cache kept an hour, 4 test workers, own tests while building, two workers at once, fresh workers past 200k tokens) are not measured on a real run. Compare the first run with 29 Dec, evening (3 steps, about 3 h, 3.2 M tokens written to the workers' cache) and 30 Dec, morning (9.75 M). Closes with those figures in `DECISIONS.md`.
 - Chrome never answers when `TMPDIR` holds a `..` ("Cannot read ... 'webSocketDebuggerUrl'"): use the absolute path (23 Dec). Closes when `openChrome` (`scripts/shoot-steps.mjs`) resolves it or says Chrome did not start.
 - `check-explorer-bounds.mjs`: "wheel out ... OUTSIDE after release" fails for the brain (159 units against 3.4; 14 to 22 Dec, h8). Closes with a small step (soft wheel-out limit).
 - `shoot-zoom.mjs` stalls brain to hippocampus under software rendering, `brain 0 ..` gave 600 identical frames; `shoot-anchor-zoom` follows the neuron chain only (13, 14 Dec). Closes with a tour of the pair or a note that it cannot be shot here.
@@ -39,7 +38,7 @@ Format: what; where; since when (date, step); what would close it. Keep each ent
 - The timed level limits (`check-level-limits.mjs`, 28 Dec, mob-10): on a busy machine the scaled times come out up to 36 % low, so a slowdown can hide there; not tried on a machine with a slower processor. Closes with a look at the figures if such a machine turns up.
 - Two sibling steps adding the same new `sources.json` id make a duplicate key that git merges silently (24 Dec, `beer-2001`). Closes with a repeated-key check in `npm run knowledge`.
 - `fetch-references.mjs` is slow (about a minute an entry, one call per id can run side by side) and asks for an article's XML again for every entry; PMC4841054 gets a 500 after a minute (22, 24 Dec). Closes by keeping the XML per article within a run.
-- A dev server with a two-hour limit can end in the middle of the full check, whose browser steps then fail in 1 s ("nothing answers"; 29 Dec). Start a fresh server just before the full check and rerun only those steps (`--skip=`). Closes if `check-explorer.mjs` tests the server at the start and serves its own when there is none.
+- A dev server with a two-hour limit can end in the middle of the full check, whose browser steps then fail in 1 s ("nothing answers"; 29 Dec). Again 1 Jan, in the middle of two steps. Start a fresh server just before the full check, in the same command, which stops it after and rerun only those steps (`--skip=`). Closes if `check-explorer.mjs` tests the server at the start and serves its own when there is none.
 - `ContextMap.jsx` covers the neuron levels only (13 Dec). Closes when the owner wants the body in it.
 - Paper figures from the cloud: PMC pages captcha, `europepmc.org` and `doi.org` are refused, no open-data images for author manuscripts (20 Dec, 6s33). The EBI/eutils XML and `pmc-oa-opendata` route works. Closes if an author-manuscript route is found.
 
