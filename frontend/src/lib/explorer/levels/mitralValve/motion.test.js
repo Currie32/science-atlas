@@ -3,6 +3,8 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { generate } from './bake.js';
 import { createMotion } from './motion.js';
+import * as THREE from 'three';
+import { ProxyMesh, leafletRays, cordRays } from './pick.js';
 import { stateAt } from './runtime.js';
 import { leafTable, POSES, NU, NV } from './motionData.js';
 import { beat, STILL, BEAT, WIDEST, EVENTS } from '../../kit/heart/beat.js';
@@ -301,5 +303,34 @@ describe('the joins between what the warp moves and what the script moves', () =
       }
     }
     expect(least).toBeGreaterThan(0.03);
+  });
+});
+
+// (the browser moves them in their shader: its ray tests go by the leaflets' middle surface and the cords' centre lines, pick.js)
+describe('picking on the moving leaflets and cords', () => {
+  it('hits near where they are drawn: eight rays of ten and more aimed at their vertices, nine of ten of those within 2.5 mm', () => {
+    const caster = new THREE.Raycaster(), from = new THREE.Vector3(-118, -2, 86);
+    const rays = { anterior: leafletRays(motion, mesh.anterior.uv), posterior: leafletRays(motion, mesh.posterior.uv), cords: cordRays(motion) };
+    const s = beat(504);
+    motion.apply(s, out);
+    for (const name of ['anterior', 'posterior', 'cords']) {
+      const g = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(out[name].position, 3));
+      g.setIndex(new THREE.BufferAttribute(mesh[name].index, 1));
+      const plain = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })), proxy = new ProxyMesh(g, plain.material, () => s, rays[name]);
+      const off = [];
+      let tried = 0;
+      for (let q = 0; q < out[name].position.length / 3; q += Math.ceil(out[name].position.length / 600)) {
+        caster.set(from, new THREE.Vector3().fromArray(out[name].position, q * 3).sub(from).normalize());
+        const a = caster.intersectObject(plain, false)[0];
+        if (!a) continue;
+        tried++;
+        const b = caster.intersectObject(proxy, false)[0];
+        if (b) off.push(a.point.distanceTo(b.point));
+      }
+      off.sort((a, b) => a - b);
+      console.log(`  pick ${name}: ${off.length} of ${tried}, median ${off[off.length >> 1].toFixed(2)}, nine in ten under ${off[Math.floor(off.length * 0.9)].toFixed(2)} mm`);
+      expect(off.length / tried).toBeGreaterThan(0.8);   // (some are aimed at the very rim, beyond the middle surface)
+      expect(off[Math.floor(off.length * 0.9)]).toBeLessThan(2.5);
+    }
   });
 });

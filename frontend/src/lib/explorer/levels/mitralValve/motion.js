@@ -1,6 +1,8 @@
 // Moves the baked leaflets and cords through the beat (step mv-3a; plans/heart/mv-3-beat.md). Used by the browser's runtime, the bake
 // (cordSolve.js) and the tests: plain numbers, no three.js and no generators. The meshes stay the ones baked at 0.35 open; this only moves
-// their vertices. Nothing here solves or searches, so that it can be written again in a vertex shader.
+// their vertices. Nothing here solves or searches. In the browser the vertices are moved by moveShader.js (the same maths in the vertex
+// shader): each frame only frame() runs here, which works out what changes with the moment and packs it for a texture. apply() moves the
+// vertices in script, for the tests, the bake and the camera's distance.
 //
 //  - Leaflets: each vertex carries its place (u, v). A small table holds the leaflets' middle surface at seven openings (motionData.js). The
 //    vertex goes with the surface under it, turned as the surface turns there. The ring's move is added: all of its travel, and its change
@@ -23,8 +25,9 @@ function turn(ax, ay, az, bx, by, bz, out) {
   out[6] = vz * vx * k - vy; out[7] = vz * vy * k + vx; out[8] = vz * vz * k + c;
 }
 
-const HINGE = 0.06;          // of the way from the ring to the edge: over this the leaflet goes over from the ring's move to its own
-const ROOT = [2.5, 5.5];     // mm along a cord from its root: all with the warp up to the first, none from the second
+export const HINGE = 0.06;          // of the way from the ring to the edge: over this the leaflet goes over from the ring's move to its own
+export const ROOT = [2.5, 5.5];     // mm along a cord from its root: all with the warp up to the first, none from the second
+export const TEXELS = 256;          // the width of the texture that frame() fills
 const RING_REACH = 0.55;   // the ring's change of size fades out by this far from the ring toward the edge: the rough zones stay put
 
 // the leaflets' middle surface at a moment: its points, the move of each from the baked surface (D) and the turn there (R), and its normal
@@ -41,7 +44,9 @@ export function leafletSurface(motion, leafTable) {
       let l = Math.hypot(vx, vy, vz) || 1; vx /= l; vy /= l; vz /= l;
       let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
       l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
-      F.set([vx, vy, vz, nx, ny, nz, ny * vz - nz * vy, nz * vx - nx * vz, nx * vy - ny * vx], (i * nv + j) * 9);
+      const o = (i * nv + j) * 9;
+      F[o] = vx; F[o + 1] = vy; F[o + 2] = vz; F[o + 3] = nx; F[o + 4] = ny; F[o + 5] = nz;
+      F[o + 6] = ny * vz - nz * vy; F[o + 7] = nz * vx - nx * vz; F[o + 8] = nx * vy - ny * vx;
     }
   };
   const F0 = new Float64Array(NN * 9), F = new Float64Array(NN * 9);
@@ -194,16 +199,68 @@ export function createMotion({ motion, leafTable, cordRest, cordTable }, rest) {
     }
   }
 
+  // what the moment asks of the table and the points; -> how far the cords have come from the baked ones
   let now = null;
+  function moment(state) {
+    S.update(state);
+    for (const T of strands) { at(D, T.cell, 3, T.D); at(R, T.cell, 9, T.R); }
+    const blend = state.ms === undefined ? 0 : state.blend ?? 1;
+    if (blend > 0) cordPoints(state.ms); else move.fill(0);
+    now = blend;
+    return blend;
+  }
+
+  // ----- for the shaders -----
+  // One texture, TEXELS wide, of four numbers a texel. From `nodes`: three for each node of the leaflets' table (the rows of its turn,
+  // and in the fourth numbers its move). From `strands`: four for each strand (the same, then the place of its insertion on the baked
+  // surface). From `rest` and `now`: one for each point of the cords' segments, as baked and at the moment.
+  const NN = S.nu * S.nv, layout = { nodes: 0, strands: 3 * NN, rest: 3 * NN + 4 * strands.length };
+  layout.now = layout.rest + points;
+  layout.rows = Math.ceil((layout.now + points) / TEXELS);
+  const texels = new Float32Array(layout.rows * TEXELS * 4);
+  const turnAndMove = (at_, R_, r, D_, d) => {
+    for (let k = 0; k < 3; k++) { const o = (at_ + k) * 4; texels[o] = R_[r + k * 3]; texels[o + 1] = R_[r + k * 3 + 1]; texels[o + 2] = R_[r + k * 3 + 2]; texels[o + 3] = D_[d + k]; }
+  };
+  strands.forEach((T, i) => texels.set(T.end, (layout.strands + i * 4 + 3) * 4));
+  for (let n = 0; n < points; n++) for (let c = 0; c < 3; c++) texels[(layout.rest + n) * 4 + c] = cordRest[n * 3 + c];
+  function frame(state) {
+    const blend = moment(state);
+    for (let n = 0; n < NN; n++) turnAndMove(layout.nodes + n * 3, R, n * 9, D, n * 3);
+    for (let i = 0; i < strands.length; i++) turnAndMove(layout.strands + i * 4, strands[i].R, 0, strands[i].D, 0);
+    for (let n = 0; n < points; n++) for (let c = 0; c < 3; c++) texels[(layout.now + n) * 4 + c] = cordRest[n * 3 + c] + move[n * 3 + c];
+    return blend;
+  }
+
   return {
+    frame, texels, layout,
+    table: { nu: S.nu, nv: S.nv },
+    // each vertex's place, as the shader takes it: of the leaflets the offset from the table's baked surface; of the cords the four points
+    // of the table round it, how far it is between the middle two, how much it goes with its leaflet at the end, and its strand
+    attributes: () => ({
+      anterior: { aOff: [sheets[0].off, 3] }, posterior: { aOff: [sheets[1].off, 3] },
+      cords: { aPoint: [Float32Array.from(cords.point), 4], aCord: [Float32Array.from({ length: cords.count * 3 }, (_, i) => [cords.f, cords.wEnd, cords.strand][i % 3][(i / 3) | 0]), 3] },
+    }),
+    // for the ray tests (pick.js), at the moment of the last frame() or apply(): the leaflets' middle surface (a point for each node of the
+    // table) and the cords' centre lines, with a radius for each point of the segments
+    surface: () => S.surf,
+    lines() {
+      const out = new Float32Array(points * 3);
+      for (let n = 0; n < points * 3; n++) out[n] = cordRest[n] + now * move[n];
+      return out;
+    },
+    segments,
+    radii() {
+      const sum = new Float64Array(points), times = new Float64Array(points), { count, point, f, off } = cords;
+      for (let q = 0; q < count; q++) {
+        const r = Math.hypot(off[q * 3], off[q * 3 + 1], off[q * 3 + 2]);
+        for (const [p, w] of [[point[q * 4 + 1], 1 - f[q]], [point[q * 4 + 2], f[q]]]) { sum[p] += w * r; times[p] += w; }
+      }
+      return Float32Array.from(sum, (x, n) => (times[n] ? x / times[n] : 0));
+    },
     // write the three meshes' positions and normals at `state` (beat.js: it names its moment `ms`; `blend`, if given, how far the cords
     // have come from the baked ones) into out = { anterior, posterior, cords: { position, normal } }
     apply(state, out) {
-      S.update(state);
-      for (const T of strands) { at(D, T.cell, 3, T.D); at(R, T.cell, 9, T.R); }
-      const blend = state.ms === undefined ? 0 : state.blend ?? 1;
-      if (blend > 0) cordPoints(state.ms); else move.fill(0);
-      now = blend;
+      const blend = moment(state);
       sheets.forEach((h, i) => { moveSheet(h, out[h.name]); glue(hinge[i], h.m, out[h.name], state); });
       moveCords(out.cords, blend);
       glue(roots, cords.m, out.cords, state);

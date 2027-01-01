@@ -78,3 +78,64 @@ export class MovedMesh extends THREE.Mesh {
     }
   }
 }
+
+// ----- the leaflets and cords -----
+// They move in their shader too (moveShader.js), and no warp takes a ray back for them: the ray is tested against what the script has of
+// the moment anyway, the leaflets' middle surface (a point for each node of their table) and the cords' centre lines.
+const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _d = new THREE.Vector3(), _hit = new THREE.Vector3();
+const _ray = new THREE.Ray(), _inverse = new THREE.Matrix4();
+
+const HALF = 0.8;   // mm: about half a leaflet's thickness, by which its face stands before the middle surface
+
+// motion: createMotion()'s; uv: a leaflet's (u, v) for each vertex, which tells the columns of the table it covers
+export function leafletRays(motion, uv) {
+  const { nu, nv } = motion.table, columns = new Set();
+  for (let q = 0; q < uv.length; q += 2) columns.add(Math.min(nu - 1, Math.floor((uv[q] - Math.floor(uv[q])) * nu)));
+  return (ray, out) => {
+    const S = motion.surface();
+    let best = Infinity;
+    for (const i of columns) for (let j = 0; j < nv - 1; j++) {
+      const i2 = (i + 1) % nu;
+      _a.fromArray(S, (i * nv + j) * 3); _b.fromArray(S, (i2 * nv + j) * 3); _c.fromArray(S, (i * nv + j + 1) * 3); _d.fromArray(S, (i2 * nv + j + 1) * 3);
+      for (const t of [[_a, _b, _c], [_b, _d, _c]]) {
+        if (!ray.intersectTriangle(t[0], t[1], t[2], false, _hit)) continue;
+        const far = _hit.distanceToSquared(ray.origin);
+        if (far < best) { best = far; out.copy(_hit); }
+      }
+    }
+    if (best === Infinity) return false;
+    out.addScaledVector(ray.direction, -HALF);
+    return true;
+  };
+}
+
+// each stretch of a segment as a rod of its radius
+export function cordRays(motion) {
+  const radii = motion.radii(), segment = new THREE.Vector3(), point = new THREE.Vector3();
+  return (ray, out) => {
+    const P = motion.lines();
+    let best = Infinity;
+    for (const [first, n] of motion.segments) for (let k = first; k < first + n - 1; k++) {
+      _a.fromArray(P, k * 3); _b.fromArray(P, k * 3 + 3);
+      const r = (radii[k] + radii[k + 1]) / 2, d2 = ray.distanceSqToSegment(_a, _b, point, segment);
+      if (d2 >= r * r) continue;
+      const far = point.distanceTo(ray.origin) - Math.sqrt(r * r - d2);
+      if (far < best) { best = far; ray.at(far, out); }
+    }
+    return best < Infinity;
+  };
+}
+
+// A mesh that its shader moves by itself. rays(ray, out): the nearest point of the moving part the ray meets. In the still state, as baked.
+export class ProxyMesh extends THREE.Mesh {
+  constructor(geometry, material, now, rays) { super(geometry, material); this.now = now; this.rays = rays; }
+  raycast(raycaster, hits) {
+    if (this.now() === STILL) return THREE.Mesh.prototype.raycast.call(this, raycaster, hits);
+    _ray.copy(raycaster.ray).applyMatrix4(_inverse.copy(this.matrixWorld).invert());
+    const point = new THREE.Vector3();
+    if (!this.rays(_ray, point)) return;
+    point.applyMatrix4(this.matrixWorld);
+    const distance = raycaster.ray.origin.distanceTo(point);
+    if (distance >= raycaster.near && distance <= raycaster.far) hits.push({ distance, point, object: this });
+  }
+}

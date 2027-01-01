@@ -198,3 +198,17 @@ If 1 and 2 fill a worker, 3 to 5 go to another.
 - Script per frame now also warps the glued vertices (cords' roots, leaflets' hinges: several thousand `warp()` calls); in the shader they can use `beatWarp` directly. The muscle base moves (`wWall(base)`) could be uniforms.
 - Pictures (same machine only): `checks/shots/mv-3a/grid-w-def.png`, `grid-w-above.png`, `grid-w-into.png`; make them with `checks/mv-3a/shoot2.mjs <outDir> <prefix> beat <ms,...>` or `still`. `joins.mjs`, `fold.mjs`, `way.mjs` there (they read `gen.bin`, made by `cache2.mjs`).
 
+
+## Next round 6 (items 1 and 2 of "part 2b" are done; items 3 to 5 are next)
+
+### Done (committed and pushed on `cd-mv-3a`)
+- **The outline (item 1).** `warp.js` now sets the OUTER skin's move: one curve along the height (`OUTER` = wall 8.5, move 3.3 mm, ring 0, top at y -45, tip -97), and the chamber's side follows from the wall's volume (whole by about y -40, some 8 mm; inner width 53 -> about 36 mm). `CHAMBER.narrow` is gone. No shoulder and no step from the default view. A new test in `motion.test.js` holds the outer move (one top, under 0.15 mm a mm). The squeezed spot near (23, -27, -9) is gone: the least volume factor is now 0.11 (meshwork near (23, -42, -5) at 324 ms), was 0.06. One more knot in `cordSolve.js` (471 ms): without it a strand stood 6 % short between 462 and 480.
+- **Leaflets and cords in the vertex shader (item 2).** `levels/mitralValve/moveShader.js` is `apply()` of `motion.js` written for the GPU; each frame `motion.frame()` fills one float texture (256 texels wide: leaflet nodes, strands, the cords' points as baked and now). `apply()` stays for the tests, the bake and `keepOff`. The hinges and roots use `beatWarp` in the shader. `aRest` is gone. Script time of a frame in Chrome: 12.7 ms -> 0.2 ms; with the CPU 4 times slower 64 ms -> 0.7 ms.
+- **Pictures:** the still picture equals the one before item 2 in all pixels (default, above, into); the sixteen moments from three sides differ by at most 28 pixels, the leaflets-and-cords views by edge pixels only. Grids: `reports/mv-3a/grid-r6b-def.jpg`, `-above.jpg`, `-into.jpg`.
+- **Ray tests:** the meshes are never rewritten now. While the heart moves, hover and tap on the leaflets and cords go by the leaflets' middle surface and the cords' centre lines (`ProxyMesh`, `leafletRays`, `cordRays` in `pick.js`; test in `motion.test.js`: median 0.2 to 0.6 mm; 82 to 92 % of rays aimed at their vertices hit, the rest are at the very rim or beside a thin cord). In the still state it is the plain test.
+
+### For the next worker (items 3 to 5)
+- Item 3: the time of a frame while it beats: script is measured (above; `reports/mv-3a/tools/time.mjs`); the GPU side (up to 16 texture reads a vertex, one texture upload of about 100 KB a frame) has not been measured on a phone or a real GPU, only headless. Triangles and draw calls are unchanged. Labels' anchors are still at the baked places.
+- Item 4: hover and tap in the page while it beats (only tested in Node), "Pause motion", flying into the chamber. The DEV hook `window.__mitral` now also has `ambient` and `motion`.
+- Helper scripts: `shoot.mjs` and `shoot2.mjs` both write `<prefix>-above-<ms>.png`: give them different prefixes.
+- The `gen.bin` of `cache2.mjs` lands in `frontend/` (run.sh changes there): remove it after.

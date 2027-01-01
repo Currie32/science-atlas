@@ -12,3 +12,5 @@ Put the scripts back where they expect to be (from the repo's root; the worktree
 - `ledge.mjs`: how far the outer and inner wall move at each height at the end of the contraction.
 
 Pictures: `grid-w-def.jpg`, `grid-w-into.jpg` (the whole heart, sixteen moments), `grid-r4d-eight.jpg` (the valve alone).
+
+Added with the second half of "2b", items 1 and 2: `time.mjs` (the script time of a frame of the beat, in Chrome, at full speed and with the CPU 4 times slower; needs the server on 5233), and `grid-r6b-def.jpg`, `-above.jpg`, `-into.jpg` (sixteen moments, the leaflets and cords moved by their shader). `joins.mjs` needs `surf.mjs`, which was not kept.
