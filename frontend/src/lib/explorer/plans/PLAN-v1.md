@@ -48,7 +48,12 @@ Taken to be part of "every major organ", unless the owner says otherwise: brain,
 5. **Write the whole fault list after round one**, and fix it in one second round. A third round needs a fault seen from the views a visitor gets; what is left goes to the part's fault list and comes back with the next step that touches it. It is not called done until that list is empty.
 6. **One worker, one part, one context** (about 200k tokens): a step that needs more is split before it starts.
 7. **Use the cell kit** for every new cell. It has been ready since 11 December and only its test cell uses it.
-8. **Measure it:** each handoff gives the workers' cache-written tokens for each finished part, so we see if this works. Start: about 1.45 M for two steps and most of a third (1 January).
+8. **Haiku where the work is simple enough** (owner, 1 January 2027). Every step plan names its model, and the coordinator cuts a step so that its simple part can go to Haiku by itself:
+   - **Haiku:** filling a table's rows from sources the plan names, once the generator and its checks exist; running a batch of parts through a finished generator; first drafts of cards and labels from sourced facts; simple tests; docs, tracker and small script fixes.
+   - **Sonnet:** generators, surfaces, motion, shaders, engine and phone work; choosing between sources; any fault of the kind "this does not look real".
+   - **Haiku's rows are safe only behind checks:** a script tests each row (the source is in `sources.json`, the number is in a set range, the part fits its neighbours) before it counts as done. So the step that builds a generator also writes that row check, and one finished row as the example.
+   - Haiku stops and reports when a source is missing or two disagree, or when a check fails twice. Sonnet takes that row, not the whole batch.
+9. **Measure it:** each handoff gives the workers' cache-written tokens for each finished part, so we see if this works. Start: about 1.45 M for two steps and most of a third (1 January).
 
 ## 6. Size
 Not known yet, and not guessed here: the old estimate (115 to 160 steps) was for less, at a lower bar. Count again from real numbers after the skeleton (block 4) and after the heart slice (first of block 8).

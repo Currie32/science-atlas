@@ -17,7 +17,7 @@ Anything that fails: say so to the owner before starting work.
 The newest file in `handoffs/` (by the date in its name, not the file time), `LOOSE-ENDS.md`, `tracker.json`. For a body step also `plans/whole-body/realism-loop.md`. A whole-body review goes to an `explorer-review` subagent (that plan, step 2), not to the coordinator.
 
 ## 3. Steps
-One step plan per agent; `scripts/new-step.sh <step> <port>`; agent type `explorer-step` (brief: plan path, worktree, port). At most two workers at once; a further round on a step goes to a fresh worker (`CLAUDE.md`, "Who does what"). Commit every working part and push each `cd-<step>` branch. A dev server on 5231 for workers runs in the background with `timeout` 7200000 ms (the default stops it after 30 minutes).
+One step plan per agent, launched on the model its plan names (`Model:`; Haiku where the work is simple enough); `scripts/new-step.sh <step> <port>`; agent type `explorer-step` (brief: plan path, worktree, port). At most two workers at once; a further round on a step goes to a fresh worker (`CLAUDE.md`, "Who does what"). Commit every working part and push each `cd-<step>` branch. A dev server on 5231 for workers runs in the background with `timeout` 7200000 ms (the default stops it after 30 minutes).
 
 ## Run rules (merge, check, push, handoff; numbered 1 to 5, cited elsewhere by number)
 1. **One coordinator at a time.** The marker is the file `handoffs/coordinator-lock` on `main` (the cloud git proxy refuses branch deletions, so a lock branch cannot be released; `handoffs/**` never triggers a deploy). It holds one line: `running since <UTC time> <session link>` or `free since <UTC time>`.
