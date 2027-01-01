@@ -3,7 +3,7 @@
 //
 //  - Leaflets: each vertex carries its place (u, v). A small table holds the leaflets' middle surface at eight openings (motionData.js). The
 //    vertex goes with the surface under it, turned as the surface turns there. The ring's move is added: all of its travel, and its change
-//    of size weighted by (1 - v)^2, so that the meeting line stays where it is when the ring narrows.
+//    of size weighted toward the ring (none from v = 0.55 on), so that the meeting zones do not move into each other when the ring narrows.
 //  - Cords: each vertex carries its strand (a path from the muscle or the wall to one insertion) and how far along it. A strand's root moves
 //    with the muscle (warp.js), its end with the leaflet, in between in proportion; where strands share a stretch they share the move. A cord
 //    that would come out shorter than it is bows, so that it keeps its length. The last millimetres are carried with the leaflet's surface.
@@ -11,6 +11,7 @@ import { warp, smooth } from '../../kit/heart/warp.js';
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const BOW_MAX = 14;   // mm
+const RING_REACH = 0.55;   // the ring's change of size fades out by this far from the ring toward the edge: the rough zones stay put
 
 // the rotation (row-major 3x3) that takes unit vector a to unit vector b by the shortest way
 function turn(ax, ay, az, bx, by, bz, out, at) {
@@ -49,7 +50,7 @@ export function createMotion({ motion, leafTable, cordPath }, rest) {
     for (let i = 0; i < nu; i++) {
       const r = (ref * NN + i * nv) * 3, sx = (s.ap - 1) * leafTable[r], sz = (s.side - 1) * leafTable[r + 2];
       for (let j = 0; j < nv; j++) {
-        const n = (i * nv + j) * 3, k = (1 - j / (nv - 1)) ** 2;
+        const n = (i * nv + j) * 3, k = Math.max(0, 1 - j / (nv - 1) / RING_REACH) ** 2;
         surf[n] = leafTable[a + n] * (1 - t) + leafTable[b + n] * t + sx * k;
         surf[n + 1] = leafTable[a + n + 1] * (1 - t) + leafTable[b + n + 1] * t - s.travel;
         surf[n + 2] = leafTable[a + n + 2] * (1 - t) + leafTable[b + n + 2] * t + sz * k;

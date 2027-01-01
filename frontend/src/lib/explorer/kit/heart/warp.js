@@ -14,7 +14,7 @@
 //    muscle (our figures, from what keeps the cords' length: plan, "Next round").
 
 // how the ring's travel is shared out along the axis (monotone cubic through y = -97, -52, -8): 0 at the tip, 1 at and above the ring
-const Y = [-97, -52, -8], L = [0, 0.5, 1], M = [0.008, 0.012, 0];
+const Y = [-97, -52, -8], L = [0, 0.5, 1], M = [0, 0.012, 0];
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 export const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const mix = (a, b, t) => a + (b - a) * t;

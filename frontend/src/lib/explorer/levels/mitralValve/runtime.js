@@ -160,5 +160,6 @@ export function build(ctx, pkg, place) {
     else motion.apply(now, out);
     for (const m of moving) { m.geometry.attributes.position.needsUpdate = true; m.geometry.attributes.normal.needsUpdate = true; }
   };
+  if (typeof window !== 'undefined' && import.meta.env && import.meta.env.DEV) window.__mitral = { meshes: byName, now: () => now };   // a hook for the browser checks
   return { root, parts, update() {}, ambient, info: () => ({ open: now.open }) };
 }

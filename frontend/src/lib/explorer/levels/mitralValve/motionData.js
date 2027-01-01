@@ -1,7 +1,7 @@
 // What motion.js needs to move the baked leaflets and cords (step mv-3a), made with the generator at bake time (Node only): the leaflets'
 // middle surface at eight openings, and each cord's strands (their centre lines, where they fork, where they go in) and each vertex's place
 // on them.
-import { leafletPoint, wrapU, smooth, LEAFLET } from '../../kit/heart/mitralLeaflets.js';
+import { leafletPoint, wrapU, smooth, isAnterior, commissureDistance, LEAFLET } from '../../kit/heart/mitralLeaflets.js';
 
 export const POSES = [0, 0.1, 0.2, 0.35, 0.5, 0.65, 0.8, 1];
 export const NU = 72, NV = 17;
@@ -15,12 +15,16 @@ const STEP = 0.8;   // mm between the samples of a centre line
 // side from opening quite as far as the rest.
 const BASE_HOLD = 0.4, SIDE_HOLD = 0.3;
 const bell = (x, at, w) => Math.exp(-(((x - at) / w) ** 2));
+// When shut the two rough zones are pressed a little toward each other (along x, front to back), so that no slit is left between them.
+export const PRESS = 0.18;   // mm each
 export function leafPoint(u, v, open, built = OPEN_BUILT) {
   if (open > built) {
     const off = Math.abs(((u - 0.82) % 1 + 1.5) % 1 - 0.5);
     return leafletPoint(u, v, built + (open - built) * (1 - SIDE_HOLD * bell(off, 0, 0.1)));
   }
-  const full = leafletPoint(u, v, open), k = BASE_HOLD * bell(v, 0.27, 0.2) * smooth(0.02, 0.1, v) * smooth(UC - 0.02, UC + 0.06, Math.abs(wrapU(u)));   // (the posterior only)
+  const full = leafletPoint(u, v, open);
+  if (open < 0.05) full[0] += (isAnterior(u) ? 1 : -1) * PRESS * smooth(0.6, 0.8, v) * smooth(0.04, 0.12, commissureDistance(u));
+  const k = BASE_HOLD * bell(v, 0.27, 0.2) * smooth(0.02, 0.1, v) * smooth(UC - 0.02, UC + 0.06, Math.abs(wrapU(u)));   // (the posterior only)
   if (k < 1e-4) return full;
   const at = leafletPoint(u, v, built);
   return full.map((x, n) => x + (at[n] - x) * k);
