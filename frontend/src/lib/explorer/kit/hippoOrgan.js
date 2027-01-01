@@ -185,7 +185,7 @@ export function buildOrgan(mat, matFim, detail = null) {
       const a = j * w + k, b = j * w + (k + 1) % w, cc = a + w, d = b + w;
       for (const t of [[a, b, cc], [b, d, cc]]) ind.push(t[0], t[flipped ? 2 : 1], t[flipped ? 1 : 2]);
     }
-    return { sp, oi, surface: { position: p, color: c, index: new Uint32Array(ind) } };
+    return { sp, oi, surface: { position: p, color: c, index: new Uint32Array(ind) }, grid: { pos, nrm, idx } };
   }
 
   // pieces: [ring range] x [arc]. They take every second ring of the grid (0.4 mm apart), and on the smooth pial side of the gyrus
@@ -267,22 +267,40 @@ export function buildFimbria(organ, mat, detail = null) {
   const f = FIMBRIA, cx = CENTRE[0], cy = CENTRE[1];
   const ox = f.c[0] - cx, oy = f.c[1] - cy;
   const start = Math.round(0.14 * sp.organRings), cut = sp.iCut;
-  const grow = r => {   // size of the oval relative to the section's oval
-    const s = r / sp.organRings;
-    const up = smoothstep(0.14, S_CUT, s);                                                 // thin at its beginning, full size at the cut
-    const tail = 1 + 0.18 * smoothstep(S_CUT, 0.95, s);                                    // thicker towards the tail
-    const crus = r > sp.organRings ? 1 - 0.3 * smoothstep(sp.organRings, rings - 1, r) : 1;
-    return Math.max(0.02, up) * tail * crus;
+  // its beginning: a thin sheet that comes up out of the alveus, lies on it and widens, then lifts off it and thickens as the
+  // fibres gather, by s 0.43
+  const out = r => smoothstep(0.25, 0.43, r / sp.organRings);
+  const tail = s => 1 + 0.18 * smoothstep(S_CUT, 0.95, s);                                  // thicker towards the tail
+  const crus = r => (r > sp.organRings ? 1 - 0.3 * smoothstep(sp.organRings, rings - 1, r) : 1);
+  const wideAt = r => (0.62 + 0.38 * smoothstep(0.14, S_CUT, r / sp.organRings)) * tail(r / sp.organRings) * crus(r);   // of the section's oval, full at the cut
+  const thickAt = r => Math.max(0.03, smoothstep(0.14, S_CUT, r / sp.organRings)) * tail(r / sp.organRings) * crus(r);
+  // the column of the surface where the sheet starts (b about 16.4) and the slope of the outline there, as the axis nearest the oval's
+  const iIn = ARC_B.findIndex(b => b >= 16.4);
+  const slope = Math.atan2(OUTLINE[iIn + 3][1] - OUTLINE[iIn - 3][1], OUTLINE[iIn + 3][0] - OUTLINE[iIn - 3][0]);
+  const lie = slope + Math.PI * Math.round((f.rot - slope) / Math.PI);
+  const along = Math.sign(Math.cos(lie - slope)), outward = Math.sign(-Math.sin(lie) * organ.oi.nx[iIn] + Math.cos(lie) * organ.oi.ny[iIn]);
+  // a point of the sheet laid on the surface: `ex` across it (along the outline) and `h` over it, on ring r
+  const laid = (r, ex, h, q) => {
+    const b = ARC_B[iIn] + ex * along / Math.max(0.3, radiusAt(r / sp.organRings));
+    let i = iIn;
+    while (i > 0 && ARC_B[i] > b) i--;
+    while (i < ARC_B.length - 2 && ARC_B[i + 1] < b) i++;
+    const t = Math.min(1, Math.max(0, (b - ARC_B[i]) / (ARC_B[i + 1] - ARC_B[i])));
+    const k = organ.grid.idx(r, i) * 3 + q, k1 = organ.grid.idx(r, i + 1) * 3 + q;
+    return (organ.grid.pos[k] + organ.grid.nrm[k] * h) * (1 - t) + (organ.grid.pos[k1] + organ.grid.nrm[k1] * h) * t;
   };
   const detach = r => (r <= sp.organRings ? 1 : 1 - smoothstep(sp.organRings, sp.organRings + 36, r));   // where the bundle leaves the tail's edge
   const noise = makeNoise3(31);
-  const cos = Math.cos(f.rot), sin = Math.sin(f.rot);
   const nr = rings - start;
   const pos = new Float32Array(nr * nA * 3);
   for (let r = start; r < rings; r++) {
-    const g = grow(r), d = detach(r), P = sp.P[r], E1 = sp.E1[r], E2 = sp.E2[r];
+    const gw = wideAt(r), gt = thickAt(r), d = detach(r), P = sp.P[r], E1 = sp.E1[r], E2 = sp.E2[r];
     const mx = ox * d, my = oy * d;
     const cxw = P.x + E1.x * mx + E2.x * my, cyw = P.y + E1.y * mx + E2.y * my, czw = P.z + E1.z * mx + E2.z * my;
+    const w = r < sp.organRings ? out(r) : 1;
+    // under the surface at its very start, just on it a little further on
+    const over = -0.11 + 0.16 * smoothstep(0.15, 0.27, r / sp.organRings), tuck = 0.09 * (1 - smoothstep(0.19, 0.33, r / sp.organRings));   // (its edges come up later than its middle)
+    const rot = lie + (f.rot - lie) * w, cos = Math.cos(rot), sin = Math.sin(rot);
     // how much of a flat band it is here: the section's oval at the cut, a ribbon away from it, most of all as the crus
     const flat = smoothstep(0.3, 5, Math.abs(r / sp.organRings * LENGTH - A_CUT)), crus = smoothstep(sp.organRings, sp.organRings + 30, r);
     const wide = 1 + 0.32 * flat + 0.2 * crus, thin = 1 - 0.42 * flat - 0.14 * crus;
@@ -291,11 +309,12 @@ export function buildFimbria(organ, mat, detail = null) {
       // thin edges (a lens) and a free edge that is not ruled
       const lens = 1 - flat * 0.45 * (1 - Math.abs(Math.sin(t)));
       const free = 1 + flat * 0.09 * noise(r * 0.035, 4, 1) * Math.max(0, Math.cos(t)) * 2;
-      const ex = Math.cos(t) * f.rx * g * wide * free, ey = Math.sin(t) * f.ry * g * thin * lens;
+      const ex = Math.cos(t) * f.rx * gw * wide * free, ey = Math.sin(t) * f.ry * gt * thin * lens;
       const lx = ex * cos - ey * sin, ly = ex * sin + ey * cos;
       const wob = 1 + 0.05 * noise(r * 0.08, a * 0.5, 2);
       const k = ((r - start) * nA + a) * 3;
       pos[k] = cxw + (E1.x * lx + E2.x * ly) * wob; pos[k + 1] = cyw + (E1.y * lx + E2.y * ly) * wob; pos[k + 2] = czw + (E1.z * lx + E2.z * ly) * wob;
+      if (w < 1) for (let q = 0; q < 3; q++) pos[k + q] = pos[k + q] * w + laid(r, ex, over - tuck * Math.cos(t) ** 2 + ey * outward, q) * (1 - w);
     }
   }
   if (detail) {

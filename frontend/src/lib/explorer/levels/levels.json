@@ -1039,11 +1039,11 @@
    }
   },
   "body": {
-   "dir": "body.b8880d4d62",
-   "hash": "b8880d4d62",
+   "dir": "body.fb657233ac",
+   "hash": "fb657233ac",
    "bytes": {
     "manifest": 18295,
-    "data": 351415
+    "data": 351418
    },
    "place": {
     "id": "body",
@@ -1079,11 +1079,11 @@
    }
   },
   "brain": {
-   "dir": "brain.73ffc2737d",
-   "hash": "73ffc2737d",
+   "dir": "brain.f742fec69a",
+   "hash": "f742fec69a",
    "bytes": {
     "manifest": 10888,
-    "data": 799017
+    "data": 799106
    },
    "place": {
     "id": "brain",
@@ -2164,11 +2164,11 @@
    }
   },
   "hippocampus": {
-   "dir": "hippocampus.4d205e9603",
-   "hash": "4d205e9603",
+   "dir": "hippocampus.9d57daeeee",
+   "hash": "9d57daeeee",
    "bytes": {
     "manifest": 51579,
-    "data": 850469
+    "data": 851050
    },
    "place": {
     "id": "hippocampus",
