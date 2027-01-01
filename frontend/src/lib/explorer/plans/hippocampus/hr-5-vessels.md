@@ -52,24 +52,22 @@ Done (acceptance items 1 to 4, most of 7):
 - Numbers: hippocampus package `fc31e3a8e5`; body and brain re-baked (`radiusAt`, `skinTone`).
 - Estimates to say in the record: how far apart the trees stand; the collecting vein's width (0.36 mm half-sum of its trunks' cubes); pial trunk widths (about 0.7 mm).
 
-## Next round
+## Second round built (1 January 2027)
 
-### Decided by the coordinator after looking at both grids (1 January 2027)
-- **The veins on the white sheet are right.** Keep them; only the collecting vein changes (below).
-- **The arteries on the gyrus are far too thick** (views `medial`, `margin`, `gyrus`): the trunks look about 1.2 mm wide beside teeth of 2.4 mm. Check first that a full width was not used as a half width. Trunks at most 0.5 mm wide (the measured mean of the hippocampal arteries), most 0.3 to 0.4, side branches 0.15 and less; more of them and finer; softer colour (they lie under the pia). In `gyrus` they start as blunt stubs in the open: a trunk has to come out of the groove at the gyrus's outer edge (the collateral sulcus), not out of nothing.
-- **The collecting vein:** at most 0.5 mm, wandering, its width changing along it, half hidden in the groove beside the fimbria; the trunks join it at a slant, in pairs and at uneven distances, not as rungs.
-- **The head's front pole:** the swellings' sulci must fade out at least 4 mm before the pole, so that the front is one rounded dome, no star of creases. Search the hairline for 20 minutes at most.
-- **The tail from behind:** the same grey-pink pia as the gyrus on its lower side, going over softly into the white sheet on its upper side; no plain cream ball, no sharp shading edge.
-- **Order:** the arteries and collecting vein; the first view (1); the fimbria's start (2); pole and tail (3 to 5); then everything under "Not run" (7). Stop adding shape work when 130k tokens of context are used and do 7, so that the step can be merged.
+Decided by the coordinator after round 1: the veins on the white sheet stay; arteries finer (trunks at most 0.5 mm, most 0.3 to 0.4, side branches 0.15 and less) and out of the groove at the gyrus's outer edge; the collecting vein at most 0.5 mm, wandering, half hidden; the head's front one dome; the tail's end pia below and white above.
 
+Built:
+- `vesselLines()`: three hippocampal arteries (0.41 to 0.48 mm) and seven pial trunks (0.29 to 0.4 mm) come up out of the collateral sulcus (b `OUTER_B`), side branches at most 0.15 mm. The collecting vein wanders in and out under the fimbria's edge, at most 0.5 mm, fading here and there; the trunks join it at a slant, mostly in pairs.
+- Step 1: yaw -1.5, pitch 0.55 (the inner side), `WHOLE_SPOT` and bounds 41, label sides, pins remade.
+- The fimbria begins as a thin sheet under the surface that comes up on it, widens and lifts off by s 0.43.
+- The head's sulci and swellings fade out before a = 3.4 (4 mm); no surface noise within 3.6 of either tip or at the join round the outline; warts start at a = 2.4.
+- The tail's end: pia tone on its lower side going into white above; the outline's blend to the round end starts at s 0.84.
+- Sources: `spallazzi-2019`, `buch-2022` (alveus, sulcus, step "where").
+- Our estimates (no source): how far apart the trees stand; where the collecting vein wanders; the pial trunks' widths within the decided range.
 
-Still to do:
-1. **First view (item 5), not started.** `YAW = 1.4, PITCH = 0.3` in `levels/hippocampus/runtime.js` shows the outer side. Try yaw about -1.4 to -1.9 (head to the right, medial side to the camera), pitch 0.4 to 0.6; then `WHOLE_SPOT` and the step 1 label `side`s in `bake.js`, `labels:pins`, the gold ring in sight. The brain's arrival is safe: the solid turns only 1.4 s after arriving (turn = 0 on arrival).
-2. **Fimbria's start (item 6), not started.** `buildFimbria` `grow(r)` starts at s 0.14 as a point (0.02). Plan: at the start keep the width, no thickness, centre sunk into the surface (b about 16.4, scaled by `radiusAt`), easing to the fixed offset by s 0.36.
-3. **Hairline at the head's front: still there** (view `front`): a straight line from the front pole towards the medial-upper side (b about 13 to 16). Not the colour join. Not yet found: check the fimbria's first rings, and normals round ring 4 to 10 at columns b 9 to 13.
-4. **Radial creases round the front pole** (views `front`, `headfront`): the head's sulci and the outline converge on one point.
-5. **Tail from behind** (view `tail`): smooth and plain, a sharp shading edge where the cap begins; `outlinePoint`'s end blend (s 0.93 to 1) still has the fold when the cap starts closing; try 0.84 to 0.95.
-6. **Looks:** in the margin view the collecting vein is strong and straight and the trunks leave it like the rungs of a ladder (more slant at their start, more wander, lower alpha); pial arteries a little bold from the medial side.
-7. **Not run:** `sources.json` (10.1016/j.nicl.2018.11.019 and 10.1016/j.neuroimage.2022.118957, Crossref check, and the parts' `sources`), related tests, label checker at 1100x820, triangle and call counts, `baseline`/step 2 to 5 comparison, a brain arrival shot, body and brain shots, the skin scan if the body's coarse copy matters.
+Left over (small):
+- A very short faint ridge near the front of the head, low on the inner side, about where the subiculum gives way to the gyrus (b about 26) and the section's corner is not quite rounded off.
+- Seen close from the inner side, the three long arteries cross the gyrus as fairly plain stripes and their fine side branches are faint.
+- Where the fimbria first lifts off the head it is a wide flat band that covers the vessels under it.
 
-Tools: views script `.claude/worktrees/checks/hr5/scripts/views.mjs <url> <outDir> [names]` (13 views, about 45 s, names in `VIEWS`); "before" pictures in `checks/hr5/before/`, "after" of this round in `checks/hr5/after/`, grids in `checks/hr5/grids/`.
+Tools: `.claude/worktrees/checks/hr5/scripts/` (`views.mjs`, `counts.mjs`, `arrive.mjs`); grids in `checks/hr5/grids/final-a.png`, `final-b.png`.
