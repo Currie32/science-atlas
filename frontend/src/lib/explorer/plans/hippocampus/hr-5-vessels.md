@@ -41,3 +41,33 @@ Sharpness: the painted picture is 1024 x 1024 and soft nearer than about 5 mm. D
 
 ## Rules
 The brief rules. One extra round of your own at most.
+
+## First round built (1 January 2027)
+
+Done (acceptance items 1 to 4, most of 7):
+- `kit/hippoSkin.js` `vesselLines()`: seeded trees. A collecting vein in the groove (b 17.4), 11 trunks (0.1 to 0.2 mm) with forks (Murray), two along the head's sulci, no vein crosses another; three pial trunks with hippocampal arteries into the fissure, four smaller pial trees, branches over the underside; the fissure's artery in six lengths meeting end to end; straight twigs between the teeth. All 450 squiggles gone. `radiusAt` moved here; widths are true on the surface.
+- `kit/hippoOrgan.js` `fissureVessels()` makes its tubes from the same lines (role fissure, twig, feeder).
+- Tail: thinner at its end, longer rounded cap; `skinTone` turns into one mottled tone over both ends (no fan, no burnt spot) and fades across the join b = 0 / B_TOTAL.
+- `hippocampus.test.js`: tree tests and the join and tips test, 27 pass; eslint clean on the three files.
+- Numbers: hippocampus package `fc31e3a8e5`; body and brain re-baked (`radiusAt`, `skinTone`).
+- Estimates to say in the record: how far apart the trees stand; the collecting vein's width (0.36 mm half-sum of its trunks' cubes); pial trunk widths (about 0.7 mm).
+
+## Second round built (1 January 2027)
+
+Decided by the coordinator after round 1: the veins on the white sheet stay; arteries finer (trunks at most 0.5 mm, most 0.3 to 0.4, side branches 0.15 and less) and out of the groove at the gyrus's outer edge; the collecting vein at most 0.5 mm, wandering, half hidden; the head's front one dome; the tail's end pia below and white above.
+
+Built:
+- `vesselLines()`: three hippocampal arteries (0.41 to 0.48 mm) and seven pial trunks (0.29 to 0.4 mm) come up out of the collateral sulcus (b `OUTER_B`), side branches at most 0.15 mm. The collecting vein wanders in and out under the fimbria's edge, at most 0.5 mm, fading here and there; the trunks join it at a slant, mostly in pairs.
+- Step 1: yaw -1.5, pitch 0.55 (the inner side), `WHOLE_SPOT` and bounds 41, label sides, pins remade.
+- The fimbria begins as a thin sheet under the surface that comes up on it, widens and lifts off by s 0.43.
+- The head's sulci and swellings fade out before a = 3.4 (4 mm); no surface noise within 3.6 of either tip or at the join round the outline; warts start at a = 2.4.
+- The tail's end: pia tone on its lower side going into white above; the outline's blend to the round end starts at s 0.84.
+- Sources: `spallazzi-2019`, `buch-2022` (alveus, sulcus, step "where").
+- Our estimates (no source): how far apart the trees stand; where the collecting vein wanders; the pial trunks' widths within the decided range.
+
+Left over (small):
+- A very short faint ridge near the front of the head, low on the inner side, about where the subiculum gives way to the gyrus (b about 26) and the section's corner is not quite rounded off.
+- Seen close from the inner side, the three long arteries cross the gyrus as fairly plain stripes and their fine side branches are faint.
+- Where the fimbria first lifts off the head it is a wide flat band that covers the vessels under it.
+
+Tools: `.claude/worktrees/checks/hr5/scripts/` (`views.mjs`, `counts.mjs`, `arrive.mjs`); grids in `checks/hr5/grids/final-a.png`, `final-b.png`.

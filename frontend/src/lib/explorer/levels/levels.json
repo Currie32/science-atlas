@@ -1039,11 +1039,11 @@
    }
   },
   "body": {
-   "dir": "body.479b63e826",
-   "hash": "479b63e826",
+   "dir": "body.3601d63c63",
+   "hash": "3601d63c63",
    "bytes": {
     "manifest": 18295,
-    "data": 351686
+    "data": 351404
    },
    "place": {
     "id": "body",
@@ -1079,11 +1079,11 @@
    }
   },
   "brain": {
-   "dir": "brain.6c1b627883",
-   "hash": "6c1b627883",
+   "dir": "brain.02509f412b",
+   "hash": "02509f412b",
    "bytes": {
     "manifest": 10888,
-    "data": 800367
+    "data": 799079
    },
    "place": {
     "id": "brain",
@@ -2164,11 +2164,11 @@
    }
   },
   "hippocampus": {
-   "dir": "hippocampus.50e449c37d",
-   "hash": "50e449c37d",
+   "dir": "hippocampus.2abe781804",
+   "hash": "2abe781804",
    "bytes": {
-    "manifest": 51576,
-    "data": 850561
+    "manifest": 51886,
+    "data": 849991
    },
    "place": {
     "id": "hippocampus",
@@ -2274,7 +2274,7 @@
     },
     "nav": {
      "bounds": {
-      "radius": 36
+      "radius": 41
      }
     },
     "anchor": {
@@ -2305,18 +2305,18 @@
        "focusOn": [
         {
          "at": [
-          -3.8,
-          2.8,
+          -1.2,
+          1.4,
           -0.5
          ],
-         "r": 3.91304347826087
+         "r": 4.4565217391304355
         }
        ],
        "labels": [
         {
          "part": "head",
          "text": "head, with finger-like bumps\n(digitations)",
-         "side": -1,
+         "side": 1,
          "up": -1
         },
         {
@@ -2328,13 +2328,13 @@
         {
          "part": "tail",
          "text": "tail, curling up",
-         "side": 1,
+         "side": -1,
          "up": -1
         },
         {
          "part": "fimbria",
          "text": "fimbria, then the fornix:\nthe main output cable",
-         "side": 1,
+         "side": -1,
          "up": 1
         }
        ],
@@ -2349,7 +2349,9 @@
         "patra-2018",
         "haladaj-2019",
         "insausti-2017",
-        "piccirilli-2026"
+        "piccirilli-2026",
+        "spallazzi-2019",
+        "buch-2022"
        ],
        "sources": [
         {
@@ -2386,6 +2388,16 @@
          "id": "piccirilli-2026",
          "cite": "Piccirilli et al. 2026",
          "note": "Growing Folds: Fetal MR Imaging Anatomy of the Hippocampal Head Digitations"
+        },
+        {
+         "id": "spallazzi-2019",
+         "cite": "Spallazzi et al. 2019",
+         "note": "Hippocampal vascularization patterns: A high-resolution 7 Tesla time-of-flight magnetic resonance angiography study"
+        },
+        {
+         "id": "buch-2022",
+         "cite": "Buch et al. 2022",
+         "note": "Vascular mapping of the human hippocampus using Ferumoxytol-enhanced MRI"
         }
        ]
       },
