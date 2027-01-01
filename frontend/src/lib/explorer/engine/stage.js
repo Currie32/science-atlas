@@ -79,15 +79,15 @@ export function markerSprite(glowTex) {
 }
 
 // Compile the shaders of a place that is not built yet, before there is an engine (a direct link): its runtime gives one tiny mesh for
-// each kind of material it will draw (runtime.standIns() -> Object3D). Drawn once into the not yet shown canvas, which also compiles
+// each kind of material it will draw (runtime.standIns(manifest) -> Object3D). Drawn once into the not yet shown canvas, which also compiles
 // the background's shader. The programs stay in the renderer because the stand-in materials are never disposed. A failure here costs
 // nothing but time: the engine compiles what is missing when it draws.
-export function prewarm(place, runtime) {
+export function prewarm(place, runtime, manifest) {
   if (typeof window === 'undefined' || !runtime.standIns || window.__explorer) return;
   try {
     const renderer = sharedRenderer(), textures = takeTextures(renderer);
     early = { renderer, textures };
-    const scene = stageScene(textures), root = runtime.standIns();
+    const scene = stageScene(textures), root = runtime.standIns(manifest);
     const camera = new THREE.PerspectiveCamera(); camera.position.z = 5;
     renderer.setRenderTarget(null);
     renderer.render(scene, camera);   // the empty scene: the background's shader

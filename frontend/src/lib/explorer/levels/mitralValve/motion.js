@@ -95,6 +95,15 @@ export function timeWeights(knots, period, ms) {
   return { i: [i - 1, i, i + 1, i + 2].map(k => ((k % M) + M) % M), w: [-a, 2 * s3 - 3 * s2 + 1 - b, 3 * s2 - 2 * s3 + a, b] };
 }
 
+// where things are in the texture that frame() fills (the shaders are written from these numbers): the leaflets' table of nu x nv nodes, so
+// many strands and points of the cords' segments
+export function textureLayout(nu, nv, strands, points) {
+  const NN = nu * nv, layout = { nodes: 0, strands: 3 * NN, rest: 3 * NN + 4 * strands };
+  layout.now = layout.rest + points;
+  layout.rows = Math.ceil((layout.now + points) / TEXELS);
+  return layout;
+}
+
 // data: { motion (extra.motion), leafTable, cordRest, cordTable }; rest: { anterior, posterior, cords: { position, normal, uv } } (the baked
 // arrays, which are only read: pass copies if apply() writes over them)
 export function createMotion({ motion, leafTable, cordRest, cordTable }, rest) {
@@ -214,9 +223,7 @@ export function createMotion({ motion, leafTable, cordRest, cordTable }, rest) {
   // One texture, TEXELS wide, of four numbers a texel. From `nodes`: three for each node of the leaflets' table (the rows of its turn,
   // and in the fourth numbers its move). From `strands`: four for each strand (the same, then the place of its insertion on the baked
   // surface). From `rest` and `now`: one for each point of the cords' segments, as baked and at the moment.
-  const NN = S.nu * S.nv, layout = { nodes: 0, strands: 3 * NN, rest: 3 * NN + 4 * strands.length };
-  layout.now = layout.rest + points;
-  layout.rows = Math.ceil((layout.now + points) / TEXELS);
+  const NN = S.nu * S.nv, layout = textureLayout(S.nu, S.nv, strands.length, points);
   const texels = new Float32Array(layout.rows * TEXELS * 4);
   const turnAndMove = (at_, R_, r, D_, d) => {
     for (let k = 0; k < 3; k++) { const o = (at_ + k) * 4; texels[o] = R_[r + k * 3]; texels[o + 1] = R_[r + k * 3 + 1]; texels[o + 2] = R_[r + k * 3 + 2]; texels[o + 3] = D_[d + k]; }

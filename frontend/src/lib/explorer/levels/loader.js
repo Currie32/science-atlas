@@ -189,7 +189,7 @@ async function load(place) {
   const meshes = typeof Worker === 'undefined' || treeFailed ? new Map() : treeMeshes(manifest);
   const runtimeAsked = loadRuntime();   // the runtime chunk downloads while the data decodes
   // (a timer: the file's bytes, if they are here already, are handed to the worker first)
-  if (shaderWarmer) runtimeAsked.then(r => setTimeout(() => { if (!packages.has(id)) shaderWarmer(place, r); }, 0), () => {});
+  if (shaderWarmer) runtimeAsked.then(r => setTimeout(() => { if (!packages.has(id)) shaderWarmer(place, r, manifest); }, 0), () => {});
   const [{ buffers, copies }, runtime] = await Promise.all([decode(id, entry, manifest, ahead, treeBuffers(meshes)), runtimeAsked]);
   t.decode = performance.now() - t1;
   const pkg = makePackage(manifest, buffers, askTrees(meshes, buffers, copies));

@@ -18,13 +18,25 @@ export const BEAT_KEEP = 4;   // mm: what every part keeps from the camera where
 const CELL = 2.5;          // mm: a voxel
 const PAD = KEEP + 10;
 
-// squared distance (in voxels) of every voxel to the nearest one where `at` is true: one pass along each axis (Felzenszwalb, Huttenlocher)
+// squared distance (in voxels) of every voxel to the nearest one where `at` is true (of which there must be one): one pass along each axis
+// (Felzenszwalb, Huttenlocher; along the first, where there are only marks, a sweep each way will do). Whole numbers, and FAR (more than
+// any in the grid) for none yet. This runs while the level opens, so it is written for speed.
+const FAR = 1 << 29;
 function distanceTransform(at, n) {
-  const [nx, ny, nz] = n, out = new Float64Array(at.length);
-  for (let i = 0; i < at.length; i++) out[i] = at[i] ? 0 : 1e12;
-  const max = Math.max(nx, ny, nz), f = new Float64Array(max), v = new Int32Array(max), z = new Float64Array(max + 1);
+  const [nx, ny, nz] = n, out = new Int32Array(at.length);
+  for (let start = 0; start < at.length; start += nx) {
+    for (let i = 0, d = FAR; i < nx; i++) { d = at[start + i] ? 0 : d + 1; out[start + i] = d; }
+    for (let i = nx - 1, d = FAR; i >= 0; i--) {
+      d = at[start + i] ? 0 : d + 1;
+      const q = Math.min(d, out[start + i]);
+      out[start + i] = q < nx ? q * q : FAR;
+    }
+  }
+  const max = Math.max(ny, nz), f = new Int32Array(max), v = new Int32Array(max), z = new Float64Array(max + 1);
   const line = (start, step, len) => {
-    for (let q = 0; q < len; q++) f[q] = out[start + q * step];
+    let least = FAR, most = 0;
+    for (let q = 0; q < len; q++) { const x = out[start + q * step]; f[q] = x; if (x < least) least = x; if (x > most) most = x; }
+    if (least >= FAR || most === 0) return;   // nothing to pass on along this line
     let k = 0;
     v[0] = 0; z[0] = -Infinity; z[1] = Infinity;
     for (let q = 1; q < len; q++) {
@@ -34,10 +46,9 @@ function distanceTransform(at, n) {
     }
     for (let q = 0, j = 0; q < len; q++) {
       while (z[j + 1] < q) j++;
-      out[start + q * step] = (q - v[j]) ** 2 + f[v[j]];
+      out[start + q * step] = (q - v[j]) * (q - v[j]) + f[v[j]];
     }
   };
-  for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) line(nx * (j + ny * k), 1, nx);
   for (let k = 0; k < nz; k++) for (let i = 0; i < nx; i++) line(i + nx * ny * k, nx, ny);
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) line(i + nx * j, nx * ny, nz);
   return out;
