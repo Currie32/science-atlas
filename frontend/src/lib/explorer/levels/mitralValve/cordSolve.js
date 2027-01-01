@@ -9,7 +9,7 @@ import { isAnterior } from '../../kit/heart/mitralLeaflets.js';
 import { leafletSurface } from './motion.js';
 
 // closer together where the leaflets move fast
-export const KNOTS = [0, 38, 90, 150, 220, 280, 324, 380, 424, 445, 462, 480, 500, 525, 555, 590, 625, 660, 693, 760, 822, 852, 882, 917];
+export const KNOTS = [0, 38, 90, 150, 220, 280, 324, 380, 424, 445, 462, 471, 480, 500, 525, 555, 590, 625, 660, 693, 760, 822, 852, 882, 917];
 const ITERATIONS = 200, PULL = 0.004, SMOOTH = 0.35;
 const CLEAR = 1.3;          // mm from a leaflet's middle surface: half its thickness and the cord
 const NEAR_END = 5;         // mm along the cord: nearer its insertion than this, it may come as close as it goes in

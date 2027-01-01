@@ -9,8 +9,10 @@
 //
 //  - along the axis: the ring comes down by `travel`, the tip does not move; in between the share grows with height, half at the muscle bases
 //    (y = -52), so that the muscles shorten (measured: about a quarter);
-//  - across: the chamber narrows by up to 9 mm at its widest (inner width about 53 -> 35 mm, Kawel-Boehm 2020), nothing at the ring and at the
-//    tip; in the wall each ring of tissue keeps its volume (it thickens);
+//  - across: the outside of a real ventricle hardly moves in, so what is set is the outer skin's move: one smooth curve along the height,
+//    none at the ring, OUTER.move round the middle, none at the tip (our figure). The chamber's side follows from the wall's volume (each
+//    ring of tissue keeps it, so the wall thickens as it shortens): the narrowing begins at the ring and is whole by about y = -40, some
+//    8 mm (inner width about 53 -> 36 mm; Kawel-Boehm 2020: 35);
 //  - the ring's own size (ap, side) scales the points near it, front to back and side to side;
 //  - each papillary muscle is carried by the move of its own axis: its base as the wall there, its heads toward the ring and toward the other
 //    muscle (our figures, from what keeps the cords' length: plan, "Next round"). The move goes over into the wall's across a wide band
@@ -33,12 +35,16 @@ export function travelShare(y) {
 }
 
 // the chamber's compact inner radius at depth h (the same numbers as ventricleShape.js, which the test compares)
-export const CHAMBER = { radius: 26.5, full: 28, apex: 97, narrow: 9 };
+export const CHAMBER = { radius: 26.5, full: 28, apex: 97 };
 export function chamberRadius(h) {
   if (h <= CHAMBER.full) return CHAMBER.radius;
   const k = clamp((h - CHAMBER.full) / (CHAMBER.apex - CHAMBER.full));
   return CHAMBER.radius * Math.pow(Math.max(0, 1 - Math.pow(k, 1.8)), 0.7);
 }
+
+// the outer skin's move inward when the ventricle has emptied (mm at radius chamberRadius + wall), by height: one curve with one top
+export const OUTER = { wall: 8.5, move: 3.3, ring: 0, peak: -45, tip: -97 };
+export const outerMove = y => OUTER.move * smooth(OUTER.ring, OUTER.peak, y) * smooth(OUTER.tip, OUTER.peak, y);
 
 // the move of the wall (axis and across; not the muscles, not the ring's size)
 function wallMove(x, y, z, s, out) {
@@ -46,13 +52,13 @@ function wallMove(x, y, z, s, out) {
   const y2 = y - s.travel * share;
   const r = Math.hypot(x, z);
   let x2 = x, z2 = z;
-  // the inward move starts under the ring, is whole through the mid chamber and ends toward the tip
-  const f = (1 - smooth(-20, -6, y)) * smooth(-96, -62, y);
-  const stretch = 1 - s.travel * slope;
-  if (r > 1e-6 && (f > 0 || stretch < 1)) {
-    const a = Math.max(chamberRadius(-y), 8), d = s.squeeze * CHAMBER.narrow * f, k = Math.min(r, a + 3) / a;
+  const stretch = 1 - s.travel * slope, move = s.squeeze * outerMove(y);
+  if (r > 1e-6 && (move > 0 || stretch < 1)) {
+    // the outer skin's radius after its move, and from it the chamber's side a2: the wall between them keeps its volume
+    const a = Math.max(chamberRadius(-y), 8), R = a + OUTER.wall, R2 = R - move;
+    const a2 = Math.sqrt(Math.max(1, R2 * R2 - (R * R - a * a) / stretch)), d = a - a2, k = Math.min(r, a + 3) / a;
     const inner = r * (1 - (d / a) * (1.25 - 0.25 * k * k));
-    const a2 = a - d, wall = Math.sqrt(Math.max(0, a2 * a2 + (r * r - a * a) / stretch));
+    const wall = Math.sqrt(Math.max(0, a2 * a2 + (r * r - a * a) / stretch));
     const r2 = r >= a + 3 ? wall : mix(inner, wall, smooth(a - 3, a + 3, r));
     x2 = x * (r2 / r); z2 = z * (r2 / r);
   }
@@ -151,14 +157,16 @@ vec3 wWall(float x, float y, float z) {
   float r = length(vec2(x, z));
   float x2 = x;
   float z2 = z;
-  float fin = (1.0 - wSmooth(-20.0, -6.0, y)) * wSmooth(-96.0, -62.0, y);
   float stretch = 1.0 - uRing.x * share.y;
-  if (r > 0.000001 && (fin > 0.0 || stretch < 1.0)) {
+  float move = uEmpty.x * ${f(OUTER.move)} * wSmooth(${f(OUTER.ring)}, ${f(OUTER.peak)}, y) * wSmooth(${f(OUTER.tip)}, ${f(OUTER.peak)}, y);
+  if (r > 0.000001 && (move > 0.0 || stretch < 1.0)) {
     float a = max(wChamber(-y), 8.0);
-    float dr = uEmpty.x * ${f(CHAMBER.narrow)} * fin;
+    float rOut = a + ${f(OUTER.wall)};
+    float rNow = rOut - move;
+    float a2 = sqrt(max(1.0, rNow * rNow - (rOut * rOut - a * a) / stretch));
+    float dr = a - a2;
     float k = min(r, a + 3.0) / a;
     float inner = r * (1.0 - (dr / a) * (1.25 - 0.25 * k * k));
-    float a2 = a - dr;
     float wall = sqrt(max(0.0, a2 * a2 + (r * r - a * a) / stretch));
     float r2 = r >= a + 3.0 ? wall : mix(inner, wall, wSmooth(a - 3.0, a + 3.0, r));
     x2 = x * (r2 / r);

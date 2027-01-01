@@ -6,7 +6,7 @@ import { createMotion } from './motion.js';
 import { stateAt } from './runtime.js';
 import { leafTable, POSES, NU, NV } from './motionData.js';
 import { beat, STILL, BEAT, WIDEST, EVENTS } from '../../kit/heart/beat.js';
-import { warp, chamberRadius, MUSCLE_AXES, CHAMBER } from '../../kit/heart/warp.js';
+import { warp, chamberRadius, MUSCLE_AXES, CHAMBER, OUTER } from '../../kit/heart/warp.js';
 import * as shape from '../../kit/heart/ventricleShape.js';
 import { MUSCLES, muscleHeads } from '../../kit/heart/mitralMuscles.js';
 import { ringPoint } from '../../kit/heart/mitralRing.js';
@@ -84,6 +84,24 @@ describe('the warp of space', () => {
     expect(height(s) - height(STILL)).toBeCloseTo(-14.5, 0);
     const wallAt = p => Math.hypot(warp(p, s)[0], warp(p, s)[2]);
     expect(26.5 - wallAt([26.5, -40, 0])).toBeGreaterThan(7); expect(26.5 - wallAt([26.5, -40, 0])).toBeLessThan(10);
+  });
+  // (2b: the chamber used to narrow all of a sudden under the ring, which drew a shoulder and a step into the outline)
+  it('moves the outer skin in by one smooth curve: none at the ring, about 3 mm round the middle, none at the tip', () => {
+    for (let k = 0; k < 24; k++) {
+      const t = (k / 24) * 2 * Math.PI, move = [];
+      for (let y = 0; y >= -97; y--) {
+        const r = chamberRadius(-y) + OUTER.wall, p = warp([r * Math.cos(t), y, r * Math.sin(t)], s);
+        move.push(r - Math.hypot(p[0], p[2]));
+      }
+      const top = move.indexOf(Math.max(...move));
+      expect(move[top]).toBeGreaterThan(2.5); expect(move[top]).toBeLessThan(3.5);
+      expect(Math.abs(move[0])).toBeLessThan(0.1); expect(Math.abs(move[97])).toBeLessThan(0.1);
+      for (let i = 1; i < move.length; i++) {
+        expect(Math.abs(move[i] - move[i - 1])).toBeLessThan(0.15);
+        // (one top only: up to it, down from it; 0.05 mm of leeway for the ring's own size and the tip's rounding)
+        expect((move[i] - move[i - 1]) * (i <= top ? 1 : -1)).toBeGreaterThan(-0.05);
+      }
+    }
   });
   it('keeps the wall\'s volume within 5 % (away from the muscles), thickening it', () => {
     const e = 0.01, det = (p) => { const J = [0, 1, 2].map(k => { const a = p.slice(), b = p.slice(); a[k] -= e; b[k] += e; return sub(warp(b, s), warp(a, s)).map(x => x / (2 * e)); }); return dot(J[0], cross(J[1], J[2])); };
