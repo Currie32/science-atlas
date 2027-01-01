@@ -1,10 +1,18 @@
 // "The mitral valve" in the browser: builds the three.js objects from the decoded package (levels/mitralValve/bake.js made the buffers).
 // build(ctx, pkg, place) has the same shape as every place's build(): it returns { root, parts, update, info }. Nothing here makes geometry:
-// it must not import kit/heart/ (the bundle check in the build looks for the generators). Moist, matte surfaces: a soft clearcoat (never a
+// it must not import the generators (the bundle check in the build looks for them; of
+// kit/heart/ it uses only the beat's clock and the warp, which are plain arithmetic and its text for the shaders). The beat: every vertex
+// moves in its vertex shader, the leaflets and cords by moveShader.js (each frame motion.js fills one small texture for it), everything
+// else by the warp. Moist, matte surfaces: a soft clearcoat (never a
 // glassy one), and a fine grain and relief in the shading (value noise of the surface's own position, so it stays put as the camera moves),
 // drawn out along the muscles' fibres. These are our own drawing choices; no source gives the look.
 import * as THREE from 'three';
 import { keepOff, FINE } from './keepOff.js';
+import { MovedMesh, ProxyMesh, leafletRays, cordRays } from './pick.js';
+import { createMotion, textureLayout, TEXELS } from './motion.js';
+import { moveGlsl } from './moveShader.js';
+import { beat, beatTime, STILL } from '../../kit/heart/beat.js';
+import { warpValues, WARP_GLSL, WARP_NORMAL_GLSL } from '../../kit/heart/warp.js';
 
 const NOISE = `float vh(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float vn(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
@@ -62,9 +70,17 @@ diffuseColor.rgb *= (0.55 + 0.9 * bundle) * (1.0 - 0.14 * wm);
 float thread = 1.0 - smoothstep(0.0, 0.07, abs(bundle - 0.66));
 diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.45, 0.23, 0.17), 0.22 * thread * smoothstep(0.35, 0.65, vn(vMv * 0.45 + 2.0)));`;
 
-function textured(m, { scale, relief, colour, fine = 0.2, key, fibres = false, rim = true }) {
+// beat: the uniforms of the beat. move: GLSL that moves a leaflet or the cords (moveShader.js); without it the warp moves the mesh. The
+// surface's pattern is read at the still place, so that it stays on the tissue.
+function textured(m, { scale, relief, colour, fine = 0.2, key, fibres = false, rim = true, beat: uniforms, move = null }) {
   m.onBeforeCompile = sh => {
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vMv;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvMv = position;');
+    Object.assign(sh.uniforms, uniforms);
+    const [before, normal, position] = move
+      ? [`${WARP_GLSL}${move}`, 'moveSheet();\nobjectNormal = mvNormal;', 'transformed = mvPos;']
+      : [`${WARP_GLSL}${WARP_NORMAL_GLSL}`, 'vec3 beatAt = beatWarp(position);\nobjectNormal = beatNormal(position, objectNormal, beatAt);', 'transformed = beatAt;'];
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vMv;\n${before}`)
+      .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>\n${normal}`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvMv = position;\n${position}`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
 varying vec3 vMv;
 ${NOISE}
@@ -87,25 +103,73 @@ diffuseColor.rgb *= 1.0 + ${colour.toFixed(3)} * (surfaceHeight(vMv) - 0.82);
   return m;
 }
 
+// the heart at a moment of the screen's clock (seconds): over the first 1.5 s it goes from the still picture into the beat
+const BLEND = 1.5, KEYS = ['open', 'travel', 'ap', 'side', 'squeeze', 'heads'];
+export function stateAt(clock) {
+  if (!(clock > 0)) return STILL;
+  const to = beat(beatTime(clock)), t = Math.min(1, clock / BLEND), k = t * t * (3 - 2 * t);
+  return { ...Object.fromEntries(KEYS.map(n => [n, STILL[n] + (to[n] - STILL[n]) * k])), ms: to.ms, blend: k };
+}
+
 const moist = (o) => new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: o.r, metalness: 0, clearcoat: o.cc, clearcoatRoughness: o.ccr, sheen: o.sheen ?? 0, sheenColor: new THREE.Color(0xffd9c8), sheenRoughness: 0.5 });
+
+// what the shaders read of the moment (the texture is given by build(); the shaders are compiled without it)
+const beatUniforms = texture => ({ uRing: { value: new THREE.Vector3(0, 1, 1) }, uEmpty: { value: new THREE.Vector2(0, 0) }, uMove: { value: texture }, uStill: { value: 1 }, uBlend: { value: 0 } });
+
+// Every material of the level. `shape`: { layout, table: { nu, nv } } as createMotion() has them; uniforms: beatUniforms()
+function materials(shape, uniforms) {
+  const leaflet = moveGlsl(shape, 'leaflet');
+  const mats = {
+    leaflet: textured(moist({ r: 0.44, cc: 0.48, ccr: 0.28 }), { scale: [1.3, 1.1, 1.3], relief: 0.07, colour: 0.05, key: 'leaflet', beat: uniforms, move: leaflet }),
+    cord: textured(moist({ r: 0.43, cc: 0.48, ccr: 0.28 }), { scale: [1.6, 0.3, 1.6], relief: 0.012, colour: 0.07, fine: 0, key: 'cord', beat: uniforms, move: moveGlsl(shape, 'cord') }),
+    muscle: textured(moist({ r: 0.56, cc: 0.3, ccr: 0.45 }), { scale: [1.5, 0.62, 1.5], relief: 0.16, colour: 0.08, key: 'muscle', beat: uniforms, rim: false }),
+    wall: textured(moist({ r: 0.6, cc: 0.2, ccr: 0.45 }), { scale: [1.1, 0.8, 1.1], relief: 0.2, colour: 0.1, key: 'wall', beat: uniforms, rim: false }),
+    cut: textured(moist({ r: 0.5, cc: 0.3, ccr: 0.35 }), { scale: [1.0, 1.0, 1.0], relief: 0.1, colour: 0.05, key: 'cut', beat: uniforms, fibres: true, rim: false }),
+    sheet: textured(moist({ r: 0.46, cc: 0.45, ccr: 0.3 }), { scale: [0.8, 0.8, 0.8], relief: 0.12, colour: 0.08, key: 'sheet', beat: uniforms, rim: false }),
+  };
+  mats.leaflet.side = THREE.FrontSide;
+  return mats;
+}
+
+// One tiny mesh for each kind of compiled shader the level draws, so that they are compiled while the package's data is on its way
+// (engine/stage.js, prewarm); the numbers written into the shaders are in the manifest.
+export function standIns(manifest) {
+  const X = manifest.extra.motion, points = manifest.buffers.find(b => b.name === manifest.arrays.cordRest).count;
+  const mats = materials({ layout: textureLayout(X.nu, X.nv, X.leaves.length, points), table: { nu: X.nu, nv: X.nv } }, beatUniforms(null));
+  const root = new THREE.Group();
+  for (const m of Object.values(mats)) {
+    const g = new THREE.PlaneGeometry(0.01, 0.01);
+    g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(1), 3));
+    const mesh = new THREE.Mesh(g, m);
+    mesh.frustumCulled = false; mesh.position.z = -1;
+    root.add(mesh);
+  }
+  return root;
+}
 
 export function build(ctx, pkg, place) {
   const root = new THREE.Group();
   const byName = new Map();
-  const mats = {
-    leaflet: textured(moist({ r: 0.44, cc: 0.48, ccr: 0.28 }), { scale: [1.3, 1.1, 1.3], relief: 0.07, colour: 0.05, key: 'leaflet' }),
-    cord: textured(moist({ r: 0.43, cc: 0.48, ccr: 0.28 }), { scale: [1.6, 0.3, 1.6], relief: 0.012, colour: 0.07, fine: 0, key: 'cord' }),
-    muscle: textured(moist({ r: 0.56, cc: 0.3, ccr: 0.45 }), { scale: [1.5, 0.62, 1.5], relief: 0.16, colour: 0.08, key: 'muscle', rim: false }),
-    wall: textured(moist({ r: 0.6, cc: 0.2, ccr: 0.45 }), { scale: [1.1, 0.8, 1.1], relief: 0.2, colour: 0.1, key: 'wall', rim: false }),
-    cut: textured(moist({ r: 0.5, cc: 0.3, ccr: 0.35 }), { scale: [1.0, 1.0, 1.0], relief: 0.1, colour: 0.05, key: 'cut', fibres: true, rim: false }),
-    sheet: textured(moist({ r: 0.46, cc: 0.45, ccr: 0.3 }), { scale: [0.8, 0.8, 0.8], relief: 0.12, colour: 0.08, key: 'sheet', rim: false }),
-  };
-  mats.leaflet.side = THREE.FrontSide;
-  const add = (name, mat) => { const g = pkg.geometry(name); if (!g.attributes.normal) g.computeVertexNormals(); const m = new THREE.Mesh(g, mat); m.name = name; byName.set(name, m); root.add(m); return m; };
-  add('anterior', mats.leaflet); add('posterior', mats.leaflet.clone());
-  byName.get('posterior').material.onBeforeCompile = mats.leaflet.onBeforeCompile;
-  byName.get('posterior').material.customProgramCacheKey = mats.leaflet.customProgramCacheKey;
-  add('cords', mats.cord);
+  const MOVING = ['anterior', 'posterior', 'cords'];
+  const geometry = name => { const g = pkg.geometry(name); if (!g.attributes.normal) g.computeVertexNormals(); return g; };
+  const geometries = Object.fromEntries(MOVING.map(n => [n, geometry(n)]));
+  const rest = Object.fromEntries(MOVING.map(n => { const a = geometries[n].attributes; return [n, { position: a.position.array, normal: a.normal.array, uv: a.uv.array }]; }));
+  const motion = createMotion({ motion: pkg.manifest.extra.motion, leafTable: pkg.array('leafTable'), cordRest: pkg.array('cordRest'), cordTable: pkg.array('cordTable') }, rest);
+  for (const [n, attributes] of Object.entries(motion.attributes())) for (const [name, [array, size]] of Object.entries(attributes)) geometries[n].setAttribute(name, new THREE.BufferAttribute(array, size));
+  // what the shaders read of the moment
+  const texture = new THREE.DataTexture(motion.texels, TEXELS, motion.layout.rows, THREE.RGBAFormat, THREE.FloatType);
+  texture.needsUpdate = true;
+  const uniforms = beatUniforms(texture);
+  const mats = materials(motion, uniforms);
+  // every mesh stays as baked; the shaders move it, and the ray tests follow (pick.js)
+  let now = STILL;
+  const put = (name, m) => { m.name = name; byName.set(name, m); root.add(m); };
+  const rays = { anterior: leafletRays(motion, rest.anterior.uv), posterior: leafletRays(motion, rest.posterior.uv), cords: cordRays(motion) };
+  const posterior = mats.leaflet.clone();
+  posterior.onBeforeCompile = mats.leaflet.onBeforeCompile;
+  posterior.customProgramCacheKey = mats.leaflet.customProgramCacheKey;
+  for (const [name, mat] of [['anterior', mats.leaflet], ['posterior', posterior], ['cords', mats.cord]]) put(name, new ProxyMesh(geometries[name], mat, () => now, rays[name]));
+  const add = (name, mat) => put(name, new MovedMesh(geometry(name), mat, () => now));
   add('papillaryAL', mats.muscle); add('papillaryPM', mats.muscle.clone());
   byName.get('papillaryPM').material.onBeforeCompile = mats.muscle.onBeforeCompile;
   byName.get('papillaryPM').material.customProgramCacheKey = mats.muscle.customProgramCacheKey;
@@ -121,10 +185,28 @@ export function build(ctx, pkg, place) {
     part.objects = p.objects.map(n => { const o = byName.get(n); if (!o) throw new Error(`level ${pkg.manifest.id}: part ${p.id} names an object ${n} that is not built`); return o; });
     parts.push(part);
   }
-  // the camera is kept off the parts (keepOff.js): the engine reads nav.distance every frame
+  // the beat (mv-3a): the heart moves on the free-running clock (ambient), slowed down; "Pause motion" holds it where it is, and with
+  // reduced motion (the clock stands at 0) it is as baked.
+  for (const m of byName.values()) m.frustumCulled = false;   // (their bounds are those of the still pose)
+  let at = 0;
+  const ambient = clock => {
+    if (clock === at) return;
+    at = clock;
+    now = stateAt(clock);
+    const u = warpValues(now);
+    uniforms.uRing.value.set(...u.ring); uniforms.uEmpty.value.set(...u.empty);
+    uniforms.uStill.value = now === STILL ? 1 : 0;
+    if (now === STILL) return;
+    uniforms.uBlend.value = motion.frame(now);
+    texture.needsUpdate = true;
+  };
+  // the camera is kept off the parts over the whole beat (keepOff.js, with the places the bake found they come to): the engine reads
+  // nav.distance every frame
   if (place?.nav) {
-    const at = names => names.map(n => byName.get(n).geometry.attributes.position.array);
-    place.nav.distance = keepOff(at(FINE), at([...byName.keys()].filter(n => !FINE.includes(n))));
+    const position = fine => [...byName].filter(([n]) => FINE.includes(n) === fine).map(([, m]) => m.geometry.attributes.position.array);
+    place.nav.distance = keepOff(position(true), position(false), { ...pkg.manifest.extra.swept, bits: pkg.array('swept') });
   }
-  return { root, parts, update() {}, info: () => ({ open: pkg.manifest.extra.open }) };
+  if (typeof window !== 'undefined' && import.meta.env && import.meta.env.DEV) window.__mitral = { meshes: byName, now: () => now, ambient, motion };   // a hook for the browser checks
+  // (the texture is in no material's own field, so the engine's disposing does not find it)
+  return { root, parts, update() {}, ambient, dispose: () => texture.dispose(), info: () => ({ open: now.open }) };
 }

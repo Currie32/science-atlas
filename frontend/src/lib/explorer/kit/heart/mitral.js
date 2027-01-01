@@ -88,8 +88,8 @@ export function leafletGeometry(open, inserts = [], relief = buildRelief(inserts
   const edgePoints = (n1, n2) => { const out = new Set(); for (const n of [n1, n2]) for (let k = 0; k <= n; k++) out.add(k * U / n); return [...out].sort((a, b) => a - b); };
 
   const make = (from, to) => {   // the columns from..to (inclusive, taken round the ring)
-    const P = [], COL = [], IDX = [], want = [];
-    const push = (p, c, w) => { P.push(...p); COL.push(...c); want.push(w); return P.length / 3 - 1; };
+    const P = [], COL = [], IDX = [], want = [], UV = [];   // UV: each vertex's place on the leaflet (u round the ring, v to the edge), which the beat moves it by
+    const push = (p, c, w, u, v) => { P.push(...p); COL.push(...c); want.push(w); UV.push(u - Math.floor(u), v); return P.length / 3 - 1; };
     // the atrial face
     const top = [];
     for (let k = from; k <= to; k++) {
@@ -97,7 +97,7 @@ export function leafletGeometry(open, inserts = [], relief = buildRelief(inserts
       for (let j = 0; j <= NV; j++) {
         const v = vRow(j), n = N[i][j];
         const h = H[i][j] / 2 + bumpAt(u, v, true, density(M[i][j], points));
-        col.push(push(add(M[i][j], scl(n, h)), leafletColour(u, v, true), n));
+        col.push(push(add(M[i][j], scl(n, h)), leafletColour(u, v, true), n, u, v));
       }
       top.push(col);
     }
@@ -112,7 +112,7 @@ export function leafletGeometry(open, inserts = [], relief = buildRelief(inserts
       const n = unit(add(add(scl(N[at(i)][j], (1 - a) * (1 - b)), scl(N[at(i + 1)][j], a * (1 - b))), add(scl(N[at(i)][j + 1], (1 - a) * b), scl(N[at(i + 1)][j + 1], a * b))));
       const m = I % U === 0 && J % U === 0 ? M[at(I / U)][J / U] : leafletPoint(u, v, open);
       const s = faceShade(u, v, m, points, relief);
-      id = push(add(m, scl(n, -s.h)), s.c, scl(n, -1));
+      id = push(add(m, scl(n, -s.h)), s.c, scl(n, -1), u, v);
       ids.set(key, id);
       return id;
     };
@@ -152,7 +152,7 @@ export function leafletGeometry(open, inserts = [], relief = buildRelief(inserts
         const c = Math.cos(ang * Math.PI / 180), s = Math.sin(ang * Math.PI / 180);
         const h = c > 0.01 ? ht : c < -0.01 ? hb.h : (ht + hb.h) / 2;
         const off = add(scl(n, c * h), scl(t, s * (ht + hb.h) / 2 * 1.1));
-        col.push(push(add(M[i][NV], off), mixc(c >= 0 ? leafletColour(cols[i], 1, true) : hb.c, C.edge, c >= 0 ? 0.6 : 0.3), unit(off)));
+        col.push(push(add(M[i][NV], off), mixc(c >= 0 ? leafletColour(cols[i], 1, true) : hb.c, C.edge, c >= 0 ? 0.6 : 0.3), unit(off), cols[i], 1));
       }
       rim.push(col);
     }
@@ -175,6 +175,7 @@ export function leafletGeometry(open, inserts = [], relief = buildRelief(inserts
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
     g.setAttribute('color', new THREE.Float32BufferAttribute(COL, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2));
     g.setIndex(idx);
     g.computeVertexNormals();
     return g;

@@ -66,6 +66,34 @@
    "verified": "2026-12-23"
   },
   {
+   "id": "source:alhakak-2023",
+   "kind": "source",
+   "label": "Alhakak AS et al. (2023) Age- and sex-based normal reference ranges of the cardiac time intervals: the Copenhagen City Heart Study",
+   "type": "article",
+   "authors": [
+    "Alhakak AS",
+    "Olsen FJ",
+    "Skaarup KG",
+    "Lassen MCH",
+    "Johansen ND",
+    "Jørgensen PG",
+    "Abildgaard U",
+    "Jensen GB",
+    "Schnohr P",
+    "Søgaard P",
+    "Møgelvang R",
+    "Biering-Sørensen T"
+   ],
+   "title": "Age- and sex-based normal reference ranges of the cardiac time intervals: the Copenhagen City Heart Study",
+   "container": "Clinical Research in Cardiology",
+   "year": 2023,
+   "volume": "114",
+   "pages": "430-442",
+   "doi": "10.1007/s00392-023-02269-2",
+   "url": "https://doi.org/10.1007/s00392-023-02269-2",
+   "verified": "2027-01-01"
+  },
+  {
    "id": "source:allis-jenuwein-2016",
    "kind": "source",
    "label": "Allis CD et al. (2016) The molecular hallmarks of epigenetic control",
@@ -2450,6 +2478,31 @@
    "verified": "2026-12-11"
   },
   {
+   "id": "source:leng-2018",
+   "kind": "source",
+   "label": "Leng S et al. (2018) Imaging 4D morphology and dynamics of mitral annulus in humans using cardiac cine MR feature tracking",
+   "type": "article",
+   "authors": [
+    "Leng S",
+    "Zhang S",
+    "Jiang M",
+    "Zhao X",
+    "Wu R",
+    "Allen J",
+    "He B",
+    "Tan RS",
+    "Zhong L"
+   ],
+   "title": "Imaging 4D morphology and dynamics of mitral annulus in humans using cardiac cine MR feature tracking",
+   "container": "Scientific Reports",
+   "year": 2018,
+   "volume": "8",
+   "pages": "81",
+   "doi": "10.1038/s41598-017-18354-2",
+   "url": "https://doi.org/10.1038/s41598-017-18354-2",
+   "verified": "2027-01-01"
+  },
+  {
    "id": "source:li-2005",
    "kind": "source",
    "label": "Li G et al. (2005) Rapid spontaneous accessibility of nucleosomal DNA",
@@ -4364,6 +4417,30 @@
    "doi": "10.1101/cshperspect.a018309",
    "url": "https://doi.org/10.1101/cshperspect.a018309",
    "verified": "2026-11-12"
+  },
+  {
+   "id": "source:zhang-2026",
+   "kind": "source",
+   "label": "Zhang L et al. (2026) Evaluation of Left Ventricular Papillary Muscles Using Targeted Views by Echocardiography",
+   "type": "article",
+   "authors": [
+    "Zhang L",
+    "Xie Y",
+    "Zhang X",
+    "Chen Y",
+    "Yang Y",
+    "Li H",
+    "Li Y",
+    "Xie M"
+   ],
+   "title": "Evaluation of Left Ventricular Papillary Muscles Using Targeted Views by Echocardiography",
+   "container": "Journal of Clinical Medicine",
+   "year": 2026,
+   "volume": "15",
+   "pages": "3496",
+   "doi": "10.3390/jcm15093496",
+   "url": "https://doi.org/10.3390/jcm15093496",
+   "verified": "2027-01-01"
   },
   {
    "id": "source:zuo-2016",

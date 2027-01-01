@@ -205,7 +205,7 @@ export function buildCords(open = 0) {
         trunk = bow(wave(trunk, createRng(`mitral-trunk-${which}-${ci}`), 0.2), unit([ringOutward(c.u)[0], -0.5, ringOutward(c.u)[2]]), sag * 0.45 * b);
         if (!hit.count(trunk)) break;
       }
-      const fk = trunk[trunk.length - 1];
+      const fk = trunk[trunk.length - 1], trunkLength = polyLength(trunk);
       // the cord swells into its cap, so that the two are one rising shape
       const tree = cords.length, root = { at: O.at, thick };
       const stemTube = tube(trunk, radii(trunk, thick, 1.2, 1.5).map((r, i) => r * (1 - 0.08 * Math.max(0, (i / (trunk.length - 1) - 0.6) / 0.4))), { muscle: which, kind: c.kind, tree, root });
@@ -228,7 +228,7 @@ export function buildCords(open = 0) {
         const F = c.kind === 'strut' ? 3.4 : rng.range(1.9, 2.7);
         const before = arrivals.length;
         const path = arrive(fk, u, v, rng, { r, sag: sag * (c.kind === 'strut' ? 0.2 : c.kind === 'commissural' ? 0.6 : 0.5), approach: c.kind === 'strut' ? 1.6 : c.kind === 'commissural' ? 0.6 : 2.0, along: sub(fk, trunk[trunk.length - 2]), foot: F, kind: c.kind, muscle: which });
-        let main = path;
+        let main = path, split_ = null;
         if (split) {
           const cut = 6 + Math.floor(rng.next() * 3), stem = path.pts.slice(0, cut + 1);
           const forks = [-1, 1].map(s => {
@@ -241,13 +241,14 @@ export function buildCords(open = 0) {
             arrivals.splice(before, 1);   // the whole path was only needed for its stem
             const stemPart = tube(stem, path.r.slice(0, cut + 1));
             main = join(stemPart, forks[0].path);
-            tubes.push({ ...splay(forks[1].path, path.r[cut] * 0.95, 1.4), muscle: which, kind: c.kind, tree });
+            split_ = trunkLength + polyLength(stem);
+            tubes.push({ ...splay(forks[1].path, path.r[cut] * 0.95, 1.4), muscle: which, kind: c.kind, tree, pre: split_, branch: bi, split: split_, trunk: trunkLength });
           }
         }
         paths.push({ path, r });
         if (bi === 0) {
           // as far as the insertion itself (between the foot's fourth and fifth points)
-          marginal = [...path.pts.slice(0, path.free + 4), mix(path.pts[path.free + 3], path.pts[path.free + 4], 0.67)]; first = join(stemTube, main); tubes.push({ ...first, muscle: which, kind: c.kind, tree, root }); } else tubes.push({ ...splay(main, stemTube.r[stemTube.r.length - 1] * 0.9), muscle: which, kind: c.kind, tree });
+          marginal = [...path.pts.slice(0, path.free + 4), mix(path.pts[path.free + 3], path.pts[path.free + 4], 0.67)]; first = join(stemTube, main); tubes.push({ ...first, muscle: which, kind: c.kind, tree, root, pre: 0, branch: 0, split: split_, trunk: trunkLength }); } else tubes.push({ ...splay(main, stemTube.r[stemTube.r.length - 1] * 0.9), muscle: which, kind: c.kind, tree, pre: trunkLength, branch: bi, split: split_, trunk: trunkLength });
       });
       cords.push({ muscle: which, kind: c.kind, leaflet: c.leaflet, segment: c.segment, u: c.u, head: c.head, taut: taut + 0, drawn: polyLength(trunk) - 0.9 + polyLength(marginal), trunk, marginal });
     });
@@ -272,7 +273,8 @@ export function buildCords(open = 0) {
       return arrive(fk, u + du, v, rng, { r: 0.33 * size, sag: 0.3, approach: 1.1, along: sub(fk, stem[stem.length - 2]), foot: rng.range(1.5, 2.0), kind: 'basal', muscle: 'wall', flare: 0.2 });
     });
     paths.forEach((path, k) => {
-      if (!k) { marginal = path.pts; tubes.push({ ...join(stemTube, path), muscle: null, kind: 'basal', basal: true, tree }); } else tubes.push({ ...splay(path, stemTube.r[stemTube.r.length - 1] * 0.9, 1.6), muscle: null, kind: 'basal', basal: true, tree });
+      const trunkLength = polyLength(stem), more = { muscle: null, kind: 'basal', basal: true, tree, branch: k, split: null, trunk: trunkLength };
+      if (!k) { marginal = path.pts; tubes.push({ ...join(stemTube, path), ...more, pre: 0 }); } else tubes.push({ ...splay(path, stemTube.r[stemTube.r.length - 1] * 0.9, 1.6), ...more, pre: trunkLength });
     });
     cords.push({ muscle: null, kind: 'basal', leaflet: 'posterior', segment: 'basal', u, taut: polyLength(stem) + len(sub(to, fk)), drawn: polyLength(stem) + polyLength(marginal), trunk: stem });
   });

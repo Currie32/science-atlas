@@ -60,3 +60,26 @@ Four steps: filling (first wave, pause, second wave), shutting, the contraction 
 
 ## Rules
 The brief rules. If the motion does not look like a real valve it stays on its branch.
+
+## mv-3a as built (merged 1 January 2027; seven rounds, their notes are in this file at commit `f4621995`)
+
+**Where it is**
+- `kit/heart/beat.js`: the clock. `beat(ms)` gives the leaflets' `open`, the ring's `travel` and size, the chamber's `squeeze`; ms 0 is the valve shutting, it opens at 424; `beatTime(clock)` is six times slower than life. `STILL` is the baked pose (0.35 open): clock 0, reduced motion.
+- `kit/heart/warp.js`: one smooth warp of space for wall, meshwork, muscles, ring, atrium floor, curtain and the roots of leaflets and cords; in JavaScript and, with the same constants, in GLSL (`warp.test.js` holds them together).
+- `levels/mitralValve/motion.js` and `moveShader.js`: the leaflets (a table over place and opening) and the cords (strands solved in the bake by `cordSolve.js` at set moments), moved in their vertex shader from one small float texture a frame (0.2 ms of script). `motion.apply` does the same in script, for tests and the bake.
+- `swept.js` (bake) and `keepOff.js`: the camera's distance, 4 mm from any place the beat takes a part to. `pick.js`: hover and tap while it beats.
+
+**Numbers it holds (tests)**: ring travel 14.5 mm; muscles shorten 28 and 27 %, tip to ring steady within 2 mm; outer wall moves in by at most 3.3 mm in one smooth curve, chamber 53 to about 36 mm wide; widest opening 5.2 cm2 seen along the flow; cords 0.95 to 1.02 of their length; joins open by at most 0.02 mm.
+
+**Our estimates, and called so in the text**: the widest opening, the first wave's rise, the pause in the middle of filling and the second wave's start (searched on Europe PMC, 1 January 2027: no open paper gives them; do not search again).
+
+**Left as it is**: many cords have some slack even when shut, a few small bows near one muscle's head; wide open, short bows hang under the curtain; from above the ring narrows little.
+
+**For mv-3b**: labels are hung on baked places: an anchor on a moving part needs the warp (`warp(p, state)`) or a part that stands still. The pause control and `ambient(clock)` are in `runtime.js`.
+
+### The opening time (round 7)
+- **Measured** (`check-level-limits --only=mitralValve`, scaled; this machine calibrates at x0.82 to x0.86 when quiet): `main` 2.56 s in one run on a loaded machine (x1.42), 3.94, 3.98, 4.04 and 4.05 s when quiet; this branch with plain `keepOff` 3.99 s; with the beat's `keepOff` as it was 5.56 s and (quiet, after the bake of the swept places) 4.48 s. The scaled number moves by several tenths with the machine's load.
+- **Swept places baked** (`levels/mitralValve/swept.js`; one bit a voxel, 31.7 KB before compression, data.bin +3.3 KB): worked out from the numbers as the page decodes them (new hook `fromPackage` in `levels/bake.js`), the distance equal at 200,000 points to the one worked out in the page before. Then 24 moments and the turns instead of six; the way into the chamber is as open as before (nearest 12.9 mm along it).
+- **Next largest pieces:** the shaders are compiled while the data downloads (`standIns(manifest)` in the runtime; `stage.js` and `loader.js` now hand the manifest on; 13 programs linked with and without, so none is compiled twice), about 0.35 s; the camera grid's distance passes are a third faster, same values.
+- **Result:** 3.97 s (three runs 4.16, 3.91, 3.97; limit 4.00), `main` 4.04 s in the run straight after it. The margin is thin on this machine for both: a failure here is not by itself a fault of the beat. Further pieces if it is needed: `computeVertexNormals` (about 0.11 s in a profile at 4x), the camera's grid built after the first frame in slices (about 0.25 s).
+- Pictures (still and 0, 324, 504 ms, three views, against 93f399bc): equal but for 1 to 8 pixels in the view into the chamber.

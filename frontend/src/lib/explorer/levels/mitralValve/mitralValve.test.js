@@ -7,6 +7,13 @@ import { bakeLevel } from '../bake.js';
 import LEVELS from '../levels.json';
 import { generate } from './bake.js';
 import { keepOff, KEEP, WALL_KEEP, FINE } from './keepOff.js';
+import { keepOffBeating, MOMENTS } from './swept.js';
+import { decodeData } from '../format.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { inflateRawSync } from 'node:zlib';
+import { createMotion } from './motion.js';
+import { warp } from '../../kit/heart/warp.js';
+import { beat } from '../../kit/heart/beat.js';
 import { VIEWS } from '../../places/layout.js';
 import { cutOut } from '../../kit/heart/ventricleShape.js';
 import { RING, ringPoint, ringMeasures } from '../../kit/heart/mitralRing.js';
@@ -38,11 +45,11 @@ describe('mitral valve place: registration', () => {
     expect(registry.all().filter(p => p.detached).map(p => p.id)).toEqual(['mitralValve']);
     expect(registry.root().id).toBe('body');
   });
-  it('has the ten parts, each with a text and sources, and says it is shown still, in the opened heart', () => {
+  it('has the ten parts, each with a text and sources, and says that it beats slowed down and what is our estimate, in the opened heart', () => {
     const b = place.build({});
     expect(b.parts.map(p => p.id)).toEqual(['ring', 'anterior-leaflet', 'posterior-leaflet', 'cords', 'papillary-anterolateral', 'papillary-posteromedial', 'ventricle-wall', 'meshwork', 'atrium-floor', 'curtain']);
     for (const p of b.parts) { expect(p.text.length).toBeGreaterThan(80); expect(p.sources.length).toBeGreaterThan(0); expect(p.objects.length).toBeGreaterThan(0); }
-    expect(place.text).toMatch(/still/); expect(place.text).toMatch(/opened left side of a heart/); expect(place.text).not.toMatch(/without the rest of the heart/);
+    expect(place.text).toMatch(/beats, about six times slower than life/); expect(place.text).toMatch(/our estimate/); expect(place.text).not.toMatch(/is still|shown still/); expect(place.text).toMatch(/opened left side of a heart/); expect(place.text).not.toMatch(/without the rest of the heart/);
   });
 });
 
@@ -197,12 +204,12 @@ describe('mitral valve: the cords and muscles (Barry 2023)', () => {
 });
 
 describe('mitral valve: the package', () => {
-  it('bakes to the same bytes twice, matches levels.json, and stays inside 1.7 MB and 400,000 triangles', async () => {
+  it('bakes to the same bytes twice, matches levels.json, and stays inside 1.86 MB and 400,000 triangles', async () => {
     const a = await bakeLevel('mitralValve'), b = await bakeLevel('mitralValve');
     expect(a.hash).toBe(b.hash);
     expect(a.hash).toBe(LEVELS.levels.mitralValve.hash);
     const files = await levelFiles('mitralValve');
-    expect(files.data.length + files.manifestText.length).toBeLessThanOrEqual(1.7e6);
+    expect(files.data.length + files.manifestText.length).toBeLessThanOrEqual(1.86e6);
     const triangles = generate().meshes.reduce((s, m) => s + m.index.length / 3, 0);
     expect(triangles).toBeLessThanOrEqual(400000);
     const wall = generate().meshes.filter(m => ['wall', 'meshwork', 'footAL', 'footPM', 'cutFaces'].includes(m.name)).reduce((s, m) => s + m.index.length / 3, 0);
@@ -311,9 +318,11 @@ describe('mitral valve: each cord tree is one closed surface (step mv-1d)', () =
 });
 
 describe('mitral valve: the camera stops short of the parts (steps mv-1d, mv-2)', () => {
-  const meshes = generate().meshes;
+  const G = generate(), meshes = G.meshes;
   const of = fine => meshes.filter(m => FINE.includes(m.name) === fine).map(m => m.position);
-  const distance = keepOff(of(true), of(false));
+  const rest = Object.fromEntries(meshes.filter(m => FINE.includes(m.name)).map(m => [m.name, { position: m.position, normal: m.normal ?? new Float32Array(m.position.length), uv: m.uv }]));
+  const motion = createMotion({ motion: G.extra.motion, ...Object.fromEntries(G.arrays.map(a => [a.name, a.data])) }, rest);
+  const distance = keepOffBeating(Object.fromEntries(meshes.map(m => [m.name, m.position])), motion, rest);
   const cloud = list => list.flatMap(P => Array.from({ length: Math.ceil(P.length / 30) }, (_, i) => Array.from(P.slice(i * 30, i * 30 + 3))));
   const valve = cloud(of(true)), wall = cloud(of(false));
   const nearest = (p, list) => list.reduce((best, q) => Math.min(best, Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2])), Infinity);
@@ -341,11 +350,43 @@ describe('mitral valve: the camera stops short of the parts (steps mv-1d, mv-2)'
     }
     expect(tried).toBeGreaterThan(100);
   });
+  it('is solid where the beating wall comes to, so that no wall reaches the camera', () => {
+    const q = [0, 0, 0];
+    for (const ms of MOMENTS.map(t => t + 30)) {
+      const s = beat(ms);
+      for (const m of meshes.filter(m => !FINE.includes(m.name))) for (let i = 0; i < m.position.length; i += 300) {
+        warp([m.position[i], m.position[i + 1], m.position[i + 2]], s, q);
+        expect(sd(q), `${m.name} at ${ms}`).toBeLessThan(0);
+      }
+    }
+  });
   it('lets the camera fly in through the cut, into the chamber below the cords, to the meshwork between the feet', () => {
     for (let k = 0; k <= 20; k++) {   // a straight way in, from well outside the cut to inside it
       const f = k / 20, p = [-70 + 70 * f, -52 - 8 * f, 26 - 26 * f];
       expect(sd(p), p.join(',')).toBeGreaterThan(-1);
     }
     expect(cutOut(0, -60, 0)).toBeLessThan(-8);   // inside the opening's plane
+  });
+});
+
+describe('mitral valve: the swept places in the package (mv-3a)', () => {
+  it('give the camera the same distance as when they are worked out from the parts as the page decodes them', async () => {
+    const B = await decodeData(manifest, (await levelFiles('mitralValve')).data, { decoder: MeshoptDecoder, inflate: x => new Uint8Array(inflateRawSync(x)) });
+    const mesh = Object.fromEntries(manifest.meshes.map(m => [m.name, m.attributes])), array = n => B[manifest.arrays[n]];
+    const positions = Object.fromEntries(Object.entries(mesh).map(([n, a]) => [n, B[a.position]]));
+    const rest = Object.fromEntries(FINE.map(n => [n, { position: positions[n], normal: new Float32Array(positions[n].length), uv: B[mesh[n].uv] }]));
+    const motion = createMotion({ motion: manifest.extra.motion, leafTable: array('leafTable'), cordRest: array('cordRest'), cordTable: array('cordTable') }, rest);
+    const here = keepOffBeating(positions, motion, rest);
+    const of = fine => Object.keys(positions).filter(n => FINE.includes(n) === fine).map(n => positions[n]);
+    const sent = keepOff(of(true), of(false), { ...manifest.extra.swept, bits: array('swept') });
+    let different = 0, inside = 0;
+    for (let i = 0; i < 8000; i++) {   // a fixed spread of points through the piece and round it
+      const p = { x: -60 + 120 * ((i * 0.618034) % 1), y: -120 + 160 * ((i * 0.754877) % 1), z: -60 + 120 * ((i * 0.569840) % 1) };
+      const v = sent(p);
+      if (v !== here(p)) different++;
+      if (v < 0) inside++;
+    }
+    expect(inside).toBeGreaterThan(500);
+    expect(different).toBe(0);
   });
 });

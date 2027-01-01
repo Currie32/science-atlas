@@ -54,6 +54,8 @@ Format: what; where; since when (date, step); what would close it. Keep each ent
 
 ## Tests
 - Thin margins: 6s24's hand back, 6s22's profile notch, chest breadth (0.84 of 1 cm), 6s21's gap windows, bizygomatic breadth (0.46 of 1.0 cm) (18 Dec on). Each closes when the shape has margin or the limit is argued.
+- The neck's numbers sit on their limits (6s61, 1 Jan): least girth 38.80 cm (38.76 allowed), the nape's sharpest turn 9.0 degrees per cm (under 9). The next neck step trips them. Closes with a neck step that gives them room.
+- The shoulder outline test (6s57, `levels/body/skin.test.js`, limit 11 degrees) measures the simplified mesh and swings between 8.6 and 12.6 with any change of triangles anywhere (6s60, 6s61, 1 Jan). Closes with a finer `SHOULDER_TIERS` error, or a measure on the field.
 - The fifth toe cannot curl under the fourth: the five-runs toe test caps its turn at 0.5 cm (`kit/body/foot.test.js`; 18 Dec, 6s17). Closes by relaxing that test with a reason in the toe step.
 - 6s26 loosened the visible globe width limit (over 1.7 cm, was 2.0; measures 2.08) and `levels/body/runtime.js` tolerates a package with no `extra.eye` (19 Dec). Closes by restoring 2.0 or arguing 1.7, and requiring `extra.eye`.
 
@@ -98,7 +100,7 @@ Format: what; where; since when (date, step); what would close it. Keep each ent
 - 6s37's cerebellum test allows 0.45 into the lobes' rim and 0.6 beyond the cortex's side; not remeasured since 6s38 lifted the occipital underside (22 Dec). Closes by measuring and tightening.
 - MNI space against the upright head: the atlas's axes are used as they are; the Frankfurt plane's tilt (about 5 degrees, by eye) is not applied (22 Dec). Closes by measuring it and deciding if the brain is pitched.
 - 6s39 left one 26 degree facet at the back of the right shoulder (4.4, 140.0, -16.8; `axilla`); under four triangles, scan passes (22 Dec). Closes at the next skin step.
-- Skin budget: 41,036 of 43,000 triangles (after 6s59), package 369,981 of 409,600 bytes; what binds is the phone limit, 161k of 162k drawn (31 Dec, after 6s57), so about 340 skin triangles are left. Closes with a cheaper brain or eyes in that view.
+- Skin budget: 41,000 of 43,000 triangles (after 6s61); what binds is the phone limit, 161k of 162k drawn (31 Dec, after 6s57), so about 340 skin triangles are left. Closes with a cheaper brain or eyes in that view.
 - 6s55: the sharpest turn at the inner back of the knee is 35.5 degrees per cm against its limit of 36; "the patellar tendon stands in front of the leg beside it" went from 1 to 0.35 cm, because only the two carves removed there reached 1 (29 Dec). Closes with a knee step that draws the tendon and the kneecap clearer.
 - 6s52: the ankle's girth is 22.0 cm against the survey's 22.93, just inside the 1 cm test; more depth breaks the foot's heel test (24 Dec). Closes in a step that changes `leg.js` and `foot.js` together.
 - 6s48: chest depth at the nipples 26.97 cm, on its limit (27.0); shoulder scan low counts rose a little, 5 flipped slivers at the left armpit top (23 Dec). Closes at the next shoulder or armpit step.
