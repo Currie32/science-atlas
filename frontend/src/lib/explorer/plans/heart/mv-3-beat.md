@@ -63,6 +63,11 @@ The brief rules. If the motion does not look like a real valve it stays on its b
 
 ## Next round (mv-3a part 1; first worker stopped at its context limit, 1 January 2027)
 
+### Decided by the coordinator (1 January 2027)
+- **Cords and muscles:** the cords keep their length (5 %), for real ones hardly stretch. The heads move toward the ring and toward each other as measured below; the muscle bases travel 0.38 to 0.40 of the ring's travel, so the muscles shorten by about 22 %. That is inside Zhang's range for both muscles (14.1 to 38.7 and 21.0 to 27.6 %); the middle values 26 and 24 are not a target. Set `SHORTENING` in `beat.js` to what the warp gives, and say so there.
+- **First frame:** no jump. Over the first 1.5 s of the screen's clock, blend from `STILL` to the beat (smoothstep).
+- **Order for the second worker:** warp as a pure function with its tests; then leaflets and cords in the browser; then the eight moments in pictures, and look; then pause and reduced motion. The literature search comes last, and only if there is room. Read only this plan, `kit/heart/beat.js`, `kit/heart/mitralValve*`/`mitralCord*` and `levels/mitralValve/{bake,runtime}.js` by section; the probes named below answer the rest. Commit after each of the four.
+
 ### Done
 - The clock (1): `kit/heart/beat.js`, tested in `levels/mitralValve/beat.test.js` (7 tests pass, eslint clean). `beat(ms)` gives `open`, `travel` (mm), `ap` and `side` (ring scale against the built ring), `squeeze` (0 filled .. 1 emptied), `shortening`, `gap`; `STILL` is the baked pose; `beatTime(clock)` is six times slower and starts at 760 ms (mid-filling pause). ms 0 = the valve shuts; it opens at 424.
 
