@@ -148,6 +148,14 @@
       "plan": "plans/whole-body/realism-loop.md"
     },
     {
+      "id": "6s60",
+      "parent": "p6",
+      "area": "realism",
+      "title": "The elbow from behind (6s60)",
+      "summary": "The point of the elbow is a button on a tube. A real one runs into the tendon above and the forearm's bone below, with a soft groove on each side.",
+      "plan": "plans/whole-body/6s60-elbow.md"
+    },
+    {
       "id": "p6-e",
       "parent": "p6",
       "area": "explore",
