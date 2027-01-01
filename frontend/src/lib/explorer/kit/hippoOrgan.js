@@ -82,7 +82,7 @@ const ROUND_END = ARC_B.map(b => { const t = (205 / 180) * Math.PI - (b / B_TOTA
 function outlinePoint(i, b, s, away) {
   // towards the front the corners round off before the fold closes
   const side = away * Math.max(smoothstep(8, 4, b), smoothstep(B_TOTAL - 5, B_TOTAL - 2, b), smoothstep(0.36, 0.14, s));
-  const end = Math.max(smoothstep(0.3, 0.06, s), smoothstep(0.93, 1.0, s));
+  const end = Math.max(smoothstep(0.3, 0.06, s), smoothstep(0.84, 0.95, s));
   return [0, 1].map(q => { const v = OUTLINE[i][q] + (SOFT_OUTLINE[i][q] - OUTLINE[i][q]) * side; return v + (ROUND_END[i][q] - v) * end; });
 }
 
@@ -142,8 +142,10 @@ export function buildOrgan(mat, matFim, detail = null) {
       // the groove beside the gyrus on the outer side, not a ruled one: it fills and empties along the organ
       disp += (0.14 + 0.3 * noise(a * 0.28, 8, 2)) * Math.exp(-(((b - 3.3) / 1.1) ** 2));
       // gentle unevenness: the white sheet smoothest, the gyrus's pial side the most
-      disp += (arc === 'alveus' ? 0.05 * noise.fbm(i * 0.08, r * 0.1, 3, 2) : arc === 'ph' || arc === 'sub' ? 0.13 * noise.fbm(i * 0.06, r * 0.05, 9, 3) : 0.03 * noise.fbm(i * 0.1, r * 0.08, 6, 2));
-      disp *= f > 0 ? Math.min(1, f) * away * smoothstep(0.1, 0.5, oi.gap[i]) : 0;
+      // (none of it at the join round the outline, where the two kinds would not meet: a hairline ran along the front of the head)
+      disp += smoothstep(0, 1.6, Math.min(b, B_TOTAL - b)) * (arc === 'alveus' ? 0.05 * noise.fbm(i * 0.08, r * 0.1, 3, 2) : arc === 'ph' || arc === 'sub' ? 0.13 * noise.fbm(i * 0.06, r * 0.05, 9, 3) : 0.03 * noise.fbm(i * 0.1, r * 0.08, 6, 2));
+      // (none of it runs into the two tips, where the columns meet: it would leave a star of creases)
+      disp *= f > 0 ? Math.min(1, f) * away * smoothstep(0.1, 0.5, oi.gap[i]) * smoothstep(0.6, 3.6, Math.min(a, LENGTH - a)) : 0;
       const hook = uncus(a, b);
       const lx = ox * f + oi.nx[i] * disp + hook.out * f, ly = oy * f + oi.ny[i] * disp, back = hook.back * f;
       const k = idx(r, i) * 3;

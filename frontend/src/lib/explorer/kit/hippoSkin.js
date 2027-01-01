@@ -54,8 +54,9 @@ export function digitations(a, b) {
   let d = 0, groove = 0;
   for (const [c, w, h] of SWELLS) d += h * bell(q, c, w);
   for (const [c, w, h] of GROOVES) { const g = bell(q, c, w); d -= h * g; groove = Math.max(groove, g * Math.min(1, h * 1.6)); }
-  // the sulci shallow out over the rounded front end, so that the toes are round, not pinched
-  const round = 0.2 + 0.8 * smooth(1.5, 6.5, a);
+  // the sulci and swellings have faded out 4 mm before the front pole (3.3 units), which is one rounded dome: run into it, they
+  // would meet in a star of creases
+  const round = smooth(3.4, 8, a);
   return { d: d * hw * round, groove: groove * hw * round };
 }
 
@@ -99,7 +100,7 @@ export function teeth(a, b) {
 // ---------- the warts of the entorhinal cortex ----------
 // The front half of the entorhinal cortex has a bumpy surface, seen with the naked eye: the verrucae hippocampi (insausti-2017).
 export function warts(a, b) {
-  const w = smooth(18, 9, a) * smooth(0.8, 2.6, a) * smooth(B_PH - 0.3, B_PH + 2, b) * smooth(B_TOTAL - 0.5, B_TOTAL - 4, b);
+  const w = smooth(18, 9, a) * smooth(2.4, 4.4, a) * smooth(B_PH - 0.3, B_PH + 2, b) * smooth(B_TOTAL - 0.5, B_TOTAL - 4, b);
   if (w <= 0) return { d: 0, top: 0 };
   const n = noise.fbm(a * 0.95, b * 0.95, 5.5, 2), top = smooth(0.02, 0.45, n);
   return { d: w * (0.22 * top - 0.03), top: w * top };
@@ -173,11 +174,15 @@ export function skinTone(a, b) {
     const t = 0.5 * (1 - near / WRAP), other = rawTone(a, bb < WRAP ? bb + B_TOTAL : bb - B_TOTAL);
     c = mix(c, other, t);
   }
-  const head = smooth(6.5, 1.2, a), tail = smooth(LENGTH - 6.5, LENGTH - 1.5, a), w = Math.max(head, tail);
+  const head = smooth(6.5, 1.2, a), tail = smooth(LENGTH - 9, LENGTH - 2, a), w = Math.max(head, tail);
   if (w > 0) {
     const d = head >= tail ? a : LENGTH - a, t = bb / B_TOTAL * Math.PI * 2;
-    const m = 0.07 * noise.fbm(d * Math.cos(t) * 0.8, d * Math.sin(t) * 0.8, head >= tail ? 2.2 : 9.4, 3);
-    const end = mix(TONE.grey, TONE.alveus, head >= tail ? 0.62 : 0.72).map(v => v * (1 + m));
+    const x = d * Math.cos(t), y = d * Math.sin(t), m = 0.07 * noise.fbm(x * 0.8, y * 0.8, head >= tail ? 2.2 : 9.4, 3);
+    let end = mix(TONE.grey, TONE.alveus, head >= tail ? 0.62 : 0.72);
+    // the tail's end is not one ball of cream: the gyrus's grey-pink pia runs round its lower side (b about 34 on the chart
+    // about the tip) and goes over softly into the white sheet above
+    if (tail > head) end = mix(end, TONE.pia, smooth(-1.9, 1.9, x * 0.17 - y * 0.985 + 0.6 * noise(x * 0.5, y * 0.5, 4)));
+    end = end.map(v => v * (1 + m + 0.05 * noise(x * 3.1, y * 3.1, 2)));
     c = mix(c, end, w);
   }
   return c;
