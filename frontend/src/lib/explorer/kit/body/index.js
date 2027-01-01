@@ -4,7 +4,7 @@
 import { smin, tubeSd } from '../sdf.js';
 import { FIG, ANGLES } from './figures.js';
 import { TAU, smax, ellipsoid, sstep } from './math.js';
-import { brainBox, VERTEX_X, headSd, neckMuscleSd } from './head.js';
+import { brainBox, VERTEX_X, headSd, neckMuscleSd, napeShape, napeShift } from './head.js';
 import { EAR_C, EAR_TILT } from './face.js';
 import { handPiece, handSd } from './hand.js';
 import { armPiece, deltoidSd, armSd, ARM_FADE, ARM_FADE_A0, ARM_FADE_LEN, armBlendAt } from './arm.js';
@@ -63,7 +63,7 @@ export function bodyFrame(params = {}) {
     ear: { c: [EAR_C[0] * s, EAR_C[1] * s, EAR_C[2] * s], r: [F.earBreadth / 2, F.earLength / 2, 0.85 * s], tilt: EAR_TILT },
   };
 
-  return {
+  const frame = {
     scale: s, figures: F, stature,
     vertex, chin: [x0 - 5.0 * s, chinY, 0],   // under the middle of the jaw (the chin itself is at x0 - 8.5 s, the front of the face)
     landmarks: {
@@ -76,6 +76,8 @@ export function bodyFrame(params = {}) {
     brain,
     pieces,
   };
+  pieces.nape = napeShape(s, (x, y, z) => partsSd(x, y, z, frame));   // 6s61: the nape's one long hollow (head.js), measured on the parts
+  return frame;
 }
 // The signed distance (negative inside) from (x, y, z) to the body outline, in cm. frame = bodyFrame(...). Symmetric in z.
 // 6s21: the slot between the thighs under the crotch, carved on the finished body (below y 88, so the hips and buttocks are untouched): an ellipsoid [x, y, rx, ry, rz, blend, bend] about the midline, 1.42 cm
@@ -83,6 +85,10 @@ export function bodyFrame(params = {}) {
 // toward the front and the back (0.016 cm per cm squared: 85.2 at x -8) so the tunnel is an arch along x, not a flat ceiling. The torso's own carve under the pelvis is the first
 const CROTCH_SLOT = [1.0, 76.5, 20.0, 8.2, 1.42, 0.8, 0.016];
 export function bodySd(x, y, z, frame) {
+  return partsSd(x + napeShift(x, y, z < 0 ? -z : z, frame.pieces.nape), y, z, frame);
+}
+// the parts united, without the nape's warp
+function partsSd(x, y, z, frame) {
   const P = frame.pieces, s = frame.scale, az = z < 0 ? -z : z;
   // the head and the neck (above the chin's reach)
   let d = y > frame.stature - 30 * s ? headSd(x, y, az, P, frame, s) : 1e9;
