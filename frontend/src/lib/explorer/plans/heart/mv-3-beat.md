@@ -169,6 +169,17 @@ Warp in the shaders of wall, meshwork, muscles, atrium floor and curtain; `keepO
 
 ## Next round 5 (mv-3a part 2a is built; the coordinator looks, then part 2b)
 
+### Decided by the coordinator (1 January 2027, after looking at `grid-w-def` and `grid-w-into`)
+**Part 2a is accepted:** it looks like a heart that beats (the base comes down, the tip stands still, the wall thickens inward, the muscles shorten and draw together), and so are its changes to the warp, the joins and the camera rule. Helper scripts and three grids are in `reports/mv-3a/` on this branch. Part 2b, in this order:
+
+1. **The outline while it contracts** (frames 238 to 417: a shoulder under the base on both sides, a step at mid height on the right). Cause, measured with `ledge.mjs` at 324 ms: the chamber's narrowing goes from nothing at y -6 to its full 9 mm at y -20 (`f` in `wallMove`), so the outer skin moves in by 0, 1.0, 3.2, 4.0 mm at y -5, -10, -15, -20, comes back to 2.7 at -35 and goes to 3.0 again at -50. Make the outer skin's move one smooth curve along the height: 0 at the ring, at most about 3 mm round the middle, 0 at the tip, no second bump (the outside of a real ventricle hardly moves in). Let the narrowing begin at the ring and reach its full size by about y -40, and work out the chamber's side from the wall's volume. Test: the outer move has one extreme between ring and tip, and changes by at most 0.15 mm for each mm of height. Look at the squeezed spot near (23, -27, -9) again after that.
+2. The leaflets' and cords' maths into the vertex shader (as in "Next round 4", part 2b), the glued vertices with `beatWarp`.
+3. Phone limits and the time of a frame while it beats; labels at 1100x820 (their anchors may stay at the baked places if the label still points at its part at every moment: check four moments).
+4. In the page while it beats: hover and tap, "Pause motion", flying into the chamber.
+5. The one literature search; the level's words; `SPEC.md`; the rest of "Acceptance".
+
+If 1 and 2 fill a worker, 3 to 5 go to another.
+
 ### Done (on `cd-mv-3a`)
 - `warp()` is written a second time in GLSL (`WARP_GLSL`, `WARP_NORMAL_GLSL` in `kit/heart/warp.js`, constants shared); `runtime.js` puts it into the vertex shaders of wall, meshwork, feet, muscles, cut face, ring, atrium, curtain, aorta. `warp.test.js` runs the GLSL as JavaScript (a few substitutions): same point within 0.01 mm at 24 moments, identity in the still state. Normals from the warp of two points 0.1 mm off. Not read back from a GPU.
 - The warp changed: a muscle's move now goes over into the wall's across 4 to 24 mm from its axis (was 6 to 13, which folded the tissue over itself at end of contraction), and not into the outer wall (`BLEND`). Least volume factor on the meshes is now above 0.03 (test); the wall is squeezed to 0.06 of its volume in one spot near (23, -27, -9) and near the apex (as it was without the muscles).
