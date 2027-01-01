@@ -75,6 +75,9 @@ Format: what; where; since when (date, step); what would close it. Keep each ent
 
 - "The mitral valve", nearer than 25 mm the camera is kept off, because there a ragged line shows where a cord's end meets the leaflet, with flat facets on the thick cords, roots and muscles (29 Dec, mv-1d). Closes with `mv-5` (`plans/heart/PLAN-mitral-valve.md`), which lowers `KEEP` in `levels/mitralValve/keepOff.js`.
 - "The mitral valve", at 25 mm and more: the cords' ends on the leaflet are broad smooth tongues, less finely split than real ones; the roots on one muscle head overlap with small nubs; a streaked wet highlight at each commissure from above (29 Dec); the wall's ridges are smooth rods close up; even fine dashes on the cut face near the outer skin; never held beside a photograph (31 Dec, mv-2). Closes with `mv-5`.
+- "The mitral valve" opens in 3.9 to 4.1 s in the phone test against a limit of 4.0, with the beat as without it (1 Jan, mv-3a): the limit check can fail by the machine's mood. Closes with the next pieces named in `plans/heart/mv-3-beat.md`, "The opening time" (normals, the camera's grid in slices).
+- "The mitral valve" while it beats (1 Jan, mv-3a): what the moving vertices cost on a real phone's graphics chip is not measured (16 texture reads a vertex, 100 KB sent a frame), and a click can land on the neighbour of a part that has just moved. Closes with one look on a phone.
+- "The mitral valve", deep in the chamber (scale bar 1 to 2 mm): small pale angular flaps and blocky edges where meshwork meets meshwork (1 Jan, older than the beat). Closes with `mv-5`.
 - "The mitral valve": its bake takes about 45 s (17 s before mv-2), which every full bake, check and deploy pays (31 Dec; all 18 levels: 164 s). Closes with a coarser first pass or a cache, if it ever hurts.
 
 ## Body and data
