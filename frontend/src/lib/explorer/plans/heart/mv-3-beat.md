@@ -141,6 +141,19 @@ For part 2: hover/pick trees and `keepOff.js` still use the baked positions.
 
 ## Next round 4 (mv-3a: part 1 is done; the coordinator looks, then part 2)
 
+### Decided by the coordinator (1 January 2027, after looking at `grid-r4d-*`)
+**Part 1 is accepted**, with all of round 4's choices (the opening measured as the viewer sees it is the right one). No more work on the cords' shape. Part 2 is two steps, a fresh agent for each:
+
+- **Part 2a: the whole heart moves.**
+  1. `warp()` written once more in GLSL and put into the vertex stage of the wall, meshwork, feet, muscles, atrium floor and curtain (`onBeforeCompile` of their materials; also the depth material if they cast shadows). The beat's state goes in as a few uniforms. Normals follow the warp: from the warp of two close points along the surface, or its derivative. Surface patterns keep their place on the tissue (they read the baked position, as `aRest` does for the leaflets).
+  2. A test that the GLSL and the JavaScript give the same point within 0.01 mm: a small translator in the test, or both written from one text. Say which.
+  3. At the joins nothing opens by more than 0.1 mm at any of 24 moments: leaflets to ring, cords to muscle heads, basal cords to the wall, curtain to the front leaflet, atrium floor to the ring. The cut face stays a closed clean face.
+  4. `keepOff.js` and the hover and pick trees hold for the whole beat: take the nearest distance over the beat, or a fixed margin that covers it; the way in through the cut stays open.
+  5. At `clock` 0, and with reduced motion, the picture is today's, pixel for pixel.
+  6. Look at sixteen moments from three sides (default, above, into the chamber), the whole heart drawn. Does it look like a heart that beats: the wall thickens inward, the base comes down, the tip stands still? If the amounts are right but it looks wrong, say what.
+  Watch for the blank picture at 504 ms. Stop and report there.
+- **Part 2b: fast enough for a phone, and the acceptance** (the next agent): the leaflets' and cords' maths moved from script to the vertex shader (tables as textures), since 6 to 20 ms of script a frame in Node is several times that on a phone; the phone limits and the time of a frame measured while it beats; labels at 1100x820; the one literature search; the level's words and `SPEC.md`; everything else under "Acceptance". Merged after this.
+
 ### Done in round 4 (committed and pushed on `cd-mv-3a`)
 - **The widest opening** is `WIDEST` = 0.82 (`beat.js`), the second wave's 0.82 / 1.4, the pause 0.35. Seen along the flow (rays through the meshes, what a viewer sees) the hole is 5.2 cm2 at the first peak; a new test holds it between 5 and 5.5. The same edge measured on the leaflets' middle surface is about 6.4 cm2 (the leaflets' thickness closes the rest). The table of openings ends at `WIDEST`.
 - Half open, the posterior leaflet's edge now goes round the two muscles' tips (2 mm up and out, `TIPS`, `ROUND` in `motionData.js`): no leaflet goes into the wall or a muscle at any of 24 moments.
