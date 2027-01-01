@@ -78,6 +78,15 @@
       "step": "merged",
       "activity": "From behind, the elbow's point runs into the tendon above and the bone below; the button is gone",
       "updated": "1 Jan 2027"
+    },
+    {
+      "id": "6s61",
+      "title": "The nape as one long hollow (6s61)",
+      "plan": "plans/whole-body/6s61-nape.md",
+      "summary": "From the side the back of the neck is two straight lines that meet in a corner. A real one is a single long curve, half as deep again, ending in the small bump of the lowest neck bone.",
+      "step": "merged",
+      "activity": "From the side the back of the neck is one long curve, and the throat is as it was",
+      "updated": "1 Jan 2027"
     }
   ],
   "queue": [
@@ -137,14 +146,6 @@
       "title": "The body realism loop",
       "summary": "Owner 15 Dec: keep making the body look realistic. After 6s5b, 6s6 and 6s7, each run reviews the whole body from every side, logs the faults and turns the worst into small steps (6s8, 6s9, ...) until nothing looks unrealistic. Before the chest organs.",
       "plan": "plans/whole-body/realism-loop.md"
-    },
-    {
-      "id": "6s61",
-      "parent": "p6",
-      "area": "realism",
-      "title": "The nape as one long hollow (6s61)",
-      "summary": "From the side the back of the neck is two straight lines that meet in a corner. A real one is a single long curve, half as deep again, ending in the small bump of the lowest neck bone.",
-      "plan": "plans/whole-body/6s61-nape.md"
     },
     {
       "id": "p6-e",

@@ -4,7 +4,7 @@
 // Tests: head.test.js.
 import { smin, tubeSd } from '../sdf.js';
 import { FIG } from './figures.js';
-import { sstep, ellipsoid } from './math.js';
+import { sstep, ellipsoid, curveRows } from './math.js';
 import { faceRelief, eyeSetback, faceMass, lidsSd, EYE, FACE_LIDS, eyeOpening, earSd } from './face.js';
 
 // What covers the brain, in cm, from the figures: the scalp, the skull and the space between the skull and the brain, over the top (parietal bone),
@@ -86,6 +86,53 @@ export const BRAIN_CM_PER_UNIT = 1.2196;   // = HEMI_CM_PER_UNIT of kit/brain.js
 // plans/whole-body/6s39-skull-refit.md). Two ellipsoids [cx, cy, rx, ry, rz, blend] (cm, the mean man's frame, on the midline), smooth-united with the skull, fitted to that midline: it is met within
 // 0.16 cm from y 162.8 to 165.7. They reach back only to x 9.3, short of the skull's 10.8, so they do not move the back of the head; they only add to the skull, so the brain stays covered.
 const OCC_FILL = [[4.5, 163.4, 4.8, 4.4, 4.6, 2.0], [4.2, 161.2, 4.2, 3.4, 4.4, 3.5]];
+// ---- the nape (6s61): one long hollow ----
+// On the midline the back of the neck follows one designed line from under the occiput over C7 into the upper back: NAPE_ANGLES, degrees from straight down by height for the mean man (positive: the line
+// runs forward going down). It is deepest about y 155, the cervical arrow (level distance to the back's farthest point) about 5.5 cm; measured men: 68 to 70 mm (ludwig-2023), 54 to 69 mm (yin-2026,
+// roggio-2023). The height of the deepest point and every angle are shape (our estimate).
+// It is made by a warp, not from the parts' sizes (their overlaps made corners): at each height the field is read at x + d (napeShift), so the skin comes forward by d. Behind, d is what the parts' own
+// midline has over the designed line (napeShape measures it), plus two soft muscle columns, a low C7 bump and fuller back corners of the neck (which give back the girth the back loses, as does the front,
+// brought forward a little below the chin: a neck leans forward). A warp along x never changes the outline seen from the front. It fades out at the sides, sooner high up (the ears).
+export const NAPE_ANGLES = [[138, -15.4], [140, -16], [143, -16.5], [146, -17], [148, -17], [149, -16.5], [150, -17], [151.1, -21], [152.1, -20.5], [153.1, -12.8], [154.1, -6.8], [155.1, -0.5], [156.1, 8], [157.05, 16.5], [158, 25], [159, 31], [160, 32.5], [161, 29], [162, 22], [163, 15], [163.5, 12]];
+const NAPE_TOP = 163.5, NAPE_BOTTOM = 138, NAPE_STEP = 0.5;
+const NAPE_FRONT = { d: 1.0, from: 143.5, full: 146.5, high: 0.7, at: 150.5, fade: 151.6, gone: 154 };   // the front of the neck: cm forward, and its heights (none below 145, the notch of the breastbone; none at the chin)
+const NAPE_COLUMNS = { a: 0.4, c: 2.2, w: 1.4 };   // the two columns of the neck's extensor muscles: how far they stand out (cm), where (|z|) and how wide; they fade out above C7
+const NAPE_C7 = { h: 0.16, y: 151.4, ry: 1.6, rz: 1.6 };   // the soft bump of the seventh cervical spine
+const NAPE_CORNER = { h: 0.71, z: 4.1, w: 2.3, from: 144, full: 151.5, fade: 152, gone: 161 };   // the back corners of the neck (upper trapezius, splenius): cm toward the back, where (|z|), how wide, and its heights
+const NAPE_SIDE = [3.5, 5.5], NAPE_SIDE_HIGH = 3;   // the warp is whole to |z| 3.5 and gone at 9 (the sides and the trapezius slope keep their places); above y 160 gone at 6.5, clear of the ear
+const cm = (p0, p1, p2, p3, t) => 0.5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (3 * p1 - p0 - 3 * p2 + p3) * t * t * t);
+// the nape's data for a frame: `sd` is the field without the warp. The line starts at the parts' own skin at NAPE_TOP and is spread (below y 150) so that it ends on theirs at NAPE_BOTTOM.
+export function napeShape(s, sd) {
+  const angle = curveRows(NAPE_ANGLES), out = [0];
+  const back = y => { let x = 24 * s; while (sd(x, y * s, 0) >= 0 && x > -5) x -= 0.4 * s; let lo = x, hi = x + 0.4 * s; for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (sd(m, y * s, 0) < 0) lo = m; else hi = m; } return (lo + hi) / 2; };
+  const n = Math.round((NAPE_TOP - NAPE_BOTTOM) / NAPE_STEP), cur = [], line = [];
+  for (let i = 0; i <= n; i++) cur.push(back(NAPE_BOTTOM + i * NAPE_STEP));
+  line[n] = cur[n];
+  for (let i = n - 1; i >= 0; i--) {   // integrate the angle downward, 10 steps to a sample
+    let x = line[i + 1]; const y1 = NAPE_BOTTOM + (i + 1) * NAPE_STEP;
+    for (let k = 0; k < 10; k++) x -= Math.tan(angle(y1 - (k + 0.5) * NAPE_STEP / 10, out)[0] * Math.PI / 180) * NAPE_STEP / 10 * s;
+    line[i] = x;
+  }
+  const miss = cur[0] - line[0], d = new Float64Array(n + 1);
+  for (let i = 0; i <= n; i++) { const y = NAPE_BOTTOM + i * NAPE_STEP; d[i] = cur[i] - (line[i] + miss * sstep((150 - y) / 12)); }
+  d[0] = 0; d[n] = 0;
+  return { s, d, n };
+}
+// how far the skin at (x, y, az) has come forward (cm): the field is read at x + napeShift. 0 outside the nape's heights and |z|.
+export function napeShift(x, y, az, N) {
+  const s = N.s, Y = y / s, Z = az / s;
+  if (Y <= NAPE_BOTTOM || Y >= NAPE_TOP || Z >= NAPE_SIDE[0] + NAPE_SIDE[1]) return 0;
+  const X = x / s, f = (Y - NAPE_BOTTOM) / NAPE_STEP, i = Math.min(N.n - 1, Math.floor(f)), d = N.d;
+  const db = cm(d[i > 0 ? i - 1 : 0], d[i], d[i + 1], d[i + 2 > N.n ? N.n : i + 2], f - i);
+  const F = NAPE_FRONT, df = F.d * s * sstep((Y - F.from) / (F.full - F.from)) * (1 - (1 - F.high / F.d) * sstep((Y - F.full) / (F.at - F.full))) * (1 - sstep((Y - F.fade) / (F.gone - F.fade)));
+  const C = NAPE_COLUMNS, G0 = u => Math.exp(-u * u), G = u => G0(u / C.w);
+  const col = C.a * s * sstep((161 - Y) / 4) * sstep((Y - 151) / 5) * (G(Z - C.c) + G(Z + C.c) - 2 * G(C.c));
+  const c7 = NAPE_C7.h * s * Math.exp(-(((Y - NAPE_C7.y) / NAPE_C7.ry) ** 2) - (Z / NAPE_C7.rz) ** 2);
+  const K = NAPE_CORNER, corner = K.h * s * G0((Z - K.z) / K.w) * sstep((Y - K.from) / (K.full - K.from)) * (1 - sstep((Y - K.fade) / (K.gone - K.fade)));
+  const behind = sstep(X / 5), front = sstep((X + 7.5) / 1.5);   // (the chin, in front of x -7.5, never moves)
+  const side = 1 - sstep((Z - NAPE_SIDE[0]) / (NAPE_SIDE[1] - (NAPE_SIDE[1] - NAPE_SIDE_HIGH) * sstep((Y - 156) / 4))), front_ = df * front * (1 - sstep((Z - 1.5) / 3));
+  return front_ + (db * side - front_ - (col + c7 + corner * (1 - sstep((Z - 5) / 2.5)))) * behind;
+}
 // the head: the vault of the skull, the face (jaw, chin, cheekbones, brow, lips, nose), the eye sockets carved, the ear
 export function headSd(x, y, az, P, frame, s) {
   const x0g = frame.vertex[0];

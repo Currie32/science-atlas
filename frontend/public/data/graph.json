@@ -2528,6 +2528,28 @@
    "verified": "2026-11-10"
   },
   {
+   "id": "source:ludwig-2023",
+   "kind": "source",
+   "label": "Ludwig O et al. (2023) Reference Values for Sagittal Clinical Posture Assessment in People Aged 10 to 69 Years",
+   "type": "article",
+   "authors": [
+    "Ludwig O",
+    "Dindorf C",
+    "Kelm J",
+    "Simon S",
+    "Nimmrichter F",
+    "Fröhlich M"
+   ],
+   "title": "Reference Values for Sagittal Clinical Posture Assessment in People Aged 10 to 69 Years",
+   "container": "International Journal of Environmental Research and Public Health",
+   "year": 2023,
+   "volume": "20",
+   "pages": "4131",
+   "doi": "10.3390/ijerph20054131",
+   "url": "https://doi.org/10.3390/ijerph20054131",
+   "verified": "2027-01-01"
+  },
+  {
    "id": "source:luger-1997",
    "kind": "source",
    "label": "Luger K et al. (1997) Crystal structure of the nucleosome core particle at 2.8 Å resolution",

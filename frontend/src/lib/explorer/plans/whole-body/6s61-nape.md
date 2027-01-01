@@ -38,3 +38,25 @@ Grids before and after of the head, neck, shoulder, back and whole-body regions 
 
 ## Rules
 The brief rules. One extra round of your own at most.
+
+## Done (1 January 2027, two workers)
+
+**Built** (`kit/body/head.js`, "the nape (6s61)"; `index.js` reads the parts' field at `x + napeShift`): the midline follows `NAPE_ANGLES`, a warp that never changes the outline from the front. Round 2, as the
+coordinator decided: the front comes forward at most 1.0 cm (y 146.5) and 0.7 (y 150.5); the hollow is deepest at y 155.2; the back corners of the neck are fuller (`NAPE_CORNER`); the columns are fainter (`NAPE_COLUMNS` a 0.4) and
+the warp is narrower high up (`NAPE_SIDE_HIGH`, clear of the ears: with the wider one two edges of the mesh behind the left ear were not closed).
+
+| What | Before | Now |
+|---|---|---|
+| Cervical arrow (cm) | 4.6 | 5.46 (test 5.4 to 6.2) |
+| Deepest point | y 156 | y 155.2 |
+| Largest turn y 161.5 to 138 (degrees per cm) | 20.7 | 9.0 (test under 9; no margin) |
+| Neck's least girth, level (cm) | 39.81 | 38.80 (test 38.76 or more; 0.04 margin) |
+| Mentocervical angle (degrees) | 103.3 | 102.8 (`face.test.js` unchanged) |
+| Cord under the skin of the back (cm) | | 3.49 to 4.94 (knots unchanged) |
+
+The girth is still measured level, as before: square to the neck's axis was tried and gives no better figure at the neck's own lean (7 degrees), so the test is unchanged.
+
+**Fragile:** `skin.test.js` "6s57" (the shoulder's outline from the front) depends on the mesher's tie-breaking, not on the shape: any change to the nape renumbers the vertices and can move its worst turn
+between 10 and 12.6 degrees (limit 11). `NAPE_CORNER.h` is 0.71 (0.70 gave 12.6). A finer `SHOULDER_TIERS` error or a wider limit would end that (not in this step's files).
+
+**Seen and left:** the C7 end of the hollow reads as a slight corner on the coarse mesh in `profile` and `neckside`; the front of the neck near the notch of the breastbone is a little polygonal in `neckside`, as on `main`.

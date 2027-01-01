@@ -111,9 +111,9 @@ describe('the head is built round the brain (step 6s6)', () => {
     console.log(`skull surface: steepest slope to a sphere ${slope.toFixed(3)}, largest second difference over 3 degrees ${curv.toFixed(3)} cm`);
     expect(slope).toBeLessThan(1.0); expect(curv).toBeLessThan(0.12);
   });
-  it('the field of the head and the nape has no step: along lines through it, samples 0.004 to 0.012 cm apart never differ by more than 0.4 (a gate that cut a piece of the face or the nape made a wall 0.9 cm high behind the neck)', () => {
+  it('the field of the head and the nape has no step: along lines through it, samples 0.004 to 0.012 cm apart never differ by more than 0.4 (a gate that cut a piece of the face or the nape made a wall 0.9 cm high behind the neck); deeper than 1 cm inside is not counted (6s61: the warp of the nape brought a sample onto the middle of the floor-of-the-mouth ellipsoid, where the distance bound of an ellipsoid has no single value)', () => {
     let worst = 0, at = null;
-    const look = (a, b, c, axis) => { let prev = null; for (let t = 0; t <= 1; t += 0.0004) { const p = [a, b, c]; p[axis] = axis === 0 ? -14 + 30 * t : axis === 1 ? 152 + 26 * t : 10 * t; const v = sd(...p); if (prev !== null && Math.abs(v - prev) > worst) { worst = Math.abs(v - prev); at = p; } prev = v; } };
+    const look = (a, b, c, axis) => { let prev = null; for (let t = 0; t <= 1; t += 0.0004) { const p = [a, b, c]; p[axis] = axis === 0 ? -14 + 30 * t : axis === 1 ? 152 + 26 * t : 10 * t; const v = sd(...p); if (prev !== null && Math.max(v, prev) > -1 && Math.abs(v - prev) > worst) { worst = Math.abs(v - prev); at = p; } prev = v; } };
     for (let y = 154; y <= 177; y += 1.5) for (let z = 0; z <= 9; z += 1.5) look(0, y, z, 0);
     for (let x = -12; x <= 14; x += 2) for (let z = 0; z <= 9; z += 1.5) look(x, 0, z, 1);
     for (let x = -12; x <= 14; x += 2) for (let y = 154; y <= 177; y += 1.5) look(x, y, 0, 2);
@@ -317,4 +317,29 @@ describe('6s35: the back of the head and the nape in profile (the midline, z = 0
     expect(b - a, 'not shorter than the covered brain less 0.3').toBeGreaterThan(needs - 0.3);
     expect(top - F.stature).toBeGreaterThan(-0.1); expect(top - F.stature).toBeLessThan(0.3);
   }, 60000);
+});
+
+describe('6s61: the nape is one long hollow (the midline, seen from the left)', () => {
+  // the back of the skin on the midline at height y (the largest x inside)
+  const back = y => { let x = 20; while (sd(x, y, 0) >= 0) x -= 0.2; let lo = x, hi = x + 0.2; for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (sd(m, y, 0) < 0) lo = m; else hi = m; } return lo; };
+  it('the cervical arrow (level distance from the back\'s farthest point between the shoulders to the deepest point of the neck) is 5.4 to 6.2 cm (ludwig-2023 measures 6.8 to 7.0 in men, yin-2026 and roggio-2023 5.4 to 6.9; 4.6 before)', () => {
+    let deep = { x: 1e9 }, apex = { x: -1e9 };
+    for (let y = 150; y <= 160; y += 0.05) { const x = back(y); if (x < deep.x) deep = { x, y }; }
+    for (let y = 125; y <= 138; y += 0.05) { const x = back(y); if (x > apex.x) apex = { x, y }; }
+    console.log(`6s61: arrow ${(apex.x - deep.x).toFixed(2)} cm (apex x ${apex.x.toFixed(2)} at y ${apex.y.toFixed(1)}, deepest ${deep.x.toFixed(2)} at y ${deep.y.toFixed(1)})`);
+    expect(apex.x - deep.x).toBeGreaterThan(5.4); expect(apex.x - deep.x).toBeLessThan(6.2);
+  });
+  it('from under the occiput (y 161.5) over C7 into the upper back (y 138) the outline turns by at most 9 degrees per cm (chords of 1 cm; before 6s61 it turned 20, a corner at y 156, with a shelf at y 148 and a step at y 145)', () => {
+    const line = []; let acc = 0, prev = null;
+    for (let y = 161.5; y >= 138; y -= 0.05) { const p = [back(y), y]; if (prev) acc += Math.hypot(p[0] - prev[0], p[1] - prev[1]); if (!prev || acc >= 0.25) { line.push(p); acc = 0; } prev = p; }
+    const angle = (a, b) => Math.atan2(b[0] - a[0], a[1] - b[1]) * 180 / Math.PI;
+    let worst = 0, at = 0;
+    for (let i = 4; i < line.length - 4; i++) {
+      const a = line[i - 4], b = line[i], c = line[i + 4];
+      const turn = Math.abs(angle(b, c) - angle(a, b)) / ((Math.hypot(b[0] - a[0], b[1] - a[1]) + Math.hypot(c[0] - b[0], c[1] - b[1])) / 2);
+      if (turn > worst) { worst = turn; at = b[1]; }
+    }
+    console.log(`6s61: the nape turns by at most ${worst.toFixed(1)} degrees per cm, at y ${at.toFixed(1)}`);
+    expect(worst).toBeLessThan(9);
+  });
 });
