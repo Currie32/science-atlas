@@ -26,7 +26,7 @@ function placeDescriptor() {
   return {
     id: 'mitralValve', name: 'The mitral valve',
     detached: true,
-    text: 'The mitral valve, between the left atrium and the left ventricle of the heart, at true size, in the opened left side of a heart: the ring, the two leaflets, the tendinous cords, the two papillary muscles, the wall of the ventricle with its meshwork of muscle ridges, the floor of the atrium and the sheet that runs up to the aortic valve. It is shown still, about a third open. The camera stops a short way off: a closer look, at the cords and at where they run into the leaflets, will come later.',
+    text: 'The mitral valve, between the left atrium and the left ventricle of the heart, at true size, in the opened left side of a heart: the ring, the two leaflets, the tendinous cords, the two papillary muscles, the wall of the ventricle with its meshwork of muscle ridges, the floor of the atrium and the sheet that runs up to the aortic valve. Its leaflets and cords move through one beat, six times slower than life; the rest is still. The camera stops a short way off: a closer look, at the cords and at where they run into the leaflets, will come later.',
     what: 'two pale, thin flaps (the leaflets) hanging from a saddle-shaped ring: a tall rounded one in front and a shorter one behind, cut into three scallops. From their edges many cream-white cords run down to two blunt red-brown muscles (the papillary muscles), which split at the bottom into slender ridges in a meshwork of muscle. Round them is the thick red-brown wall of the left ventricle, closing to its rounded tip below and cut open on the side toward you; above the ring the thin pale floor of the left atrium, and at the front a pale sheet running up to the aortic valve. The rest of the heart is not drawn.',
     legend: {
       title: 'Colours',
@@ -51,11 +51,10 @@ function placeDescriptor() {
 export function generate() {
   const v = mitralValve({ open: OPEN_SHOWN });
   const w = ventricle({ cords: v.built }), up = atriumBody();
-  // what moves with the beat (motion.js): the leaflets and cords carry their places as `uv`, and the leaflets send their normals (they are
-  // turned with them)
+  // what moves with the beat (motion.js): the leaflets and cords carry their places as `uv`
   const beat = cordData(v.trees, v.open);
   const meshes = [
-    { ...meshOf('anterior', v.anterior, true), uv: v.anterior.attributes.uv.array }, { ...meshOf('posterior', v.posterior, true), uv: v.posterior.attributes.uv.array },
+    { ...meshOf('anterior', v.anterior), uv: v.anterior.attributes.uv.array }, { ...meshOf('posterior', v.posterior), uv: v.posterior.attributes.uv.array },
     { ...meshOf('cords', v.cords, true), uv: beat.uv },
     meshOf('papillaryAL', v.papillaryAL), meshOf('papillaryPM', v.papillaryPM),
     meshOf('wall', w.wall), meshOf('meshwork', w.meshwork), meshOf('footAL', w.footAL), meshOf('footPM', w.footPM), meshOf('cutFaces', w.cut),

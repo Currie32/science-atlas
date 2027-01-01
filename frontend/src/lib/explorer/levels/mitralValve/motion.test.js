@@ -1,0 +1,214 @@
+// The leaflets and cords in motion, and the warp of space (step mv-3a; plans/heart/mv-3-beat.md): checked at 24 moments of the beat, on the
+// generator's own meshes moved as the browser moves them.
+import { describe, it, expect, beforeAll } from 'vitest';
+import { generate } from './bake.js';
+import { createMotion } from './motion.js';
+import { stateAt } from './runtime.js';
+import { leafTable, POSES, NU, NV } from './motionData.js';
+import { beat, STILL, BEAT } from '../../kit/heart/beat.js';
+import { warp, chamberRadius, MUSCLE_AXES, CHAMBER } from '../../kit/heart/warp.js';
+import * as shape from '../../kit/heart/ventricleShape.js';
+import { MUSCLES, muscleHeads } from '../../kit/heart/mitralMuscles.js';
+import { ringPoint } from '../../kit/heart/mitralRing.js';
+
+const MOMENTS = Array.from({ length: 24 }, (_, i) => (i * BEAT.period) / 24);
+const SHUT = [0, 40, 100, 160, 220, 280, 330, 380, 420];
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const dist = (a, b) => Math.hypot(...sub(a, b));
+const vertex = (P, i) => [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]];
+
+// does the segment p-q go through the triangle?
+function through(p, q, [a, b, c]) {
+  const d = sub(q, p), e1 = sub(b, a), e2 = sub(c, a), h = cross(d, e2), det = dot(e1, h);
+  if (Math.abs(det) < 1e-10) return false;
+  const s = sub(p, a), u = dot(s, h) / det;
+  if (u < 0 || u > 1) return false;
+  const g = cross(s, e1), v = dot(d, g) / det;
+  if (v < 0 || u + v > 1) return false;
+  const t = dot(e2, g) / det;
+  return t > 0 && t < 1;
+}
+// a mesh's triangles in cells, to ask whether segments go through it
+function collider(meshes) {
+  const CELL = 3, grid = new Map(), tris = [];
+  for (const { position, index } of meshes) for (let i = 0; i < index.length; i += 3) tris.push([0, 1, 2].map(k => vertex(position, index[i + k])));
+  const each = (pts, fn) => {
+    const lo = [0, 1, 2].map(k => Math.floor(Math.min(...pts.map(p => p[k])) / CELL)), hi = [0, 1, 2].map(k => Math.floor(Math.max(...pts.map(p => p[k])) / CELL));
+    for (let x = lo[0]; x <= hi[0]; x++) for (let y = lo[1]; y <= hi[1]; y++) for (let z = lo[2]; z <= hi[2]; z++) fn(x + ',' + y + ',' + z);
+  };
+  tris.forEach((t, n) => each(t, key => { if (!grid.has(key)) grid.set(key, []); grid.get(key).push(n); }));
+  return (p, q) => {
+    let hit = false;
+    each([p, q], key => { if (!hit) for (const n of grid.get(key) || []) if (through(p, q, tris[n])) { hit = true; break; } });
+    return hit;
+  };
+}
+// how many edges of mesh A go through mesh B
+function crossings(A, hit, step = 1) {
+  let n = 0;
+  for (let i = 0; i < A.index.length; i += 3 * step) for (let k = 0; k < 3; k++) {
+    const a = A.index[i + k], b = A.index[i + ((k + 1) % 3)];
+    if (a < b && hit(vertex(A.position, a), vertex(A.position, b))) n++;
+  }
+  return n;
+}
+
+let G, mesh, motion, out;
+const at = ms => { motion.apply(beat(ms), out); return out; };
+const moved = name => ({ position: out[name].position, index: mesh[name].index });
+const ringAtMoment = s => Array.from({ length: 360 }, (_, i) => warp(ringPoint(i / 360), s));
+
+beforeAll(() => {
+  G = generate();
+  mesh = Object.fromEntries(G.meshes.map(m => [m.name, m]));
+  const arrays = Object.fromEntries(G.arrays.map(a => [a.name, a.data]));
+  const names = ['anterior', 'posterior', 'cords'];
+  // the leaflets' normals are not sent: the page makes them from the triangles
+  const rest = Object.fromEntries(names.map(n => [n, { ...mesh[n], normal: mesh[n].normal || new Float32Array(mesh[n].position.length) }]));
+  motion = createMotion({ motion: G.extra.motion, ...arrays }, rest);
+  out = Object.fromEntries(names.map(n => [n, { position: mesh[n].position.slice(), normal: rest[n].normal.slice() }]));
+}, 600000);
+
+describe('the warp of space', () => {
+  const s = beat(BEAT.isovolumic + BEAT.ejection);
+  it('is nothing at rest: the still picture is the baked one', () => {
+    for (const p of [[0, 0, 0], [16, 2, 0], [20, -50, -18], [7, -30, 12], [0, -97, 0], [30, 10, 25]]) expect(dist(warp(p, STILL), p)).toBeLessThan(1e-9);
+    expect(stateAt(0)).toBe(STILL);
+  });
+  it('leaves the tip nearly still, brings the ring down by its travel and narrows the chamber', () => {
+    expect(dist(warp([0, -97, 0], s), [0, -97, 0])).toBeLessThan(0.1);
+    const c = ringAtMoment(s).reduce((a, p) => a + p[1] / 360, 0);
+    expect(c).toBeCloseTo(-14.5, 0);
+    const wallAt = p => Math.hypot(warp(p, s)[0], warp(p, s)[2]);
+    expect(26.5 - wallAt([26.5, -40, 0])).toBeGreaterThan(7); expect(26.5 - wallAt([26.5, -40, 0])).toBeLessThan(10);
+  });
+  it('keeps the wall\'s volume within 5 % (away from the muscles), thickening it', () => {
+    const e = 0.01, det = (p) => { const J = [0, 1, 2].map(k => { const a = p.slice(), b = p.slice(); a[k] -= e; b[k] += e; return sub(warp(b, s), warp(a, s)).map(x => x / (2 * e)); }); return dot(J[0], cross(J[1], J[2])); };
+    let volume = 0, moved_ = 0;
+    for (let h = 30; h < 85; h += 2.5) for (let k = 0; k < 36; k++) for (let r = chamberRadius(h) + 3.5; r < chamberRadius(h) + 10; r += 1) {
+      const t = (k / 36) * 2 * Math.PI, p = [r * Math.cos(t), -h, r * Math.sin(t)];
+      if (MUSCLE_AXES.some(m => Math.hypot(p[0] - m.base[0], p[2] - m.base[2]) < 14)) continue;
+      volume += r; moved_ += r * det(p);
+    }
+    expect(moved_ / volume).toBeGreaterThan(0.95); expect(moved_ / volume).toBeLessThan(1.05);
+    const thick = warp([0, -45, chamberRadius(45) + 9], s)[2] - warp([0, -45, chamberRadius(45)], s)[2];
+    expect(thick).toBeGreaterThan(9.5);
+  });
+  it('has the same chamber and muscles as the generators', () => {
+    for (let h = 0; h <= CHAMBER.apex; h += 3) expect(chamberRadius(h)).toBeCloseTo(shape.chamberRadius(h), 9);
+    for (const m of MUSCLE_AXES) {
+      expect(m.base).toEqual(MUSCLES[m.which].base); expect(m.fork).toEqual(MUSCLES[m.which].fork);
+      const heads = muscleHeads(m.which, 0.35);
+      for (let k = 0; k < 3; k++) expect(m.top[k]).toBeCloseTo((heads[0][k] + heads[1][k]) / 2, 6);
+    }
+  });
+  it('shortens the muscles about a quarter, inside the measured ranges, and keeps their tips the same way from the ring', () => {
+    for (const w of ['al', 'pm']) {
+      const heads = muscleHeads(w, 0.35), top = [0, 1, 2].map(k => (heads[0][k] + heads[1][k]) / 2), base = MUSCLES[w].base;
+      const length = ms => dist(warp(base, beat(ms)), warp(top, beat(ms))), filled = length(0), emptied = length(BEAT.isovolumic + BEAT.ejection);
+      const short = 1 - emptied / filled;
+      // Zhang 2026, men: 14.1 to 38.7 % and 21.0 to 27.6 % (al, pm)
+      expect(short).toBeGreaterThan(w === 'al' ? 0.2 : 0.21); expect(short).toBeLessThan(w === 'al' ? 0.3 : 0.29);
+      const ring = ms => { const st = beat(ms), p = warp(top, st); return Math.min(...ringAtMoment(st).map(q => dist(p, q))); };
+      const d = MOMENTS.map(ring);
+      expect(Math.max(...d) - Math.min(...d)).toBeLessThan(2);
+    }
+  });
+  it('is smooth: no jump between points 0.01 mm apart', () => {
+    for (let i = 0; i < 4000; i++) {
+      const p = [((i * 37) % 61) - 30, -((i * 53) % 109) + 10, ((i * 71) % 59) - 29], q = [p[0] + 0.01, p[1] + 0.01, p[2] + 0.01];
+      expect(dist(warp(p, s), warp(q, s))).toBeLessThan(0.06);
+    }
+  });
+});
+
+describe('the leaflets and cords through the beat', () => {
+  it('has its table at eight openings, the baked one among them', () => {
+    expect(POSES).toHaveLength(8); expect(POSES).toContain(0.35);
+    expect(leafTable().length).toBe(8 * NU * NV * 3);
+  });
+  it('is the baked picture in the still state', () => {
+    motion.apply(STILL, out);
+    for (const n of ['anterior', 'posterior', 'cords']) for (let i = 0; i < mesh[n].position.length; i++) expect(Math.abs(out[n].position[i] - mesh[n].position[i])).toBeLessThan(1e-4);
+  });
+  it('keeps every cord\'s length within 5 % at 24 moments', () => {
+    for (const ms of [...MOMENTS, ...SHUT]) {
+      at(ms);
+      const r = motion.strands().map(x => x.ratio);
+      expect(Math.max(...r), `longest at ${ms.toFixed(0)} ms`).toBeLessThan(1.05);
+      expect(Math.min(...r), `shortest at ${ms.toFixed(0)} ms`).toBeGreaterThan(0.95);
+    }
+  });
+  it('passes no leaflet through the other or through a cord, at 24 moments', () => {
+    const worst = { leaflets: [], cords: [] };
+    for (const ms of [...MOMENTS, ...SHUT]) {
+      at(ms);
+      const post = collider([moved('posterior')]), both = collider([moved('anterior'), moved('posterior')]);
+      worst.leaflets.push(crossings(moved('anterior'), post));
+      let n = 0;
+      for (const S of motion.strands()) for (let i = 0; i + 1 < S.count && S.g[i + 1] < S.ins - 4; i++) if (both(vertex(S.line, i), vertex(S.line, i + 1))) n++;
+      worst.cords.push(n);
+    }
+    motion.apply(STILL, out);
+    const post = collider([moved('posterior')]), both = collider([moved('anterior'), moved('posterior')]);
+    let still = 0;
+    for (const S of motion.strands()) for (let i = 0; i + 1 < S.count && S.g[i + 1] < S.ins - 4; i++) if (both(vertex(S.line, i), vertex(S.line, i + 1))) still++;
+    console.log('crossings: leaflet edges', Math.max(...worst.leaflets), '(still', crossings(moved('anterior'), post), ') cord stretches', worst.cords.join(' '), '(still', still, ')');
+    expect(Math.max(...worst.leaflets)).toBeLessThanOrEqual(0);
+    expect(Math.max(...worst.cords)).toBeLessThanOrEqual(still + 2);
+  });
+  it('passes no leaflet through the wall or a muscle, at 24 moments', () => {
+    const parts = ['wall', 'papillaryAL', 'papillaryPM'];
+    const counts = [];
+    for (const ms of [...MOMENTS]) {
+      at(ms);
+      const s = beat(ms), hit = collider([moved('anterior'), moved('posterior')]);
+      let n = 0;
+      for (const name of parts) {
+        const P = mesh[name].position, W = new Float32Array(P.length), q = [0, 0, 0];
+        for (let i = 0; i < P.length / 3; i++) { warp(vertex(P, i), s, q); W.set(q, i * 3); }
+        n += crossings({ position: W, index: mesh[name].index }, hit);
+      }
+      counts.push(n);
+    }
+    console.log('leaflet through wall or muscle, edges at 24 moments:', counts.join(' '));
+    expect(Math.max(...counts)).toBe(0);
+  });
+  it('has no hole when shut, seen from above', () => {
+    for (const ms of SHUT) {
+      at(ms);
+      const hit = collider([moved('anterior'), moved('posterior')]), ring = ringAtMoment(beat(ms));
+      const inside = (x, z) => { let c = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const a = ring[i], b = ring[j]; if ((a[2] > z) !== (b[2] > z) && x < ((b[0] - a[0]) * (z - a[2])) / (b[2] - a[2]) + a[0]) c = !c; } return c; };
+      const near = (x, z) => ring.some(p => Math.hypot(p[0] - x, p[2] - z) < 1);
+      let holes = 0, all = 0;
+      for (let x = -17; x <= 17; x += 0.5) for (let z = -20; z <= 20; z += 0.5) {
+        if (!inside(x, z) || near(x, z)) continue;
+        all++;
+        if (!hit([x + 0.013, 12, z + 0.007], [x + 0.013, -45, z + 0.007])) holes++;
+      }
+      expect(all).toBeGreaterThan(1500);
+      expect(holes, `at ${ms} ms`).toBe(0);
+    }
+  });
+  it('lets the leaflets meet over some millimetres when shut, about 1 cm under the ring', () => {
+    for (const ms of [40, 200, 380]) {
+      const o = at(ms), mid = name => Array.from({ length: mesh[name].position.length / 3 }, (_, i) => vertex(o[name].position, i)).filter(p => Math.abs(p[2]) < 0.6);
+      const post = mid('posterior'), touch = mid('anterior').filter(p => post.some(q => dist(p, q) < 1.0));
+      expect(touch.length, `at ${ms} ms`).toBeGreaterThan(0);
+      const ys = touch.map(p => p[1]), travel = beat(ms).travel;
+      expect(Math.max(...ys) - Math.min(...ys)).toBeGreaterThan(2);
+      expect(-(Math.min(...ys) + travel)).toBeGreaterThan(5); expect(-(Math.min(...ys) + travel)).toBeLessThan(15);
+    }
+  });
+  it('is periodic and smooth: no vertex jumps, also at the seam', () => {
+    const snap = ms => { at(ms); return ['anterior', 'posterior', 'cords'].map(n => out[n].position.slice()); };
+    for (const ms of [0, 20, 200, 424, 440, 504, 693, 822, 951]) {
+      const a = snap(ms), b = snap(ms + 1);
+      let worst = 0;
+      a.forEach((P, k) => { for (let i = 0; i < P.length; i++) worst = Math.max(worst, Math.abs(P[i] - b[k][i])); });
+      expect(worst, `from ${ms} ms`).toBeLessThan(0.8);
+    }
+  });
+});

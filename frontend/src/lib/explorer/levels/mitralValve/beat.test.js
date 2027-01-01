@@ -30,9 +30,9 @@ describe('the beat: the times and amounts', () => {
     expect(at(0).ap * at(0).side).toBeGreaterThan(0.72); expect(at(0).ap * at(0).side).toBeLessThan(0.82);
     for (let t = BEAT.isovolumic; t <= EVENTS.ejectionEnd; t += 4) { expect(at(t).ap).toBeGreaterThan(0.97); expect(at(t).ap).toBeLessThan(1.05); }
   });
-  it('shortens the muscles about 26 and 24 % and brings them from 21.8 to 10.6 mm apart', () => {
+  it('shortens the muscles 28 and 27 % (what the warp gives, inside Zhang\'s ranges) and brings them from 21.8 to 10.6 mm apart', () => {
     const s = at(EVENTS.ejectionEnd);
-    expect(s.shortening.al).toBeCloseTo(0.26, 9); expect(s.shortening.pm).toBeCloseTo(0.24, 9);
+    expect(s.shortening.al).toBeCloseTo(0.28, 9); expect(s.shortening.pm).toBeCloseTo(0.27, 9);
     expect(s.gap).toBeCloseTo(10.6, 9); expect(at(0).gap).toBeCloseTo(21.8, 9);
   });
   it('is periodic and smooth: no jump and no corner, also at the seam', () => {

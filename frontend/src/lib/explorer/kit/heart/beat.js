@@ -5,7 +5,7 @@
 // Sourced (the plan's "Numbers checked"; healthy adults, men where given): one beat 952 ms, valve shut to aortic valve open 38, ejection
 // 286, aortic valve shut to mitral open 100, fall of the first filling wave 189 (Alhakak 2023); first wave 1.4 times the second (the same);
 // ring's travel 14.5 mm and its size at the end of filling, front to back 25.0 / 32.1, side to side 34.6 / 35.5 (Leng 2018); muscles'
-// shortening about 26 and 24 % and the gap between them 18.5-25.1 filled, 6.5-14.7 mm emptied (Zhang 2026).
+// shortening 14.1-38.7 and 21.0-27.6 % (drawn 28 and 27, see SHORTENING) and the gap between them 18.5-25.1 filled, 6.5-14.7 mm emptied (Zhang 2026).
 // Our estimate (no source read yet): the first wave's rise (80 ms), the pause and the second wave's start and peak, how far the leaflets
 // drift together between the waves (0.35), how wide the second wave opens them (1 / 1.4), and the course of every curve between its knots.
 export const BEAT = { period: 952, isovolumic: 38, ejection: 286, relaxation: 100, rise: 80, fall: 189, secondStart: 822, secondPeak: 882 };
@@ -16,7 +16,9 @@ export const EVENTS = { shut: 0, ejectionStart: BEAT.isovolumic, ejectionEnd: EJ
 
 export const TRAVEL = 14.5;                                            // mm
 export const RING_FILLED = { ap: 25.0 / 32.1, side: 34.6 / 35.5 };     // against the ring as built (its size while the ventricle contracts)
-export const SHORTENING = { al: 0.26, pm: 0.24 };
+// (what the warp of space gives, from the filled heart to the emptied one: inside Zhang's ranges, 14.1-38.7 and 21.0-27.6 %, whose middles
+// are about 26 and 24)
+export const SHORTENING = { al: 0.28, pm: 0.27 };
 export const GAP = { filled: 21.8, emptied: 10.6 };                    // mm, the middles of Zhang's ranges
 
 // knots [ms, value] of each curve, one beat
