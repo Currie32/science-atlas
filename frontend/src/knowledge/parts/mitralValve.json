@@ -5,9 +5,10 @@
   {
    "id": "ring",
    "name": "Ring of the valve",
-   "text": "The ring (annulus) where the two leaflets hang. It is not flat: it is a saddle shape, high at the front and at the back and low at the two sides where the leaflets meet. In living men (ultrasound of 378 healthy men) it is about 34 mm from front to back and 38 mm from side to side, about 122 mm round, and about 9 mm from its lowest to its highest point. The flat side faces the aorta. Drawn 32 by 38 mm, about 119 mm round. The valve is shown still.",
+   "text": "The ring (annulus) where the two leaflets hang. It is not flat: it is a saddle shape, high at the front and at the back and low at the two sides where the leaflets meet. In living men (ultrasound of 378 healthy men) it is about 34 mm from front to back and 38 mm from side to side, about 122 mm round, and about 9 mm from its lowest to its highest point. The flat side faces the aorta. Drawn 32 by 38 mm, about 119 mm round, as it is while the ventricle squeezes. In each beat the squeeze pulls the ring about 14.5 mm toward the tip (16 healthy people), and it goes back as the ventricle fills. At the end of filling it is narrower, about 25 mm from front to back against 32 mm; ours narrows by the same share.",
    "sources": [
-    "henry-2022"
+    "henry-2022",
+    "leng-2018"
    ],
    "xrefs": [],
    "status": "draft"
@@ -15,11 +16,12 @@
   {
    "id": "anterior-leaflet",
    "name": "Anterior leaflet",
-   "text": "The tall, rounded front leaflet (flap), about 27 mm from the ring to its edge in living men, with an area of about 7 cm² up to where the two leaflets meet. It is thin and lets some light through in the middle (the clear zone), and thicker and bumpy near the edge (the rough zone), where cords are attached; about 1.6 mm thick on average in adults of 20 to 59. Drawn 28.5 mm long. The leaflet is shown about a third open.",
+   "text": "The tall, rounded front leaflet (flap), about 27 mm from the ring to its edge in living men, with an area of about 7 cm² up to where the two leaflets meet. It is thin and lets some light through in the middle (the clear zone), and thicker and bumpy near the edge (the rough zone), where cords are attached; about 1.6 mm thick on average in adults of 20 to 59. Drawn 28.5 mm long. It shuts as the ventricle starts to squeeze, opens in a first, fast wave of filling, drifts back to about a third open, and opens again, less far, as the atrium squeezes. How long the squeeze and the rest last, and how the two waves compare, are measured in healthy people; how far it opens, the pause between the waves and the shape of the movement are our estimate.",
    "sources": [
     "henry-2022",
     "sahasakul-1988",
-    "ranganathan-1970"
+    "ranganathan-1970",
+    "alhakak-2023"
    ],
    "xrefs": [
     [
@@ -32,11 +34,12 @@
   {
    "id": "posterior-leaflet",
    "name": "Posterior leaflet",
-   "text": "The shorter back leaflet, about 16 mm long at its middle in living men and about 6 cm² in area. It goes round about two thirds of the ring and is cut by two clefts into three scallops, the middle one the largest. About 1.1 mm thick on average in adults of 20 to 59. Drawn 18 mm long at the middle; how deep the clefts go and the shape of the edge are our estimate.",
+   "text": "The shorter back leaflet, about 16 mm long at its middle in living men and about 6 cm² in area. It goes round about two thirds of the ring and is cut by two clefts into three scallops, the middle one the largest. About 1.1 mm thick on average in adults of 20 to 59. Drawn 18 mm long at the middle; how deep the clefts go and the shape of the edge are our estimate. It moves with the front leaflet and meets it when the valve shuts.",
    "sources": [
     "henry-2022",
     "ranganathan-1970",
-    "sahasakul-1988"
+    "sahasakul-1988",
+    "alhakak-2023"
    ],
    "xrefs": [
     [
@@ -49,7 +52,7 @@
   {
    "id": "cords",
    "name": "Tendinous cords (chordae tendineae)",
-   "text": "Cords of tough connective tissue that tie the leaflets to the muscles, so that the leaflets do not swing back into the atrium when the ventricle squeezes. Each muscle serves its half of both leaflets. Most cords split two or three times before they reach a leaflet (rough zone cords); two thick ones (strut cords) go to the underside of the front leaflet; where a cord reaches a leaflet it flattens and its fibres run on in the leaflet itself as low ridges that fork and fade over a few millimetres; fan-shaped cords go to the two places where the leaflets meet; short cords from the wall go to the base of the back leaflet. In 31 hearts there were about 12 main cords from one muscle and 10 from the other; their lengths were about 13 to 19 mm, and they are about 0.6 mm thick at the edge and 1.3 mm for the strut cords. The slack, the branching and the ridges drawn are our own.",
+   "text": "Cords of tough connective tissue that tie the leaflets to the muscles, so that the leaflets do not swing back into the atrium when the ventricle squeezes. Each muscle serves its half of both leaflets. Most cords split two or three times before they reach a leaflet (rough zone cords); two thick ones (strut cords) go to the underside of the front leaflet; where a cord reaches a leaflet it flattens and its fibres run on in the leaflet itself as low ridges that fork and fade over a few millimetres; fan-shaped cords go to the two places where the leaflets meet; short cords from the wall go to the base of the back leaflet. In 31 hearts there were about 12 main cords from one muscle and 10 from the other; their lengths were about 13 to 19 mm, and they are about 0.6 mm thick at the edge and 1.3 mm for the strut cords. As the heart beats, each cord keeps about the same length. The slack, the branching and the ridges drawn are our own.",
    "sources": [
     "lam-1970",
     "barry-2023",
@@ -66,10 +69,11 @@
   {
    "id": "papillary-anterolateral",
    "name": "Anterolateral papillary muscle",
-   "text": "One of the two blunt muscles that grow from the wall of the left ventricle and hold the cords; it lies under the front and side place where the leaflets meet. It is about 31 mm long (31 fixed hearts), with about two blunt heads whose tips are some 22 mm below the ring, pale where the cords grow out of them. At the bottom it does not sit on the wall as one trunk: it splits into slender ridges, over 1 cm long, that run down into the meshwork of the wall (seen so in 249 of 255 people). It tightens as the ventricle squeezes, which the still picture does not show.",
+   "text": "One of the two blunt muscles that grow from the wall of the left ventricle and hold the cords; it lies under the front and side place where the leaflets meet. It is about 31 mm long (31 fixed hearts), with about two blunt heads whose tips are some 22 mm below the ring, pale where the cords grow out of them. At the bottom it does not sit on the wall as one trunk: it splits into slender ridges, over 1 cm long, that run down into the meshwork of the wall (seen so in 249 of 255 people). As the ventricle squeezes it shortens by about a quarter and draws closer to the other muscle (the gap between them falls from about 22 to 11 mm), while the distance from its tip to the ring hardly changes (130 healthy men).",
    "sources": [
     "barry-2023",
-    "khan-2018"
+    "khan-2018",
+    "zhang-2026"
    ],
    "xrefs": [
     [
@@ -82,10 +86,11 @@
   {
    "id": "papillary-posteromedial",
    "name": "Posteromedial papillary muscle",
-   "text": "The other papillary muscle, under the back and middle place where the leaflets meet. It is about 30 mm long (31 fixed hearts), with its head tips some 21 mm below the ring. Like the other one it ends in slender ridges that run into the wall's meshwork.",
+   "text": "The other papillary muscle, under the back and middle place where the leaflets meet. It is about 30 mm long (31 fixed hearts), with its head tips some 21 mm below the ring. Like the other one it ends in slender ridges that run into the wall's meshwork. As the ventricle squeezes it shortens by about a quarter and draws toward the other one.",
    "sources": [
     "barry-2023",
-    "khan-2018"
+    "khan-2018",
+    "zhang-2026"
    ],
    "xrefs": [
     [
@@ -98,7 +103,7 @@
   {
    "id": "ventricle-wall",
    "name": "Wall of the left ventricle",
-   "text": "The solid muscle wall of the left ventricle, the chamber that pumps blood to the body, here opened by one straight cut on the side toward you (as in a dissection) so that the valve can be seen. In living men it is about 8 to 9 mm thick near the ring, about 7 mm half way down and 6 to 7 mm near the tip, and the chamber is about 53 mm across. On the cut face the muscle's fibres run one way under the thin lining, round the heart in the middle and the other way outside; the yellow near the ring is fat in the groove under the atrium, where vessels of the heart run, and two thinner streaks of fat run down toward the tip (the vessels are not drawn). The chamber closes about 100 mm below the ring in a rounded tip, where the wall is thinnest. The shape of the tip, its thickness there and how the fat lies are our estimate.",
+   "text": "The solid muscle wall of the left ventricle, the chamber that pumps blood to the body, here opened by one straight cut on the side toward you (as in a dissection) so that the valve can be seen. In living men it is about 8 to 9 mm thick near the ring, about 7 mm half way down and 6 to 7 mm near the tip, and the chamber is about 53 mm across. On the cut face the muscle's fibres run one way under the thin lining, round the heart in the middle and the other way outside; the yellow near the ring is fat in the groove under the atrium, where vessels of the heart run, and two thinner streaks of fat run down toward the tip (the vessels are not drawn). The chamber closes about 100 mm below the ring in a rounded tip, where the wall is thinnest. The shape of the tip, its thickness there and how the fat lies are our estimate. As the ventricle squeezes, the wall grows thicker and draws in, and the ring comes down toward the tip; as it fills, the wall goes back. How each spot of the wall moves is our own: its volume stays the same.",
    "sources": [
     "kawel-boehm-2020",
     "riekerk-2022"

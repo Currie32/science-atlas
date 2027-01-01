@@ -4131,5 +4131,82 @@
     "url": "https://doi.org/10.1016/j.neuroimage.2022.118957",
     "verified": "2027-01-01",
     "note": "Full text (PMC9484293, CC BY-NC-ND; facts only). Subependymal veins branch from the large vein of the fimbriodentate sulcus; intrahippocampal arteries and subependymal veins 50 to 200 micrometres, straight hippocampal arteries 50 to 330 micrometres (quoting Duvernoy 2013 and Marinkovic 1992)."
+  },
+  "alhakak-2023": {
+    "id": "alhakak-2023",
+    "type": "article",
+    "authors": [
+      "Alhakak AS",
+      "Olsen FJ",
+      "Skaarup KG",
+      "Lassen MCH",
+      "Johansen ND",
+      "Jørgensen PG",
+      "Abildgaard U",
+      "Jensen GB",
+      "Schnohr P",
+      "Søgaard P",
+      "Møgelvang R",
+      "Biering-Sørensen T"
+    ],
+    "title": "Age- and sex-based normal reference ranges of the cardiac time intervals: the Copenhagen City Heart Study",
+    "container": "Clinical Research in Cardiology",
+    "year": 2023,
+    "volume": "114",
+    "issue": "4",
+    "pages": "430-442",
+    "doi": "10.1007/s00392-023-02269-2",
+    "url": "https://doi.org/10.1007/s00392-023-02269-2",
+    "verified": "2027-01-01",
+    "note": "Step mv-3a: title, authors, journal, volume, issue and pages checked on Crossref (online 2023); read as PMC11946970. Healthy adults: heart rate 63 ± 10 a minute, E/A 1.4 (1.1 to 1.8), deceleration time of the first filling wave 189 ± 41 ms (table 1); men: valve shut to aortic valve open 38 ± 10 ms, ejection 286 ± 23 ms, aortic valve shut to mitral open 100 ± 19 ms (table 2)."
+  },
+  "zhang-2026": {
+    "id": "zhang-2026",
+    "type": "article",
+    "authors": [
+      "Zhang L",
+      "Xie Y",
+      "Zhang X",
+      "Chen Y",
+      "Yang Y",
+      "Li H",
+      "Li Y",
+      "Xie M"
+    ],
+    "title": "Evaluation of Left Ventricular Papillary Muscles Using Targeted Views by Echocardiography",
+    "container": "Journal of Clinical Medicine",
+    "year": 2026,
+    "volume": "15",
+    "issue": "9",
+    "pages": "3496",
+    "doi": "10.3390/jcm15093496",
+    "url": "https://doi.org/10.3390/jcm15093496",
+    "verified": "2027-01-01",
+    "note": "Step mv-3a: title, authors, journal, volume, issue and article number checked on Crossref; read as PMC13163397. Reference ranges in 130 healthy men (table 4): papillary muscle length filled and emptied, shortening 14.1 to 38.7 % (front) and 21.0 to 27.6 % (back), gap between the two muscles 18.5 to 25.1 mm filled and 6.5 to 14.7 mm emptied; muscle tip to ring hardly changes between early and late contraction."
+  },
+  "leng-2018": {
+    "id": "leng-2018",
+    "type": "article",
+    "authors": [
+      "Leng S",
+      "Zhang S",
+      "Jiang M",
+      "Zhao X",
+      "Wu R",
+      "Allen J",
+      "He B",
+      "Tan RS",
+      "Zhong L"
+    ],
+    "title": "Imaging 4D morphology and dynamics of mitral annulus in humans using cardiac cine MR feature tracking",
+    "container": "Scientific Reports",
+    "year": 2018,
+    "volume": "8",
+    "issue": "1",
+    "pages": "81",
+    "doi": "10.1038/s41598-017-18354-2",
+    "url": "https://doi.org/10.1038/s41598-017-18354-2",
+    "verified": "2027-01-01",
+    "note": "Step mv-3a: title, authors, journal, volume, issue and article number checked on Crossref; read as PMC5758818. 16 controls: ring's travel toward the tip 14.5 ± 1.6 mm (table 2); ring front to back 25.0 ± 2.5 mm filled and 32.1 ± 2.5 mm emptied, side to side 34.6 and 35.5 mm, area 8.7 and 10.8 cm² (table 3)."
   }
 }
