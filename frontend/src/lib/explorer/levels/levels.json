@@ -2274,7 +2274,7 @@
     },
     "nav": {
      "bounds": {
-      "radius": 36
+      "radius": 41
      }
     },
     "anchor": {
@@ -2305,18 +2305,18 @@
        "focusOn": [
         {
          "at": [
-          -3.8,
-          2.8,
+          -1.2,
+          1.4,
           -0.5
          ],
-         "r": 3.91304347826087
+         "r": 4.4565217391304355
         }
        ],
        "labels": [
         {
          "part": "head",
          "text": "head, with finger-like bumps\n(digitations)",
-         "side": -1,
+         "side": 1,
          "up": -1
         },
         {
@@ -2328,13 +2328,13 @@
         {
          "part": "tail",
          "text": "tail, curling up",
-         "side": 1,
+         "side": -1,
          "up": -1
         },
         {
          "part": "fimbria",
          "text": "fimbria, then the fornix:\nthe main output cable",
-         "side": 1,
+         "side": -1,
          "up": 1
         }
        ],

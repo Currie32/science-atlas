@@ -197,7 +197,7 @@ const CELL_KINDS = ['pyr', 'gran', 'big', 'glia', 'cort'];
 // ---------- the timeline ----------
 const DURATION = 30;
 const spot = (at, dist) => ({ at, r: dist / 9.2 });   // framing radius for a camera distance (the engine frames about 9.2 radii away)
-const WHOLE_SPOT = spot([-3.8, 2.8, -0.5], 36);
+const WHOLE_SPOT = spot([-1.2, 1.4, -0.5], 41);
 const sec = (u, d) => [...at(CA, u, d), Z_OVER];
 const dgp = (u, d) => [...at(DG, u, d), Z_OVER];
 const shp = (s, d) => [...shAt(s, d), Z_OVER];
@@ -212,10 +212,10 @@ const timeline = {
       text: 'The hippocampus (Greek for seahorse) is a curved fold of cortex, about 4 to 4.5 cm long, in the inner part of each temporal lobe. It runs along the floor of the lateral ventricle (a fluid-filled chamber): a head with finger-like bumps (the digitations), a body, and a tail that curls up behind the thalamus. White fibres gather on its edge as the fimbria and leave as the fornix. The gold ring is where the next step cuts it.',
       highlight: ['head', 'body', 'tail', 'fimbria'], focusOn: [WHOLE_SPOT],
       labels: [
-        { part: 'head', text: 'head, with finger-like bumps\n(digitations)', side: -1, up: -1 },
+        { part: 'head', text: 'head, with finger-like bumps\n(digitations)', side: 1, up: -1 },
         { part: 'body', text: 'body', side: -1, up: 1 },
-        { part: 'tail', text: 'tail, curling up', side: 1, up: -1 },
-        { part: 'fimbria', text: 'fimbria, then the fornix:\nthe main output cable', side: 1, up: 1 },
+        { part: 'tail', text: 'tail, curling up', side: -1, up: -1 },
+        { part: 'fimbria', text: 'fimbria, then the fornix:\nthe main output cable', side: -1, up: 1 },
       ] },
     { id: 'layers', t0: 6, t1: 12, title: 'Cut across: layers folded into two C shapes',
       text: 'Cut across the body, the hippocampus is two sheets of cortex folded into interlocking C shapes: the cornu ammonis ("Ammon\'s horn", CA) and the dentate gyrus. Each sheet is layered. From the white matter (the alveus), a CA sheet has a thin stratum oriens, pyramidal cell bodies (broad and loose in CA1, about 1.1 mm in people), stratum radiatum, stratum lacunosum-moleculare and the hippocampal sulcus.',
@@ -281,7 +281,7 @@ function placeDescriptor() {
     nav: {
       // built extent from LENGTH (35.5 units = 42.6 mm), CRUS (14) and OUTLINE in kit/hippoOrgan.js, sphere covering step-1 rotation and 2x zoom-out
       // (the camera is held inside it, so it sets how far step 1 can stand back to show the organ with its gyrus)
-      bounds: { radius: 36 },
+      bounds: { radius: 41 },
     },
     anchor: anchorFor('brain', 'hippocampus', HIPPO.origin),   // the organ's origin in the brain: the brain's hippocampus is this organ, placed there (kit/brain.js HIPPO)
     fitWidth: 12.5,

@@ -281,7 +281,7 @@ const OVER_COLOURS = {
 };
 
 // step 1 turns the solid: yaw about the vertical (head to the left), then pitch (top towards the camera)
-const YAW = 1.4, PITCH = 0.3;
+const YAW = -1.5, PITCH = 0.55;
 
 // (clone() leaves the shader hook behind)
 const sameShader = mat => { const m = mat.clone(); m.onBeforeCompile = mat.onBeforeCompile; return m; };
