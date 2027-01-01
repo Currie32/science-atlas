@@ -49,7 +49,7 @@ export function armPiece(P0, dir, tE, F, s) {
   ];
   const E = tE / s;   // the elbow's distance from the joint, in unscaled cm
   const fore = [
-    [E, 3.65, 3.7, 3.8, 0, 0], [E + 5, 4.0, 3.7, 3.7, 0, 0], [E + 10, 3.8, 3.6, 3.5, 0, 0], [E + 15, 3.2, 3.4, 3.2, 0, 0], [E + 20, 2.9, 3.4, 3.2, 0, 0],
+    [E, 3.75, 3.7, 3.8, 0, 0], [E + 5, 4.0, 3.7, 3.7, 0, 0], [E + 10, 3.8, 3.6, 3.5, 0, 0], [E + 15, 3.2, 3.4, 3.2, 0, 0], [E + 20, 2.9, 3.4, 3.2, 0, 0],
     [E + 25, 2.3, 3.0, 2.9, 0, 0], [E + F.forearmLength / s, 2.0, 2.85, 2.8, 0, 0], [E + F.forearmLength / s + 1.5, 2.0, 3.4, 3.4, 0, 0],
   ];
   const knots = [...rows, ...fore].map(r => [r[0] * s, ...r.slice(1).map(x => x * s)]);
@@ -61,7 +61,7 @@ export function armPiece(P0, dir, tE, F, s) {
     el(13.0, 1.6, -2.2, 9, 2.4, 2.8, 1.4),         // the triceps, lateral head (outside)
     el(25.0, -0.2, -2.95, 5.5, 2.2, 1.1, 2.0),     // the triceps tendon: a flat plate above the elbow, running into the olecranon (6s60: longer and in a wide blend, no oval rim)
     el(22.0, -2.75, 1.0, 7, 1.0, 1.6, 1.6),        // the brachialis, inner side (6s60: longer and in a wider blend: it ended in a knob above the elbow)
-    el(22.0, 2.8, 1.0, 7, 0.9, 1.5, 1.6),           // the brachialis, outer side
+    el(22.0, 2.9, 1.0, 7.5, 1.1, 1.5, 1.8),        // the brachialis, outer side
     el(E - 1.2, -3.5, -0.5, 1.0, 0.7, 0.8, 1.3),   // the medial epicondyle (inner side): a small blunt knob about 1.5 cm across, blending into the flexor mass
     el(E - 1.2, 3.3, -0.4, 0.9, 0.5, 0.7, 1.1),    // the lateral epicondyle (fainter)
     el(E + 9, -1.9, 0.3, 10.5, 2.6, 3.1, 2.2),     // the flexor mass (inner side): long, so it swells gradually below the epicondyle
