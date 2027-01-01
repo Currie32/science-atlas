@@ -54,12 +54,15 @@ export function beat(ms) {
   const s = Object.fromEntries(Object.entries(CURVES).map(([k, f]) => [k, f(ms)]));
   s.shortening = { al: SHORTENING.al * s.squeeze, pm: SHORTENING.pm * s.squeeze };
   s.gap = GAP.filled + (GAP.emptied - GAP.filled) * s.squeeze;
+  // the muscles' heads stand toward the ring and toward each other (warp.js) the whole beat, so that the distance from their tips to the
+  // ring hardly changes (Zhang 2026) and the cords keep their length when the valve is shut; only the still picture has them as baked
+  s.heads = 1;
   return s;
 }
 
 // The still picture: the valve as it is baked (about a third open, everything else as built). For "Pause motion" before the clock has run
 // and for a browser set to reduced motion.
-export const STILL = Object.freeze({ open: 0.35, travel: 0, ap: 1, side: 1, squeeze: 0, shortening: Object.freeze({ al: 0, pm: 0 }), gap: GAP.filled });
+export const STILL = Object.freeze({ open: 0.35, travel: 0, ap: 1, side: 1, squeeze: 0, heads: 0, shortening: Object.freeze({ al: 0, pm: 0 }), gap: GAP.filled });
 
 // on screen: this many times slower than life; the clock starts in the pause of filling, where the leaflets stand about as in the still picture
 export const SLOW = 6, START = 760;

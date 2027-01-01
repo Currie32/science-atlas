@@ -470,7 +470,7 @@ export function treeMesh(tree, { samples, index: ti }) {
     if (L.muscle) c = mixc(c, mixc(C.cord, C.tip, 0.6), Math.exp(-((Math.hypot(...sub(p, L.pts[0])) / 3.0) ** 2)));
     return c;
   };
-  const color = [];
+  const color = [], where = [];   // where: for each vertex, the limb it is nearest and how far along it (step mv-3a moves it by these)
   for (let v = 0; v < position.length / 3; v++) {
     const p = [position[v * 3], position[v * 3 + 1], position[v * 3 + 2]];
     const near = limbs.map((L, i) => {
@@ -480,7 +480,8 @@ export function treeMesh(tree, { samples, index: ti }) {
       const F = L.frame[g.i], e1 = F.n, e2 = cross(F.t, F.n), vx = g.m[0] * hit.vm + g.n[0] * hit.vn, vy = g.m[1] * hit.vm + g.n[1] * hit.vn, vz = g.m[2] * hit.vm + g.n[2] * hit.vn;
       return { L, d: hit.d, s, th: Math.atan2(vx * e2[0] + vy * e2[1] + vz * e2[2], vx * e1[0] + vy * e1[1] + vz * e1[2]) };
     });
-    const dmin = Math.min(...near.map(n => n.d));
+    const dmin = Math.min(...near.map(n => n.d)), best = near.findIndex(n => n.d < dmin + 0.05);
+    where.push(best, near[best].s);
     let sum = 0, c = [0, 0, 0];
     for (const n of near) {
       const w = Math.exp(-(n.d - dmin) / 0.1);
@@ -508,5 +509,5 @@ export function treeMesh(tree, { samples, index: ti }) {
     }
     color.push(...c);
   }
-  return { position: new Float32Array(position), normal: new Float32Array(normal), color: new Float32Array(color), index: Uint32Array.from(index), limbs };
+  return { position: new Float32Array(position), normal: new Float32Array(normal), color: new Float32Array(color), index: Uint32Array.from(index), where, limbs };
 }

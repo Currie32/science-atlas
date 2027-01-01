@@ -8,6 +8,7 @@ import { ventricle } from '../../kit/heart/ventricle.js';
 import { atriumBody } from '../../kit/heart/atrium.js';
 import { VIEWS } from '../../places/layout.js';
 import { KEEP } from './keepOff.js';
+import { cordData, leafTable } from './motionData.js';
 
 // normals are sent only where the page cannot make them as well from the triangles (that saves about a quarter of the package): the ring's
 // tube, and the cords, whose normals are their field's and turn toward the leaflet's face where they go into it
@@ -50,9 +51,12 @@ function placeDescriptor() {
 export function generate() {
   const v = mitralValve({ open: OPEN_SHOWN });
   const w = ventricle({ cords: v.built }), up = atriumBody();
+  // what moves with the beat (motion.js): the leaflets and cords carry their places as `uv`, and the leaflets send their normals (they are
+  // turned with them)
+  const beat = cordData(v.trees, v.open);
   const meshes = [
-    meshOf('anterior', v.anterior), meshOf('posterior', v.posterior),
-    meshOf('cords', v.cords, true),
+    { ...meshOf('anterior', v.anterior, true), uv: v.anterior.attributes.uv.array }, { ...meshOf('posterior', v.posterior, true), uv: v.posterior.attributes.uv.array },
+    { ...meshOf('cords', v.cords, true), uv: beat.uv },
     meshOf('papillaryAL', v.papillaryAL), meshOf('papillaryPM', v.papillaryPM),
     meshOf('wall', w.wall), meshOf('meshwork', w.meshwork), meshOf('footAL', w.footAL), meshOf('footPM', w.footPM), meshOf('cutFaces', w.cut),
     meshOf('ring', up.ring, true), meshOf('atrium', up.atrium, true), meshOf('curtain', up.curtain, true), meshOf('aorta', up.aorta, true),
@@ -69,5 +73,6 @@ export function generate() {
     { id: 'atrium-floor', objects: ['atrium'] },
     { id: 'curtain', objects: ['curtain', 'aorta'] },
   ];
-  return { place: placeDescriptor(), meshes, textures: [], arrays: [], parts, extra: { open: v.open } };
+  const arrays = [{ name: 'leafTable', data: leafTable(), itemSize: 3 }, { name: 'cordPath', data: beat.cordPath, itemSize: 4 }];
+  return { place: placeDescriptor(), meshes, textures: [], arrays, parts, extra: { open: v.open, motion: beat.motion } };
 }
