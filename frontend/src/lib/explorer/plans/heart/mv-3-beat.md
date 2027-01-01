@@ -244,3 +244,10 @@ Points 1 to 6 are accepted. The opening time, in this order:
 
 ### Seen, not changed
 - Deep in the chamber, at a 1 to 2 mm scale bar, there are small pale angular flaps and blocky edges where meshwork meets meshwork. They are there in the still picture too. Not compared with `main` at that view (its server on 5231 had stopped answering); at another close view inside, `main` and this branch differ in 13 pixels.
+
+### Done in round 7 (points 1 to 4 of "Decided by the coordinator")
+- **Measured** (`check-level-limits --only=mitralValve`, scaled; this machine calibrates at x0.82 to x0.86 when quiet): `main` 2.56 s in one run on a loaded machine (x1.42), 3.94, 3.98, 4.04 and 4.05 s when quiet; this branch with plain `keepOff` 3.99 s; with the beat's `keepOff` as it was 5.56 s and (quiet, after the bake of the swept places) 4.48 s. The scaled number moves by several tenths with the machine's load.
+- **Swept places baked** (`levels/mitralValve/swept.js`; one bit a voxel, 31.7 KB before compression, data.bin +3.3 KB): worked out from the numbers as the page decodes them (new hook `fromPackage` in `levels/bake.js`), the distance equal at 200,000 points to the one worked out in the page before. Then 24 moments and the turns instead of six; the way into the chamber is as open as before (nearest 12.9 mm along it).
+- **Next largest pieces:** the shaders are compiled while the data downloads (`standIns(manifest)` in the runtime; `stage.js` and `loader.js` now hand the manifest on; 13 programs linked with and without, so none is compiled twice), about 0.35 s; the camera grid's distance passes are a third faster, same values.
+- **Result:** 3.97 s (three runs 4.16, 3.91, 3.97; limit 4.00), `main` 4.04 s in the run straight after it. The margin is thin on this machine for both: a failure here is not by itself a fault of the beat. Further pieces if it is needed: `computeVertexNormals` (about 0.11 s in a profile at 4x), the camera's grid built after the first frame in slices (about 0.25 s).
+- Pictures (still and 0, 324, 504 ms, three views, against 93f399bc): equal but for 1 to 8 pixels in the view into the chamber.
