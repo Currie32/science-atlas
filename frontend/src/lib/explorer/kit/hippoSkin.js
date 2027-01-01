@@ -193,7 +193,7 @@ export function skinTone(a, b) {
 // the parent it leaves from.
 //  - Veins on the alveus (the ventricle's side): a vein that wanders in the groove between the fimbria and the dentate gyrus, half
 //    hidden there, which about a dozen trunks join at a slant, mostly in pairs and at uneven distances, forking two to four times
-//    (the layout: Rosenblum 2023 citing Duvernoy; widths 0.05 to 0.2 mm). Two of them follow the sulci of the head.
+//    (the layout and widths 0.05 to 0.2 mm: Buch 2022 citing Duvernoy). Two of them follow the sulci of the head.
 //  - Arteries: pial trunks come out of the groove at the gyrus's outer edge (the collateral sulcus) and cross its pial side; three
 //    of them go on up into the fissure (the hippocampal arteries, Spallazzi 2019: 0.5 mm, 0.2 to 0.8), which runs along it both ways
 //    and gives the small straight arteries between the teeth of the dentate gyrus. Their side branches are 0.15 mm and less.
