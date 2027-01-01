@@ -1039,11 +1039,11 @@
    }
   },
   "body": {
-   "dir": "body.f73a19ff99",
-   "hash": "f73a19ff99",
+   "dir": "body.828d3c21aa",
+   "hash": "828d3c21aa",
    "bytes": {
-    "manifest": 17888,
-    "data": 352019
+    "manifest": 17889,
+    "data": 351686
    },
    "place": {
     "id": "body",
