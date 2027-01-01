@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { makeNoise3 } from './noise.js';
 import { OUTLINE, OUTLINE_ARC, CENTRE, FIMBRIA } from './hippoSection.js';
-import { LENGTH, S_CUT, A_CUT, ARC_B, B_TOTAL, MARGIN_B, TEETH, digitations, uncus, teeth, warts, skinTone } from './hippoSkin.js';
+import { LENGTH, S_CUT, A_CUT, ARC_B, B_TOTAL, MARGIN_B, digitations, uncus, teeth, warts, skinTone, radiusAt, vesselLines, FISSURE_B } from './hippoSkin.js';
 
 export { S_CUT };
 const CRUS = 14;           // length of the crus of the fornix that is drawn, units
@@ -21,17 +21,6 @@ const AXIS = [[-2.4, -1.6, -20.0], [-1.6, -1.2, -14.5], [-0.8, -0.5, -7.5], [0, 
 const TAIL_INDEX = 7;
 
 const smoothstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-
-// radius factor of the section along the organ (s = fraction of the length): a big rounded head, the body, a thin tail
-function radiusAt(s) {
-  let f = 1;
-  f += 0.32 * smoothstep(0.02, 0.12, 0.34 - s) * smoothstep(0.0, 0.1, s);      // head: wider
-  f -= 0.42 * smoothstep(0.62, 0.95, s);                                       // tail: narrower
-  const eh = 0.15, et = 0.08;                                                   // rounded ends
-  if (s < eh) f *= Math.sqrt(Math.max(0, 1 - ((eh - s) / eh) ** 2));
-  if (s > 1 - et) f *= Math.sqrt(Math.max(0, 1 - ((s - (1 - et)) / et) ** 2));
-  return Math.max(0, f);
-}
 
 // ---------- the long axis, with frames that do not twist ----------
 function makeSpine() {
@@ -93,7 +82,7 @@ const ROUND_END = ARC_B.map(b => { const t = (205 / 180) * Math.PI - (b / B_TOTA
 function outlinePoint(i, b, s, away) {
   // towards the front the corners round off before the fold closes
   const side = away * Math.max(smoothstep(8, 4, b), smoothstep(B_TOTAL - 5, B_TOTAL - 2, b), smoothstep(0.36, 0.14, s));
-  const end = Math.max(smoothstep(0.3, 0.06, s), smoothstep(0.93, 1.0, s));
+  const end = Math.max(smoothstep(0.3, 0.06, s), smoothstep(0.84, 0.95, s));
   return [0, 1].map(q => { const v = OUTLINE[i][q] + (SOFT_OUTLINE[i][q] - OUTLINE[i][q]) * side; return v + (ROUND_END[i][q] - v) * end; });
 }
 
@@ -153,8 +142,10 @@ export function buildOrgan(mat, matFim, detail = null) {
       // the groove beside the gyrus on the outer side, not a ruled one: it fills and empties along the organ
       disp += (0.14 + 0.3 * noise(a * 0.28, 8, 2)) * Math.exp(-(((b - 3.3) / 1.1) ** 2));
       // gentle unevenness: the white sheet smoothest, the gyrus's pial side the most
-      disp += (arc === 'alveus' ? 0.05 * noise.fbm(i * 0.08, r * 0.1, 3, 2) : arc === 'ph' || arc === 'sub' ? 0.13 * noise.fbm(i * 0.06, r * 0.05, 9, 3) : 0.03 * noise.fbm(i * 0.1, r * 0.08, 6, 2));
-      disp *= f > 0 ? Math.min(1, f) * away * smoothstep(0.1, 0.5, oi.gap[i]) : 0;
+      // (none of it at the join round the outline, where the two kinds would not meet: a hairline ran along the front of the head)
+      disp += smoothstep(0, 1.6, Math.min(b, B_TOTAL - b)) * (arc === 'alveus' ? 0.05 * noise.fbm(i * 0.08, r * 0.1, 3, 2) : arc === 'ph' || arc === 'sub' ? 0.13 * noise.fbm(i * 0.06, r * 0.05, 9, 3) : 0.03 * noise.fbm(i * 0.1, r * 0.08, 6, 2));
+      // (none of it runs into the two tips, where the columns meet: it would leave a star of creases)
+      disp *= f > 0 ? Math.min(1, f) * away * smoothstep(0.1, 0.5, oi.gap[i]) * smoothstep(0.6, 3.6, Math.min(a, LENGTH - a)) : 0;
       const hook = uncus(a, b);
       const lx = ox * f + oi.nx[i] * disp + hook.out * f, ly = oy * f + oi.ny[i] * disp, back = hook.back * f;
       const k = idx(r, i) * 3;
@@ -196,7 +187,7 @@ export function buildOrgan(mat, matFim, detail = null) {
       const a = j * w + k, b = j * w + (k + 1) % w, cc = a + w, d = b + w;
       for (const t of [[a, b, cc], [b, d, cc]]) ind.push(t[0], t[flipped ? 2 : 1], t[flipped ? 1 : 2]);
     }
-    return { sp, oi, surface: { position: p, color: c, index: new Uint32Array(ind) } };
+    return { sp, oi, surface: { position: p, color: c, index: new Uint32Array(ind) }, grid: { pos, nrm, idx } };
   }
 
   // pieces: [ring range] x [arc]. They take every second ring of the grid (0.4 mm apart), and on the smooth pial side of the gyrus
@@ -238,34 +229,34 @@ export function buildOrgan(mat, matFim, detail = null) {
 }
 
 // ---------- the vessels of the fissure ----------
-// The longitudinal artery runs along the floor of the mouth of the sulcus, below the teeth, and a small vessel climbs each groove
-// between two teeth (haladaj-2019: the teeth are parted by vascular branches). Returns plain tubes' centre lines and radii, in the
-// organ's units; bake.js makes the tubes.
+// The longitudinal artery along the floor of the mouth of the sulcus, the three arteries that feed it from the gyrus's side and
+// the small straight ones that leave it between the teeth (hippoSkin.js, vesselLines: the same lines the skin is painted with, so a
+// tube and its painted line are one vessel). Returns plain tubes' centre lines and radii (one per point), in the organ's units; a
+// feeder's tube runs from the fissure towards the gyrus and sinks into the surface, where its painted line goes on. bake.js makes them.
 export function fissureVessels(organ) {
-  const { sp, grid } = organ, noise = makeNoise3(77);
-  // the point of the surface at (ring, b), lifted off it by `lift`
+  const { sp, grid } = organ;
+  // the point of the surface at (a, b), lifted off it by `lift`
   const at = (a, b, lift) => {
-    const r = Math.min(sp.organRings, Math.max(0, Math.round(a / LENGTH * sp.organRings)));
+    const ra = Math.min(sp.organRings, Math.max(0, a / LENGTH * sp.organRings)), r0 = Math.min(sp.organRings - 1, Math.floor(ra)), v = ra - r0;
     let i = 0;
     while (i < ARC_B.length - 2 && ARC_B[i + 1] < b) i++;
     const t = Math.min(1, Math.max(0, (b - ARC_B[i]) / (ARC_B[i + 1] - ARC_B[i] || 1)));
-    const k0 = grid.idx(r, i) * 3, k1 = grid.idx(r, i + 1) * 3;
-    return new THREE.Vector3(...[0, 1, 2].map(q => (grid.pos[k0 + q] + grid.nrm[k0 + q] * lift) * (1 - t) + (grid.pos[k1 + q] + grid.nrm[k1 + q] * lift) * t));
-  };
-  const lines = [];
-  const long = [];
-  for (let a = 11; a <= 29; a += 0.55) long.push(at(a, 22.3 + 0.28 * noise(a * 0.7, 1, 2) + 0.12 * noise(a * 2.3, 4, 2), 0.1));
-  lines.push({ points: long, radius: 0.085 });
-  TEETH.forEach((tooth, k) => {
-    if (tooth.a0 < 11 || tooth.a0 > 27.5 || k % 2) return;
-    const top = MARGIN_B[0] + 1.8 + 1.2 * Math.abs(noise(k * 1.7, 2, 3)), pts = [];
-    for (let j = 0; j <= 7; j++) {
-      const b = 22.3 - (22.3 - top) * j / 7;
-      pts.push(at(tooth.a0 - 0.22 * (b - 19.6) + 0.14 * noise(tooth.a0 * 3, b * 2.2, 6), b, 0.055));
+    const p = [0, 0, 0];
+    for (const [r, kr] of [[r0, 1 - v], [r0 + 1, v]]) for (const [j, kj] of [[i, 1 - t], [i + 1, t]]) {
+      const k = grid.idx(r, j) * 3;
+      for (let q = 0; q < 3; q++) p[q] += (grid.pos[k + q] + grid.nrm[k + q] * lift) * kr * kj;
     }
-    lines.push({ points: pts, radius: 0.028 + 0.012 * Math.abs(noise(k, 5, 1)) });
-  });
-  return lines;
+    return new THREE.Vector3(...p);
+  };
+  const out = [];
+  for (const l of vesselLines()) {
+    if (l.role === 'fissure' || l.role === 'twig') out.push({ role: l.role, points: l.pts.map(([a, b, w]) => at(a, b, w * 0.55)), radius: l.pts.map(p => p[2]) });
+    if (l.role === 'feeder') {
+      const pts = [...l.pts].reverse().filter(p => p[1] <= FISSURE_B + 3.6), n = pts.length;
+      out.push({ role: l.role, points: pts.map(([a, b, w], k) => at(a, b, w * (0.55 - 1.6 * Math.max(0, k / (n - 1) - 0.4) / 0.6))), radius: pts.map(p => p[2]) });
+    }
+  }
+  return out;
 }
 
 // The fimbria and the crus of the fornix: a flat band of white matter that rides along the medial edge from the body to the tail
@@ -278,22 +269,40 @@ export function buildFimbria(organ, mat, detail = null) {
   const f = FIMBRIA, cx = CENTRE[0], cy = CENTRE[1];
   const ox = f.c[0] - cx, oy = f.c[1] - cy;
   const start = Math.round(0.14 * sp.organRings), cut = sp.iCut;
-  const grow = r => {   // size of the oval relative to the section's oval
-    const s = r / sp.organRings;
-    const up = smoothstep(0.14, S_CUT, s);                                                 // thin at its beginning, full size at the cut
-    const tail = 1 + 0.18 * smoothstep(S_CUT, 0.95, s);                                    // thicker towards the tail
-    const crus = r > sp.organRings ? 1 - 0.3 * smoothstep(sp.organRings, rings - 1, r) : 1;
-    return Math.max(0.02, up) * tail * crus;
+  // its beginning: a thin sheet that comes up out of the alveus, lies on it and widens, then lifts off it and thickens as the
+  // fibres gather, by s 0.43
+  const out = r => smoothstep(0.25, 0.43, r / sp.organRings);
+  const tail = s => 1 + 0.18 * smoothstep(S_CUT, 0.95, s);                                  // thicker towards the tail
+  const crus = r => (r > sp.organRings ? 1 - 0.3 * smoothstep(sp.organRings, rings - 1, r) : 1);
+  const wideAt = r => (0.62 + 0.38 * smoothstep(0.14, S_CUT, r / sp.organRings)) * tail(r / sp.organRings) * crus(r);   // of the section's oval, full at the cut
+  const thickAt = r => Math.max(0.03, smoothstep(0.14, S_CUT, r / sp.organRings)) * tail(r / sp.organRings) * crus(r);
+  // the column of the surface where the sheet starts (b about 16.4) and the slope of the outline there, as the axis nearest the oval's
+  const iIn = ARC_B.findIndex(b => b >= 16.4);
+  const slope = Math.atan2(OUTLINE[iIn + 3][1] - OUTLINE[iIn - 3][1], OUTLINE[iIn + 3][0] - OUTLINE[iIn - 3][0]);
+  const lie = slope + Math.PI * Math.round((f.rot - slope) / Math.PI);
+  const along = Math.sign(Math.cos(lie - slope)), outward = Math.sign(-Math.sin(lie) * organ.oi.nx[iIn] + Math.cos(lie) * organ.oi.ny[iIn]);
+  // a point of the sheet laid on the surface: `ex` across it (along the outline) and `h` over it, on ring r
+  const laid = (r, ex, h, q) => {
+    const b = ARC_B[iIn] + ex * along / Math.max(0.3, radiusAt(r / sp.organRings));
+    let i = iIn;
+    while (i > 0 && ARC_B[i] > b) i--;
+    while (i < ARC_B.length - 2 && ARC_B[i + 1] < b) i++;
+    const t = Math.min(1, Math.max(0, (b - ARC_B[i]) / (ARC_B[i + 1] - ARC_B[i])));
+    const k = organ.grid.idx(r, i) * 3 + q, k1 = organ.grid.idx(r, i + 1) * 3 + q;
+    return (organ.grid.pos[k] + organ.grid.nrm[k] * h) * (1 - t) + (organ.grid.pos[k1] + organ.grid.nrm[k1] * h) * t;
   };
   const detach = r => (r <= sp.organRings ? 1 : 1 - smoothstep(sp.organRings, sp.organRings + 36, r));   // where the bundle leaves the tail's edge
   const noise = makeNoise3(31);
-  const cos = Math.cos(f.rot), sin = Math.sin(f.rot);
   const nr = rings - start;
   const pos = new Float32Array(nr * nA * 3);
   for (let r = start; r < rings; r++) {
-    const g = grow(r), d = detach(r), P = sp.P[r], E1 = sp.E1[r], E2 = sp.E2[r];
+    const gw = wideAt(r), gt = thickAt(r), d = detach(r), P = sp.P[r], E1 = sp.E1[r], E2 = sp.E2[r];
     const mx = ox * d, my = oy * d;
     const cxw = P.x + E1.x * mx + E2.x * my, cyw = P.y + E1.y * mx + E2.y * my, czw = P.z + E1.z * mx + E2.z * my;
+    const w = r < sp.organRings ? out(r) : 1;
+    // under the surface at its very start, just on it a little further on
+    const over = -0.11 + 0.16 * smoothstep(0.15, 0.27, r / sp.organRings), tuck = 0.09 * (1 - smoothstep(0.19, 0.33, r / sp.organRings));   // (its edges come up later than its middle)
+    const rot = lie + (f.rot - lie) * w, cos = Math.cos(rot), sin = Math.sin(rot);
     // how much of a flat band it is here: the section's oval at the cut, a ribbon away from it, most of all as the crus
     const flat = smoothstep(0.3, 5, Math.abs(r / sp.organRings * LENGTH - A_CUT)), crus = smoothstep(sp.organRings, sp.organRings + 30, r);
     const wide = 1 + 0.32 * flat + 0.2 * crus, thin = 1 - 0.42 * flat - 0.14 * crus;
@@ -302,11 +311,12 @@ export function buildFimbria(organ, mat, detail = null) {
       // thin edges (a lens) and a free edge that is not ruled
       const lens = 1 - flat * 0.45 * (1 - Math.abs(Math.sin(t)));
       const free = 1 + flat * 0.09 * noise(r * 0.035, 4, 1) * Math.max(0, Math.cos(t)) * 2;
-      const ex = Math.cos(t) * f.rx * g * wide * free, ey = Math.sin(t) * f.ry * g * thin * lens;
+      const ex = Math.cos(t) * f.rx * gw * wide * free, ey = Math.sin(t) * f.ry * gt * thin * lens;
       const lx = ex * cos - ey * sin, ly = ex * sin + ey * cos;
       const wob = 1 + 0.05 * noise(r * 0.08, a * 0.5, 2);
       const k = ((r - start) * nA + a) * 3;
       pos[k] = cxw + (E1.x * lx + E2.x * ly) * wob; pos[k + 1] = cyw + (E1.y * lx + E2.y * ly) * wob; pos[k + 2] = czw + (E1.z * lx + E2.z * ly) * wob;
+      if (w < 1) for (let q = 0; q < 3; q++) pos[k + q] = pos[k + q] * w + laid(r, ex, over - tuck * Math.cos(t) ** 2 + ey * outward, q) * (1 - w);
     }
   }
   if (detail) {

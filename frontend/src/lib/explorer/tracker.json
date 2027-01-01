@@ -67,16 +67,7 @@
       "plan": "plans/heart/mv-3-beat.md",
       "summary": "The leaflets open and close, the cords stay taut, the muscles shorten, the wall thickens and the ring comes down, at the times and by the amounts measured in healthy people, slowed down about six times.",
       "step": "building",
-      "activity": "First the leaflets and cords alone, looked at in eight moments",
-      "updated": "1 Jan 2027"
-    },
-    {
-      "id": "6s59",
-      "title": "The curve of the back (6s59)",
-      "plan": "plans/whole-body/6s59-back-curve.md",
-      "summary": "From the side the back is a straight board. A real hollow in the loin, about 3 to 4 cm deep, measured from standing men.",
-      "step": "building",
-      "activity": "The hollow of the loin, from the side",
+      "activity": "The leaflets and cords beat and look right; next the wall, muscles and ring move with them, then speed on a phone",
       "updated": "1 Jan 2027"
     }
   ],
@@ -92,8 +83,8 @@
       "id": "hippo-real",
       "area": "realism",
       "title": "A more realistic hippocampus",
-      "summary": "Owner 28 Dec: priority 2, after the mitral valve. Done: the slice with human layers (hr-1), close up (hr-2), its join with the neighbouring gyrus (hr-3) and the solid organ as tissue (hr-4). Left: vessels that branch as trees instead of loose pieces, and a first view that shows the beaded margin.",
-      "plan": "plans/hippocampus/hr-3-outline.md"
+      "summary": "Owner 28 Dec: priority 2, after the mitral valve. Done: the slice with human layers (hr-1), close up (hr-2), its join with the neighbouring gyrus (hr-3) and the solid organ as tissue (hr-4). Its vessels branch as trees and the first view shows the beaded margin (hr-5). Left: small things close up.",
+      "plan": "plans/hippocampus/hr-5-vessels.md"
     },
     {
       "id": "mobile-levels",
@@ -137,6 +128,14 @@
       "title": "The body realism loop",
       "summary": "Owner 15 Dec: keep making the body look realistic. After 6s5b, 6s6 and 6s7, each run reviews the whole body from every side, logs the faults and turns the worst into small steps (6s8, 6s9, ...) until nothing looks unrealistic. Before the chest organs.",
       "plan": "plans/whole-body/realism-loop.md"
+    },
+    {
+      "id": "6s60",
+      "parent": "p6",
+      "area": "realism",
+      "title": "The elbow from behind (6s60)",
+      "summary": "The point of the elbow is a button on a tube. A real one runs into the tendon above and the forearm's bone below, with a soft groove on each side.",
+      "plan": "plans/whole-body/6s60-elbow.md"
     },
     {
       "id": "p6-e",

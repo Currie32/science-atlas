@@ -822,6 +822,8 @@ step:hippocampus/where,source:patra-2018,cites
 step:hippocampus/where,source:haladaj-2019,cites
 step:hippocampus/where,source:insausti-2017,cites
 step:hippocampus/where,source:piccirilli-2026,cites
+step:hippocampus/where,source:spallazzi-2019,cites
+step:hippocampus/where,source:buch-2022,cites
 step:hippocampus/layers,place:hippocampus,located-in
 step:hippocampus/layers,step:hippocampus/fields,next
 step:hippocampus/layers,source:amaral-witter-1989,cites

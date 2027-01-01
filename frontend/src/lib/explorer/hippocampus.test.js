@@ -9,7 +9,7 @@ import { XREFS } from './xrefs.js';
 import { CA, DG, KIND, classify, at, caEdges, CA1_LAYERS, CA1_MM, DG_LAYERS, UNIT, OUTLINE, OUTLINE_ARC, FIMBRIA, CENTRE, mlEnd, shAt, shTop, SH_FIELDS, SH_END, FIELDS, makeCells, pathways, srEnd, slmEnd, insideOutline, paintSection } from './kit/hippoSection.js';
 import { smoothPoints } from './kit/tube.js';
 import { buildOrgan, buildFimbria, fissureVessels } from './kit/hippoOrgan.js';
-import { ARC_B, B_TOTAL, LENGTH, A_CUT, TEETH, MARGIN_B, digitations, teeth, vesselLines, paintSkin } from './kit/hippoSkin.js';
+import { B_TOTAL, LENGTH, A_CUT, TEETH, MARGIN_B, MM_PER_UNIT, digitations, teeth, vesselLines, segmentGap, skinTone, paintSkin } from './kit/hippoSkin.js';
 import { CA1_ANCHOR, cellSprite, SPR, ATLAS } from './levels/hippocampus/bake.js';
 import { softMask, unevenFibres, GLOW_MAX, SHEEN_MAX } from './levels/hippocampus/runtime.js';
 import { loadLevelsForNode } from './levels/node.js';
@@ -412,14 +412,53 @@ describe('hippocampus place', () => {
     expect(w0 / t0).toBeLessThan(2.3);
     expect(w1 / t1).toBeGreaterThan(3);
   });
-  it('the painted skin is seeded and has vessels on the white sheet and on the gyrus', () => {
-    const lines = vesselLines();
+  // step hr-5: the vessels as trees
+  it('vessels are seeded trees: a branch starts on its parent, no wider than it; no two veins cross', () => {
+    const lines = vesselLines(), mm = w => 2 * w * MM_PER_UNIT;
     expect(lines).toEqual(vesselLines());
-    const bs = lines.flatMap(l => l.pts.map(q => q[1]));
-    expect(bs.filter(b => b < 16).length).toBeGreaterThan(500);
-    expect(bs.filter(b => b > ARC_B[ARC_B.length - 1] - 10).length).toBeGreaterThan(300);
+    expect(lines.filter(l => l.parent === null).length).toBeLessThanOrEqual(12);   // the collecting vein and the pial trunks
+    for (const [i, l] of lines.entries()) {
+      for (const p of l.pts) {
+        expect(mm(p[2]), `line ${i}`).toBeGreaterThan(0.038);
+        expect(mm(p[2]), `line ${i}`).toBeLessThan(l.kind === 'vein' ? (l.role === 'collector' ? 0.5001 : 0.2001) : 0.5001);
+        if (l.kind === 'artery' && l.level > 0 && l.role !== 'fissure') expect(mm(p[2]), `side branch ${i}`).toBeLessThan(0.1501);
+      }
+      if (l.parent === null) continue;
+      const parent = lines[l.parent], q = parent.pts[l.at];
+      expect(l.pts[0].slice(0, 2), `line ${i} starts on its parent`).toEqual(q.slice(0, 2));
+      expect(l.pts[0][2], `line ${i}`).toBeLessThanOrEqual(q[2] + 1e-9);
+    }
+    // the trunks on the alveus: about a dozen, 0.1 to 0.2 mm, uneven steps apart, each forking
+    const trunks = lines.filter(l => l.role === 'trunk');
+    expect(trunks.length).toBeGreaterThanOrEqual(10); expect(trunks.length).toBeLessThanOrEqual(14);
+    for (const t of trunks) {
+      expect(mm(t.pts[0][2])).toBeGreaterThanOrEqual(0.099);
+      expect(lines.filter(l => l.parent === lines.indexOf(t)).length).toBeGreaterThanOrEqual(2);
+    }
+    // the hippocampal arteries that feed the fissure: 0.3 to 0.6 mm where they arrive
+    for (const f of lines.filter(l => l.role === 'feeder')) { expect(mm(f.pts.at(-1)[2])).toBeGreaterThan(0.3); expect(mm(f.pts.at(-1)[2])).toBeLessThan(0.6); }
+    const veins = lines.filter(l => l.kind === 'vein');
+    let crossings = 0;
+    for (let i = 0; i < veins.length; i++) for (let j = i + 1; j < veins.length; j++) {
+      for (let a = 0; a + 1 < veins[i].pts.length; a++) for (let b = 0; b + 1 < veins[j].pts.length; b++) {
+        const [p, q, r, t] = [veins[i].pts[a], veins[i].pts[a + 1], veins[j].pts[b], veins[j].pts[b + 1]];
+        if (Math.abs(p[0] - r[0]) > 2 || segmentGap(p, q, r, t) > 0) continue;
+        if (![p, q].some(x => [r, t].some(y => Math.hypot(x[0] - y[0], x[1] - y[1]) < 1e-6))) crossings++;
+      }
+    }
+    expect(crossings).toBe(0);
+  }, 30000);
+  it('the painted skin is seeded, and its two ends and the join round the outline do not show', () => {
     const a = paintSkin(64, 64);
     expect(a).toEqual(paintSkin(64, 64));
+    for (const x of [1.3, 10, 20, 33]) {
+      const p = skinTone(x, 0.001), q = skinTone(x, B_TOTAL - 0.001);
+      for (let k = 0; k < 3; k++) expect(Math.abs(p[k] - q[k]), `join at ${x}`).toBeLessThan(0.02);
+    }
+    for (const x of [0.01, LENGTH - 0.01]) {
+      const tones = Array.from({ length: 40 }, (_, i) => skinTone(x, i * B_TOTAL / 40)[0]);
+      expect(Math.max(...tones) - Math.min(...tones), `the tip at ${x}`).toBeLessThan(0.03);
+    }
     expect(B_TOTAL).toBeGreaterThan(40); expect(LENGTH).toBeGreaterThan(A_CUT);
   });
 });

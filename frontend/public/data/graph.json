@@ -624,6 +624,27 @@
    "verified": "2026-11-10"
   },
   {
+   "id": "source:buch-2022",
+   "kind": "source",
+   "label": "Buch S et al. (2022) Vascular mapping of the human hippocampus using Ferumoxytol-enhanced MRI",
+   "type": "article",
+   "authors": [
+    "Buch S",
+    "Chen Y",
+    "Jella P",
+    "Ge Y",
+    "Haacke EM"
+   ],
+   "title": "Vascular mapping of the human hippocampus using Ferumoxytol-enhanced MRI",
+   "container": "NeuroImage",
+   "year": 2022,
+   "volume": "250",
+   "pages": "118957",
+   "doi": "10.1016/j.neuroimage.2022.118957",
+   "url": "https://doi.org/10.1016/j.neuroimage.2022.118957",
+   "verified": "2027-01-01"
+  },
+  {
    "id": "source:carter-2011",
    "kind": "source",
    "label": "Carter AP et al. (2011) Crystal Structure of the Dynein Motor Domain",
@@ -3271,6 +3292,34 @@
    "verified": "2026-12-30"
   },
   {
+   "id": "source:roggio-2023",
+   "kind": "source",
+   "label": "Roggio F et al. (2023) Thermography and rasterstereography as a combined infrared method to assess the posture of healthy individuals",
+   "type": "article",
+   "authors": [
+    "Roggio F",
+    "Petrigna L",
+    "Trovato B",
+    "Zanghi M",
+    "Sortino M",
+    "Vitale E",
+    "Rapisarda L",
+    "Testa G",
+    "Pavone V",
+    "Pavone P",
+    "Vecchio M",
+    "Musumeci G"
+   ],
+   "title": "Thermography and rasterstereography as a combined infrared method to assess the posture of healthy individuals",
+   "container": "Scientific Reports",
+   "year": 2023,
+   "volume": "13",
+   "pages": "4263",
+   "doi": "10.1038/s41598-023-31491-1",
+   "url": "https://doi.org/10.1038/s41598-023-31491-1",
+   "verified": "2027-01-01"
+  },
+  {
    "id": "source:rufer-2005",
    "kind": "source",
    "label": "Rüfer F et al. (2005) White-to-white corneal diameter: normal values in healthy humans obtained with the Orbscan II topography system",
@@ -3551,6 +3600,31 @@
    "doi": "10.1038/nature08624",
    "url": "https://doi.org/10.1038/nature08624",
    "verified": "2026-11-10"
+  },
+  {
+   "id": "source:spallazzi-2019",
+   "kind": "source",
+   "label": "Spallazzi M et al. (2019) Hippocampal vascularization patterns: A high-resolution 7 Tesla time-of-flight magnetic resonance angiography study",
+   "type": "article",
+   "authors": [
+    "Spallazzi M",
+    "Dobisch L",
+    "Becke A",
+    "Berron D",
+    "Stucht D",
+    "Oeltze-Jafra S",
+    "Caffarra P",
+    "Speck O",
+    "Düzel E"
+   ],
+   "title": "Hippocampal vascularization patterns: A high-resolution 7 Tesla time-of-flight magnetic resonance angiography study",
+   "container": "NeuroImage: Clinical",
+   "year": 2019,
+   "volume": "21",
+   "pages": "101609",
+   "doi": "10.1016/j.nicl.2018.11.019",
+   "url": "https://doi.org/10.1016/j.nicl.2018.11.019",
+   "verified": "2027-01-01"
   },
   {
    "id": "source:spector-lamond-2011",
@@ -4225,6 +4299,29 @@
    "doi": "10.1126/science.1093753",
    "url": "https://doi.org/10.1126/science.1093753",
    "verified": "2026-11-25"
+  },
+  {
+   "id": "source:yin-2026",
+   "kind": "source",
+   "label": "Yin L et al. (2026) Reference ranges and dimensional structure of upper body posture parameters in adults: a cross-sectional study",
+   "type": "article",
+   "authors": [
+    "Yin L",
+    "Ruan C",
+    "Zhuang X",
+    "Wu L",
+    "Ni X",
+    "Tao J",
+    "Chen L"
+   ],
+   "title": "Reference ranges and dimensional structure of upper body posture parameters in adults: a cross-sectional study",
+   "container": "Frontiers in Rehabilitation Sciences",
+   "year": 2026,
+   "volume": "7",
+   "pages": "1930857",
+   "doi": "10.3389/fresc.2026.1930857",
+   "url": "https://doi.org/10.3389/fresc.2026.1930857",
+   "verified": "2027-01-01"
   },
   {
    "id": "source:yuan-2017",
@@ -12783,6 +12880,16 @@
   {
    "source": "step:hippocampus/where",
    "target": "source:piccirilli-2026",
+   "kind": "cites"
+  },
+  {
+   "source": "step:hippocampus/where",
+   "target": "source:spallazzi-2019",
+   "kind": "cites"
+  },
+  {
+   "source": "step:hippocampus/where",
+   "target": "source:buch-2022",
    "kind": "cites"
   },
   {

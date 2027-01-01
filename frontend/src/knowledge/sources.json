@@ -4038,5 +4038,98 @@
     "url": "https://doi.org/10.3174/ajnr.A9259",
     "verified": "2026-12-31",
     "note": "Abstract: the hippocampal head has sulci and digitations; the adult classes are one, two or three digitations."
+  },
+  "yin-2026": {
+    "id": "yin-2026",
+    "type": "article",
+    "authors": [
+      "Yin L",
+      "Ruan C",
+      "Zhuang X",
+      "Wu L",
+      "Ni X",
+      "Tao J",
+      "Chen L"
+    ],
+    "title": "Reference ranges and dimensional structure of upper body posture parameters in adults: a cross-sectional study",
+    "container": "Frontiers in Rehabilitation Sciences",
+    "year": 2026,
+    "volume": "7",
+    "pages": "1930857",
+    "doi": "10.3389/fresc.2026.1930857",
+    "url": "https://doi.org/10.3389/fresc.2026.1930857",
+    "verified": "2027-01-01",
+    "note": "Full text (PMC13662147, CC BY). Rasterstereography of the back, 1,859 adults, 980 men. Lumbar arrow (fleche lombaire): the horizontal distance from the lumbar apex to the vertical line through the kyphotic apex; men 41.22 +- 12.55 mm. Vertical distance below the vertebra prominens (C7), men: kyphotic apex 183.91 +- 35.66 mm, lumbar (lordotic) apex 420.05 +- 34.38 mm. Trunk length C7 to the dimples' middle, men 483.53 +- 27.46 mm."
+  },
+  "roggio-2023": {
+    "id": "roggio-2023",
+    "type": "article",
+    "authors": [
+      "Roggio F",
+      "Petrigna L",
+      "Trovato B",
+      "Zanghi M",
+      "Sortino M",
+      "Vitale E",
+      "Rapisarda L",
+      "Testa G",
+      "Pavone V",
+      "Pavone P",
+      "Vecchio M",
+      "Musumeci G"
+    ],
+    "title": "Thermography and rasterstereography as a combined infrared method to assess the posture of healthy individuals",
+    "container": "Scientific Reports",
+    "year": 2023,
+    "volume": "13",
+    "pages": "4263",
+    "doi": "10.1038/s41598-023-31491-1",
+    "url": "https://doi.org/10.1038/s41598-023-31491-1",
+    "verified": "2027-01-01",
+    "note": "Full text (PMC10015043, CC BY). Healthy adults, 85 men (age 28.8 +- 6.2, height 177.4 +- 7.2 cm). Lumbar arrow: the horizontal distance between the lumbar apex and a perpendicular line passing through the kyphotic apex; men 42.77 +- 11.62 mm."
+  },
+  "spallazzi-2019": {
+    "id": "spallazzi-2019",
+    "type": "article",
+    "authors": [
+      "Spallazzi M",
+      "Dobisch L",
+      "Becke A",
+      "Berron D",
+      "Stucht D",
+      "Oeltze-Jafra S",
+      "Caffarra P",
+      "Speck O",
+      "Düzel E"
+    ],
+    "title": "Hippocampal vascularization patterns: A high-resolution 7 Tesla time-of-flight magnetic resonance angiography study",
+    "container": "NeuroImage: Clinical",
+    "year": 2019,
+    "volume": "21",
+    "pages": "101609",
+    "doi": "10.1016/j.nicl.2018.11.019",
+    "url": "https://doi.org/10.1016/j.nicl.2018.11.019",
+    "verified": "2027-01-01",
+    "note": "Full text (PMC6413539, CC BY-NC-ND; facts only). Anterior hippocampal arteries supply the head and uncus, middle and posterior ones the body and tail; their number varies. Diameters (quoting Marinkovic 1992): hippocampal arteries mean 0.5 mm, range 0.2 to 0.8 mm; straight intrahippocampal arteries mean 0.09 mm."
+  },
+  "buch-2022": {
+    "id": "buch-2022",
+    "type": "article",
+    "authors": [
+      "Buch S",
+      "Chen Y",
+      "Jella P",
+      "Ge Y",
+      "Haacke EM"
+    ],
+    "title": "Vascular mapping of the human hippocampus using Ferumoxytol-enhanced MRI",
+    "container": "NeuroImage",
+    "year": 2022,
+    "volume": "250",
+    "pages": "118957",
+    "doi": "10.1016/j.neuroimage.2022.118957",
+    "url": "https://doi.org/10.1016/j.neuroimage.2022.118957",
+    "verified": "2027-01-01",
+    "note": "Full text (PMC9484293, CC BY-NC-ND; facts only). Subependymal veins branch from the large vein of the fimbriodentate sulcus; intrahippocampal arteries and subependymal veins 50 to 200 micrometres, straight hippocampal arteries 50 to 330 micrometres (quoting Duvernoy 2013 and Marinkovic 1992)."
   }
 }
