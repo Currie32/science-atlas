@@ -7,7 +7,7 @@
 // glassy one), and a fine grain and relief in the shading (value noise of the surface's own position, so it stays put as the camera moves),
 // drawn out along the muscles' fibres. These are our own drawing choices; no source gives the look.
 import * as THREE from 'three';
-import { keepOffBeating } from './keepOff.js';
+import { keepOff, FINE } from './keepOff.js';
 import { MovedMesh, ProxyMesh, leafletRays, cordRays } from './pick.js';
 import { createMotion, TEXELS } from './motion.js';
 import { moveGlsl } from './moveShader.js';
@@ -175,8 +175,12 @@ export function build(ctx, pkg, place) {
     uniforms.uBlend.value = motion.frame(now);
     texture.needsUpdate = true;
   };
-  // the camera is kept off the parts over the whole beat (keepOff.js): the engine reads nav.distance every frame
-  if (place?.nav) place.nav.distance = keepOffBeating(Object.fromEntries([...byName].map(([n, m]) => [n, m.geometry.attributes.position.array])), motion, rest);
+  // the camera is kept off the parts over the whole beat (keepOff.js, with the places the bake found they come to): the engine reads
+  // nav.distance every frame
+  if (place?.nav) {
+    const position = fine => [...byName].filter(([n]) => FINE.includes(n) === fine).map(([, m]) => m.geometry.attributes.position.array);
+    place.nav.distance = keepOff(position(true), position(false), { ...pkg.manifest.extra.swept, bits: pkg.array('swept') });
+  }
   if (typeof window !== 'undefined' && import.meta.env && import.meta.env.DEV) window.__mitral = { meshes: byName, now: () => now, ambient, motion };   // a hook for the browser checks
   // (the texture is in no material's own field, so the engine's disposing does not find it)
   return { root, parts, update() {}, ambient, dispose: () => texture.dispose(), info: () => ({ open: now.open }) };

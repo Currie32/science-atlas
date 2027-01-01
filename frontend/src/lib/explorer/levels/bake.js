@@ -3,15 +3,16 @@
 // browser (it uses Node modules and the meshopt encoder). Spec: SPEC.md "Level packages". Run: npm run bake:levels.
 import { Buffer } from 'node:buffer';
 import { createHash } from 'node:crypto';
-import { deflateRawSync } from 'node:zlib';
+import { deflateRawSync, inflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, rmSync } from 'node:fs';
 import { dirname, join, resolve, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { simd } from 'wasm-feature-detect';
 import encodeWebpImage, { init as initWebpEncoder } from '@jsquash/webp/encode.js';
 import { MeshoptEncoder } from 'meshoptimizer/encoder';
-import { FORMAT, typeName } from './format.js';
+import { FORMAT, typeName, decodeData } from './format.js';
 import { sweptCounts, sweptIndexType } from './sweep.js';
 import { branchCounts, branchIndexType } from './branchSweep.js';
 import { positionGrids, encodeGrid } from './grid.js';
@@ -69,7 +70,8 @@ async function encodeWebp(t) {
 // Or branch tubes made by the decoder: { name, branches: { line, radius: <array names>, counts: <key of extra>, pieces }, attrs:
 // the values of 'aR', 'aShade', 'aFade' the decoder makes too (each as the array "<name>.<attr>"), userData? } (branchSweep.js).
 // textures: [{ name, width, height, data, codec?: 'image' | 'webp', quality? }] (RGBA8; 'image' is lossless)   arrays: [{ name, data, itemSize,
-// grid? }] (Float32; `grid`: the numbers on one grid of step 2^grid, for points, itemSize 3, as the mesh positions are)
+// grid? }] (Float32; `grid`: the numbers on one grid of step 2^grid, for points, itemSize 3, as the mesh positions are; a Uint8Array is
+// sent as it is, for bits)
 // parts: the joined parts (see joinParts)   extra: small level-specific JSON for the runtime
 export async function encodePackage({ id, meshes = [], textures = [], arrays = [], parts = [], extra = {} }) {
   await MeshoptEncoder.ready;
@@ -148,6 +150,7 @@ export async function encodePackage({ id, meshes = [], textures = [], arrays = [
   }
   const arrayMap = {};
   for (const a of arrays) {
+    if (a.data instanceof Uint8Array) { arrayMap[a.name] = add(`arr:${a.name}`, 'raw', 'uint8', a.data.length / a.itemSize, a.itemSize, a.data); continue; }
     if (a.grid === undefined) { arrayMap[a.name] = attr(`arr:${a.name}`, a.data, a.itemSize, 'exp'); continue; }
     if (a.itemSize !== 3 || a.data.length % 3) throw new Error(`arr:${a.name}: only points (itemSize 3) go on a grid`);
     arrayMap[a.name] = add(`arr:${a.name}`, 'attr-exp', 'float32', a.data.length / 3, 3, encodeGrid(a.data, { exponent: a.grid, flat: [new Set(), new Set(), new Set()] }), { filter: 'EXPONENTIAL', grid: a.grid });
@@ -235,7 +238,15 @@ export async function bakeLevel(id) {
   const gen = await load();
   const g = gen.generate();
   const parts = joinParts(id, g.parts, partFiles[`../../../knowledge/parts/${id}.json`]);
-  const enc = await encodePackage({ id, meshes: g.meshes, textures: g.textures, arrays: g.arrays, parts, extra: g.extra });
+  const all = { id, meshes: g.meshes, textures: g.textures, arrays: g.arrays, parts, extra: g.extra };
+  let enc = await encodePackage(all);
+  // a level may work out more arrays or `extra` from the numbers as the page will decode them (generate() sees them before they are
+  // rounded): fromPackage(g, { array, extra }) -> { arrays, extra }, which go into the package. No webp textures then.
+  if (gen.fromPackage) {
+    const buffers = await decodeData(enc.manifest, enc.data, { decoder: MeshoptDecoder, inflate: b => new Uint8Array(inflateRawSync(b)), skipHash: true });
+    const more = gen.fromPackage(g, { array: name => buffers[name], extra: enc.manifest.extra });
+    enc = await encodePackage({ ...all, arrays: [...g.arrays, ...more.arrays], extra: { ...g.extra, ...more.extra } });
+  }
   return { id, place: g.place, ...enc, inputHash: inputHash(id) };   // inputHash goes to the cache, not to levels.json
 }
 

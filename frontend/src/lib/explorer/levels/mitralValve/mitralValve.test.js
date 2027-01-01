@@ -6,7 +6,11 @@ import { loadLevelsForNode, levelManifests, levelFiles } from '../node.js';
 import { bakeLevel } from '../bake.js';
 import LEVELS from '../levels.json';
 import { generate } from './bake.js';
-import { keepOffBeating, KEEP, WALL_KEEP, FINE, MOMENTS } from './keepOff.js';
+import { keepOff, KEEP, WALL_KEEP, FINE } from './keepOff.js';
+import { keepOffBeating, MOMENTS } from './swept.js';
+import { decodeData } from '../format.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { inflateRawSync } from 'node:zlib';
 import { createMotion } from './motion.js';
 import { warp } from '../../kit/heart/warp.js';
 import { beat } from '../../kit/heart/beat.js';
@@ -362,5 +366,27 @@ describe('mitral valve: the camera stops short of the parts (steps mv-1d, mv-2)'
       expect(sd(p), p.join(',')).toBeGreaterThan(-1);
     }
     expect(cutOut(0, -60, 0)).toBeLessThan(-8);   // inside the opening's plane
+  });
+});
+
+describe('mitral valve: the swept places in the package (mv-3a)', () => {
+  it('give the camera the same distance as when they are worked out from the parts as the page decodes them', async () => {
+    const B = await decodeData(manifest, (await levelFiles('mitralValve')).data, { decoder: MeshoptDecoder, inflate: x => new Uint8Array(inflateRawSync(x)) });
+    const mesh = Object.fromEntries(manifest.meshes.map(m => [m.name, m.attributes])), array = n => B[manifest.arrays[n]];
+    const positions = Object.fromEntries(Object.entries(mesh).map(([n, a]) => [n, B[a.position]]));
+    const rest = Object.fromEntries(FINE.map(n => [n, { position: positions[n], normal: new Float32Array(positions[n].length), uv: B[mesh[n].uv] }]));
+    const motion = createMotion({ motion: manifest.extra.motion, leafTable: array('leafTable'), cordRest: array('cordRest'), cordTable: array('cordTable') }, rest);
+    const here = keepOffBeating(positions, motion, rest);
+    const of = fine => Object.keys(positions).filter(n => FINE.includes(n) === fine).map(n => positions[n]);
+    const sent = keepOff(of(true), of(false), { ...manifest.extra.swept, bits: array('swept') });
+    let different = 0, inside = 0;
+    for (let i = 0; i < 8000; i++) {   // a fixed spread of points through the piece and round it
+      const p = { x: -60 + 120 * ((i * 0.618034) % 1), y: -120 + 160 * ((i * 0.754877) % 1), z: -60 + 120 * ((i * 0.569840) % 1) };
+      const v = sent(p);
+      if (v !== here(p)) different++;
+      if (v < 0) inside++;
+    }
+    expect(inside).toBeGreaterThan(500);
+    expect(different).toBe(0);
   });
 });

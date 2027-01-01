@@ -8,7 +8,9 @@ import { ventricle } from '../../kit/heart/ventricle.js';
 import { atriumBody } from '../../kit/heart/atrium.js';
 import { BEAT } from '../../kit/heart/beat.js';
 import { VIEWS } from '../../places/layout.js';
-import { KEEP } from './keepOff.js';
+import { KEEP, FINE } from './keepOff.js';
+import { sweptPlaces } from './swept.js';
+import { createMotion } from './motion.js';
 import { cordData, leafTable } from './motionData.js';
 import { solveCords } from './cordSolve.js';
 
@@ -77,4 +79,14 @@ export function generate() {
   const table = leafTable(), cords = solveCords(beat, table);
   const arrays = [{ name: 'leafTable', data: table, itemSize: 3 }, { name: 'cordRest', data: beat.rest, itemSize: 3, grid: -6 }, { name: 'cordTable', data: cords.table, itemSize: 3, grid: -6 }];
   return { place: placeDescriptor(), meshes, textures: [], arrays, parts, extra: { open: v.open, motion: { ...beat.motion, knots: cords.knots, period: BEAT.period } } };
+}
+
+// The places the beat takes the parts to, for the camera (keepOff.js; swept.js), worked out from the numbers as the page decodes them
+// (levels/bake.js gives them), so that they fit the parts the page has to the last bit.
+export function fromPackage(g, pkg) {
+  const positions = Object.fromEntries(g.meshes.map(m => [m.name, pkg.array(`${m.name}.position`)]));
+  const rest = Object.fromEntries(FINE.map(n => [n, { position: positions[n], normal: new Float32Array(positions[n].length), uv: pkg.array(`${n}.uv`) }]));
+  const motion = createMotion({ motion: pkg.extra.motion, leafTable: pkg.array('arr:leafTable'), cordRest: pkg.array('arr:cordRest'), cordTable: pkg.array('arr:cordTable') }, rest);
+  const { lo, hi, bits } = sweptPlaces(positions, motion, rest);
+  return { arrays: [{ name: 'swept', data: bits, itemSize: 1 }], extra: { swept: { lo, hi } } };
 }
