@@ -1,6 +1,6 @@
 // The beat's clock (step mv-3a): each number of plans/heart/mv-3-beat.md at its moment, and the whole beat periodic and smooth.
 import { describe, it, expect } from 'vitest';
-import { beat, beatTime, BEAT, EVENTS, STILL, SLOW, TRAVEL } from '../../kit/heart/beat.js';
+import { beat, beatTime, BEAT, EVENTS, STILL, SLOW, TRAVEL, WIDEST } from '../../kit/heart/beat.js';
 import { OPEN_SHOWN } from '../../kit/heart/mitral.js';
 
 const at = ms => beat(ms);
@@ -13,11 +13,11 @@ describe('the beat: the times and amounts', () => {
     for (let t = 0; t <= 424; t += 4) expect(at(t).open).toBe(0);
     for (let t = 440; t < 940; t += 4) expect(at(t).open).toBeGreaterThan(0);
   });
-  it('opens widest with the first filling wave, falls over 189 ms, and less wide (1 / 1.4) with the second', () => {
-    expect(at(EVENTS.firstPeak).open).toBeCloseTo(1, 9);
+  it('opens widest with the first filling wave, falls over 189 ms, and less wide (1 / 1.4 as far) with the second', () => {
+    expect(at(EVENTS.firstPeak).open).toBeCloseTo(WIDEST, 9);
     expect(EVENTS.pauseStart - EVENTS.firstPeak).toBe(189);
     expect(at(EVENTS.pauseStart).open).toBeCloseTo(0.35, 9);
-    expect(at(EVENTS.secondPeak).open).toBeCloseTo(1 / 1.4, 9);
+    expect(at(EVENTS.secondPeak).open).toBeCloseTo(WIDEST / 1.4, 9);
   });
   it('brings the ring 14.5 mm toward the tip by the end of ejection and back by the end of filling', () => {
     expect(at(0).travel).toBeCloseTo(0, 9);

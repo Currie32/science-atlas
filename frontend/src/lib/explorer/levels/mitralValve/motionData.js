@@ -1,9 +1,10 @@
 // What motion.js needs to move the baked leaflets and cords (step mv-3a), made with the generator at bake time (Node only): the leaflets'
-// middle surface at eight openings, and each cord's strands cut into segments (a few points each, where they go in) and each vertex's place
+// middle surface at seven openings, and each cord's strands cut into segments (a few points each, where they go in) and each vertex's place
 // on them. cordSolve.js then works out where those points are through the beat.
+import { WIDEST } from '../../kit/heart/beat.js';
 import { leafletPoint, wrapU, smooth, isAnterior, commissureDistance, LEAFLET } from '../../kit/heart/mitralLeaflets.js';
 
-export const POSES = [0, 0.1, 0.2, 0.35, 0.5, 0.65, 0.8, 1];
+export const POSES = [0, 0.1, 0.2, 0.35, 0.5, 0.65, WIDEST];   // no wider than the beat opens them
 export const NU = 72, NV = 17;
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 const UC = LEAFLET.uc, OPEN_BUILT = 0.35;
@@ -11,14 +12,19 @@ const UC = LEAFLET.uc, OPEN_BUILT = 0.35;
 // Where the cords hold the leaflets the table gives way to them, for the cords keep their length (our figures, from the cords as built):
 // the basal cords hold the base of the posterior leaflet a little down as the valve shuts, and the cords of the posteromedial side keep that
 // side from opening quite as far as the rest.
-const BASE_HOLD = 0.4, SIDE_HOLD = 0.3;
+const BASE_HOLD = 0.4, SIDE_HOLD = 0.4;
 const bell = (x, at, w) => Math.exp(-(((x - at) / w) ** 2));
 // When shut the two rough zones are pressed a little toward each other (along x, front to back), so that no slit is left between them.
+const TIPS = [0.32, 0.6], ROUND = [2, 2];   // the two muscles' tips (u), and how far the edge goes round them (mm, x and y)
 export const PRESS = 0.18;   // mm each
 export function leafPoint(u, v, open, built = OPEN_BUILT) {
   if (open > built) {
     const off = Math.abs(((u - 0.82) % 1 + 1.5) % 1 - 0.5);
-    return leafletPoint(u, v, built + (open - built) * (1 - SIDE_HOLD * bell(off, 0, 0.1)));
+    const p = leafletPoint(u, v, built + (open - built) * (1 - SIDE_HOLD * bell(off, 0, 0.1)));
+    // half way open, the posterior leaflet's edge swings past the muscles' tips: there it goes round them, a little higher and further out
+    const round = smooth(built, 0.5, open) * (1 - smooth(0.65, WIDEST, open)) * smooth(0.5, 1, v) * Math.max(...TIPS.map(at => bell(u, at, 0.06)));
+    p[0] += ROUND[0] * round; p[1] += ROUND[1] * round;
+    return p;
   }
   const full = leafletPoint(u, v, open);
   if (open < 0.05) full[0] += (isAnterior(u) ? 1 : -1) * PRESS * smooth(0.6, 0.8, v) * smooth(0.04, 0.12, commissureDistance(u));

@@ -2,7 +2,7 @@
 // (cordSolve.js) and the tests: plain numbers, no three.js and no generators. The meshes stay the ones baked at 0.35 open; this only moves
 // their vertices. Nothing here solves or searches, so that it can be written again in a vertex shader.
 //
-//  - Leaflets: each vertex carries its place (u, v). A small table holds the leaflets' middle surface at eight openings (motionData.js). The
+//  - Leaflets: each vertex carries its place (u, v). A small table holds the leaflets' middle surface at seven openings (motionData.js). The
 //    vertex goes with the surface under it, turned as the surface turns there. The ring's move is added: all of its travel, and its change
 //    of size weighted toward the ring (none from v = 0.55 on), so that the meeting zones do not move into each other when the ring narrows.
 //  - Cords: each vertex carries its strand and how far along it. A strand is a run of segments (trunk, branch, twig), each a few points. The

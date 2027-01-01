@@ -9,12 +9,14 @@ import { leafletSurface } from './motion.js';
 
 // closer together where the leaflets move fast
 export const KNOTS = [0, 38, 90, 150, 220, 280, 324, 380, 424, 445, 462, 480, 500, 525, 555, 590, 625, 660, 693, 760, 822, 852, 882, 917];
-const ITERATIONS = 600, PULL = 0.004, SMOOTH = 0.35;
+const ITERATIONS = 200, PULL = 0.004, SMOOTH = 0.35;
 const CLEAR = 1.3;          // mm from a leaflet's middle surface: half its thickness and the cord
 const NEAR_END = 5;         // mm along the cord: nearer its insertion than this, it may come as close as it goes in
 const RIM = 1.7;              // mm: round the leaflet's free edge
 const WALL = 0.8;           // mm inside the compact wall
-const BEND = 0.94;          // a slack cord curves gently: two segments in a row keep this share of the drawn span of their far ends
+const OUT = 1, SHORT = 0.965;   // the sag leans this much away from the long axis; the most a slack cord may stand short (unseen; a kink would be seen)
+const DOWN = 0.6;             // and a little toward the tip
+const BEND = 1;          // a slack cord curves gently: two segments in a row keep this share of the drawn span of their far ends
 const STEP = 0.04;          // mm at most that one round pushes a point (a bigger jump would tear the cord's lengths)
 
 // the wall's inner radius at height y at a moment (the still wall's, carried by the warp)
@@ -90,6 +92,41 @@ export function solveCords({ motion, trees, rest }, leafTable) {
   }
   side = Math.sign(side) || 1;
 
+  // each strand as its particles from the root, and its own length
+  const strandPoints = leaves.map(([, , , chain]) => chain.flatMap((s, k) => { const [start, n] = segments[s]; return Array.from({ length: n - (k ? 1 : 0) }, (_, i) => index[start + i + (k ? 1 : 0)]); }));
+  const length = (A, ids) => { let l = 0; for (let i = 1; i < ids.length; i++) l += Math.hypot(A[ids[i] * 3] - A[ids[i - 1] * 3], A[ids[i] * 3 + 1] - A[ids[i - 1] * 3 + 1], A[ids[i] * 3 + 2] - A[ids[i - 1] * 3 + 2]); return l; };
+  const strandBasal = trees.flatMap(T => Array(T.count).fill(T.basal));
+  const own = strandPoints.map(ids => length(P.flat(), ids));
+
+  const edgeOf = new Map(edges.map(([a, b], e) => [a + ',' + b, e])), short_ = new Float64Array(edges.length);
+  const strandEdges = strandPoints.map(ids => ids.slice(1).map((p, i) => edgeOf.get(ids[i] + ',' + p)));
+
+  // A slack strand takes up its slack in one bow, away from the side of the leaflet it hangs on, across the line from root to insertion.
+  function bow(base) {
+    short_.fill(1);
+    const add = new Float64Array(count * 3), times = new Float64Array(count), at_ = new Float64Array(9), trial = new Float64Array(count * 3);
+    leaves.forEach(([u, v], l) => {
+      const ids = strandPoints[l], a = ids[0], b = ids[ids.length - 1];
+      at(F, cell(u, v), 9, at_);
+      const chord = [0, 1, 2].map(c => base[b * 3 + c] - base[a * 3 + c]), cl = Math.hypot(...chord) || 1;
+      const m = [0, 2].map(c => base[a * 3 + c] + base[b * 3 + c]), r = Math.hypot(...m) || 1;
+      const out = strandBasal[l] ? 0 : OUT;   // (a basal cord runs along the wall: it has no room further out)
+      const want = [at_[3] * side + out * m[0] / r, at_[4] * side - DOWN, at_[5] * side + out * m[1] / r];
+      const along_ = want.reduce((sum, w, c) => sum + w * chord[c] / cl, 0), dir = want.map((w, c) => w - along_ * chord[c] / cl), dl = Math.hypot(...dir) || 1;
+      const place = H => { for (const p of ids) { const h = H * Math.sin(Math.PI * Math.min(1, along[p])) / dl; for (let c = 0; c < 3; c++) trial[p * 3 + c] = base[p * 3 + c] + dir[c] * h; } return length(trial, ids); };
+      let H = 0;
+      const L0 = place(0), want_ = own[l] * Math.max(SHORT, Math.min(1, L0 / own[l]));   // (a slack cord may stand a little shorter)
+      for (const e of strandEdges[l]) short_[e] = Math.min(short_[e], want_ / own[l]);
+      if (L0 < want_) {   // (the length is convex in H, so there is one height that fits)
+        let lo = 0, hi = 30;
+        for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; if (place(m) < want_) lo = m; else hi = m; }
+        H = lo;
+      }
+      for (const p of ids) { const h = H * Math.sin(Math.PI * Math.min(1, along[p])) / dl; times[p]++; for (let c = 0; c < 3; c++) add[p * 3 + c] += dir[c] * h; }
+    });
+    for (let p = 0; p < count; p++) for (let c = 0; c < 3; c++) base[p * 3 + c] += add[p * 3 + c] / (times[p] || 1);
+  }
+
   const x = new Float64Array(count * 3), base = new Float64Array(count * 3), near = new Int32Array(count).fill(-1);
   const table = new Float32Array(KNOTS.length * (rest.length / 3) * 3);
 
@@ -112,11 +149,12 @@ export function solveCords({ motion, trees, rest }, leafTable) {
       const a = of[p].reduce((sum, l) => sum + dRoot[l][c], 0) / of[p].length, b = of[p].reduce((sum, l) => sum + dTip[l][c], 0) / of[p].length;
       base[p * 3 + c] = P[p][c] + a + (b - a) * along[p];
     }
+    bow(base);
     const pin = () => {
       for (const T of parts) { const p = T.root; for (let c = 0; c < 3; c++) x[p * 3 + c] = base[p * 3 + c]; }
       for (const [l, p] of tip) for (let c = 0; c < 3; c++) x[p * 3 + c] = P[p][c] + dTip[l][c];
     };
-    if (first) x.set(base);
+    x.set(base);
     pin();
     // out of the leaflets: a point near one and on the wrong side of its plane is put back
     const push = (px, py, pz, k, clear, out) => {
@@ -144,8 +182,8 @@ export function solveCords({ motion, trees, rest }, leafTable) {
         // toward the drawn shape, carried: each point's move like its neighbours'
         for (let c = 0; c < 3; c++) {
           let m = 0;
-          for (const q of next[p]) m += x[q * 3 + c] - P[q][c];
-          x[p * 3 + c] += SMOOTH * (m / next[p].length - (x[p * 3 + c] - P[p][c])) + PULL * (base[p * 3 + c] - x[p * 3 + c]);
+          for (const q of next[p]) m += x[q * 3 + c] - base[q * 3 + c];
+          x[p * 3 + c] += SMOOTH * (m / next[p].length - (x[p * 3 + c] - base[p * 3 + c])) + PULL * (base[p * 3 + c] - x[p * 3 + c]);
         }
       }
       if (it % 12 === 0) for (let p = 0; p < count; p++) near[p] = nearest(x[p * 3], x[p * 3 + 1], x[p * 3 + 2], surf, mask[p]);
@@ -173,9 +211,9 @@ export function solveCords({ motion, trees, rest }, leafTable) {
         x[a * 3] += wa * k * dx; x[a * 3 + 1] += wa * k * dy; x[a * 3 + 2] += wa * k * dz;
         x[b * 3] -= wb * k * dx; x[b * 3 + 1] -= wb * k * dy; x[b * 3 + 2] -= wb * k * dz;
       };
-      for (let sweep = 0; sweep < (settle ? 6 : 3); sweep++) {
-        for (const [a, b, L] of bends) hold(a, b, L, true);
-        for (let e = 0; e < edges.length; e++) hold(...edges[sweep % 2 ? edges.length - 1 - e : e]);
+      for (let sweep = 0; sweep < (settle ? 10 : 3); sweep++) {
+        if (sweep < 3) for (const [a, b, L] of bends) hold(a, b, L, true);   // (the lengths have the last word)
+        for (let i = 0; i < edges.length; i++) { const e = sweep % 2 ? edges.length - 1 - i : i; hold(edges[e][0], edges[e][1], edges[e][2] * short_[e]); }
       }
     }
   }

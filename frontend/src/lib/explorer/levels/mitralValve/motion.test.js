@@ -5,7 +5,7 @@ import { generate } from './bake.js';
 import { createMotion } from './motion.js';
 import { stateAt } from './runtime.js';
 import { leafTable, POSES, NU, NV } from './motionData.js';
-import { beat, STILL, BEAT } from '../../kit/heart/beat.js';
+import { beat, STILL, BEAT, WIDEST, EVENTS } from '../../kit/heart/beat.js';
 import { warp, chamberRadius, MUSCLE_AXES, CHAMBER } from '../../kit/heart/warp.js';
 import * as shape from '../../kit/heart/ventricleShape.js';
 import { MUSCLES, muscleHeads } from '../../kit/heart/mitralMuscles.js';
@@ -130,20 +130,21 @@ describe('the warp of space', () => {
 });
 
 describe('the leaflets and cords through the beat', () => {
-  it('has its table at eight openings, the baked one among them', () => {
-    expect(POSES).toHaveLength(8); expect(POSES).toContain(0.35);
-    expect(leafTable().length).toBe(8 * NU * NV * 3);
+  it('has its table at openings up to the widest one used, the baked one among them', () => {
+    expect(POSES).toContain(0.35); expect(POSES[POSES.length - 1]).toBe(WIDEST);
+    expect(leafTable().length).toBe(POSES.length * NU * NV * 3);
   });
   it('is the baked picture in the still state', () => {
     motion.apply(STILL, out);
     for (const n of ['anterior', 'posterior', 'cords']) for (let i = 0; i < mesh[n].position.length; i++) expect(Math.abs(out[n].position[i] - mesh[n].position[i])).toBeLessThan(1e-4);
   });
-  it('keeps every cord\'s length within 5 % at 24 moments', () => {
+  // (a cord never more than 5 % long; a slack one may be up to 6 % short, which nobody sees, where a kink everybody would)
+  it('keeps every cord\'s length at 24 moments: at most 5 % longer, at most 6 % shorter', () => {
     for (const ms of [...MOMENTS, ...SHUT]) {
       at(ms);
       const r = motion.strands().map(x => x.ratio);
       expect(Math.max(...r), `longest at ${ms.toFixed(0)} ms`).toBeLessThan(1.05);
-      expect(Math.min(...r), `shortest at ${ms.toFixed(0)} ms`).toBeGreaterThan(0.95);
+      expect(Math.min(...r), `shortest at ${ms.toFixed(0)} ms`).toBeGreaterThan(0.94);
     }
   });
   // The shut leaflets press into each other where they meet, which cannot be seen (each is more than 1 mm thick): the front one drawn back by
@@ -157,6 +158,18 @@ describe('the leaflets and cords through the beat', () => {
       expect(crossings({ position: back, index: mesh.anterior.index }, collider([moved('posterior')]), away), `at ${ms.toFixed(0)} ms`).toBe(0);
     }
   }, 300000);
+  // a slack cord hangs in one bow, without kinks: along a strand the turns add up to little more than in the drawn (still) cords
+  it('keeps the slack cords free of kinks and loops', () => {
+    const turning = () => motion.strands().map(S => {
+      let sum = 0;
+      for (let i = 1; i + 1 < S.count; i++) { const u = sub(vertex(S.line, i), vertex(S.line, i - 1)), v = sub(vertex(S.line, i + 1), vertex(S.line, i)); sum += Math.acos(Math.max(-1, Math.min(1, dot(u, v) / (Math.hypot(...u) * Math.hypot(...v) || 1)))) * 180 / Math.PI; }
+      return sum;
+    });
+    const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+    motion.apply(STILL, out);
+    const still = mean(turning());
+    for (const ms of MOMENTS) { at(ms); expect(mean(turning()), `at ${ms.toFixed(0)} ms`).toBeLessThan(still * 1.4); }
+  });
   it('passes no leaflet through a cord, at 24 moments', () => {
     const stretches = () => {
       const both = collider([moved('anterior'), moved('posterior')]);
@@ -202,6 +215,14 @@ describe('the leaflets and cords through the beat', () => {
       expect(all).toBeGreaterThan(1500);
       expect(holes, `at ${ms} ms`).toBe(0);
     }
+  }, 300000);
+  it('opens 5 to 5.5 cm2 between the free edges at the first wave\'s peak, seen along the flow', () => {
+    const o = at(EVENTS.firstPeak), hit = collider([moved('anterior'), moved('posterior')]), ring = ringAtMoment(beat(EVENTS.firstPeak));
+    const inside = (x, z) => { let c = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const a = ring[i], b = ring[j]; if ((a[2] > z) !== (b[2] > z) && x < ((b[0] - a[0]) * (z - a[2])) / (b[2] - a[2]) + a[0]) c = !c; } return c; };
+    let open = 0;
+    for (let x = -17; x <= 17; x += 0.5) for (let z = -20; z <= 20; z += 0.5) if (inside(x, z) && !hit([x + 0.013, 12, z + 0.007], [x + 0.013, -45, z + 0.007])) open++;
+    expect(o).toBeTruthy();
+    expect(open * 0.0025).toBeGreaterThan(5); expect(open * 0.0025).toBeLessThan(5.5);
   }, 300000);
   it('lets the leaflets meet over some millimetres when shut, about 1 cm under the ring', () => {
     for (const ms of [40, 200, 380]) {

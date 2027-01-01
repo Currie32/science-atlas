@@ -7,7 +7,11 @@
 // ring's travel 14.5 mm and its size at the end of filling, front to back 25.0 / 32.1, side to side 34.6 / 35.5 (Leng 2018); muscles'
 // shortening 14.1-38.7 and 21.0-27.6 % (drawn 28 and 27, see SHORTENING) and the gap between them 18.5-25.1 filled, 6.5-14.7 mm emptied (Zhang 2026).
 // Our estimate (no source read yet): the first wave's rise (80 ms), the pause and the second wave's start and peak, how far the leaflets
-// drift together between the waves (0.35), how wide the second wave opens them (1 / 1.4), and the course of every curve between its knots.
+// drift together between the waves (0.35), how wide each wave opens them, and the course of every curve between its knots. At its widest the
+// hole between the leaflets, seen along the flow, is 5.2 cm2 in a ring of 10 (about what has to pass: two thirds of a stroke volume near
+// 95 ml in the first wave's 269 ms, at a mean speed near 40 cm/s); the second wave opens them 1 / 1.4 as far.
+// how open the leaflets are (the generator's `open`) at the first wave's peak
+export const WIDEST = 0.82;
 export const BEAT = { period: 952, isovolumic: 38, ejection: 286, relaxation: 100, rise: 80, fall: 189, secondStart: 822, secondPeak: 882 };
 const SHUT = BEAT.isovolumic + BEAT.ejection + BEAT.relaxation;        // 424: the mitral valve opens
 const EJECTED = BEAT.isovolumic + BEAT.ejection;                       // 324: the aortic valve shuts
@@ -23,7 +27,7 @@ export const GAP = { filled: 21.8, emptied: 10.6 };                    // mm, th
 
 // knots [ms, value] of each curve, one beat
 const KNOTS = {
-  open: [[0, 0], [EJECTED, 0], [SHUT, 0], [FIRST, 1], [PAUSE, 0.35], [BEAT.secondStart, 0.35], [BEAT.secondPeak, 1 / 1.4]],
+  open: [[0, 0], [EJECTED, 0], [SHUT, 0], [FIRST, WIDEST], [PAUSE, 0.35], [BEAT.secondStart, 0.35], [BEAT.secondPeak, WIDEST / 1.4]],
   travel: [[0, 0], [BEAT.isovolumic, 0.6], [180, 9.5], [EJECTED, TRAVEL], [SHUT, 13.6], [FIRST, 8], [PAUSE, 4.5], [BEAT.secondStart, 4.2], [BEAT.secondPeak, 1.8]],
   ap: [[0, RING_FILLED.ap], [BEAT.isovolumic, 0.98], [100, 1], [EJECTED, 1.04], [SHUT, 1.02], [PAUSE, 1], [BEAT.secondStart, 1]],
   side: [[0, RING_FILLED.side], [BEAT.isovolumic, 1], [BEAT.secondStart, 1]],
