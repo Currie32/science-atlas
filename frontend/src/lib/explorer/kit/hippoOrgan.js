@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { makeNoise3 } from './noise.js';
 import { OUTLINE, OUTLINE_ARC, CENTRE, FIMBRIA } from './hippoSection.js';
-import { LENGTH, S_CUT, A_CUT, ARC_B, B_TOTAL, MARGIN_B, TEETH, digitations, uncus, teeth, warts, skinTone } from './hippoSkin.js';
+import { LENGTH, S_CUT, A_CUT, ARC_B, B_TOTAL, MARGIN_B, digitations, uncus, teeth, warts, skinTone, radiusAt, vesselLines, FISSURE_B } from './hippoSkin.js';
 
 export { S_CUT };
 const CRUS = 14;           // length of the crus of the fornix that is drawn, units
@@ -21,17 +21,6 @@ const AXIS = [[-2.4, -1.6, -20.0], [-1.6, -1.2, -14.5], [-0.8, -0.5, -7.5], [0, 
 const TAIL_INDEX = 7;
 
 const smoothstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-
-// radius factor of the section along the organ (s = fraction of the length): a big rounded head, the body, a thin tail
-function radiusAt(s) {
-  let f = 1;
-  f += 0.32 * smoothstep(0.02, 0.12, 0.34 - s) * smoothstep(0.0, 0.1, s);      // head: wider
-  f -= 0.42 * smoothstep(0.62, 0.95, s);                                       // tail: narrower
-  const eh = 0.15, et = 0.08;                                                   // rounded ends
-  if (s < eh) f *= Math.sqrt(Math.max(0, 1 - ((eh - s) / eh) ** 2));
-  if (s > 1 - et) f *= Math.sqrt(Math.max(0, 1 - ((s - (1 - et)) / et) ** 2));
-  return Math.max(0, f);
-}
 
 // ---------- the long axis, with frames that do not twist ----------
 function makeSpine() {
@@ -238,34 +227,34 @@ export function buildOrgan(mat, matFim, detail = null) {
 }
 
 // ---------- the vessels of the fissure ----------
-// The longitudinal artery runs along the floor of the mouth of the sulcus, below the teeth, and a small vessel climbs each groove
-// between two teeth (haladaj-2019: the teeth are parted by vascular branches). Returns plain tubes' centre lines and radii, in the
-// organ's units; bake.js makes the tubes.
+// The longitudinal artery along the floor of the mouth of the sulcus, the three arteries that feed it from the gyrus's side and
+// the small straight ones that leave it between the teeth (hippoSkin.js, vesselLines: the same lines the skin is painted with, so a
+// tube and its painted line are one vessel). Returns plain tubes' centre lines and radii (one per point), in the organ's units; a
+// feeder's tube runs from the fissure towards the gyrus and sinks into the surface, where its painted line goes on. bake.js makes them.
 export function fissureVessels(organ) {
-  const { sp, grid } = organ, noise = makeNoise3(77);
-  // the point of the surface at (ring, b), lifted off it by `lift`
+  const { sp, grid } = organ;
+  // the point of the surface at (a, b), lifted off it by `lift`
   const at = (a, b, lift) => {
-    const r = Math.min(sp.organRings, Math.max(0, Math.round(a / LENGTH * sp.organRings)));
+    const ra = Math.min(sp.organRings, Math.max(0, a / LENGTH * sp.organRings)), r0 = Math.min(sp.organRings - 1, Math.floor(ra)), v = ra - r0;
     let i = 0;
     while (i < ARC_B.length - 2 && ARC_B[i + 1] < b) i++;
     const t = Math.min(1, Math.max(0, (b - ARC_B[i]) / (ARC_B[i + 1] - ARC_B[i] || 1)));
-    const k0 = grid.idx(r, i) * 3, k1 = grid.idx(r, i + 1) * 3;
-    return new THREE.Vector3(...[0, 1, 2].map(q => (grid.pos[k0 + q] + grid.nrm[k0 + q] * lift) * (1 - t) + (grid.pos[k1 + q] + grid.nrm[k1 + q] * lift) * t));
-  };
-  const lines = [];
-  const long = [];
-  for (let a = 11; a <= 29; a += 0.55) long.push(at(a, 22.3 + 0.28 * noise(a * 0.7, 1, 2) + 0.12 * noise(a * 2.3, 4, 2), 0.1));
-  lines.push({ points: long, radius: 0.085 });
-  TEETH.forEach((tooth, k) => {
-    if (tooth.a0 < 11 || tooth.a0 > 27.5 || k % 2) return;
-    const top = MARGIN_B[0] + 1.8 + 1.2 * Math.abs(noise(k * 1.7, 2, 3)), pts = [];
-    for (let j = 0; j <= 7; j++) {
-      const b = 22.3 - (22.3 - top) * j / 7;
-      pts.push(at(tooth.a0 - 0.22 * (b - 19.6) + 0.14 * noise(tooth.a0 * 3, b * 2.2, 6), b, 0.055));
+    const p = [0, 0, 0];
+    for (const [r, kr] of [[r0, 1 - v], [r0 + 1, v]]) for (const [j, kj] of [[i, 1 - t], [i + 1, t]]) {
+      const k = grid.idx(r, j) * 3;
+      for (let q = 0; q < 3; q++) p[q] += (grid.pos[k + q] + grid.nrm[k + q] * lift) * kr * kj;
     }
-    lines.push({ points: pts, radius: 0.028 + 0.012 * Math.abs(noise(k, 5, 1)) });
-  });
-  return lines;
+    return new THREE.Vector3(...p);
+  };
+  const out = [];
+  for (const l of vesselLines()) {
+    if (l.role === 'fissure' || l.role === 'twig') out.push({ role: l.role, points: l.pts.map(([a, b, w]) => at(a, b, w * 0.55)), radius: l.pts.map(p => p[2]) });
+    if (l.role === 'feeder') {
+      const pts = [...l.pts].reverse().filter(p => p[1] <= FISSURE_B + 3.6), n = pts.length;
+      out.push({ role: l.role, points: pts.map(([a, b, w], k) => at(a, b, w * (0.55 - 1.6 * Math.max(0, k / (n - 1) - 0.4) / 0.6))), radius: pts.map(p => p[2]) });
+    }
+  }
+  return out;
 }
 
 // The fimbria and the crus of the fornix: a flat band of white matter that rides along the medial edge from the body to the tail

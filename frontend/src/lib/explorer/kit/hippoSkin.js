@@ -27,6 +27,18 @@ const bell = (x, c, w) => Math.exp(-(((x - c) / w) ** 2));
 
 const noise = makeNoise3(57);
 
+// ---------- the size of the section along the organ ----------
+// factor on the outline at s (fraction of the length): a big rounded head, the body, a thin tail that thins out to a rounded end
+export function radiusAt(s) {
+  let f = 1;
+  f += 0.32 * smooth(0.02, 0.12, 0.34 - s) * smooth(0.0, 0.1, s);     // head: wider
+  f -= 0.42 * smooth(0.62, 0.95, s) + 0.09 * smooth(0.86, 1.0, s);    // tail: narrower, and thinner again at its end under the fimbria
+  const eh = 0.15, et = 0.11;                                          // rounded ends
+  if (s < eh) f *= Math.sqrt(Math.max(0, 1 - ((eh - s) / eh) ** 2));
+  if (s > 1 - et) f *= Math.sqrt(Math.max(0, 1 - ((s - (1 - et)) / et) ** 2));
+  return Math.max(0, f);
+}
+
 // ---------- the digitations of the head (the toes of the pes hippocampi) ----------
 // Three swellings of uneven size side by side on the ventricle side of the head, running forwards and a little inwards, parted by
 // two shallow sulci: adults have one to three digitations (piccirilli-2026, the adult classes) or three or four (patra-2018).
@@ -120,9 +132,8 @@ function sheet(a, b) {
   const patches = towardsFimbria(b, (da, db) => noise.fbm((a * da + b * db) * 0.13, (a * db - b * da) * 0.55, 3.3, 3));
   return clamp01(0.7 + 0.34 * bell(b, 15.7, 4.2) - 0.3 * smooth(7.5, 2.5, b) * smooth(2, 8, a) + 0.38 * patches - 0.2 * digitations(a, b).groove);
 }
-// the base colour (no vessels) at a point, linear RGB
-export function skinTone(a, b) {
-  const bb = ((b % B_TOTAL) + B_TOTAL) % B_TOTAL;
+// the tone at a point of the (a, b) surface, before the ends and the join round the outline are smoothed over
+function rawTone(a, bb) {
   const white = mix(TONE.grey, TONE.alveus, 0.2 + 0.8 * sheet(a, bb));
   const st = streaks(a, bb);
   let c = white.map(v => v * (1 + 0.17 * st));
@@ -149,59 +160,240 @@ export function skinTone(a, b) {
   return c.map(v => clamp01(v * (1 - 0.28 * deep * open)));
 }
 
+// The base colour (no vessels) at a point, linear RGB. Two places of the (a, b) surface are not places of the organ and must not show:
+// the join round the outline (b = 0 and b = B_TOTAL are one line: the two sides are faded into each other), and the two ends,
+// where every b meets in one point (a fan of streaks and colours showed there): the tone turns into one soft mottled tone whose
+// noise is laid on a round chart about the tip.
+const WRAP = 2.4;
+export function skinTone(a, b) {
+  const bb = ((b % B_TOTAL) + B_TOTAL) % B_TOTAL;
+  let c = rawTone(a, bb);
+  const near = Math.min(bb, B_TOTAL - bb);
+  if (near < WRAP) {
+    const t = 0.5 * (1 - near / WRAP), other = rawTone(a, bb < WRAP ? bb + B_TOTAL : bb - B_TOTAL);
+    c = mix(c, other, t);
+  }
+  const head = smooth(6.5, 1.2, a), tail = smooth(LENGTH - 6.5, LENGTH - 1.5, a), w = Math.max(head, tail);
+  if (w > 0) {
+    const d = head >= tail ? a : LENGTH - a, t = bb / B_TOTAL * Math.PI * 2;
+    const m = 0.07 * noise.fbm(d * Math.cos(t) * 0.8, d * Math.sin(t) * 0.8, head >= tail ? 2.2 : 9.4, 3);
+    const end = mix(TONE.grey, TONE.alveus, head >= tail ? 0.62 : 0.72).map(v => v * (1 + m));
+    c = mix(c, end, w);
+  }
+  return c;
+}
+
 // ---------- the vessels ----------
-// thin polylines in (a, b) with a width, seeded: fine veins on the alveus running towards the fimbria, small arteries, the pial
-// arteries of the gyrus, the longitudinal artery along the fissure and the little vessels between the teeth of the dentate gyrus.
+// Trees, each line a list of [a, b, half width in units] with its parent (null for a trunk) and the point of the parent it leaves from.
+//  - Veins on the alveus (the ventricle's side): a large vein in the groove between the fimbria and the dentate gyrus, from which
+//    about a dozen trunks leave at uneven distances and run out over the white sheet, forking two to four times
+//    (the layout: Rosenblum 2023 citing Duvernoy; widths 0.05 to 0.2 mm). Two of them follow the sulci of the head.
+//  - Arteries: pial trunks come round the medial edge of the gyrus; three of them send a hippocampal artery up into the
+//    fissure (Spallazzi 2019: 0.5 mm, 0.2 to 0.8), which runs along it both ways and gives the small straight arteries between
+//    the teeth of the dentate gyrus. The rest of each tree runs over the pia.
+// The widths at a fork follow Murray's rule (the cubes add up). How far apart the trees stand has no source: our estimate.
+export const MM_PER_UNIT = 1.2;
+const END_W = 0.04 / 2 / MM_PER_UNIT;   // the thinnest branch, 0.04 mm wide
+export const GROOVE_B = 17.4;           // the groove beside the fimbria
+export const FISSURE_B = 22.4;          // the floor of the mouth of the sulcus, below the teeth
+export const FEEDER_A = [9.6, 19.9, 27.4];   // front (head, uncus), middle and back (body, tail)
+const metric = a => Math.max(0.2, radiusAt(Math.min(1, Math.max(0, a / LENGTH))));   // how much of a unit of b is a unit on the surface at a
+
+// the sulcus of the head that a vein follows: the b whose drift lands on the groove
+const sulcusB = (a, c) => { let b = c; for (let k = 0; k < 4; k++) b += c - drift(a, b); return b + 0.18 * noise(a * 1.7, c, 1); };
+
+// distance between two segments on the surface (b scaled to units there); 0 when they cross
+export function segmentGap(p0, p1, q0, q1) {
+  const f = metric((p0[0] + p1[0]) / 2);
+  const ax = p0[0], ay = p0[1] * f, bx = p1[0], by = p1[1] * f, cx = q0[0], cy = q0[1] * f, dx = q1[0], dy = q1[1] * f;
+  const side = (ox, oy, px, py, x, y) => (px - ox) * (y - oy) - (py - oy) * (x - ox);
+  if (side(ax, ay, bx, by, cx, cy) * side(ax, ay, bx, by, dx, dy) < 0 && side(cx, cy, dx, dy, ax, ay) * side(cx, cy, dx, dy, bx, by) < 0) return 0;
+  const point = (px, py, x0, y0, x1, y1) => {
+    const ux = x1 - x0, uy = y1 - y0, t = clamp01(((px - x0) * ux + (py - y0) * uy) / (ux * ux + uy * uy || 1));
+    return Math.hypot(px - x0 - ux * t, py - y0 - uy * t);
+  };
+  return Math.min(point(ax, ay, cx, cy, dx, dy), point(bx, by, cx, cy, dx, dy), point(cx, cy, ax, ay, bx, by), point(dx, dy, ax, ay, bx, by));
+}
+
 export function vesselLines() {
   const rng = createRng('hippo-vessels'), lines = [];
-  // a wandering line from (a, b) in direction `ang`, `len` units long, tapering from width w
-  const walk = (a, b, ang, len, w, colour, alpha, branches, curl = 1.3) => {
-    const pts = [[a, b, w]], steps = Math.max(3, Math.round(len / 0.2));
-    let dir = ang, turn = 0;
-    for (let i = 1; i <= steps; i++) {
-      turn = turn * 0.55 + rng.range(-curl, curl) * 0.45;
-      dir += turn * 0.8 + (ang - dir) * 0.22;
-      a += Math.cos(dir) * len / steps; b += Math.sin(dir) * len / steps;
-      const width = w * (1 - 0.6 * i / steps);
-      pts.push([a, b, width]);
-      if (branches > 0 && i > 1 && i < steps - 1 && rng.next() < 0.11) walk(a, b, dir + (rng.next() < 0.5 ? -1 : 1) * rng.range(0.6, 1.2), len * rng.range(0.22, 0.45), width * 0.62, colour, alpha * 0.85, branches - 1, curl * 1.1);
+  const VEIN = [124, 60, 88], ARTERY = [158, 66, 66], DEEP = [112, 36, 40];
+  const add = (kind, pts, parent, at, extra) => { lines.push({ kind, pts, parent, at, ...extra }); return lines.length - 1; };
+  // is a step of a growing line clear of every other line of its kind? (`from` is where it left its parent)
+  const clear = (kind, p, q, w, self, parent, from) => {
+    const f = metric(p[0]);
+    for (let n = 0; n < lines.length; n++) {
+      const l = lines[n];
+      if (l.kind !== kind) continue;
+      for (let k = 0; k + 1 < l.pts.length; k++) {
+        const r0 = l.pts[k], r1 = l.pts[k + 1];
+        if (Math.abs(r0[0] - p[0]) > 2 && Math.abs(r1[0] - p[0]) > 2) continue;
+        if (n === self && k >= l.pts.length - 4) continue;
+        const near = (n === parent || n === self) && Math.hypot(r0[0] - from[0], (r0[1] - from[1]) * f) < 0.9;
+        const gap = segmentGap(p, q, r0, r1);
+        if (near) { if (gap === 0 && !(p[0] === from[0] && p[1] === from[1])) return false; continue; }   // only the first step touches it
+        if (gap < w + r0[2] + 0.16) return false;
+      }
     }
-    lines.push({ pts, colour, alpha });
+    return true;
   };
-  const VEIN = [132, 70, 92], ARTERY = [164, 62, 58], DEEP = [112, 36, 40];
-  // veins on the alveus: from the outer side to the fimbria (direction +b, drifting backwards)
-  for (let a = 1.5; a < LENGTH - 1.5; a += rng.range(1.9, 4.2)) {
-    walk(a, rng.range(14.4, 15.8), -Math.PI / 2 - rng.range(0.15, 0.85), rng.range(4, 11), rng.range(0.045, 0.085), VEIN, rng.range(0.28, 0.48), 2);
-  }
-  // very fine red vessels scattered over the alveus
-  for (let i = 0; i < 260; i++) walk(rng.range(0.5, LENGTH - 0.5), rng.range(0.5, 18.5), rng.range(0, 6.28), rng.range(0.5, 1.8), rng.range(0.016, 0.028), ARTERY, rng.range(0.22, 0.42), 1, 2);
-  // the sulci between the toes of the head carry vessels
-  for (const [c] of GROOVES.slice(0, 2)) {
-    const pts = [];
-    for (let a = 1.6; a <= 13; a += 0.25) {
-      // the b whose drift lands on the groove
-      let b = c;
-      for (let k = 0; k < 4; k++) b += c - drift(a, b);
-      pts.push([a, b + 0.22 * noise(a * 1.7, c, 1), 0.05 * smooth(13.4, 7, a) + 0.012]);
+  // a wandering line from (a, b), heading `ang` on the surface, drawn back towards `home`, about `len` units long; it turns aside
+  // from its neighbours and stops where it cannot, or where `inside` says the surface it belongs to ends
+  const grow = (kind, a, b, ang, home, len, w, parent, at, inside, extra) => {
+    const from = [a, b], n = add(kind, [[a, b, w]], parent, at, extra), h = 0.28;
+    let turn = 0;
+    for (let i = 0; i < len / h; i++) {
+      turn = turn * 0.6 + rng.range(-0.2, 0.2);
+      ang += turn + (home - ang) * 0.14;
+      let ok = null;
+      for (const c of [0, 0.35, -0.35, 0.7, -0.7]) {
+        const q = [a + Math.cos(ang + c) * h, b + Math.sin(ang + c) * h / metric(a), w];
+        if (inside(q[0], q[1]) && clear(kind, [a, b, w], q, w, n, parent, from)) { ok = q; ang += c; break; }
+      }
+      if (!ok) break;
+      lines[n].pts.push(ok); [a, b] = ok;
     }
-    lines.push({ pts, colour: VEIN, alpha: 0.45 });
-  }
-  // the pial arteries of the gyrus: trunks along it with branches over its surface
-  for (const [b0, w] of [[28.4, 0.1], [33.5, 0.08], [39.5, 0.095]]) {
-    for (let a = rng.range(0, 3); a < LENGTH - 2; a += rng.range(5, 9)) walk(a, b0 + rng.range(-1.6, 1.6), rng.range(-0.4, 0.4), rng.range(5, 10), w * rng.range(0.8, 1.15), ARTERY, rng.range(0.4, 0.62), 2, 1);
-  }
-  for (let i = 0; i < 190; i++) walk(rng.range(0.5, LENGTH - 0.5), rng.range(B_PH, B_TOTAL - 0.5), rng.range(0, 6.28), rng.range(0.6, 2.2), rng.range(0.018, 0.032), i % 3 ? ARTERY : VEIN, rng.range(0.28, 0.5), 1, 2);
-  // the longitudinal artery in the fissure, under the teeth, and one vessel up each groove between two teeth
-  walk(7, B_SUB - 0.55, 0.02, 25, 0.13, DEEP, 0.85, 0, 0.35);
-  for (const t of TEETH) {
-    if (toothEnvelope(t.a0) < 0.12) continue;
-    const pts = [];
-    for (let k = 0; k <= 9; k++) {
-      const b = B_SUB - 0.5 - (B_SUB - 0.5 - MARGIN_B[0] - 0.9) * k / 9;
-      pts.push([t.a0 - 0.22 * (b - 19.6) + 0.14 * noise(t.a0 * 3, b * 2.2, 6), b, 0.06 * (1 - 0.6 * k / 9)]);
+    return n;
+  };
+  // give line n up to `count` side branches; each takes `k` of the width there, and the line keeps the rest (Murray)
+  const fork = (n, count, { first, gap, lenOf, angle, inside, level, allow, keepEnd = 7 }) => {
+    const l = lines[n], f = () => metric(l.pts[0][0]);
+    let next = first, run = 0, made = 0, sideSign = rng.next() < 0.5 ? 1 : -1;
+    const kids = [];
+    for (let i = 1; i < l.pts.length - keepEnd && made < count; i++) {
+      run += Math.hypot(l.pts[i][0] - l.pts[i - 1][0], (l.pts[i][1] - l.pts[i - 1][1]) * f());
+      if (run < next || (allow && !allow(l.pts[i]))) continue;
+      const w = l.pts[i][2], k = rng.range(0.56, 0.72);
+      if (w * k < END_W * 1.15) break;
+      const dir = Math.atan2((l.pts[i + 1][1] - l.pts[i - 1][1]) * metric(l.pts[i][0]), l.pts[i + 1][0] - l.pts[i - 1][0]);
+      sideSign = rng.next() < 0.8 ? -sideSign : sideSign;
+      const ang = dir + sideSign * rng.range(angle[0], angle[1]);
+      const m = grow(l.kind, l.pts[i][0], l.pts[i][1], ang, dir + sideSign * 0.45, lenOf(), w * k, n, i, inside, { colour: l.colour, alpha: l.alpha * 0.92, level });
+      if (lines[m].pts.length < 5 && !(l.kind === 'artery' && lines[m].pts.length > 3)) { lines.pop(); continue; }
+      const keep = Math.cbrt(1 - k ** 3);
+      for (let j = i + 1; j < l.pts.length; j++) l.pts[j][2] *= keep;
+      kids.push(m); made++;
+      next = run + rng.range(gap[0], gap[1]);
     }
-    lines.push({ pts, colour: DEEP, alpha: 0.75 });
+    return kids;
+  };
+
+  // ----- veins on the alveus -----
+  const inAlveus = (a, b) => a > 1.8 && a < LENGTH - 2.6 && b > 1.1 && b < GROOVE_B - 0.02;
+  // where the trunks leave the groove: the two that take the head's sulci, then uneven steps back along the body and the tail
+  const starts = [11.7, 14.3];
+  for (let a = 15.6; a < 31.2; a += rng.range(1.15, 2.75)) starts.push(a);
+  const widths = starts.map(() => rng.range(0.1, 0.2) / 2 / MM_PER_UNIT);
+  widths[0] = 0.19 / 2 / MM_PER_UNIT; widths[1] = 0.18 / 2 / MM_PER_UNIT;
+  const grooveAt = a => Math.cbrt(0.028 ** 3 + starts.reduce((s, x, i) => s + (x >= a - 0.01 ? widths[i] ** 3 : 0), 0));
+  const groovePts = [];
+  const stops = [...new Set([...starts, ...Array.from({ length: 82 }, (_, i) => 7.6 + i * 0.3)])].filter(a => a <= 31.8).sort((p, q) => p - q);
+  for (const a of stops) groovePts.push([a, GROOVE_B + 0.14 * noise(a * 0.5, 2.2, 7), grooveAt(a)]);
+  const groove = add('vein', groovePts, null, null, { colour: VEIN, alpha: 0.75, role: 'collector' });
+  const trunks = starts.map((a, t) => {
+    const at = groovePts.findIndex(p => p[0] === a), w = widths[t], b = groovePts[at][1];
+    if (t < 2) {
+      // over to its sulcus and forwards along it
+      const c = GROOVES[t === 0 ? 1 : 0][0], turnAt = a - (t === 0 ? 1.7 : 2.7), pts = [[a, b, w]];
+      const to = sulcusB(turnAt, c);
+      for (let i = 1; i <= 16; i++) { const u = i / 16, e = u * u * (3 - 2 * u); pts.push([a + (turnAt - a) * Math.pow(u, 1.5), b + (to - b) * Math.sin(u * Math.PI / 2) + 0.12 * noise(u * 7, t, 3) * e * (1 - e), w]); }
+      pts[pts.length - 1] = [turnAt, to, w];
+      for (let x = turnAt - 0.28; x > 2.1; x -= 0.28) pts.push([x, sulcusB(x, c), w]);
+      return add('vein', pts, groove, at, { colour: VEIN, alpha: 0.72, role: 'trunk', level: 0 });
+    }
+    // out over the white sheet, a little obliquely, each its own way
+    const lean = rng.range(-0.28, 0.34), heading = -Math.PI / 2 + lean, len = rng.range(8.5, 16);
+    return grow('vein', a, b, heading + rng.range(-0.2, 0.2), heading, len, w, groove, at, inAlveus, { colour: VEIN, alpha: rng.range(0.6, 0.74), role: 'trunk', level: 0 });
+  });
+  // the forks, the trunks first, so that the thicker branches take the room
+  const outOfGroove = p => p[1] < 15.4;   // (above that the fimbria lies over them)
+  let branches = [];
+  for (const n of trunks) branches.push(...fork(n, n === trunks[0] || n === trunks[1] ? 4 : 2 + Math.floor(rng.next() * 3), { first: rng.range(2.2, 3.4), gap: [1.3, 3.2], lenOf: () => rng.range(2.2, 6.5), angle: [0.6, 1.15], inside: inAlveus, level: 1, allow: outOfGroove }));
+  for (let level = 2; level <= 3; level++) {
+    const more = [];
+    for (const n of branches) more.push(...fork(n, level === 2 ? 3 : 2, { first: rng.range(0.4, 1.1), gap: [0.6, 1.5], lenOf: () => rng.range(1.2, 3.4) / (level - 1), angle: [0.6, 1.2], inside: inAlveus, level, allow: outOfGroove, keepEnd: 3 }));
+    branches = more;
   }
+
+  // ----- arteries: the pial trees of the gyrus, three of them feeding the fissure -----
+  const inPia = (a, b) => a > 2.6 && a < LENGTH - 3 && b > 23.5 && b < B_TOTAL - 1.4;
+  const EDGE_B = 32.4;   // the trunks come round the medial edge from underneath
+  const along = (w, p, q, bend, seed) => {   // a gently wandering path from p to q
+    const n = Math.max(6, Math.round(Math.hypot(q[0] - p[0], q[1] - p[1]) / 0.28));
+    return Array.from({ length: n + 1 }, (_, i) => {
+      const u = i / n, s = Math.sin(u * Math.PI);
+      return [p[0] + (q[0] - p[0]) * u + bend * s + 0.35 * noise(u * 5, seed, 3) * s, p[1] + (q[1] - p[1]) * u + 0.18 * noise(u * 7, seed, 9) * s, w];
+    });
+  };
+  const feeders = FEEDER_A.map((a, k) => {
+    const pts = along(rng.range(0.29, 0.31), [a + rng.range(0.9, 1.8), EDGE_B], [a, FISSURE_B], rng.range(-0.8, 0.8), k);
+    return add('artery', pts, null, null, { colour: ARTERY, alpha: 0.56, role: 'feeder', level: 0 });
+  });
+  const pial = [];
+  for (const a of [4.6, 14.2, 23.6, 31]) {
+    const w = rng.range(0.11, 0.15);
+    pial.push(grow('artery', a, EDGE_B + rng.range(-0.6, 0.6), -Math.PI / 2 + rng.range(-0.5, 0.5), -Math.PI / 2, rng.range(6, 9), w, null, null, inPia, { colour: ARTERY, alpha: 0.5, role: 'pial', level: 0 }));
+  }
+  // the longitudinal artery: from each feeder's end both ways along the fissure, meeting its neighbour halfway (an anastomosis)
+  const halves = [];
+  const meet = [7.4, (FEEDER_A[0] + FEEDER_A[1]) / 2, (FEEDER_A[1] + FEEDER_A[2]) / 2, 30.6];
+  const fissureB = a => FISSURE_B + 0.26 * noise(a * 0.7, 1, 2) * smooth(0, 1, Math.min(...FEEDER_A.map(x => Math.abs(a - x))));
+  FEEDER_A.forEach((a, k) => {
+    const end = lines[feeders[k]].pts.length - 1, wide = lines[feeders[k]].pts[end][2] / Math.cbrt(2);
+    for (const way of [-1, 1]) {
+      const to = meet[k + (way > 0 ? 1 : 0)], n = Math.round(Math.abs(to - a) / 0.35), outer = to === meet[0] || to === meet[3];
+      const pts = Array.from({ length: n + 1 }, (_, i) => {
+        const u = i / n, x = a + (to - a) * u;
+        const w = wide + ((outer ? END_W * 1.6 : 0.095) - wide) * (outer ? u * u : u);
+        return [x, i === 0 ? lines[feeders[k]].pts[end][1] : fissureB(x), w];
+      });
+      halves.push(add('artery', pts, feeders[k], end, { colour: DEEP, alpha: 0.9, role: 'fissure', level: 1 }));
+    }
+  });
+  // the small straight arteries that leave it, up each groove between two teeth
+  TEETH.forEach((t, i) => {
+    if (toothEnvelope(t.a0) < 0.12 || t.a0 < meet[0] + 0.4 || t.a0 > meet[3] - 0.4) return;
+    const end = MARGIN_B[0] + 1.6 + 1.1 * Math.abs(noise(i * 1.7, 2, 3));
+    // the groove at height b
+    const grooveA = b => t.a0 - 0.22 * (b - 19.6) + 0.14 * noise(t.a0 * 3, b * 2.2, 6);
+    let best = null;
+    for (const n of halves) lines[n].pts.forEach((p, j) => { const d = Math.abs(p[0] - grooveA(p[1])); if (!best || d < best.d) best = { n, j, d }; });
+    const p = lines[best.n].pts[best.j], w = Math.min(0.046, p[2] * 0.6) * rng.range(0.8, 1);
+    const pts = [[p[0], p[1], w]];
+    for (let k = 1; k <= 8; k++) { const u = k / 8, b = p[1] + (end - p[1]) * u; pts.push([p[0] + (grooveA(b) - p[0]) * Math.min(1, u * 2.5), b, w * (1 - 0.45 * u)]); }
+    add('artery', pts, best.n, best.j, { colour: DEEP, alpha: 0.8, role: 'twig', level: 2 });
+  });
+  // the branches over the pia: of each trunk first one that runs down over the underside of the gyrus, then those up its face
+  let sprigs = [];
+  for (const n of [...feeders, ...pial]) {
+    const l = lines[n], i = 5, k = rng.range(0.62, 0.74), [a, b, w] = l.pts[i], lean = rng.range(-0.75, 0.75);
+    const m = grow('artery', a, b, Math.PI / 2 + lean * 1.3, Math.PI / 2 + lean * 0.5, rng.range(5, 10), w * k, n, i, inPia, { colour: l.colour, alpha: l.alpha * 0.9, level: 1 });
+    const keep = Math.cbrt(1 - k ** 3);
+    for (let j = i + 1; j < l.pts.length; j++) l.pts[j][2] *= keep;
+    sprigs.push(m);
+  }
+  for (const n of [...feeders, ...pial]) sprigs.push(...fork(n, 3, { first: rng.range(0.8, 2), gap: [0.9, 2.2], lenOf: () => rng.range(3, 8), angle: [0.65, 1.2], inside: inPia, level: 1, allow: p => p[1] > 24.8 && p[1] < lines[n].pts[6][1] }));   // (past the underside's branch)
+  for (let level = 2; level <= 3; level++) {
+    const more = [];
+    for (const n of sprigs) more.push(...fork(n, level === 2 ? 3 : 2, { first: rng.range(0.5, 1.2), gap: [0.7, 1.6], lenOf: () => rng.range(1.4, 4) / (level - 1), angle: [0.6, 1.2], inside: inPia, level, allow: p => p[1] > 24, keepEnd: 3 }));
+    sprigs = more;
+  }
+
+  // the feeders have lost width to their branches since: the fissure's halves take what is left (the cubes add up at the junction)
+  for (const n of halves) {
+    const l = lines[n], left = lines[l.parent].pts[l.at][2] / Math.cbrt(2), f = left / l.pts[0][2];
+    l.pts.forEach((p, i) => { p[2] *= f + (1 - f) * i / (l.pts.length - 1); });
+  }
+  // every free end thins to the finest branch (the fissure's halves meet each other, and the feeders end in them)
+  lines.forEach(l => {
+    if (l.role === 'collector') { for (let k = 0; k < 4; k++) l.pts[k][2] *= 0.35 + 0.16 * k; return; }
+    if (l.role === 'feeder' || l.role === 'fissure' || l.role === 'twig') return;
+    const m = l.pts.length, last = Math.max(0, ...lines.filter(c => c.parent === lines.indexOf(l)).map(c => c.at));
+    const run = Math.min(6, m - 1 - last);   // (not past the last branch, which must not be wider than what carries it)
+    for (let k = 0; k < run; k++) { const p = l.pts[m - 1 - k], u = k / run; p[2] = END_W + (p[2] - END_W) * u; }
+  });
+  // the pial trunks come out from under the edge: faint where they begin
+  for (const l of lines) l.fade = l.role === 'feeder' || l.role === 'pial' ? 3 : 0;
   return lines;
 }
 
@@ -219,18 +411,22 @@ export function paintSkin(w, h) {
       data[o] = toByte(c[0]); data[o + 1] = toByte(c[1]); data[o + 2] = toByte(c[2]); data[o + 3] = 255;
     }
   }
-  // vessels: each segment covers the texels within its width (soft edge), the darkest cover wins
+  // vessels: each segment covers the texels within its width on the surface (soft edges: they lie under a clear lining), the
+  // darkest cover wins; the finest are faint
   const cover = new Float32Array(w * h), rgb = new Uint8Array(w * h * 3);
-  for (const { pts, colour, alpha } of vesselLines()) {
+  const SOFT = 0.032;
+  for (const { pts, colour, alpha, fade } of vesselLines()) {
     for (let k = 0; k + 1 < pts.length; k++) {
       const [a0, b0, r0] = pts[k], [a1, b1, r1] = pts[k + 1];
-      const dx = a1 - a0, dy = b1 - b0, l2 = dx * dx + dy * dy || 1, reach = Math.max(r0, r1) + du;
-      for (let j = Math.floor((Math.min(b0, b1) - reach) / dv); j <= Math.ceil((Math.max(b0, b1) + reach) / dv); j++) {
-        const jj = ((j % h) + h) % h, y = (j + 0.5) * dv;
+      const f = metric((a0 + a1) / 2);
+      const dx = a1 - a0, dy = (b1 - b0) * f, l2 = dx * dx + dy * dy || 1, reach = Math.max(r0, r1) + SOFT + du;
+      for (let j = Math.floor((Math.min(b0, b1) - reach / f) / dv); j <= Math.ceil((Math.max(b0, b1) + reach / f) / dv); j++) {
+        const jj = ((j % h) + h) % h, y = ((j + 0.5) * dv - b0) * f;
         for (let i = Math.max(0, Math.floor((Math.min(a0, a1) - reach) / du)); i <= Math.min(w - 1, Math.ceil((Math.max(a0, a1) + reach) / du)); i++) {
-          const x = (i + 0.5) * du, t = clamp01(((x - a0) * dx + (y - b0) * dy) / l2);
-          const d = Math.hypot(x - a0 - dx * t, y - b0 - dy * t), r = r0 + (r1 - r0) * t;
-          const cov = alpha * clamp01((r - d) / (du * 2) + 0.5);
+          const x = (i + 0.5) * du - a0, t = clamp01((x * dx + y * dy) / l2);
+          const d = Math.hypot(x - dx * t, y - dy * t), r = r0 + (r1 - r0) * t;
+          const thin = 0.5 + 0.5 * smooth(0.012, 0.055, r), born = fade ? smooth(0, fade, k + t) : 1;
+          const cov = alpha * thin * born * clamp01((r + SOFT - d) / (2 * SOFT));
           const o = jj * w + i;
           if (cov > cover[o]) { cover[o] = cov; rgb[o * 3] = colour[0]; rgb[o * 3 + 1] = colour[1]; rgb[o * 3 + 2] = colour[2]; }
         }
