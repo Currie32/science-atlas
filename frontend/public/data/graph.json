@@ -3271,6 +3271,34 @@
    "verified": "2026-12-30"
   },
   {
+   "id": "source:roggio-2023",
+   "kind": "source",
+   "label": "Roggio F et al. (2023) Thermography and rasterstereography as a combined infrared method to assess the posture of healthy individuals",
+   "type": "article",
+   "authors": [
+    "Roggio F",
+    "Petrigna L",
+    "Trovato B",
+    "Zanghi M",
+    "Sortino M",
+    "Vitale E",
+    "Rapisarda L",
+    "Testa G",
+    "Pavone V",
+    "Pavone P",
+    "Vecchio M",
+    "Musumeci G"
+   ],
+   "title": "Thermography and rasterstereography as a combined infrared method to assess the posture of healthy individuals",
+   "container": "Scientific Reports",
+   "year": 2023,
+   "volume": "13",
+   "pages": "4263",
+   "doi": "10.1038/s41598-023-31491-1",
+   "url": "https://doi.org/10.1038/s41598-023-31491-1",
+   "verified": "2027-01-01"
+  },
+  {
    "id": "source:rufer-2005",
    "kind": "source",
    "label": "Rüfer F et al. (2005) White-to-white corneal diameter: normal values in healthy humans obtained with the Orbscan II topography system",
@@ -4225,6 +4253,29 @@
    "doi": "10.1126/science.1093753",
    "url": "https://doi.org/10.1126/science.1093753",
    "verified": "2026-11-25"
+  },
+  {
+   "id": "source:yin-2026",
+   "kind": "source",
+   "label": "Yin L et al. (2026) Reference ranges and dimensional structure of upper body posture parameters in adults: a cross-sectional study",
+   "type": "article",
+   "authors": [
+    "Yin L",
+    "Ruan C",
+    "Zhuang X",
+    "Wu L",
+    "Ni X",
+    "Tao J",
+    "Chen L"
+   ],
+   "title": "Reference ranges and dimensional structure of upper body posture parameters in adults: a cross-sectional study",
+   "container": "Frontiers in Rehabilitation Sciences",
+   "year": 2026,
+   "volume": "7",
+   "pages": "1930857",
+   "doi": "10.3389/fresc.2026.1930857",
+   "url": "https://doi.org/10.3389/fresc.2026.1930857",
+   "verified": "2027-01-01"
   },
   {
    "id": "source:yuan-2017",

@@ -212,8 +212,10 @@ export const TORSO_RELIEF = [
   // latissimus dorsi: a broad sheet from the lower back up to the armpit (its edge shows as the flare under the arm; 6s43: reaching out to the side of the wider chest and half as thick, 0.55: the width is in the rows now)
   { side: 'B', poly: [134.4, 16.6, 130.4, 14.6, 127.0, 9.6, 125.0, 9.0, 116.0, 8.6, 109.0, 9.6, 106.4, 10.8, 109.0, 13.0, 116.0, 15.2, 124.0, 16.8], w: 5.0, h: 0.55, dome: 1.0 },
   // the shoulder blade (the muscles over it), the erector muscles beside the spine
+  // the spine over the ribs (6s59: the upper back's rounding on the midline, between the shoulder blades, is the top of the lumbar arrow)
+  { side: 'B', h: 0.3, c: [132.0, 0], r: [9.0, 4.5], rot: 0, p: 2 },
   { side: 'B', poly: [136.8, 6.0, 138.6, 10.6, 137.2, 13.8, 131.5, 14.0, 127.6, 10.8, 126.0, 8.0, 129.5, 6.2, 133.5, 5.8], w: 5.0, h: 0.7, dome: 1.2 },
-  { side: 'B', poly: [128.0, 1.8, 128.4, 3.6, 124.0, 5.6, 116.0, 7.0, 108.0, 7.6, 102.0, 6.6, 99.6, 4.6, 100.4, 2.2, 108.0, 1.4, 120.0, 1.4], w: 7.0, h: 0.45, dome: 0.9 },
+  { side: 'B', poly: [128.0, 1.8, 128.4, 3.6, 124.0, 5.6, 116.0, 7.0, 108.0, 7.6, 102.0, 6.6, 99.6, 4.6, 100.4, 2.2, 108.0, 1.4, 120.0, 1.4], w: 7.0, h: 0.34, dome: 0.9 },
 ];
 // ridges and grooves along the wall: P = [y, z, ...], r the tube's radius, h how far it stands out of (ridge) or sinks into (groove) the wall, from the
 // start to the end of the path ([h0, h1] or one number). The fibres of a fan run together at its end.
@@ -224,8 +226,8 @@ const TORSO_RIDGES = [
   { side: 'B', P: [106.2, 15.0, 105.4, 12.0, 103.0, 8.0, 100.4, 5.2], r: 2.6, h: 0.04, k: 2.2 },   // (back part, to the back of the pelvis)
   // latissimus dorsi: a fan from the lower back to the arm
   // erector spinae (each side of the spine): a round column, fullest in the loin and fading upward under the shoulder blade (step 6s12)
-  { side: 'B', P: [98.6, 4.6, 103.0, 5.4, 109.0, 5.8], r: 7.0, h: [0.12, 0.26], k: 3.5 },   // (6s43: a little higher in the loin and gone sooner under the blade (-0.12), as the rounder section at the waist and the squarer one above need)
-  { side: 'B', P: [109.0, 5.8, 117.0, 6.0, 127.0, 6.0], r: 7.0, h: [0.26, -0.12], k: 3.5 },
+  { side: 'B', P: [98.6, 4.6, 103.0, 5.4, 109.0, 5.8], r: 7.0, h: [0.03, 0.16], k: 3.5 },   // (6s43: a little higher in the loin and gone sooner under the blade (-0.12), as the rounder section at the waist and the squarer one above need)
+  { side: 'B', P: [109.0, 5.8, 117.0, 6.0, 127.0, 6.0], r: 7.0, h: [0.16, -0.12], k: 3.5 },
   // the spine of the scapula
   { side: 'B', P: [137.6, 5.6, 138.8, 9.0, 140.0, 12.0], r: 2.0, h: [0.2, 0.02], k: 2.5 },
   { side: 'B', P: [137.0, 5.8, 132.0, 6.2, 127.2, 7.4], r: 2.4, h: 0.1, k: 1.6 },     // medial border of the shoulder blade, to its lower angle
@@ -240,8 +242,8 @@ const TORSO_GROOVES = [
   { side: 'F', P: [144.6, 0, 143.4, 0], r: 1.5, h: 0.6, lift: 1.0, k: 1.2 },                // notch of the breastbone
   { side: 'F', P: [120.6, 1.2, 119.6, 4.8, 116.8, 9.3, 113.2, 12.6, 110.8, 14.4], r: 2.6, h: [0.1, -1.6], lift: 0.7, k: 2.2 },   // under the costal margin (6s20: lifted 0.7 cm, so it no longer cuts the top of the rectus panel down to the core's wall; 6s16: it ends on the side of the ribs and fades out)
   // spine furrow (a soft groove between the erector muscles): shallow over the thoracic spine, deepest in the loin, fading into the sacral triangle (step 6s12)
-  { side: 'B', P: [146, 0, 108, 0], r: 2.6, h: [0.06, 0.14], lift: 0.3, k: 2.4 },
-  { side: 'B', P: [108, 0, 97, 0], r: 2.6, h: [0.14, 0.03], lift: 0.3, k: 2.4 },
+  { side: 'B', P: [146, 0, 108, 0], r: 2.6, h: [0.06, 0.1], lift: 0.55, k: 2.4 },
+  { side: 'B', P: [108, 0, 97, 0], r: 2.6, h: [0.1, 0.03], lift: 0.6, k: 2.4 },
   { side: 'B', P: [98.6, 4.4, 98.65, 4.4], r: 1.4, h: 0.3, lift: 0.8, k: 1.2 },            // dimples of Venus (over the back of the pelvis)
   { side: 'B', P: [93.0, 0, 90.0, 0, 86.0, 0], r: 2.0, h: [0.0, 2.0], k: 1.6 },            // cleft between the buttocks
 ];
@@ -311,11 +313,11 @@ const GLUTE_BAND = {
     [11.23, 12.43, 13.36, 13.85, 13.83, 13.2, 11.77, 9.47, 5.58],   // 88
     [11.0, 12.2, 13.24, 13.76, 13.82, 13.22, 11.79, 9.49, 5.81],   // 90
     [10.48, 11.68, 12.6, 13.21, 13.32, 12.73, 11.31, 9.05, 5.53],   // 92
-    [10.15, 11.35, 12.02, 12.52, 12.54, 11.87, 10.51, 8.4, 5.25],   // 94
-    [9.61, 10.81, 11.51, 11.84, 11.69, 11.01, 9.82, 7.89, 5.12],   // 96
-    [8.98, 10.18, 10.67, 11.14, 10.78, 9.99, 8.89, 7.33, 5.0],   // 98
-    [8.47, 9.67, 10.35, 10.63, 9.94, 8.73, 7.82, 6.76, 4.81],   // 100
-    [8.15, 9.35, 10.21, 10.17, 9.55, 8.36, 7.18, 6.1, 4.05],   // 102
+    [10.15, 11.35, 12.14, 12.91, 13.14, 12.38, 10.75, 8.4, 5.25],   // 94
+    [9.61, 10.81, 11.67, 12.36, 12.49, 11.69, 10.14, 7.89, 5.12],   // 96
+    [8.98, 10.18, 10.85, 11.73, 11.68, 10.76, 9.25, 7.33, 5],   // 98
+    [8.47, 9.67, 10.51, 11.15, 10.74, 9.41, 8.14, 6.76, 4.81],   // 100
+    [8.15, 9.35, 10.3, 10.46, 10, 8.74, 7.36, 6.1, 4.05],   // 102
     [8.21, 9.41, 10.03, 9.8, 9.15, 8.06, 6.7, 5.26, 2.42],   // 104
   ],
   edge: [83.8, 1.0, 82.8, 2.4, 82.3, 4.8, 82.7, 7.4, 83.6, 9.4, 85.2, 11.6, 85.0, 13.6, 87.0, 16.6, 95.0, 17.4, 103.6, 15.0, 104.4, 7.0, 104.0, 1.4, 95.0, 0.8, 87.0, 0.8],
@@ -375,26 +377,26 @@ export function torsoPiece(F, s) {
     [84.0, -8.9, 10.7, 0.3, 13.8, 2.4, 2.4],
     [88.0, -10.3, 11.0, 0.2, 15.2, 2.4, 2.4],
     [92.0, -11.2, 10.4, 0.2, 16.1, 2.4, 2.4],
-    [97.0, -12.0, 10.2, 0.0, 16.4, 2.5, 2.4],
-    [101.0, -12.8, 10.3, 0.0, 16.62, 2.55, 2.3],
-    [F.waistHeight / s, -13.4, 10.6, -0.2, F.waistBreadth / 2 / s - 0.2, 2.65, 2.0],
-    [107.4, -13.25, 10.8, -0.27, 15.86, 2.65, 2.05],
-    [109.1, -13.05, 11.0, -0.3, 15.6, 2.65, 2.1],
-    [110.8, -12.85, 11.2, -0.3, 15.4, 2.65, 2.15],
-    [112.5, -12.65, 11.3, -0.3, 15.26, 2.65, 2.2],
-    [114.2, -12.5, 11.35, -0.25, 15.24, 2.65, 2.25],
-    [116.0, -12.55, 11.4, -0.17, 15.33, 2.66, 2.3],
-    [117.8, -12.7, 11.5, -0.1, 15.52, 2.68, 2.35],
-    [119.5, -12.76, 11.55, -0.03, 15.65, 2.68, 2.4],
+    [97.0, -12.15, 10.08, 0.0, 16.4, 2.5, 2.4],
+    [101.0, -13.25, 9.58, 0.0, 16.62, 2.55, 2.3],
+    [F.waistHeight / s, -14.22, 9.17, -0.2, F.waistBreadth / 2 / s - 0.2, 2.65, 2.0],
+    [107.4, -14.0, 8.82, -0.27, 15.86, 2.65, 2.05],
+    [109.1, -13.8, 8.86, -0.3, 15.6, 2.65, 2.1],
+    [110.8, -13.57, 9.08, -0.3, 15.4, 2.65, 2.15],
+    [112.5, -13.3, 9.34, -0.3, 15.26, 2.65, 2.2],
+    [114.2, -13.08, 9.65, -0.25, 15.24, 2.65, 2.25],
+    [116.0, -13.03, 9.98, -0.17, 15.33, 2.66, 2.3],
+    [117.8, -13.08, 10.45, -0.1, 15.52, 2.68, 2.35],
+    [119.5, -13.04, 10.73, -0.03, 15.65, 2.68, 2.4],
     // (6s48: the front of the rows from 121 to 141 and the half widths and squareness at 125 to 134.5: the chest in profile is full under the collarbone and nearly level from 131 to 126; no two rows share a front, which made a flat strip with a
     // shading band across the chest)
     // (6s49: at 121 a little squarer and 0.05 wider, at 125 less square (3.0): the fold under the chest turns up toward the armpit past z 11 and is no level belt across the ribs at y 119 to 123)
-    [121.0, -12.98, 11.7, 0.0, 15.70, 2.66, 2.4],
-    [125.0, -12.56, 11.8, 0.0, 16.08, 3.0, 2.65],
-    [F.chestHeight / s, -12.22, 11.97, 0.2, 16.57, 4.18, 3.0],
-    [132.0, -11.93, 11.95, 0.3, 16.24, 3.69, 2.55],
-    [134.5, -11.3, 11.7, 0.45, 15.72, 3.19, 2.4],   // (6s43: the back and side turn in gradually above the armpit: a row of 16.4 at 133 and 15.0 at 136 made an edge across the upper back at y 133.5)
-    [137.5, -10.09, 11.3, 0.5, 14.4, 2.7, 2.3],
+    [121.0, -13.16, 11.05, 0.0, 15.70, 2.66, 2.4],
+    [125.0, -12.56, 11.6, 0.0, 16.08, 3.0, 2.65],
+    [F.chestHeight / s, -12.22, 11.99, 0.2, 16.57, 4.18, 3.0],
+    [132.0, -11.93, 12.4, 0.3, 16.24, 3.69, 2.55],
+    [134.5, -11.3, 12.15, 0.45, 15.72, 3.19, 2.4],   // (6s43: the back and side turn in gradually above the armpit: a row of 16.4 at 133 and 15.0 at 136 made an edge across the upper back at y 133.5)
+    [137.5, -10.09, 11.55, 0.5, 14.4, 2.7, 2.3],
     [141.0, -7.85, 10.7, 0.5, 13.0, 2.5, 2.3],
     [F.suprasternaleHeight / s, -6.0, 10.0, 0.5, 12.0, 2.2, 2.1],
     [146.0, -3.9, 8.4, 0.5, 9.5, 2.0, 2.0],
@@ -431,7 +433,7 @@ export const gluteSd = (x, y, az, P, reach) => bandSd(x, y, az, P.torso.glute, r
 // the slight hollow behind the hip of a standing man (the side of the buttock behind the thigh bone's knob): a shallow ellipsoid [x, y, |z|, rx, ry, rz, blend], cm, carved after the buttock is on
 export const HIP_HOLLOW = [13.7, 93.0, 15.0, 3.0, 5.0, 3.0, 3.5];
 // how much of it counts: all of it in the middle and at the fold, fading out toward the side and the top, so that the slab's own rim never shows
-export const gluteWeight = (y, az, P) => { const s = P.torso.glute.s; return (1 - sstep((az / s - 13) / 4)) * (1 - sstep((y / s - 99) / 4)); };
+export const gluteWeight = (y, az, P) => { const s = P.torso.glute.s; return (1 - sstep((az / s - 13) / 4)) * (1 - sstep((y / s - 100) / 5)); };
 // its blend with the trunk and legs: narrow at the fold, wide above and at the side, where the mass passes into the back and the hip without a line
 export const gluteBlend = (y, az, P) => { const B = P.torso.glute, s = B.s, up = sstep((y / s - 84) / 6), side = sstep((az / s - 9) / 4); return B.kt + 1.8 * Math.max(up, side) * s; };
 // the trunk alone at a point (z of either side): torso.test.js tapes the chest and the waist round it, so that the arm, which touches the chest at the armpit, is not counted

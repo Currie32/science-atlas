@@ -320,9 +320,10 @@ describe('body outline: the torso of step 6s4 (surface anatomy; 6s25: of an aver
     console.log(`6s48: front at 138 ${f.get(138).toFixed(2)}, 134 ${f.get(134).toFixed(2)}, level ${(Math.max(...level) - Math.min(...level)).toFixed(2)}, fall ${fall.toFixed(2)}, largest turn ${turn.toFixed(1)} at y ${at}`);
     expect(turn, `turn ${turn.toFixed(1)} at y ${at}`).toBeLessThan(12);
   }, 60000);
-  it('the erector columns are fullest in the loin and fade upward (step 6s12): the column stands higher over the furrow at y 108 than at y 124, and both stand out of the furrow; the furrow is deeper in the loin than over the thoracic spine (6s25: softer, the columns stand 2.00 cm over the furrow at y 108 and 0.97 at y 124, were 2.45 and 1.11)', () => {
+  it('the erector columns are fullest in the loin and fade upward (step 6s12): the column stands higher over the furrow at y 108 than at y 124, and both stand out of the furrow; the furrow is deeper in the loin than over the thoracic spine (6s25: softer, the columns stand 2.00 cm over the furrow at y 108 and 0.97 at y 124, were 2.45 and 1.11; 6s59: softer again, a furrow of 2 cm read as a hard groove: 1.4 and 0.7)', () => {
     const over = y => Math.max(back(y, 4), back(y, 5)) - back(y, 0);
-    expect(over(108), 'loin').toBeGreaterThan(1.8);
+    expect(over(108), 'loin').toBeGreaterThan(1.1);
+    expect(over(108), 'no deep groove between the columns').toBeLessThan(1.7);
     expect(over(108) - over(124), 'loin fuller than the chest-level back').toBeGreaterThan(0.6);
     expect(over(124), 'still a column at the shoulder blades').toBeGreaterThan(0.3);
   }, 60000);
@@ -403,4 +404,21 @@ describe('body outline: the torso of step 6s4 (surface anatomy; 6s25: of an aver
     console.log(`6s54: the thigh line turns ${worst.toFixed(1)} degrees per cm`);
     expect(worst).toBeLessThan(30);
   }, 60000);
+  // 6s59: the curve of the back. The lumbar arrow as the two studies measure it (yin-2026, roggio-2023): the level distance, on the midline, from the apex of the upper back (the kyphotic
+  // apex) to the deepest point of the loin (the lumbar apex), from a vertical line. Men: 4.12 +- 1.26 cm (n 980) and 4.28 +- 1.16 cm (n 85); yin-2026 puts the lumbar apex 42.0 +- 3.4 cm
+  // below the C7 spine (cervicaleHeight). Before: 1.5 cm, deepest at y 97, over the sacrum.
+  it('6s59: the back curves: the lumbar arrow is 3 to 4.5 cm, its deepest point in the loin (y 106 to 112) and the apex of the upper back above y 128; the sacrum slopes back from there to the buttock', () => {
+    const mid = []; for (let y = 94; y <= 142.001; y += 0.25) mid.push([y, backFine(y, 0)]);
+    const apex = (rows, sign) => rows.reduce((a, b) => sign * b[1] > sign * a[1] ? b : a);
+    const [yK, xK] = apex(mid.filter(r => r[0] >= 118), 1), [yL, xL] = apex(mid.filter(r => r[0] <= 125), -1);
+    console.log(`6s59: lumbar arrow ${(xK - xL).toFixed(2)} cm, the upper back's apex ${xK.toFixed(2)} at y ${yK}, the loin's ${xL.toFixed(2)} at y ${yL} (${(F.cervicaleHeight - yL).toFixed(1)} cm under the C7 spine)`);
+    expect(xK - xL).toBeGreaterThan(3); expect(xK - xL).toBeLessThan(4.5);
+    expect(yL).toBeGreaterThan(106); expect(yL).toBeLessThan(112);
+    expect(yK).toBeGreaterThan(128); expect(yK).toBeLessThan(137);
+    for (const y of [106, 104, 101, 98]) expect(backFine(y - 2, 0), `sacrum at y ${y}`).toBeGreaterThan(backFine(y, 0));
+    // the side view shows it: the rearmost skin of the loin (over the columns) lies 2.5 cm or more in front of the upper back's and of the buttock's
+    const sil = y => Math.max(...[0, 2, 4, 4.5, 5, 6, 7, 8].map(z => backFine(y, z)));
+    expect(sil(130) - sil(108)).toBeGreaterThan(2.5);
+    expect(sil(90) - sil(108)).toBeGreaterThan(3);
+  });
 });

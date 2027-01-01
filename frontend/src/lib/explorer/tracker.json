@@ -75,8 +75,17 @@
       "title": "The curve of the back (6s59)",
       "plan": "plans/whole-body/6s59-back-curve.md",
       "summary": "From the side the back is a straight board. A real hollow in the loin, about 3 to 4 cm deep, measured from standing men.",
-      "step": "building",
+      "step": "merged",
       "activity": "The hollow of the loin, from the side",
+      "updated": "1 Jan 2027"
+    },
+    {
+      "id": "hr-5",
+      "title": "The hippocampus's vessels as trees (hr-5)",
+      "plan": "plans/hippocampus/hr-5-vessels.md",
+      "summary": "Veins and arteries that branch from real trunks instead of loose squiggles, a rounded tail, and a first view that shows the beaded margin.",
+      "step": "building",
+      "activity": "Vessels first, looked at alone",
       "updated": "1 Jan 2027"
     }
   ],
