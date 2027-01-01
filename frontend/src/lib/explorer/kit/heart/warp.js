@@ -84,8 +84,9 @@ function axisAt(m, y) {
   return [mix(lo[0], hi[0], t), mix(lo[2], hi[2], t)];
 }
 
-// where a muscle's move goes over into the wall's: by distance from its axis (mm, all of it inside, none outside) and by height
-export const BLEND = { dist: [4, 24], low: [-74, -52], high: [-14, -3] };
+// where a muscle's move goes over into the wall's: by distance from its axis (mm, all of it inside, none outside), by height, and by how far
+// into the wall (mm beyond its compact inner face: the outer wall is not pulled, or it would stand out in a ledge where it does not narrow)
+export const BLEND = { dist: [4, 24], low: [-74, -52], high: [-14, -3], wall: [2, 10] };
 
 const TMP = [0, 0, 0];
 export function warp(p, s, out = [0, 0, 0]) {
@@ -98,7 +99,8 @@ export function warp(p, s, out = [0, 0, 0]) {
   for (const m of MUSCLE_AXES) {
     if (y < BLEND.low[0] || y > BLEND.high[1]) break;
     const [ax, az] = axisAt(m, y), dist = Math.hypot(x - ax, z - az);
-    const wm = (1 - smooth(...BLEND.dist, dist)) * smooth(...BLEND.low, y) * (1 - smooth(...BLEND.high, y));
+    const face = Math.max(chamberRadius(-y), 8);
+    const wm = (1 - smooth(...BLEND.dist, dist)) * smooth(...BLEND.low, y) * (1 - smooth(...BLEND.high, y)) * (1 - smooth(face + BLEND.wall[0], face + BLEND.wall[1], Math.hypot(x, z)));
     if (wm <= 0) continue;
     muscleMove(m, y, s, TMP);
     const swell = 0.1 * s.squeeze * smooth(-52, -40, y) * (1 - smooth(-30, -18, y));
@@ -177,6 +179,8 @@ vec3 wMuscle(vec3 p, vec3 d, vec3 base, vec3 fork, vec3 top, vec3 heads) {
   float az = mix(loZ, hiZ, t);
   float dist = length(vec2(p.x - ax, p.z - az));
   float wm = (1.0 - wSmooth(${f(BLEND.dist[0])}, ${f(BLEND.dist[1])}, dist)) * wSmooth(${f(BLEND.low[0])}, ${f(BLEND.low[1])}, p.y) * (1.0 - wSmooth(${f(BLEND.high[0])}, ${f(BLEND.high[1])}, p.y));
+  float face = max(wChamber(-p.y), 8.0);
+  wm = wm * (1.0 - wSmooth(face + ${f(BLEND.wall[0])}, face + ${f(BLEND.wall[1])}, length(vec2(p.x, p.z))));
   if (wm <= 0.0) return d;
   vec3 w = wWall(base.x, base.y, base.z);
   float k = wSmooth(base.y, top.y, p.y);
