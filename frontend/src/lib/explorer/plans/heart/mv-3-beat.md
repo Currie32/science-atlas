@@ -114,3 +114,20 @@ Eight moments in pictures (leaflets and cords alone, from the side of the cut an
 Probes (same machine only): `.claude/worktrees/checks/mv-3a/run.sh <file>` runs `m1.mjs` (ratios), `m2.mjs` (head moves search), `m3.mjs` (24 moments, worst cords), `m4.mjs` (jumps).
 For part 2: hover/pick trees and `keepOff.js` still use the baked positions.
 
+
+## Next round 3 (mv-3a part 1; third worker stopped at its context limit, 1 January 2027)
+
+### Done (committed and pushed on `cd-mv-3a`)
+- Warp: no jump at the tip. Tests fixed: ring travel against the baked ring; tip to ring inside Zhang's absolute ranges (al 20.0 to 20.2, pm 19.4 to 19.9 mm; shortening 28 and 27 %).
+- Shut valve: no hole from above at any shut moment (`PRESS` 0.18 mm in `motionData.leafPoint`); the ring's change of size now fades out by v = 0.55 (`RING_REACH` in `motion.js`). The leaflet test draws the front leaflet back 0.6 mm and finds no crossing at any moment (commissures left out): they only press into each other where they meet.
+- Cords: `levels/mitralValve/cordSolve.js` (bake) relaxes each tree as chains (158 segments, 720 points) at 24 moments (`KNOTS`, closer where fast), twice round. `motion.js` only interpolates in time (`timeWeights`: four moments, four weights) and carries the vertices; no solver or bow left in the browser (the turn of each vertex is still one small formula). Package arrays `leafTable`, `cordRest`, `cordTable` (grid -6); `cordPath` is gone. data.bin 1,504,861 -> 1,692,547 bytes (+188 KB of 0.35 MB); the size limit is now 1,860 KB (`packages.test.js`, `mitralValve.test.js`).
+
+### Still wrong
+1. **Cords through the open leaflets** at 476 to 595 ms: 5, 29, 17, 2, 5 stretches (the still picture has 7, the limit is still + 2), 0 to 3 at every other moment. Worst at 516 ms: mid-cord (4 to 10 mm short of the insertion) of the anterior leaflet's cords near its free edge. At full opening the anterior margin (y about -30.5) hangs below the muscle heads (y about -29, x 3), so these cords must pass under the edge (head to edge to insertion is about 23 mm, which is their length, so it is only just possible). Ideas not tried: a push that knows the cord goes round the edge (route those chains under it in the starting shape), or open the anterior leaflet a little less at its widest. Where the crossings show in the pictures: not established.
+2. **Cord length** 0.917 at 476 ms (4 strands), 0.87 at 833 ms (4 strands); limit 0.95. Probably the cubic between two differently buckled shapes (more knots near 470 and 835 ms) or the folds limit (`BEND`).
+3. **Leaflet through wall or muscle:** 6 to 10 edges at 4 of 24 moments (widest). Not touched (the old item 5).
+4. **Looks:** in diastole the slack cords lie crumpled along the outer face of the open leaflets, and the basal cords behind kink; shut, they look taut and right. Judge from `grid-final-*.png`.
+5. Not done: pause and reduced motion checked in the browser; `test:quiet -- related`; the literature search; part 2 (shaders, `keepOff.js`, pick trees).
+
+### How to look and measure (same machine only)
+`.claude/worktrees/checks/mv-3a/`: `shoot.mjs <outDir> <prefix> all` (port 5233; takes under a minute; uses the DEV hook `window.__mitral`), `grid.sh <prefix>`, `run.sh c8.mjs` (ratios and crossings at 24 moments, 40 s), `run.sh c10.mjs` (which strands cross, and where). Pictures: `checks/shots/mv-3a/` (`r3before-*` = round 2's state, `final-*` = now). Bake: `npm run heavy -- npm run -s bake:levels -- mitralValve`.
