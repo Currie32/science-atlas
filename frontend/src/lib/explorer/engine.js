@@ -13,6 +13,7 @@
 //   engine/util.js         V3 and arr
 import * as THREE from 'three';
 import * as registry from './registry.js';
+import { SHOW_DISEASES, hideInPlace } from './diseases.js';
 import './places/index.js';
 import { Timeline, stateAt } from './timeline.js';
 import { baseEmissive } from './kit/materials.js';
@@ -38,6 +39,7 @@ setShaderWarmer(prewarm);   // a level opened by a link has its shaders compiled
 const HOVER = new THREE.Color(0xffc690), SELECT = new THREE.Color(0xffffff), STEP = new THREE.Color(0xfff0b8);
 
 export function createEngine(container, opts = {}) {
+  if (!SHOW_DISEASES) registry.all().forEach(hideInPlace);   // the places as the site shows them
   // ---------- renderer, camera, controls ----------
   const renderer = sharedRenderer();
   // auto quality: the render resolution drops when frames are slow and climbs back when there is headroom
@@ -483,6 +485,7 @@ export function createEngine(container, opts = {}) {
       invalidate(3); emit(true);
     },
     setLayer(name) {
+      if (!SHOW_DISEASES) return;
       if (!['healthy', 'alzheimers', 'side'].includes(name)) return;
       c.layer = name; c.selectedId = null; c.guideStep = -1;   // the guide frames the step again (framing can differ by layer)
       variants().forEach(([v]) => c.getInstance(c.current.id, v));

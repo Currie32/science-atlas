@@ -3,6 +3,7 @@
 // blocking and making its picking trees. Shares its state through the engine context `c` (see ../engine.js).
 import * as THREE from 'three';
 import * as registry from '../registry.js';
+import { SHOW_DISEASES, hideInPart } from '../diseases.js';
 import { loadLevel, isReady, releaseLevel } from '../levels/loader.js';
 import { createRng } from '../rng.js';
 import * as kit from '../kit/index.js';
@@ -39,7 +40,7 @@ export function createInstances(c) {
     if (built.setLook && c.lookById.has(id)) built.setLook(c.lookById.get(id));
     const inst = { id, variant, key, place, built, scene, markers: [], partOf: new Map(), parts: new Map(), pickables: [], tintK: new Map() };
     for (const p of built.parts) {
-      inst.parts.set(p.id, p);
+      inst.parts.set(p.id, SHOW_DISEASES ? p : hideInPart(id, p));
       for (const o of p.objects) o.traverse(m => { if (m.isMesh) { inst.partOf.set(m, p.id); inst.pickables.push(m); } });
     }
     // glowing markers where child places sit
