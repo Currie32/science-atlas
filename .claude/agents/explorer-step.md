@@ -15,6 +15,12 @@ The step plan, whole. Then what `frontend/src/lib/explorer/docs/README.md`, "Wha
 - Stop only servers and Chrome processes you started, by their own PID or profile path. Before reporting, kill your own leftover wait loops, dev server and Chrome. Leave nothing running.
 - Never invent a source or an id. Own geometry only.
 
+## Fewer tokens, the same bar (owner, 1 Jan 2027; `plans/PLAN-v1.md`, section 5)
+- **Tables before code.** When the part is one of many (a bone, a muscle, a vessel, a cell), it is a row of sourced numbers for a shared generator, not code of its own. Left and right are mirrored. Look in `kit/` for a generator or a surface before you write one; a new cell uses `kit/cell/` (`packCell`).
+- **Numbers before pictures.** Check sizes, overlaps, gaps and outlines with a script or test until they hold; only then shoot, in grids, not one view at a time.
+- **Two rounds.** After the first look write the whole list of faults, worst first, then fix them in one go and look again. A third round only for a fault seen from a view a visitor gets. Write what is left into the plan as its fault list: a part is not done while that list has entries, so never call it done.
+- Do not read a file again that is still in your context, and read long files by section.
+
 ## Git
 - Stage your own paths by name. Never `git add -A` or `git add .`. Never a bare `git stash` (the stash is shared by every worktree); set work aside with a WIP commit.
 - Commit after each working part, with `git -c core.hooksPath=/dev/null commit`, and end every message with:
