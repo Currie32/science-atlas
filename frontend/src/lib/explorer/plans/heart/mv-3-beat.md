@@ -60,3 +60,24 @@ Four steps: filling (first wave, pause, second wave), shutting, the contraction 
 
 ## Rules
 The brief rules. If the motion does not look like a real valve it stays on its branch.
+
+## Next round (mv-3a part 1; first worker stopped at its context limit, 1 January 2027)
+
+### Done
+- The clock (1): `kit/heart/beat.js`, tested in `levels/mitralValve/beat.test.js` (7 tests pass, eslint clean). `beat(ms)` gives `open`, `travel` (mm), `ap` and `side` (ring scale against the built ring), `squeeze` (0 filled .. 1 emptied), `shortening`, `gap`; `STILL` is the baked pose; `beatTime(clock)` is six times slower and starts at 760 ms (mid-filling pause). ms 0 = the valve shuts; it opens at 424.
+
+### Not done
+Everything else of part 1: the warp (2), the leaflets and cords in motion (3, 4), pause and reduced motion (6), shots, level text. The level, its package and its picture are unchanged. The search for the first wave's rise, the pause, the second wave and the drift between the waves was **not** made; `beat.js` calls them our estimate. Make it once and add what is read to `sources.json`.
+
+### Measured here, read before building (probes in `.claude/worktrees/checks/mv-3a/probe1..4.mjs`, same machine only)
+- **The cords are the hard part.** The mesh is drawn at 0.35 with bow, and for many cords the drawn path (root to insertion) is shorter than the straight line to the shut leaflet. With the head fixed to the ring: closed chord / drawn path up to 1.30 (posterior P1 and P3), about 1.20 on the A2 cords. "Length within 5 %" then fails.
+- It is met (worst 1.05, closed) if in systole each head moves, **relative to the ring**, about al `(-1, +3.5, -3)` mm and pm `(0, +3.5, +3)` mm (x, y, z): up toward the ring and toward the other muscle. Muscle tip to ring then changes by 1.9 mm (inside the 2 mm). Moves of about al `(-2, +6, -7)` give 0.96.
+- The two asks then pull against each other: with a straight-line wall strain the muscle base (y = -52) travels 6.7 mm of the ring's 14.5, so a head rising 3.5 mm relative to the ring travels 11 and the muscle shortens only about 14 % (Zhang's low end, not the middle 26 / 24). A base that travels less (about 0.38 to 0.40 of the ring's travel at y = -52, the strain more toward the ring) gets about 22 %. Which gives way is for the coordinator; do not stretch cords past 5 %.
+- Open poses: the chord is much shorter than the path (basal cords down to 0.5 of it at open 1, commissural 0.8), so the cords must bow: sine bow of height about `sqrt(4 d (L - d)) / pi` (d chord, L path). Check bowed basal cords against the wall and the leaflets.
+- `muscleHeads(which, open)` drops the heads 8 mm x open, so the baked heads are 2.8 mm under the "closed" ones; `open` 1 was never checked against muscles that move with the ring.
+
+### Suggested way (not built, not tested)
+- Warp: `p' = p + D(p)`, one function, plain arithmetic and smoothsteps so that it ports to GLSL. Longitudinal: travel times a share that is 0 at the tip (y = -97), 1 at and above the ring, and faster inside the chamber above the muscle bases. Radial: the chamber's inward move (0 on the long axis, about 5 mm at r = 12, 9 mm at r = 26.5, then `r'^2 = a'^2 + (r^2 - a^2) / stretch` in the wall, which keeps its volume). Near each muscle's axis, blend to the axis point's own move (so the muscle is carried, not squashed) plus a little thickening.
+- Leaflets: a table of `leafletPoint(u, v, open) - leafletPoint(u, v, 0.35)` at about eight `open` values, plus the ring's own move weighted by `(1 - v)^2`, so the meeting line stays when the ring narrows. At ms 0 the ring is 25 mm front to back: test the shut valve for crossing there and at 38 ms onward.
+- Cords: per vertex, insertion `(u, v)` and share `s` of the path from root to insertion (trunk: the tree's mean insertion, going over to the branch's own after the fork); move = mix(root's warp, leaflet table, `s`) + bow. `mitralCordMesh.treeMesh` already has each vertex's nearest limb and arc length (`paint`), so carry these out from there.
+- Runtime: return `ambient(clock)` from `build()` in `levels/mitralValve/runtime.js` (the engine then shows "Pause motion", `engine/tour.js`). At `clock === 0` (reduced motion, `?still`, the label rig) draw `STILL`, which is the baked arrays untouched; else `beat(beatTime(clock))`. The runtime must not import `kit/heart/` except what the bundle check allows (it imports no generator today): `beat.js` is pure, but check that check before importing it there, or put the needed curves in the package's `extra`.
