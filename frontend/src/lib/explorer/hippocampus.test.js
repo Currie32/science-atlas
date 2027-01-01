@@ -416,11 +416,12 @@ describe('hippocampus place', () => {
   it('vessels are seeded trees: a branch starts on its parent, no wider than it; no two veins cross', () => {
     const lines = vesselLines(), mm = w => 2 * w * MM_PER_UNIT;
     expect(lines).toEqual(vesselLines());
-    expect(lines.filter(l => l.parent === null).length).toBeLessThanOrEqual(8);   // the collecting vein and the pial trunks
+    expect(lines.filter(l => l.parent === null).length).toBeLessThanOrEqual(12);   // the collecting vein and the pial trunks
     for (const [i, l] of lines.entries()) {
       for (const p of l.pts) {
         expect(mm(p[2]), `line ${i}`).toBeGreaterThan(0.038);
-        expect(mm(p[2]), `line ${i}`).toBeLessThan(l.kind === 'vein' ? (l.role === 'collector' ? 0.4 : 0.2001) : 0.8);
+        expect(mm(p[2]), `line ${i}`).toBeLessThan(l.kind === 'vein' ? (l.role === 'collector' ? 0.5001 : 0.2001) : 0.5001);
+        if (l.kind === 'artery' && l.level > 0 && l.role !== 'fissure') expect(mm(p[2]), `side branch ${i}`).toBeLessThan(0.1501);
       }
       if (l.parent === null) continue;
       const parent = lines[l.parent], q = parent.pts[l.at];
