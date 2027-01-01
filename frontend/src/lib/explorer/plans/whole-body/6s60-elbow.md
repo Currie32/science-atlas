@@ -31,3 +31,10 @@ Grids before and after of the elbow, upper arm, forearm and whole-body regions i
 
 ## Rules
 The brief rules. One extra round of your own at most.
+
+## What was done (1 January 2027)
+- `kit/body/arm.js`: the olecranon ellipsoid replaced by one tube from the triceps tendon down the ulna's edge (tip a little inward, about 0.4 cm proud of the line from tendon to ulna; before 0.99 cm out within 2 cm, now 0.26 or less), a soft furrow for the ulnar nerve (a tube carve, as an ellipsoid made a crease), a shallow dimple over the radial head, the tendon plate longer in a wide blend, both brachialis solids longer (their knobs were the "hooked ridge"), the fossa narrower and a little deeper, the loft at the elbow 3.75 wide (was 3.9).
+- Width over the epicondyles (skin): 8.6 to 8.9 cm, about as before; the calipers' 7.18 (mixed group, pressed) is 1.4 cm less, and no men's figure was found, so the width was not changed.
+- The 6s57 outline test (mesh, no corner over 11 degrees) moves with the simplifier's triangles: the brachialis width and the loft width were chosen to keep it (turns 8.6 and 9.9 degrees). A later arm step should expect this.
+- No open-licence reference photograph of a straight elbow was found (Europe PMC figure searches), so none was added.
+- Not built: the one or two soft cross folds (they need finer triangles than the elbow has).
