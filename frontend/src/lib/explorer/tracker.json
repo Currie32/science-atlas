@@ -69,6 +69,15 @@
       "step": "building",
       "activity": "The leaflets and cords beat and look right; next the wall, muscles and ring move with them, then speed on a phone",
       "updated": "1 Jan 2027"
+    },
+    {
+      "id": "6s60",
+      "title": "The elbow from behind (6s60)",
+      "plan": "plans/whole-body/6s60-elbow.md",
+      "summary": "The point of the elbow is a button on a tube. A real one runs into the tendon above and the forearm's bone below, with a soft groove on each side.",
+      "step": "building",
+      "activity": "A worker shapes the elbow's point, its groove and its dimple",
+      "updated": "1 Jan 2027"
     }
   ],
   "queue": [
@@ -130,12 +139,12 @@
       "plan": "plans/whole-body/realism-loop.md"
     },
     {
-      "id": "6s60",
+      "id": "6s61",
       "parent": "p6",
       "area": "realism",
-      "title": "The elbow from behind (6s60)",
-      "summary": "The point of the elbow is a button on a tube. A real one runs into the tendon above and the forearm's bone below, with a soft groove on each side.",
-      "plan": "plans/whole-body/6s60-elbow.md"
+      "title": "The nape as one long hollow (6s61)",
+      "summary": "From the side the back of the neck is two straight lines that meet in a corner. A real one is a single long curve, half as deep again, ending in the small bump of the lowest neck bone.",
+      "plan": "plans/whole-body/6s61-nape.md"
     },
     {
       "id": "p6-e",
