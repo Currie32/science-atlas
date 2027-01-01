@@ -221,3 +221,19 @@ If 1 and 2 fill a worker, 3 to 5 go to another.
 - Item 4: hover and tap in the page while it beats (only tested in Node), "Pause motion", flying into the chamber. The DEV hook `window.__mitral` now also has `ambient` and `motion`.
 - Helper scripts: `shoot.mjs` and `shoot2.mjs` both write `<prefix>-above-<ms>.png`: give them different prefixes.
 - The `gen.bin` of `cache2.mjs` lands in `frontend/` (run.sh changes there): remove it after.
+
+## Next round 7 (points 1 to 6 of "Next round 6" are done but one: the phone's open time is over its limit)
+
+### Done (on `cd-mv-3a`, pushed)
+- **In the page while it beats** (1440x900 and 412x915): a hover and a tap name the part drawn there (a grid against a picture with each kind of part in its own colour, at five moments: only single points at a thin cord's edge differ); "Pause motion", "Resume motion" and Space work; the wheel flies into the chamber (11 mm from the nearest part) and out, no part crossing the view through a beat; three times away and back, no growth in geometries or textures (the beat's texture was not freed before: `dispose` in `runtime.js`); no console error. A pick takes 1 to 4 ms.
+- **Labels:** the level has none (no `place.labels`, no timeline), so there is no anchor to move; `check-explorer-labels` at 1100x820: 0 problems. Labels come with mv-3b.
+- **Phone layout** (`check-phone.mjs`, 412x915 and 360x740): ok.
+- **Words:** the place's text, the parts' texts, `alhakak-2023`, `zhang-2026`, `leng-2018` in `sources.json` (checked on Crossref; the numbers read again in the three open papers), `SPEC.md`.
+- **Checks:** all levels baked (only mitralValve's package differs), a second bake "up to date"; related tests 842 of 843, the one failure a test that wanted the text to say "still" (changed; that file then 28 of 28); eslint clean; build ok.
+
+### Still to do
+1. **`check-level-limits.mjs --only=mitralValve` fails:** open 5.56 s (three runs 5.51 to 5.58; limit 4.00 s, scaled); block 0.00 s, triangles 315k, calls 15 are fine. Do not merge before this. Measured in Node (`reports/mv-3a/tools/loadtime.mjs`, after `cache2.mjs`): `keepOffBeating` 300 to 330 ms against 69 to 73 ms for `keepOff` of the parts as baked, `createMotion` 45 ms. With the processor four times slower that extra is about 1 to 1.3 s, so most of the overage but perhaps not all. Not measured: what `main` opens in on the same machine, and this branch with plain `keepOff` (measure these first). Ways: thin the wall's points before warping them and use fewer moments; or bake the swept points (or the voxel grid) into the package; or build the beat's part of the camera's grid after the first frame in slices under 500 ms.
+2. Then remove `reports/mv-3a/` in a commit of its own.
+
+### Seen, not changed
+- Deep in the chamber, at a 1 to 2 mm scale bar, there are small pale angular flaps and blocky edges where meshwork meets meshwork. They are there in the still picture too. Not compared with `main` at that view (its server on 5231 had stopped answering); at another close view inside, `main` and this branch differ in 13 pixels.

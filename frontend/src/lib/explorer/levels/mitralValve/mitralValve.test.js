@@ -41,11 +41,11 @@ describe('mitral valve place: registration', () => {
     expect(registry.all().filter(p => p.detached).map(p => p.id)).toEqual(['mitralValve']);
     expect(registry.root().id).toBe('body');
   });
-  it('has the ten parts, each with a text and sources, and says it is shown still, in the opened heart', () => {
+  it('has the ten parts, each with a text and sources, and says that it beats slowed down and what is our estimate, in the opened heart', () => {
     const b = place.build({});
     expect(b.parts.map(p => p.id)).toEqual(['ring', 'anterior-leaflet', 'posterior-leaflet', 'cords', 'papillary-anterolateral', 'papillary-posteromedial', 'ventricle-wall', 'meshwork', 'atrium-floor', 'curtain']);
     for (const p of b.parts) { expect(p.text.length).toBeGreaterThan(80); expect(p.sources.length).toBeGreaterThan(0); expect(p.objects.length).toBeGreaterThan(0); }
-    expect(place.text).toMatch(/still/); expect(place.text).toMatch(/opened left side of a heart/); expect(place.text).not.toMatch(/without the rest of the heart/);
+    expect(place.text).toMatch(/beats, about six times slower than life/); expect(place.text).toMatch(/our estimate/); expect(place.text).not.toMatch(/is still|shown still/); expect(place.text).toMatch(/opened left side of a heart/); expect(place.text).not.toMatch(/without the rest of the heart/);
   });
 });
 
