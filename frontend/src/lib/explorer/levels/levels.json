@@ -2164,10 +2164,10 @@
    }
   },
   "hippocampus": {
-   "dir": "hippocampus.3c236512ea",
-   "hash": "3c236512ea",
+   "dir": "hippocampus.2abe781804",
+   "hash": "2abe781804",
    "bytes": {
-    "manifest": 51579,
+    "manifest": 51886,
     "data": 849991
    },
    "place": {
@@ -2349,7 +2349,9 @@
         "patra-2018",
         "haladaj-2019",
         "insausti-2017",
-        "piccirilli-2026"
+        "piccirilli-2026",
+        "spallazzi-2019",
+        "buch-2022"
        ],
        "sources": [
         {
@@ -2386,6 +2388,16 @@
          "id": "piccirilli-2026",
          "cite": "Piccirilli et al. 2026",
          "note": "Growing Folds: Fetal MR Imaging Anatomy of the Hippocampal Head Digitations"
+        },
+        {
+         "id": "spallazzi-2019",
+         "cite": "Spallazzi et al. 2019",
+         "note": "Hippocampal vascularization patterns: A high-resolution 7 Tesla time-of-flight magnetic resonance angiography study"
+        },
+        {
+         "id": "buch-2022",
+         "cite": "Buch et al. 2022",
+         "note": "Vascular mapping of the human hippocampus using Ferumoxytol-enhanced MRI"
         }
        ]
       },
