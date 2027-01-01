@@ -224,6 +224,13 @@ If 1 and 2 fill a worker, 3 to 5 go to another.
 
 ## Next round 7 (points 1 to 6 of "Next round 6" are done but one: the phone's open time is over its limit)
 
+### Decided by the coordinator (1 January 2027)
+Points 1 to 6 are accepted. The opening time, in this order:
+1. Measure `check-level-limits --only=mitralValve` on `main` (server on 5231) and on this branch with plain `keepOff` for the parts as baked (a switch for the test only). That shows what the beat costs at opening and where.
+2. **Bake the swept places.** `keepOffBeating`'s work (thin, warp, `motion.apply` at six moments) moves into `bake.js`; the package gets the list of swept voxels (or a bit for each voxel), a few tens of KB at most, and the runtime only marks them. The distance function must give the same values as now (test: a few thousand points, equal). With the room this gives, the bake can take all 24 moments instead of six, if the way into the chamber stays open.
+3. If it is still over 4.00 s, look for the next largest piece (profile the opening: `createMotion`, the glued vertices, the first float texture, shader compile: one warm-up as `standIns()` does for "Inside a neuron", perf-17) and take it. Do not raise the limit.
+4. The still and the beating picture must not change (a few moments compared). Related tests, eslint, a second bake "up to date", the limits once more. Then remove `reports/mv-3a/` in a commit of its own.
+
 ### Done (on `cd-mv-3a`, pushed)
 - **In the page while it beats** (1440x900 and 412x915): a hover and a tap name the part drawn there (a grid against a picture with each kind of part in its own colour, at five moments: only single points at a thin cord's edge differ); "Pause motion", "Resume motion" and Space work; the wheel flies into the chamber (11 mm from the nearest part) and out, no part crossing the view through a beat; three times away and back, no growth in geometries or textures (the beat's texture was not freed before: `dispose` in `runtime.js`); no console error. A pick takes 1 to 4 ms.
 - **Labels:** the level has none (no `place.labels`, no timeline), so there is no anchor to move; `check-explorer-labels` at 1100x820: 0 problems. Labels come with mv-3b.
