@@ -6,6 +6,7 @@ Written by the coordinator, 1 January 2027, for `hippo-real`, after hr-4 ([hr-3-
 - The solid is covered with about 450 short loose squiggles (`vesselLines()` in `kit/hippoSkin.js`: "very fine red vessels scattered over the alveus", 260, and 190 on the gyrus) that start nowhere and join nothing; the bigger veins start at the fimbria's edge but not from a vein. Real ones are trees.
 - Step 1 looks at the outer side: the beaded margin of the dentate gyrus and the fissure, its best part, show only when the visitor turns it.
 - The fimbria ends in a knife point on the head; a hairline seam shows at the front of the head.
+- In step 1's view the tail closes in a pinched point where the painted streaks and vessels run together like a fan, with a dark nick beside it and a burnt-out white highlight on its end. It reads as a balloon's knot.
 
 ## Numbers checked (1 January 2027)
 | What | Value | Source |
@@ -25,6 +26,7 @@ Written by the coordinator, 1 January 2027, for `hippo-real`, after hr-4 ([hr-3-
 4. Delete every scattered squiggle.
 5. **The first view** (step 1 and its labels): turned so that the beaded margin, the fimbria and the head's swellings show together, the whole organ still in the frame; the arrival from the brain must not jump (check how the brain's view hands over). Keep the gold ring of the cut in sight.
 6. If it is small: the fimbria begins as a thin sheet that widens out of the alveus, not a point, and the seam at the head's front closes.
+7. **The tail's end**: a rounded, closed end that thins out under the fimbria (the head's front was repaired the same way in hr-4), no fan of streaks, no nick, no burnt highlight.
 
 Sharpness: the painted picture is 1024 x 1024 and soft nearer than about 5 mm. Do not enlarge it unless the package stays under 1.05 MB (`data.bin` 850,561 bytes now).
 
