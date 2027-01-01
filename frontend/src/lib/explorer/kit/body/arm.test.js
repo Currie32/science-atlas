@@ -37,10 +37,27 @@ describe('the arm: sections, circumferences and surface anatomy', () => {
     expect(front(tB) + back(tB) - (outer(tB) + inner(tB)), 'depth minus width at the biceps').toBeGreaterThan(0.3);
     expect(front(tB) - front(tE + 0.5), 'biceps belly against the fossa').toBeGreaterThan(2);
   });
-  it('the elbow: the olecranon stands out behind, the inner (medial) epicondyle is a bigger knob than the outer one', () => {
-    expect(back(tE + 0.8) - back(tE - 5), 'olecranon behind the lower arm').toBeGreaterThan(0.4);
-    expect(back(tE + 0.8) - back(tE + 6), 'olecranon behind the forearm').toBeGreaterThan(0.4);
+  // the outline behind the elbow as seen from the side: at each t, the farthest the skin reaches behind the axis, over every u across the arm
+  const silhouette = t => { const c = axisAt(t); let best = 0; for (let u = -4; u <= 4.001; u += 0.2) { const p = m => [m, c[1] + ey * u, c[2] + ez * u]; if (sd(...p(0)) >= 0) continue; let lo = 0, hi = 9; for (let k = 0; k < 24; k++) { const m = (lo + hi) / 2; if (sd(...p(m)) < 0) lo = m; else hi = m; } best = Math.max(best, lo); } return best; };
+  it('6s60: behind the elbow the olecranon is no button on a tube: within any 2 cm of length the outline steps out less than 0.4 cm and falls back less than 0.4 cm, and stands 0.2 to 0.5 cm proud of the line from the triceps tendon to the ulna\'s edge', () => {
+    // (before: a step of 1.0 cm out within 2 cm and back 0.5 cm 2 cm lower, two pale spots from behind at whole-body distance)
+    const t = [], b = []; for (let d = -5; d <= 5.001; d += 0.25) { t.push(d); b.push(silhouette(tE + d)); }
+    let out = 0, back2 = 0, atOut = 0, atBack = 0;
+    for (let i = 0; i < t.length; i++) for (let j = i + 1; j < t.length && t[j] - t[i] <= 2.001; j++) {
+      if (b[j] - b[i] > out) { out = b[j] - b[i]; atOut = t[i]; }
+      if (b[i] - b[j] > back2) { back2 = b[i] - b[j]; atBack = t[i]; }
+    }
+    expect(out, `steps out ${out.toFixed(2)} from ${atOut}`).toBeLessThan(0.4);
+    expect(back2, `falls back ${back2.toFixed(2)} from ${atBack}`).toBeLessThan(0.4);
+    const a = silhouette(tE - 4), z = silhouette(tE + 6), tip = silhouette(tE + 1);
+    const proud = tip - (a + (z - a) * 5 / 10);
+    expect(proud, 'proud of the line').toBeGreaterThan(0.2);
+    expect(proud, 'proud of the line').toBeLessThan(0.5);
+  }, 60000);
+  it('the elbow: the inner (medial) epicondyle is a bigger knob than the outer one, and the ulnar nerve\'s groove runs on the olecranon\'s inner side', () => {
     expect(inner(tE - 1.6) - outer(tE - 1.6), 'medial minus lateral epicondyle').toBeGreaterThan(0.1);
+    // behind the elbow, across: a hollow between the olecranon and the inner epicondyle (the skin at u -2.4 is more than 1.2 cm short of the tip's)
+    expect(back(tE + 0.5) - (() => { const c = axisAt(tE + 0.5); let lo = 0, hi = 9; for (let k = 0; k < 24; k++) { const m = (lo + hi) / 2; if (sd(m, c[1] - ey * 2.4, c[2] - ez * 2.4) < 0) lo = m; else hi = m; } return lo; })(), 'groove').toBeGreaterThan(1.2);
   });
   it('the back of the forearm below the olecranon is smooth: no step, no crease, no sudden turn of the surface along it or across it (6s18: the ulnar furrow was a terrace 0.8 cm deep with a wall of 64 degrees and a 0.22 cm jump in the skin, a dark scratch)', () => {
     // the skin's distance behind the axis (the arm's back is +x, q = -x) at t along the arm and u across it, by bisection from inside

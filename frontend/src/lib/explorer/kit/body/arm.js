@@ -49,7 +49,7 @@ export function armPiece(P0, dir, tE, F, s) {
   ];
   const E = tE / s;   // the elbow's distance from the joint, in unscaled cm
   const fore = [
-    [E, 3.9, 3.7, 3.8, 0, 0], [E + 5, 4.0, 3.7, 3.7, 0, 0], [E + 10, 3.8, 3.6, 3.5, 0, 0], [E + 15, 3.2, 3.4, 3.2, 0, 0], [E + 20, 2.9, 3.4, 3.2, 0, 0],
+    [E, 3.75, 3.7, 3.8, 0, 0], [E + 5, 4.0, 3.7, 3.7, 0, 0], [E + 10, 3.8, 3.6, 3.5, 0, 0], [E + 15, 3.2, 3.4, 3.2, 0, 0], [E + 20, 2.9, 3.4, 3.2, 0, 0],
     [E + 25, 2.3, 3.0, 2.9, 0, 0], [E + F.forearmLength / s, 2.0, 2.85, 2.8, 0, 0], [E + F.forearmLength / s + 1.5, 2.0, 3.4, 3.4, 0, 0],
   ];
   const knots = [...rows, ...fore].map(r => [r[0] * s, ...r.slice(1).map(x => x * s)]);
@@ -59,10 +59,9 @@ export function armPiece(P0, dir, tE, F, s) {
     el(17.2, 0.4, 2.8, 9.0, 3.0, 3.5, 1.6),       // the biceps: a long belly in front
     el(14.0, -0.8, -2.7, 10, 3.0, 3.5, 1.6),       // the triceps, long head (toward the body)
     el(13.0, 1.6, -2.2, 9, 2.4, 2.8, 1.4),         // the triceps, lateral head (outside)
-    el(26.0, 0, -3.2, 4, 2.4, 1.0, 1.0),           // the triceps tendon: a flatter plate above the elbow
-    el(25.0, -2.9, 1.0, 4, 1.4, 1.6, 1.0),         // the brachialis, inner side
-    el(25.0, 3.0, 1.0, 4, 1.3, 1.5, 1.0),          // the brachialis, outer side
-    el(E + 0.8, -0.1, -3.2, 1.6, 1.8, 1.9, 0.7),   // the olecranon: a blunt point behind the elbow
+    el(25.0, -0.2, -2.95, 5.5, 2.2, 1.1, 2.0),     // the triceps tendon: a flat plate above the elbow, running into the olecranon (6s60: longer and in a wide blend, no oval rim)
+    el(22.0, -2.75, 1.0, 7, 1.0, 1.6, 1.6),        // the brachialis, inner side (6s60: longer and in a wider blend: it ended in a knob above the elbow)
+    el(22.0, 2.9, 1.0, 7.5, 1.1, 1.5, 1.8),        // the brachialis, outer side
     el(E - 1.2, -3.5, -0.5, 1.0, 0.7, 0.8, 1.3),   // the medial epicondyle (inner side): a small blunt knob about 1.5 cm across, blending into the flexor mass
     el(E - 1.2, 3.3, -0.4, 0.9, 0.5, 0.7, 1.1),    // the lateral epicondyle (fainter)
     el(E + 9, -1.9, 0.3, 10.5, 2.6, 3.1, 2.2),     // the flexor mass (inner side): long, so it swells gradually below the epicondyle
@@ -71,9 +70,16 @@ export function armPiece(P0, dir, tE, F, s) {
     el(E + 25.0, -0.3, -2.9, 1.2, 1.0, 0.8, 0.9),  // the ulna's head (little-finger side, behind)
     el(E + 25.8, 0.2, 2.95, 0.9, 0.7, 0.6, 0.9),      // the radial styloid (thumb side, in front)
   ];
+  // 6s60: the olecranon and the ulna's edge, one tube [t, u, q] with radii: it starts in the flat triceps tendon above (a slope), has its point about level with the epicondyles, a little toward
+  // the inner side, and runs down as a long soft ridge. (Before: an ellipsoid 3.2 cm long, a button that stood 1 cm out of the arm within 2 cm of length)
+  const ridge = { P: [], R: [], k: 1.4 * s };
+  for (const [t, u, q, r] of [[E - 4.0, -0.2, -2.35, 1.65], [E - 0.6, -0.3, -2.95, 1.85], [E + 1.2, -0.35, -3.1, 1.85], [E + 4.5, -0.45, -2.4, 1.85], [E + 8.5, -0.6, -1.9, 1.6]]) { ridge.P.push(t * s, u * s, q * s); ridge.R.push(r * s); }
+  // 6s60: the groove of the ulnar nerve on the olecranon's inner side: a soft furrow carved as a tube (an ellipsoid's bound field made a crease where it met the ridge)
+  const groove = { P: [(E - 3.5) * s, -2.5 * s, -4.15 * s, (E - 0.2) * s, -2.65 * s, -4.05 * s, (E + 1.5) * s, -2.75 * s, -4.3 * s], R: [0.55 * s, 0.75 * s, 0.4 * s], k: 1.4 * s };
   // hollows [same]: carved out
   const carves = [
-    el(E + 0.8, -0.2, 4.9, 3.2, 2.6, 1.7, 2.0),    // the cubital fossa, in front of the elbow
+    el(E + 0.8, -0.2, 4.7, 3.4, 2.2, 1.7, 1.8),    // the cubital fossa, in front of the elbow (6s60: a little narrower and deeper)
+    el(E + 1.4, 2.6, -5.25, 2.2, 1.4, 1.0, 1.8),    // 6s60: the dimple over the radius's head, on its outer side
     // the furrow along the ulna between the flexors and the extensors: a soft hollow about 2 mm deep and 3 cm wide that fades in from about 5 cm below the olecranon and out toward the
     // wrist. (6s18: it was 0.7 cm across with a blend of 2.4 cm, and a smooth maximum with a blend that wide takes up to a quarter of the blend off the skin wherever the two surfaces
     // are within the blend: a terrace 0.8 cm deep with a wall of 64 degrees, and, where the carve's tip grazed the skin, a field flat to 0.01 cm over 0.4 cm of depth, so the skin
@@ -93,7 +99,7 @@ export function armPiece(P0, dir, tE, F, s) {
     rear.P.push(ry * dir[1] + rz * dir[2], ry * dir[2] - rz * dir[1], -x * s); rear.R.push(r * s);
   }
   return {
-    o: [...P0], dy: dir[1], dz: dir[2], s, tE, tW, tEnd: tW + 1.5 * s, loft: armLoft(knots), solids, carves, deltoid, rear,
+    o: [...P0], dy: dir[1], dz: dir[2], s, tE, tW, tEnd: tW + 1.5 * s, loft: armLoft(knots), solids, ridge, groove, carves, deltoid, rear,
     // where the circumferences are measured (arm.test.js): the biceps level, the forearm's fullest part, the wrist (just above the styloid processes, the narrowest part)
     levels: { biceps: 0.6 * tE, forearm: tE + 7 * s, wrist: tW - 3.0 * s },
   };
@@ -122,7 +128,9 @@ export function armSd(x, y, az, A) {
   const dt = t0 - t > t - t1 ? t0 - t : t - t1;
   d = d > 0 || dt > 0 ? Math.hypot(d > 0 ? d : 0, dt > 0 ? dt : 0) : Math.max(d, dt);
   for (const e of A.solids) d = smin(d, armEll(t, u, q, e), e[6]);
+  d = smin(d, tubeSd(t, u, q, A.ridge.P, A.ridge.R), A.ridge.k);
   for (const e of A.carves) d = smax(d, -armEll(t, u, q, e), e[6]);
+  d = smax(d, -tubeSd(t, u, q, A.groove.P, A.groove.R), A.groove.k);
   return d;
 }
 // the deltoid's distance (the cap over the shoulder)
