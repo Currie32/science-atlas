@@ -624,6 +624,27 @@
    "verified": "2026-11-10"
   },
   {
+   "id": "source:buch-2022",
+   "kind": "source",
+   "label": "Buch S et al. (2022) Vascular mapping of the human hippocampus using Ferumoxytol-enhanced MRI",
+   "type": "article",
+   "authors": [
+    "Buch S",
+    "Chen Y",
+    "Jella P",
+    "Ge Y",
+    "Haacke EM"
+   ],
+   "title": "Vascular mapping of the human hippocampus using Ferumoxytol-enhanced MRI",
+   "container": "NeuroImage",
+   "year": 2022,
+   "volume": "250",
+   "pages": "118957",
+   "doi": "10.1016/j.neuroimage.2022.118957",
+   "url": "https://doi.org/10.1016/j.neuroimage.2022.118957",
+   "verified": "2027-01-01"
+  },
+  {
    "id": "source:carter-2011",
    "kind": "source",
    "label": "Carter AP et al. (2011) Crystal Structure of the Dynein Motor Domain",
@@ -3579,6 +3600,31 @@
    "doi": "10.1038/nature08624",
    "url": "https://doi.org/10.1038/nature08624",
    "verified": "2026-11-10"
+  },
+  {
+   "id": "source:spallazzi-2019",
+   "kind": "source",
+   "label": "Spallazzi M et al. (2019) Hippocampal vascularization patterns: A high-resolution 7 Tesla time-of-flight magnetic resonance angiography study",
+   "type": "article",
+   "authors": [
+    "Spallazzi M",
+    "Dobisch L",
+    "Becke A",
+    "Berron D",
+    "Stucht D",
+    "Oeltze-Jafra S",
+    "Caffarra P",
+    "Speck O",
+    "Düzel E"
+   ],
+   "title": "Hippocampal vascularization patterns: A high-resolution 7 Tesla time-of-flight magnetic resonance angiography study",
+   "container": "NeuroImage: Clinical",
+   "year": 2019,
+   "volume": "21",
+   "pages": "101609",
+   "doi": "10.1016/j.nicl.2018.11.019",
+   "url": "https://doi.org/10.1016/j.nicl.2018.11.019",
+   "verified": "2027-01-01"
   },
   {
    "id": "source:spector-lamond-2011",
@@ -12834,6 +12880,16 @@
   {
    "source": "step:hippocampus/where",
    "target": "source:piccirilli-2026",
+   "kind": "cites"
+  },
+  {
+   "source": "step:hippocampus/where",
+   "target": "source:spallazzi-2019",
+   "kind": "cites"
+  },
+  {
+   "source": "step:hippocampus/where",
+   "target": "source:buch-2022",
    "kind": "cites"
   },
   {
