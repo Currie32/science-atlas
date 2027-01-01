@@ -2,6 +2,7 @@ id,kind,label,status,doi,url
 source:abdi-2024,source,Abdi H et al. (2024) Quantitative assessment of traumatic brain injury risk in diverse age groups of females: Insights from computational biomechanics,,10.1016/j.heliyon.2024.e31123,https://doi.org/10.1016/j.heliyon.2024.e31123
 source:alberts-2014,source,"Alberts B et al. (2014) Molecular Biology of the Cell, 6th edition",,,
 source:alfarhan-2025,source,Alfarhan A et al. (2025) Clinicopathological correlation of caruncular lesions: a 22-year report from the Middle East,,10.1186/s12886-025-04036-5,https://doi.org/10.1186/s12886-025-04036-5
+source:alhakak-2023,source,Alhakak AS et al. (2023) Age- and sex-based normal reference ranges of the cardiac time intervals: the Copenhagen City Heart Study,,10.1007/s00392-023-02269-2,https://doi.org/10.1007/s00392-023-02269-2
 source:allis-jenuwein-2016,source,Allis CD et al. (2016) The molecular hallmarks of epigenetic control,,10.1038/nrg.2016.59,https://doi.org/10.1038/nrg.2016.59
 source:altona-sundaralingam-1972,source,Altona C et al. (1972) Conformational analysis of the sugar ring in nucleosides and nucleotides. A new description using the concept of pseudorotation,,10.1021/ja00778a043,https://doi.org/10.1021/ja00778a043
 source:amaral-witter-1989,source,Amaral DG et al. (1989) The three-dimensional organization of the hippocampal formation: A review of anatomical data,,10.1016/0306-4522(89)90424-7,https://doi.org/10.1016/0306-4522(89)90424-7
@@ -117,6 +118,7 @@ source:kukat-2011,source,Kukat C et al. (2011) Super-resolution microscopy revea
 source:lai-pugh-2017,source,Lai WKM et al. (2017) Understanding nucleosome dynamics and their links to gene expression and DNA replication,,10.1038/nrm.2017.47,https://doi.org/10.1038/nrm.2017.47
 source:lam-1970,source,Lam JHC et al. (1970) Morphology of the Human Mitral Valve,,10.1161/01.cir.41.3.449,https://doi.org/10.1161/01.cir.41.3.449
 source:lancaster-2007,source,Lancaster JL et al. (2007) Bias between MNI and Talairach coordinates analyzed using the ICBM-152 brain template,,10.1002/hbm.20345,https://doi.org/10.1002/hbm.20345
+source:leng-2018,source,Leng S et al. (2018) Imaging 4D morphology and dynamics of mitral annulus in humans using cardiac cine MR feature tracking,,10.1038/s41598-017-18354-2,https://doi.org/10.1038/s41598-017-18354-2
 source:li-2005,source,Li G et al. (2005) Rapid spontaneous accessibility of nucleosomal DNA,,10.1038/nsmb869,https://doi.org/10.1038/nsmb869
 source:li-2025,source,Li G et al. (2025) Investigation and analysis of hand characteristics of Chinese Han youth in Shandong province: A cross-sectional study,,10.1097/md.0000000000043189,https://doi.org/10.1097/md.0000000000043189
 source:lindwall-cole-1984,source,Lindwall G et al. (1984) Phosphorylation affects the ability of tau protein to promote microtubule assembly.,,10.1016/s0021-9258(17)42989-9,https://doi.org/10.1016/s0021-9258(17)42989-9
@@ -204,6 +206,7 @@ source:xiang-2019,source,Xiang L et al. (2019) Cerebral torque is human specific
 source:yildiz-2004,source,Yildiz A et al. (2004) Kinesin Walks Hand-Over-Hand,,10.1126/science.1093753,https://doi.org/10.1126/science.1093753
 source:yin-2026,source,Yin L et al. (2026) Reference ranges and dimensional structure of upper body posture parameters in adults: a cross-sectional study,,10.3389/fresc.2026.1930857,https://doi.org/10.3389/fresc.2026.1930857
 source:yuan-2017,source,Yuan A et al. (2017) Neurofilaments and Neurofilament Proteins in Health and Disease,,10.1101/cshperspect.a018309,https://doi.org/10.1101/cshperspect.a018309
+source:zhang-2026,source,Zhang L et al. (2026) Evaluation of Left Ventricular Papillary Muscles Using Targeted Views by Echocardiography,,10.3390/jcm15093496,https://doi.org/10.3390/jcm15093496
 source:zuo-2016,source,Zuo K et al. (2016) Characterization of biomechanical properties of aged human and ovine mitral valve chordae tendineae,,10.1016/j.jmbbm.2016.05.034,https://doi.org/10.1016/j.jmbbm.2016.05.034
 model:hodgkin-huxley,model,Hodgkin-Huxley model of the action potential,sourced,,
 place:brain,place,Brain,,,
