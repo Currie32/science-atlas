@@ -1,14 +1,12 @@
 // What motion.js needs to move the baked leaflets and cords (step mv-3a), made with the generator at bake time (Node only): the leaflets'
-// middle surface at eight openings, and each cord's strands (their centre lines, where they fork, where they go in) and each vertex's place
-// on them.
+// middle surface at eight openings, and each cord's strands cut into segments (a few points each, where they go in) and each vertex's place
+// on them. cordSolve.js then works out where those points are through the beat.
 import { leafletPoint, wrapU, smooth, isAnterior, commissureDistance, LEAFLET } from '../../kit/heart/mitralLeaflets.js';
 
 export const POSES = [0, 0.1, 0.2, 0.35, 0.5, 0.65, 0.8, 1];
 export const NU = 72, NV = 17;
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
-const unit = a => { const l = Math.hypot(...a) || 1; return a.map(x => x / l); };
 const UC = LEAFLET.uc, OPEN_BUILT = 0.35;
-const STEP = 0.8;   // mm between the samples of a centre line
 
 // Where the cords hold the leaflets the table gives way to them, for the cords keep their length (our figures, from the cords as built):
 // the basal cords hold the base of the posterior leaflet a little down as the valve shuts, and the cords of the posteromedial side keep that
@@ -46,10 +44,12 @@ const pointAt = (line, g) => {
   return [0, 1, 2].map(k => a[k] + (b[k] - a[k]) * t);
 };
 
-// trees: as mitralValve() makes them; open: the opening they were built at
+// trees: as mitralValve() makes them; open: the opening they were built at. Each tree's strands are cut into segments (trunk, branch, twig;
+// shared ones once), each kept as a few points along it: `rest` is all of them, and each strand names its segments from the root.
+const SPACING = 2.5;   // mm between a segment's points
 export function cordData(trees, open) {
-  const leaves = [], nodes = [], treeList = [], path = [], uv = [];
-  trees.forEach((tree, ti) => {
+  const leaves = [], segments = [], rest = [], uv = [], treeList = [];
+  trees.forEach(tree => {
     const tubes = tree.tubes, basal = tree.kind === 'basal';
     // each strand as one line from its root: its own points, after the points it shares with the others
     const lines = tubes.map(t => (t.pre === 0 ? withLength(t.pts, 0) : null));
@@ -62,9 +62,6 @@ export function cordData(trees, open) {
       const from = t.pre > t.trunk + 0.5 ? lines[tubes.findIndex((o, j) => j !== i && o.branch === t.branch && lines[j])] : lines[main];
       lines[i] = [...prefix(from, t.pre), ...withLength(t.pts, t.pre).slice(1)];
     }
-    const first = leaves.length, ids = tubes.map((t, i) => first + i);
-    const root = lines[main][0], rootG = basal ? 0 : 0.9;
-    const mean = list => list.reduce((s, i) => s + insOf[i], 0) / list.length;
     // where each strand goes in: as far along it as the point of it nearest the insertion
     const insOf = lines.map((line, i) => {
       const end = leafletPoint(tubes[i].end.u, tubes[i].end.v, open);
@@ -72,30 +69,25 @@ export function cordData(trees, open) {
       for (let k = Math.floor(line.length / 2); k < line.length; k++) { const x = dist(line[k], end); if (x < d) { d = x; best = k; } }
       return line[best][3];
     });
-    const node = (a, parent, members) => { nodes.push([a, mean(members), parent, members.map(i => first + i), ti]); return nodes.length - 1; };
-    const chains = tubes.map(() => []);
-    const all = tubes.map((t, i) => i), trunkEnd = tubes[0].trunk;
-    const trunk = node(rootG, -1, all);
-    for (const i of all) chains[i].push([trunk, trunkEnd]);
+    const segment = (line, g0, g1) => {
+      const n = Math.max(3, Math.ceil((g1 - g0) / SPACING) + 1), first = rest.length / 3;
+      for (let k = 0; k < n; k++) rest.push(...pointAt(line, g0 + (g1 - g0) * k / (n - 1)));
+      segments.push([first, n, g0, g1]);
+      return segments.length - 1;
+    };
+    const firstSegment = segments.length, first = leaves.length;
+    const trunkEnd = tubes[0].trunk, trunk = segment(lines[main], 0, trunkEnd);
+    const chains = tubes.map(() => [trunk]);
     for (const b of [...new Set(tubes.map(t => t.branch))]) {
-      const members = all.filter(i => tubes[i].branch === b), split = tubes[members[0]].split;
-      if (members.length === 1) { const n = node(trunkEnd, trunk, members); chains[members[0]].push([n, 1e9]); continue; }
-      const shared = node(trunkEnd, trunk, members);
-      for (const i of members) { chains[i].push([shared, split]); const n = node(split, shared, [i]); chains[i].push([n, 1e9]); }
+      const members = tubes.map((t, i) => i).filter(i => tubes[i].branch === b);
+      if (members.length === 1) { chains[members[0]].push(segment(lines[members[0]], trunkEnd, insOf[members[0]])); continue; }
+      const split = tubes[members[0]].split, shared = segment(lines[members[0]], trunkEnd, split);
+      for (const i of members) chains[i].push(shared, segment(lines[i], split, insOf[i]));
     }
-    // the samples of each strand
-    lines.forEach((line, i) => {
-      const total = line[line.length - 1][3], count = Math.ceil(total / STEP) + 1, start = path.length / 4;
-      for (let k = 0; k < count; k++) { const g = (k / (count - 1)) * total; path.push(...pointAt(line, g), g); }
-      leaves.push([tubes[i].end.u, tubes[i].end.v, insOf[i], start, count, chains[i]]);
-    });
-    // the way it bows when it is slack: down and in toward the long axis, square to the line from its root to its insertions
-    const end = [0, 1, 2].map(k => tubes.reduce((s, t) => s + leafletPoint(t.end.u, t.end.v, open)[k], 0) / tubes.length);
-    const chord = unit([0, 1, 2].map(k => end[k] - root[k])), mid = [0, 1, 2].map(k => (end[k] + root[k]) / 2), in_ = unit([-mid[0], 0, -mid[2]]);
-    const want = [0.8 * in_[0], -0.6, 0.8 * in_[2]], dot = want[0] * chord[0] + want[1] * chord[1] + want[2] * chord[2];
-    treeList.push([root[0], root[1], root[2], ...unit(want.map((x, k) => x - dot * chord[k]))]);
+    tubes.forEach((t, i) => leaves.push([t.end.u, t.end.v, insOf[i], chains[i]]));
+    treeList.push({ basal, first, count: tubes.length, firstSegment, segments: segments.length - firstSegment });
     // each vertex: which strand and how far along it
-    for (let v = 0; v < tree.position.length / 3; v++) { const limb = tree.where[v * 2]; uv.push(ids[limb], tubes[limb].pre + tree.where[v * 2 + 1]); }
+    for (let v = 0; v < tree.position.length / 3; v++) { const limb = tree.where[v * 2]; uv.push(first + limb, tubes[limb].pre + tree.where[v * 2 + 1]); }
   });
-  return { motion: { poses: POSES, ref: POSES.indexOf(open), nu: NU, nv: NV, leaves, nodes, trees: treeList }, cordPath: new Float32Array(path), uv: new Float32Array(uv) };
+  return { motion: { poses: POSES, ref: POSES.indexOf(open), nu: NU, nv: NV, segments, leaves }, trees: treeList, rest: new Float32Array(rest), uv: new Float32Array(uv) };
 }

@@ -96,7 +96,7 @@ const BLEND = 1.5, KEYS = ['open', 'travel', 'ap', 'side', 'squeeze', 'heads'];
 export function stateAt(clock) {
   if (!(clock > 0)) return STILL;
   const to = beat(beatTime(clock)), t = Math.min(1, clock / BLEND), k = t * t * (3 - 2 * t);
-  return Object.fromEntries(KEYS.map(n => [n, STILL[n] + (to[n] - STILL[n]) * k]));
+  return { ...Object.fromEntries(KEYS.map(n => [n, STILL[n] + (to[n] - STILL[n]) * k])), ms: to.ms, blend: k };
 }
 
 const moist = (o) => new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: o.r, metalness: 0, clearcoat: o.cc, clearcoatRoughness: o.ccr, sheen: o.sheen ?? 0, sheenColor: new THREE.Color(0xffd9c8), sheenRoughness: 0.5 });
@@ -152,7 +152,7 @@ export function build(ctx, pkg, place) {
     at = clock;
     if (!motion) {
       rest = Object.fromEntries(moving.map(m => { const a = m.geometry.attributes; return [m.name, { position: a.position.array.slice(), normal: a.normal.array.slice(), uv: a.uv.array }]; }));
-      motion = createMotion({ motion: pkg.manifest.extra.motion, leafTable: pkg.array('leafTable'), cordPath: pkg.array('cordPath') }, rest);
+      motion = createMotion({ motion: pkg.manifest.extra.motion, leafTable: pkg.array('leafTable'), cordRest: pkg.array('cordRest'), cordTable: pkg.array('cordTable') }, rest);
     }
     now = stateAt(clock);
     const out = Object.fromEntries(moving.map(m => [m.name, { position: m.geometry.attributes.position.array, normal: m.geometry.attributes.normal.array }]));

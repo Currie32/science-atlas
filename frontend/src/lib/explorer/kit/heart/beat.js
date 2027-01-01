@@ -59,6 +59,7 @@ export function beat(ms) {
   // the muscles' heads stand toward the ring and toward each other (warp.js) the whole beat, so that the distance from their tips to the
   // ring hardly changes (Zhang 2026) and the cords keep their length when the valve is shut; only the still picture has them as baked
   s.heads = 1;
+  s.ms = ((ms % BEAT.period) + BEAT.period) % BEAT.period;   // (the cords are looked up by the moment)
   return s;
 }
 

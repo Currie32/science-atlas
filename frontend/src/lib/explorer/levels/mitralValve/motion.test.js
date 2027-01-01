@@ -197,7 +197,7 @@ describe('the leaflets and cords through the beat', () => {
       for (let x = -17; x <= 17; x += 0.5) for (let z = -20; z <= 20; z += 0.5) {
         if (!inside(x, z) || near(x, z)) continue;
         all++;
-        if (!hit([x + 0.013, 12, z + 0.007], [x + 0.013, -45, z + 0.007])) { holes++; if (process.env.HOLES) console.log('hole at', ms, x, z); }
+        if (!hit([x + 0.013, 12, z + 0.007], [x + 0.013, -45, z + 0.007])) holes++;
       }
       expect(all).toBeGreaterThan(1500);
       expect(holes, `at ${ms} ms`).toBe(0);

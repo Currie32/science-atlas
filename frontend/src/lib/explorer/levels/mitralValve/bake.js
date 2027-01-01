@@ -6,9 +6,11 @@
 import { mitralValve, OPEN_SHOWN, COLORS } from '../../kit/heart/mitral.js';
 import { ventricle } from '../../kit/heart/ventricle.js';
 import { atriumBody } from '../../kit/heart/atrium.js';
+import { BEAT } from '../../kit/heart/beat.js';
 import { VIEWS } from '../../places/layout.js';
 import { KEEP } from './keepOff.js';
 import { cordData, leafTable } from './motionData.js';
+import { solveCords } from './cordSolve.js';
 
 // normals are sent only where the page cannot make them as well from the triangles (that saves about a quarter of the package): the ring's
 // tube, and the cords, whose normals are their field's and turn toward the leaflet's face where they go into it
@@ -72,6 +74,7 @@ export function generate() {
     { id: 'atrium-floor', objects: ['atrium'] },
     { id: 'curtain', objects: ['curtain', 'aorta'] },
   ];
-  const arrays = [{ name: 'leafTable', data: leafTable(), itemSize: 3 }, { name: 'cordPath', data: beat.cordPath, itemSize: 4 }];
-  return { place: placeDescriptor(), meshes, textures: [], arrays, parts, extra: { open: v.open, motion: beat.motion } };
+  const table = leafTable(), cords = solveCords(beat, table);
+  const arrays = [{ name: 'leafTable', data: table, itemSize: 3 }, { name: 'cordRest', data: beat.rest, itemSize: 3, grid: -6 }, { name: 'cordTable', data: cords.table, itemSize: 3, grid: -6 }];
+  return { place: placeDescriptor(), meshes, textures: [], arrays, parts, extra: { open: v.open, motion: { ...beat.motion, knots: cords.knots, period: BEAT.period } } };
 }
