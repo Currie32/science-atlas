@@ -138,3 +138,18 @@ For part 2: hover/pick trees and `keepOff.js` still use the baked positions.
 
 ### How to look and measure (same machine only)
 `.claude/worktrees/checks/mv-3a/`: `shoot.mjs <outDir> <prefix> all` (port 5233; takes under a minute; uses the DEV hook `window.__mitral`), `grid.sh <prefix>`, `run.sh c8.mjs` (ratios and crossings at 24 moments, 40 s), `run.sh c10.mjs` (which strands cross, and where). Pictures: `checks/shots/mv-3a/` (`r3before-*` = round 2's state, `final-*` = now). Bake: `npm run heavy -- npm run -s bake:levels -- mitralValve`.
+
+## Next round 4 (mv-3a: part 1 is done; the coordinator looks, then part 2)
+
+### Done in round 4 (committed and pushed on `cd-mv-3a`)
+- **The widest opening** is `WIDEST` = 0.82 (`beat.js`), the second wave's 0.82 / 1.4, the pause 0.35. Seen along the flow (rays through the meshes, what a viewer sees) the hole is 5.2 cm2 at the first peak; a new test holds it between 5 and 5.5. The same edge measured on the leaflets' middle surface is about 6.4 cm2 (the leaflets' thickness closes the rest). The table of openings ends at `WIDEST`.
+- Half open, the posterior leaflet's edge now goes round the two muscles' tips (2 mm up and out, `TIPS`, `ROUND` in `motionData.js`): no leaflet goes into the wall or a muscle at any of 24 moments.
+- **Slack cords** (`cordSolve.js`): each moment starts from the drawn shape, a slack strand takes up its slack in one bow (away from its leaflet, a little toward the tip; not basal ones outward), may stand 3.5 % short (`SHORT`), and folds no more sharply than drawn (`BEND` 1). Lengths at 24 moments: 0.946 to 1.015. Cord stretches through a leaflet: at most 6 (the still picture has 7). A new test keeps the mean turning along a strand under 1.4 times the still cords'. The solve takes 3.5 s in the bake; data.bin 1,687,330 bytes.
+- Pause motion, resume, and reduced motion checked in the browser: as the plan says.
+
+### Still not as good as it could be (for the coordinator to judge from the pictures)
+- Even shut, many strands have 5 to 30 % slack (the heads stand 5.5 mm toward the ring the whole beat). The main cords look taut; a few small bows show near the anterolateral muscle's head. Wide open, many short bows hang under the curtain.
+- The mitral level's words were not touched (they say what moves). Not done: the literature search (the first wave's rise, the pause, the second wave, the drift between the waves: `beat.js` calls them our estimate).
+
+### For part 2
+Warp in the shaders of wall, meshwork, muscles, atrium floor and curtain; `keepOff.js` and the hover/pick trees still use the baked positions. `motion.js` is plain arithmetic (tables `leafTable`, `cordRest`, `cordTable`). Pictures (same machine only): `checks/shots/mv-3a/grid-r4d-eight.png`, `grid-r4d-close.png`; make more with `checks/mv-3a/shoot.mjs <outDir> <prefix> all` and `grid2.sh <prefix>`; `checks/mv-3a/cache.mjs` once, then `fast.mjs all` gives the cords' figures in seconds, `open.mjs` the opening and the wall crossings.

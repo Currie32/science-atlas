@@ -1,9 +1,10 @@
 // Where the cords' points are at moments of the beat (step mv-3a), worked out at bake time (Node only). Each tree of cords is a chain of
-// particles: the root is carried with the wall or muscle (warp.js), each end with its place on a leaflet, and in between the cord keeps the
-// lengths of its segments, leans a little to its drawn shape, and is pushed out of the leaflets and the wall. Each moment starts from the
-// one before, and the beat is gone round twice, so that the last moment runs on into the first. No randomness.
+// particles: the root is carried with the wall or muscle (warp.js), each end with its place on a leaflet. Every moment starts from the drawn
+// shape carried with those ends, in which a slack strand takes up its slack in one bow (and stands at most a little short); then the segments
+// keep their lengths, fold no more sharply than drawn, and are pushed out of the leaflets and the wall. Each moment is worked out from the
+// drawn cords alone, so that the beat closes on itself. No randomness.
 import { warp, chamberRadius } from '../../kit/heart/warp.js';
-import { beat, BEAT } from '../../kit/heart/beat.js';
+import { beat } from '../../kit/heart/beat.js';
 import { isAnterior } from '../../kit/heart/mitralLeaflets.js';
 import { leafletSurface } from './motion.js';
 
@@ -130,8 +131,8 @@ export function solveCords({ motion, trees, rest }, leafTable) {
   const x = new Float64Array(count * 3), base = new Float64Array(count * 3), near = new Int32Array(count).fill(-1);
   const table = new Float32Array(KNOTS.length * (rest.length / 3) * 3);
 
-  function solveMoment(ms, first) {
-    const s = beat(ms % BEAT.period), wall = wallAt(s);
+  function solveMoment(ms) {
+    const s = beat(ms), wall = wallAt(s);
     S.update(s);
     // the ends: each root with the warp, each insertion with its leaflet; and in between, the move shared out along the cord
     const dRoot = [], dTip = [], tmp = [0, 0, 0], d = [0, 0, 0], M = new Float64Array(9);
@@ -219,9 +220,9 @@ export function solveCords({ motion, trees, rest }, leafTable) {
   }
 
   const points = rest.length / 3;
-  for (let round = 0; round < 2; round++) KNOTS.forEach((ms, m) => {
-    solveMoment(ms, round === 0 && m === 0);
-    if (round) for (let p = 0; p < points; p++) for (let c = 0; c < 3; c++) table[(m * points + p) * 3 + c] = x[index[p] * 3 + c];
+  KNOTS.forEach((ms, m) => {
+    solveMoment(ms);
+    for (let p = 0; p < points; p++) for (let c = 0; c < 3; c++) table[(m * points + p) * 3 + c] = x[index[p] * 3 + c];
   });
   return { table, knots: KNOTS };
 }
