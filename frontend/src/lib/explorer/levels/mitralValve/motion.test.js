@@ -244,3 +244,44 @@ describe('the leaflets and cords through the beat', () => {
     }
   });
 });
+
+// Part 2a: the wall, muscles and sheets are moved by the warp alone (in their shaders), the leaflets and cords in script: where they meet,
+// both must put a point at the same place. Two points moved by the warp that touch stay touching (it is one smooth function).
+describe('the joins between what the warp moves and what the script moves', () => {
+  const apart = (name, keep) => {
+    const P = mesh[name].position, uv = mesh[name].uv, ids = [];
+    for (let i = 0; i < P.length / 3; i++) if (keep(uv[i * 2 + 1])) ids.push(i);
+    let worst = 0;
+    for (const ms of MOMENTS) {
+      const s = beat(ms);
+      at(ms);
+      for (const i of ids) worst = Math.max(worst, dist(vertex(out[name].position, i), warp(vertex(P, i), s)));
+    }
+    return { worst, n: ids.length };
+  };
+  it('keeps the leaflets\' edge on the ring and the curtain', () => {
+    for (const name of ['anterior', 'posterior']) {
+      const { worst, n } = apart(name, v => v < 0.005);
+      expect(n).toBeGreaterThan(50);
+      expect(worst, name).toBeLessThan(0.1);
+    }
+  });
+  it('keeps the cords\' roots and their caps on the muscles and the wall', () => {
+    const { worst, n } = apart('cords', g => g < 2.5);
+    expect(n).toBeGreaterThan(3000);
+    expect(worst).toBeLessThan(0.1);
+  });
+  it('folds no tissue over itself anywhere on the warp\'s meshes', () => {
+    const meshes = G.meshes.filter(m => !['anterior', 'posterior', 'cords'].includes(m.name)), h = 0.01;
+    let least = Infinity;
+    for (const ms of MOMENTS.filter((_, i) => i % 2 === 0)) {
+      const s = beat(ms);
+      for (const m of meshes) for (let i = 0; i < m.position.length / 3; i += 5) {
+        const p = vertex(m.position, i), a = warp(p, s);
+        const J = [0, 1, 2].map(k => { const q = p.slice(); q[k] += h; return sub(warp(q, s), a).map(x => x / h); });
+        least = Math.min(least, dot(J[0], cross(J[1], J[2])));
+      }
+    }
+    expect(least).toBeGreaterThan(0.03);
+  });
+});

@@ -8,7 +8,9 @@
 //  - Cords: each vertex carries its strand and how far along it. A strand is a run of segments (trunk, branch, twig), each a few points. The
 //    bake has worked out where those points are at some moments of the beat (cordSolve.js); here they are only interpolated in time, and the
 //    vertex goes with its segment, turned as the segment turns. The last millimetres are carried with the leaflet's surface.
-import { smooth } from '../../kit/heart/warp.js';
+//  - Where they meet what only the warp moves (the leaflets' hinge at the ring and the curtain, the cords' roots and their caps on the
+//    muscles and the wall), the vertices go exactly as the warp takes them, so that no join opens.
+import { smooth, warp } from '../../kit/heart/warp.js';
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 
@@ -21,6 +23,8 @@ function turn(ax, ay, az, bx, by, bz, out) {
   out[6] = vz * vx * k - vy; out[7] = vz * vy * k + vx; out[8] = vz * vz * k + c;
 }
 
+const HINGE = 0.06;          // of the way from the ring to the edge: over this the leaflet goes over from the ring's move to its own
+const ROOT = [2.5, 5.5];     // mm along a cord from its root: all with the warp up to the first, none from the second
 const RING_REACH = 0.55;   // the ring's change of size fades out by this far from the ring toward the edge: the rough zones stay put
 
 // the leaflets' middle surface at a moment: its points, the move of each from the baked surface (D) and the turn there (R), and its normal
@@ -148,6 +152,25 @@ export function createMotion({ motion, leafTable, cordRest, cordTable }, rest) {
     }
   }
 
+  // the vertices that go with the warp: which, and how much
+  const glued = (m, weight) => {
+    const at = [], w = [];
+    for (let q = 0; q < m.position.length / 3; q++) { const k = weight(m.uv[q * 2 + 1]); if (k > 0) { at.push(q); w.push(k); } }
+    return { at: Int32Array.from(at), w: Float32Array.from(w) };
+  };
+  const hinge = sheets.map(h => glued(h.m, v => 1 - smooth(0, HINGE, v))), roots = glued(rest.cords, g => 1 - smooth(...ROOT, g));
+  const P3 = [0, 0, 0], W3 = [0, 0, 0];
+  function glue({ at, w }, m, out, state) {
+    const pos = out.position, nrm = out.normal;
+    for (let i = 0; i < at.length; i++) {
+      const q3 = at[i] * 3, k = w[i];
+      P3[0] = m.position[q3]; P3[1] = m.position[q3 + 1]; P3[2] = m.position[q3 + 2];
+      warp(P3, state, W3);
+      // (the warp turns these places little: the normal goes back toward the baked one)
+      for (let c = 0; c < 3; c++) { pos[q3 + c] += k * (W3[c] - pos[q3 + c]); nrm[q3 + c] += k * (m.normal[q3 + c] - nrm[q3 + c]); }
+    }
+  }
+
   // blend: how far from the baked cords toward the table's moment (for the start of the motion)
   function moveCords(out, blend) {
     const { m, count, point, f, off, offEnd, wEnd, strand } = cords, pos = out.position, nrm = out.normal, T = new Float64Array(9), P = cordRest;
@@ -181,8 +204,9 @@ export function createMotion({ motion, leafTable, cordRest, cordTable }, rest) {
       const blend = state.ms === undefined ? 0 : state.blend ?? 1;
       if (blend > 0) cordPoints(state.ms); else move.fill(0);
       now = blend;
-      for (const h of sheets) moveSheet(h, out[h.name]);
+      sheets.forEach((h, i) => { moveSheet(h, out[h.name]); glue(hinge[i], h.m, out[h.name], state); });
       moveCords(out.cords, blend);
+      glue(roots, cords.m, out.cords, state);
     },
     // for the tests: the strands' centre lines (the segments' points) at the last state applied and their lengths against their own
     strands: () => strands.map(T => {

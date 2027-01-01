@@ -6,7 +6,10 @@ import { loadLevelsForNode, levelManifests, levelFiles } from '../node.js';
 import { bakeLevel } from '../bake.js';
 import LEVELS from '../levels.json';
 import { generate } from './bake.js';
-import { keepOff, KEEP, WALL_KEEP, FINE } from './keepOff.js';
+import { keepOffBeating, KEEP, WALL_KEEP, FINE, MOMENTS } from './keepOff.js';
+import { createMotion } from './motion.js';
+import { warp } from '../../kit/heart/warp.js';
+import { beat } from '../../kit/heart/beat.js';
 import { VIEWS } from '../../places/layout.js';
 import { cutOut } from '../../kit/heart/ventricleShape.js';
 import { RING, ringPoint, ringMeasures } from '../../kit/heart/mitralRing.js';
@@ -311,9 +314,11 @@ describe('mitral valve: each cord tree is one closed surface (step mv-1d)', () =
 });
 
 describe('mitral valve: the camera stops short of the parts (steps mv-1d, mv-2)', () => {
-  const meshes = generate().meshes;
+  const G = generate(), meshes = G.meshes;
   const of = fine => meshes.filter(m => FINE.includes(m.name) === fine).map(m => m.position);
-  const distance = keepOff(of(true), of(false));
+  const rest = Object.fromEntries(meshes.filter(m => FINE.includes(m.name)).map(m => [m.name, { position: m.position, normal: m.normal ?? new Float32Array(m.position.length), uv: m.uv }]));
+  const motion = createMotion({ motion: G.extra.motion, ...Object.fromEntries(G.arrays.map(a => [a.name, a.data])) }, rest);
+  const distance = keepOffBeating(Object.fromEntries(meshes.map(m => [m.name, m.position])), motion, rest);
   const cloud = list => list.flatMap(P => Array.from({ length: Math.ceil(P.length / 30) }, (_, i) => Array.from(P.slice(i * 30, i * 30 + 3))));
   const valve = cloud(of(true)), wall = cloud(of(false));
   const nearest = (p, list) => list.reduce((best, q) => Math.min(best, Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2])), Infinity);
@@ -340,6 +345,16 @@ describe('mitral valve: the camera stops short of the parts (steps mv-1d, mv-2)'
       expect(nearest(p, wall)).toBeGreaterThan(WALL_KEEP - 3);
     }
     expect(tried).toBeGreaterThan(100);
+  });
+  it('is solid where the beating wall comes to, so that no wall reaches the camera', () => {
+    const q = [0, 0, 0];
+    for (const ms of MOMENTS.map(t => t + 30)) {
+      const s = beat(ms);
+      for (const m of meshes.filter(m => !FINE.includes(m.name))) for (let i = 0; i < m.position.length; i += 300) {
+        warp([m.position[i], m.position[i + 1], m.position[i + 2]], s, q);
+        expect(sd(q), `${m.name} at ${ms}`).toBeLessThan(0);
+      }
+    }
   });
   it('lets the camera fly in through the cut, into the chamber below the cords, to the meshwork between the feet', () => {
     for (let k = 0; k <= 20; k++) {   // a straight way in, from well outside the cut to inside it
