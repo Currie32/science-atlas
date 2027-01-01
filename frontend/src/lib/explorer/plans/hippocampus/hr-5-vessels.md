@@ -54,6 +54,15 @@ Done (acceptance items 1 to 4, most of 7):
 
 ## Next round
 
+### Decided by the coordinator after looking at both grids (1 January 2027)
+- **The veins on the white sheet are right.** Keep them; only the collecting vein changes (below).
+- **The arteries on the gyrus are far too thick** (views `medial`, `margin`, `gyrus`): the trunks look about 1.2 mm wide beside teeth of 2.4 mm. Check first that a full width was not used as a half width. Trunks at most 0.5 mm wide (the measured mean of the hippocampal arteries), most 0.3 to 0.4, side branches 0.15 and less; more of them and finer; softer colour (they lie under the pia). In `gyrus` they start as blunt stubs in the open: a trunk has to come out of the groove at the gyrus's outer edge (the collateral sulcus), not out of nothing.
+- **The collecting vein:** at most 0.5 mm, wandering, its width changing along it, half hidden in the groove beside the fimbria; the trunks join it at a slant, in pairs and at uneven distances, not as rungs.
+- **The head's front pole:** the swellings' sulci must fade out at least 4 mm before the pole, so that the front is one rounded dome, no star of creases. Search the hairline for 20 minutes at most.
+- **The tail from behind:** the same grey-pink pia as the gyrus on its lower side, going over softly into the white sheet on its upper side; no plain cream ball, no sharp shading edge.
+- **Order:** the arteries and collecting vein; the first view (1); the fimbria's start (2); pole and tail (3 to 5); then everything under "Not run" (7). Stop adding shape work when 130k tokens of context are used and do 7, so that the step can be merged.
+
+
 Still to do:
 1. **First view (item 5), not started.** `YAW = 1.4, PITCH = 0.3` in `levels/hippocampus/runtime.js` shows the outer side. Try yaw about -1.4 to -1.9 (head to the right, medial side to the camera), pitch 0.4 to 0.6; then `WHOLE_SPOT` and the step 1 label `side`s in `bake.js`, `labels:pins`, the gold ring in sight. The brain's arrival is safe: the solid turns only 1.4 s after arriving (turn = 0 on arrival).
 2. **Fimbria's start (item 6), not started.** `buildFimbria` `grow(r)` starts at s 0.14 as a point (0.02). Plan: at the start keep the width, no thickness, centre sunk into the surface (b about 16.4, scaled by `radiusAt`), easing to the fixed offset by s 0.36.
