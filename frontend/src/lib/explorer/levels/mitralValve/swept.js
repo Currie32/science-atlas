@@ -1,13 +1,13 @@
 // Where the beat takes the parts of the mitral valve (step mv-3a), for the camera's distance (keepOff.js). Run by the bake, from the numbers
 // as the page decodes them, and by the tests; the browser gets only the result: which voxels of keepOff's grid hold such a place, one bit
-// each. The places are the parts' at a few moments (MOMENTS, ms: shut, mid contraction, its end, as the valve opens, wide open, the pause),
+// each. The places are the parts' at many moments of the beat (MOMENTS: twenty-four evenly through it and the turns of its course),
 // thinned to one point in each small cell, which is all the voxels need: the wall's (all that only the warp moves) by the warp, the
 // leaflets' and cords' by motion.js.
 import { warp } from '../../kit/heart/warp.js';
-import { beat } from '../../kit/heart/beat.js';
+import { beat, BEAT, EVENTS } from '../../kit/heart/beat.js';
 import { keepOff, boundsOf, gridOf, voxels, FINE } from './keepOff.js';
 
-export const MOMENTS = [0, 150, 324, 424, 504, 693];
+export const MOMENTS = [...new Set([...Array.from({ length: 24 }, (_, i) => (i * BEAT.period) / 24), 150, EVENTS.ejectionEnd, EVENTS.mitralOpen, EVENTS.firstPeak, EVENTS.pauseStart])].sort((a, b) => a - b);
 const THIN = 1.25;   // mm
 function thin(positions, cell = THIN) {
   const seen = new Set(), out = [];
