@@ -117,6 +117,13 @@ For part 2: hover/pick trees and `keepOff.js` still use the baked positions.
 
 ## Next round 3 (mv-3a part 1; third worker stopped at its context limit, 1 January 2027)
 
+### Decided by the coordinator for the fourth worker (1 January 2027, after looking at both grids)
+- **Shut, it is right:** one curved line, taut cords. Leave it alone.
+- **Widest, it opens far too much:** the hole between the free edges is as large as the whole ring (`final-above-504`), a cylinder that hangs over the muscles. In people the ring is 9 to 11 cm2 and the opening between the edges about half of that. **The widest opening is 5 to 5.5 cm2**, measured as the area inside the free edges seen along the flow. Why: the usual textbook range is 4 to 6 cm2 (no paper read, so do not cite it), and it fits what we have: about two thirds of a stroke volume near 95 ml must pass in the first wave's 269 ms at a mean speed near 40 cm/s, which needs about 5.5 cm2. Call it our estimate in `beat.js`.
+- So: measure that area against `open` (a minute's script), set the first wave's peak to the `open` that gives it (it looks like 0.6 to 0.7), the second wave's to that divided by 1.4, and keep the pause at 0.35 or a little less. This should also end the cords' crossings (1), the leaflet in the wall (3) and most of the crumpling (4), as the edge then stays above the muscle heads. Table and knots need not go beyond the widest `open` used.
+- **Slack cords** hang in one soft bow each, never in kinks or loops: more stiffness against bending, mostly for the thick and the basal ones. If a little slack is left over, a cord may be up to 6 % shorter there; nobody sees that, a kink everybody does. So the length test is: at most 1.05 always, at least 0.94.
+- **Order:** the opening; the cords; tests; the grids again (the same views); pause and reduced motion in the browser; `test:quiet -- related`; then stop and report. Do not start part 2.
+
 ### Done (committed and pushed on `cd-mv-3a`)
 - Warp: no jump at the tip. Tests fixed: ring travel against the baked ring; tip to ring inside Zhang's absolute ranges (al 20.0 to 20.2, pm 19.4 to 19.9 mm; shortening 28 and 27 %).
 - Shut valve: no hole from above at any shut moment (`PRESS` 0.18 mm in `motionData.leafPoint`); the ring's change of size now fades out by v = 0.55 (`RING_REACH` in `motion.js`). The leaflet test draws the front leaflet back 0.6 mm and finds no crossing at any moment (commissures left out): they only press into each other where they meet.
