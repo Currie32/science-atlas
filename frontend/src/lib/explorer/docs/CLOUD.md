@@ -73,7 +73,7 @@ A cloud scheduled task starts a coordinator session **every 12 hours** (the task
 
 ### The prompt
 ```text
-You are the scheduled Science Atlas coordinator. Check out main (git checkout main && git pull). Read CLAUDE.md, frontend/src/lib/explorer/docs/CLOUD.md (section "The scheduled coordinator") and the newest file in handoffs/, then follow the run rules there exactly. If another run is under 12 hours old, say so and stop.
+You are the scheduled Science Atlas coordinator. Check out main (git checkout main && git pull). Read CLAUDE.md, frontend/src/lib/explorer/docs/CLOUD.md (section "The scheduled coordinator") and the newest file in handoffs/, then follow the run rules there exactly. If another run is under 3 hours old, say so and stop.
 ```
 
 ### Run rules
