@@ -166,3 +166,24 @@ For part 2: hover/pick trees and `keepOff.js` still use the baked positions.
 
 ### For part 2
 Warp in the shaders of wall, meshwork, muscles, atrium floor and curtain; `keepOff.js` and the hover/pick trees still use the baked positions. `motion.js` is plain arithmetic (tables `leafTable`, `cordRest`, `cordTable`). Pictures (same machine only): `checks/shots/mv-3a/grid-r4d-eight.png`, `grid-r4d-close.png`; make more with `checks/mv-3a/shoot.mjs <outDir> <prefix> all` and `grid2.sh <prefix>`; `checks/mv-3a/cache.mjs` once, then `fast.mjs all` gives the cords' figures in seconds, `open.mjs` the opening and the wall crossings.
+
+## Next round 5 (mv-3a part 2a is built; the coordinator looks, then part 2b)
+
+### Done (on `cd-mv-3a`)
+- `warp()` is written a second time in GLSL (`WARP_GLSL`, `WARP_NORMAL_GLSL` in `kit/heart/warp.js`, constants shared); `runtime.js` puts it into the vertex shaders of wall, meshwork, feet, muscles, cut face, ring, atrium, curtain, aorta. `warp.test.js` runs the GLSL as JavaScript (a few substitutions): same point within 0.01 mm at 24 moments, identity in the still state. Normals from the warp of two points 0.1 mm off. Not read back from a GPU.
+- The warp changed: a muscle's move now goes over into the wall's across 4 to 24 mm from its axis (was 6 to 13, which folded the tissue over itself at end of contraction), and not into the outer wall (`BLEND`). Least volume factor on the meshes is now above 0.03 (test); the wall is squeezed to 0.06 of its volume in one spot near (23, -27, -9) and near the apex (as it was without the muscles).
+- Joins: the leaflets' hinge and the cords' first 2.5 to 5.5 mm go with the warp (`glue` in `motion.js`): at most 0.02 mm at 24 moments.
+- `keepOff.js`: the parts as baked keep their old reach; where the beat takes anything, 4 mm (`BEAT_KEEP`). The old reach over the whole beat closed the chamber. So inside the chamber the camera can be nearer to a contracted wall than to a still one.
+- `pick.js`: hover and pick on the warped meshes (the ray is taken back into the baked heart in 4 mm pieces): median 0.14 mm, worst 1.1 mm at end of contraction.
+- The still picture equals the one before this step in all pixels (default, above, into the chamber). No blank picture at 504 ms.
+
+### Still wrong or not checked
+- Default view, frames 238 to 417: the outer wall on the right has a ledge at mid height (the left side narrows smoothly). Cause not found: limiting the muscles' pull to inside the wall (`BLEND.wall`) made no visible change there.
+- Seen from above the atrium's floor and ring come down and narrow little; the beat reads mostly from the side.
+- Not tried in the browser during motion: hover and tap, "Pause motion" with the warp, flying inside the chamber. The load time of `keepOffBeating` (about 0.4 s in Node).
+- Labels' anchors are still at the baked places (2b).
+
+### For part 2b
+- Script per frame now also warps the glued vertices (cords' roots, leaflets' hinges: several thousand `warp()` calls); in the shader they can use `beatWarp` directly. The muscle base moves (`wWall(base)`) could be uniforms.
+- Pictures (same machine only): `checks/shots/mv-3a/grid-w-def.png`, `grid-w-above.png`, `grid-w-into.png`; make them with `checks/mv-3a/shoot2.mjs <outDir> <prefix> beat <ms,...>` or `still`. `joins.mjs`, `fold.mjs`, `way.mjs` there (they read `gen.bin`, made by `cache2.mjs`).
+

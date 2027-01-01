@@ -1,6 +1,6 @@
 // Ray tests on meshes that the warp moves in their vertex shader (step mv-3a): their vertices, and so their picking trees, stay at the baked
 // places. The ray is taken back into the baked heart instead: cut into short pieces, the ends of each moved back by the warp, and each piece
-// tested against the baked tree. The pieces are straight, the warp is not: over PIECE they differ by well under half a millimetre.
+// tested against the baked tree. The pieces are straight, the warp is not: over PIECE they differ by a millimetre or so at most (pick.test.js).
 import * as THREE from 'three';
 import { warp } from '../../kit/heart/warp.js';
 import { STILL } from '../../kit/heart/beat.js';
