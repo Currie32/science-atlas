@@ -41,6 +41,15 @@ The brief rules. One extra round of your own at most.
 
 ## Next round (first worker, 1 January 2027; context ran out)
 
+### Decided by the coordinator (after looking at `p3.png`)
+The back is right in kind: one long curve, and the warp is accepted as the way to make it, with the changed "no step" test. The front is not: the throat came so far forward that the neck is a thick block under a short chin, and the Adam's apple has gone. The chin-to-neck angle is a measured figure and its limit stays. So:
+1. **Front:** at most 0.7 cm forward at y 150.5 and at most 1.0 at y 146.5; `face.test.js` passes unchanged, and the Adam's apple shows again as before (its tests pass and it is seen in `profile`).
+2. **The girth comes from two other places.** (a) The hollow's deepest point goes up to y 155 to 155.5 (now 153.9): the skin at y 151.7 then lies further back, and C7 reads as the end of the hollow. Arrow still 5.4 or more, turn still at most 9 degrees per cm. (b) The back corners of the neck's section, where the upper trapezius and the splenius lie (|z| 3.5 to 5.5, behind the widest point), fuller: a real neck is round there, and the width from the front does not change. That also gives the two columns their outer side.
+3. If the girth then still misses by a few millimetres, measure it as the survey does: square to the neck's axis, just under the Adam's apple, not in a level plane. A neck that leans forward has a longer level section than a square one. Change the test to that only if its figure still lies within 1 cm of 39.76, and say by how much the two differ.
+4. The jags at the notch of the breastbone in `neckside` and the sharp fold under the jaw (`jaw3q`) go: they should mostly go with the smaller front shift.
+5. Then the acceptance: final shots, grids, the compare, scan and baseline, first picture, labels, related tests, eslint. Tidy the long comments in `head.js` to what a reader needs; cite the sources by their ids and add `10.3390/ijerph20054131` to `sources.json` and to the skin's card beside `yin-2026` (read it as PMC10001505 over the EBI XML route).
+One hour. If 1 and 2 cannot both hold, keep the front as on `main`, let the arrow be as large as it can be from 5.0 up, say so, and finish.
+
 ### Done (committed)
 - `kit/body/head.js`: "the nape (6s61)": `NAPE_ANGLES` (the midline's angle by height), `napeShape` (measures the parts' midline once, in `bodyFrame`) and `napeShift`. `kit/body/index.js`: `bodySd` reads the parts' field (`partsSd`) at `x + napeShift`, a warp that moves the skin forward. Back of the neck, two extensor columns (`NAPE_COLUMNS`), a C7 bump (`NAPE_C7`), and the front of the neck forward (`NAPE_FRONT`) to keep the girth.
 - `kit/body/head.test.js`: the two new tests (arrow 5.4 to 6.2; turn at most 9 degrees per cm from y 161.5 to 138), and the "no step" test now ignores jumps deeper than 1 cm inside (a sample landed on the middle of the floor-of-the-mouth ellipsoid, where an ellipsoid's distance bound has no single value).
