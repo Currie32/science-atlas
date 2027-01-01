@@ -59,7 +59,7 @@ export function keepOff(positions, walls = [], swept = [], keep = KEEP, wallKeep
   const room = new Float32Array(total), nearest = new Float32Array(total);
   for (let i = 0; i < total; i++) {
     const a = Math.sqrt(near[i]) * CELL, b = nearWall ? Math.sqrt(nearWall[i]) * CELL : 1e6, c = nearSwept ? Math.sqrt(nearSwept[i]) * CELL : 1e6;
-    room[i] = Math.min(a - keep, b - wallKeep, c - sweptKeep); nearest[i] = Math.min(a, b, c);
+    room[i] = Math.min(a - keep, b - wallKeep, c - sweptKeep); nearest[i] = Math.min(a, b);   // (the near plane goes by the parts as baked)
   }
   // free: far enough from every part, and joined to the outside of the grid
   const free = new Uint8Array(total), queue = new Int32Array(total);
