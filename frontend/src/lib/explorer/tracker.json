@@ -62,30 +62,12 @@
   ],
   "now": [
     {
-      "id": "body-room-1",
-      "title": "A system of the body as its own file",
-      "plan": "plans/body-room/body-room-1.md",
-      "summary": "The skeleton, organs, vessels and muscles each load when you switch them on, with a “Show” bar on the body. Hundreds of parts share a few meshes, in lighter forms from afar.",
-      "step": "merged",
-      "activity": "Each system can now be a file of its own, loaded with a switch on a “Show” bar. Nothing shows yet: the skeleton is the first to use it.",
-      "updated": "2 Jan 2027"
-    },
-    {
-      "id": "guide-1",
-      "title": "Real structures as a guide",
-      "plan": "plans/guide/guide-1.md",
-      "summary": "Owner 1 Jan: use the protein database as a guide. A tool that measures a real structure and compares ours with it, in numbers and one picture. Nothing of it is shipped; every shape stays our own.",
-      "step": "merged",
-      "activity": "The tool works on three molecules and is merged; it found real faults in all three.",
-      "updated": "2 Jan 2027"
-    },
-    {
       "id": "sk-1",
       "title": "The bone generator, on a thighbone and a vertebra",
       "plan": "plans/skeleton/sk-1-generator.md",
       "summary": "One generator and one real-looking bone surface, proved on the two hard examples. The other bones are then rows of sourced numbers.",
       "step": "building",
-      "activity": "An agent builds the generator on a thighbone and a lumbar vertebra.",
+      "activity": "The thighbone is built and reads as real in a first look; a lumbar vertebra is being built.",
       "updated": "2 Jan 2027"
     }
   ],

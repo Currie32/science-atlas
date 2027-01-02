@@ -2,6 +2,16 @@
   "done": [
     {
       "when": "2 Jan",
+      "title": "Real structures as a guide",
+      "d": "A tool measures our molecules against real structures from the protein database. Its first finds: the nucleosome's DNA is squeezed by about a tenth, and the AMPA receptor should be a Y, not a column."
+    },
+    {
+      "when": "2 Jan",
+      "title": "A system of the body as its own file",
+      "d": "The body is ready for its systems: each one a file of its own, loaded by a switch. The switches appear with the first system, the skeleton."
+    },
+    {
+      "when": "2 Jan",
       "title": "Take diseases off the site (keep the data and code)",
       "d": "No disease layers, lists or texts on the site; the data and code are kept behind one switch"
     },
