@@ -60,17 +60,7 @@
       "explain": "Deployed to the site and verified there."
     }
   ],
-  "now": [
-    {
-      "id": "remove-disease",
-      "title": "Take diseases off the site (keep the data and code)",
-      "plan": "plans/cleanup/remove-disease.md",
-      "summary": "Owner 14 Dec: remove anything related to diseases from the site, keep the data and code for later. The part card Diseases list, the Disease layer toggle, disease words in place text and the disease links go behind one flag, off by default; nothing deleted.",
-      "step": "merged",
-      "activity": "Every disease layer, list and text is hidden behind one switch; waiting for the full check and the push",
-      "updated": "1 Jan 2027"
-    }
-  ],
+  "now": [],
   "queue": [
     {
       "id": "v1",

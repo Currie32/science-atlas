@@ -2,6 +2,11 @@
   "done": [
     {
       "when": "2 Jan",
+      "title": "Take diseases off the site (keep the data and code)",
+      "d": "No disease layers, lists or texts on the site; the data and code are kept behind one switch"
+    },
+    {
+      "when": "2 Jan",
       "title": "The heart beats (mv-3a)",
       "d": "The opened heart beats, six times slower than life, at the times and by the amounts measured in healthy people"
     },
