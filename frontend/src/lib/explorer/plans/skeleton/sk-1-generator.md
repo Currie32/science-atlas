@@ -65,3 +65,19 @@ Round A2 is **the generator, the femur and its check; L3 only if there is room l
 - **What makes a femur read as real, and must be there from the first picture:** the head two thirds of a ball with its small pit (fovea) a little below and behind the middle; the neck flattened front to back, its upper edge short, its lower edge long and curved; the greater trochanter a big square block with a hollow on its inner side, the lesser one a cone at the back and inside; the ridge between them at the back and the line at the front; the shaft bowed forward, three-sided in the middle with the rough line at its back, which splits in two above the knee with a flat triangle between; the two condyles of different length and curve (spirals, tighter at the back), the groove for the kneecap with its higher outer lip, the deep notch, the epicondyles and the small bump above the inner one.
 - **Order:** the fix; the generator with the femur; a triangle rasteriser to PNG (six sides, lit from the upper left, smooth normals; about 100 lines beside `scripts/guide/draw.mjs`); the row check; pictures, the whole fault list, one round of fixes. Commit and push after each.
 - Detail: mesh at about 1 mm, finer only where the shape needs it; the full form at most 60k triangles.
+
+## Next round (after round A2; 2 January 2027)
+
+**Done (round A2).** The source fix (`simon-2023` for the femur's length formula). The generator: `kit/bone/field.js` (pieces), `mesh.js` (block marching cubes, meshoptimizer), `shapes/femur.js` (left; right mirrored), `index.js` (`buildBone`), `measure.js`, `check.js`, `place.js`, `femur.test.js`; `scripts/check-bone.mjs femur`, `scripts/draw-bone.mjs femur <out.png> [--joint]` (no Chrome). The femur's row check passes (every number of its row within 2 %, floor 0.15 mm / 0.3 degrees), one closed surface, 60,000 triangles, 7.9 mm under the skin at the least (at the knee).
+
+**Not done.** L3 (no shape, check or picture); no package, part file or surface (round B).
+
+**Femur: still wrong, worst first** (picture `.claude/worktrees/checks/sk-1/femur-4.png`, not in git):
+1. Thin streaks and dashes: a pale line across the trochanters (new since the shaft's top was lowered to `Qy - 4`: most likely the cap formula at the end of `shaftSd`), small dark dashes on the shaft just below it and on the sides of the condyles (about y 20). Find them as vertices whose normal disagrees with their faces.
+2. The free neck looks short and thick: the head's blend and the trochanters crowd it (its numbers pass the check: 34.0 mm thick, 129.3 degrees). The greater trochanter could stand a little further out.
+3. The condyles read as two parallel rollers from below and behind: they should diverge backwards, differ more (the inner narrower and more curved) and the kneecap's groove be softer; the cartilage's upper edge in front has a V notch.
+4. The greater trochanter is a flat slab from outside, the lesser one small; the lines above the knee start with small steps; the rough patches on the epicondyles are round.
+5. No quadrate tubercle or vessel holes (holes belong to the surface).
+
+**For L3:** rows in `rows/l3.js`; add `shapes/l3.js`, a `measureL3` in `check.js` (`MEASURE`), a place in `place.js` (near iliocristale 106.16 cm, depth from `bodySd`), a sheet in `SHEETS` of `draw-bone.mjs`. `field.js` has `plate`, `bar`, `blob`, `joinPieces`, `sectionReach`, `planeReach`, `firstInside`. Lesson from the femur: build to the row, measure the field, correct the inputs in a few passes, and keep every piece's box valid for the corrected sizes (a box that is too small leaves a crease).
+
