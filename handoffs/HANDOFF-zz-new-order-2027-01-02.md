@@ -19,3 +19,8 @@ Owner, 1 January 2027 (`docs/DECISIONS.md`, entry 2027-01-01): a complete atlas.
 ## Loose ends and open questions
 `docs/LOOSE-ENDS.md`. No open question for the owner. The phone checklist in `plans/performance/mobile-levels.md` still waits for the owner's try on a real phone.
 
+## Current state
+- Live: `80e6d1da`, Action run 53223649377: green (2 January, 00:38 UTC), with its live check of every place. Looked at on the live site after it: `#synapse`, `#hippocampus`, `#nucleus`, `#body`, `#mitralValve`: no disease words in the opening view, no page errors.
+- Full check on `a8183ec8` (the merge; 2 January, 00:34 UTC): all 11 steps pass (1,537 tests; limits of all 18 levels; phone layout; labels of `body`, `mitralValve`, `hippocampus`). The labels of `synapse`, `transport`, `nucleus` and `mitochondrion` passed on the branch before the merge.
+- Tracker: nothing in progress, no open questions. No worktrees. Nothing running.
+- No workers ran for this, so there are no worker tokens to give. BodyExplorer chunk, gzip: 515.34 kB.
