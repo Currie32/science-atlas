@@ -28,7 +28,7 @@
 //   triangles                    triangles per instance for each level of detail, [full, simplified, ...]
 //   featureSize                  size that decides the first threshold, to report how many pixels the nearest simplified instance spans (optional)
 //   apply(lods, counts, changed) called after a frame in which any instance changed level
-import { lodFor, sizeInPixels } from '../kit/lod.js';
+import { lodFor, sizeInPixels, ERROR_PX } from '../kit/lod.js';
 
 // The two budgets of plans/PLAN-complete-detail.md section 6: a laptop GPU, and the software renderer (SwiftShader) of the checks.
 export const LAPTOP_BUDGET = { triangles: 3e6, drawCalls: 300 };
@@ -40,6 +40,15 @@ const DEFAULT_BUDGET = LAPTOP_BUDGET;
 export function budgetFromUrl(search) {
   return /[?&]detail=low(?:&|#|$)/.test(search || '') ? { ...SOFTWARE_BUDGET } : null;
 }
+// Is this a phone? A finger for a pointer and a screen whose short side is under 500 CSS px (a laptop with a touch screen is not).
+export const PHONE_SHORT_SIDE = 500;
+export function isPhone(win = typeof window !== 'undefined' ? window : null) {
+  if (!win?.screen || typeof win.matchMedia !== 'function') return false;
+  return win.matchMedia('(pointer: coarse)').matches && Math.min(win.screen.width, win.screen.height) < PHONE_SHORT_SIDE;
+}
+// The largest error a simpler form of a mesh may show, in rendered pixels: 1 pixel; on a phone 1 CSS pixel, which is the pixel ratio.
+export const errorPx = (pixelRatio, phone = isPhone()) => (phone ? pixelRatio : ERROR_PX);
+
 const _p = { x: 0, y: 0, z: 0 };
 
 function thresholdsOf(g, fov, viewPx) {

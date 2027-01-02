@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createEngine, START_PLACE } from '../lib/explorer/engine';
 import * as registry from '../lib/explorer/registry';
-import { loadLevel, isReady } from '../lib/explorer/levels/loader';
+import { loadLevel, isReady, systemsOf } from '../lib/explorer/levels/loader';
 import { hideFirstPicture } from '../lib/explorer/firstPicture';
 import { HEADER_H, ROOT_MIN_H, NARROW_MAX, SHEET_H, PANEL_SPACE, STAGE_BG } from '../lib/explorer/pageLayout';
 import Breadcrumb from '../components/explorer/Breadcrumb';
@@ -12,6 +12,7 @@ import StepList from '../components/explorer/StepList';
 import Timeline from '../components/explorer/Timeline';
 import LayerToggle from '../components/explorer/LayerToggle';
 import LookToggle from '../components/explorer/LookToggle';
+import SystemBar from '../components/explorer/SystemBar';
 import StepCaption from '../components/explorer/StepCaption';
 import TourBar from '../components/explorer/TourBar';
 import ContextMap from '../components/explorer/ContextMap';
@@ -43,6 +44,10 @@ const CSS = `
 .bx-layers{position:absolute;left:50%;top:12px;transform:translateX(-50%);padding:0.3rem 0.45rem;display:flex;align-items:center;gap:4px;z-index:3;}
 .bx-seg{border:1px solid var(--color-border);background:#fff;border-radius:999px;padding:0.2rem 0.65rem;font:600 0.76rem var(--font-body);cursor:pointer;color:var(--color-text);}
 .bx-seg.on{background:var(--color-accent);border-color:var(--color-accent);color:#fff;}
+.bx-seg.wait{animation:bx-wait 0.9s ease-in-out infinite alternate;}   /* a system on its way */
+@keyframes bx-wait{from{opacity:1;}to{opacity:0.5;}}
+.bx-layers.bx-systems{flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100% - 24px);box-sizing:border-box;}   /* the "Show" bar (SystemBar.jsx) */
+.bx-layers.bx-systems.below{top:52px;}
 .bx-tourbar{position:absolute;right:calc(min(364px,calc(38vw + 24px)) + 12px);bottom:12px;z-index:3;display:flex;gap:6px;align-items:center;}
 .bx-tourbar .bx-seg{padding:0.35rem 0.8rem;font-size:0.82rem;box-shadow:0 2px 10px rgba(0,0,0,0.12);}
 .bx-panel{position:absolute;right:12px;top:12px;bottom:12px;width:min(340px,38vw);overflow:auto;z-index:3;display:flex;flex-direction:column;gap:10px;}
@@ -74,6 +79,8 @@ const CSS = `
 .bx-steptext .bx-sources{margin-top:0;}
 @media (max-width:1250px) and (min-width:701px){
   .bx-layers{left:12px;transform:none;top:52px;}
+  .bx-layers.bx-systems{top:92px;}   /* under "All places" */
+  .bx-layers.bx-systems.below{top:132px;}
 }
 @media (max-width:${NARROW_MAX}px){
   .bx-root{height:calc(100dvh - ${HEADER_H}px);}
@@ -91,6 +98,7 @@ const CSS = `
   .bx-places > section{position:absolute;left:0;top:100%;}
   .bx-top > .bx-scale{position:relative;left:auto;right:auto;top:auto;bottom:auto;grid-area:scale;justify-self:end;}
   .bx-top > .bx-layers{position:relative;left:auto;right:auto;top:auto;transform:none;grid-area:bar;justify-self:center;justify-content:center;flex-wrap:wrap;}
+  .bx-top > .bx-layers.bx-systems{position:relative;top:auto;width:max-content;max-width:100%;grid-area:auto;grid-column:1 / -1;}   /* its own row, under the Look bar if there is one */
   .bx-sidechip{top:calc(var(--top-h,100px) + 6px);}
   .bx-loading{top:calc(var(--top-h,86px) + 6px);}
   .bx-panel{left:0;right:0;top:auto;bottom:0;width:auto;max-height:44%;border-radius:14px 14px 0 0;background:rgba(255,255,255,0.97);padding:0 10px 10px;gap:8px;box-shadow:0 -2px 12px rgba(0,0,0,0.15);}
@@ -108,6 +116,20 @@ const CSS = `
   .bx-tourbar .bx-seg{padding:0.3rem 0.55rem;font-size:0.74rem;}   /* both buttons on one line down to 320 px */
 }
 `;
+
+// #place&tour=2&show=skeleton,vessels&hide=skin
+function readLink(hash) {
+  const [place, ...rest] = (hash || '').replace('#', '').split('&');
+  const get = key => (rest.find(x => x.startsWith(`${key}=`)) || '').slice(key.length + 1);
+  return { place, tour: Number(get('tour')) || 0, show: get('show').split(',').filter(Boolean), skin: get('hide') !== 'skin' };
+}
+// switch the systems of a place, and its skin, as a link names them (a place without systems has no switches, so the link changes nothing)
+function applyLink(eng, place, link) {
+  const list = systemsOf(place);
+  if (!list.length) return;
+  for (const s of list) eng.setSystem(s.id, link.show.includes(s.name));
+  eng.setSkin(link.skin, place);
+}
 
 export default function BodyExplorer() {
   const holder = useRef(null);
@@ -136,11 +158,10 @@ export default function BodyExplorer() {
   const [startName, setStartName] = useState(null);   // the first level is a package that is still being fetched
   useEffect(() => {
     // #place opens the place in explore mode; #place&tour=2 opens its tour at the second stop (1-based)
-    const [hashStart, ...hashRest] = (window.location.hash || '').replace('#', '').split('&');
-    const hashTour = Number((hashRest.find(x => x.startsWith('tour=')) || '').slice(5)) || 0;
-    const start = registry.get(hashStart) ? hashStart : START_PLACE;
+    const link = readLink(window.location.hash), hashTour = link.tour;
+    const start = registry.get(link.place) ? link.place : START_PLACE;
     let eng = null, off = null, onHash = null, cancelled = false, retry = null, drawn = 0;
-    if (start !== START_PLACE || hashTour > 0) hideFirstPicture();
+    if (start !== START_PLACE || hashTour > 0 || !link.skin) hideFirstPicture();
     // once there is a camera, a press, the wheel or a key may move it: the still picture no longer lies where the body is
     const moved = () => hideFirstPicture();
     const el = holder.current;
@@ -166,10 +187,15 @@ export default function BodyExplorer() {
       }
       setError(null);
       window.__explorer = eng;
+      if (link.show.length || !link.skin) applyLink(eng, start, link);
       if (hashTour > 0) eng.startTour(hashTour - 1, { play: false });
       setApi(eng);
       off = eng.onState(s => { setSt(s); if (s.placeId !== START_PLACE || s.transitioning || s.mode === 'tour') hideFirstPicture(); });
-      onHash = () => { const h = window.location.hash.replace('#', '').split('&')[0]; if (h && h !== eng.getState().placeId) eng.goTo(h); };
+      onHash = () => {
+        const to = readLink(window.location.hash);
+        if (registry.get(to.place) && (to.show.length || !to.skin)) applyLink(eng, to.place, to);
+        if (to.place && to.place !== eng.getState().placeId) eng.goTo(to.place);
+      };
       window.addEventListener('hashchange', onHash);
       listen('addEventListener');
     };
@@ -193,8 +219,9 @@ export default function BodyExplorer() {
     };
   }, [attempt]);
 
-  // keep the URL hash in step with the level
-  const wantHash = st ? `#${st.placeId}${touring ? `&tour=${st.timeline.stepIndex + 1}` : ''}` : null;
+  // keep the URL hash in step with the level and its switches
+  const shown = st ? st.systems.filter(s => s.on).map(s => s.name) : [];
+  const wantHash = st ? `#${st.placeId}${touring ? `&tour=${st.timeline.stepIndex + 1}` : ''}${shown.length ? `&show=${shown.join(',')}` : ''}${st.systems.length && !st.skin ? '&hide=skin' : ''}` : null;
   useEffect(() => {
     if (st && !st.transitioning && window.location.hash !== wantHash) {
       window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${wantHash}`);
@@ -278,6 +305,7 @@ export default function BodyExplorer() {
             <ScaleBar scale={st.scale} up={touring} />
             {st.looks && !st.hasLayers && <LookToggle looks={st.looks} here={st.looksHere} look={st.look} onChange={l => api.setLook(l)} focus={st.focus} onFocus={touring ? f => api.setFocus(f) : null} />}
             {st.hasLayers && <LayerToggle layer={st.layer} onChange={l => api.setLayer(l)} focus={st.focus} onFocus={touring ? f => api.setFocus(f) : null} />}
+            {st.systems.length > 0 && <SystemBar systems={st.systems} skin={st.skin} error={st.systemError} below={!!st.looks || st.hasLayers} onSkin={on => api.setSkin(on)} onSystem={(id, on) => api.setSystem(id, on)} />}
           </div>
           {touring && (
             <div className={`bx-dock${sheet ? ' sheetopen' : ''}`} ref={dock}>

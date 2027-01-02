@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import * as NAV from '../nav.js';
 import * as LB from '../labels.js';
+import { hitDrawn } from '../kit/partHit.js';
 
 const FLY_KEYS = { KeyW: 'f+', ArrowUp: 'f+', KeyS: 'f-', ArrowDown: 'f-', KeyD: 'r+', ArrowRight: 'r+', KeyA: 'r-', ArrowLeft: 'r-', KeyE: 'u+', PageUp: 'u+', KeyQ: 'u-', PageDown: 'u-' };
 
@@ -75,6 +76,7 @@ export function createFreeCam(c, camera) {
       const planes = m.material && m.material.clippingPlanes;
       if (planes && planes.some(pl => pl.distanceToPoint(h.point) < 0)) continue;
       if (m.material && LB.liveFaded(m.material)) continue;
+      if (!hitDrawn(h)) continue;   // a hidden or faded part of a part mesh
       return h;
     }
     return null;

@@ -12,6 +12,7 @@ import * as kit from './kit/index.js';
 import { stateAt } from './timeline.js';
 import * as TR from './transition.js';
 import * as LB from './labels.js';
+import { addPickables, partAt } from './kit/partHit.js';
 import SIZES from './labelSizes.json';
 
 export const CHECK_AT = [0.5, 0.8];   // how far through a step its labels are checked (as in the browser checker)
@@ -24,7 +25,7 @@ export function buildRig(id) {
   if (typeof place.build !== 'function') throw new Error(`place ${id} is a level package that is not loaded (await loadLevelsForNode() first)`);
   const built = place.build({ THREE, rng: createRng(place.id), kit, layer: null });   // the healthy scene
   const parts = new Map(), partOf = new Map(), pickables = [];
-  for (const p of built.parts) { parts.set(p.id, p); for (const o of p.objects) o.traverse(m => { if (m.isMesh) { partOf.set(m, p.id); pickables.push(m); } }); }
+  for (const p of built.parts) { parts.set(p.id, p); addPickables(p, p.id, partOf, pickables); }
   built.root.updateMatrixWorld(true);
   const camera = new THREE.PerspectiveCamera(TR.FOV, 1, 0.1, 1000), target = new THREE.Vector3();
   const ctx = { camera, target, pickables, parts, partOf, place, aspect: 1, side: false, isFaded: () => false };
@@ -93,7 +94,7 @@ export function labelProblem(rig, L, pin) {
     // a fixed point is snapped onto whatever surface is drawn there
     const p = new THREE.Vector3(...L.at), r = LB.firstHit(ctx, p);
     if (!r) return 'nothing is drawn at its point';
-    if (part && !part.objects.some(q => { let x = r.h.object; while (x) { if (x === q) return true; x = x.parent; } return false; })) return `hidden behind ${ctx.partOf.get(r.h.object) ?? 'another object'}`;
+    if (part && !LB.onPart(part, r.h)) return `hidden behind ${partAt(r.h, ctx.partOf) ?? 'another object'}`;
     // the ring must be on screen with the engine's 4 px margin
     const n = r.h.point.clone().project(ctx.camera), x = (n.x * 0.5 + 0.5) * rig.size[0], y = (-n.y * 0.5 + 0.5) * rig.size[1];
     if (n.z > 1 || x <= 4 || x >= rig.size[0] - 4 || y <= 4 || y >= rig.size[1] - 4) return 'out of view';

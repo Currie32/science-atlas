@@ -117,6 +117,9 @@ describe('the checker catches each kind of mistake', () => {
   it('a part file for a place that has no level package', () => broken(d => { d.places.madeUp = { parent: 'synapse' }; d.partFiles.push({ place: 'madeUp', parts: [] }); }, /part file madeUp.json: place madeUp has no level package/));
   it('a level package with no part file', () => broken(d => { d.partFiles = []; }, /level package hippocampus: there is no part file/));
   it('a part node whose body page is not in the atlas', () => broken(d => { partNode(d, 'ca1').body = 'no_such_page'; }, /part hippocampus\/ca1: body page no_such_page is not in the atlas/));
+  const ofSystem = (d, ids) => d.partFiles.push({ place: 'hippocampus', system: 'fixture', parts: ids.map(id => ({ id, name: 'x', text: 'x', sources: [], xrefs: [], status: 'draft' })) });
+  it('a part file of a system with no system package', () => broken(d => { ofSystem(d, ['new']); }, /part file hippocampus-fixture.json: there is no system package hippocampus-fixture/));
+  it('a system part with the id of a part of its place', () => broken(d => { ofSystem(d, ['ca1']); d.packages['hippocampus-fixture'] = { parts: [{ id: 'ca1' }] }; }, /part hippocampus\/ca1: defined twice in parts\/hippocampus-fixture.json/));
   it('a part node defined twice', () => broken(d => { hipParts(d).parts.push({ ...partNode(d, 'ca1') }); }, /part hippocampus\/ca1: defined twice/));
 
   it('reads test names from a test file', () => {

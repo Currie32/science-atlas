@@ -66,8 +66,8 @@
       "title": "A system of the body as its own file",
       "plan": "plans/body-room/body-room-1.md",
       "summary": "The skeleton, organs, vessels and muscles each load when you switch them on, with a “Show” bar on the body. Hundreds of parts share a few meshes, in lighter forms from afar.",
-      "step": "building",
-      "activity": "An agent builds the packages, the loading and the bar.",
+      "step": "merged",
+      "activity": "Each system can now be a file of its own, loaded with a switch on a “Show” bar. Nothing shows yet: the skeleton is the first to use it.",
       "updated": "2 Jan 2027"
     },
     {

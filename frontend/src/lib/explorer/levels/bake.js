@@ -28,6 +28,13 @@ export const HASH_CACHE_PATH = join(PUBLIC_LEVELS, '.input-hashes.json');
 const generators = import.meta.glob('./*/bake.js');
 const partFiles = import.meta.glob('../../../knowledge/parts/*.json', { eager: true, import: 'default' });
 export const levelIds = () => Object.keys(generators).map(k => k.split('/')[1]).sort();
+// A system of a place (levels/<place>/systems/<name>/bake.js): a package of its own, loaded only when the reader turns it on. Its id is
+// <place>-<name> (not a dot: writeLevel removes the folders that start with "<id>.").
+const systemGenerators = import.meta.glob('./*/systems/*/bake.js');
+export const systemKeys = () => Object.keys(systemGenerators)
+  .map(k => { const [, place, , name] = k.split('/'); return { id: `${place}-${name}`, place, name }; })
+  .sort((a, b) => (a.id < b.id ? -1 : 1));
+const systemFile = (place, name) => join(FRONTEND, 'src/lib/explorer/levels', place, 'systems', name, 'bake.js');
 
 // ---------- encoding ----------
 const bytesOf = a => new Uint8Array(a.buffer, a.byteOffset, a.byteLength);
@@ -171,10 +178,12 @@ export async function encodePackage({ id, meshes = [], textures = [], arrays = [
 // ---------- the graph join ----------
 // bindings: [{ id, objects, noFade? }] from the level's generator; graph: the part file { place, parts: [node] }.
 // The name, text, body, sources and standard ids come from the node; it is an error for either side to lack the other.
-export function joinParts(id, bindings, graph) {
-  const where = `level ${id}`;
+// system: { place, name } for a system of a place; its part file says both ({ place, system, parts })
+export function joinParts(id, bindings, graph, system = null) {
+  const where = system ? `system ${id}` : `level ${id}`;
   if (!graph) throw new Error(`${where}: there is no part file src/knowledge/parts/${id}.json`);
-  if (graph.place !== id) throw new Error(`${where}: parts/${id}.json says place "${graph.place}"`);
+  if (graph.place !== (system ? system.place : id)) throw new Error(`${where}: parts/${id}.json says place "${graph.place}"`);
+  if (system && graph.system !== system.name) throw new Error(`${where}: parts/${id}.json says system "${graph.system}"`);
   const nodes = new Map();
   for (const n of graph.parts) { if (nodes.has(n.id)) throw new Error(`${where}: parts/${id}.json lists "${n.id}" twice`); nodes.set(n.id, n); }
   const seen = new Set();
@@ -208,7 +217,8 @@ function localImports(file, text) {
 }
 // every local file the generator reads, transitively, plus the fixed inputs; `read(absPath)` returns a file's text
 // (a test passes its own to show that a changed file changes the hash)
-export function inputFiles(id, read = readText) {
+// `entry`: the generator file, when it is not levels/<id>/bake.js (a system's)
+export function inputFiles(id, read = readText, entry = null) {
   const exists = p => { try { read(p); return true; } catch { return false; } };
   const here = join(FRONTEND, 'src/lib/explorer/levels');
   const files = new Set();
@@ -217,16 +227,16 @@ export function inputFiles(id, read = readText) {
     files.add(f);
     if (f.endsWith('.js')) for (const i of localImports(f, read(f))) walk(i);
   };
-  walk(join(here, id, 'bake.js'));
+  walk(entry || join(here, id, 'bake.js'));
   walk(join(here, 'format.js')); walk(join(here, 'bake.js'));
   const K = join(FRONTEND, 'src/knowledge');
   for (const f of [join(K, 'sources.json'), join(K, 'steps', `${id}.json`), join(K, 'parts', `${id}.json`)]) if (exists(f)) files.add(f);
   return [...files].sort();
 }
 const versionOf = pkg => JSON.parse(readText(join(FRONTEND, 'node_modules', pkg, 'package.json'))).version;
-export function inputHash(id, read = readText) {
+export function inputHash(id, read = readText, entry = null) {
   const h = createHash('sha256');
-  for (const f of inputFiles(id, read)) h.update(relative(FRONTEND, f)).update('\0').update(read(f)).update('\0');
+  for (const f of inputFiles(id, read, entry)) h.update(relative(FRONTEND, f)).update('\0').update(read(f)).update('\0');
   h.update(`three@${versionOf('three')}\0meshoptimizer@${versionOf('meshoptimizer')}\0@jsquash/webp@${versionOf('@jsquash/webp')}\0format@${FORMAT}`);
   return h.digest('hex').slice(0, 16);
 }
@@ -250,9 +260,25 @@ export async function bakeLevel(id) {
   return { id, place: g.place, ...enc, inputHash: inputHash(id) };   // inputHash goes to the cache, not to levels.json
 }
 
+// A system's generate() returns { label, order, meshes, textures?, arrays?, parts, extra? } (no place descriptor). `generate` and `graph`
+// are handed in by tests, which have no generator file.
+export async function bakeSystem({ place, name }, { generate, graph } = {}) {
+  const id = `${place}-${name}`;
+  const load = systemGenerators[`./${place}/systems/${name}/bake.js`];
+  if (!generate && !load) throw new Error(`there is no system "${id}" (levels/${place}/systems/${name}/bake.js)`);
+  const g = await (generate || (await load()).generate)();   // (may be async: kit/partMeshBake.js partRegions is)
+  if (typeof g.label !== 'string' || !g.label || !Number.isFinite(g.order)) throw new Error(`system ${id}: generate() must return a label and an order`);
+  const parts = joinParts(id, g.parts, graph ?? partFiles[`../../../knowledge/parts/${id}.json`], { place, name });
+  const enc = await encodePackage({ id, meshes: g.meshes, textures: g.textures, arrays: g.arrays, parts, extra: g.extra });
+  return { id, place, name, label: g.label, order: g.order, ...enc };
+}
+
 export const readIndex = () => (existsSync(INDEX_PATH) ? JSON.parse(readText(INDEX_PATH)) : { format: FORMAT, levels: {} });
+const sizes = r => ({ dir: `${r.id}.${r.hash}`, hash: r.hash, bytes: { manifest: Buffer.byteLength(r.manifestText), data: r.data.length } });
+// a system's entry holds all the page needs to show its switch without fetching anything
+export const systemEntry = r => ({ ...sizes(r), place: r.place, name: r.name, label: r.label, order: r.order });
 export function indexEntry(r) {
-  return { dir: `${r.id}.${r.hash}`, hash: r.hash, bytes: { manifest: Buffer.byteLength(r.manifestText), data: r.data.length }, place: r.place };
+  return { ...sizes(r), place: r.place };
 }
 export function readHashCache(path = HASH_CACHE_PATH) {
   try { const c = JSON.parse(readText(path)); return c && typeof c === 'object' && c.levels ? c : { levels: {} }; } catch { return { levels: {} }; }
@@ -295,10 +321,25 @@ export async function bakeAll({ force = false, log = console.log } = {}) {
     log(`${id}: baked in ${((Date.now() - t0) / 1000).toFixed(1)} s -> ${index.levels[id].dir} (manifest ${(index.levels[id].bytes.manifest / 1024).toFixed(1)} KB, data ${(index.levels[id].bytes.data / 1024).toFixed(0)} KB)`);
     done.push({ id, skipped: false, entry: index.levels[id] });
   }
-  for (const id of Object.keys(cache.levels)) if (!index.levels[id]) delete cache.levels[id];
-  for (const d of done) if (d.skipped) cache.levels[d.id] = { inputHash: inputHash(d.id), dir: index.levels[d.id].dir };
+  const systems = {};
+  for (const s of systemKeys()) {
+    const old = index.systems?.[s.id], ih = inputHash(s.id, readText, systemFile(s.place, s.name));
+    if (!force && isUpToDate(cache, old, s.id, ih)) {
+      log(`${s.id}: up to date (${old.dir}, ${(old.bytes.data / 1024).toFixed(0)} KB)`); systems[s.id] = old; done.push({ id: s.id, skipped: true });
+    } else {
+      const r = await bakeSystem(s);
+      writeLevel(r);
+      systems[s.id] = systemEntry(r);
+      log(`${s.id}: baked -> ${systems[s.id].dir} (manifest ${(systems[s.id].bytes.manifest / 1024).toFixed(1)} KB, data ${(systems[s.id].bytes.data / 1024).toFixed(0)} KB)`);
+      done.push({ id: s.id, skipped: false, entry: systems[s.id] });
+    }
+    cache.levels[s.id] = { inputHash: ih, dir: systems[s.id].dir };
+  }
+  for (const id of Object.keys(cache.levels)) if (!index.levels[id] && !systems[id]) delete cache.levels[id];
+  for (const d of done) if (d.skipped && index.levels[d.id]) cache.levels[d.id] = { inputHash: inputHash(d.id), dir: index.levels[d.id].dir };
   writeHashCache(cache);
-  const text = JSON.stringify({ format: FORMAT, levels: Object.fromEntries(Object.keys(index.levels).sort().map(k => [k, index.levels[k]])) }, null, 1) + '\n';
+  const sorted = o => Object.fromEntries(Object.keys(o).sort().map(k => [k, o[k]]));
+  const text = JSON.stringify({ format: FORMAT, levels: sorted(index.levels), systems: sorted(systems) }, null, 1) + '\n';
   if (!existsSync(INDEX_PATH) || readText(INDEX_PATH) !== text) writeFileSync(INDEX_PATH, text);
   return done;
 }

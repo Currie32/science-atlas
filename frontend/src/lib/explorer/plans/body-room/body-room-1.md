@@ -39,3 +39,53 @@ A fixture system with two regions of about 20 parts each, for tests and your own
 
 ## Rules
 The agent type has them. Push `cd-body-room-1` after every working part.
+
+## Next round (written 2 January 2027; the first worker stopped at the context limit)
+
+**Done:** step 1 (packages) and step 4 (loading), with tests. `levels/bake.js` (`systemKeys`, `bakeSystem`, `systemEntry`, `bakeAll` writes `levels.json` `systems`), `levels/loader.js` (`systemsOf`, `loadSystem`, `releaseSystem`, `loadedSystem`, `registerSystem`/`unregisterSystem` for tests and a dev fixture), `levels/node.js`, `knowledge/check.js` and `buildPartsIndex.js` (system part files), `levels/systems.test.js`, SPEC paragraph. With no system: all 18 package hashes unchanged, related tests 803 passed, `BodyExplorer` chunk 515.45 kB gzip (515.34 before; limit +4). `scripts/new-step.sh` and `bake-levels.mjs` needed no change.
+
+**To do:** 2 (`kit/partMesh.js`), 3 (forms), 5 (`engine/systems.js`), 6 (`SystemBar.jsx`), the browser run, the label checker for `body`, eslint and build again.
+
+Design worked out but not written (a suggestion; check it as you go):
+- One mesh a region, triangles sorted by part, no vertices shared between parts; ranges in the mesh's `userData` (it reaches the manifest; `pkg.geometry` does not pass it on, read `pkg.manifest.meshes`). The runtime makes a per-vertex `aPart` from the ranges (`encodePackage` only carries position, normal, colour, uv). A small float `DataTexture` by part number gives tint (final emissive, the rule in `engine.js` `applyTints`), fade and hidden; hidden vertices are collapsed in the vertex shader. A second "ghost" mesh on the same geometry (transparent, no depth write, `raycast` off) draws only the faded parts and is invisible when none is: 1 call a region, 2 at most.
+- The small interface: `mesh.userData.partMesh` with `partAt(faceIndex)`, `drawn(faceIndex)`, the part's box, sphere and vertex range. Touch points: `engine.js` `pickAt` (line 198) and `applyTints`; `labels.js` `onPart` (it takes the hit, not the object), `partMats` (skip part meshes), `keptMaterials` (split out the kept part ids) and `snapFade`, `partBox`, `anchorCandidates` (sphere and vertices of the part, not of the region), `firstHit`; `engine/freecam.js` `visibleHit` (skip hidden and faded parts); `engine/camera.js` `frameAt` (`partOf.get`); `engine/overlay.js` line 224 and `labelRig.js` line 96 (own copies of `onPart`). Check that `faceIndex` stays the geometry's triangle number with the indirect BVH.
+- Forms: each a mesh of its own in the package (compacted vertices), simplified part by part with `LockBorder` and normal weights (`levels/body/skin.js` `simplifyTier`), the error measured as the largest distance to the full form (pass `MeshoptSimplifier` in, so the page does not import it). The runtime swaps `mesh.geometry`; `kit/dispose.js` only frees the current one, so the system's `dispose` frees all forms and the system leaves the scene before `disposeObject`. Distance from the camera to the region's box into `kit/lod.js` `lodFor` with `switchDistance(error, errorPx, fov, viewPx)`; call it from `engine.js` `drawScene`.
+- `isPhone` in `engine/detail.js`: `perf-lib.mjs` emulates a phone with width 412, ratio 2, `mobile` and touch (`scripts/check-phone.mjs` too), so a coarse pointer plus a short screen side under about 500 px matches both.
+- A `runtime.js` could be optional, with a default part-mesh build in `kit/partMesh.js` (materials from `userData`), so a skeleton needs only its generator, table and part file. The loader now requires one: change `loadSystem` if you do this.
+- Skin switch: `levels/body/runtime.js` gives the built place a `setSkin(on)` (hides `skin` and `skin:depth`); the link can carry it as `hide=skin` beside `show=`.
+- Fades: compile both the transparent and the opaque shader before fading a system in.
+- The fixture: `bakeSystem(..., { generate, graph })` and `registerSystem(id, systemEntry(r), runtime)` with `setLevelSource` work in Node (`systems.test.js`); for the browser a dev-only fixture folder is simplest, removed before the last commit.
+
+### Decided (coordinator, 2 January 2027)
+The design above is accepted as written: part meshes with a small data texture, the ghost mesh for faded parts, forms swapped as geometries, `isPhone` from a coarse pointer and a short side under 500 px, the skin switch `setSkin`, and **the default runtime** (`runtime.js` is optional; `kit/partMesh.js` builds the meshes, with materials from `userData`). The rest is two rounds, each a fresh worker:
+
+- **Round B: 2 and 3 only.** `kit/partMesh.js` (bake half in its own file, so the page never imports the simplifier), the small interface and its touch points in `engine.js`, `labels.js`, `engine/freecam.js`, `engine/camera.js`, `engine/overlay.js`, `labelRig.js`, `isPhone` and the allowed error in `engine/detail.js`, the optional runtime in `loadSystem`. Proved by unit tests on a fixture and the existing tests; no browser, no bar, no `engine/systems.js`. Two places that must not go wrong: an ordinary mesh takes the same path as today (the sets of `places.test.js` and the label tests pass unchanged), and a hidden or faded part is not hit by a click, a label's ray or the camera's probe.
+- **Round C: 5 and 6**, the skin switch, the link, the dev fixture, the browser run, the label checker, build.
+
+To stay within the context: read only the plan, `SPEC.md` "Systems of a place", and in the code the functions named above (by `grep -n` and a line range), never a whole file over 300 lines.
+
+### Round B done (2 January 2027)
+Steps 2 and 3 and the optional runtime. Related tests 741 passed (45 files), eslint clean, build: `BodyExplorer` chunk 515.84 kB gzip (limit 519.34; `kit/partMesh.js` has no chunk yet, because nothing on the page calls `loadSystem`), `levels.json` unchanged. The shader patch is proved only by a string test: no browser has compiled it.
+
+For round C:
+- A system's generator: `await partRegions([{ name, material, parts }])` (`kit/partMeshBake.js`), plus `label` and `order`. `bakeSystem` awaits `generate()`. No `runtime.js` is needed. A dev fixture is the one in `kit/partMesh.test.js` (two regions of 20 balls).
+- A built system is `{ root, parts, view, dispose }`. `engine/systems.js` puts `root` in the instance's scene, puts the built object in `scene.userData.systems` (a list; `drawScene` calls each `view`), and for each part does `inst.parts.set` and `addPickables(part, part.id, inst.partOf, inst.pickables)` (`kit/partHit.js`). Off: take those out again (a part mesh is one entry in `pickables`, shared by its parts), then `dispose()`.
+- Fading a system in: `mesh.userData.partMesh.setAlpha(a)` for each mesh that has one (it covers the ghost). To compile both shaders first: compile at `setAlpha(0.5)` and again at 1 (the ghost is invisible until a part is faded, so check that it is compiled too).
+- To look at in the browser: the translucent skin is in front and is pickable, so a click on a bone through it picks "skin"; a faded part of a part mesh is not clickable (as decided), while a faded ordinary mesh still is.
+- Bake time: the error measure takes about 0.1 to 0.3 s for a part of 3,000 triangles.
+
+### Decided for round C (coordinator, 2 January 2027)
+- **Clicks through the skin.** While a system is on, a click or hover that meets the skin takes the nearest part behind it, if there is one; the skin only where nothing is behind. With no system on, picking stays as it is today.
+- **A faded part of a part mesh is clicked as a faded ordinary mesh is** (it can be today). Hidden parts are never hit. Labels' rays and the camera's probe: as for an ordinary faded mesh.
+- **First thing in round C:** the fixture in a real browser, because no browser has compiled the shaders yet. Then the engine part, the bar, the link, then the acceptance list.
+- Phone size: the bar must not cover the scale bar, the Up arrow or "All places" (`check-phone.mjs` with the fixture on).
+- Keep the fixture's look pictures in the checks folder, name them in the report: the bar at both sizes, a region from afar and near (just before and just after a form switch), one part hovered, one selected, the skin off.
+
+### Round C done (2 January 2027)
+Steps 5 and 6: `engine/systems.js`, `components/explorer/SystemBar.jsx`, the skin switch (`built.skin`), the link (`show=`, `hide=skin`), clicks through the skin, `hitShown` for clicks on faded parts. Checked in the browser with a temporary fixture (five systems; removed, not in the repo): the shaders compile; on and off twice gives back the same geometries and textures; off while loading ends off; a failed load says so; brain and back, and two levels and back, keep what was on; the forms switch at about 127 to 130 cm on a 1440x900 laptop with no visible change; longest task when switching on 446 ms at 412x915 ratio 2 (software); 1 draw call a region, 2 with faded parts; `check-phone.mjs` passes with the five on. `BodyExplorer` chunk 518.44 kB gzip (limit 519.34). Pictures: `.claude/worktrees/checks/body-room-1/`.
+
+**Known faults (not fixed):**
+1. With a place that has systems the bar lies over part of the body in the default view: on a phone (two rows with five systems) over the neck and shoulders, at 701 to 1250 px wide (under "All places") over the face. It covers no control. A later step could move the default view down or make the bar smaller.
+2. A system with a `runtime.js` of its own fades only if its built object has `setAlpha(a)` (the default runtime has).
+3. `check-phone.mjs` has no option for a link's `show=`; it was run with a temporary one.
+4. The bar's look with real labels and counts is to be looked at again with the first real system.
