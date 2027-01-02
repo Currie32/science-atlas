@@ -25,7 +25,8 @@ import { createTransitions } from './engine/transitions.js';
 import { createOverlay } from './engine/overlay.js';
 import { createTour, hasMotion, ambientT, windowOf, AMBIENT_FPS } from './engine/tour.js';
 import { V3, arr } from './engine/util.js';
-import { detail } from './engine/detail.js';
+import { detail, errorPx } from './engine/detail.js';
+import { partMeshOf, partAt, hitDrawn } from './kit/partHit.js';
 import { sharedRenderer, takeTextures, prewarm } from './engine/stage.js';
 import { setShaderWarmer } from './levels/loader.js';
 
@@ -200,7 +201,8 @@ export function createEngine(container, opts = {}) {
       if (!visibleChain(m)) continue;
       const planes = m.material && m.material.clippingPlanes;
       if (planes && planes.some(pl => pl.distanceToPoint(h.point) < 0)) continue;
-      return { id: inst.partOf.get(m), variant: vname, px, py };
+      if (!hitDrawn(h)) continue;   // a hidden or faded part of a part mesh
+      return { id: partAt(h, inst.partOf), variant: vname, px, py };
     }
     return null;
   }
@@ -265,11 +267,18 @@ export function createEngine(container, opts = {}) {
       if (Math.abs(u._f - goal) < 0.005) u._f = goal; else fadesMoving = true;
       LB.setFade(mat, u._f, false);
     }
+    const keptPart = LB.keptTest(step, c.focus, c.selectedId);   // the parts of a part mesh fade one by one (kit/partMesh.js)
     for (const [pid, part] of inst.parts) {
       let k = 0, col = STEP;
       if (stepIds.has(pid)) { k = pulse; col = STEP; }
       if (pid === c.selectedId) { k = Math.max(k, 0.32); col = SELECT; }
       if (pid === c.hoverId) { k = Math.max(k, 0.5); col = HOVER; }
+      for (const o of part.objects) {
+        const pm = partMeshOf(o);
+        if (!pm) continue;
+        if (pm.ease(pid, LB.fadeGoal(keptPart(pid, part)), c.snapFades)) fadesMoving = true;
+        pm.tint(pid, k, col);
+      }
       for (const mat of LB.partMats(part)) {
         if (!mat.emissive) continue;
         const b = baseEmissive(mat);
@@ -284,7 +293,10 @@ export function createEngine(container, opts = {}) {
 
   function drawScene(scene, cam, x = 0, y = 0, w = c.size.w, h = c.size.h, target = null) {
     const b = scene.userData.built; if (b && b.view) b.view(cam);   // camera-dependent state (level of detail, minimum line width)
-    detail.view(cam, { fov: cam.fov, viewPx: target ? target.height : h * pr, owner: b });   // the pixel-rule level of detail of the groups a level registered (engine/detail.js; none yet)
+    const viewPx = target ? target.height : h * pr;
+    detail.view(cam, { fov: cam.fov, viewPx, owner: b });   // the pixel-rule level of detail of the groups a level registered (engine/detail.js; none yet)
+    const systems = scene.userData.systems;   // the built systems in this scene, each of which picks its regions' forms
+    if (systems) for (const s of systems) s.view?.(cam, { fov: cam.fov, viewPx, errorPx: errorPx(pr) });
     renderer.setRenderTarget(target);
     if (!target) { renderer.setViewport(x, y, w, h); renderer.setScissor(x, y, w, h); renderer.setScissorTest(true); }
     renderer.render(scene, cam);

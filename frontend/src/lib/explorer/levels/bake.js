@@ -266,7 +266,7 @@ export async function bakeSystem({ place, name }, { generate, graph } = {}) {
   const id = `${place}-${name}`;
   const load = systemGenerators[`./${place}/systems/${name}/bake.js`];
   if (!generate && !load) throw new Error(`there is no system "${id}" (levels/${place}/systems/${name}/bake.js)`);
-  const g = (generate || (await load()).generate)();
+  const g = await (generate || (await load()).generate)();   // (may be async: kit/partMeshBake.js partRegions is)
   if (typeof g.label !== 'string' || !g.label || !Number.isFinite(g.order)) throw new Error(`system ${id}: generate() must return a label and an order`);
   const parts = joinParts(id, g.parts, graph ?? partFiles[`../../../knowledge/parts/${id}.json`], { place, name });
   const enc = await encodePackage({ id, meshes: g.meshes, textures: g.textures, arrays: g.arrays, parts, extra: g.extra });

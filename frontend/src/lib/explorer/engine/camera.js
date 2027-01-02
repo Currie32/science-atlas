@@ -6,6 +6,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import * as registry from '../registry.js';
 import * as TR from '../transition.js';
 import * as LB from '../labels.js';
+import { partAt } from '../kit/partHit.js';
 import * as NAV from '../nav.js';
 import { createFreeCam } from './freecam.js';
 import { V3, arr } from './util.js';
@@ -244,7 +245,7 @@ export function createCamera(c) {
     }
     let pose = null;
     if (u.hit) {
-      const pid = inst.partOf.get(u.hit.object);
+      const pid = partAt(u.hit, inst.partOf);
       if (pid) pose = LB.stepPose(lctx(), { focusOn: [pid] });
     }
     if (!pose) {

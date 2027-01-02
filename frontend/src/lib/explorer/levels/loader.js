@@ -11,6 +11,7 @@ import { MIN_TRIS, shareTree } from '../kit/raycast.js';
 
 const runtimes = import.meta.glob('./*/runtime.js');
 const systemRuntimes = import.meta.glob('./*/systems/*/runtime.js');
+const partRuntime = () => import('../kit/partMesh.js');   // a system without a runtime.js: its meshes are regions of parts
 const BASE = (import.meta.env && import.meta.env.BASE_URL) || '/';
 const levelUrl = (dir, file) => `${BASE}explorer/levels/${dir}/${file}`;
 
@@ -254,7 +255,7 @@ export function loadSystem(id) {
   const entry = systemEntries.get(id);
   if (!entry) return Promise.reject(new Error(`there is no system "${id}"`));
   // releaseSystem during a load: the load still answers its caller, but nothing is kept
-  const p = fetchPackage(id, entry, entry.loadRuntime).then(({ pkg, runtime }) => {
+  const p = fetchPackage(id, entry, entry.loadRuntime || partRuntime).then(({ pkg, runtime }) => {
     const system = { build: (ctx, base) => timedBuild(id, runtime, pkg, ctx, base) };
     if (loadingSystems.get(id) === p) { systems.set(id, system); loadingSystems.delete(id); }
     return system;

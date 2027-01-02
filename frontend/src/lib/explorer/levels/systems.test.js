@@ -49,13 +49,15 @@ describe('a system package', () => {
     await p;
     expect(isSystemLoaded(baked.id)).toBe(false);
   });
-  it('fails with a clear message when stale, missing or without a runtime', async () => {
+  it('fails with a clear message when stale or missing; without a runtime.js it takes the part-mesh one', async () => {
     await expect(loadSystem('body-nothing')).rejects.toThrow('there is no system "body-nothing"');
     registerSystem(baked.id, { ...systemEntry(baked), hash: 'ffffffffff' }, runtime);
     await expect(loadSystem(baked.id)).rejects.toThrow(/hash/i);
-    registerSystem(baked.id, systemEntry(baked), undefined);
-    await expect(loadSystem(baked.id)).rejects.toThrow(/has no runtime/);
     expect(isSystemLoaded(baked.id)).toBe(false);
+    registerSystem(baked.id, systemEntry(baked), undefined);
+    const system = await loadSystem(baked.id);
+    expect(() => system.build({}, null)).toThrow('system body-fixture: mesh "region" is not a region of parts (it needs a runtime.js of its own)');
+    releaseSystem(baked.id);
   });
   it('none of it is in the repo', () => {
     expect(systemKeys()).toEqual([]);

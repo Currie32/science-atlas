@@ -221,7 +221,7 @@ export function createOverlay(c) {
         // a fixed point: snap it onto whatever surface is drawn there (the named part, if one is given)
         _lp.set(...l.L.at);
         const r = LB.firstHit(c.lctx(), _lp);
-        if (r && (!l.part || l.part.objects.some(q => { let x = r.h.object; while (x) { if (x === q) return true; x = x.parent; } return false; }))) { l.world = r.h.point.clone(); l.ok = true; }
+        if (r && (!l.part || LB.onPart(l.part, r.h))) { l.world = r.h.point.clone(); l.ok = true; }
       } else if (l.pinned) {
         // a pinned label rings exactly its pin; when the pin is hidden or out of view at this moment the label hides (checked every 0.4 s)
         if (!l.checked || now - l.checked > 400) { l.pinOk = LB.anchorStillGood(c.lctx(), l); l.checked = now; }

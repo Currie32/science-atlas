@@ -8,6 +8,7 @@ import { loadLevel, isReady, releaseLevel } from '../levels/loader.js';
 import { createRng } from '../rng.js';
 import * as kit from '../kit/index.js';
 import * as LB from '../labels.js';
+import { addPickables } from '../kit/partHit.js';
 import { prepareRaycast } from '../kit/raycast.js';
 import { stageScene, markerSprite } from './stage.js';
 
@@ -41,7 +42,7 @@ export function createInstances(c) {
     const inst = { id, variant, key, place, built, scene, markers: [], partOf: new Map(), parts: new Map(), pickables: [], tintK: new Map() };
     for (const p of built.parts) {
       inst.parts.set(p.id, SHOW_DISEASES ? p : hideInPart(id, p));
-      for (const o of p.objects) o.traverse(m => { if (m.isMesh) { inst.partOf.set(m, p.id); inst.pickables.push(m); } });
+      addPickables(p, p.id, inst.partOf, inst.pickables);
     }
     // glowing markers where child places sit
     for (const child of registry.children(id)) {

@@ -13,6 +13,7 @@
 // }
 import * as THREE from 'three';
 import * as TR from './transition.js';
+import { partMeshOf, partAt, hitDrawn } from './kit/partHit.js';
 
 const V3 = a => new THREE.Vector3(a[0], a[1], a[2]);
 
@@ -22,27 +23,37 @@ const _box = new THREE.Box3(), _b2 = new THREE.Box3();
 const rayV = new THREE.Raycaster();
 
 export function visibleChain(o) { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; }
-const onPart = (part, obj) => part.objects.some(q => { let x = obj; while (x) { if (x === q) return true; x = x.parent; } return false; });
+// is a ray hit on this part? (a part mesh holds many parts: the triangle hit says which)
+export function onPart(part, hit) {
+  const pm = partMeshOf(hit.object);
+  if (pm) return pm.partAt(hit.faceIndex) === part.id;
+  return part.objects.some(q => { let x = hit.object; while (x) { if (x === q) return true; x = x.parent; } return false; });
+}
 
 // ---------- fading (focus mode) ----------
-// The materials of a part, in a stable order (cached on the part).
+// The materials of a part, in a stable order (cached on the part). Not those of a part mesh: they are shared by all its parts, which
+// are faded and tinted one by one (kit/partMesh.js).
 export function partMats(part) {
   if (!part._mats) {
     part._mats = [];
     const seen = new Set();
-    for (const o of part.objects) o.traverse(m => { if (m.isMesh && !seen.has(m.material)) { seen.add(m.material); part._mats.push(m.material); } });
+    for (const o of part.objects) o.traverse(m => { if (m.isMesh && !partMeshOf(m) && !seen.has(m.material)) { seen.add(m.material); part._mats.push(m.material); } });
   }
   return part._mats;
 }
 // Focus mode: the parts a step names (highlight and label parts) and the selected one stay solid, the rest fade.
-// -> Map material -> true when it stays solid. One rule, used by the engine's applyTints and by fadeFor.
-export function keptMaterials(parts, step, focus = true, selectedId = null) {
+// -> (part id, part) -> true when it stays solid.
+export function keptTest(step, focus = true, selectedId = null) {
   const stepIds = new Set();
   if (step) { (step.highlight || []).forEach(i => stepIds.add(i)); (step.labels || []).forEach(L => stepIds.add(L.part)); }
   const keep = new Set(stepIds); if (selectedId) keep.add(selectedId);
   const fading = focus && keep.size > 0;
-  const matFocus = new Map();
-  for (const [pid, part] of parts) for (const mat of partMats(part)) matFocus.set(mat, (matFocus.get(mat) || false) || !fading || keep.has(pid) || !!part.noFade);
+  return (pid, part) => !fading || keep.has(pid) || !!part.noFade;
+}
+// -> Map material -> true when it stays solid. One rule, used by the engine's applyTints and by fadeFor.
+export function keptMaterials(parts, step, focus = true, selectedId = null) {
+  const kept = keptTest(step, focus, selectedId), matFocus = new Map();
+  for (const [pid, part] of parts) for (const mat of partMats(part)) matFocus.set(mat, (matFocus.get(mat) || false) || kept(pid, part));
   return matFocus;
 }
 // How faded a material is: goal 1 (kept) or FADE_OPACITY, eased by the engine; fade state lives in material.userData
@@ -67,6 +78,8 @@ export function setFade(mat, f, init = true) {
 // with the picture its first step will show instead of easing down from fully opaque
 export function snapFade(parts, step, focus = true, selectedId = null) {
   for (const [mat, kept] of keptMaterials(parts, step, focus, selectedId)) setFade(mat, fadeGoal(kept));
+  const kept = keptTest(step, focus, selectedId);
+  for (const [pid, part] of parts) for (const o of part.objects) partMeshOf(o)?.ease(pid, fadeGoal(kept(pid, part)), true);
 }
 // the materials the engine fades to almost nothing while it shows this step
 export function fadeFor(place, step, built, focus = true) {
@@ -95,6 +108,8 @@ export function partBox(part, box) {
   box.makeEmpty();
   for (const o of part.objects) {
     o.updateWorldMatrix(true, true);
+    const pm = partMeshOf(o);
+    if (pm) { box.union(_b2.copy(pm.box(part.id)).applyMatrix4(o.matrixWorld)); continue; }   // its own box, not the region's
     if (o.isInstancedMesh) {
       if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
       const r = o.geometry.boundingSphere.radius;
@@ -183,6 +198,7 @@ export function firstHit(ctx, world, skip = null) {
   for (const h of hits) {
     const m = h.object.material; if (!m || ctx.isFaded(m) || !visibleChain(h.object)) continue;
     const cp = m.clippingPlanes; if (cp && cp.some(pl => pl.distanceToPoint(h.point) < 0)) continue;   // cut away by the cut-away plane: not drawn, so it hides nothing
+    if (!hitDrawn(h)) continue;   // a hidden or faded part of a part mesh
     if (skip && skip(h)) continue;
     return { h, dist };
   }
@@ -191,7 +207,7 @@ export function firstHit(ctx, world, skip = null) {
 // is this world point on the part, and not hidden behind something else?
 export function visibleOn(ctx, part, world, inst) {
   const r = firstHit(ctx, world); if (!r) return false;
-  if (!onPart(part, r.h.object)) return false;
+  if (!onPart(part, r.h)) return false;
   if (inst !== undefined && inst >= 0 && r.h.instanceId !== undefined && r.h.object.isInstancedMesh) return r.h.instanceId === inst || r.h.distance > r.dist * 0.98;
   return true;
 }
@@ -208,10 +224,11 @@ export function* anchorCandidates(ctx, part, L, exclude) {
   if (!o) return;
   o.updateWorldMatrix(true, true);
   if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
-  const isOn = h => onPart(part, h.object);
+  const isOn = h => onPart(part, h);
+  const pm = partMeshOf(o);
   if (!o.isInstancedMesh) {
     // try the centre, then points across the bounding sphere, until one is visible on the part itself
-    const c = o.geometry.boundingSphere.center, rr = o.geometry.boundingSphere.radius;
+    const { center: c, radius: rr } = pm ? pm.sphere(part.id) : o.geometry.boundingSphere;
     const tries = [[0, 0, 0], [0.5, 0, 0], [-0.5, 0, 0], [0, 0.5, 0], [0, -0.5, 0], [0, 0, 0.5], [0.35, 0.35, 0], [-0.35, -0.35, 0], [0.35, -0.35, 0], [-0.35, 0.35, 0]];
     for (const [dx, dy, dz] of tries) {
       _cv.set(c.x + dx * rr, c.y + dy * rr, c.z + dz * rr).applyMatrix4(o.matrixWorld);
@@ -222,9 +239,10 @@ export function* anchorCandidates(ctx, part, L, exclude) {
       if (r && isOn(r.h)) yield { o, i: -1, local: r.h.point.clone() };
     }
     // a shape whose middle is empty (a ring, a hollow shell): look for a vertex of its surface that is in view and drawn
-    const P = o.geometry.attributes.position, stride = Math.max(1, Math.floor(P.count / 900));
+    const P = o.geometry.attributes.position;
+    const [from, count] = pm ? pm.vertices(part.id) : [0, P.count], stride = Math.max(1, Math.floor(count / 900));
     let best = null, bs = Infinity;
-    for (let k = 0; k < P.count; k += stride) {
+    for (let k = from; k < from + count; k += stride) {
       _cv.fromBufferAttribute(P, k).applyMatrix4(o.matrixWorld);
       _ndc.copy(_cv).project(camera);
       if (_ndc.z > 1 || Math.abs(_ndc.x) > 0.85 || Math.abs(_ndc.y) > 0.8) continue;
@@ -293,7 +311,7 @@ export function anchorProblem(ctx, l) {
   // a point on a surface stays a good target when small moving particles (instanced) drift in front of it for a moment
   const r = firstHit(ctx, _lp, a.i < 0 ? h => { const o = h.object; if (!o.isInstancedMesh || l.part.objects.includes(o)) return false; if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); return o.geometry.boundingSphere.radius / Math.max(h.distance, 1e-9) < 0.012; } : null);
   if (!r) return 'nothing is drawn there';
-  if (!onPart(l.part, r.h.object)) return `hidden behind ${ctx.partOf?.get(r.h.object) ?? 'another object'}`;
+  if (!onPart(l.part, r.h)) return `hidden behind ${(ctx.partOf && partAt(r.h, ctx.partOf)) ?? 'another object'}`;
   if (a.i >= 0 && (a.off === null || a.pin)) return visibleOn(ctx, l.part, _lp, a.i) ? null : 'hidden behind another copy of its own part';
   return a.i < 0 || r.h.instanceId === a.i ? null : 'hidden behind another copy of its own part';
 }
