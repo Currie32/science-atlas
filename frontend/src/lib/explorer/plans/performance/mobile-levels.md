@@ -90,7 +90,8 @@ With both taken out of the built file (a test only, not a change) the arrays are
 4. Drag, then pinch closer, on https://science-atlas-32.web.app/#nucleus and on https://science-atlas-32.web.app/#actionPotential . Good: smooth. Bad: a few pictures a second.
 5. On https://science-atlas-32.web.app/#mitochondrion tap "Take the tour" and then the next-step button twice. Good: the motion is smooth. Bad: it stutters.
 6. From https://science-atlas-32.web.app/#body go all the way down with the buttons on the picture ("Brain", "Hippocampus" and so on to "DNA") and back up with the arrow. Bad: it gets slower as you go, goes blank, or reloads (say at which level).
-7. Send back: your phone's model, and for each line "good", "slow" or "broke".
+7. Open https://science-atlas-32.web.app/#mitralValve and watch the heart beat for ten seconds, then drag while it beats. Good: an even, smooth beat. Bad: it stutters, or flat spikes stand out of the cords.
+8. Send back: your phone's model, and for each line "good", "slow" or "broke".
 
 ## Targets (set by step 1)
 On a mid-range phone, and in the cloud setting of `scripts/perf-levels.mjs` where it can say so:
