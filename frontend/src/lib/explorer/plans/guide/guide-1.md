@@ -38,4 +38,39 @@ Model: sonnet, because it is geometry, and choosing what to measure.
 1 and 2 with tests; the nucleosome pair to the end, with its picture; then the other two; then the docs and the results. Push `cd-guide-1` after every working part.
 
 ## Results
-(the worker fills this in)
+Built 2 January 2027: `npm run guide -- nucleosome|ampa|kv|all` (`docs/CHECKS.md`, section 13); each pair under 2 s after the download; 14 tests. Nothing of ours was changed. Below is the fault list for the step that rebuilds these molecules (ours/real, nm). Pictures: `<checks>/guide/out/<name>.png`.
+
+### Nucleosome, 1KX5 (Davey et al. 2002)
+Without tails: width 10.6/10.6, depth 10.7/10.9, height **6.2/7.1**; outline overlap front 75 %, side 85 %, top 89 %. **The reason for the height** (acceptance): DNA radius agrees (4.18/4.20) but the crystal's 147 pairs wind **1.82 turns at 2.57 nm pitch**, ours 1.65 at 2.39 (measured from the middles of the C1' pairs; the tool gives ours back as 4.18, 2.40 and 1.65). `kit/nucleosome.js` squeezes its pairs to 0.298 nm apart to fit 1.65 turns.
+Faults, worst first:
+1. The tails are straight rays: 20.4 x 9.6 x 31.1 against 15.1 x 8.2 x 12.3 (centres 4.0 against 0.6 from the axis). The crystal's are one frozen shape of a floppy chain, so compare the look, not the exact numbers.
+2. DNA winds 1.65 turns, not 1.82 (pitch 2.40/2.57, height 6.2/7.1).
+3. The middle of the octamer is hollow seen along the axis (see the top view).
+4. Histone helices lie nearly flat: tilts of a1 are 83 to 88 degrees against 22 to 44; a3 of H2A 1.0/1.7 long and of H2B 1.1/2.0. a2 lengths agree (4.1 to 4.5).
+5. H3 folded part lies too close to the axis (0.9/1.9) and is too wide (5.9/4.8).
+
+### AMPA receptor at rest, 3KG2 (Sobolevsky, Rosconi and Gouaux 2009)
+Size 9.9/11.9 wide, 17.2/18.0 high, **9.6/13.7** deep; overlap front 60 %, side 56 %, top 59 %. Turn -54.5 degrees.
+1. A straight column where the real one is a Y: ATD 9.9 x 4.7 x 9.6 against 11.9 x **7.5** x **13.7**, centre 10.8/11.7, and its four lobes are not two long dimers.
+2. TMD too fat and tall: 8.4 x 6.9 x 7.5 against 6.1 x 4.9 x 6.1, copies 2.4/1.5 from the axis; at heights -2 to 2 ours is 8.4 x 7.4 against 5 to 6.
+3. The strands between the layers are nearly missing: S2-M3 1.5/3.0 high, and the ATD-LBD, S1-M1 and S2-M4 strands are not drawn (they fill heights 2 to 5 and 8.5).
+4. LBD: 9.2 x 5.6 x 8.7 against 7.9 x 6.7 x 10.9 (D1 and D2 are separate balls with a gap).
+5. M1 and M4 are long upright rods: 5.6 long at 0 to 1 degrees against 3.3 and 4.3 at 19 to 21. M3 5.5/5.1 long, tilt 11/29.
+6. Pore: ours is open wider (0.5 to 0.7 at heights -0.5 to 0.5 against 0.1 to 0.2; the gate at the top 0.2/0.0).
+7. C-terminal stubs: centre -3.2/-1.9 (the entry's construct is cut short there, so weak).
+
+### Voltage-gated K+ channel, 2R9R (Long et al. 2007), title checked
+Size 8.9/9.9 wide, 12.2/11.4 high, 9.3/9.9 deep; overlap front 73 %, side 74 %, top 76 %.
+1. No helices at all: real S1 to S6 are 3.2 to 4.3 long at 21 to 50 degrees.
+2. The S4-S5 linker and T1-S1 strands are missing: at height -2.5 ours is 5.2 across against 9.2.
+3. T1 ring too wide: 7.8/5.7 (copies 2.4/1.7 from the axis).
+4. Pore module too tall, its cap: 7.7/5.9; at height 3.5 ours 3.9 across against 6.3 (narrow tower, not a broad turret).
+5. Voltage sensors a little far out (4.1/3.6) and should be turned as in the top view (a pinwheel round the pore, ours a plain cross).
+6. Pore: the inside gate is narrower than the open real one and the filter wider (0.5/0.1 at height 0.5 and 0.6/0.1 at 1.5).
+
+## Next round
+The step's work is done; nothing of it is half built. Left over, none of it blocking:
+- The rebuild of the three molecules is a later step; its fault lists are above.
+- `kv`'s domains for ours are cut by place (`kvOurs` in `scripts/guide/pairs.mjs`: T1 below y -2.9, sensors outside 3 nm), because the kit exports one merged blob; a rebuilt `kv` that exports its parts should replace that.
+- `ampaOurs` repeats two things of `levels/ampa/runtime.js`: the resting angle (held by a test) and the slack S2-M3 curve (not held). The TARP is left out.
+- The other 14 molecules of `kit/proteins.js` have no pair yet.
