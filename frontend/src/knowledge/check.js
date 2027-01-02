@@ -129,7 +129,9 @@ export function check(data) {
   for (const [id, p] of Object.entries(places)) if (p.body && !atlas.bodyPages[p.body]) bad(`place ${id}: body page ${p.body} is not in the atlas`);
 
   // part files (parts/<place>.json) and the level packages they belong to
-  const fileOf = new Map();
+  // A system of a place (levels/<place>/systems/<name>) has its own file, parts/<place>-<name>.json ({ place, system, parts }) and its own
+  // package; its part ids are unique within the place, across all the place's files.
+  const fileOf = new Map(), idsOf = new Map();
   // the tables of measurements (figures/<id>.json, step 6c1: they used to be in parts/): each figure cites a source or says noSource
   for (const f of figureFiles) {
     for (const g of [...(f.figures || []), ...(f.crossChecks || [])]) if (!hasSource(g.source)) bad(`figures ${f.id}/${g.id}: source ${g.source} is not in the registry`);
@@ -137,13 +139,16 @@ export function check(data) {
   }
   for (const f of partFiles) {
     if (f.kind === 'figures') { bad(`parts/${f.id}.json is a table of figures: it belongs in knowledge/figures/`); continue; }
-    fileOf.set(f.place, f);
-    if (!placeIds.has(f.place)) bad(`part file ${f.place}.json: there is no place ${f.place}`);
-    else if (!packages[f.place]) bad(`part file ${f.place}.json: place ${f.place} has no level package`);
-    const seen = new Set();
+    const file = f.system ? `${f.place}-${f.system}` : f.place;
+    fileOf.set(file, f);
+    if (!placeIds.has(f.place)) bad(`part file ${file}.json: there is no place ${f.place}`);
+    else if (!packages[f.place]) bad(`part file ${file}.json: place ${f.place} has no level package`);
+    else if (f.system && !packages[file]) bad(`part file ${file}.json: there is no system package ${file}`);
+    if (!idsOf.has(f.place)) idsOf.set(f.place, new Set());
+    const seen = idsOf.get(f.place);
     for (const p of f.parts) {
       const at = `part ${f.place}/${p.id}`;
-      if (seen.has(p.id)) bad(`${at}: defined twice in parts/${f.place}.json`);
+      if (seen.has(p.id)) bad(`${at}: defined twice in parts/${file}.json`);
       seen.add(p.id);
       if (!PART_ID.test(p.id)) bad(`${at}: bad id`);
       if (!STATUS.includes(p.status)) bad(`${at}: status must be one of ${STATUS.join(', ')}`);

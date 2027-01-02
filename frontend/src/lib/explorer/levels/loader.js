@@ -10,6 +10,7 @@ import { parseManifest, checkManifest, decodeData } from './format.js';
 import { MIN_TRIS, shareTree } from '../kit/raycast.js';
 
 const runtimes = import.meta.glob('./*/runtime.js');
+const systemRuntimes = import.meta.glob('./*/systems/*/runtime.js');
 const BASE = (import.meta.env && import.meta.env.BASE_URL) || '/';
 const levelUrl = (dir, file) => `${BASE}explorer/levels/${dir}/${file}`;
 
@@ -172,9 +173,9 @@ function makePackage(manifest, buffers, trees) {
 }
 
 // ---------- loading ----------
-async function load(place) {
-  const id = place.id, entry = LEVELS.levels[id];
-  if (!entry) throw new Error(`level ${id} is not in levels.json (run npm run bake:levels)`);
+// fetch, check and decode one package (a level's or a system's) beside its runtime module -> { pkg, runtime }
+// onRuntime(runtime, manifest): called when the runtime is there (the shader warmer of a level)
+async function fetchPackage(id, entry, loadRuntime, onRuntime) {
   const t = timings[id] = { fetch: 0, decode: 0, build: 0 };
   const t0 = performance.now();
   const ahead = source ? null : takeAhead(id, entry.dir);
@@ -183,23 +184,31 @@ async function load(place) {
   const text = source ? await source.manifest(id) : early ?? await (await fetchOk(levelUrl(entry.dir, 'manifest.json'))).text();
   const manifest = checkManifest(parseManifest(text), { id, hash: entry.hash });
   t.fetch = performance.now() - t0;
-  const loadRuntime = runtimes[`./${id}/runtime.js`];
-  if (!loadRuntime) throw new Error(`level ${id} has no runtime module (levels/${id}/runtime.js)`);
+  if (!loadRuntime) throw new Error(`level ${id} has no runtime module (its runtime.js)`);
   const t1 = performance.now();
   const meshes = typeof Worker === 'undefined' || treeFailed ? new Map() : treeMeshes(manifest);
   const runtimeAsked = loadRuntime();   // the runtime chunk downloads while the data decodes
-  // (a timer: the file's bytes, if they are here already, are handed to the worker first)
-  if (shaderWarmer) runtimeAsked.then(r => setTimeout(() => { if (!packages.has(id)) shaderWarmer(place, r, manifest); }, 0), () => {});
+  if (onRuntime) runtimeAsked.then(r => onRuntime(r, manifest), () => {});
   const [{ buffers, copies }, runtime] = await Promise.all([decode(id, entry, manifest, ahead, treeBuffers(meshes)), runtimeAsked]);
   t.decode = performance.now() - t1;
-  const pkg = makePackage(manifest, buffers, askTrees(meshes, buffers, copies));
+  return { pkg: makePackage(manifest, buffers, askTrees(meshes, buffers, copies)), runtime };
+}
+// runtime.build(ctx, pkg, third) with its time noted
+function timedBuild(id, runtime, pkg, ctx, third) {
+  const b0 = performance.now();
+  const built = runtime.build(ctx, pkg, third);
+  timings[id].build = performance.now() - b0;
+  return built;
+}
+
+async function load(place) {
+  const id = place.id, entry = LEVELS.levels[id];
+  if (!entry) throw new Error(`level ${id} is not in levels.json (run npm run bake:levels)`);
+  // (a timer: the file's bytes, if they are here already, are handed to the worker first)
+  const warm = shaderWarmer && ((r, manifest) => setTimeout(() => { if (!packages.has(id)) shaderWarmer(place, r, manifest); }, 0));
+  const { pkg, runtime } = await fetchPackage(id, entry, runtimes[`./${id}/runtime.js`], warm);
   packages.set(id, pkg);
-  place.build = ctx => {
-    const b0 = performance.now();
-    const built = runtime.build(ctx, pkg, place);
-    t.build = performance.now() - b0;
-    return built;
-  };
+  place.build = ctx => timedBuild(id, runtime, pkg, ctx, place);
 }
 
 // -> Promise; resolves when the place can build(). Concurrent calls share one load. Rejects with a clear Error.
@@ -223,6 +232,41 @@ export function releaseLevel(id) {
   delete place.build;
   packages.delete(id);
 }
+
+// ---------- systems of a place ----------
+// levels.json `systems`: one package each (levels/<place>/systems/<name>/), fetched only when asked for. Tests add one with
+// registerSystem(id, entry, loadRuntime): entry as in levels.json, loadRuntime() -> Promise of a runtime module.
+const systemEntries = new Map(Object.entries(LEVELS.systems || {}).map(([id, e]) => [id, { ...e, loadRuntime: systemRuntimes[`./${e.place}/systems/${e.name}/runtime.js`] }]));
+const systems = new Map();        // id -> { build(ctx, base) } while loaded
+const loadingSystems = new Map(); // id -> promise
+export function registerSystem(id, entry, loadRuntime) { systemEntries.set(id, { ...entry, loadRuntime }); }
+export function unregisterSystem(id) { systemEntries.delete(id); systems.delete(id); loadingSystems.delete(id); }
+// the systems of a place, in the order of their switches: [{ id, name, label, order }] (nothing is fetched)
+export const systemsOf = placeId => [...systemEntries].filter(([, e]) => e.place === placeId)
+  .map(([id, e]) => ({ id, name: e.name, label: e.label, order: e.order })).sort((a, b) => a.order - b.order || (a.id < b.id ? -1 : 1));
+export const loadedSystem = id => systems.get(id) || null;
+export const isSystemLoaded = id => systems.has(id);
+
+// -> Promise of { build(ctx, base) }: build() gives { root, parts, view?, dispose? } in the place's own units (base: the place's build)
+export function loadSystem(id) {
+  if (systems.has(id)) return Promise.resolve(systems.get(id));
+  if (loadingSystems.has(id)) return loadingSystems.get(id);
+  const entry = systemEntries.get(id);
+  if (!entry) return Promise.reject(new Error(`there is no system "${id}"`));
+  // releaseSystem during a load: the load still answers its caller, but nothing is kept
+  const p = fetchPackage(id, entry, entry.loadRuntime).then(({ pkg, runtime }) => {
+    const system = { build: (ctx, base) => timedBuild(id, runtime, pkg, ctx, base) };
+    if (loadingSystems.get(id) === p) { systems.set(id, system); loadingSystems.delete(id); }
+    return system;
+  }, err => {
+    if (loadingSystems.get(id) === p) loadingSystems.delete(id);
+    throw err;
+  });
+  loadingSystems.set(id, p);
+  return p;
+}
+// forget the decoded data of a system; a later loadSystem fetches it again
+export function releaseSystem(id) { systems.delete(id); loadingSystems.delete(id); }
 
 // dev checks: window.__levels.timings.hippocampus = { fetch, decode, build } in ms
 if (typeof window !== 'undefined' && import.meta.env && import.meta.env.DEV) {

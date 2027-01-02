@@ -9,6 +9,7 @@ import '../lib/explorer/places/index.js';
 import { createRng } from '../lib/explorer/rng.js';
 import * as kit from '../lib/explorer/kit/index.js';
 import { xrefsFor } from '../lib/explorer/xrefs.js';
+import { systemsOf, loadedSystem } from '../lib/explorer/levels/loader.js';
 
 // { index: { places, parts }, cites: [{ where, cite }] }  (cites: every citation the place files carry, for the checker)
 export function buildAll() {
@@ -19,7 +20,13 @@ export function buildAll() {
     for (const s of p.timeline?.steps || []) for (const c of s.sources || []) cites.push({ where: `step ${p.id}/${s.id}`, cite: c });
     if (typeof p.build !== 'function') throw new Error(`place ${p.id} is a level package that is not loaded: await loadLevelsForNode() (lib/explorer/levels/node.js) first`);
     const built = p.build({ THREE, rng: createRng(p.id), kit, layer: p.layers ? 'alzheimers' : null });
-    for (const part of built.parts) {
+    // the parts of its systems (loaded by loadLevelsForNode) are parts of the place too
+    const ofSystems = systemsOf(p.id).flatMap(s => {
+      const system = loadedSystem(s.id);
+      if (!system) throw new Error(`system ${s.id} is not loaded: await loadLevelsForNode() first`);
+      return system.build({ THREE, rng: createRng(s.id), kit }, built).parts;
+    });
+    for (const part of [...built.parts, ...ofSystems]) {
       parts.push({ place: p.id, id: part.id, name: part.name, body: part.body || null, xrefs: xrefsFor(p.id, part.id).map(([id, label]) => [id, label]) });
       for (const c of part.sources || []) cites.push({ where: `part ${p.id}/${part.id}`, cite: c });
     }
