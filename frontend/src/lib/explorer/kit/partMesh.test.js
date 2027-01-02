@@ -8,7 +8,7 @@ import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { partRegions, largestDistance } from './partMeshBake.js';
 import { createPartMesh, pickForm } from './partMesh.js';
-import { partAt, hitDrawn, addPickables } from './partHit.js';
+import { partAt, hitDrawn, hitShown, addPickables } from './partHit.js';
 import { disposeObject } from './dispose.js';
 import { installFastRaycast } from './raycast.js';
 import { switchDistance } from './lod.js';
@@ -161,7 +161,7 @@ describe('tint, fade and hide', () => {
     expect(texel(pm, 0, 3)).toEqual([0, 0, 0, 0]);
     expect(() => pm.tint('back-3', 1, col)).toThrow(/no part "back-3"/);
   });
-  it('fades parts into the ghost mesh, and they are not hit; the others are', () => {
+  it('fades parts into the ghost mesh: a label ray and the camera pass them, a click does not', () => {
     const b = build(), { parts, partOf, pickables } = sceneOf(b), pm = meshOf(b, 'front').userData.partMesh;
     LB.snapFade(parts, null, true, 'front-7');   // 7 selected: every other part fades
     expect(pm.fadeOf('front-7')).toBe(1);
@@ -172,6 +172,8 @@ describe('tint, fade and hide', () => {
     expect(texel(pm, 1, 0)[0]).toBeCloseTo(LB.FADE_OPACITY, 6);
     expect(firstDrawn(castAt(pickables, 0), partOf)).toBe(null);   // both balls on that line are faded
     expect(firstDrawn(castAt(pickables, 7), partOf)).toBe('front-7');
+    // a click takes a faded part as it takes a faded ordinary mesh
+    expect(partAt(castAt(pickables, 0).find(hitShown), partOf)).toBe('front-0');
     LB.snapFade(parts, null, true, null);
     expect(pm.ghost.visible).toBe(false);
     expect(firstDrawn(castAt(pickables, 0), partOf)).toBe('front-0');
@@ -188,6 +190,7 @@ describe('tint, fade and hide', () => {
   it('hides a part: drawn by neither mesh, never hit, and what is behind it is', () => {
     const b = build(), { partOf, pickables } = sceneOf(b), pm = meshOf(b, 'front').userData.partMesh;
     pm.hide('front-7');
+    expect(castAt(pickables, 7).find(hitShown) && partAt(castAt(pickables, 7).find(hitShown), partOf)).not.toBe('front-7');
     expect(texel(pm, 1, 7)[0]).toBe(-1);
     expect(pm.ghost.visible).toBe(false);
     expect(firstDrawn(castAt(pickables, 7), partOf)).toBe('back-7');

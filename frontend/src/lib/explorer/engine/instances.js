@@ -52,9 +52,11 @@ export function createInstances(c) {
       inst.markers.push({ child, sprite });
     }
     c.cache.set(key, inst);
+    c.systems?.attach(inst);   // what is switched on for this place (engine/systems.js)
     return inst;
   }
   function disposeInstance(inst) {
+    c.systems?.detach(inst);
     if (inst.built.dispose) inst.built.dispose();   // e.g. unregisters the place's level-of-detail groups
     kit.disposeObject(inst.scene);
     for (const m of inst.markers) m.sprite.material.dispose();

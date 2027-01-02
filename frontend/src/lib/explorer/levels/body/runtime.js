@@ -302,7 +302,9 @@ export function build(ctx, pkg) {
     return part;
   });
 
-  const api = { root, parts, update() {}, info: { manifest: pkg.manifest } };
+  // the skin (and its depth pass) can be switched off, so that what is inside is seen plain (the bar of the systems: engine/systems.js)
+  const skinSwitch = { part: 'skin', show(on) { skin.visible = depth.visible = !!on; } };
+  const api = { root, parts, skin: skinSwitch, update() {}, info: { manifest: pkg.manifest } };
   if (typeof window !== 'undefined' && import.meta.env && import.meta.env.DEV) window.__body = api;   // a hook for the browser checks
   return api;
 }

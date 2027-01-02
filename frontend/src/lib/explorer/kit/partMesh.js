@@ -120,7 +120,8 @@ export function createPartMesh(forms, material, region = 0) {
     mesh, ghost, texture, ids,
     has: id => numberOf.has(id),
     partAt: face => ids[at(face)],
-    drawn: face => { const i = at(face); return !hidden[i] && fade[i] >= HIT_FROM; },
+    drawn: face => { const i = at(face); return !hidden[i] && fade[i] >= HIT_FROM; },   // for labels' rays and the camera
+    shown: face => !hidden[at(face)],                                                    // for a click: a faded part is clicked too
     box: id => boxes[number(id)],
     sphere: id => spheres[number(id)],
     vertices: id => forms[form].parts[number(id)].vert,   // [first, count] in the geometry drawn now
@@ -204,6 +205,7 @@ export function build(ctx, pkg) {
   return {
     root, parts,
     view(camera, viewCtx) { for (const pm of made.values()) pm.view(camera, viewCtx); },
+    setAlpha(a) { for (const pm of made.values()) pm.setAlpha(a); },   // the whole system at strength a (engine/systems.js)
     dispose() { for (const pm of made.values()) pm.dispose(); },
   };
 }

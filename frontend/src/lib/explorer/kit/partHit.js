@@ -6,11 +6,16 @@ export function partAt(hit, partOf) {
   const pm = hit.object.userData?.partMesh;
   return pm ? pm.partAt(hit.faceIndex) : partOf.get(hit.object);
 }
-// false for a hit on a part of a part mesh that is hidden or faded: it is not there for a click, a label's ray or the camera. (An
-// ordinary mesh is always true here: the caller tests its material.)
+// false for a hit on a part of a part mesh that is hidden or faded: it is not there for a label's ray or the camera. (An ordinary mesh
+// is always true here and below: the caller tests its material.)
 export function hitDrawn(hit) {
   const pm = hit.object.userData?.partMesh;
   return !pm || pm.drawn(hit.faceIndex);
+}
+// false for a hit on a hidden part of a part mesh: for a click and a hover, which take a faded part as they take a faded ordinary mesh
+export function hitShown(hit) {
+  const pm = hit.object.userData?.partMesh;
+  return !pm || pm.shown(hit.faceIndex);
 }
 // one part's meshes into partOf (mesh -> part id) and pickables (what a ray tests). A part mesh has no single part and is listed once.
 export function addPickables(part, id, partOf, pickables) {

@@ -10,6 +10,7 @@
 //   engine/transitions.js  startIn, startOut, goTo, the transition frame and the cross-fade
 //   engine/overlay.js      markers, step labels, live marks and region labels
 //   engine/tour.js         explore mode (the default), the ambient clock, and tours (the guided steps)
+//   engine/systems.js      the systems of a place (their switches, loading and fading) and the skin switch
 //   engine/util.js         V3 and arr
 import * as THREE from 'three';
 import * as registry from './registry.js';
@@ -24,9 +25,10 @@ import { createInstances } from './engine/instances.js';
 import { createTransitions } from './engine/transitions.js';
 import { createOverlay } from './engine/overlay.js';
 import { createTour, hasMotion, ambientT, windowOf, AMBIENT_FPS } from './engine/tour.js';
+import { createSystems } from './engine/systems.js';
 import { V3, arr } from './engine/util.js';
 import { detail, errorPx } from './engine/detail.js';
-import { partMeshOf, partAt, hitDrawn } from './kit/partHit.js';
+import { partMeshOf, partAt, hitShown } from './kit/partHit.js';
 import { sharedRenderer, takeTextures, prewarm } from './engine/stage.js';
 import { setShaderWarmer } from './levels/loader.js';
 
@@ -91,6 +93,7 @@ export function createEngine(container, opts = {}) {
   createInstances(c);
   createTransitions(c);
   createTour(c);
+  createSystems(c);
 
   // ---------- state only the core uses ----------
   let stopAtSteps = opts.stopAtSteps ?? true;   // pause after each step (guided reading)
@@ -143,6 +146,8 @@ export function createEngine(container, opts = {}) {
       } : null,
       panels: panelDescs(),
       scale: c.scaleInfo, nav: c.navState(),
+      // the systems of the place (engine/systems.js): their switches, the skin's, and the name of one that did not load
+      systems: c.systems.list(p.id, variants()[0][0]), skin: c.systems.skinOn(p.id), systemError: c.systems.error(p.id),
       transitioning: !!c.tr,
       loading: c.loading, loadingName: c.loading ? registry.get(c.loading).name : null,   // a packaged level is being fetched for a move
     };
@@ -196,16 +201,22 @@ export function createEngine(container, opts = {}) {
     raycaster.setFromCamera(ndc, camera);
     const inst = c.getInstance(c.current.id, vname);
     const hits = raycaster.intersectObjects(inst.pickables, false);
+    // while a system is on, a click through the skin takes the nearest part behind it; the skin only where nothing is behind
+    const skin = c.systems.through(inst);
+    let onSkin = null;
     for (const h of hits) {
       const m = h.object;
       if (!visibleChain(m)) continue;
       const planes = m.material && m.material.clippingPlanes;
       if (planes && planes.some(pl => pl.distanceToPoint(h.point) < 0)) continue;
-      if (!hitDrawn(h)) continue;   // a hidden or faded part of a part mesh
-      return { id: partAt(h, inst.partOf), variant: vname, px, py };
+      if (!hitShown(h)) continue;   // a hidden part of a part mesh
+      const hit = { id: partAt(h, inst.partOf), variant: vname, px, py };
+      if (skin && hit.id === skin) { onSkin ||= hit; continue; }
+      return hit;
     }
-    return null;
+    return onSkin;
   }
+  c.pickPart = (x, y) => pickAt(x, y)?.id || null;
 
   // the reader is at it (a finger or button down, the wheel, a flying key) or being flown: the work ahead of time waits (engine/instances.js)
   const held = new Set();
@@ -396,7 +407,7 @@ export function createEngine(container, opts = {}) {
       c.tick(dt);
       processHover();
       const tl = c.timeline ? c.timeline.t : 0;
-      fadesMoving = false;
+      fadesMoving = c.systems.step(dt);   // a system fading in or out
       for (const [v] of variants()) {
         const inst = c.getInstance(c.current.id, v);
         if (touring) {
@@ -456,6 +467,9 @@ export function createEngine(container, opts = {}) {
   // ---------- public API ----------
   const api = {
     goTo: c.goTo, up: c.up, select,
+    // systems of a place (engine/systems.js): switch one on or off, or the skin of a place (the current one by default)
+    setSystem(id, on) { if (c.systems.set(id, on)) { invalidate(3); emit(true); } },
+    setSkin(on, placeId) { if (c.systems.setSkin(on, placeId)) { invalidate(3); emit(true); } },
     home: c.home, resetView: c.resetView, navInfo: c.navInfo,   // free camera (engine/camera.js)
     detail: () => detail.stats(),   // level-of-detail groups, triangles and budget (engine/detail.js)
     // tint a part as if the pointer were over it (used by the model panel's equation terms); null clears it

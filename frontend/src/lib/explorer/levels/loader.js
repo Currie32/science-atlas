@@ -245,6 +245,7 @@ export function unregisterSystem(id) { systemEntries.delete(id); systems.delete(
 // the systems of a place, in the order of their switches: [{ id, name, label, order }] (nothing is fetched)
 export const systemsOf = placeId => [...systemEntries].filter(([, e]) => e.place === placeId)
   .map(([id, e]) => ({ id, name: e.name, label: e.label, order: e.order })).sort((a, b) => a.order - b.order || (a.id < b.id ? -1 : 1));
+export const systemPlace = id => systemEntries.get(id)?.place || null;
 export const loadedSystem = id => systems.get(id) || null;
 export const isSystemLoaded = id => systems.has(id);
 

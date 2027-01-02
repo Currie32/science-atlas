@@ -245,7 +245,8 @@ export function createCamera(c) {
     }
     let pose = null;
     if (u.hit) {
-      const pid = partAt(u.hit, inst.partOf);
+      // (while a system is on, what lies behind the skin, as a click takes it)
+      const pid = (c.systems?.through(inst) && c.pickPart(cx, cy)) || partAt(u.hit, inst.partOf);
       if (pid) pose = LB.stepPose(lctx(), { focusOn: [pid] });
     }
     if (!pose) {
