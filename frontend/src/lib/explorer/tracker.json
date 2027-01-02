@@ -60,7 +60,26 @@
       "explain": "Deployed to the site and verified there."
     }
   ],
-  "now": [],
+  "now": [
+    {
+      "id": "body-room-1",
+      "title": "A system of the body as its own file",
+      "plan": "plans/body-room/body-room-1.md",
+      "summary": "The skeleton, organs, vessels and muscles each load when you switch them on, with a “Show” bar on the body. Hundreds of parts share a few meshes, in lighter forms from afar.",
+      "step": "building",
+      "activity": "An agent builds the packages, the loading and the bar.",
+      "updated": "2 Jan 2027"
+    },
+    {
+      "id": "guide-1",
+      "title": "Real structures as a guide",
+      "plan": "plans/guide/guide-1.md",
+      "summary": "Owner 1 Jan: use the protein database as a guide. A tool that measures a real structure and compares ours with it, in numbers and one picture. Nothing of it is shipped; every shape stays our own.",
+      "step": "building",
+      "activity": "An agent builds the tool that measures a real protein and compares ours with it.",
+      "updated": "2 Jan 2027"
+    }
+  ],
   "queue": [
     {
       "id": "v1",
@@ -84,18 +103,19 @@
       "plan": "plans/PLAN-v1.md"
     },
     {
+      "id": "body-room-2",
+      "parent": "body-room",
+      "area": "platform",
+      "title": "Lighter forms of what the body draws now",
+      "summary": "The brain and the eyes get simpler forms for the whole-body view, where nobody can see the difference; a limit for each system.",
+      "plan": "plans/body-room/body-room-2.md"
+    },
+    {
       "id": "mobile-levels",
       "area": "platform",
       "title": "Every level works on a phone",
       "summary": "Owner 24 Dec: some levels are too slow and basically unusable on mobile. Done: all 17 measured, the nucleosome follows a finger, memory comes back, the page fits a phone, all 17 levels open in under 4 s in the phone test, and each has a limit in the full check. Next: a phone's own detail budget, together with “Room in the body”.",
       "plan": "plans/performance/mobile-levels.md"
-    },
-    {
-      "id": "guide-1",
-      "area": "platform",
-      "title": "Real structures as a guide",
-      "summary": "Owner 1 Jan: use the protein database as a guide. A tool that measures a real structure and compares ours with it, in numbers and one picture. Nothing of it is shipped; every shape stays our own.",
-      "plan": "plans/PLAN-v1.md"
     },
     {
       "id": "skeleton",
