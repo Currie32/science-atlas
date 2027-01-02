@@ -1,12 +1,14 @@
 import './knowledge.css';
 import { cardLinks, eventHref } from '../../knowledge';
+import { SHOW_DISEASES } from '../../lib/explorer/diseases';
 
 // The links on a part card (or place card), all taken from the knowledge graph:
 // Learn more, See it in 3D, Appears in, Diseases, Part of / contains, and the standard ids.
 // placeId/partId say what the card is about (partId null: the place itself); bodyId is its atlas body page.
 export default function PartLinks({ placeId, partId, bodyId, onGoPlace }) {
   const L = cardLinks(placeId, partId, bodyId);
-  const nothing = !L.learnMore && !L.subject && !L.appearsIn.length && !L.diseases.length && !L.partOf.length && !L.contains.length && !L.xrefs.length;
+  const diseases = SHOW_DISEASES ? L.diseases : [];
+  const nothing = !L.learnMore && !L.subject && !L.appearsIn.length && !diseases.length && !L.partOf.length && !L.contains.length && !L.xrefs.length;
   if (nothing) return null;
   return (
     <div className="bx-plinks">
@@ -23,10 +25,10 @@ export default function PartLinks({ placeId, partId, bodyId, onGoPlace }) {
           <div className="bx-chips">{L.appearsIn.map(a => <button key={a.place.id} type="button" className="bx-chip" onClick={() => onGoPlace(a.place.id)} title={`As: ${a.partName}`}>{a.place.name}</button>)}</div>
         </div>
       )}
-      {L.diseases.length > 0 && (
+      {diseases.length > 0 && (
         <div>
           <h4>Diseases</h4>
-          {L.diseases.map(d => (
+          {diseases.map(d => (
             <div className="bx-disease" key={d.dz}>
               <b>{d.name}</b>
               <ul>{d.events.map(e => <li key={e.id}><a href={eventHref(e)}>{e.label}</a></li>)}</ul>

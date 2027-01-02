@@ -4,7 +4,7 @@ The big picture for the explorer at `/` of the Science Atlas site: the goal and 
 
 ## Goal
 
-A zoomable 3D "Google Maps for the body": fly from the whole brain down to single molecules, and see how disease changes each level.
+A zoomable 3D "Google Maps for the body": fly from the whole body down to single molecules. What we are working towards, and in what order: `plans/PLAN-v1.md` (the complete atlas, 1 January 2027). How disease changes each level comes later.
 Education first, research later. In the long run it becomes its own open project (Science Atlas, MIT licence, its own repo and site).
 
 ## Principles (non-negotiable)
@@ -32,8 +32,8 @@ Education first, research later. In the long run it becomes its own open project
   3. **See it working, always:** healthy processes run live wherever you are; the guided steps become optional tours.
   4. **Cover more of the body:** a whole-body top level and more organs and cells to wander to.
 - Levels change only when you press a button (owner, 8 December 2026; step `free-exploration/m1-levels-by-button.md`); in the long run there should be no edges except the body's own surface: every level continues across the whole body (`PLAN-free-exploration.md`, "Owner decisions (8 December 2026)").
-- Agreed order of body parts and kits: `docs/DECISIONS.md`, the entries of 29 November 2026 (healthy function first, disease layers later).
-- Disease layers are paused: the existing Alzheimer's layers stay, but new work adds none until the owner asks.
+- Order of body parts and kits: `plans/PLAN-v1.md`, section 3 (healthy function first, disease layers later).
+- Disease layers are paused: the existing Alzheimer's layers are off the site since 1 January 2027 (owner; the switch is `diseases.js`), their data and code stay, and new work adds none until the owner asks.
 
 ## Building organs and kits
 

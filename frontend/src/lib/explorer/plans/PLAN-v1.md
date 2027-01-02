@@ -1,72 +1,62 @@
-# Plan: Body Explorer v1 (8 December 2026)
+# Plan: the complete atlas (rewritten 1 January 2027)
 
-The path to a first version the owner is happy with. This plan sits above the topic plans (`PLAN-complete-detail.md`, `PLAN-free-exploration.md`) and sets their priorities. Every phase is split into small steps (one subagent turn each, about an hour), each with its own step plan in `plans/v1/<step>.md`, written when the step is next.
+What we are working towards. It was "Body Explorer v1" (8 December 2026; the old text is in git history before this date). The owner, 1 January 2027: "I'd like V1 to be like rather complete, so maybe it's even wrong to call it V1, but more just what we're working towards." It sits above the topic plans and sets their order. Each step has its own plan in `plans/<topic>/<step>.md`, written when the step is next.
 
-## 1. What v1 is (agreed with the owner, 8 December 2026)
+## 1. What it is (owner, 1 January 2027)
+- **For the owner.** No date; as soon as it can be, but never by lowering the bar.
+- **Complete:** every major organ, and the skeletal, muscular, circulatory and lymphatic systems. Each can be zoomed from the body to its tissue, cells, organelles and molecules. Healthy processes run everywhere.
+- **The mitral valve's detail everywhere.** That level is the standard, not an exception. Things look real before we stop working on them. This replaces "quite realistic, not perfect" of 8 December.
+- **Everything is our own geometry.** Nothing we ship depends on someone else's files or licence. Public structures and scans may be a guide (section 4).
+- **Works on a phone**, and stays accurate there.
+- **Cheaper means fewer tokens**, not less detail.
+- Every fact is sourced; true size; levels change only by a button. Edges of a built patch are still allowed (no edges but the skin comes after this plan). Diseases are off the site.
 
-- A **whole body** you can fly round: the top level.
-- **Every major organ system** is present. Each organ can be zoomed into its tissue, then a cell, then the cell's organelles, then molecules.
-- The **cell interior and molecules are shared and reused**: one cell kit serves every cell type. The neuron chain (brain down to DNA) shows these levels already work.
-- **Everything is clickable**, with a sourced card that says what it is and what it does.
-- **Edges are allowed in v1:** each level is a built patch with flight limits. The owner's long-term aim of no edges except the body's surface is v2 (`PLAN-free-exploration.md`, Owner decisions, 8 December 2026).
-- Levels change only by a button (step `free-exploration/m1-levels-by-button.md`).
+Taken to be part of "every major organ", unless the owner says otherwise: brain, spinal cord and nerves, eye and ear, heart, lungs, liver and gallbladder, stomach, gut, pancreas, spleen, kidneys and bladder, the glands, the male reproductive organs (the body is a man), skin.
 
-## 2. How we build it (owner decisions, 8 December 2026)
+## 2. What the first month showed
+- About 150 items went live from 9 December to 1 January. About 70 of them are the body's skin and the brain's surface; none is an organ inside the body.
+- One valve took six build rounds and then five workers for most of its beat. Made one by one at that level, every part of the body would take years.
+- So the saving has to come from **making many parts with one generator**, and from **fewer rounds for each part**, not from less detail.
 
-- **Balance breadth and depth.** Each organ system is built as a slice: the organ's shape, its tissue, one or two cell types from the kit, and **one deep piece** of its own down to molecules (for example the heart's sarcomere with actin and myosin). Breadth makes the body whole; the deep piece in each slice shows what the finished product is building towards.
-- **Organs are coded by us**, from published measurements: full control, no licences. No third-party meshes or scan data. The organ toolbox (tubes, branching trees, layered walls, lobes) is pulled out of the first organs once two or three use it, so later organs get faster.
-- **Quite realistic, not perfect.** Each part should be recognisable at a glance as the real thing when set beside a reference image of the tissue or the structure (micrograph, histology, anatomy). The electron-micrograph-perfect pass is v2. Every review still has a realism pass, against this bar.
-- **Click-to-learn in batches.** Agents draft cards in batches from a list of parts. Every source is checked automatically (Crossref DOIs, ontology ids from EBI OLS), and the batch is reviewed as a whole. Nothing is invented: a card without a verified source says so.
-- **Complete detail is narrowed.** The steps already running or planned finish (2c1, 2c2, 2d, 2e1, 2e2). After that, a complete-detail step is done only when it fixes something you would notice. The rest move to v2, or into the slice that touches that level.
+## 3. The order
+| # | Block | Why here |
+|---|---|---|
+| 1 | **The heart's beat** (`mv-3a`): live since 2 January. Its tour (`mv-3b`) and closer view (`mv-5`) wait for the heart slice. | done |
+| 2 | **Room in the body.** Each system in its own package, loaded and drawn when it is looked at; a phone's own detail budget (`mob-4`). The body draws 161k of its 162k triangles now, so nothing more fits. | blocks everything inside the body |
+| 3 | **The guide tool** (section 4) | fewer rounds for every part after it |
+| 4 | **The skeleton** | everything hangs on it: organs sit in the ribcage, muscles run from bone to bone, vessels follow bones. The skin's open faults at the elbow, knee, shin, collarbone, shoulder blade and ankle are bones under skin: they are fixed from the real bone, once |
+| 5 | **Chest, belly and pelvis organs**, outer shape and surface at the full bar | the body is whole |
+| 6 | **Vessels and lymph**: one tree generator for arteries, veins, lymph vessels and nodes; the same one makes airways and nerves | two systems from one kit |
+| 7 | **Muscles**: one generator (origin, insertion, belly, fibre direction, tendon), one table of muscles | a system from one kit |
+| 8 | **Inside each organ**, one slice at a time: tissue, cells from the cell kit, one process down to molecules. Heart first (the valve is there), then blood and vessel wall, lungs, kidney, gut, liver, muscle and bone, lymph node, skin, glands, brain's support cells | |
+| 9 | **The brain chain at the same bar**: CA1 tissue, dendrite, synapse (both read as models today), the small hippocampus faults | cells and membranes from the kits by then |
+| 10 | **The last pass**: the whole body by eye at every level; cards complete; phone | |
 
-## 3. Phases
+**The body's skin** (`whole-body/realism-loop.md`) goes on, but not in front of blocks 2 to 7: a skin fault that a bone or a muscle causes waits for that bone or muscle. Others (face, hands, skin texture) are taken when a run has room beside its main step.
 
-### Phase 0: way of working (about 6 steps; first)
-Agreed on 8 December 2026 (see `docs/WORKFLOW.md`):
-- **One lock** for heavy jobs: bake, build, the full vitest and headless Chrome run one at a time. Agents queue for it instead of waiting for a go-ahead. Wait with one command that exits, never repeated sleeps.
-- **Vitest config:** threads, 2 workers. Measure before and after.
-- **Pinned baseline screenshots** per place after each deploy.
-- **One shared `?detail=low`** for the software check.
-- **"Questions for you"** on the tracker.
-- **Audit script** counts only the drawn form.
+## 4. Public structures and scans as a guide (owner, 1 January 2027: "Can we use some of these, like the protein database, as a guide?" Yes)
+- **Proteins: the Protein Data Bank.** Its files are CC0, which cannot be taken back later. We measure them (size, where domains and helices sit, angles, contacts) and check our shape against them. Cite the structure's paper.
+- **Organs, bones, muscles:** published measurements first. HuBMAP's reference organs are CC BY (credit needed), so they are for looking and for checking a size, never for fitting a shape to.
+- **Never shipped, committed, traced or meshed.** Files are fetched when needed into the git-ignored checks folder, like the body's photo references. Our generator makes the shape from numbers we write down with their source.
+- **The tool** (`guide-1`): give it a structure id and one of our molecules; it prints our size, domain positions and outline against the measured ones, and makes one picture of both side by side. A worker improves the numbers before it opens a picture. From the cloud, files come from PDBe (`www.ebi.ac.uk/pdbe/entry-files/download/`; checked 1 January 2027; `files.rcsb.org` is refused).
 
-### Phase 1: foundations for breadth (about 15 steps)
-- **Levels by button** (m1).
-- **Cell, organelle and molecule kit** (ROADMAP "Later", agreed "do this one first"). It is extracted from the generators we have: mitochondrion, nucleus, ER, Golgi, cytoskeleton, ribosomes and membranes. With it, one parameterised cell can be filled from sourced counts and sizes. Prove it by rebuilding "Inside a neuron" from the kit with the same look (a screenshot diff).
-- **Whole-body root** (free exploration phase 6): the body's outline and frames, the brain hung inside the head at true size, and a simple outer shape for every organ placed where it belongs. An organ's shape is replaced when its slice is built.
-- **Any-instance plumbing** (free exploration phase 1), so "zoom into any cell or mitochondrion" works across slices.
-- **Card pipeline:** a parts list per slice, batch drafting, source checking and a review sheet.
+## 5. How it gets cheaper in tokens
+1. **Tables, not one-off code.** Bones, muscles, vessels, nerves and cells are rows of sourced numbers fed to one generator each. A new muscle is a row, not a step. Left and right are mirrored.
+2. **Build the generator once to the full bar** on two or three hard examples (a long bone, a vertebra, a skull bone), then make the rest in batches by region, one worker a batch.
+3. **Shared surfaces:** bone, muscle fibre, fat, vessel wall, wet lining. Made once (start from the valve's), used by every organ.
+4. **Numbers before pictures:** a part's sizes, overlaps and outline are checked by a script before anyone looks. Pictures are for what numbers cannot say.
+5. **Write the whole fault list after round one**, and fix it in one second round. A third round needs a fault seen from the views a visitor gets; what is left goes to the part's fault list and comes back with the next step that touches it. It is not called done until that list is empty.
+6. **One worker, one part, one context** (about 200k tokens): a step that needs more is split before it starts.
+7. **Use the cell kit** for every new cell. It has been ready since 11 December and only its test cell uses it.
+8. **Haiku where the work is simple enough** (owner, 1 January 2027). Every step plan names its model, and the coordinator cuts a step so that its simple part can go to Haiku by itself:
+   - **Haiku:** filling a table's rows from sources the plan names, once the generator and its checks exist; running a batch of parts through a finished generator; first drafts of cards and labels from sourced facts; simple tests; docs, tracker and small script fixes.
+   - **Sonnet:** generators, surfaces, motion, shaders, engine and phone work; choosing between sources; any fault of the kind "this does not look real".
+   - **Haiku's rows are safe only behind checks:** a script tests each row (the source is in `sources.json`, the number is in a set range, the part fits its neighbours) before it counts as done. So the step that builds a generator also writes that row check, and one finished row as the example.
+   - Haiku stops and reports when a source is missing or two disagree, or when a check fails twice. Sonnet takes that row, not the whole batch.
+9. **Measure it:** each handoff gives the workers' cache-written tokens for each finished part, so we see if this works. Start: about 1.45 M for two steps and most of a third (1 January).
 
-### Phase 2: slices, breadth with one deep piece each (about 10 to 15 steps a slice)
-In the agreed order (ROADMAP, 29 November 2026), each slice adds its organ's shape, tissue, cell types from the kit, its deep piece, and cards for everything in it:
+## 6. Size
+Not known yet, and not guessed here: the old estimate (115 to 160 steps) was for less, at a lower bar. Count again from real numbers after the skeleton (block 4) and after the heart slice (first of block 8).
 
-| Slice | Organ and tissue | Cell types (kit) | Deep piece |
-|---|---|---|---|
-| Brain, completed | glia round synapses and vessels; a brain capillary with the blood-brain barrier | astrocyte, microglia, oligodendrocyte, endothelial cell | myelin and the node of Ranvier |
-| Heart | chambers and valves, heart wall | cardiomyocyte | sarcomere, actin and myosin (motion from the physiology engine where tested) |
-| Vessels and blood | artery wall, capillary | red and white blood cells, platelets | haemoglobin |
-| Lungs | airway tree, alveoli | pneumocytes types I and II | surfactant and gas exchange across the barrier |
-| Kidney | nephron, glomerulus | podocyte | the slit diaphragm filter |
-| Gut | gut wall, villi | enterocyte | microvilli and the brush border |
-| Liver | lobule | hepatocyte | a liver enzyme at work (sourced choice) |
-| Muscle and bone | skeletal muscle, bone, joint | muscle fibre, osteocyte | (reuses the sarcomere); bone mineral |
-| Skin | epidermis and dermis | keratinocyte | the skin barrier's layers |
-
-The toolbox is extracted after the heart and vessels (tubes, branching, layered walls) and reused from the lungs on.
-
-### Phase 3: v1 pass (about 5 steps)
-- A review of the whole body by eye at every level, and a fix list.
-- Cards complete for every clickable part.
-- Labels checked on every place; budgets checked on every place.
-- The default start moves from the brain to the whole body (owner decision of 30 November: switch once organs beyond the nervous system exist).
-
-## 4. Size and time (estimate, 8 December 2026)
-
-- **Steps:** about 6 (phase 0) + 15 (phase 1) + 9 slices x 10 to 15 (phase 2) + 5 (phase 3), so about 115 to 160 steps.
-- **Time:** at about 5 merged steps per active day once phase 0 lands, roughly **3 to 5 months** of steady sessions. Hand-coding the organs is the main reason this isn't shorter. These are estimates, to be checked against the real pace after phase 0 and the first slice.
-
-## 5. What this plan does not change
-
-- The principles in ROADMAP.md: true size, our own geometry, sourced facts, plain words and consistent zooms.
-- Disease layers stay paused until the owner asks.
-- Steps already in flight finish under their own plans.
+## 7. After this plan
+No edges except the skin; zoom into any single cell, mitochondrion or nucleosome; disease layers; journeys; "ask a question".
