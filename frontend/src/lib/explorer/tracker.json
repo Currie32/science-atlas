@@ -60,41 +60,13 @@
       "explain": "Deployed to the site and verified there."
     }
   ],
-  "now": [
-    {
-      "id": "mv-3a",
-      "title": "The heart beats (mv-3a)",
-      "plan": "plans/heart/mv-3-beat.md",
-      "summary": "The leaflets open and close, the cords stay taut, the muscles shorten, the wall thickens and the ring comes down, at the times and by the amounts measured in healthy people, slowed down about six times.",
-      "step": "merged",
-      "activity": "The opened heart beats, slowed down about six times: leaflets, cords, muscles, wall and ring at measured times and amounts",
-      "updated": "1 Jan 2027"
-    },
-    {
-      "id": "6s60",
-      "title": "The elbow from behind (6s60)",
-      "plan": "plans/whole-body/6s60-elbow.md",
-      "summary": "The point of the elbow is a button on a tube. A real one runs into the tendon above and the forearm's bone below, with a soft groove on each side.",
-      "step": "merged",
-      "activity": "From behind, the elbow's point runs into the tendon above and the bone below; the button is gone",
-      "updated": "1 Jan 2027"
-    },
-    {
-      "id": "6s61",
-      "title": "The nape as one long hollow (6s61)",
-      "plan": "plans/whole-body/6s61-nape.md",
-      "summary": "From the side the back of the neck is two straight lines that meet in a corner. A real one is a single long curve, half as deep again, ending in the small bump of the lowest neck bone.",
-      "step": "merged",
-      "activity": "From the side the back of the neck is one long curve, and the throat is as it was",
-      "updated": "1 Jan 2027"
-    }
-  ],
+  "now": [],
   "queue": [
     {
       "id": "mitral-valve",
       "area": "body",
       "title": "The mitral valve",
-      "summary": "Owner 28 Dec: at the top of the plan. A level of its own at true size, reached by its link only. Done: the valve (mv-1) and the opened heart round it (mv-2). Next: the beat (mv-3a), its tour (mv-3b), then a simple outer heart in the body that leads to it.",
+      "summary": "Owner 28 Dec: at the top of the plan. A level of its own at true size, reached by its link only. Done: the valve (mv-1), the opened heart round it (mv-2) and the beat (mv-3a). Next: the beat's tour, labels and cards (mv-3b), then a simple outer heart in the body that leads to it.",
       "plan": "plans/heart/mv-3-beat.md"
     },
     {
