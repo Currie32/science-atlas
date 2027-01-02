@@ -1,5 +1,7 @@
 # Handoff: scheduled coordinator, 2 January 2027 (the heart beats; the elbow and the nape)
 
+**Its goal and next steps are out of date: the owner changed the order on 1 January. Read `handoffs/HANDOFF-zz-new-order-2027-01-02.md` first; the facts below (state, measurements, loose ends) still hold.**
+
 This is for the next coordinator session of the Science Atlas Body Explorer (`#body`), scheduled or with the owner. Read this whole file before starting. It replaces the "Next steps" of `handoffs/HANDOFF-scheduled-coordinator-2027-01-01.md`. All open loose ends are in `frontend/src/lib/explorer/docs/LOOSE-ENDS.md`. Paths below without a folder are under `frontend/src/lib/explorer/`.
 
 ## Goal
