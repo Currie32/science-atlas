@@ -3,6 +3,7 @@
 // and toward the midline (-), 0 midway between the condyles. The row's numbers set the sizes and angles; the outlines and the places of the
 // lumps are our own drawing of the bone's shape. Pure functions.
 import { smin, smax, curveRows, section, clamp, add, sub, mul, dot, cross, unit, smoothClosed, plate, bar, blob, ball, joinPieces, sectionReach, planeReach, firstInside } from '../field.js';
+import { roughPlaces, surfaces } from '../parts.js';
 import { sstep } from '../../body/math.js';
 import { makeNoise3 } from '../../noise.js';
 
@@ -271,17 +272,8 @@ export default function femur(row, { cartilage = true } = {}) {
     [bone.ltTip, [11, 13, 11], 0.3],
     [[8, 33, -W2 + 3], [18, 22, 12], 0.2], [[5, 30, W2 - 3], [18, 22, 12], 0.2],
   ];
-  const roughen = (x, y, z) => {
-    let amp = 0;
-    for (const [c, r, a] of rough) {
-      const q = ((x - c[0]) / r[0]) ** 2 + ((y - c[1]) / r[1]) ** 2 + ((z - c[2]) / r[2]) ** 2;
-      if (q < 1) amp = Math.max(amp, a * sstep((1 - q) * 1.5));
-    }
-    return amp ? amp * (noise(x * 0.38, y * 0.17, z * 0.38) + 0.5 * noise(x * 0.8, y * 0.4, z * 0.8)) : 0;
-  };
-
-  const dry = (x, y, z) => { const d = bone.sd(x, y, z); return d > 3 ? d : d + roughen(x, y, z) * sstep((3 - d) / 1.5); };
-  const sd = cartilage ? (x, y, z) => { const d = dry(x, y, z); return d > 6 || d < -6 ? d : d - thickness(x, y, z) * sstep((6 - Math.abs(d)) / 2.5); } : dry;
+  const { dry, living } = surfaces(bone.sd, roughPlaces(rough, noise), thickness);
+  const sd = cartilage ? living : dry;
   const box = [[-48, -8, -58], [52, H[1] + R + 6, Math.max(bone.Q[2] + 34, 60)]];
   return {
     sd, box, joint,

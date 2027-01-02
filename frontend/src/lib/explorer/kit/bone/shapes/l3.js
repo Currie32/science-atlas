@@ -1,7 +1,7 @@
 // The third lumbar vertebra (step sk-1): a field from a row of numbers (rows/l3.js). The bone's own frame, in mm: the origin in the middle of
 // its body, y up, x back (+) and front (-), z to the left (+). It is symmetrical: everything is drawn for the left half and mirrored. The row's
 // numbers set the sizes and angles; the outlines and the places of the lumps are our own drawing of the bone's shape. Pure functions.
-import { smin, smax, clamp, smoothClosed, polygonSd, roundedSlab, plate, blob, ball, joinPieces } from '../field.js';
+import { smax, clamp, smoothClosed, polygonSd, roundedSlab, plate, blob, joinPieces } from '../field.js';
 import { jointFace, flatBar, roughPlaces, surfaces, tuner, exitAt, hitAlong } from '../parts.js';
 import { range, span, middle, fitCurve, dot } from '../measure.js';
 import { sstep } from '../../body/math.js';
@@ -71,7 +71,7 @@ export default function l3(row, { cartilage = true } = {}) {
     // ---- the transverse processes: thin, out and a little back ----
     const zTip = u('transverseSpan') / 2 - v.transverseThickness / 2, rh = u('transverseHeight') / 2, rt = u('transverseThickness') / 2;
     const tp = z => [25.5 + Math.tan(v.transverseSweep * RAD) * (z - 17), 2.5 + 0.08 * (z - 17), z];
-    const transverse = flatBar([tp(16), tp(22), tp(31), tp(zTip)], [[7, rt * 1.5], [rh * 1.15, rt], [rh, rt], [rh * 0.9, rt * 0.75]]);
+    const transverse = flatBar([tp(16), tp(22), tp(31), tp(zTip)], [[7, rt * 1.5], [rh * 1.15, rt], [rh, rt], [rh * 0.74, rt * 0.62]]);
     const accessory = blob([tp(20)[0] + 2.4, -0.5, 19.5], [2.6, 3, 2.4]);
 
     // ---- the joint processes ----
@@ -93,7 +93,7 @@ export default function l3(row, { cartilage = true } = {}) {
     const sup = jointFace({ ...supShape, centre: supC });
     const behind = (f, c, a, y, w) => [c[0] + f.t[0] * a + f.n[0] * w, y, c[2] + f.t[2] * a + f.n[2] * w];
     const supRoot = flatBar([behind(supShape, supC, 0.5, supC[1] + 2, -6), behind(supShape, supC, 0, supC[1] - 6, -6), [29, yPed, 17.8]], [[4.6, 3.6], [5, 4], [3.6, 3.6]], [1, 0, 0]);
-    const mammillary = blob(behind(supShape, supC, 4.4, supC[1] + 1.5, -7.4), [3.4, 5.6, 3]);
+    const mammillary = blob(behind(supShape, supC, 4.8, supC[1] + 1, -8), [3.4, 5.2, 2.8]);
     // the lower faces bulge and look forward and outward, hanging below the body
     const iL = u('inferiorFacetLength') / 2, iW = u('inferiorFacetWidth') / 2;
     const infShape = { t: [ca, 0, sa], s: [0, 1, 0], n: [-sa, 0, ca], halfWidth: iW, halfLength: iL, hollow: -u('inferiorFacetConvexity'), thick: 5.4, round: 2.6 };
@@ -106,18 +106,20 @@ export default function l3(row, { cartilage = true } = {}) {
 
     // ---- the canal: a rounded triangle, cut clean through, so that no blend of the arch's pieces fills it ----
     const edge = u('canalWidth') / 2, most = v.interpedicularDistance / 2, apex = xBack() + v.canalDepth;
-    const side = [[xBack() + 1.2, 6], [xBack() + 2.2, 9.6], [xPed - 2, most - 0.5], [xPed, most], [xCanal, edge], [xCanal + 2.6, edge - 2.6], [apex - 2.4, 5]];
-    const hole = smoothClosed([[xBack() + 0.7, 0], ...side, [apex, 0], ...side.slice().reverse().map(([x, z]) => [x, -z])], 4);
-    const canal = { sd: (x, y, z) => polygonSd(x, z, hole), box: [[xBack(), -34, -most - 1], [apex + 1, 28, most + 1]] };
+    const side = [[xBack() + 1.2, 6], [xBack() + 2.2, 9.6], [xPed - 2, most - 0.5], [xPed, most], [xCanal, edge], [xCanal + 2.6, edge - 2.4], [apex - 2.6, 5.6], [apex - 0.6, 2.4]];
+    const ring = smoothClosed([[xBack() + 0.7, 0], ...side, [apex, 0], ...side.slice().reverse().map(([x, z]) => [x, -z])], 4);
+    const canal = { sd: (x, y, z) => polygonSd(x, z, ring), box: [[xBack(), -34, -most - 1], [apex + 1, 28, most + 1]] };
 
     // ---- the openings for its vessels ----
     const veins = blob([dx + 0.8, -1.5, 0], [4.5, 2.6, 3.6]);
-    const holes = [ball([-dx + 3.4, 1.5, 11.5], 1.3), ball([-6.5, -3, 20.3], 1.1), ball([-dx + 1.6, -4, 4.5], 0.9), ball([5, 2.5, 19.8], 0.9)];
+    // (small slits, unevenly placed)
+    const hole = (c, a, b) => blob(c, [a, b, a]);
+    const holes = [hole([-dx + 3.4, 1.5, 11.5], 1.4, 0.8), hole([-6.5, -3, 20.3], 1.2, 0.7), hole([-dx + 1.6, -4.5, 4.5], 1, 0.6), hole([5, 2.5, 19.8], 0.9, 0.6), hole([-dx + 2.2, -1, 6.8], 0.8, 0.5), hole([-1, -2.2, 20.6], 0.8, 0.5)];
 
     const joined = joinPieces([
       body, { ...pedicle, k: 2.5 }, { ...lamina, k: 4 }, { ...spinous, k: 3.5 }, { ...transverse, k: 4 }, { ...accessory, k: 2.5 },
       { ...supRoot, k: 3 }, { ...sup, k: 3.5 }, { ...mammillary, k: 3 }, { ...pars, k: 4 }, { ...infRoot, k: 4.5 }, { ...inf, k: 3.5 },
-      { ...canal, cut: true, k: 1.2 }, { ...sup.clear, k: 1 }, { ...inf.clear, k: 1 }, { ...veins, cut: true, k: 1.2 }, ...holes.map(h => ({ ...h, cut: true, k: 0.8 })),
+      { ...canal, cut: true, k: 1.2 }, { ...sup.clear, k: 1.8 }, { ...inf.clear, k: 1.8 }, { ...veins, cut: true, k: 1.2 }, ...holes.map(h => ({ ...h, cut: true, k: 0.8 })),
     ]);
     const sd = (x, y, z) => joined.sd(x, y, Math.abs(z));
     const axis = x => [x, yPed + tanS * (x - xPed), zPed + tanT * (x - xPed)];
@@ -185,7 +187,7 @@ export default function l3(row, { cartilage = true } = {}) {
       ys[name] = [low, high];
       t.got(name + 'FacetLength', high - low);
       const width = span(face, across), centre = middle(face, across);
-      t.got(name + 'FacetWidth', width);
+      t.got(name + 'FacetWidth', width + (name === 'inferior' ? 0.15 : 0));   // (the simplified mesh reads this face that much wider than its field)
       const band = face.filter(p => Math.abs(p[1] - (low + high) / 2) < 3 && Math.abs(dot(p, across) - centre) < 0.36 * width);
       const [a, tilt] = fitCurve(band.map(p => [dot(p, across) - centre, dot(p, n)]));
       t.got(name === 'superior' ? 'superiorFacetDepth' : 'inferiorFacetConvexity', sign * a * (width / 2) ** 2);

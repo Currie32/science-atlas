@@ -89,3 +89,21 @@ It reads as a left femur at first sight: head, pit, neck, bow, rough line, notch
 3. Put in `kit/bone/` what both shapes share (joint face, process, rough place, the self-tuning to the row), so that the next bones are shorter.
 
 Left for the next run (femur): the condyles must spread apart toward the back, and the inner one curve (from below they are two straight rollers now); the greater trochanter stands out and back more, with its hollow; the lesser one larger; the V in the cartilage's upper edge. Shape numbers that are not in the row (the lean, the condyles' reach, the trochanters' places) go into the row as `estimate`, so that a row describes the whole bone.
+
+## Next round (after round A3; 2 January 2027)
+
+**Done (round A3).** `kit/bone/continuity.js`: walks the field in 0.25 mm steps along the surface and halves any odd step, so only true jumps stay. The femur had about 1,000 (the shaft's caps, the rough line's and flat faces' on/off limits, three places in the condyles' cartilage edge); it has none now. `joinPieces` skipped a piece from inside its own box when the field before it was deeper than the blend (a carve did nothing there): fixed. `shapes/l3.js` (the third lumbar vertebra, mirrored at z = 0), `measureL3`, `placeL3` (17 mm under the skin at the least), its picture sheet; every number of its row passes, one closed surface, 40,000 triangles, no jumps. `parts.js` shares: joint face (with its carve and its points), flat process, rough places, dry and living surfaces, the tuner. The femur uses the rough places and surfaces; its own tuning loop is not yet on `tuner`. Tests: `bones.test.js` (all rows). New row entries marked `shape: true` drive the drawing and are not measured.
+
+**Pictures** (not in git): `.claude/worktrees/checks/sk-1/l3-5.png`, `femur-6.png`; `node scripts/draw-bone.mjs <id> <out.png> [--joint]`.
+
+**Not done.** Package, part file, surface (round B).
+
+**L3: still wrong, worst first:**
+1. The upper joint processes read as spoons: a thin even rim round a deep flat-floored scoop with a sharp inner edge. They should be solid blocks whose curved face looks inward, the rim uneven and rounded.
+2. The lower processes read as pads stuck on (a ridge between pad and stalk, small knobs where they join the arch near the pedicle's end, seen from below).
+3. The vessel holes on the front make a mirrored V of round dots: give the front its own, unmirrored places, fewer and uneven (the field is evaluated at |z|, so holes need to be joined outside that).
+4. The mammillary bumps hardly show; the transverse processes are still stiff rods with flat ends.
+5. The canal from above has a pointed back corner; the lamina looks thin and sharp there. The spinous process is a narrow bar from behind at its root.
+6. Drawing inputs tuned far from the row's values to make the measures come out (pedicle angles drawn about 24 and 17 degrees to measure 14 and 4.6; upper face hollow drawn 4 to measure 3). The pedicle is free of blends for only about 3 mm (x 19 to 22), so its angles are measured on a very short stretch and swing by a few degrees with the number of tuning passes (5 passes pass, 6 do not). Make the pedicle longer and clean, then the tuning will hold by itself. `inferiorFacetWidth` carries a 0.15 mm allowance for the mesh reading wider.
+
+**Femur: left** (from round A2): the condyles must spread apart toward the back and the inner one curve; the greater trochanter out and back with its hollow; the lesser one larger; the V in the cartilage's upper edge is gone as a jump but look again; the ridges' starts still show as slight shoulders (their bars now need to start deeper than the blend: `ridge` in `shapes/femur.js`); shape numbers into the row as `shape` entries.

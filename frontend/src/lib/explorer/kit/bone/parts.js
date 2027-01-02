@@ -19,11 +19,11 @@ export function jointFace({ centre, t, s, n, halfWidth, halfLength, hollow = 0, 
     box: boxOf(corners, 3),
     mask: (x, y, z) => {
       const [u, v, w] = local(x, y, z);
-      return sstep(0.5 - outline(u, v) / 2.6) * sstep((2.4 - Math.abs(w - surf(u))) / 0.8);
+      return sstep(0.5 - outline(u, v) / 2.6) * sstep((3.6 - Math.abs(w - surf(u))) / 2);
     },
     point,
     clear: {
-      sd: (x, y, z) => { const [u, v, w] = local(x, y, z), over = w - surf(u); return Math.max(outline(u, v) + 0.8, -over, over - 7); },
+      sd: (x, y, z) => { const [u, v, w] = local(x, y, z), over = w - surf(u); return Math.max(outline(u, v) + 1.2, -over, over - 4); },
       box: boxOf([-halfWidth, halfWidth].flatMap(u => [-halfLength, halfLength].flatMap(v => [-Math.abs(hollow) - 1, Math.abs(hollow) + 8].map(w => [0, 1, 2].map(i => centre[i] + t[i] * u + s[i] * v + n[i] * w)))), 2),
       cut: true,
     },
