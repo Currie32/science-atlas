@@ -73,3 +73,10 @@ For round C:
 - Fading a system in: `mesh.userData.partMesh.setAlpha(a)` for each mesh that has one (it covers the ghost). To compile both shaders first: compile at `setAlpha(0.5)` and again at 1 (the ghost is invisible until a part is faded, so check that it is compiled too).
 - To look at in the browser: the translucent skin is in front and is pickable, so a click on a bone through it picks "skin"; a faded part of a part mesh is not clickable (as decided), while a faded ordinary mesh still is.
 - Bake time: the error measure takes about 0.1 to 0.3 s for a part of 3,000 triangles.
+
+### Decided for round C (coordinator, 2 January 2027)
+- **Clicks through the skin.** While a system is on, a click or hover that meets the skin takes the nearest part behind it, if there is one; the skin only where nothing is behind. With no system on, picking stays as it is today.
+- **A faded part of a part mesh is clicked as a faded ordinary mesh is** (it can be today). Hidden parts are never hit. Labels' rays and the camera's probe: as for an ordinary faded mesh.
+- **First thing in round C:** the fixture in a real browser, because no browser has compiled the shaders yet. Then the engine part, the bar, the link, then the acceptance list.
+- Phone size: the bar must not cover the scale bar, the Up arrow or "All places" (`check-phone.mjs` with the fixture on).
+- Keep the fixture's look pictures in the checks folder, name them in the report: the bar at both sizes, a region from afar and near (just before and just after a form switch), one part hovered, one selected, the skin off.
