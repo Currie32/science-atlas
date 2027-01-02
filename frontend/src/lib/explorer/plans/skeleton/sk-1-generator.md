@@ -44,3 +44,16 @@ Two rounds, each a fresh worker, because body-room-1 is still being built:
 - **Round B, after body-room-1 is merged:** items 4 and 5, the pictures in the browser, the fault list.
 
 To stay within the context: read this plan, `docs/REALISM.md` "Realistic from the first build", and code by `grep -n` and line ranges, never a whole file over 300 lines. `kit/sdf.js` has `sdfGeometry`, `smin`, `tubeSd`; `kit/body/math.js` has the other field helpers; the grid limit is 6 million cells, so a femur needs meshing in pieces or a sparse grid.
+
+## Next round (Round A, second worker; 2 January 2027)
+**Done:** the sources and both rows. 12 entries in `sources.json` (graph export regenerated); `kit/bone/rows/femur.js` and `rows/l3.js` (each number: value, unit, range, source or `estimate`); `kit/bone/rows.test.js` (passes). Do not search the sources again.
+**Not started:** the generator (`kit/bone/`), the built-mesh row check (2 % back from the mesh, inside the skin by `bodySd`, neighbours and gaps), the triangle counts, the PNG drawing script. No picture exists.
+**Still open in the numbers:**
+- Femur, estimates with no source read: the shaft's width and depth at five heights (`shaft*`), notch width and depth, both cartilage thicknesses. No number at all yet for the greater and lesser trochanter, the epicondyles, the trochlea's groove, the fovea, the linea aspera. Noble 1988 and Panjabi 1992 could be read only as abstracts (no numbers).
+- L3: transverse process height and thickness are estimates; the spinous process length is not defined by its source (read as body middle to tip); lamina figures pool all lumbar levels; no number for the body's waist (the hollow of its sides) or the mammillary processes.
+- Neighbour checks need numbers the rows lack: the hip socket, the tibia's top and L2/L4 do not exist, so check the gaps against `discHeightBelow` (L3/4) and the cartilage thicknesses only.
+**Where things go:**
+- Femur length check: `bodyFrame().landmarks` has hip `[0, 90.09, 8.0]`, knee `[0.3, 49.17, 7.6]` (cm; y up, front is -x, left is +z). The hip there is the trochanter's top height, not the head's centre: the head centre sits medial to it; the 48.0 cm maximum length runs from the head's top to the medial condyle's bottom. Check that the whole bone fits between.
+- L3's height in the body: near iliocristale (106.16 cm; the usual level is L4, so L3 sits one body plus a disc above it); its depth inside the skin is to be chosen with `bodySd` (back surface).
+- Helpers: `sdfGeometry`, `smin`, `tubeSd` in `kit/sdf.js` (6 million cell limit: the femur at a 1 mm cell needs meshing in pieces along its length or a sparse grid); `curveRows` (smooth curve through section rows), `superEllipse2`, `smax`, `ellipsoid` in `kit/body/math.js`; PNG writer `png(width, height, rgb)` exported by `scripts/guide/draw.mjs` (its z-buffer draws points, not triangles: write a small triangle rasteriser).
+- Source lessons: Europe PMC `fullTextXML` often cuts off (retry until the text ends with `</article>`); where it answers 500, the PMC article page reads with curl; Crossref rate-limits (wait between calls).

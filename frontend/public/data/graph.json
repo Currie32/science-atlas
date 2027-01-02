@@ -581,6 +581,34 @@
    "verified": "2026-11-29"
   },
   {
+   "id": "source:bonczar-2024",
+   "kind": "source",
+   "label": "Bonczar M et al. (2024) The morphology of the lumbar vertebrae: a systematic review with meta-analysis of 1481 individuals with implications for spine surgery",
+   "type": "article",
+   "authors": [
+    "Bonczar M",
+    "Koszewski J",
+    "Czarnota W",
+    "Dziedzic M",
+    "Ostrowski P",
+    "Możdżeń K",
+    "Murawska A",
+    "Hajdyła P",
+    "Walocha A",
+    "Walocha E",
+    "Walocha J",
+    "Koziej M"
+   ],
+   "title": "The morphology of the lumbar vertebrae: a systematic review with meta-analysis of 1481 individuals with implications for spine surgery",
+   "container": "Surgical and Radiologic Anatomy",
+   "year": 2024,
+   "volume": "47",
+   "pages": "22",
+   "doi": "10.1007/s00276-024-03509-4",
+   "url": "https://doi.org/10.1007/s00276-024-03509-4",
+   "verified": "2027-01-02"
+  },
+  {
    "id": "source:boonpirak-1994",
    "kind": "source",
    "label": "Boonpirak N et al. (1994) Length and caudal level of termination of the spinal cord in Thai adults",
@@ -673,6 +701,29 @@
    "verified": "2027-01-01"
   },
   {
+   "id": "source:cai-2015",
+   "kind": "source",
+   "label": "Cai B et al. (2015) A morphometric study of the lumbar spinous process in the Chinese population",
+   "type": "article",
+   "authors": [
+    "Cai B",
+    "Ran B",
+    "Li Q",
+    "Li ZH",
+    "Li FN",
+    "Li M",
+    "Yan WJ"
+   ],
+   "title": "A morphometric study of the lumbar spinous process in the Chinese population",
+   "container": "Brazilian Journal of Medical and Biological Research",
+   "year": 2015,
+   "volume": "48",
+   "pages": "91-95",
+   "doi": "10.1590/1414-431x20144164",
+   "url": "https://doi.org/10.1590/1414-431x20144164",
+   "verified": "2027-01-02"
+  },
+  {
    "id": "source:carter-2011",
    "kind": "source",
    "label": "Carter AP et al. (2011) Crystal Structure of the Dynein Motor Domain",
@@ -708,6 +759,29 @@
    "doi": "10.1113/jphysiol.2011.224204",
    "url": "https://doi.org/10.1113/jphysiol.2011.224204",
    "verified": "2026-11-10"
+  },
+  {
+   "id": "source:cavaignac-2017",
+   "kind": "source",
+   "label": "Cavaignac E et al. (2017) Three-dimensional geometric morphometric analysis reveals ethnic dimorphism in the shape of the femur",
+   "type": "article",
+   "authors": [
+    "Cavaignac E",
+    "Li K",
+    "Faruch M",
+    "Savall F",
+    "Chiron P",
+    "Huang W",
+    "Telmon N"
+   ],
+   "title": "Three-dimensional geometric morphometric analysis reveals ethnic dimorphism in the shape of the femur",
+   "container": "Journal of Experimental Orthopaedics",
+   "year": 2017,
+   "volume": "4",
+   "pages": "13",
+   "doi": "10.1186/s40634-017-0088-2",
+   "url": "https://doi.org/10.1186/s40634-017-0088-2",
+   "verified": "2027-01-02"
   },
   {
    "id": "source:cenquizca-swanson-2007",
@@ -1113,6 +1187,26 @@
    "doi": "10.1016/j.neuroimage.2009.01.045",
    "url": "https://doi.org/10.1016/j.neuroimage.2009.01.045",
    "verified": "2026-12-21"
+  },
+  {
+   "id": "source:digilli-ayas-2026",
+   "kind": "source",
+   "label": "Digilli Ayaş B et al. (2026) Structural remodeling impact of osteophytes and Schmorl’s nodes on lumbar vertebral morphometry: anatomical basis for spinal instrumentation",
+   "type": "article",
+   "authors": [
+    "Digilli Ayaş B",
+    "Soyal R",
+    "Açar G",
+    "Çiçekcibaşı AE"
+   ],
+   "title": "Structural remodeling impact of osteophytes and Schmorl’s nodes on lumbar vertebral morphometry: anatomical basis for spinal instrumentation",
+   "container": "BMC Musculoskeletal Disorders",
+   "year": 2026,
+   "volume": "27",
+   "pages": "200",
+   "doi": "10.1186/s12891-026-09547-w",
+   "url": "https://doi.org/10.1186/s12891-026-09547-w",
+   "verified": "2027-01-02"
   },
   {
    "id": "source:ding-van-hoesen-2015",
@@ -2370,6 +2464,27 @@
    "verified": "2026-11-10"
   },
   {
+   "id": "source:kou-2022",
+   "kind": "source",
+   "label": "Kou B et al. (2022) 3D orientation and kinematic characteristics of zygapophyseal joints while sitting",
+   "type": "article",
+   "authors": [
+    "Kou B",
+    "Song Y",
+    "Han Y",
+    "Zhang Z",
+    "Miao J"
+   ],
+   "title": "3D orientation and kinematic characteristics of zygapophyseal joints while sitting",
+   "container": "Annals of Translational Medicine",
+   "year": 2022,
+   "volume": "10",
+   "pages": "415-415",
+   "doi": "10.21037/atm-22-969",
+   "url": "https://doi.org/10.21037/atm-22-969",
+   "verified": "2027-01-02"
+  },
+  {
    "id": "source:krull-2010",
    "kind": "source",
    "label": "Krull S et al. (2010) Protein Tpr is required for establishing nuclear pore-associated zones of heterochromatin exclusion",
@@ -2723,6 +2838,29 @@
    "doi": "10.3390/jcm15197518",
    "url": "https://doi.org/10.3390/jcm15197518",
    "verified": "2026-12-20"
+  },
+  {
+   "id": "source:masharawi-2007",
+   "kind": "source",
+   "label": "Masharawi Y et al. (2007) Lumbar facet anatomy changes in spondylolysis: a comparative skeletal study",
+   "type": "article",
+   "authors": [
+    "Masharawi Y",
+    "Dar G",
+    "Peleg S",
+    "Steinberg N",
+    "Alperovitch-Najenson D",
+    "Salame K",
+    "Hershkovitz I"
+   ],
+   "title": "Lumbar facet anatomy changes in spondylolysis: a comparative skeletal study",
+   "container": "European Spine Journal",
+   "year": 2007,
+   "volume": "16",
+   "pages": "993-999",
+   "doi": "10.1007/s00586-007-0328-8",
+   "url": "https://doi.org/10.1007/s00586-007-0328-8",
+   "verified": "2027-01-02"
   },
   {
    "id": "source:megias-2001",
@@ -3861,6 +3999,31 @@
    "verified": "2026-11-25"
   },
   {
+   "id": "source:thiesen-2018",
+   "kind": "source",
+   "label": "Thiesen DM et al. (2018) Femoral antecurvation—A 3D CT Analysis of 1232 adult femurs",
+   "type": "article",
+   "authors": [
+    "Thiesen DM",
+    "Prange F",
+    "Berger-Groch J",
+    "Ntalos D",
+    "Petersik A",
+    "Hofstätter B",
+    "Rueger JM",
+    "Klatte TO",
+    "Hartel MJ"
+   ],
+   "title": "Femoral antecurvation—A 3D CT Analysis of 1232 adult femurs",
+   "container": "PLOS ONE",
+   "year": 2018,
+   "volume": "13",
+   "pages": "e0204961",
+   "doi": "10.1371/journal.pone.0204961",
+   "url": "https://doi.org/10.1371/journal.pone.0204961",
+   "verified": "2027-01-02"
+  },
+  {
    "id": "source:thomas-thompson-1977",
    "kind": "source",
    "label": "Thomas JO et al. (1977) Variation in chromatin structure in two cell types from the same tissue: a short DNA repeat length in cerebral cortex neurons",
@@ -3899,6 +4062,48 @@
    "verified": "2026-12-15"
   },
   {
+   "id": "source:toogood-2009",
+   "kind": "source",
+   "label": "Toogood PA et al. (2009) Proximal Femoral Anatomy in the Normal Human Population",
+   "type": "article",
+   "authors": [
+    "Toogood PA",
+    "Skalak A",
+    "Cooperman DR"
+   ],
+   "title": "Proximal Femoral Anatomy in the Normal Human Population",
+   "container": "Clinical Orthopaedics and Related Research",
+   "year": 2009,
+   "volume": "467",
+   "pages": "876-885",
+   "doi": "10.1007/s11999-008-0473-3",
+   "url": "https://doi.org/10.1007/s11999-008-0473-3",
+   "verified": "2027-01-02"
+  },
+  {
+   "id": "source:torimitsu-2024",
+   "kind": "source",
+   "label": "Torimitsu S et al. (2024) Estimation of population affinity using proximal femoral measurements based on computed tomographic images in the Japanese and western Australian populations",
+   "type": "article",
+   "authors": [
+    "Torimitsu S",
+    "Nakazawa A",
+    "Flavel A",
+    "Swift L",
+    "Makino Y",
+    "Iwase H",
+    "Franklin D"
+   ],
+   "title": "Estimation of population affinity using proximal femoral measurements based on computed tomographic images in the Japanese and western Australian populations",
+   "container": "International Journal of Legal Medicine",
+   "year": 2024,
+   "volume": "138",
+   "pages": "2169-2179",
+   "doi": "10.1007/s00414-024-03257-5",
+   "url": "https://doi.org/10.1007/s00414-024-03257-5",
+   "verified": "2027-01-02"
+  },
+  {
    "id": "source:traynelis-2010",
    "kind": "source",
    "label": "Traynelis SF et al. (2010) Glutamate Receptor Ion Channels: Structure, Regulation, and Function",
@@ -3923,6 +4128,24 @@
    "doi": "10.1124/pr.109.002451",
    "url": "https://doi.org/10.1124/pr.109.002451",
    "verified": "2026-11-11"
+  },
+  {
+   "id": "source:trotter-1952",
+   "kind": "source",
+   "label": "Trotter M et al. (1952) Estimation of stature from long bones of American Whites and Negroes",
+   "type": "article",
+   "authors": [
+    "Trotter M",
+    "Gleser GC"
+   ],
+   "title": "Estimation of stature from long bones of American Whites and Negroes",
+   "container": "American Journal of Physical Anthropology",
+   "year": 1952,
+   "volume": "10",
+   "pages": "463-514",
+   "doi": "10.1002/ajpa.1330100407",
+   "url": "https://doi.org/10.1002/ajpa.1330100407",
+   "verified": "2027-01-02"
   },
   {
    "id": "source:trovato-2022",
@@ -4165,6 +4388,22 @@
    "doi": null,
    "url": null,
    "verified": null
+  },
+  {
+   "id": "source:verma-2023",
+   "kind": "source",
+   "label": "Verma V et al. (2023) Lumbar Pedicle Morphometry of Dry Vertebral Columns in Relation to Transpedicular Fixation: A Cross-Sectional Study From Central India",
+   "type": "article",
+   "authors": [
+    "Verma V",
+    "Agrawal U"
+   ],
+   "title": "Lumbar Pedicle Morphometry of Dry Vertebral Columns in Relation to Transpedicular Fixation: A Cross-Sectional Study From Central India",
+   "container": "Cureus",
+   "year": 2023,
+   "doi": "10.7759/cureus.38108",
+   "url": "https://doi.org/10.7759/cureus.38108",
+   "verified": "2027-01-02"
   },
   {
    "id": "source:vertchik-2025",
@@ -4441,6 +4680,27 @@
    "doi": "10.3390/jcm15093496",
    "url": "https://doi.org/10.3390/jcm15093496",
    "verified": "2027-01-01"
+  },
+  {
+   "id": "source:zhou-2000",
+   "kind": "source",
+   "label": "Zhou SH et al. (2000) Geometrical dimensions of the lower lumbar vertebrae - analysis of data from digitised CT images",
+   "type": "article",
+   "authors": [
+    "Zhou SH",
+    "McCarthy ID",
+    "McGregor AH",
+    "Coombs RRH",
+    "Hughes SPF"
+   ],
+   "title": "Geometrical dimensions of the lower lumbar vertebrae - analysis of data from digitised CT images",
+   "container": "European Spine Journal",
+   "year": 2000,
+   "volume": "9",
+   "pages": "242-248",
+   "doi": "10.1007/s005860000140",
+   "url": "https://doi.org/10.1007/s005860000140",
+   "verified": "2027-01-02"
   },
   {
    "id": "source:zuo-2016",
