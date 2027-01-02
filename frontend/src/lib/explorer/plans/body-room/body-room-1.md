@@ -55,3 +55,11 @@ Design worked out but not written (a suggestion; check it as you go):
 - Skin switch: `levels/body/runtime.js` gives the built place a `setSkin(on)` (hides `skin` and `skin:depth`); the link can carry it as `hide=skin` beside `show=`.
 - Fades: compile both the transparent and the opaque shader before fading a system in.
 - The fixture: `bakeSystem(..., { generate, graph })` and `registerSystem(id, systemEntry(r), runtime)` with `setLevelSource` work in Node (`systems.test.js`); for the browser a dev-only fixture folder is simplest, removed before the last commit.
+
+### Decided (coordinator, 2 January 2027)
+The design above is accepted as written: part meshes with a small data texture, the ghost mesh for faded parts, forms swapped as geometries, `isPhone` from a coarse pointer and a short side under 500 px, the skin switch `setSkin`, and **the default runtime** (`runtime.js` is optional; `kit/partMesh.js` builds the meshes, with materials from `userData`). The rest is two rounds, each a fresh worker:
+
+- **Round B: 2 and 3 only.** `kit/partMesh.js` (bake half in its own file, so the page never imports the simplifier), the small interface and its touch points in `engine.js`, `labels.js`, `engine/freecam.js`, `engine/camera.js`, `engine/overlay.js`, `labelRig.js`, `isPhone` and the allowed error in `engine/detail.js`, the optional runtime in `loadSystem`. Proved by unit tests on a fixture and the existing tests; no browser, no bar, no `engine/systems.js`. Two places that must not go wrong: an ordinary mesh takes the same path as today (the sets of `places.test.js` and the label tests pass unchanged), and a hidden or faded part is not hit by a click, a label's ray or the camera's probe.
+- **Round C: 5 and 6**, the skin switch, the link, the dev fixture, the browser run, the label checker, build.
+
+To stay within the context: read only the plan, `SPEC.md` "Systems of a place", and in the code the functions named above (by `grep -n` and a line range), never a whole file over 300 lines.
