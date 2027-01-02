@@ -3730,6 +3730,32 @@
    "verified": "2026-11-10"
   },
   {
+   "id": "source:simon-2023",
+   "kind": "source",
+   "label": "Simon S et al. (2023) Body height estimation from automated length measurements on standing long leg radiographs using artificial intelligence",
+   "type": "article",
+   "authors": [
+    "Simon S",
+    "Fischer B",
+    "Rinner A",
+    "Hummer A",
+    "Frank BJH",
+    "Mitterer JA",
+    "Huber S",
+    "Aichmair A",
+    "Schwarz GM",
+    "Hofstaetter JG"
+   ],
+   "title": "Body height estimation from automated length measurements on standing long leg radiographs using artificial intelligence",
+   "container": "Scientific Reports",
+   "year": 2023,
+   "volume": "13",
+   "pages": "8504",
+   "doi": "10.1038/s41598-023-34670-2",
+   "url": "https://doi.org/10.1038/s41598-023-34670-2",
+   "verified": "2027-01-02"
+  },
+  {
    "id": "source:singer-nicolson-1972",
    "kind": "source",
    "label": "Singer SJ et al. (1972) The fluid mosaic model of the structure of cell membranes",
@@ -4128,24 +4154,6 @@
    "doi": "10.1124/pr.109.002451",
    "url": "https://doi.org/10.1124/pr.109.002451",
    "verified": "2026-11-11"
-  },
-  {
-   "id": "source:trotter-1952",
-   "kind": "source",
-   "label": "Trotter M et al. (1952) Estimation of stature from long bones of American Whites and Negroes",
-   "type": "article",
-   "authors": [
-    "Trotter M",
-    "Gleser GC"
-   ],
-   "title": "Estimation of stature from long bones of American Whites and Negroes",
-   "container": "American Journal of Physical Anthropology",
-   "year": 1952,
-   "volume": "10",
-   "pages": "463-514",
-   "doi": "10.1002/ajpa.1330100407",
-   "url": "https://doi.org/10.1002/ajpa.1330100407",
-   "verified": "2027-01-02"
   },
   {
    "id": "source:trovato-2022",

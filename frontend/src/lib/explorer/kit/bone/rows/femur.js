@@ -6,7 +6,7 @@ const n = (v, unit, range, source, note) => ({ v, unit, range, ...(source ? { so
 export default {
   id: 'femur', side: 'left',
   numbers: {
-    maxLength: n(480, 'mm', [455, 505], 'trotter-1952', 'the formula turned round for the body\'s stature 175.62 cm (gordon-2014)'),
+    maxLength: n(480, 'mm', [455, 505], 'simon-2023', 'the formula of Trotter and Gleser (1952), as given there, turned round for the body\'s stature 175.62 cm (gordon-2014)'),
     headDiameter: n(49.4, 'mm', [44.4, 54.4], 'torimitsu-2024', 'vertical head diameter, Western Australian men'),
     neckDiameter: n(33.9, 'mm', [29.3, 38.5], 'torimitsu-2024', 'smallest top-to-bottom diameter of the neck'),
     upperEpiphysealLength: n(104.2, 'mm', [93, 115], 'torimitsu-2024', 'most medial point of the head to the outer side of the femur, along the neck\'s axis: sets the neck\'s length'),

@@ -4471,22 +4471,30 @@
     "verified": "2027-01-02",
     "note": "Step sk-1. Full text read (PMC11306720): CT, 185 Western Australian men, left femur: vertical head diameter 49.4 +- 2.5 mm, vertical neck diameter 33.9 +- 2.3, upper epiphyseal length (head to the outer side of the shaft, along the neck) 104.2 +- 5.6 (Table 4; the table prints these in cm under a mm heading)."
   },
-  "trotter-1952": {
-    "id": "trotter-1952",
+  "simon-2023": {
+    "id": "simon-2023",
     "type": "article",
     "authors": [
-      "Trotter M",
-      "Gleser GC"
+      "Simon S",
+      "Fischer B",
+      "Rinner A",
+      "Hummer A",
+      "Frank BJH",
+      "Mitterer JA",
+      "Huber S",
+      "Aichmair A",
+      "Schwarz GM",
+      "Hofstaetter JG"
     ],
-    "title": "Estimation of stature from long bones of American Whites and Negroes",
-    "container": "American Journal of Physical Anthropology",
-    "year": 1952,
-    "volume": "10",
-    "issue": "4",
-    "pages": "463-514",
-    "doi": "10.1002/ajpa.1330100407",
-    "url": "https://doi.org/10.1002/ajpa.1330100407",
+    "title": "Body height estimation from automated length measurements on standing long leg radiographs using artificial intelligence",
+    "container": "Scientific Reports",
+    "year": 2023,
+    "volume": "13",
+    "issue": "1",
+    "pages": "8504",
+    "doi": "10.1038/s41598-023-34670-2",
+    "url": "https://doi.org/10.1038/s41598-023-34670-2",
     "verified": "2027-01-02",
-    "note": "Step sk-1. Details checked on Crossref; the paper itself was not read. Its formula for white American men, stature (cm) = 2.38 x femur maximum length + 61.41, is read as quoted in PMC10213042 (doi 10.1038/s41598-023-34670-2)."
+    "note": "Step sk-1. Details checked on Crossref; full text read (PMC10213042). It gives the formula of Trotter and Gleser (1952) for men, stature (cm) = 2.38 x femur maximum length + 61.41, beside its own (2.08 and 77.49)."
   }
 }
