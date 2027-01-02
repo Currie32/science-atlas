@@ -1,6 +1,6 @@
 // The row check (step sk-1): build a bone, measure it on its mesh, compare with the row; and see that it lies inside the skin.
 import { buildBone, BUDGET } from './index.js';
-import { slice, rayHits, span, middle, fitSphere, fitCircle, fitLine, vertices, add, sub, mul, dot, cross, unit } from './measure.js';
+import { slice, rayHits, span, range, middle, fitSphere, fitCircle, fitLine, fitCurve, vertices, add, sub, mul, dot, cross, unit } from './measure.js';
 import { PLACE } from './place.js';
 import { bodyFrame, bodySd } from '../body/index.js';
 
@@ -77,7 +77,69 @@ export function measureFemur(dry, living, row) {
   got.condyleCartilage = lowest(dry) - lowest(living);
   return got;
 }
-export const MEASURE = { femur: measureFemur };
+
+// what the third lumbar vertebra's mesh says for each number of its row. Lengths are taken on the bare bone, on the left side where paired.
+export function measureL3(dry, living, row) {
+  const v = Object.fromEntries(Object.entries(row.numbers).map(([k, n]) => [k, n.v])), lm = dry.landmarks, P = vertices(dry);
+  const got = {}, dx = v.upperPlateDepth / 2, h = v.posteriorHeight / 2;
+  const both = (o, d, m = dry) => rayHits(m, o, d)[0] + rayHits(m, o, mul(d, -1))[0];
+  // the end plates, within 4 mm of each: width near the middle of the body, depth on the midline
+  for (const [name, sign] of [['upper', 1], ['lower', -1]]) {
+    const plate = P.filter(p => p[1] * sign > h - 4);
+    got[name + 'PlateWidth'] = span(plate.filter(p => p[0] > -8 && p[0] < 6), [0, 0, 1]);
+    got[name + 'PlateDepth'] = span(plate.filter(p => Math.abs(p[2]) < 1.5 && p[0] < dx + 5), [1, 0, 0]);
+  }
+  got.anteriorHeight = span(P.filter(p => Math.abs(p[2]) < 2.5 && p[0] < -dx + 3.5), [0, 1, 0]);
+  got.posteriorHeight = span(P.filter(p => Math.abs(p[2]) < 2.5 && p[0] > dx - 3.5 && p[0] < dx - 0.5), [0, 1, 0]);
+  // the canal and the pedicles
+  const [xP, yP, zP] = lm.pedicle, cosT = Math.cos(v.pedicleTransverseAngle / deg);
+  got.interpedicularDistance = 2 * rayHits(dry, [xP, yP, 0], [0, 0, 1])[0];
+  got.canalWidth = 2 * rayHits(dry, [lm.canalMiddle, yP, 0], [0, 0, 1])[0];
+  got.pedicleWidth = both(lm.pedicle, [0, 0, 1]) * cosT;
+  got.pedicleHeight = both(lm.pedicle, [0, 1, 0]);
+  // the pedicle's line, from the middles of two of its sections
+  const mid = (o, c) => { const d = [0, 0, 0]; d[c] = 1; return o[c] + (rayHits(dry, o, d)[0] - rayHits(dry, o, mul(d, -1))[0]) / 2; };
+  const slant = c => Math.atan((mid(lm.pedicleBehind, c) - mid(lm.pedicleBefore, c)) / (lm.pedicleBehind[0] - lm.pedicleBefore[0])) * deg;
+  got.pedicleTransverseAngle = slant(2);
+  got.pedicleSagittalAngle = slant(1);
+  const wall = rayHits(dry, [dx - 5, 4.5, 0], [1, 0, 0]);
+  got.canalDepth = wall[1] - wall[0];
+  got.laminaHeight = both(lm.lamina, [0, 1, 0]);
+  got.laminaThickness = both(lm.lamina, lm.laminaNormal);
+  // the processes
+  const spinous = P.filter(p => Math.abs(p[2]) < 8 && p[0] > dx + 16), tip = range(spinous, [1, 0, 0])[1];
+  got.spinousLength = tip;
+  const xS = v.spinousLength - 10, xT = v.spinousLength - 17;
+  got.spinousHeight = 58 - rayHits(dry, [xS, 18, 0], [0, -1, 0])[0] - rayHits(dry, [xS, -40, 0], [0, 1, 0])[0];
+  got.spinousThickness = both([xT, 18 - rayHits(dry, [xT, 18, 0], [0, -1, 0])[0] - 2.2, 0], [0, 0, 1]);
+  got.transverseSpan = span(P, [0, 0, 1]);
+  const sweep = v.transverseSweep / deg;
+  got.transverseHeight = both(lm.transverse, [0, 1, 0]);
+  got.transverseThickness = both(lm.transverse, [Math.cos(sweep), 0, -Math.sin(sweep)]);
+  // the joint faces: the vertices that carry cartilage
+  const faces = P.filter((p, i) => dry.joint[i] > 0.5 && p[2] > 0), across = lm.facetAcross;
+  const angles = [];
+  for (const [name, face, n, sign] of [['superior', faces.filter(p => p[1] > -3), lm.superiorNormal, 1], ['inferior', faces.filter(p => p[1] < -6), lm.inferiorNormal, -1]]) {
+    const [low, high] = range(face, [0, 1, 0]);
+    got[name + 'FacetLength'] = high - low;
+    got[name + 'FacetWidth'] = span(face, across);
+    // its middle part (the edges are rounded away from the face's own curve)
+    const centre = middle(face, across), band = face.filter(p => Math.abs(p[1] - (low + high) / 2) < 3 && Math.abs(dot(p, across) - centre) < 0.36 * got[name + 'FacetWidth']);
+    const [a, tilt] = fitCurve(band.map(p => [dot(p, across) - centre, dot(p, n)]));
+    got[name === 'superior' ? 'superiorFacetDepth' : 'inferiorFacetConvexity'] = sign * a * (got[name + 'FacetWidth'] / 2) ** 2;
+    const border = face.filter(p => (name === 'superior' ? p[1] > high - 1.6 : p[1] < low + 1.6));
+    got[name + 'InterfacetWidth'] = 2 * middle(border, [0, 0, 1]);
+    angles.push((Math.atan2(across[2], across[0]) - sign * Math.atan(tilt)) * deg);
+  }
+  got.interfacetHeight = range(faces.filter(p => p[1] > -3), [0, 1, 0])[1] - range(faces.filter(p => p[1] < -6), [0, 1, 0])[0];
+  got.facetTransverseAngle = (angles[0] + angles[1]) / 2;
+  const behind = sub(lm.superiorFace, mul(lm.superiorNormal, 3));
+  got.facetCartilage = rayHits(living, behind, lm.superiorNormal)[0] - rayHits(dry, behind, lm.superiorNormal)[0];
+  return got;
+}
+export const MEASURE = { femur: measureFemur, l3: measureL3 };
+// numbers of a row that are not the bone's own: the gap to the next bone (it sets the bone's place)
+const NEIGHBOUR = ['discHeightBelow'];
 
 // how deep under the skin the bone lies at its shallowest (cm; negative = it pokes out), and where
 export function depthUnderSkin(bone, row, side = 'left') {
@@ -98,6 +160,6 @@ export function checkBone(row, { side = 'left' } = {}) {
     const off = got[key] - n.v;
     return { key, unit: n.unit, want: n.v, got: got[key], off, ok: Math.abs(off) <= Math.max(TOLERANCE * Math.abs(n.v), FLOOR[n.unit]) };
   });
-  const missing = Object.keys(row.numbers).filter(k => !(k in got));
+  const missing = Object.keys(row.numbers).filter(k => !(k in got) && !row.numbers[k].shape && !NEIGHBOUR.includes(k));
   return { rows, missing, triangles: { got: living.index.length / 3, budget: BUDGET[row.id] }, skin: depthUnderSkin(side === 'left' ? living : buildBone(row, { side }), row, side) };
 }

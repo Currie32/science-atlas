@@ -62,6 +62,15 @@ export function sheet(mesh, rows, opts = {}) {
 }
 
 export const SHEETS = {
+  l3: () => {
+    const Y = [0, 1, 0], C = [16, -3, 0], F = [-1, 0, 0];
+    const view = (to, up = Y, mm = 92, centre = C, w = 520) => ({ to, up, centre, mm, w });
+    return [
+      { h: 420, views: [view([0, 1, 0], F), view([0, 0, 1]), view([1, 0, 0])] },
+      { h: 420, views: [view([-1, 0, 0]), view([0, -1, 0], F), view([1, 0.6, 0.8])] },
+      { h: 420, views: [view([-0.7, 0.8, 1]), view([1, -0.4, 0.7]), view([1, 0.9, -0.3], Y, 70, [27, 3, 6])] },
+    ];
+  },
   femur: b => {
     const Y = [0, 1, 0], mid = [2, 236, 12], top = b.landmarks.head[1];
     const front = [-1, 0, 0], back = [1, 0, 0], out = [0, 0, 1], inner = [0, 0, -1];

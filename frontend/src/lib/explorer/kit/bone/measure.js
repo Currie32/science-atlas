@@ -61,5 +61,6 @@ export function fitCircle(points) {
   const [a, b, c] = fit(q.map(p => [2 * p[0], 2 * p[1], 1]), q.map(p => p[0] * p[0] + p[1] * p[1]));
   return { centre: [o[0] + a, o[1] + b], radius: Math.sqrt(c + a * a + b * b) };
 }
+export const fitCurve = points => fit(points.map(p => [p[0] * p[0], p[0], 1]), points.map(p => p[1]));   // v = a u^2 + b u + c
 export const fitLine = points => fit(points.map(p => [p[0], 1]), points.map(p => p[1]));   // [slope, intercept]
 export { add, sub, mul, dot, cross, unit };

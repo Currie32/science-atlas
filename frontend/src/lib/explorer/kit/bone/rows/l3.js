@@ -3,6 +3,9 @@
 // Symmetric: paired numbers are for one side and mirrored. Tests: ../rows.test.js.
 const n = (v, unit, range, source, note) => ({ v, unit, range, ...(source ? { source } : { estimate: true }), ...(note ? { note } : {}) });
 
+// a number that only drives the drawing: our estimate, not measured back
+const shape = (v, unit, range, note) => ({ ...n(v, unit, range, null, note), shape: true });
+
 export default {
   id: 'l3', side: 'mid',
   numbers: {
@@ -28,8 +31,8 @@ export default {
     spinousHeight: n(25.45, 'mm', [19, 32], 'cai-2015', 'men'),
     spinousThickness: n(6.12, 'mm', [4, 9], 'cai-2015', 'upper edge'),
     transverseSpan: n(83.59, 'mm', [75, 97], 'bonczar-2024', 'tip to tip'),
-    transverseHeight: n(9, 'mm', [6, 12], null, 'no source read'),
-    transverseThickness: n(6, 'mm', [4, 8], null, 'no source read'),
+    transverseHeight: n(10, 'mm', [6, 12], null, 'no source read'),
+    transverseThickness: n(5.2, 'mm', [4, 8], null, 'no source read'),
     // the facets (definitions: masharawi-2007, Table 1)
     superiorFacetLength: n(15.2, 'mm', [11, 20], 'masharawi-2007', 'top to bottom, mean of left and right'),
     superiorFacetWidth: n(14.0, 'mm', [10, 18], 'masharawi-2007'),
@@ -41,6 +44,11 @@ export default {
     inferiorInterfacetWidth: n(30.1, 'mm', [20, 40], 'masharawi-2007', 'between the lower borders of the two inferior facets'),
     interfacetHeight: n(44.8, 'mm', [37, 53], 'masharawi-2007', 'top of the superior to bottom of the inferior facet, same side'),
     facetTransverseAngle: n(41, 'deg', [25, 60], 'kou-2022', 'to the midsagittal plane, seen from above'),
+    // the drawing's own numbers (no source read)
+    waist: shape(3.2, 'mm', [1.5, 5], 'how far the body\'s sides and front are drawn in at mid height'),
+    endPlateSink: shape(1.3, 'mm', [0.5, 2.5], 'how far the end plates lie below their rims'),
+    transverseSweep: shape(14, 'deg', [0, 30], 'how far the transverse processes are turned back'),
+    facetCartilage: n(1.4, 'mm', [0.8, 2.2], null, 'cartilage on each joint face'),
     // the neighbour
     discHeightBelow: n(11.6, 'mm', [9, 15], 'zhou-2000', 'L3/4: the gap to L4'),
   },

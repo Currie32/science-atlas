@@ -2,13 +2,15 @@
 // turns the row into a field; here it is meshed, simplified to the bone's triangle budget and, for a right bone, mirrored. No three.js objects:
 // plain arrays. Pure.
 import femur from './shapes/femur.js';
+import l3 from './shapes/l3.js';
 import { marchBlocks, simplify, fieldNormals } from './mesh.js';
 
-export const SHAPES = { femur };
+export const SHAPES = { femur, l3 };
 export const BUDGET = { femur: 60000, l3: 40000 };
 
 // { positions, normals, index, joint (0..1 per vertex, where cartilage lies), marched (triangles before simplifying), landmarks }
-export function buildBone(row, { side = 'left', cartilage = true, cell = 1, target = BUDGET[row.id] } = {}) {
+export const CELL = { femur: 1, l3: 0.6 };   // the grid step each is marched at
+export function buildBone(row, { side = 'left', cartilage = true, cell = CELL[row.id], target = BUDGET[row.id] } = {}) {
   const shape = SHAPES[row.id](row, { cartilage });
   const raw = marchBlocks(shape.sd, shape.box, cell);
   const mesh = simplify(raw, target);

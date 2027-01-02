@@ -61,10 +61,10 @@ export default function femur(row, { cartilage = true } = {}) {
     const W = sec[0], D = sec[1], h = Math.max(sec[2], 0), c = sec[3], n = sec[4];
     const u = x - xc(yy) - sec[5], w = (z - zc(yy)) * cosL, a = (D - h) / 2, b = W / 2, uu = u + h / 2;
     let d = section(uu, w, a, b, n);
-    if (h > 0.05) d = smin(d, Math.hypot(u - (D / 2 - 4), w) - 4, 6);
-    if (c > 0.05) d = smax(d, uu * NU + Math.abs(w) * NV - (Math.hypot(a * NU, b * NV) - c), 5);
-    const over = y < 16 ? 16 - y : y > top ? y - top : 0;
-    return over ? Math.min(Math.max(d, 0), 6) + Math.hypot(Math.max(d + 6, 0), over) - 6 : d;
+    // the rough line and the two flat back faces fade in with their own size; the ends are rounded off inside what they run into
+    if (h > 0) d += sstep(h / 1.2) * (smin(d, Math.hypot(u - (D / 2 - 4), w) - 4, 6) - d);
+    if (c > 0) d += sstep(c) * (smax(d, uu * NU + Math.abs(w) * NV - (Math.hypot(a * NU, b * NV) - c), 5) - d);
+    return smax(d, Math.max(16 - y, y - top), 12);
   };
   // a point on the shaft's surface: at height y, at `f` of the half width to the side (+ outward), on the back; `deep` mm under the surface
   const surface = shaftSd(1e9);
@@ -254,8 +254,10 @@ export default function femur(row, { cartilage = true } = {}) {
     // the side faces are bare, and so is the back of the notch's walls; behind, the face ends where the condyle turns up into the flat of the shaft
     const side = z < ZN ? sstep((z - medZ(x) + medW - 2) / 4) : sstep((latZ(x) + latW - 2 - z) / 4);
     faceTop(x, edge);
-    const across = (z - (z < ZN ? medZ(x) : latZ(x))) / medW;   // the edge is rounded from side to side, not a straight line
-    return near * side * sstep((edge[0] + clamp(z, 0, 15) * (x < 0 ? 0.5 : 0) - (x > 10 || x < -8 ? 5 * across * across : 0) - y) / 5) * sstep((notchSd(x, y, z) - 0.5) / 2.5);
+    // the edge is rounded over each condyle, not a straight line, and higher over the outer lip in front
+    const across = Math.min(Math.abs(z - medZ(x)), Math.abs(z - latZ(x))) / medW;
+    const round = 5 * Math.min(across * across, 1) * (sstep((x - 6) / 8) + sstep((-4 - x) / 8));
+    return near * side * sstep((edge[0] + clamp(z, 0, 15) * 0.5 * sstep((3 - x) / 8) - round - y) / 5) * sstep((notchSd(x, y, z) - 0.5) / 2.5);
   };
   const joint = (x, y, z) => Math.max(headFace(x, y, z), condyleFace(x, y, z));
   const thickness = (x, y, z) => Math.max(v.headCartilage * headFace(x, y, z), v.condyleCartilage * condyleFace(x, y, z));
@@ -278,7 +280,7 @@ export default function femur(row, { cartilage = true } = {}) {
     return amp ? amp * (noise(x * 0.38, y * 0.17, z * 0.38) + 0.5 * noise(x * 0.8, y * 0.4, z * 0.8)) : 0;
   };
 
-  const dry = (x, y, z) => { const d = bone.sd(x, y, z); return d > 3 ? d : d + roughen(x, y, z); };
+  const dry = (x, y, z) => { const d = bone.sd(x, y, z); return d > 3 ? d : d + roughen(x, y, z) * sstep((3 - d) / 1.5); };
   const sd = cartilage ? (x, y, z) => { const d = dry(x, y, z); return d > 6 || d < -6 ? d : d - thickness(x, y, z) * sstep((6 - Math.abs(d)) / 2.5); } : dry;
   const box = [[-48, -8, -58], [52, H[1] + R + 6, Math.max(bone.Q[2] + 34, 60)]];
   return {

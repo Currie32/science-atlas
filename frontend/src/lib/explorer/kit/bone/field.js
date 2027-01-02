@@ -95,7 +95,8 @@ export function joinPieces(pieces) {
     let d = 1e9;
     for (const p of pieces) {
       const k = p.k || 0, far = boxDistance(x, y, z, p.box);
-      if (p.cut ? far > k - d : far > d + k) continue;
+      // a piece is skipped only from outside its box: inside it, it may be deeper than anything before it (a carve above all)
+      if (far > 0 && (p.cut ? far > k - d : far > d + k)) continue;
       // outside its box a piece is never nearer than the box: without this the rough distances of ellipsoids would leave a step where skipping starts
       const e = far > 0 ? Math.max(p.sd(x, y, z), far) : p.sd(x, y, z);
       if (p.cut) d = k ? smax(d, -e, k) : Math.max(d, -e);
