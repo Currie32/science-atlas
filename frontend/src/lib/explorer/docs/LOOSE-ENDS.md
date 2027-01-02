@@ -121,4 +121,5 @@ Format: what; where; since when (date, step); what would close it. Keep each ent
 ## Process
 - `.claude/agents/explorer-step.md` names a fixed model version in its `Co-Authored-By` line; a worker may not change agent configuration (22 Dec). Closes when the owner agrees: use the harness's line, the present one only if there is none.
 - `CLAUDE.md` asks for `effort: "medium"` on steps that touch only scripts or docs, but the Agent tool of the 24 Dec evening run had no effort setting, so ctx-2 and ctx-3 ran at the agent's own high effort. Closes with a second agent type at medium effort, if the owner wants it.
+- A worker fills its 200k tokens in 16 to 55 calls (2 Jan): it reads its plan, docs and whole files first, and a source search fills one by itself. So body-room-1 took three workers, sk-1 three and is not done. Closes with plans that name files by line range, a round for sources only, and a look at what the worker reads before its first edit.
 - Pull before every push; another session pushed to `main` during a run on 15 Dec.

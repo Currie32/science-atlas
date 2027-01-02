@@ -6,7 +6,7 @@ What a coordinator run needs, in order: start, lock, steps, merge, check, push, 
 ```bash
 git checkout main && git pull                                   # the clone starts on a claude/... branch
 echo "$CHROME"                                                   # /usr/bin/google-chrome; if empty: export CHROME=/usr/bin/google-chrome
-curl -sI "https://api.crossref.org/works?rows=0" | head -1       # HTTP/2 200 (the network allow-list works)
+curl -s -o /dev/null -w '%{http_code}\n' "https://api.crossref.org/works?rows=0"   # 200 (the network allow-list works; a HEAD request gets 405)
 git push --dry-run origin HEAD:refs/heads/check-push             # shows "[new branch]"; nothing is pushed. Do not push it for real.
 command -v gtimeout                                              # the link from the start hook
 claude --version                                                 # 2.1.354 or later (Sonnet 5.6 for the workers); older: say so, workers would not get 5.6
