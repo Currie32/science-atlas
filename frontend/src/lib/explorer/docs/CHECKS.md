@@ -268,6 +268,24 @@ It serves `dist` with its own `vite preview` on a free port (stopped at the end,
 
 `index.html` shows a still picture of the body before any script has run (`src/assets/first-body.webp`, with its box in body cm in `first-body.json`; `scripts/first-picture-plugin.mjs` puts it in the page, the live view fades in over it). **After a step that changes how `#body` looks**, make it again, from `frontend/`: `npx -y node@22 scripts/make-first-picture.mjs` (bakes, starts its own dev server, about a minute; takes the lock itself), then commit both files. `levels/body/firstPicture.test.js` fails until you do: it compares what the picture was made from (the body package's hash, the default view, `levels/body/runtime.js`, the background) with the code.
 
+## 13. Real structures as a guide (step guide-1)
+
+`npm run guide -- nucleosome|ampa|kv|all` (from `frontend/`; no lock, no Chrome, a few seconds after the download) prints how far our molecule is from a real public structure and writes one picture of both: `<checks>/guide/out/<name>.png` (the structure above, ours below; front, side, top; one scale; a 5 nm bar; domains in the same colours). A step that builds or rebuilds a protein brings the numbers right before opening a picture. The entry is fetched once from PDBe into `<checks>/guide/` and its title is checked against the pair's row.
+
+**Rules.** Nothing of a structure is committed, shipped, traced, meshed or fitted to: no coordinates, no outline points, no picture in the repo. What may be written down are numbers with their source (a size, an angle, a distance). Nothing under `src/` imports from `scripts/guide`, and no `.cif` file is tracked (`scripts/guide/guide.test.js` fails otherwise). The structure's paper gets an id in `sources.json` only when a level uses a number from it.
+
+**Reading the table.** All lengths in nm, `ours/real`; `*` = more than 10 % or 0.5 nm apart (angles: 10 degrees).
+
+- *stood*: how the structure was stood up (its symmetry axis is y; zero height is the middle of the membrane helices, or the middle of the DNA's circle) and the turn of ours about the axis that fits best. Nothing is ever scaled. A turn of a four-fold molecule is only known to within 90 degrees.
+- *size*, *outline overlap*: extents on three axes; shared area over joined area of the two silhouettes. For the nucleosome both are taken without the histone tails (they move); the tails have their own lines.
+- *domain*: size of all copies together, height of the centre, mean distance of each copy's centre from the axis.
+- *helices*: length and tilt from the axis, mean over the copies; `-` where ours has none (a blob).
+- *pore*: the widest cylinder about the axis that touches nothing, at heights closed all round. The structure's atoms carry their van der Waals radii (side chains and all, so a shut gate reads 0); ours is the mesh's surface.
+- *width x depth by height*: measured every 0.5 nm, thinned in print.
+- The structure is one crystal form in one state (3KG2: antagonist bound, gate shut, lower lobes open; it is compared with our resting receptor). Look at the picture before believing a far-off number: suspect the tool first (for our own nucleosome the tool gives back the 4.18 nm radius, 2.39 nm pitch to 0.01 and 1.65 turns it was built with).
+
+**Adding a pair.** One row in `scripts/guide/pairs.mjs` (its head says what each field is): the entry id and a title pattern, its paper, the assembly and chains (`label_asym_id`), domains as residue ranges in the entry's own numbering each with the paper or record that says so, named helices, how to stand it, and `ours()`, which returns our surface points tagged by domain and copy. Read the entry's `_struct_ref` to turn a database's residue numbers into the entry's.
+
 ## Gotchas
 
 - **Node 22.** The headless scripts need Node 22 (global `WebSocket`). The shell's Node may be older (20 here). Run them as `npx -y node@22 scripts/<name>.mjs`. `vite-node`, vitest, eslint, bake and build run on the default Node.
