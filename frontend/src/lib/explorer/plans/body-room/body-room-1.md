@@ -80,3 +80,12 @@ For round C:
 - **First thing in round C:** the fixture in a real browser, because no browser has compiled the shaders yet. Then the engine part, the bar, the link, then the acceptance list.
 - Phone size: the bar must not cover the scale bar, the Up arrow or "All places" (`check-phone.mjs` with the fixture on).
 - Keep the fixture's look pictures in the checks folder, name them in the report: the bar at both sizes, a region from afar and near (just before and just after a form switch), one part hovered, one selected, the skin off.
+
+### Round C done (2 January 2027)
+Steps 5 and 6: `engine/systems.js`, `components/explorer/SystemBar.jsx`, the skin switch (`built.skin`), the link (`show=`, `hide=skin`), clicks through the skin, `hitShown` for clicks on faded parts. Checked in the browser with a temporary fixture (five systems; removed, not in the repo): the shaders compile; on and off twice gives back the same geometries and textures; off while loading ends off; a failed load says so; brain and back, and two levels and back, keep what was on; the forms switch at about 127 to 130 cm on a 1440x900 laptop with no visible change; longest task when switching on 446 ms at 412x915 ratio 2 (software); 1 draw call a region, 2 with faded parts; `check-phone.mjs` passes with the five on. `BodyExplorer` chunk 518.44 kB gzip (limit 519.34). Pictures: `.claude/worktrees/checks/body-room-1/`.
+
+**Known faults (not fixed):**
+1. With a place that has systems the bar lies over part of the body in the default view: on a phone (two rows with five systems) over the neck and shoulders, at 701 to 1250 px wide (under "All places") over the face. It covers no control. A later step could move the default view down or make the bar smaller.
+2. A system with a `runtime.js` of its own fades only if its built object has `setAlpha(a)` (the default runtime has).
+3. `check-phone.mjs` has no option for a link's `show=`; it was run with a temporary one.
+4. The bar's look with real labels and counts is to be looked at again with the first real system.
