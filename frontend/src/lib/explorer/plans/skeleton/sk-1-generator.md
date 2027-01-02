@@ -1,0 +1,39 @@
+# Step sk-1: the bone generator, on a thighbone and a vertebra
+
+Part of [PLAN-v1.md](../PLAN-v1.md), block 4. Starts when [body-room-1](../body-room/body-room-1.md) is merged: the bones are a system package of the body and share its region meshes. The third hard example, a skull bone, is the next step (`sk-2`: the skull is one surface cut by sutures, its outside follows the head's own covering, `kit/body/head.js`; a different kind of shape). Then the batches.
+
+Model: sonnet, because it builds the generator and the surface, and chooses between sources. The batches after it can go to Haiku.
+
+## Goal
+`kit/bone/`: one generator that turns a row of sourced numbers into a real-looking bone at true size, and a surface every bone shares. Shown by two bones finished to the bar of the mitral valve: the left **femur** and the **third lumbar vertebra (L3)**. They stand in the body at their place, but the "Skeleton" switch stays off the site until a region is complete (a visitor never sees two lone bones).
+
+## Numbers checked (2 January 2027)
+- **The body they must fit** (`kit/body/figures.js`, ANSUR II men): stature 175.62 cm, trochanterion height 90.09, knee height 49.17, iliocristale 106.16; the joints are in `bodyFrame()` (`kit/body/index.js`). Every bone ends inside the skin: measure the distance with `bodySd`.
+- **L3**, men and women, meta-analysis of 1,481 people (Bonczar 2024, doi 10.1007/s00276-024-03509-4, open: PMC11624215; Table 4, mm; the last column of each row is a p-value): upper end-plate 33.17 deep and 44.82 wide, lower 33.76 deep, transverse processes and spinous process in the same table; men alone: front height 25.90, between the pedicles 24.51. Read the rest there, men's values where given.
+- L1 to L5 and the facets' angles: Panjabi 1992 (doi 10.1097/00007632-199203000-00010); Zhou 2000 (doi 10.1007/s005860000140).
+- **Femur:** start from Noble 1988 (doi 10.1097/00003086-198810000-00015), Cavaignac 2017 (doi 10.1186/s40634-017-0088-2, open) for the European shape, and open CT studies for the lower end. Wanted: length, head diameter, neck length and angle to the shaft, the turn forward (anteversion), shaft width and depth at five heights, the forward bow's radius, width over the condyles, depth of each, the notch. No table of all of these in one group of men was found: take each from the largest group nearest to European or American men, say which, and check that the whole femur fits the body's two heights above.
+- Open full texts come as XML from `https://www.ebi.ac.uk/europepmc/webservices/rest/<PMCID>/fullTextXML`.
+
+## What to build
+1. **The generator.** A bone is a signed distance field made of a few kinds of pieces: a curved shaft with its own cross-section at each height (not round: the femur's has the ridge at the back, the linea aspera), a joint head, condyles, plates (pedicle, lamina, process) and roughened places where muscles and ligaments hold. Each piece takes numbers from the row; blends are a few millimetres at most. Left and right: one row, mirrored.
+2. **The row** (`kit/bone/rows/*.js`): each number with its source id, unit and range; a note where it is our estimate. The rows of the femur and L3 are the examples the batches copy.
+3. **The row check** (a script and a test): every source is in `sources.json`; every number is in its stated range; the built bone measured on its mesh gives the row's numbers back within 2 %; it lies inside the skin; it does not cut its neighbour, and the gap at the joint is that of its cartilage.
+4. **The surface** (`kit/bone/surface.js`), from relief and colour, no images: fresh living bone, as a surgeon sees it: ivory to pale yellow with a pink cast under its membrane, not chalk white; small vessel holes, dense near the joint ends; fine lines along the shaft; rough where muscles hold; smooth bluish-white glossy cartilage on the joint faces with a soft edge. Start from the relief helpers of `kit/heart/`.
+5. The package `levels/body/systems/skeleton/` with the two bones and a part file with their facts and ids (UBERON, FMA through the repo's id checks). It is baked, tested and **not listed on the site** (one flag in its `bake.js`).
+
+## Checked by a script before the first picture
+Item 3's list, for both bones; the triangle counts of each form (full at most 60k for the femur and 40k for L3).
+
+## Order of work
+The sources and both rows; the generator with the femur and its check; L3; the surface; then pictures in one grid (each bone from six sides and two close-ups, and in the body), the whole list of faults, one round to fix them. Split here if the context runs out: the surface and the pictures are then a second worker's.
+
+## Files it may touch
+`kit/bone/**`, `levels/body/systems/skeleton/**`, `src/knowledge/parts/body-skeleton.json`, `src/knowledge/sources.json`, a shoot script for a single part if `shoot-body.mjs` cannot frame it, this plan. Not the skin.
+
+## Acceptance
+- The row check passes for both. Held beside photographs of real bones (looking only), the silhouette, the joint ends and the surface read as that bone, not as a model of one.
+- Nothing changes on the site: no "Show" bar, the body's package as before.
+- The faults left are listed here.
+
+## Next, for the plans after it
+`sk-2` the skull; then the batches by region from rows (spine, ribcage and breastbone, shoulder and arm, hand, pelvis and leg, foot), one worker a batch, Haiku where every number has a named source. The switch goes on the site with the first complete region that looks right alone: the whole spine, ribcage and pelvis.

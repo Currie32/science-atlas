@@ -125,6 +125,14 @@
       "plan": "plans/PLAN-v1.md"
     },
     {
+      "id": "sk-1",
+      "parent": "skeleton",
+      "area": "body",
+      "title": "The bone generator, on a thighbone and a vertebra",
+      "summary": "One generator and one real-looking bone surface, proved on the two hard examples. The other bones are then rows of sourced numbers.",
+      "plan": "plans/skeleton/sk-1-generator.md"
+    },
+    {
       "id": "p6",
       "area": "explore",
       "title": "Whole-body top level (phase 6)",
