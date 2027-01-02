@@ -1,5 +1,7 @@
 # Handoff: the owner's new order, 2 January 2027 (diseases off the site; the complete atlas)
 
+**A later run on the same day wrote `handoffs/HANDOFF-scheduled-coordinator-2027-01-02b.md`: read that one; it is the newest. The goal below still holds, the next steps do not.**
+
 This is for the next coordinator session of the Science Atlas Body Explorer, scheduled or with the owner. Read this whole file before starting. It replaces the goal and the "Next steps" of `handoffs/HANDOFF-scheduled-coordinator-2027-01-02.md`, written the same night under the old order; that file's state, measurements and rules still hold. Paths below without a folder are under `frontend/src/lib/explorer/`.
 
 ## Goal
