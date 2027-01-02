@@ -63,3 +63,13 @@ The design above is accepted as written: part meshes with a small data texture, 
 - **Round C: 5 and 6**, the skin switch, the link, the dev fixture, the browser run, the label checker, build.
 
 To stay within the context: read only the plan, `SPEC.md` "Systems of a place", and in the code the functions named above (by `grep -n` and a line range), never a whole file over 300 lines.
+
+### Round B done (2 January 2027)
+Steps 2 and 3 and the optional runtime. Related tests 741 passed (45 files), eslint clean, build: `BodyExplorer` chunk 515.84 kB gzip (limit 519.34; `kit/partMesh.js` has no chunk yet, because nothing on the page calls `loadSystem`), `levels.json` unchanged. The shader patch is proved only by a string test: no browser has compiled it.
+
+For round C:
+- A system's generator: `await partRegions([{ name, material, parts }])` (`kit/partMeshBake.js`), plus `label` and `order`. `bakeSystem` awaits `generate()`. No `runtime.js` is needed. A dev fixture is the one in `kit/partMesh.test.js` (two regions of 20 balls).
+- A built system is `{ root, parts, view, dispose }`. `engine/systems.js` puts `root` in the instance's scene, puts the built object in `scene.userData.systems` (a list; `drawScene` calls each `view`), and for each part does `inst.parts.set` and `addPickables(part, part.id, inst.partOf, inst.pickables)` (`kit/partHit.js`). Off: take those out again (a part mesh is one entry in `pickables`, shared by its parts), then `dispose()`.
+- Fading a system in: `mesh.userData.partMesh.setAlpha(a)` for each mesh that has one (it covers the ghost). To compile both shaders first: compile at `setAlpha(0.5)` and again at 1 (the ghost is invisible until a part is faded, so check that it is compiled too).
+- To look at in the browser: the translucent skin is in front and is pickable, so a click on a bone through it picks "skin"; a faded part of a part mesh is not clickable (as decided), while a faded ordinary mesh still is.
+- Bake time: the error measure takes about 0.1 to 0.3 s for a part of 3,000 triangles.
