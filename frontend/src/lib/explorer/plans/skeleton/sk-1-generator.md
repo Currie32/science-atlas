@@ -37,3 +37,10 @@ The sources and both rows; the generator with the femur and its check; L3; the s
 
 ## Next, for the plans after it
 `sk-2` the skull; then the batches by region from rows (spine, ribcage and breastbone, shoulder and arm, hand, pelvis and leg, foot), one worker a batch, Haiku where every number has a named source. The switch goes on the site with the first complete region that looks right alone: the whole spine, ribcage and pelvis.
+
+## Rounds (coordinator, 2 January 2027)
+Two rounds, each a fresh worker, because body-room-1 is still being built:
+- **Round A, now:** items 1, 2 and 3: the sources, both rows, the generator, the row check, the triangle counts. Everything in `kit/bone/` and its tests. For looking, a small script that draws a mesh to a PNG from six sides without Chrome: `scripts/guide/draw.mjs` has a z-buffer drawing and a PNG writer to reuse (shade by the normal). Finish with the silhouettes right; one grey colour. No package, no part file, no surface.
+- **Round B, after body-room-1 is merged:** items 4 and 5, the pictures in the browser, the fault list.
+
+To stay within the context: read this plan, `docs/REALISM.md` "Realistic from the first build", and code by `grep -n` and line ranges, never a whole file over 300 lines. `kit/sdf.js` has `sdfGeometry`, `smin`, `tubeSd`; `kit/body/math.js` has the other field helpers; the grid limit is 6 million cells, so a femur needs meshing in pieces or a sparse grid.

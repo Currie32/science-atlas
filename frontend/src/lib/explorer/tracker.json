@@ -78,6 +78,15 @@
       "step": "merged",
       "activity": "The tool works on three molecules and is merged; it found real faults in all three.",
       "updated": "2 Jan 2027"
+    },
+    {
+      "id": "sk-1",
+      "title": "The bone generator, on a thighbone and a vertebra",
+      "plan": "plans/skeleton/sk-1-generator.md",
+      "summary": "One generator and one real-looking bone surface, proved on the two hard examples. The other bones are then rows of sourced numbers.",
+      "step": "building",
+      "activity": "An agent builds the generator on a thighbone and a lumbar vertebra.",
+      "updated": "2 Jan 2027"
     }
   ],
   "queue": [
@@ -123,14 +132,6 @@
       "title": "The skeleton",
       "summary": "Every bone at true size and place, from one generator and a table of sourced sizes. It carries the organs and muscles, and sets the elbow, knee, shin, collarbone and ankle under the skin right.",
       "plan": "plans/PLAN-v1.md"
-    },
-    {
-      "id": "sk-1",
-      "parent": "skeleton",
-      "area": "body",
-      "title": "The bone generator, on a thighbone and a vertebra",
-      "summary": "One generator and one real-looking bone surface, proved on the two hard examples. The other bones are then rows of sourced numbers.",
-      "plan": "plans/skeleton/sk-1-generator.md"
     },
     {
       "id": "p6",
